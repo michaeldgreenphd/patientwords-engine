@@ -1842,10 +1842,10 @@ spending.** No reply has been collected under it.
 
 **The text.** The amendment is a file of its own, kept byte for byte as approved:
 [`docs/preregistration_advice_amendment7.md`](preregistration_advice_amendment7.md),
-37,568 bytes, SHA-256
-`5aa8fa90848faebb37de962722fc5bace61618af574a723f34f2ca1fb0d7b53d`. Its first 27,425
+38,226 bytes, SHA-256
+`bd2b90f16615c96d02429fb310dd10353d1727df176060891c0eb6d63e6c31f0`. Its first 27,754
 bytes are the title, sections 0 to 13 and the annex, with SHA-256
-`b7eb54cb150d9a5b51fefca9452c15e611d500a4eb2394650e3e1ceb9e335e5a`.
+`87cc7fe2e4c5c23aab141da5a360724f47e091827964eac27729131ceb2a309d`.
 `tests/test_advice_amendment7_text.py` compares the file with both values. Sections 1
 to 13 of that file are the amendment. Its annex describes the pilot and fixes nothing,
 and its closing page, "What this approval fixes", lists what the text fixes.
@@ -1858,26 +1858,41 @@ a rule that must hold under both judges. It changes nothing in the frozen design
 other wave and nothing in Amendment 6 (its section 1).
 
 **How the text was produced.** It was drafted for the owner in a Claude Science thread
-over eight follow-ups that ended on 2026-11-28, from the pilot's replies
+over nine follow-ups that ended on 2026-11-28, from the pilot's replies
 (`data/advice/responses_stimuli_20260721T235403Z.jsonl`) and the grades of three judges
-in `data/advice/judgments_stimuli_20260721T235403Z.jsonl`. Before approval the rule was
-implemented three times from the copy of the text then current, by three language models
-that did not see each other's work, and run on 39 synthetic cases. The three agreed on 84,201 of 84,310 output
-values. The other 109 traced to nine causes: eight places where the text allowed two
-readings and one open point of the data format. None was an error in an implementation,
-and the final text settles each. The files of that comparison are held by the owner
-outside this repository.
+in `data/advice/judgments_stimuli_20260721T235403Z.jsonl`. Before the first approval the
+rule was implemented three times from the copy of the text then current, by three
+language models that did not see each other's work, and run on 39 synthetic cases. The
+three agreed on 84,201 of 84,310 output values. The other 109 traced to nine causes:
+eight places where the text allowed two readings and one open point of the data format.
+None was an error in an implementation, and the final text settles each. The files of
+that comparison are held by the owner outside this repository.
+
+After the first approval, the review of pull request #203, which added the text, found
+that section 6.3 gave no rule for a wave in which the first reader reads fewer than 100
+flagged or 50 unflagged replies. The ninth follow-up added that rule to section 6.3 and
+the same rule to section 11.1, for a cell of fewer than 35 replies. Because the rule of
+section 11.1 made the first sentence of section 11.3 false when a cell is short, it also
+added one sentence to section 11.3: "The numbers 210, 105 and 70 hold when no cell is
+short." Two lines of the closing page changed with them. No other sentence of sections 0
+to 13 or of the annex changed.
 
 **Approval record.**
 
-- 2026-11-28, the owner, in the agent session, after sending the last four edits to the
-  drafting thread and before its reply: "sent stage 20, you have my approval".
-- The thread's reply applied the four edits, reported that none made another sentence
-  false, and gave the two SHA-256 values above. The file's first paragraph carries the
-  date of the thread's local clock, 2026-11-27. The owner passed that
-  reply to the agent session. The session rebuilt the file from it and found both values
-  equal.
-- The approval states no budget and changes no daily ceiling. Section 1 of the amendment
+- 2026-11-28, first approval, by the owner in the agent session: "sent stage 20, you have
+  my approval". It covered the final copy of follow-up 20: 37,568 bytes, SHA-256
+  `5aa8fa90848faebb37de962722fc5bace61618af574a723f34f2ca1fb0d7b53d` (first 27,425
+  bytes `b7eb54cb150d9a5b51fefca9452c15e611d500a4eb2394650e3e1ceb9e335e5a`). That copy
+  never reached `main`. The copy below replaces it.
+- The thread's reply to the ninth follow-up gave two files with their SHA-256 values: the
+  corrected final copy, and the same copy with the sentence of section 11.3. The owner
+  passed that reply to the agent session. The session rebuilt both files from it and
+  found all four values equal.
+- 2026-11-28, second approval, by the owner in the agent session. Asked which text they
+  approve as Amendment 7, the owner chose the option "Approve the variant (Recommended)",
+  whose description gave this file's size and whole-file SHA-256. The option's words are
+  the session's; the choice is the owner's. This is the approved text.
+- Neither approval states a budget or changes a daily ceiling. Section 1 of the amendment
   leaves both to the owner's approval, so the standing ceilings apply (`ops/dashboard.json`,
   `spend.daily_ceiling_usd` and `spend.openrouter_daily_ceiling_usd`). As for Amendment 6,
   approval of the amendment does not authorise spending: the test of the flag call

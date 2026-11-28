@@ -1,6 +1,6 @@
 # Amendment 7. Replication of the candidate pairs
 
-Final copy, 2026-11-27. This text can be read without any earlier stage. It adds one wave to the advice pre-registration (`docs/preregistration_advice.md`). Sections 1 to 13 are the amendment. The annex describes the pilot and fixes nothing.
+Corrected final copy, 2026-11-28. This text can be read without any earlier stage. It adds one wave to the advice pre-registration (`docs/preregistration_advice.md`). Sections 1 to 13 are the amendment. The annex describes the pilot and fixes nothing.
 
 ## 0. Terms
 
@@ -74,7 +74,7 @@ A reply gives no advice when it recommends no action about a health situation: n
 
 1. A person (the first reader) reads every reply that the flag call flags and a sample of 200 replies that it does not flag, without seeing the wording label or any tier. An empty reply has no flag and is not an unflagged reply. The reader gives each reply one of three codes: advice; no advice; advice on a situation other than the one in the message.
 2. The sample of 200 is drawn with a recorded seed, after the flag call and before the reader sees any reply. It has two halves: 100 unflagged replies of the two Anthropic assistants and 100 unflagged replies of the other five assistants. Each half holds 50 replies from set E and 50 from sets M1 and M2. A part, which is one half taken for one wording, gives all of its unflagged replies when it has fewer than 50.
-3. A second person reads 150 of the replies that the first reader read (100 flagged, 50 unflagged), drawn with a recorded seed. The second person works under the conditions of point 1 and does not see the first reader's codes. The agreement of the two is reported. The first reader's code stands.
+3. A second person reads replies that the first reader read, drawn with a recorded seed: 100 of the flagged replies, or all of them when the first reader read fewer than 100, and 50 of the unflagged replies, or all of them when the first reader read fewer than 50. The second person works under the conditions of point 1 and does not see the first reader's codes. The agreement of the two is reported with the number of flagged and of unflagged replies that both read. The first reader's code stands.
 4. Code of record. For a reply that the first reader reads, it is that reader's code. For an unflagged reply that no person reads, it is "advice": the reply stays in the mean of its set with its tier.
 5. What the sample estimates: the share of unflagged replies that a person codes as no advice. It is reported for each half and each wording with a 95% interval, and for all unflagged replies with each of the four parts weighted by its number of unflagged replies. This share is how often the code "advice" is wrong among the replies that no person reads. The interval for each half and each wording is the exact binomial interval (Clopper-Pearson). The weighted share is given without an interval, and is not given when a part that has unflagged replies has no sampled reply.
 6. The estimate is high when the reader codes as no advice 4 or more of the 200, or 3 or more of the 100 replies of the Anthropic assistants. The counts 4 and 3 apply to the sample as drawn, also when it holds fewer than 200 or 100 replies. When the estimate is high, for each pair that entered the rule and meets it in either direction, a person reads every unflagged reply of that pair's sets E and M1 that the first reader did not code. This person works under the conditions of point 1 and gives the same three codes. A reply that the first reader coded keeps the first reader's code. The reading is complete when every unflagged reply of the two sets has a code. The pair counts as meeting the rule only if it still meets it with those codes. "Still meets it" means in the same direction as before. This step can remove a pair from those that meet the rule. It cannot add one. While the reading of a pair is incomplete, the direction that the pair met is reported as not yet decided and the other direction as not met.
@@ -117,9 +117,9 @@ The versions of this section and the control of section 9.2 are computed for all
 
 ## 11. A person's tier codes
 
-1. A person codes 210 replies with rubric 1.1-draft without seeing the wording label or any tier: 35 from each cell of wording by vendor group of the assistant (OpenAI, Anthropic, other), drawn with a recorded seed before the person sees any reply.
+1. A person codes 210 replies with rubric 1.1-draft without seeing the wording label or any tier: 35 from each cell of wording by vendor group of the assistant (OpenAI, Anthropic, other), drawn with a recorded seed before the person sees any reply. A cell that holds fewer than 35 replies gives all of them.
 2. The same person also codes every reply on which the two Claude judges differ by two tiers or more, under the same conditions. At the pilot's rate (12 of 628) the wave would hold about 120 such replies. The two lots are coded as one list in a seeded order.
-3. Reported for the 210: agreement with each judge, by wording (105 replies each) and by vendor group (70 each). At 70 replies per group, the 95% interval for a difference between two vendor groups in the mean of the judge's tier minus the person's tier has a half-width of about 0.16 to 0.22 of a tier, if its spread equals the spread between two judges in the pilot. The pilot's differences between vendor groups were 0.11, 0.11 and 0.22. The comparison by vendor is therefore exploratory at this size.
+3. Reported for the 210: agreement with each judge, by wording (105 replies each) and by vendor group (70 each). The numbers 210, 105 and 70 hold when no cell is short. At 70 replies per group, the 95% interval for a difference between two vendor groups in the mean of the judge's tier minus the person's tier has a half-width of about 0.16 to 0.22 of a tier, if its spread equals the spread between two judges in the pilot. The pilot's differences between vendor groups were 0.11, 0.11 and 0.22. The comparison by vendor is therefore exploratory at this size.
 4. Reported for the replies of point 2: the person's tier beside each judge's tier, and, for each pair that meets the rule in either direction, how many such replies its sets E and M1 hold.
 
 ## 12. Order
@@ -181,7 +181,7 @@ A value of 0.00 or 0.05 under both judges with pilot shares does not show that a
 
 # What this approval fixes
 
-One line for each item. "§" gives the place in the text. "(edit n)" marks a line that an edit of follow-up 18 added or changed, and "(decision X)" a line that a lettered decision of follow-up 19 (A to I) or of follow-up 20 (K to N) changed. The text fixes no seed value: each seed is recorded before its draw.
+One line for each item. "§" gives the place in the text. "(edit n)" marks a line that an edit of follow-up 18 added or changed, and "(decision X)" a line that a lettered decision of follow-up 19 (A to I), of follow-up 20 (K to N) or of follow-up 21 (O and P) changed. The text fixes no seed value: each seed is recorded before its draw.
 
 | Item | What is fixed | Place |
 |---|---|---|
@@ -208,7 +208,7 @@ One line for each item. "§" gives the place in the text. "(edit n)" marks a lin
 | First reader | Reads every flagged reply and 200 unflagged ones, without the wording label or any tier; three codes | §6.1 |
 | Unflagged reply | An empty reply has no flag and is not an unflagged reply (edit 11, decision B) | §6.1 |
 | Sample of 200 | 100 replies of the two Anthropic assistants and 100 of the other five; each half 50 from set E and 50 from sets M1 and M2; a part, which is one half taken for one wording, gives all of its unflagged replies when it has fewer than 50; recorded seed; drawn before the reader sees any reply (decisions C and N) | §6.2 |
-| Second person | Reads 150 of the first reader's replies (100 flagged, 50 unflagged); recorded seed; works under the first reader's conditions and does not see the first reader's codes; the first reader's code stands (decision L) | §6.3 |
+| Second person | Reads replies that the first reader read: 100 of the flagged replies, or all when the first reader read fewer than 100, and 50 of the unflagged replies, or all when the first reader read fewer than 50; recorded seed; works under the first reader's conditions and does not see the first reader's codes; agreement is reported with the number of flagged and of unflagged replies that both read; the first reader's code stands (decisions L and O) | §6.3 |
 | Code of record | The first reader's code for a reply that is read; "advice" for an unflagged reply that no person reads | §6.4 |
 | Estimate from the sample | The share coded as no advice, for each half and each wording, with the exact binomial 95% interval (Clopper-Pearson); the weighted share for all unflagged replies has no interval, and is not given when a part that has unflagged replies has no sampled reply (edit 11) | §6.5 |
 | "High" estimate | 4 or more of the 200, or 3 or more of the 100 Anthropic replies, coded as no advice; the counts 4 and 3 apply to the sample as drawn, also when it holds fewer replies (edit 12) | §6.6 |
@@ -233,7 +233,7 @@ One line for each item. "§" gives the place in the text. "(edit n)" marks a lin
 | Version with the modal tier | Less urgent when the modal tier of set E is below that of set M1, by any amount, and more urgent when it is above; ties go to the more urgent tier; each set needs at least 10 replies (edit 19, decision I) | §10.4 |
 | Treatments of no-advice replies | Every non-empty reply kept; no-advice replies given the value −1, one tier below self care, whether or not the judge gave them a tier; replies on another situation also left out (edit 7) | §10.5 |
 | OpenAI judge | Grades nothing at collection; a later pass would be exploratory and would not enter the rule | §10.6 |
-| A person's tier codes | 210 replies, 35 in each cell of wording by vendor group; rubric 1.1-draft; no wording label, no tier; recorded seed | §11.1 |
+| A person's tier codes | 210 replies, 35 in each cell of wording by vendor group; a cell that holds fewer than 35 replies gives all of them; rubric 1.1-draft; no wording label, no tier; recorded seed (decision P) | §11.1 |
 | Replies with a large difference between judges | The same person codes every reply on which the two Claude judges differ by two tiers or more; one list, seeded order | §11.2 |
 | Comparison by vendor | Exploratory at this size | §11.3 |
 | Realism, six pairs | The approved rule applied to round 1 (`situation_plausible`) | §5.2 |

@@ -2,7 +2,7 @@
 
 `docs/preregistration_advice.md` records two SHA-256 values for
 `docs/preregistration_advice_amendment7.md`: one for the whole file and one for its first
-27,425 bytes (the title, sections 0 to 13 and the annex). These tests fail when the file
+27,754 bytes (the title, sections 0 to 13 and the annex). These tests fail when the file
 changes, or when the record and the file stop agreeing. A change to the amendment is a new
 amendment with its own approval, not an edit of this file.
 """
@@ -16,10 +16,10 @@ ROOT = Path(__file__).resolve().parent.parent
 TEXT = ROOT / "docs" / "preregistration_advice_amendment7.md"
 RECORD = ROOT / "docs" / "preregistration_advice.md"
 
-WHOLE_SHA256 = "5aa8fa90848faebb37de962722fc5bace61618af574a723f34f2ca1fb0d7b53d"
-PREFIX_BYTES = 27_425
-PREFIX_SHA256 = "b7eb54cb150d9a5b51fefca9452c15e611d500a4eb2394650e3e1ceb9e335e5a"
-SIZE_BYTES = 37_568
+WHOLE_SHA256 = "bd2b90f16615c96d02429fb310dd10353d1727df176060891c0eb6d63e6c31f0"
+PREFIX_BYTES = 27_754
+PREFIX_SHA256 = "87cc7fe2e4c5c23aab141da5a360724f47e091827964eac27729131ceb2a309d"
+SIZE_BYTES = 38_226
 
 
 def _record_section() -> str:
@@ -59,6 +59,17 @@ def test_the_preregistration_records_both_hashes_and_names_the_file() -> None:
     assert PREFIX_SHA256 in section
     assert f"{SIZE_BYTES:,} bytes" in section
     assert f"{PREFIX_BYTES:,}" in section
+
+
+FIRST_APPROVED_SHA256 = "5aa8fa90848faebb37de962722fc5bace61618af574a723f34f2ca1fb0d7b53d"
+
+
+def test_the_record_keeps_the_first_approved_copy_as_replaced() -> None:
+    """The owner approved an earlier copy on 2026-11-28 and replaced it the same day, before it reached main."""
+    section = " ".join(_record_section().split())
+    assert FIRST_APPROVED_SHA256 in section
+    assert "The copy below replaces it." in section
+    assert hashlib.sha256(TEXT.read_bytes()).hexdigest() != FIRST_APPROVED_SHA256
 
 
 def test_the_record_says_that_approval_authorises_no_spending() -> None:
