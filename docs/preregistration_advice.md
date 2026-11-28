@@ -1870,12 +1870,15 @@ that comparison are held by the owner outside this repository.
 
 After the first approval, the review of pull request #203, which added the text, found
 that section 6.3 gave no rule for a wave in which the first reader reads fewer than 100
-flagged or 50 unflagged replies. The ninth follow-up added that rule to section 6.3 and
-the same rule to section 11.1, for a cell of fewer than 35 replies. Because the rule of
-section 11.1 made the first sentence of section 11.3 false when a cell is short, it also
-added one sentence to section 11.3: "The numbers 210, 105 and 70 hold when no cell is
-short." Two lines of the closing page changed with them. No other sentence of sections 0
-to 13 or of the annex changed.
+flagged or 50 unflagged replies. The ninth follow-up (follow-up 21 of the thread) added
+that rule to section 6.3 and the same rule to section 11.1, for a cell of fewer than 35
+replies. Because the rule of section 11.1 made the first sentence of section 11.3 false
+when a cell is short, it also added one sentence to section 11.3: "The numbers 210, 105
+and 70 hold when no cell is short." Seven lines of the file differ from the first
+approved copy: the first paragraph, which now begins "Corrected final copy, 2026-11-28.";
+one line each in sections 6.3, 11.1 and 11.3; and three lines of the closing page, which
+are its opening sentence, now naming follow-up 21, and its rows "Second person" and "A
+person's tier codes". The annex is unchanged.
 
 **Approval record.**
 
