@@ -173,6 +173,7 @@ guides*.
 | [`docs/exploratory/local_preparation_20261015.md`](exploratory/local_preparation_20261015.md) | Bounded local installation and complete lens-integrity receipt; separate provenance, compatibility and parity readiness. |
 | [`docs/exploratory/baseline_preflight.md`](exploratory/baseline_preflight.md) | Prepared lens-independent one-case CI baseline check, prospective gates and future execution commands; not launched. |
 | [`docs/exploratory/lens_fit_provenance_question.md`](exploratory/lens_fit_provenance_question.md) | Unsent question requesting historical released-lens fit records. |
+| [`docs/exploratory/dialect_term_candidates_20261211.md`](exploratory/dialect_term_candidates_20261211.md) | Draft pending domain review: 72 candidate entries (about 70 distinct everyday health terms) with their medical counterparts or the reason there is none, 20 from published sources (`data/dialect_term_candidates.draft.json`) and 52 from Anthropic's public "Your thoughts on AI" interviews (`data/interview_attestations.draft.json`: ids, offsets, turn hashes, term labels and annotations, no interview text; `scripts/rebuild_interview_attestations.py` rebuilds the text views outside any git checkout). Seeds nothing. |
 
 ## Audits and reviews
 

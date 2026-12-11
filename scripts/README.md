@@ -234,6 +234,7 @@ out.
 | `derive_context_pairs.py` | Context-inoculation pairs from a 2panel batch | one-off and done | `<batch>__context.json` and `.report.json` beside the source (`data/simulated/urgency_downgrades_20260707T1__context.*`) | session, 2026-07-07 |
 | `derive_lens_pairs.py` | J-lens reader pairs from dialect and 4-quadrant batches: baseline vs each dialect variant, quadrant A vs B, C and D | one-off and done | `<batch>__lenspairs.json` and `.report.json` beside each source (`data/simulated/dialects_*__lenspairs.*`, `data/simulated/quadrants_*__lenspairs.*`) | session, 2026-10-31 |
 | `jsteer_rebuild.py` | Rebuilds lost steering summary rows from committed raw responses, never overwriting a part | operator tool | the missing `jsteer_summary` parts | owner or session, when a steering run dies before its summary flush (first used 2026-07-28) |
+| `rebuild_interview_attestations.py` | Joins `data/interview_attestations.draft.json` (ids, offsets, turn hashes; no interview text) to a local copy of the "Your thoughts on AI" release; drops and reports any entry whose interview is missing or whose turn hash no longer matches | operator tool | `multiturn.jsonl`, `single_question.jsonl` and `circuit_prompts.jsonl` in an `--out` folder; refuses a folder inside any git checkout and refuses to write through a file link | owner or session, from their own download of the release (first run 2026-12-11) |
 
 ## PatientAgentBench integration
 
