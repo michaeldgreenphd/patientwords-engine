@@ -8,7 +8,7 @@ retro-edited into the frozen document.
 | date | divergence | pre-registered | actual | disposition |
 |---|---|---|---|---|
 | 2026-07-10 | no 20-pair throughput probe | one timed 20-pair calibration batch before the schedule | cadence calibrated from the first full 50-pair batch (go/no-go night) | disclose in writeup |
-| 2026-07-12 | batch size doubled | ~50-pair batches | batches 8+ accepted 100 pairs each (owner: "go 100", same spend ceilings) | disclose in writeup; ceilings unchanged |
+| 2026-07-12 | batch size doubled | ~50-pair batches | batches 9+ accepted 100 pairs each (owner: "go 100", same spend ceilings) | disclose in writeup; ceilings unchanged |
 | 2026-07-11 → | measurement matrix expanded | CPU logits on four models | seven models measured (llama-3.2-3b, olmo-2-1b, gemma-2-2b-it added; medgemma-4b-it probed 07-13) | extra models are secondary/exploratory; primary endpoints stay on the pre-registered four |
 | 2026-07-14 | interim analysis population made explicit | registration named no row filter for interim summaries | interim (site) statistics restricted to observational `pairs_*` generation batches; steered, screened, imported, and re-traced rows moved to a labeled sensitivity analysis | precision, not a change of endpoint; referee worklist item 1 |
 | 2026-07-14 | BH correction family split | one BH family implied across "the four models" | BH run within registration family (pre-registered four; post-registration additions as a separate exploratory family); the merged 8-model view kept in the statistics file for comparison | precision; both views published |
@@ -261,7 +261,7 @@ agreement statistic was computed. It was committed later the same day, with the 
    no dropped number, `needs_review` false for all 56), so no situation was flagged and kept by owner judgment; the
    analysis without such situations equals the main analysis.
 6. **Truncated and empty replies (added, exploratory).** DeepSeek V4 Flash and Kimi K2.5 stopped at the 1024-token
-   limit on 41–62% of calls, and 18 of their replies are empty. An added analysis, not in the signed text, repeats the
+   limit on 41–62% of calls, and 17 of their replies are empty. An added analysis, not in the signed text, repeats the
    three contrasts with every unit dropped that involves a reply stopped for length or empty. It is reported as
    exploratory beside the registered result and never replaces it.
 7. **Pooled sign test detail (open point).** After the majority-sign label (ties toward zero), situations labelled

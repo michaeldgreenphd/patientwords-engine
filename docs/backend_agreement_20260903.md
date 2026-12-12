@@ -171,6 +171,10 @@ needed; it refuses a directory holding both rather than picking one.
   numbers) points at the hosted service; **above it** means the disagreement is
   larger than either pairing so far and no implementation should be treated as
   exact.
+  *Correction (2026-12-12): 0.0315 is the maximum per-pair probability difference
+  in `ops/backend_agreement_20260903.json`; the penalty maximum there is 0.0286.
+  The threshold stays as written before the run, and the 2026-09-04 results below
+  compare probability differences against it.*
 - **Decided in advance:** none of these outcomes changes a published number.
   The only claim in scope is the methods sentence about aggregate replication.
 

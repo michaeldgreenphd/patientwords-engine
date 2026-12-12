@@ -14,6 +14,11 @@ cases" sentence (dashboard verdicts, briefs, handoffs), verbatim:
 > excludes zero; their flip-direction tests remain underpowered (5 and 5 flips) and
 > neither supports a claim about downgrade behavior.
 
+*Correction (2026-12-12): when this decision was recorded (commit 6f13e708),
+`paired_stats_rigor.json` held 5 flips for apertus-8b-meditronfo (3 down, 2 up) and
+6 for meditron3-8b (5 down, 1 up), not 5 and 5. The approved wording above is kept as approved; the 2026-08-15 decision
+superseded it.*
+
 Deployment: next daily cycle, per the standing no-self-deploy protocol. No other
 phrasing about the medical models is sanctioned.
 

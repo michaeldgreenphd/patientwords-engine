@@ -91,7 +91,7 @@ decided (`data/patch_profile.json`, exploratory, 7 usable downgrade pairs,
 1 screened out for an inverted denominator): patching a single clean-run
 activation into the corrupt run recovers little in layers 0–6 (mean max
 normalized recovery ≤ 0.18), jumps at layers 7–10 (~0.46–0.51), and
-approaches full recovery at layers 17–25 (0.9–1.0). The best single patch
+approaches full recovery at layers 18–25 (0.9–1.0). The best single patch
 sits at layer ≥ 13 in 6 of 7 pairs, and at a *downstream* position rather
 than term-adjacent in 6 of 7. Consistent with the graph picture: the
 penalty is not decided at the swapped words, it is decided late, where the
