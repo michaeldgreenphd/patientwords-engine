@@ -127,9 +127,23 @@ def test_empty_window_fallback_coexists_with_status_lines():
             "runs_recent": [{"workflow": "scenario_generation",
                              "fired_utc": "2026-06-01T00:00:00Z", "status": "success", "note": "old"}]}
     lines = render(dash).splitlines()
-    assert "- Tier B: 5/1600 accepted · 0 traced · 0 screened-in" in lines
+    assert "- Tier B: 5/1600 accepted · — traced · — screened-in" in lines
     assert "- no changes in the last 26h" in lines
     assert "old" not in "".join(lines)
+
+
+def test_tierb_missing_or_null_count_stays_missing_and_recorded_zero_stays_zero():
+    # Regression: `or 0` turned a missing or null count into 0 in both the brief and the digest.
+    for absent in ({}, {"traced_pairs": None, "screened_in_pairs": None}):
+        dash = {"tierb": {"accepted_pairs": 3, "target_pairs": 1600, **absent}}
+        assert "- Tier B: 3/1600 accepted · — traced · — screened-in" in render(dash).splitlines()
+    zero = {"tierb": {"accepted_pairs": 0, "traced_pairs": 0, "screened_in_pairs": 0,
+                      "target_pairs": 1600}}
+    assert "- Tier B: 0/1600 accepted · 0 traced · 0 screened-in" in render(zero).splitlines()
+    assert daily_brief.digest({"tierb": {"target_pairs": 1600}}, DATE).startswith("TierB —/1600")
+    assert daily_brief.digest({"tierb": {"accepted_pairs": None, "target_pairs": None}},
+                              DATE).startswith("TierB —/—")
+    assert daily_brief.digest(zero, DATE).startswith("TierB 0/1600")
 
 
 def test_render_is_deterministic_no_wall_clock():

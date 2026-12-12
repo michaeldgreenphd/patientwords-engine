@@ -16,8 +16,9 @@ key or count, never by content.
 
 ## Stimulus review packet
 
-`stimulus_review_packet_20260712.csv`: 152 sentence pairs, 8 sampled from each
-generated batch (seed 7), order shuffled. No model measurements are included;
+`stimulus_review_packet_20260712.csv`: 152 sentence pairs from 20 generated
+batches, 8 sampled from each (seed 7) and every pair of the two batches with fewer
+than 8 (6 and 2), order shuffled. No model measurements are included;
 raters judge the language only.
 
 Columns for the rater:

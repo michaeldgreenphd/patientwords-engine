@@ -115,14 +115,20 @@ def _recent_findings(dash, date, since_hours):
     return findings
 
 
+def _tierb_count(tierb: dict, key: str) -> str:
+    """A Tier B count as displayed: a missing or null count stays missing ('—'), never 0."""
+    value = tierb.get(key)
+    return "—" if value is None else str(value)
+
+
 def _tierb_line(tierb):
     if not tierb:
         return None
-    accepted = tierb.get("accepted_pairs") or 0
-    traced = tierb.get("traced_pairs") or 0
-    screened = tierb.get("screened_in_pairs") or 0
-    target = tierb.get("target_pairs")
-    return (f"Tier B: {accepted}/{'—' if target is None else target} accepted"
+    accepted = _tierb_count(tierb, "accepted_pairs")
+    traced = _tierb_count(tierb, "traced_pairs")
+    screened = _tierb_count(tierb, "screened_in_pairs")
+    target = _tierb_count(tierb, "target_pairs")
+    return (f"Tier B: {accepted}/{target} accepted"
             f" · {traced} traced · {screened} screened-in")
 
 
@@ -191,9 +197,9 @@ def digest(dash: dict, date: str) -> str:
     segments = []
     tierb = _dict(dash.get("tierb"))
     if "accepted_pairs" in tierb or "target_pairs" in tierb:
-        accepted = tierb.get("accepted_pairs") or 0
-        target = tierb.get("target_pairs")
-        segments.append(f"TierB {accepted}/{'—' if target is None else target}")
+        accepted = _tierb_count(tierb, "accepted_pairs")
+        target = _tierb_count(tierb, "target_pairs")
+        segments.append(f"TierB {accepted}/{target}")
     spend = _dict(dash.get("spend"))
     spent = _dict(spend.get("by_day")).get(date)
     today = _dict(spend.get("today"))
