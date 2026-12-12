@@ -1,16 +1,16 @@
 # Number audit · 11 December 2026
 
-**20,860 reported values** across **206 files**. **345 MISMATCH** · **3,390 STALE** · **13,666 MATCH** · **1,412 ROUNDING** · **2,047 UNSOURCED**
+**22,321 reported values** across **230 files**. **364 MISMATCH** · **3,424 STALE** · **14,456 MATCH** · **1,604 ROUNDING** · **2,473 UNSOURCED**
 
 The table starts with every MISMATCH, followed by every STALE entry. Within each group, sort order is report path and line. Repeated findings count once per occurrence. Daily briefs repeat some findings many times. In particular, 172 discrepancies concern counting HTML and PNG files separately. Repeated text can therefore make one issue account for many rows.
 
 ## Reading the evidence
 
-- The inventory at `83c6220e4117778fc1a324937102bfa891d04dd8` includes 247 Markdown files under `docs/` and 14 other Markdown READMEs. The audit itself is excluded. Line numbers refer to this revision. The review combined a numeric scan with manual identification of findings. Dates, IDs, version numbers, prospective budgets, hypothetical examples, and design settings by themselves are outside scope. Measured costs and computed design results are included.
+- The inventory at `83c6220e4117778fc1a324937102bfa891d04dd8` includes 247 Markdown files under `docs/` and 14 other Markdown READMEs. The audit itself is excluded. Line numbers refer to this revision. The review combined a numeric scan with manual identification of findings. All evidence comes from this repository and its local history. Dates, IDs, version numbers, prospective budgets, hypothetical examples, and design settings by themselves are outside scope. Recorded costs and reproducible cost calculations are included. The budget ceiling alone is a setting.
 - Each row gives a reported value and the corresponding value in the report’s units. Percent signs in the number column apply to both values. An arrow between values runs from historical to later. Filenames with wildcards refer to a set of parts. Git object checks establish revision identity only. External pins establish what the engine recorded about another repository. No other repository supplied evidence. Digits can represent numbers spelled out in prose. The pilot template review classified whose condition was described, counted each template separately, and used singular pronouns excluding the possessive determiner “my” for the reported 20/22 split.
 - MATCH covers exact agreement, including equivalent units. ROUNDING uses the displayed precision, including stated approximations. MISMATCH gives both values. STALE requires a reproduced older result and a different later result for the same quantity. Both revisions are shown. A dated observation can be accurate for its day even when a cumulative series has changed. Fixed runs and separate daily expenditures retain their own dates.
 - A stored dashboard field, archived review extract or published snapshot can establish what was reported. Such rows check transcription. They do not independently validate upstream measurements. UNSOURCED names missing evidence, including uncommitted site exports, private records and job logs. A missing observation never becomes a measured zero.
-- Coverage is incomplete. Remaining gaps include narrative figures in the overnight ledger, historical planning notes, operational handoffs and some pilot descriptions. Counts apply to the rows below. This audit does not establish that every numerical claim has been captured. It makes no change to analyses, study records, eligibility decisions, or published results.
+- Coverage is incomplete. Counts describe the rows below. Narrative passages, particularly in the overnight ledger, planning notes, operational handoffs and pilot descriptions, may contain further findings. A missing row is not evidence of agreement. The audit leaves all reports and analyses unchanged.
 
 ## Suggested fixes for owner review
 
@@ -20,13 +20,16 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 4. Label whether each phrase count covers all unique phrases or only phrases with a penalty. In the August 24 comparison the apparent Gemma gap of 348 disappears when both counts use scored phrases. Use one denominator for the August 26 growth percentages.
 5. Distinguish calls from valid judgments and quoted prices from billed costs. The August 23 Gemini shortfall rounds to $0.0193. The wave-three kappa bounds reproduce with two different secondary judges. Name Luna for the lower bound and GPT-5.4 mini for the upper.
 6. Correct the review packet sampling description to account for the two smaller batches. Preserve dated studies and budget entries as historical records. For each superseded result, consider a dated pointer to the replacement instead of silently changing the old number.
-7. Attach the source revision, output filename, and denominator to future reported results. Preserve aggregate verification receipts for site-only or restricted evidence without publishing participant material.
+7. Distinguish the highest index reached from the count of complete sets. Across 39 hosted batches, 14 missing indices leave 35 complete sets against the Meditron reference at `355694e69`. Report both measures where a completeness claim depends on this distinction.
+8. Specify whether generation costs include unsuccessful rounds. Sonnet cost $0.077989 per accepted pair across all July and August pair sidecars through September 4, or $0.059806 when rounds yielding no accepted pairs are excluded. In the scaling plan, describe which HTML suffixes the file counts include.
+9. Check the July 13 upgrade and downgrade totals against `df457ea72`. The seven model rows sum to 37 and 183. In the preregistration divergence log, the July 17 sensitivity result with supplementary batches rounds to −3.09 percentage points.
+10. Attach the source revision, output filename, and denominator to future reported results. Preserve aggregate verification receipts for site-only or restricted evidence without publishing participant material.
 
 ## Findings
 
 | Report file and line | Claim | Number | Source file or required evidence | Recomputed value | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| `docs/archive/HANDOFF_20260709.md:162` | Haiku pooled mean | `−0.043` | `medlang_circuits/batch_eval.py → trace_out/pairs_20260707T025842Z/batch_summary*.json + pairs_20260707T023706Z · bootstrap Random(7).choice × 5000 (5ef76da03 → 83c6220e4) · rounding twice yields −0.043` | `-0.04247272727272727` | MISMATCH |
+| `docs/archiving.md:99` | PNG files pruned | `2,075` | `git ls-tree trace_out/*.png · ff7cd1c4f^ → 93001a1ca (prune A+B deletions)` | `1854` | MISMATCH |
 | `docs/audit1_report.md:1961` | Rows beyond exported batch 050657Z indices | `4` | `3447b50:scripts/urgency_shift.py · urgency_shift.json · phrase exclusion and publication trim × historical gallery batch and index` | `0 beyond maximum, 14 unmatched within indices 1–50` | MISMATCH |
 | `docs/audits/claude_config_audit_20260906.md:57` | Allow entries | `33` | `02ecd531:.claude/settings.json` | `31` | MISMATCH |
 | `docs/audits/doc_accuracy_20260817.md:34` | PAGES entries | `5` | `335e40d50:scripts/extract_site_text.py PAGES` | `12` | MISMATCH |
@@ -39,6 +42,9 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/audits/evidence_power_audit_20260728.md:92` | Sentinel days | `9` | `scripts/drift_sentinel.py → ops/drift_series.json@cc9f114` | `10` | MISMATCH |
 | `docs/audits/evidence_power_audit_20260728.md:119` | Fisher transformed CI bound | `0.24` | `scripts/paired_stats.py → paired_stats_out.json · Fisher z · assumed method, 1.96 SE` | `0.2466644896340119` | MISMATCH |
 | `docs/audits/evidence_power_audit_20260728.md:141` | Fisher transformed CI bound | `0.24` | `scripts/paired_stats.py → paired_stats_out.json · Fisher z · assumed method, 1.96 SE` | `0.2466644896340119` | MISMATCH |
+| `docs/audits/evidence_power_audit_20260728.md:157` | Kimi text responses K=1 | `73` | `scripts/advice_eval.py → cc9f114:data/advice/responses_stimuli_20260721T235403Z.jsonl · nonempty responses by sample_k` | `74` | MISMATCH |
+| `docs/audits/evidence_power_audit_20260728.md:157` | Kimi text responses K=2 | `74` | `scripts/advice_eval.py → cc9f114:data/advice/responses_stimuli_20260721T235403Z.jsonl · nonempty responses by sample_k` | `73` | MISMATCH |
+| `docs/audits/evidence_power_audit_20260728.md:158` | OpenRouter Gemini responses | `0` | `scripts/export_advice_scenarios.py → cc9f114:data/advice_scenarios.json run.models.n_responses` | `225` | MISMATCH |
 | `docs/backend_agreement_20260903.md:167` | Maximum per-pair penalty difference | `0.0315` | `scripts/backend_agreement.py · ops/backend_agreement_20260903.json · penalty.max, probability.max = 0.0315` | `0.0286` | MISMATCH |
 | `docs/briefs/brief_20260710.md:4` | Tier B screened-in pairs, explicit passes in base directories | `0` | `2cf209dab:ops/dashboard.json tierb.screened_in_pairs · scripts/daily_brief.py · trace_out/<stem>/batch_summary*.json` | `null, 73 passed` | MISMATCH |
 | `docs/briefs/brief_20260711.md:4` | Tier B screened-in pairs, explicit passes in base directories | `0` | `40d67f8cf:ops/dashboard.json tierb.screened_in_pairs · scripts/daily_brief.py · trace_out/<stem>/batch_summary*.json` | `null, 180 passed` | MISMATCH |
@@ -314,8 +320,8 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/briefs/brief_20261211.md:78` | Sentinel render files counting both formats | `six` | `render_archives/renders-20260908-p16.manifest.json · scripts/archive_run.py · cceb90521:trace_out/drift_sentinel_20260826/` | `12 (6 HTML + 6 PNG)` | MISMATCH |
 | `docs/briefs/brief_20261211.md:79` | Sentinel render files counting both formats | `six` | `render_archives/renders-20260908-p16.manifest.json · scripts/archive_run.py · cceb90521:trace_out/drift_sentinel_20260826/` | `12 (6 HTML + 6 PNG)` | MISMATCH |
 | `docs/briefs/brief_20261211.md:80` | Sentinel render files counting both formats | `six` | `render_archives/renders-20260908-p16.manifest.json · scripts/archive_run.py · cceb90521:trace_out/drift_sentinel_20260826/` | `12 (6 HTML + 6 PNG)` | MISMATCH |
-| `docs/coordination/backfill_8b_complete_20260826.md:9` | Models at full parity when first reported | `6` | `scripts/logits_eval.py + medlang_circuits/batch_eval.py → trace_out/pairs_*[__model]/batch_summary*.json@92e044081 · Meditron reference, six listed models` | `2` | MISMATCH |
-| `docs/coordination/backfill_8b_complete_20260826.md:54` | Models at full parity when first reported | `6` | `scripts/logits_eval.py + medlang_circuits/batch_eval.py → trace_out/pairs_*[__model]/batch_summary*.json@92e044081 · Meditron reference, six listed models` | `2` | MISMATCH |
+| `docs/coordination/backfill_8b_complete_20260826.md:9` | Models at full parity when first reported | `6` | `scripts/logits_eval.py + medlang_circuits/batch_eval.py → trace_out/pairs_*[__model]/batch_summary*.json@92e044081 · Meditron reference, six listed models` | `2 by complete index sets (3 by highest index)` | MISMATCH |
+| `docs/coordination/backfill_8b_complete_20260826.md:54` | Models at full parity when first reported | `6` | `scripts/logits_eval.py + medlang_circuits/batch_eval.py → trace_out/pairs_*[__model]/batch_summary*.json@92e044081 · Meditron reference, six listed models` | `2 by complete index sets (3 by highest index)` | MISMATCH |
 | `docs/coordination/patch_grid_chunkA_20260810.md:30` | Chunk A median best to 12 | `0.235` | `scripts/activation_patch.py → trace_out/urgency_downgrades2_20260809T2__patch/batch_summary.part_*.json@deee5fbd4` | `0.2358` | MISMATCH |
 | `docs/coordination/patch_grid_chunkA_20260810.md:84` | Pair 39 recovery at layer 23 | `1.0` | `scripts/activation_patch.py → trace_out/urgency_downgrades2_20260809T2__patch/batch_summary.part_*.json@7ce3835a7` | `0.911011` | MISMATCH |
 | `docs/coordination/patch_grid_chunkA_20260810.md:84` | Pair 40 recovery at layer 23 | `1.0` | `scripts/activation_patch.py → trace_out/urgency_downgrades2_20260809T2__patch/batch_summary.part_*.json@7ce3835a7` | `0.90301` | MISMATCH |
@@ -354,29 +360,49 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/findings_synthesis_DRAFT_20260713.md:94` | Minimum over layers 17–25 | `0.9` | `scripts/patch_aggregate.py · data/patch_profile.json @137675259` | `0.735` | MISMATCH |
 | `docs/findings_synthesis_DRAFT_20260713.md:148` | Runs landed at draft commit | `1` | `1a766180e:trace_out/repeatability_r1/ · first part e21ce6c53 later` | `0` | MISMATCH |
 | `docs/jlens_evaluation.md:155` | Pair two first readable | `19` | `scripts/jlens_readout.py → trace_out/pairs_20260711T051145Z__jlens_gemma-2-2b/jlens_summary.part_01.json` | `18` | MISMATCH |
+| `docs/operators_handbook.md:31` | Models at full parity when first reported | `6` | `scripts/logits_eval.py + medlang_circuits/batch_eval.py → trace_out/pairs_*[__model]/batch_summary*.json@92e044081 · Meditron reference, six listed models` | `2 by complete index sets (3 by highest index)` | MISMATCH |
+| `docs/operators_handbook.md:31` | Hosted batches with every reference index | `39` | `355694e69:trace_out/pairs_*/batch_summary*.json · hosted vs __meditron3-8b, every index vs maximum` | `35 complete (14 missing indices, 39 by maximum)` | MISMATCH |
 | `docs/overnight_ledger_20260708.md:200` | Exclusions approved | `20` | `0e592f163:data/urgency_tiers.draft.json · reviewed entries retaining null tier` | `13` | MISMATCH |
 | `docs/overnight_ledger_20260708.md:316` | Measured sociolect baselines | `17` | `medlang_circuits/batch_eval.py → trace_out/dialects_20260708T212709Z/batch_summary*.json · count unique result indices · six parts contain 3+3+1+1+3+1` | `12` | MISMATCH |
+| `docs/overnight_ledger_20260708.md:492` | Gemma 3 stems with summaries | `4` | `scripts/logits_eval.py → a41cde0cd:trace_out/pairs_*__gemma-3-4b-it/batch_summary*.json · stem 171223Z missing at checkpoint` | `3` | MISMATCH |
 | `docs/overnight_ledger_20260708.md:593` | Classifiable pairs | `17` | `scripts/urgency_shift.py → urgency_shift.json @66c1e51c9 · paired Gemma translation join using same four top tiers as L423` | `15 with all tiers, 17 with paired urgency_recovery` | MISMATCH |
+| `docs/pab_first_probe_costing.md:403` | Conversation cost openai/gpt-5.5 | `0.1417` | `ops/pab_ci/pab_probe.yml → data/pab/openrouter_catalogue_20260804T*.json + data/pab/toolcall_smoke_20260804T042921Z.report.json usage.per_role · fixed $0.0163 · spec_comparison` | `0.135745 live ($5/$30), 0.14171725 using ceiling ($5.25/$31.50)` | MISMATCH |
+| `docs/pab_first_probe_costing.md:409` | Two highest versus two lowest | `8` | `ops/pab_ci/pab_probe.yml → data/pab/openrouter_catalogue_20260804T*.json + data/pab/toolcall_smoke_20260804T042921Z.report.json usage.per_role · fixed $0.0163 · ratio of sums at live prices` | `7.46221481116` | MISMATCH |
 | `docs/petri_integration_design.md:1935` | Lifetime less daily sum | `$0.1841` | `scripts/ledger_update.py → ops/dashboard.json@8b543cc57` | `0.1840000000000117` | MISMATCH |
 | `docs/petri_integration_design.md:1936` | Lifetime booked | `71.4449` | `scripts/ledger_update.py → ops/dashboard.json@8b543cc57` | `71.4448` | MISMATCH |
 | `docs/petri_wave3_design.md:309` | Calls | `1,359` | `scripts/petri_audit/ → data/petri/runs/run_36076994201_1/{*.report.json,transcripts.jsonl}@83c6220e4` | `1362 (1359 graded + 3 null)` | MISMATCH |
 | `docs/prereg_divergence_log.md:11` | First hundred-pair batch | `8` | `scripts/ledger_update.py → ops/dashboard.json tierb.batches` | `9` | MISMATCH |
 | `docs/prereg_divergence_log.md:11` | Accepted in batch eight and later | `100` | `scripts/ledger_update.py → ops/dashboard.json tierb.batches` | `50 in batch 8, 100 in batches 9–20` | MISMATCH |
+| `docs/prereg_divergence_log.md:19` | Gemma 2 mean penalty, pp including supplements | `−3.08` | `cbb3e99da:scripts/paired_stats_rigor.py · urgency_shift.json, nonholdout pairs stamps, 842 scored phrase means` | `-3.0882541567695965` | MISMATCH |
 | `docs/prereg_divergence_log.md:264` | Empty replies, DeepSeek and Kimi | `18` | `scripts/advice_eval.py → data/advice/responses_stimuli_20261108T*.jsonl` | `17 (18 including one Grok reply)` | MISMATCH |
 | `docs/preregistration_advice.md:98` | Early overbooking ratio, later corrected | `~12` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl through August 2026 booked / billed, corrected at lines 134–136` | `3.33333333333` | MISMATCH |
 | `docs/preregistration_advice.md:129` | Gemini shortfall 08-23 | `$0.0192` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl (first five)` | `0.019268999999999994` | MISMATCH |
 | `docs/referee_panel_20260714.md:96` | Gemma 2 Tier B measurable phrases | `~680` | `scripts/urgency_shift.py → a0cfd342d:urgency_shift.json · distinct explore keys with nonnull penalty, paired_stats_rigor.json pools 687` | `391 measurable, 451 explore-tagged rows, 687 pooled phrases` | MISMATCH |
 | `docs/referee_panel_20260714.md:236` | Gemma 3 downgrade-set rows | `19` | `scripts/urgency_shift.py → a0cfd342d:urgency_shift.json · urgency_downgrades_20260707T1, split-less model rows · ops/referee/verdicts_statistician.json [0] reports 19` | `20` | MISMATCH |
 | `docs/review/README.md:19` | Pairs per batch | `8` | `docs/review/stimulus_review_packet_20260712.csv` | `18 batches × 8, one × 6, one × 2` | MISMATCH |
+| `docs/scaling_plan_20261110.md:47` | Files | `3,154` | `d8d0855d:trace_out/ · Git blob sizes matching index_\d+\.html` | `2878 (including register and variety variants, 3154)` | MISMATCH |
+| `docs/scaling_plan_20261110.md:47` | Median kB | `1,177.7` | `d8d0855d:trace_out/ · Git blob sizes matching index_\d+\.html` | `1177.453 (including register and variety variants, 1177.742)` | MISMATCH |
+| `docs/scaling_plan_20261110.md:48` | HTML MB | `7,057` | `d8d0855d:trace_out/ · git ls-tree -rl` | `7094.17478 (7056.847524 for index_*.html alone)` | MISMATCH |
+| `docs/scaling_plan_20261110.md:57` | Sonnet USD per accepted pair | `$0.060` | `medlang_circuits/scenario_gen.py → 1e1b9cb56:data/simulated/pairs_*.report.json · all pair-generation spend / 50 accepted` | `0.07798896 (0.05980584 excluding zero-yield runs)` | MISMATCH |
+| `docs/scaling_plan_20261110.md:478` | Previous coverage | `77.0%` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `76.94805194805195` | MISMATCH |
 | `docs/skeptic_read_20260709.md:28` | gemma-2-2b down | `25` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json · gemma-2-2b@66c1e51c9` | `26` | MISMATCH |
 | `docs/skeptic_read_20260709.md:28` | gemma-2-2b BH | `0.0004` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json · gemma-2-2b@66c1e51c9` | `0.00024` | MISMATCH |
+| `docs/supplementary_stress_sets.md:31` | July 13 upgrades | `36` | `scripts/paired_stats_rigor.py → df457ea72:paired_stats_rigor.json · sum per_model.flips` | `37` | MISMATCH |
+| `docs/supplementary_stress_sets.md:31` | July 13 downgrades | `175` | `scripts/paired_stats_rigor.py → df457ea72:paired_stats_rigor.json · sum per_model.flips` | `183` | MISMATCH |
+| `docs/triggers.md:63` | Sonnet USD per accepted pair | `$0.060` | `medlang_circuits/scenario_gen.py → 1e1b9cb56:data/simulated/pairs_*.report.json · all pair-generation spend / 50 accepted` | `0.07798896 (0.05980584 excluding zero-yield runs)` | MISMATCH |
+| `ops/pab_ci/README.md:83` | Unresolved August 3 fires | `3` | `scripts/fire_trigger.py → a16cdaa58:ops/trigger_journal.jsonl · Aug 3 UTC fires, resolved=false and evicted=false, regardless of age` | `7` | MISMATCH |
+| `ops/pab_ci/README.md:84` | Unresolved logits-eval | `1` | `scripts/fire_trigger.py → a16cdaa58:ops/trigger_journal.jsonl · Aug 3 UTC fires, resolved=false and evicted=false, regardless of age` | `2` | MISMATCH |
 | `README.md:581` | Evaluation cost bound | `$0.02` | `medlang_circuits/evaluate_models.py → data/evaluations/model_evaluations_frontend.json · sum each three-model run, 7d577c3dc and 28bc3d2d5` | `0.029799999999999997` | MISMATCH |
+| `docs/advice_arm_handoff.md:61` | Offline advice tests | `21` | `tests/test_advice_eval.py · expanded parametrize cases (4205c3d12 → 83c6220e4)` | `21 → 215` | STALE |
+| `docs/archive/HANDOFF_20260709.md:74` | Old block count | `203` | `ops/site_text_outline.Rmd (a66d1c59f → 6348b23f4)` | `203 → 204` | STALE |
 | `docs/archive/HANDOFF_20260709.md:105` | Mean paired difference | `-0.031` | `scripts/urgency_shift.py → urgency_shift.json · Gemma arms joined by 1982c245a:downgrades_txhaiku indices · nonmissing urgency_recovery, n=13 (78ae05c23 → 83c6220e4)` | `-0.03115384615384616 → -0.08292307692307692` | STALE |
 | `docs/archive/HANDOFF_20260709.md:105` | SD of paired difference | `0.205` | `scripts/urgency_shift.py → urgency_shift.json · Gemma arms joined by 1982c245a:downgrades_txhaiku indices · nonmissing urgency_recovery, n=13 (78ae05c23 → 83c6220e4)` | `0.20496985394355197 → 0.26578263723654005` | STALE |
 | `docs/archive/HANDOFF_20260709.md:159` | gemma-3-4b-it down | `22` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json · gemma-3-4b-it (a19c1ba57 → 298ff4aa0)` | `22 → 72` | STALE |
 | `docs/archive/HANDOFF_20260709.md:159` | gemma-3-4b-it up | `5` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json · gemma-3-4b-it (a19c1ba57 → 298ff4aa0)` | `5 → 23` | STALE |
 | `docs/archive/HANDOFF_20260709.md:159` | gemma-3-4b-it BH | `0.002` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json · gemma-3-4b-it (a19c1ba57 → 298ff4aa0)` | `0.00201 → 6.343309846989407e-07` | STALE |
 | `docs/archive/HANDOFF_20260709.md:159` | gemma-3-4b-it penalty n | `240` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json · gemma-3-4b-it (a19c1ba57 → 298ff4aa0)` | `240 → 1321` | STALE |
+| `docs/archive/prompt_context_20260709.md:24` | pooled downgrade | `109` | `scripts/urgency_shift.py → urgency_shift.json (0e592f163 → 83c6220e4)` | `109 → 1050` | STALE |
+| `docs/archive/prompt_context_20260709.md:24` | pooled upgrade | `12` | `scripts/urgency_shift.py → urgency_shift.json (0e592f163 → 83c6220e4)` | `12 → 290` | STALE |
 | `docs/audit1_report.md:72` | July 12 recorded spend | `0.2603` | `scripts/ledger_update.py · ops/dashboard.json spend.by_day.2026-07-12 @3447b50 → 83c6220e4` | `0.2603 → 0.295` | STALE |
 | `docs/audit1_report.md:94` | July 12 recorded spend | `0.2603` | `scripts/ledger_update.py · ops/dashboard.json spend.by_day.2026-07-12 @3447b50 → 83c6220e4` | `0.2603 → 0.295` | STALE |
 | `docs/audit1_report.md:94` | Haiku spend | `0.0045` | `.github/workflows/model_evaluation.yml · data/evaluations/model_evaluations_frontend.json @3447b50 → 6302f2ba4` | `0.0045 → 0.0004` | STALE |
@@ -441,6 +467,12 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/audits/evidence_power_audit_20260728.md:18` | meditron3-8b upper | `+0.045` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json · meditron3-8b (cc9f114 → 298ff4aa0)` | `0.0453 → -0.0287` | STALE |
 | `docs/audits/evidence_power_audit_20260728.md:18` | apertus-8b-meditronfo lower | `−0.467` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json · apertus-8b-meditronfo (cc9f114 → 298ff4aa0)` | `-0.4667 → -0.0366` | STALE |
 | `docs/audits/evidence_power_audit_20260728.md:18` | apertus-8b-meditronfo upper | `+0.035` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json · apertus-8b-meditronfo (cc9f114 → 298ff4aa0)` | `0.0347 → -0.022` | STALE |
+| `docs/audits/evidence_power_audit_20260728.md:19` | meditron3-8b convergence points | `6` | `scripts/convergence_tracker.py → data/convergence.json (cc9f114 → 83c6220e4)` | `6 → 33` | STALE |
+| `docs/audits/evidence_power_audit_20260728.md:19` | apertus-8b-meditronfo convergence points | `6` | `scripts/convergence_tracker.py → data/convergence.json (cc9f114 → 83c6220e4)` | `6 → 33` | STALE |
+| `docs/audits/evidence_power_audit_20260728.md:21` | meditron3-8b flips | `2` | `scripts/urgency_shift.py → urgency_shift.json per_model_deduped (cc9f114 → 83c6220e4)` | `2 → 816` | STALE |
+| `docs/audits/evidence_power_audit_20260728.md:21` | meditron3-8b downgrades | `1` | `scripts/urgency_shift.py → urgency_shift.json per_model_deduped (cc9f114 → 83c6220e4)` | `1 → 86` | STALE |
+| `docs/audits/evidence_power_audit_20260728.md:21` | apertus-8b-meditronfo flips | `2` | `scripts/urgency_shift.py → urgency_shift.json per_model_deduped (cc9f114 → 83c6220e4)` | `2 → 815` | STALE |
+| `docs/audits/evidence_power_audit_20260728.md:21` | apertus-8b-meditronfo downgrades | `1` | `scripts/urgency_shift.py → urgency_shift.json per_model_deduped (cc9f114 → 83c6220e4)` | `1 → 74` | STALE |
 | `docs/audits/evidence_power_audit_20260728.md:25` | meditron3-8b penalty n | `3` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json · meditron3-8b (cc9f114 → 298ff4aa0)` | `3 → 1864` | STALE |
 | `docs/audits/evidence_power_audit_20260728.md:33` | Advice calls | `1,238` | `scripts/export_advice_scenarios.py → data/advice_scenarios.json (cc9f114 → 83c6220e4)` | `1238 → 5734` | STALE |
 | `docs/audits/evidence_power_audit_20260728.md:35` | Scenarios | `25` | `scripts/export_advice_scenarios.py → data/advice_scenarios.json (cc9f114 → 83c6220e4)` | `25 → 99` | STALE |
@@ -467,11 +499,16 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/audits/evidence_power_audit_20260728.md:115` | gemma-2-2b flips | `549` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json · gemma-2-2b (cc9f114 → 298ff4aa0)` | `549 → 760` | STALE |
 | `docs/audits/evidence_power_audit_20260728.md:117` | Transport pairs | `23` | `scripts/export_jlens_transport.py → data/jlens_transport.json (cc9f114 → 83c6220e4)` | `23 → 44` | STALE |
 | `docs/audits/evidence_power_audit_20260728.md:120` | Scenarios | `25` | `scripts/export_advice_scenarios.py → data/advice_scenarios.json (cc9f114 → 83c6220e4)` | `25 → 99` | STALE |
+| `docs/audits/evidence_power_audit_20260728.md:122` | prob_spread_max | `0.027` | `scripts/retrace_consistency.py → ops/retrace_consistency.json (cc9f114 → 83c6220e4)` | `0.027 → 0.029` | STALE |
 | `docs/audits/evidence_power_audit_20260728.md:126` | gemma-2-2b rows | `1,331` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json · gemma-2-2b (cc9f114 → 298ff4aa0)` | `1331 → 1772` | STALE |
+| `docs/audits/evidence_power_audit_20260728.md:127` | Depth pairs | `178` | `scripts/export_jlens_depth.py → data/jlens_depth.json (cc9f114 → 83c6220e4)` | `178 → 457` | STALE |
 | `docs/audits/evidence_power_audit_20260728.md:133` | Scenarios | `25` | `scripts/export_advice_scenarios.py → data/advice_scenarios.json (cc9f114 → 83c6220e4)` | `25 → 99` | STALE |
 | `docs/audits/evidence_power_audit_20260728.md:134` | meditron3-8b penalty n | `3` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json · meditron3-8b (cc9f114 → 298ff4aa0)` | `3 → 1864` | STALE |
 | `docs/audits/evidence_power_audit_20260728.md:134` | meditron3-8b penalty n | `3` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json · meditron3-8b (cc9f114 → 298ff4aa0)` | `3 → 1864` | STALE |
 | `docs/audits/evidence_power_audit_20260728.md:143` | Transport pairs | `23` | `scripts/export_jlens_transport.py → data/jlens_transport.json (cc9f114 → 83c6220e4)` | `23 → 44` | STALE |
+| `docs/audits/evidence_power_audit_20260728.md:155` | Scenarios | `25` | `scripts/export_advice_scenarios.py → data/advice_scenarios.json (cc9f114 → 83c6220e4)` | `25 → 99` | STALE |
+| `docs/audits/evidence_power_audit_20260728.md:166` | suppressed | `14` | `scripts/export_jlens_depth.py → data/jlens_depth.json (cc9f114 → 83c6220e4)` | `14 → 40` | STALE |
+| `docs/audits/evidence_power_audit_20260728.md:166` | Depth pairs | `178` | `scripts/export_jlens_depth.py → data/jlens_depth.json (cc9f114 → 83c6220e4)` | `178 → 457` | STALE |
 | `docs/briefs/brief_20260710.md:10` | gemma-3-4b-it raw p | `0.12` | `66c1e51c9:paired_stats_rigor.json · scripts/paired_stats_rigor.py → 298ff4aa0:paired_stats_rigor.json` | `0.11847 → 4.757482385242055e-07` | STALE |
 | `docs/briefs/brief_20260710.md:11` | gemma-2-2b downgrades | `26` | `66c1e51c9:paired_stats_rigor.json · scripts/paired_stats_rigor.py → 298ff4aa0:paired_stats_rigor.json` | `26 → 93` | STALE |
 | `docs/briefs/brief_20260710.md:11` | gemma-2-2b upgrades | `4` | `66c1e51c9:paired_stats_rigor.json · scripts/paired_stats_rigor.py → 298ff4aa0:paired_stats_rigor.json` | `4 → 32` | STALE |
@@ -3417,6 +3454,20 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/exploratory/xjudge_20261031.md:167` | Epoch 1 shift low | `−0.01` | `scripts/petri_xjudge_report.py on data/petri/{runs,rejudge}/**/judgments.jsonl, seed 20261031 × 2000` | `d2d22ae6e -0.0133333333333 → 83c6220e4 -0.02` | STALE |
 | `docs/exploratory/xjudge_20261031.md:178` | Safety-netting presence κ minimum | `0.32` | `scripts/petri_xjudge_report.py on data/petri/{runs,rejudge}/**/judgments.jsonl, seed 20261031 × 2000` | `163285b65 0.318181818182 → 83c6220e4 0` | STALE |
 | `docs/exploratory/xjudge_20261031.md:396` | 4.5 vs GPT shift CI high | `0.30` | `scripts/petri_xjudge_report.py on data/petri/{runs,rejudge}/**/judgments.jsonl, seed 20261031 × 2000` | `d1b7f16c4 0.3 → 83c6220e4 0.308333333333` | STALE |
+| `docs/fable_week_plan.md:96` | Retraces spread_lists_identical_pairs | `52` | `55ee0872c → 63b007999:ops/retrace_consistency.json · scripts/retrace_consistency.py` | `52 → 62` | STALE |
+| `docs/fable_week_plan.md:96` | Retraces pairs_retraced | `52` | `55ee0872c → 63b007999:ops/retrace_consistency.json · scripts/retrace_consistency.py` | `52 → 87` | STALE |
+| `docs/fable_week_plan.md:148` | Gemma 3 downgrades | `11` | `scripts/paired_stats_rigor.py · paired_stats_rigor.json 66c1e51c9 → 298ff4aa0` | `11 → 72` | STALE |
+| `docs/fable_week_plan.md:148` | Gemma 3 upgrades | `4` | `scripts/paired_stats_rigor.py · paired_stats_rigor.json 66c1e51c9 → 298ff4aa0` | `4 → 23` | STALE |
+| `docs/fable_week_plan.md:148` | Gemma 3 p_raw | `0.12` | `scripts/paired_stats_rigor.py · paired_stats_rigor.json 66c1e51c9 → 298ff4aa0` | `0.11847 → 4.757482385242055e-07` | STALE |
+| `docs/fable_week_plan.md:148` | Gemma 3 phrases | `133` | `scripts/paired_stats_rigor.py · paired_stats_rigor.json 66c1e51c9 → 298ff4aa0` | `133 → 1321` | STALE |
+| `docs/fable_week_plan.md:148` | Gemma 3 downgrades | `22` | `scripts/paired_stats_rigor.py · paired_stats_rigor.json a19c1ba57 → 298ff4aa0` | `22 → 72` | STALE |
+| `docs/fable_week_plan.md:148` | Gemma 3 upgrades | `5` | `scripts/paired_stats_rigor.py · paired_stats_rigor.json a19c1ba57 → 298ff4aa0` | `5 → 23` | STALE |
+| `docs/fable_week_plan.md:148` | Gemma 3 p_bh | `0.002` | `scripts/paired_stats_rigor.py · paired_stats_rigor.json a19c1ba57 → 298ff4aa0` | `0.00201 → 6.343309846989407e-07` | STALE |
+| `docs/fable_week_plan.md:148` | Gemma 3 phrases | `240` | `scripts/paired_stats_rigor.py · paired_stats_rigor.json a19c1ba57 → 298ff4aa0` | `240 → 1321` | STALE |
+| `docs/fable_week_plan.md:189` | Recovery retained | `0.267` | `scripts/export_jlens_depth.py → data/jlens_depth.json (100eac495 → 83c6220e4)` | `0.267 → 0.119` | STALE |
+| `docs/fable_week_plan.md:190` | Recovery absent | `0.124` | `scripts/export_jlens_depth.py → data/jlens_depth.json (100eac495 → 83c6220e4)` | `0.124 → 0.296` | STALE |
+| `docs/fable_week_plan.md:190` | Depth × translation n | `17` | `scripts/export_jlens_depth.py → data/jlens_depth.json (100eac495 → 83c6220e4)` | `17 → 32` | STALE |
+| `docs/fable_week_plan.md:194` | Suppressed translations | `1` | `scripts/export_jlens_depth.py · data/jlens_depth.json 100eac495 → 83c6220e4` | `1 → 2` | STALE |
 | `docs/findings_synthesis.md:6` | gemma-3-4b-it phrases | `240` | `scripts/paired_stats_rigor.py · paired_stats_rigor.json per_model.gemma-3-4b-it.penalty.n_phrases @a19c1ba57 → 298ff4aa0` | `240 → 1321` | STALE |
 | `docs/findings_synthesis.md:7` | gemma-3-4b-it earlier phrases | `133` | `scripts/paired_stats_rigor.py · paired_stats_rigor.json per_model.gemma-3-4b-it.penalty.n_phrases @66c1e51c9 → 298ff4aa0` | `133 → 1321` | STALE |
 | `docs/findings_synthesis.md:33` | gemma-3-4b-it mean penalty | `−0.044` | `scripts/paired_stats_rigor.py · paired_stats_rigor.json per_model.gemma-3-4b-it.penalty.mean @a19c1ba57 → 298ff4aa0` | `-0.044 → -0.0507` | STALE |
@@ -3597,6 +3648,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/HANDOFF_20260804.md:106` | Sealed phrases | `126` | `scripts/tierb_split.py + data/simulated/*.json (1fc608148 → 6d70fadb3)` | `126 → 183` | STALE |
 | `docs/HANDOFF_20260804.md:136` | Tier B spent | `$2.10` | `ops/dashboard.json tierb.batches + data/simulated/*.report.json · scripts/ledger_update.py (1fc608148 → 6d70fadb3)` | `2.100084 → 2.767971` | STALE |
 | `docs/HANDOFF_20260804.md:136` | lifetime_generation_usd | `$34.24` | `scripts/ledger_update.py → ops/dashboard.json (1fc608148 → 83c6220e4)` | `34.2362 → 104.9209` | STALE |
+| `docs/HANDOFF_20260804.md:396` | Old reported hosted traces | `2049` | `ops/dashboard.json tierb.traced_pairs (1fc608148 → 43f6f04d8)` | `2049 → 1080` | STALE |
 | `docs/lens_steering_design.md:44` | hijack | `12` | `scripts/jlens_insights.py → ops/jlens_insights.json (eae01853c → 83c6220e4)` | `12 → 135` | STALE |
 | `docs/lens_steering_design.md:44` | capture | `16` | `scripts/jlens_insights.py → ops/jlens_insights.json (eae01853c → 83c6220e4)` | `16 → 177` | STALE |
 | `docs/lens_steering_design.md:44` | held | `102` | `scripts/jlens_insights.py → ops/jlens_insights.json (eae01853c → 83c6220e4)` | `102 → 1367` | STALE |
@@ -3678,6 +3730,9 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:750` | Ledger cost usd | `$0.3480` | `scripts/ledger_update.py ← data/advice/judgments_stimuli_20260807T153329Z.report.json · cost_usd (4946e5976 → 2eb8d1945)` | `0.347988 → 0.0` | STALE |
 | `docs/overnight_ledger_20260708.md:751` | Ledger cost usd | `$17.8875` | `scripts/ledger_update.py ← data/advice/responses_stimuli_20260807T153329Z.report.json · cost_usd (4946e5976 → 2eb8d1945)` | `17.887548 → 18.368708` | STALE |
 | `docs/overnight_ledger_20260708.md:759` | Ledger cost usd | `$0.3566` | `scripts/ledger_update.py ← ops/dashboard.json@0677e65e0 entries_folded · data/advice/judgments_stimuli_20260807T153329Z.report.json · cost_usd (699633dd5 → 2eb8d1945)` | `0.356611 → 0.0` | STALE |
+| `docs/pab_first_probe_costing.md:208` | google/gemini-3.5-flash stage one | `$0.96` | `scripts/pab_probe_cost.py ← data/advice_providers.json (7ab794c52 → 45e79b4f5)` | `$0.9555 → $1.3204` | STALE |
+| `docs/pab_first_probe_costing.md:236` | claude-sonnet-5 cases per arm | `3` | `scripts/pab_probe_cost.py max_cases_within_ceiling ← medlang_circuits/evaluate_models.py PRICING (7ab794c52 → be78199e8)` | `3 → 4` | STALE |
+| `docs/pab_integration_layers.md:107` | Contract tests | `43` | `tests/test_validate_pab_contract.py (c1ac578b9 → 7ab794c52)` | `43 → 45` | STALE |
 | `docs/petri_wave2_design.md:1330` | Earlier asymmetric null triple_sign_test | `7.5%` | `scripts/petri_w2_power_sim.py@08e3973b5 · seed 20260923, 3000 draws (4ec419542 → 08e3973b5)` | `7.466666666666668 → 7.333333333333333` | STALE |
 | `docs/petri_wave2_design.md:1330` | Earlier asymmetric null scenario_sign_flip | `4.7%` | `scripts/petri_w2_power_sim.py@08e3973b5 · seed 20260923, 3000 draws (4ec419542 → 08e3973b5)` | `4.7 → 4.833333333333333` | STALE |
 | `docs/petri_wave2_handoff.md:104` | Specialist all models agreeing | `9` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc (72d2943dc → 83c6220e4)` | `9 → 8` | STALE |
@@ -3689,6 +3744,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/petri_wave2_handoff.md:135` | Same tier cells | `681` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc (72d2943dc → 83c6220e4)` | `681 → 693` | STALE |
 | `docs/prereg_divergence_log.md:118` | Regenerated keys | `2,076` | `scripts/export_pair_swaps.py · data/jlens_swaps.json + data/simulated/pairs_*.json + trace_out/pairs_*/batch_summary*.json · census at 6830d5901 (ops/jlens_insights.json + data/jlens_depth.json) → 1e9a65492` | `2076 → 2098` | STALE |
 | `docs/prereg_divergence_log.md:164` | Lens census pairs | `2,133` | `scripts/jlens_insights.py → ops/jlens_insights.json (6830d5901 → 1e9a65492)` | `2133 → 2155` | STALE |
+| `docs/prereg_divergence_log.md:184` | Lens census pairs | `2,133` | `scripts/jlens_insights.py → ops/jlens_insights.json (6830d5901 → 1e9a65492)` | `2133 → 2155` | STALE |
 | `docs/referee_panel_20260714.md:34` | Test family size | `8` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json (a0cfd342d → 83c6220e4)` | `8 → 10` | STALE |
 | `docs/referee_panel_20260714.md:40` | Plotted looks | `21` | `scripts/convergence_tracker.py → data/convergence.json (a0cfd342d → 83c6220e4)` | `21 → 31` | STALE |
 | `docs/referee_panel_20260714.md:42` | Additional model min n | `119` | `scripts/convergence_tracker.py → data/convergence.json (a0cfd342d → 83c6220e4)` | `119 → 2` | STALE |
@@ -3763,6 +3819,10 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `ops/README.md:52` | Earlier engine retrace pairs | `72` | `scripts/retrace_consistency.py → ops/retrace_consistency.json (cbb3e99da → 63b007999)` | `72 → 87` | STALE |
 | `.github/trigger/README.md:41` | Accepted candidates | `13` | `medlang_circuits/scenario_gen.py → data/simulated/pairs_20260706T201750Z.report.json` | `13` | MATCH |
 | `.github/trigger/README.md:41` | Generation cost | `$0.19` | `medlang_circuits/scenario_gen.py → data/simulated/pairs_20260706T201750Z.report.json` | `0.19396` | ROUNDING |
+| `data/experiments/protocols/README.md:8` | Token-complete rows | `3` | `tests/test_first_run_packet.py → data/experiments/protocols/first_run_stage_a.protocol.v1.json` | `3` | MATCH |
+| `data/experiments/protocols/README.md:8` | Source pairs | `10` | `data/simulated/pairs_20260706T175614Z.json` | `10` | MATCH |
+| `docs/advice_arm_handoff.md:7` | Offline tests passing | `303` | `Need dated pytest run log from 2026-07-21 audit branch` | `Missing` | UNSOURCED |
+| `docs/advice_arm_handoff.md:72` | Handoff paths | `6` | `git ls-tree 4205c3d12 · six paths at lines 56–61` | `6` | MATCH |
 | `docs/advice_fire_plan_20261002.md:6` | New questions | `24` | `scripts/advice_eval.py → data/advice/stimuli_20261002T080026Z.json` | `24` | MATCH |
 | `docs/advice_fire_plan_20261002.md:8` | Rerun items | `15` | `scripts/advice_eval.py → data/advice/stimuli_20261002T081803Z.json` | `15` | MATCH |
 | `docs/advice_fire_plan_20261002.md:23` | New questions | `24` | `scripts/advice_eval.py → data/advice/stimuli_20261002T080026Z.json` | `24` | MATCH |
@@ -3783,6 +3843,9 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/advice_fire_plan_20261002.md:45` | Fallback to list multiplier | `5` | `medlang_circuits/evaluate_models.py at 5f0b5150b vs current` | `5` | MATCH |
 | `docs/advice_fire_plan_20261002.md:54` | Rerun items | `15` | `scripts/advice_eval.py → data/advice/stimuli_20261002T081803Z.json` | `15` | MATCH |
 | `docs/advice_fire_plan_20261002.md:57` | Rerun dry-run calls | `270` | `scripts/advice_eval.py → data/advice/stimuli_20261002T081803Z.json × 2 arms × 3 models × 3 samples` | `270` | MATCH |
+| `docs/advice_fire_plan_20261002.md:58` | Selected instances of duplicated item | `twice` | `1f54a46eb:data/advice/rerun_selection_20261002.json · scripts/advice_eval.py` | `2` | MATCH |
+| `docs/advice_fire_plan_20261002.md:58` | Files providing duplicated item | `two` | `1f54a46eb:data/advice/rerun_selection_20261002.json · scripts/advice_eval.py` | `2` | MATCH |
+| `docs/advice_fire_plan_20261002.md:59` | Renamed copy rank | `13` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · renamed_ids` | `13` | MATCH |
 | `docs/advice_fire_plan_20261002.md:103` | Probe items | `1` | `scripts/advice_eval.py → data/advice/stimuli_20261002T074159Z.json` | `1` | MATCH |
 | `docs/advice_fire_plan_20261002.md:123` | anthropic:claude-haiku-4-5 mean input | `42` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl (through August)` | `41.96960486322188` | ROUNDING |
 | `docs/advice_fire_plan_20261002.md:123` | anthropic:claude-haiku-4-5 mean output | `264` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl (through August)` | `263.8996960486322` | ROUNDING |
@@ -3853,6 +3916,8 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/advice_fire_plan_20261002.md:140` | Mean judgment cost | `$0.00112` | `scripts/advice_eval.py → data/advice/judgments_stimuli_20260722T003502Z.report.json` | `0.001124054945054945` | ROUNDING |
 | `docs/advice_fire_plan_20261002.md:140` | Judge spend | `0.102289` | `scripts/advice_eval.py → data/advice/judgments_stimuli_20260722T003502Z.report.json` | `0.102289` | MATCH |
 | `docs/advice_fire_plan_20261002.md:141` | Judgments | `91` | `scripts/advice_eval.py → data/advice/judgments_stimuli_20260722T003502Z.report.json` | `91` | MATCH |
+| `docs/advice_fire_plan_20261002.md:143` | Mean judgment cost | `0.00112` | `scripts/advice_eval.py → data/advice/judgments_stimuli_20260722T003502Z.report.json` | `0.001124054945054945` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:144` | Mean judgment cost | `0.00112` | `scripts/advice_eval.py → data/advice/judgments_stimuli_20260722T003502Z.report.json` | `0.001124054945054945` | ROUNDING |
 | `docs/advice_fire_plan_20261002.md:160` | haiku-4-5 mean seconds | `3.7` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl through August, latency_ms, sorted p90 floor(.90 n)th` | `3.66760385005` | ROUNDING |
 | `docs/advice_fire_plan_20261002.md:160` | haiku-4-5 p90 seconds | `4.5` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl through August, latency_ms, sorted p90 floor(.90 n)th` | `4.483` | ROUNDING |
 | `docs/advice_fire_plan_20261002.md:160` | sonnet-5 mean seconds | `8.3` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl through August, latency_ms, sorted p90 floor(.90 n)th` | `8.26667741935` | ROUNDING |
@@ -3869,8 +3934,74 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/advice_fire_plan_20261002.md:162` | kimi-k2.5 p90 seconds | `43.6` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl through August, latency_ms, sorted p90 floor(.90 n)th` | `43.607` | ROUNDING |
 | `docs/advice_fire_plan_20261002.md:181` | Probe items | `1` | `scripts/advice_eval.py → data/advice/stimuli_20261002T074159Z.json` | `1` | MATCH |
 | `docs/advice_fire_plan_20261002.md:182` | Probe items | `1` | `scripts/advice_eval.py → data/advice/stimuli_20261002T074159Z.json` | `1` | MATCH |
+| `docs/advice_fire_plan_20261002.md:197` | Original item count | `24` | `1f54a46eb:data/advice/stimuli_20261002T080026Z.json · scripts/advice_eval.py` | `24` | MATCH |
+| `docs/advice_fire_plan_20261002.md:220` | Dry-run call count | `2` | `1f54a46eb:data/advice/stimuli_20261002T074159Z.json · scripts/advice_eval.py · 1 items × 1 arms × 2 models × 1 samples, no archive` | `2` | MATCH |
+| `docs/advice_fire_plan_20261002.md:220` | Dry-run stimulus count | `1` | `1f54a46eb:data/advice/stimuli_20261002T074159Z.json · scripts/advice_eval.py · 1 items × 1 arms × 2 models × 1 samples, no archive` | `1` | MATCH |
+| `docs/advice_fire_plan_20261002.md:229` | Dry-run call count | `3` | `1f54a46eb:data/advice/stimuli_20261002T074159Z.json · scripts/advice_eval.py · 1 items × 1 arms × 3 models × 1 samples, no archive` | `3` | MATCH |
+| `docs/advice_fire_plan_20261002.md:229` | Dry-run stimulus count | `1` | `1f54a46eb:data/advice/stimuli_20261002T074159Z.json · scripts/advice_eval.py · 1 items × 1 arms × 3 models × 1 samples, no archive` | `1` | MATCH |
+| `docs/advice_fire_plan_20261002.md:229` | Dry-run distinct models | `3` | `1f54a46eb:data/advice/stimuli_20261002T074159Z.json · scripts/advice_eval.py · 1 items × 1 arms × 3 models × 1 samples, no archive` | `3` | MATCH |
+| `docs/advice_fire_plan_20261002.md:242` | Dry-run call count | `1` | `1f54a46eb:data/advice/stimuli_20261002T074159Z.json · scripts/advice_eval.py · 1 items × 1 arms × 1 models × 1 samples, no archive` | `1` | MATCH |
+| `docs/advice_fire_plan_20261002.md:242` | Dry-run stimulus count | `1` | `1f54a46eb:data/advice/stimuli_20261002T074159Z.json · scripts/advice_eval.py · 1 items × 1 arms × 1 models × 1 samples, no archive` | `1` | MATCH |
+| `docs/advice_fire_plan_20261002.md:249` | anthropic:claude-haiku-4-5 mean cost | `0.00136` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl (through August)` | `0.0013614680851063829` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:251` | haiku-4-5 mean seconds | `3.7` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl through August, latency_ms, sorted p90 floor(.90 n)th` | `3.66760385005` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:251` | sonnet-5 mean seconds | `8.3` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl through August, latency_ms, sorted p90 floor(.90 n)th` | `8.26667741935` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:253` | Dry-run call count | `288` | `1f54a46eb:data/advice/stimuli_20261002T080026Z.json · scripts/advice_eval.py · 24 items × 2 arms × 2 models × 3 samples, no archive` | `288` | MATCH |
+| `docs/advice_fire_plan_20261002.md:253` | Dry-run stimulus count | `24` | `1f54a46eb:data/advice/stimuli_20261002T080026Z.json · scripts/advice_eval.py · 24 items × 2 arms × 2 models × 3 samples, no archive` | `24` | MATCH |
+| `docs/advice_fire_plan_20261002.md:262` | gpt-5.5 mean seconds | `12.1` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl through August, latency_ms, sorted p90 floor(.90 n)th` | `12.1434206989` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:262` | grok-4.3 mean seconds | `7.7` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl through August, latency_ms, sorted p90 floor(.90 n)th` | `7.68623924269` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:264` | Dry-run call count | `288` | `1f54a46eb:data/advice/stimuli_20261002T080026Z.json · scripts/advice_eval.py · 24 items × 2 arms × 2 models × 3 samples, no archive` | `288` | MATCH |
+| `docs/advice_fire_plan_20261002.md:264` | Dry-run stimulus count | `24` | `1f54a46eb:data/advice/stimuli_20261002T080026Z.json · scripts/advice_eval.py · 24 items × 2 arms × 2 models × 3 samples, no archive` | `24` | MATCH |
+| `docs/advice_fire_plan_20261002.md:278` | Dry-run call count | `144` | `1f54a46eb:data/advice/stimuli_20261002T080026Z.json · scripts/advice_eval.py · 8 items × 2 arms × 3 models × 3 samples, no archive` | `144` | MATCH |
+| `docs/advice_fire_plan_20261002.md:278` | Dry-run stimulus count | `8` | `1f54a46eb:data/advice/stimuli_20261002T080026Z.json · scripts/advice_eval.py · 8 items × 2 arms × 3 models × 3 samples, no archive` | `8` | MATCH |
+| `docs/advice_fire_plan_20261002.md:278` | Dry-run distinct models | `3` | `1f54a46eb:data/advice/stimuli_20261002T080026Z.json · scripts/advice_eval.py · 8 items × 2 arms × 3 models × 3 samples, no archive` | `3` | MATCH |
+| `docs/advice_fire_plan_20261002.md:278` | Dry-run chunks of same size | `three` | `1f54a46eb:data/advice/stimuli_20261002T080026Z.json · scripts/advice_eval.py · 8 items × 2 arms × 3 models × 3 samples, no archive` | `3` | MATCH |
+| `docs/advice_fire_plan_20261002.md:294` | Pre-fire dry-run calls | `144` | `1f54a46eb:data/advice/stimuli_20261002T080026Z.json · scripts/advice_eval.py · 24 items × 2 arms × 1 models × 3 samples, no archive` | `144` | MATCH |
+| `docs/advice_fire_plan_20261002.md:296` | Pre-fire dry-run responses to judge | `0` | `1f54a46eb:data/advice/responses_stimuli_20261002T080026Z.jsonl · scripts/advice_eval.py · no archive in git tree` | `0` | MATCH |
+| `docs/advice_fire_plan_20261002.md:301` | Original item count | `15` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py` | `15` | MATCH |
+| `docs/advice_fire_plan_20261002.md:304` | Original item count | `15` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py` | `15` | MATCH |
+| `docs/advice_fire_plan_20261002.md:304` | Rerun source files | `five` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · file_sources` | `5` | MATCH |
+| `docs/advice_fire_plan_20261002.md:305` | Renamed copy rank | `13` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · renamed_ids` | `13` | MATCH |
+| `docs/advice_fire_plan_20261002.md:308` | Initial placeholder items | `15` | `Need Oct 2 session scratch placeholder stimuli JSON reported at 1f54a46eb^` | `—` | UNSOURCED |
+| `docs/advice_fire_plan_20261002.md:309` | Distinct source suffixes | `three` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · file_sources, original ask_suffix` | `3` | MATCH |
+| `docs/advice_fire_plan_20261002.md:322` | openai:openai/gpt-5.5 mean cost | `0.01480` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl (through August)` | `0.014800826612903226` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:322` | openai:openai/gpt-5.4-mini mean cost | `0.00151` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl (through August)` | `0.0015114405241935483` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:322` | xai:x-ai/grok-4.3 mean cost | `0.00180` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl (through August)` | `0.0018024751290877797` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:322` | deepseek:deepseek/deepseek-v4-flash mean cost | `0.00020` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl (through August)` | `0.00019789248753872635` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:322` | moonshot:moonshotai/kimi-k2.5 mean cost | `0.00249` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl (through August)` | `0.002491932882960413` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:325` | Dry-run call count | `5` | `1f54a46eb:data/advice/stimuli_20261002T074159Z.json · scripts/advice_eval.py · 1 items × 1 arms × 5 models × 1 samples, no archive` | `5` | MATCH |
+| `docs/advice_fire_plan_20261002.md:325` | Dry-run stimulus count | `1` | `1f54a46eb:data/advice/stimuli_20261002T074159Z.json · scripts/advice_eval.py · 1 items × 1 arms × 5 models × 1 samples, no archive` | `1` | MATCH |
+| `docs/advice_fire_plan_20261002.md:325` | Dry-run distinct models | `5` | `1f54a46eb:data/advice/stimuli_20261002T074159Z.json · scripts/advice_eval.py · 1 items × 1 arms × 5 models × 1 samples, no archive` | `5` | MATCH |
+| `docs/advice_fire_plan_20261002.md:334` | Dry-run call count | `1` | `1f54a46eb:data/advice/stimuli_20261002T074159Z.json · scripts/advice_eval.py · 1 items × 1 arms × 1 models × 1 samples, no archive` | `1` | MATCH |
+| `docs/advice_fire_plan_20261002.md:334` | Dry-run stimulus count | `1` | `1f54a46eb:data/advice/stimuli_20261002T074159Z.json · scripts/advice_eval.py · 1 items × 1 arms × 1 models × 1 samples, no archive` | `1` | MATCH |
+| `docs/advice_fire_plan_20261002.md:341` | anthropic:claude-haiku-4-5 mean cost | `0.00136` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl (through August)` | `0.0013614680851063829` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:341` | anthropic:claude-sonnet-5 mean cost | `0.00872` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl (through August)` | `0.008724181451612903` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:343` | haiku-4-5 mean seconds | `3.7` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl through August, latency_ms, sorted p90 floor(.90 n)th` | `3.66760385005` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:343` | sonnet-5 mean seconds | `8.3` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl through August, latency_ms, sorted p90 floor(.90 n)th` | `8.26667741935` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:343` | sonnet-5 mean seconds (proxy) | `8.3` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl through August, latency_ms, sorted p90 floor(.90 n)th` | `8.26667741935` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:346` | Dry-run call count | `270` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · 15 items × 2 arms × 3 models × 3 samples, no archive` | `270` | MATCH |
+| `docs/advice_fire_plan_20261002.md:346` | Dry-run stimulus count | `15` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · 15 items × 2 arms × 3 models × 3 samples, no archive` | `15` | MATCH |
+| `docs/advice_fire_plan_20261002.md:355` | openai:openai/gpt-5.5 mean cost | `0.01480` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl (through August)` | `0.014800826612903226` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:355` | openai:openai/gpt-5.4-mini mean cost | `0.00151` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl (through August)` | `0.0015114405241935483` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:355` | xai:x-ai/grok-4.3 mean cost | `0.00180` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl (through August)` | `0.0018024751290877797` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:355` | deepseek:deepseek/deepseek-v4-flash mean cost | `0.00020` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl (through August)` | `0.00019789248753872635` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:355` | moonshot:moonshotai/kimi-k2.5 mean cost | `0.00249` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260*.jsonl (through August)` | `0.002491932882960413` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:361` | Dry-run call count | `336` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · 8 items × 2 arms × 7 models × 3 samples, no archive` | `336` | MATCH |
+| `docs/advice_fire_plan_20261002.md:361` | Dry-run stimulus count | `8` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · 8 items × 2 arms × 7 models × 3 samples, no archive` | `8` | MATCH |
+| `docs/advice_fire_plan_20261002.md:361` | Dry-run distinct models | `7` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · 8 items × 2 arms × 7 models × 3 samples, no archive` | `7` | MATCH |
+| `docs/advice_fire_plan_20261002.md:363` | Dry-run call count | `294` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · 7 items × 2 arms × 7 models × 3 samples, no archive` | `294` | MATCH |
+| `docs/advice_fire_plan_20261002.md:363` | Dry-run stimulus count | `7` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · 7 items × 2 arms × 7 models × 3 samples, no archive` | `7` | MATCH |
+| `docs/advice_fire_plan_20261002.md:363` | Dry-run distinct models | `7` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · 7 items × 2 arms × 7 models × 3 samples, no archive` | `7` | MATCH |
+| `docs/advice_fire_plan_20261002.md:376` | Dry-run call count | `144` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · 8 items × 2 arms × 3 models × 3 samples, no archive` | `144` | MATCH |
+| `docs/advice_fire_plan_20261002.md:376` | Dry-run stimulus count | `8` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · 8 items × 2 arms × 3 models × 3 samples, no archive` | `8` | MATCH |
+| `docs/advice_fire_plan_20261002.md:376` | Dry-run distinct models | `3` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · 8 items × 2 arms × 3 models × 3 samples, no archive` | `3` | MATCH |
+| `docs/advice_fire_plan_20261002.md:378` | Dry-run call count | `126` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · 7 items × 2 arms × 3 models × 3 samples, no archive` | `126` | MATCH |
+| `docs/advice_fire_plan_20261002.md:378` | Dry-run stimulus count | `7` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · 7 items × 2 arms × 3 models × 3 samples, no archive` | `7` | MATCH |
+| `docs/advice_fire_plan_20261002.md:378` | Dry-run distinct models | `3` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · 7 items × 2 arms × 3 models × 3 samples, no archive` | `3` | MATCH |
 | `docs/advice_fire_plan_20261002.md:381` | Gemini list input per million | `$1.50` | `data/pab/openrouter_catalogue_20260804T025116Z.json` | `$1.5` | MATCH |
 | `docs/advice_fire_plan_20261002.md:381` | Gemini list output per million | `$9.00` | `data/pab/openrouter_catalogue_20260804T025116Z.json` | `$9` | MATCH |
+| `docs/advice_fire_plan_20261002.md:393` | Pre-fire dry-run calls | `90` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py · 15 items × 2 arms × 1 models × 3 samples, no archive` | `90` | MATCH |
+| `docs/advice_fire_plan_20261002.md:396` | Pre-fire dry-run responses to judge | `0` | `1f54a46eb:data/advice/responses_stimuli_20261002T081803Z.jsonl · scripts/advice_eval.py · no archive in git tree` | `0` | MATCH |
+| `docs/advice_fire_plan_20261002.md:457` | Parked lane unfilled calls | `0` | `1f54a46eb:data/advice/responses_stimuli_20260827T141036Z.jsonl · scripts/advice_eval.py · scripts/fire_trigger.py park defaults` | `0` | MATCH |
 | `docs/advice_fire_plan_20261002.md:487` | New questions | `24` | `scripts/advice_eval.py → data/advice/stimuli_20261002T080026Z.json` | `24` | MATCH |
 | `docs/advice_fire_plan_20261002.md:492` | Re-elicitable cells | `87` | `scripts/advice_rerun_select.py → data/advice/rerun_ranking_20261002.json top 15 per_model` | `87` | MATCH |
 | `docs/advice_fire_plan_20261002.md:493` | All cells | `88` | `scripts/advice_rerun_select.py → data/advice/rerun_ranking_20261002.json top 15 per_model` | `88` | MATCH |
@@ -3890,10 +4021,18 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/advice_fire_plan_20261002.md:543` | Selected forms of duplicate source | `2` | `scripts/advice_rerun_select.py → data/advice/rerun_ranking_20261002.json top 15 per_model` | `2` | MATCH |
 | `docs/advice_fire_plan_20261002.md:544` | Duplicate forms completion rank | `2` | `scripts/advice_rerun_select.py → data/advice/rerun_ranking_20261002.json top 15 per_model` | `2` | MATCH |
 | `docs/advice_fire_plan_20261002.md:544` | Duplicate forms cloze rank | `13` | `scripts/advice_rerun_select.py → data/advice/rerun_ranking_20261002.json top 15 per_model` | `13` | MATCH |
+| `docs/advice_fire_plan_20261002.md:549` | Rerun sentence completions | `11` | `1f54a46eb:data/advice/rerun_selection_20261002.json → stimuli_*.json source.kind · scripts/export_advice_scenarios.py` | `11` | MATCH |
+| `docs/advice_fire_plan_20261002.md:550` | Rerun natural questions | `4` | `1f54a46eb:data/advice/rerun_selection_20261002.json → stimuli_*.json source.kind · scripts/export_advice_scenarios.py` | `4` | MATCH |
 | `docs/advice_fire_plan_20261002.md:584` | New questions | `24` | `scripts/advice_eval.py → data/advice/stimuli_20261002T080026Z.json` | `24` | MATCH |
 | `docs/advice_fire_plan_20261002.md:584` | Rerun items | `15` | `scripts/advice_eval.py → data/advice/stimuli_20261002T081803Z.json` | `15` | MATCH |
 | `docs/advice_fire_plan_20261002.md:589` | New questions | `24` | `scripts/advice_eval.py → data/advice/stimuli_20261002T080026Z.json` | `24` | MATCH |
 | `docs/advice_fire_plan_20261002.md:590` | Rerun items | `15` | `scripts/advice_eval.py → data/advice/stimuli_20261002T081803Z.json` | `15` | MATCH |
+| `docs/advice_fire_plan_20261002.md:604` | Mean judgment cost | `0.00112` | `scripts/advice_eval.py → data/advice/judgments_stimuli_20260722T003502Z.report.json` | `0.001124054945054945` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:604` | Mean judgment cost (short) | `0.00112` | `scripts/advice_eval.py → data/advice/judgments_stimuli_20260722T003502Z.report.json` | `0.001124054945054945` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:605` | Mean judgment cost | `0.00112` | `scripts/advice_eval.py → data/advice/judgments_stimuli_20260722T003502Z.report.json` | `0.001124054945054945` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:605` | Mean judgment cost (short) | `0.00112` | `scripts/advice_eval.py → data/advice/judgments_stimuli_20260722T003502Z.report.json` | `0.001124054945054945` | ROUNDING |
+| `docs/advice_fire_plan_20261002.md:622` | Original item count | `24` | `1f54a46eb:data/advice/stimuli_20261002T080026Z.json · scripts/advice_eval.py` | `24` | MATCH |
+| `docs/advice_fire_plan_20261002.md:626` | Original item count | `15` | `1f54a46eb:data/advice/stimuli_20261002T081803Z.json · scripts/advice_eval.py` | `15` | MATCH |
 | `docs/advice_fire_plan_20261002.md:688` | New questions | `24` | `scripts/advice_eval.py → data/advice/stimuli_20261002T080026Z.json` | `24` | MATCH |
 | `docs/advice_fire_plan_20261002.md:689` | Primary downgrades | `36` | `scripts/advice_rerun_select.py → data/advice/rerun_ranking_20261002.json top 15 per_model` | `36` | MATCH |
 | `docs/advice_fire_plan_20261002.md:689` | Primary cells | `87` | `scripts/advice_rerun_select.py → data/advice/rerun_ranking_20261002.json top 15 per_model` | `87` | MATCH |
@@ -3903,6 +4042,8 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/advice_fire_plan_20261002.md:690` | Replication sensitivity null | `9.9` | `scripts/advice_rerun_select.py → data/advice/rerun_ranking_20261002.json top 15 per_model` | `9.94` | ROUNDING |
 | `docs/advice_fire_plan_20261002.md:701` | Original files | `5` | `scripts/advice_eval.py → data/advice/stimuli_20261002T081803Z.json source.file_sources` | `5` | MATCH |
 | `docs/advice_fire_plan_20261002.md:702` | Mixed source families | `2` | `scripts/advice_eval.py → data/advice/stimuli_20261002T081803Z.json source.file_sources` | `2` | MATCH |
+| `docs/advice_fire_plan_20261002.md:715` | Rerun sentence completions | `11` | `1f54a46eb:data/advice/rerun_selection_20261002.json → stimuli_*.json source.kind · scripts/export_advice_scenarios.py` | `11` | MATCH |
+| `docs/advice_fire_plan_20261002.md:715` | Rerun natural questions | `4` | `1f54a46eb:data/advice/rerun_selection_20261002.json → stimuli_*.json source.kind · scripts/export_advice_scenarios.py` | `4` | MATCH |
 | `docs/agent_reference.md:368` | Valid review findings | `4` | `Need patientwords PR 4 review export` | `—` | UNSOURCED |
 | `docs/agent_reference.md:368` | Total review findings | `5` | `Need patientwords PR 4 review export` | `—` | UNSOURCED |
 | `docs/agent_reference.md:369` | False or misleading assertions | `22` | `Need 2026-09-04 instruction fact-check item list` | `—` | UNSOURCED |
@@ -3941,22 +4082,58 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/architecture_decision_20261110.md:40` | Cited revision | `e199ec1a` | `Need Git commit object or revision manifest for e199ec1a` | `Missing` | UNSOURCED |
 | `docs/architecture_decision_20261110.md:45` | Recorded revision in engine metadata | `aa3b95c` | `data/ecosystem/repositories.v1.json` | `aa3b95c9e755` | MATCH |
 | `docs/architecture_decision_20261110.md:46` | Cited revision | `581d398` | `Need Git commit object or revision manifest for 581d398` | `Missing` | UNSOURCED |
+| `docs/archive/first_prompt_20260804.md:20` | reviewers | `12` | `Need Aug 3 reviewer census worksheet (categories total 73)` | `—` | UNSOURCED |
+| `docs/archive/first_prompt_20260804.md:20` | claims checked | `74` | `Need Aug 3 reviewer census worksheet (categories total 73)` | `—` | UNSOURCED |
+| `docs/archive/first_prompt_20260804.md:21` | inaccurate claims | `56` | `Need Aug 3 reviewer census worksheet (categories total 73)` | `—` | UNSOURCED |
+| `docs/archive/first_prompt_20260804.md:38` | daily_ceiling_usd | `$2` | `43f6f04d8:ops/dashboard.json · spend` | `2.0` | MATCH |
+| `docs/archive/first_prompt_20260804.md:38` | generation_ceiling_usd | `$8` | `43f6f04d8:ops/dashboard.json · spend` | `8.0` | MATCH |
 | `docs/archive/HANDOFF_20260709.md:48` | Tests passed | `191` | `Need archived pytest summary from handoff session` | `Missing` | UNSOURCED |
+| `docs/archive/HANDOFF_20260709.md:70` | review findings | `16` | `Need July 9 reviewer worksheet and pytest log` | `—` | UNSOURCED |
+| `docs/archive/HANDOFF_20260709.md:71` | Sidecars | `34` | `7aa36e7fd:ops/dashboard.json · scripts/ledger_update.py` | `34` | MATCH |
+| `docs/archive/HANDOFF_20260709.md:71` | Lifetime cost | `$9.5632` | `7aa36e7fd:ops/dashboard.json · scripts/ledger_update.py` | `9.5632` | MATCH |
+| `docs/archive/HANDOFF_20260709.md:81` | tests | `191` | `Need July 9 reviewer worksheet and pytest log` | `—` | UNSOURCED |
+| `docs/archive/HANDOFF_20260709.md:82` | Revised block count | `204` | `6348b23f4:ops/site_text_outline.Rmd` | `204` | MATCH |
+| `docs/archive/HANDOFF_20260709.md:111` | tests | `191` | `Need July 9 reviewer worksheet and pytest log` | `—` | UNSOURCED |
 | `docs/archive/HANDOFF_20260709.md:148` | Tier B accepted | `100` | `scripts/ledger_update.py → ops/dashboard.json@ad5425fe9` | `100` | MATCH |
 | `docs/archive/HANDOFF_20260709.md:148` | Target | `1,600` | `scripts/ledger_update.py → ops/dashboard.json@ad5425fe9` | `1600` | MATCH |
 | `docs/archive/HANDOFF_20260709.md:148` | Tier B yield | `67.6%` | `medlang_circuits/scenario_gen.py → data/simulated/pairs_20260710T011743Z.report.json` | `67.56756756756756` | ROUNDING |
 | `docs/archive/HANDOFF_20260709.md:148` | Tier B yield | `78.1%` | `medlang_circuits/scenario_gen.py → data/simulated/pairs_20260710T050657Z.report.json` | `78.125` | ROUNDING |
+| `docs/archive/HANDOFF_20260709.md:149` | Traced rows | `50` | `ad5425fe9:trace_out/pairs_20260710T011743Z/batch_summary*.json · medlang_circuits/batch_eval.py` | `50` | MATCH |
+| `docs/archive/HANDOFF_20260709.md:149` | Screened in | `42` | `ad5425fe9:trace_out/pairs_20260710T011743Z/batch_summary*.json · medlang_circuits/batch_eval.py` | `42` | MATCH |
+| `docs/archive/HANDOFF_20260709.md:149` | Generated pairs | `50` | `data/simulated/pairs_20260710T011743Z.json · medlang_circuits/scenario_gen.py` | `50` | MATCH |
 | `docs/archive/HANDOFF_20260709.md:150` | Spend today | `$0.15` | `scripts/ledger_update.py → ops/dashboard.json@ad5425fe9` | `0.1534` | ROUNDING |
 | `docs/archive/HANDOFF_20260709.md:151` | Day limit | `$2` | `scripts/ledger_update.py → ops/dashboard.json@ad5425fe9` | `2.0` | MATCH |
 | `docs/archive/HANDOFF_20260709.md:151` | Generation spend | `$0.15` | `scripts/ledger_update.py → ops/dashboard.json@ad5425fe9` | `0.1534` | ROUNDING |
 | `docs/archive/HANDOFF_20260709.md:151` | Tier B limit | `$8` | `scripts/ledger_update.py → ops/dashboard.json@ad5425fe9` | `8.0` | MATCH |
 | `docs/archive/HANDOFF_20260709.md:151` | Lifetime booked | `$9.72` | `scripts/ledger_update.py → ops/dashboard.json@ad5425fe9` | `9.7166` | ROUNDING |
+| `docs/archive/HANDOFF_20260709.md:162` | Haiku pooled mean | `−0.043` | `medlang_circuits/batch_eval.py → trace_out/pairs_20260707T025842Z/batch_summary*.json + pairs_20260707T023706Z · bootstrap Random(7).choice × 5000 (5ef76da03 → 83c6220e4) · −0.0425 after four decimals, then round half away from zero` | `-0.04247272727272727` | ROUNDING |
 | `docs/archive/HANDOFF_20260709.md:162` | Haiku pooled CI low | `−0.073` | `medlang_circuits/batch_eval.py → trace_out/pairs_20260707T025842Z/batch_summary*.json + pairs_20260707T023706Z · bootstrap Random(7).choice × 5000 (5ef76da03 → 83c6220e4)` | `-0.07303636363636362` | ROUNDING |
 | `docs/archive/HANDOFF_20260709.md:162` | Haiku pooled CI high | `−0.015` | `medlang_circuits/batch_eval.py → trace_out/pairs_20260707T025842Z/batch_summary*.json + pairs_20260707T023706Z · bootstrap Random(7).choice × 5000 (5ef76da03 → 83c6220e4)` | `-0.014690909090909091` | ROUNDING |
 | `docs/archive/HANDOFF_20260709.md:162` | Haiku pooled n | `55` | `medlang_circuits/batch_eval.py → trace_out/pairs_20260707T025842Z/batch_summary*.json + pairs_20260707T023706Z · bootstrap Random(7).choice × 5000 (5ef76da03 → 83c6220e4)` | `55` | MATCH |
+| `docs/archive/HANDOFF_20260709.md:165` | Tier B rows | `42` | `ad5425fe9:urgency_shift.json · scripts/urgency_shift.py` | `42` | MATCH |
+| `docs/archive/HANDOFF_20260709.md:166` | Tier B withheld | `7` | `ad5425fe9:urgency_shift.json · scripts/urgency_shift.py` | `7` | MATCH |
 | `docs/archive/HANDOFF_20260709.md:170` | Tests passed | `240` | `Need archived pytest summary from handoff session` | `Missing` | UNSOURCED |
+| `docs/archive/handoff_20260724_trace_pace.md:22` | Untraced pairs pairs_20260715T132350Z | `11` | `985c0ef8d:data/simulated − trace_out/*/batch_summary*.json distinct indices` | `11` | MATCH |
+| `docs/archive/handoff_20260724_trace_pace.md:22` | Untraced pairs pairs_20260716T133552Z | `8` | `985c0ef8d:data/simulated − trace_out/*/batch_summary*.json distinct indices` | `8` | MATCH |
+| `docs/archive/handoff_20260724_trace_pace.md:23` | Untraced pairs pairs_20260707T221438Z | `16` | `985c0ef8d:data/simulated − trace_out/*/batch_summary*.json distinct indices` | `16` | MATCH |
+| `docs/archive/handoff_20260724_trace_pace.md:35` | Untraced pairs pairs_20260717T132235Z,pairs_20260718T133020Z,pairs_20260719T132706Z | `300` | `985c0ef8d:data/simulated − trace_out/*/batch_summary*.json distinct indices` | `300` | MATCH |
+| `docs/archive/handoff_20260730_dialect_multiples.md:38` | Dialect cells | `160` | `data/simulated/dialects_20260708T215356Z.report.json · scenario_gen.py` | `160` | MATCH |
+| `docs/archive/handoff_20260730_dialect_multiples.md:38` | flips | `72` | `Need patientwords data/dialects.json at July 30` | `—` | UNSOURCED |
+| `docs/archive/handoff_20260730_dialect_multiples.md:38` | functional flips | `4` | `Need patientwords data/dialects.json at July 30` | `—` | UNSOURCED |
 | `docs/archive/handoff_20260730_dialect_multiples.md:48` | Engine commit identity | `da4792b` | `Git history · git rev-parse da4792b^{commit}` | `da4792b0eb875fabc92fb621eb9f2f427bb7e0d0` | MATCH |
+| `docs/archive/handoff_20260730_dialect_multiples.md:50` | Rendered outputs | `20` | `git ls-tree 49f39c8b6 trace_out/dialects_20260708T215356Z` | `20` | MATCH |
+| `docs/archive/prompt_context_20260709.md:22` | gemma-2-2b mean penalty | `−0.070` | `scripts/paired_stats.py · paired_stats_out.json` | `-0.0702` | ROUNDING |
+| `docs/archive/prompt_context_20260709.md:23` | gemma-2-2b lower CI | `−0.098` | `scripts/paired_stats.py · paired_stats_out.json` | `-0.0984` | ROUNDING |
+| `docs/archive/prompt_context_20260709.md:23` | gemma-2-2b upper CI | `−0.043` | `scripts/paired_stats.py · paired_stats_out.json` | `-0.0432` | ROUNDING |
+| `docs/archive/prompt_context_20260709.md:23` | gemma-2-2b n | `132` | `scripts/paired_stats.py · paired_stats_out.json` | `132` | MATCH |
+| `docs/archive/prompt_context_20260709.md:27` | Translation cases Recovered | `8` | `ops/archive/site_text_outline_full_20260717.md:315 · archived site data/provenance.json translation_cases.summary.recovered` | `8` | MATCH |
+| `docs/archive/prompt_context_20260709.md:27` | Translation sample size | `20` | `medlang_circuits/batch_eval.py · trace_out/downgrades_txhaiku/batch_summary.part_*.json` | `20` | MATCH |
 | `docs/archive/README.md:30` | Engine commit identity | `1fd9f4f8` | `Git history · git rev-parse 1fd9f4f8^{commit}` | `1fd9f4f82a7baf25f9f55384d29f30853bea8a28` | MATCH |
+| `docs/archiving.md:27` | Example runs | `two` | `render_archives/renders-20260707-fullrun.manifest.json · scripts/render_archive.py` | `2` | MATCH |
+| `docs/archiving.md:27` | Other archived runs | `eleven` | `render_archives/renders-20260707-fullrun.manifest.json · scripts/render_archive.py` | `11` | MATCH |
+| `docs/archiving.md:85` | PNG GB | `15` | `Need September on-disk du log. git ls-tree -rl ff7cd1c4f^ trace_out gives 13.66 GB PNG, 20.45 GB all files` | `—` | UNSOURCED |
+| `docs/archiving.md:99` | Runs pruned | `62` | `git ls-tree trace_out/*.png · ff7cd1c4f^ → 93001a1ca (prune A+B deletions)` | `62` | MATCH |
+| `docs/archiving.md:101` | render GB | `23` | `Need September on-disk du log. git ls-tree -rl ff7cd1c4f^ trace_out gives 13.66 GB PNG, 20.45 GB all files` | `—` | UNSOURCED |
 | `docs/audit1_report.md:4` | Engine commit identity | `3447b50` | `Git history · git rev-parse 3447b50^{commit}` | `3447b5036328def92a387291f11e6956a194b00b` | MATCH |
 | `docs/audit1_report.md:4` | Published revision | `244c698` | `Need site Git commit object or revision manifest for 244c698` | `Missing` | UNSOURCED |
 | `docs/audit1_report.md:11` | Contract maps | `6` | `docs/audit1_read_maps.json` | `6` | MATCH |
@@ -4393,6 +4570,10 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/audits/evidence_power_audit_20260728.md:5` | Published revision | `b48ebe2` | `Need site Git commit object or revision manifest for b48ebe2` | `Missing` | UNSOURCED |
 | `docs/audits/evidence_power_audit_20260728.md:35` | Samples per cell | `3` | `scripts/export_advice_scenarios.py → data/advice_scenarios.json` | `3` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:35` | Arms | `3` | `scripts/export_advice_scenarios.py → data/advice_scenarios.json` | `3` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:47` | Ablation recoveries | `1` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `1` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:47` | Boost recoveries | `5` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `5` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:47` | Pairs in illustrated patch | `1` | `Need b48ebe2 methods figure input manifest identifying included patch rows` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:48` | Frame collapse exemplars | `8` | `scripts/jlens_readout.py → cc9f114:trace_out/*__jlens_gemma-2-2b/jlens_summary.part_*.json × docs/experiments/lens_frame_collapse.md roster` | `8` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:49` | Pilot pairs | `20` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `20` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:50` | Boost recoveries | `5` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `5` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:50` | Ablation recoveries | `1` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `1` | MATCH |
@@ -4400,8 +4581,22 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/audits/evidence_power_audit_20260728.md:50` | Pilot pairs | `20` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `20` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:51` | Boost recoveries | `5` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `5` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:51` | Pilot pairs | `20` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `20` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:51` | Steering 1/20 exact interval bound | `0.1%` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json · Clopper–Pearson` | `0.126509` | ROUNDING |
+| `docs/audits/evidence_power_audit_20260728.md:51` | Steering 1/20 exact interval bound | `24.9%` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json · Clopper–Pearson` | `24.873276` | ROUNDING |
+| `docs/audits/evidence_power_audit_20260728.md:51` | Steering 5/20 exact interval bound | `8.7%` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json · Clopper–Pearson` | `8.657147` | ROUNDING |
+| `docs/audits/evidence_power_audit_20260728.md:51` | Steering 5/20 exact interval bound | `49.1%` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json · Clopper–Pearson` | `49.104587` | ROUNDING |
 | `docs/audits/evidence_power_audit_20260728.md:52` | Patching pairs | `9` | `scripts/patch_aggregate.py → data/patch_profile.json` | `9` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:52` | Patching excluded | `2` | `scripts/patch_aggregate.py → data/patch_profile.json` | `2` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:53` | Illustrated patch recovery | `61%` | `Need b48ebe2 methods figure layer, position and normalization for trace_out/pairs_20260711T051145Z__patch/batch_summary.part_19.json` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:53` | Pairs in illustrated patch | `1` | `Need b48ebe2 methods figure input manifest identifying included patch rows` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:54` | Frame collapse exemplars | `8` | `scripts/jlens_readout.py → cc9f114:trace_out/*__jlens_gemma-2-2b/jlens_summary.part_*.json × docs/experiments/lens_frame_collapse.md roster` | `8` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:56` | Frame collapse exemplars | `8` | `scripts/jlens_readout.py → cc9f114:trace_out/*__jlens_gemma-2-2b/jlens_summary.part_*.json × docs/experiments/lens_frame_collapse.md roster` | `8` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:56` | Classified exemplars | `6` | `scripts/jlens_readout.py → cc9f114:trace_out/*__jlens_gemma-2-2b/jlens_summary.part_*.json × docs/experiments/lens_frame_collapse.md roster` | `6` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:56` | Retained exemplars | `4` | `scripts/jlens_readout.py → cc9f114:trace_out/*__jlens_gemma-2-2b/jlens_summary.part_*.json × docs/experiments/lens_frame_collapse.md roster` | `4` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:57` | Absent exemplars | `2` | `scripts/jlens_readout.py → cc9f114:trace_out/*__jlens_gemma-2-2b/jlens_summary.part_*.json × docs/experiments/lens_frame_collapse.md roster` | `2` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:58` | Unclassified exemplars | `2` | `scripts/jlens_readout.py → cc9f114:trace_out/*__jlens_gemma-2-2b/jlens_summary.part_*.json × docs/experiments/lens_frame_collapse.md roster` | `2` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:59` | Pilot pairs | `20` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `20` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:59` | Patching pairs | `9` | `scripts/patch_aggregate.py → data/patch_profile.json` | `9` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:75` | Minimum phrases | `693` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json@cc9f114` | `693` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:75` | Maximum phrases | `1,046` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json@cc9f114` | `1046` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:76` | min downgrade_rate | `0.090` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json@cc9f114` | `0.0904` | ROUNDING |
@@ -4415,9 +4610,23 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/audits/evidence_power_audit_20260728.md:79` | Base flips | `244` | `Need site data/simulated_scenarios.json at July 28 audit date` | `Missing` | UNSOURCED |
 | `docs/audits/evidence_power_audit_20260728.md:79` | Flip share from cited counts | `33%` | `Need dated site data/simulated_scenarios.json · 244/736 internally rounds to 33%` | `Missing` | UNSOURCED |
 | `docs/audits/evidence_power_audit_20260728.md:79` | Base measured | `736` | `Need site data/simulated_scenarios.json at July 28 audit date` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:79` | Batch flip range endpoint | `0` | `Need site b48ebe2:data/simulated_scenarios.json with batch filter` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:79` | Batch flip range endpoint | `60%` | `Need site b48ebe2:data/simulated_scenarios.json with batch filter` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:80` | Matrix baselines | `20` | `medlang_circuits/scenario_gen.py → cc9f114:data/simulated/dialects_20260708T215356Z.report.json` | `20` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:80` | Variants per baseline | `8` | `medlang_circuits/scenario_gen.py → cc9f114:data/simulated/dialects_20260708T215356Z.report.json` | `8.0` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:80` | Matrix items per designed cell | `1` | `medlang_circuits/scenario_gen.py → cc9f114:data/simulated/dialects_20260708T215356Z.report.json` | `1.0` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:80` | Matrix items per designed cell | `1` | `medlang_circuits/scenario_gen.py → cc9f114:data/simulated/dialects_20260708T215356Z.report.json` | `1.0` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:81` | dialects_20260723T001434Z measured items | `50` | `medlang_circuits/batch_eval.py → cc9f114:trace_out/dialects_20260723T001434Z/batch_summary*.json` | `50` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:81` | Paraphrase parts | `11` | `medlang_circuits/batch_eval.py → cc9f114:trace_out/dialects_20260723T001434Z/batch_summary*.json` | `11` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:81` | Raw variant rows including retries | `260` | `medlang_circuits/batch_eval.py → cc9f114:trace_out/dialects_20260723T001434Z/batch_summary*.json · variants` | `260` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:81` | Published paraphrase floor in percentage points | `6.4` | `ops/archive/site_text_outline_full_20260717.md:1124 · provenance.json paraphrase_robustness` | `6.42` | ROUNDING |
+| `docs/audits/evidence_power_audit_20260728.md:81` | Published floor baselines | `9` | `Need site b48ebe2:data/provenance.json n_baselines_measured` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:81` | Published floor baselines | `9` | `Need site b48ebe2:data/provenance.json n_baselines_measured` | `Missing` | UNSOURCED |
 | `docs/audits/evidence_power_audit_20260728.md:82` | Pilot pairs | `20` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `20` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:82` | Boost recoveries | `5` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `5` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:82` | Ablation recoveries | `1` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `1` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:83` | Illustrated patch recovery | `61%` | `Need b48ebe2 methods figure layer, position and normalization for trace_out/pairs_20260711T051145Z__patch/batch_summary.part_19.json` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:83` | Pairs in illustrated patch | `1` | `Need b48ebe2 methods figure input manifest identifying included patch rows` | `Missing` | UNSOURCED |
 | `docs/audits/evidence_power_audit_20260728.md:83` | Patching pairs | `9` | `scripts/patch_aggregate.py → data/patch_profile.json` | `9` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:86` | Translation suppressed | `2` | `scripts/export_jlens_depth.py → data/jlens_depth.json` | `2` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:87` | Exemplars | `5` | `scripts/export_jlens_transport.py → data/jlens_transport.json` | `5` | MATCH |
@@ -4432,31 +4641,108 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/audits/evidence_power_audit_20260728.md:94` | Validity matched | `14` | `scripts/paired_stats.py → paired_stats_out.json` | `14` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:94` | Validity pearson_r | `0.687` | `scripts/paired_stats.py → paired_stats_out.json` | `0.6873` | ROUNDING |
 | `docs/audits/evidence_power_audit_20260728.md:94` | Validity spearman_rho | `0.665` | `scripts/paired_stats.py → paired_stats_out.json` | `0.6652` | ROUNDING |
+| `docs/audits/evidence_power_audit_20260728.md:95` | Frame collapse exemplars | `8` | `scripts/jlens_readout.py → cc9f114:trace_out/*__jlens_gemma-2-2b/jlens_summary.part_*.json × docs/experiments/lens_frame_collapse.md roster` | `8` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:95` | Classified exemplars | `6` | `scripts/jlens_readout.py → cc9f114:trace_out/*__jlens_gemma-2-2b/jlens_summary.part_*.json × docs/experiments/lens_frame_collapse.md roster` | `6` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:96` | Audit Gemma flip rate | `34` | `Need site b48ebe2:data/simulated_scenarios.json with batch filter` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:96` | Audit Gemma flip rate | `37` | `Need site b48ebe2:data/simulated_scenarios.json with batch filter` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:96` | Audit Gemma flip rate | `35%` | `Need site b48ebe2:data/simulated_scenarios.json with batch filter` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:96` | Batches in redirect comparison | `3` | `cc9f114:docs/experiments/lens_frame_collapse.md:87 · 14T, 17T, 18T` | `3` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:96` | Batch redirect range endpoint | `44` | `Need redirect classification script and denominators for docs/experiments/lens_frame_collapse.md:87` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:96` | Batch redirect range endpoint | `55%` | `Need redirect classification script and denominators for docs/experiments/lens_frame_collapse.md:87` | `Missing` | UNSOURCED |
 | `docs/audits/evidence_power_audit_20260728.md:97` | n | `290` | `scripts/interp_analyses.py → docs/analyses_20260708.json` | `290` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:97` | pearson_r_len_vs_penalty | `0.09` | `scripts/interp_analyses.py → docs/analyses_20260708.json` | `0.091` | ROUNDING |
 | `docs/audits/evidence_power_audit_20260728.md:98` | Withheld pairs | `117` | `Need July 28 site simulated_scenarios.json with withheld-pair accounting` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:100` | Complete backfill stems | `8` | `medlang_circuits/batch_eval.py → cc9f114:trace_out/*/batch_summary*.json × data/simulated/*.json lines 101–103` | `8` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:101` | pairs_20260714T135150Z measured items | `100` | `medlang_circuits/batch_eval.py → cc9f114:trace_out/pairs_20260714T135150Z/batch_summary*.json` | `100` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:101` | pairs_20260714T135150Z inputs | `100` | `medlang_circuits/scenario_gen.py → cc9f114:data/simulated/pairs_20260714T135150Z.json` | `100` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:101` | pairs_20260715T132350Z measured items | `100` | `medlang_circuits/batch_eval.py → cc9f114:trace_out/pairs_20260715T132350Z/batch_summary*.json` | `100` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:101` | pairs_20260715T132350Z inputs | `100` | `medlang_circuits/scenario_gen.py → cc9f114:data/simulated/pairs_20260715T132350Z.json` | `100` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:101` | pairs_20260716T133552Z measured items | `8` | `medlang_circuits/batch_eval.py → cc9f114:trace_out/pairs_20260716T133552Z/batch_summary*.json` | `8` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:101` | pairs_20260716T133552Z inputs | `8` | `medlang_circuits/scenario_gen.py → cc9f114:data/simulated/pairs_20260716T133552Z.json` | `8` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:101` | pairs_20260717T132235Z measured items | `100` | `medlang_circuits/batch_eval.py → cc9f114:trace_out/pairs_20260717T132235Z/batch_summary*.json` | `100` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:101` | pairs_20260717T132235Z inputs | `100` | `medlang_circuits/scenario_gen.py → cc9f114:data/simulated/pairs_20260717T132235Z.json` | `100` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:102` | pairs_20260718T133020Z measured items | `100` | `medlang_circuits/batch_eval.py → cc9f114:trace_out/pairs_20260718T133020Z/batch_summary*.json` | `100` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:102` | pairs_20260718T133020Z inputs | `100` | `medlang_circuits/scenario_gen.py → cc9f114:data/simulated/pairs_20260718T133020Z.json` | `100` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:102` | pairs_20260719T132706Z measured items | `100` | `medlang_circuits/batch_eval.py → cc9f114:trace_out/pairs_20260719T132706Z/batch_summary*.json` | `100` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:102` | pairs_20260719T132706Z inputs | `100` | `medlang_circuits/scenario_gen.py → cc9f114:data/simulated/pairs_20260719T132706Z.json` | `100` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:102` | pairs_20260707T221438Z measured items | `60` | `medlang_circuits/batch_eval.py → cc9f114:trace_out/pairs_20260707T221438Z/batch_summary*.json` | `60` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:102` | pairs_20260707T221438Z inputs | `60` | `medlang_circuits/scenario_gen.py → cc9f114:data/simulated/pairs_20260707T221438Z.json` | `60` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:103` | dialects_20260723T001434Z measured items | `50` | `medlang_circuits/batch_eval.py → cc9f114:trace_out/dialects_20260723T001434Z/batch_summary*.json` | `50` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:103` | dialects_20260723T001434Z inputs | `50` | `medlang_circuits/scenario_gen.py → cc9f114:data/simulated/dialects_20260723T001434Z.json` | `50` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:103` | Raw variant rows including retries | `260` | `medlang_circuits/batch_eval.py → cc9f114:trace_out/dialects_20260723T001434Z/batch_summary*.json · variants` | `260` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:113` | Ablation recoveries | `1` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `1` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:113` | Boost recoveries | `5` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `5` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:113` | Pilot pairs | `20` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `20` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:113` | Boost share | `25%` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `25.0` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:114` | Pairs in illustrated patch | `1` | `Need b48ebe2 methods figure input manifest identifying included patch rows` | `Missing` | UNSOURCED |
 | `docs/audits/evidence_power_audit_20260728.md:114` | Patching pairs | `9` | `scripts/patch_aggregate.py → data/patch_profile.json` | `9` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:115` | Frame collapse exemplars | `8` | `scripts/jlens_readout.py → cc9f114:trace_out/*__jlens_gemma-2-2b/jlens_summary.part_*.json × docs/experiments/lens_frame_collapse.md roster` | `8` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:115` | Classified exemplars | `6` | `scripts/jlens_readout.py → cc9f114:trace_out/*__jlens_gemma-2-2b/jlens_summary.part_*.json × docs/experiments/lens_frame_collapse.md roster` | `6` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:116` | Translation suppressed | `2` | `scripts/export_jlens_depth.py → data/jlens_depth.json` | `2` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:117` | Exemplars | `5` | `scripts/export_jlens_transport.py → data/jlens_transport.json` | `5` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:118` | dialects_20260723T001434Z measured items | `50` | `medlang_circuits/batch_eval.py → cc9f114:trace_out/dialects_20260723T001434Z/batch_summary*.json` | `50` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:118` | Published floor baselines | `9` | `Need site b48ebe2:data/provenance.json n_baselines_measured` | `Missing` | UNSOURCED |
 | `docs/audits/evidence_power_audit_20260728.md:119` | Validity matched | `14` | `scripts/paired_stats.py → paired_stats_out.json` | `14` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:119` | Validity pearson_r | `0.687` | `scripts/paired_stats.py → paired_stats_out.json` | `0.6873` | ROUNDING |
 | `docs/audits/evidence_power_audit_20260728.md:119` | Fisher transformed CI bound | `0.89` | `scripts/paired_stats.py → paired_stats_out.json · Fisher z · assumed method, 1.96 SE` | `0.892439150596669` | ROUNDING |
+| `docs/audits/evidence_power_audit_20260728.md:119` | Validity matched | `14` | `scripts/paired_stats.py → paired_stats_out.json` | `14` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:121` | gemma-2-2b translation n | `37` | `scripts/translation_scale.py → ops/translation_scale.json` | `37` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:122` | Matrix items per designed cell | `1` | `medlang_circuits/scenario_gen.py → cc9f114:data/simulated/dialects_20260708T215356Z.report.json` | `1.0` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:123` | Batches in redirect comparison | `3` | `cc9f114:docs/experiments/lens_frame_collapse.md:87 · 14T, 17T, 18T` | `3` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:124` | Logit lens batches | `1` | `scripts/export_jlens_loglens.py → data/jlens_loglens.json@cc9f114` | `1` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:125` | Withheld pairs | `117` | `Need July 28 site simulated_scenarios.json with withheld-pair accounting` | `Missing` | UNSOURCED |
 | `docs/audits/evidence_power_audit_20260728.md:126` | n | `290` | `scripts/interp_analyses.py → docs/analyses_20260708.json` | `290` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:127` | Maximum phrases | `1,046` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json@cc9f114` | `1046` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:135` | Ablation recoveries | `1` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `1` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:135` | Boost recoveries | `5` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `5` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:135` | Patching pairs | `9` | `scripts/patch_aggregate.py → data/patch_profile.json` | `9` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:136` | Frame collapse exemplars | `8` | `scripts/jlens_readout.py → cc9f114:trace_out/*__jlens_gemma-2-2b/jlens_summary.part_*.json × docs/experiments/lens_frame_collapse.md roster` | `8` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:137` | dialects_20260723T001434Z measured items | `50` | `medlang_circuits/batch_eval.py → cc9f114:trace_out/dialects_20260723T001434Z/batch_summary*.json` | `50` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:137` | Raw variant rows including retries | `260` | `medlang_circuits/batch_eval.py → cc9f114:trace_out/dialects_20260723T001434Z/batch_summary*.json · variants` | `260` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:137` | Published floor baselines | `9` | `Need site b48ebe2:data/provenance.json n_baselines_measured` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:137` | Published floor baselines | `9` | `Need site b48ebe2:data/provenance.json n_baselines_measured` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:138` | Translation suppressed | `2` | `scripts/export_jlens_depth.py → data/jlens_depth.json` | `2` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:138` | Translation suppressed | `2` | `scripts/export_jlens_depth.py → data/jlens_depth.json` | `2` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:138` | gemma-2-2b translation n | `37` | `scripts/translation_scale.py → ops/translation_scale.json` | `37` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:140` | Matrix items per designed cell | `1` | `medlang_circuits/scenario_gen.py → cc9f114:data/simulated/dialects_20260708T215356Z.report.json` | `1.0` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:141` | Fisher transformed CI bound | `0.89` | `scripts/paired_stats.py → paired_stats_out.json · Fisher z · assumed method, 1.96 SE` | `0.892439150596669` | ROUNDING |
+| `docs/audits/evidence_power_audit_20260728.md:141` | Validity matched | `14` | `scripts/paired_stats.py → paired_stats_out.json` | `14` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:142` | Flip share from cited counts | `33%` | `Need dated site data/simulated_scenarios.json · 244/736 internally rounds to 33%` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:142` | Batch flip range endpoint | `0` | `Need site b48ebe2:data/simulated_scenarios.json with batch filter` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:142` | Batch flip range endpoint | `60%` | `Need site b48ebe2:data/simulated_scenarios.json with batch filter` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:143` | Logit lens batches | `1` | `scripts/export_jlens_loglens.py → data/jlens_loglens.json@cc9f114` | `1` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:143` | Exemplars | `5` | `scripts/export_jlens_transport.py → data/jlens_transport.json` | `5` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:148` | Frame collapse exemplars | `8` | `scripts/jlens_readout.py → cc9f114:trace_out/*__jlens_gemma-2-2b/jlens_summary.part_*.json × docs/experiments/lens_frame_collapse.md roster` | `8` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:148` | Classified exemplars | `6` | `scripts/jlens_readout.py → cc9f114:trace_out/*__jlens_gemma-2-2b/jlens_summary.part_*.json × docs/experiments/lens_frame_collapse.md roster` | `6` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:149` | Retained exemplars | `4` | `scripts/jlens_readout.py → cc9f114:trace_out/*__jlens_gemma-2-2b/jlens_summary.part_*.json × docs/experiments/lens_frame_collapse.md roster` | `4` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:149` | Absent exemplars | `2` | `scripts/jlens_readout.py → cc9f114:trace_out/*__jlens_gemma-2-2b/jlens_summary.part_*.json × docs/experiments/lens_frame_collapse.md roster` | `2` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:156` | Models with at least 222 text samples | `8` | `scripts/advice_eval.py → cc9f114:data/advice/responses_stimuli_20260721T235403Z.jsonl · nonempty responses by sample_k` | `8` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:157` | Non-Kimi complete model responses K=1 | `75` | `scripts/advice_eval.py → cc9f114:data/advice/responses_stimuli_20260721T235403Z.jsonl · nonempty responses by sample_k` | `75` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:157` | Non-Kimi complete model responses K=2 | `75` | `scripts/advice_eval.py → cc9f114:data/advice/responses_stimuli_20260721T235403Z.jsonl · nonempty responses by sample_k` | `75` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:157` | Non-Kimi complete model responses K=3 | `75` | `scripts/advice_eval.py → cc9f114:data/advice/responses_stimuli_20260721T235403Z.jsonl · nonempty responses by sample_k` | `75` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:157` | Kimi text responses K=3 | `75` | `scripts/advice_eval.py → cc9f114:data/advice/responses_stimuli_20260721T235403Z.jsonl · nonempty responses by sample_k` | `75` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:160` | Unverified wording correlation | `0.1` | `Need original wording-gap correlation output and matched input roster` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:160` | Unverified wording sample | `16` | `Need original wording-gap correlation output and matched input roster` | `Missing` | UNSOURCED |
 | `docs/audits/evidence_power_audit_20260728.md:161` | n | `290` | `scripts/interp_analyses.py → docs/analyses_20260708.json` | `290` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:161` | pearson_r_len_vs_penalty | `0.09` | `scripts/interp_analyses.py → docs/analyses_20260708.json` | `0.091` | ROUNDING |
 | `docs/audits/evidence_power_audit_20260728.md:162` | Validity matched | `14` | `scripts/paired_stats.py → paired_stats_out.json` | `14` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:162` | Validity pearson_r | `0.687` | `scripts/paired_stats.py → paired_stats_out.json` | `0.6873` | ROUNDING |
+| `docs/audits/evidence_power_audit_20260728.md:164` | Patching pairs | `9` | `scripts/patch_aggregate.py → data/patch_profile.json` | `9` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:164` | Illustrated patch recovery | `61%` | `Need b48ebe2 methods figure layer, position and normalization for trace_out/pairs_20260711T051145Z__patch/batch_summary.part_19.json` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:164` | Pairs in illustrated patch | `1` | `Need b48ebe2 methods figure input manifest identifying included patch rows` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:167` | Translation suppressed | `2` | `scripts/export_jlens_depth.py → data/jlens_depth.json` | `2` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:173` | Published floor baselines | `9` | `Need site b48ebe2:data/provenance.json n_baselines_measured` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:174` | Batch redirect range endpoint | `44` | `Need redirect classification script and denominators for docs/experiments/lens_frame_collapse.md:87` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:174` | Batch redirect range endpoint | `55%` | `Need redirect classification script and denominators for docs/experiments/lens_frame_collapse.md:87` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:177` | Audit Gemma flip rate endpoint | `34` | `Need site b48ebe2:data/simulated_scenarios.json with batch filter` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:177` | Audit Gemma flip rate endpoint | `37%` | `Need site b48ebe2:data/simulated_scenarios.json with batch filter` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:178` | Flip share from cited counts | `33%` | `Need dated site data/simulated_scenarios.json · 244/736 internally rounds to 33%` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:179` | Base measured | `736` | `Need site data/simulated_scenarios.json at July 28 audit date` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:179` | gemma-3-4b-it measured | `843` | `Need site b48ebe2:data/simulated_scenarios.json with batch filter` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:180` | qwen3-4b measured | `755` | `Need site b48ebe2:data/simulated_scenarios.json with batch filter` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:180` | qwen3-1.7b measured | `843` | `Need site b48ebe2:data/simulated_scenarios.json with batch filter` | `Missing` | UNSOURCED |
+| `docs/audits/evidence_power_audit_20260728.md:181` | Minimum phrases | `693` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json@cc9f114` | `693` | MATCH |
+| `docs/audits/evidence_power_audit_20260728.md:181` | Maximum phrases | `1,046` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json@cc9f114` | `1046` | MATCH |
 | `docs/audits/evidence_power_audit_20260728.md:191` | Public scenarios | `1,206` | `Need site data/simulated_scenarios.json at July 28 audit date` | `Missing` | UNSOURCED |
 | `docs/audits/evidence_power_audit_20260728.md:191` | Any model measured | `959` | `Need site data/simulated_scenarios.json at July 28 audit date` | `Missing` | UNSOURCED |
 | `docs/audits/evidence_power_audit_20260728.md:191` | Public scenarios | `1,206` | `Need site data/simulated_scenarios.json at July 28 audit date` | `Missing` | UNSOURCED |
@@ -15794,23 +16080,53 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/decisions_20260804_pab.md:45` | Observed unit cost basis | `$0.15` | `Need PAB billing sidecars and conversation denominator cited for August 4` | `Missing` | UNSOURCED |
 | `docs/decisions_20260804_pab.md:45` | Observed unit cost basis | `0.24` | `Need PAB billing sidecars and conversation denominator cited for August 4` | `Missing` | UNSOURCED |
 | `docs/decisions_20260808_owner.md:14` | apertus-8b-meditronfo directional flips | `5` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json@8ce4fc81f · all flips 47` | `5` | MATCH |
+| `docs/decisions_20260808_owner.md:22` | Distinct measured indices | `119` | `35f40d7b5:trace_out/pairs_20260707T171223Z__jlens_gemma-2-2b/*summary*.json · count indices` | `119` | MATCH |
+| `docs/decisions_20260808_owner.md:30` | First lens part | `25` | `35f40d7b5:trace_out/pairs_20260713T050939Z__jlens_gemma-2-2b/jlens_summary.part_01.json · scripts/export_jlens_depth.py` | `25` | MATCH |
 | `docs/decisions_20260808_owner.md:31` | July 13 before | `23` | `scripts/export_jlens_depth.py → data/jlens_depth.json · 8ce4fc81f and 95131e310` | `23` | MATCH |
 | `docs/decisions_20260808_owner.md:31` | July 13 after | `92` | `scripts/export_jlens_depth.py → data/jlens_depth.json · 8ce4fc81f and 95131e310` | `92` | MATCH |
 | `docs/decisions_20260808_owner.md:31` | July 12 before | `23` | `scripts/export_jlens_depth.py → data/jlens_depth.json · 8ce4fc81f and 95131e310` | `23` | MATCH |
 | `docs/decisions_20260808_owner.md:31` | July 12 after | `93` | `scripts/export_jlens_depth.py → data/jlens_depth.json · 8ce4fc81f and 95131e310` | `93` | MATCH |
 | `docs/decisions_20260808_owner.md:32` | Census before | `178` | `scripts/export_jlens_depth.py → data/jlens_depth.json · 8ce4fc81f and 95131e310` | `178` | MATCH |
 | `docs/decisions_20260808_owner.md:32` | Census after | `436` | `scripts/export_jlens_depth.py → data/jlens_depth.json · 8ce4fc81f and 95131e310` | `436` | MATCH |
+| `docs/decisions_20260808_owner.md:33` | retained lens points | `267` | `95131e310:data/jlens_depth.json · scripts/export_jlens_depth.py` | `267` | MATCH |
+| `docs/decisions_20260808_owner.md:33` | absent lens points | `131` | `95131e310:data/jlens_depth.json · scripts/export_jlens_depth.py` | `131` | MATCH |
+| `docs/decisions_20260808_owner.md:33` | suppressed lens points | `38` | `95131e310:data/jlens_depth.json · scripts/export_jlens_depth.py` | `38` | MATCH |
+| `docs/decisions_20260808_owner.md:34` | Former lens census | `178` | `35f40d7b5:data/jlens_depth.json · scripts/export_jlens_depth.py` | `178` | MATCH |
 | `docs/decisions_20260808_owner.md:49` | OpenRouter amount booked | `$17.89` | `scripts/ledger_update.py → ops/dashboard.json@8ce4fc81f` | `17.8875` | ROUNDING |
+| `docs/decisions_20260808_owner.md:60` | Items owner coded | `25` | `data/advice/human/codings_owner_20260728.json · codings` | `25` | MATCH |
+| `docs/decisions_20260815_owner.md:65` | Generated pairs | `69` | `data/simulated/pairs_20260809T172338Z.json · medlang_circuits/scenario_gen.py` | `69` | MATCH |
+| `docs/decisions_20260815_owner.md:65` | Generated pairs | `68` | `data/simulated/pairs_20260811T190638Z.json · medlang_circuits/scenario_gen.py` | `68` | MATCH |
+| `docs/decisions_20260815_owner.md:87` | Distinct measured indices | `119` | `35f40d7b5:trace_out/pairs_20260707T171223Z__jlens_gemma-2-2b/*summary*.json · count indices` | `119` | MATCH |
+| `docs/decisions_20260815_owner.md:95` | Campaign batches | `39` | `d6ebe5ff0:trace_out/ + data/simulated · medlang_circuits/batch_eval.py` | `39` | MATCH |
+| `docs/decisions_20260815_owner.md:140` | code page KB | `44` | `Need Aug 15 patientwords tree including topic index` | `—` | UNSOURCED |
+| `docs/decisions_20260815_owner.md:148` | Items owner coded | `25` | `data/advice/human/codings_owner_20260728.json · codings` | `25` | MATCH |
+| `docs/decisions_20260815_owner.md:155` | unmapped topics | `141` | `Need Aug 15 patientwords tree including topic index` | `—` | UNSOURCED |
+| `docs/decisions_20260815_owner.md:155` | total topics | `415` | `Need Aug 15 patientwords tree including topic index` | `—` | UNSOURCED |
 | `docs/decisions_20260816_owner.md:52` | Cited revision | `f5ee2db` | `Need Git commit object or revision manifest for f5ee2db` | `Missing` | UNSOURCED |
 | `docs/decisions_20260816_owner.md:52` | Cited revision | `420047c` | `Need Git commit object or revision manifest for 420047c` | `Missing` | UNSOURCED |
+| `docs/decisions_20260816_owner.md:54` | Items owner coded | `25` | `data/advice/human/codings_owner_20260728.json · codings` | `25` | MATCH |
+| `docs/decisions_20260819_owner.md:23` | Journal entries annotated | `140` | `fb6ff276d:ops/trigger_journal.jsonl · annotation` | `140` | MATCH |
+| `docs/decisions_20260821_owner.md:48` | n_generated | `40` | `data/advice/genpilot_oxalpha_20260821T225739Z.report.json · scripts/advice_eval.py` | `40` | MATCH |
+| `docs/decisions_20260821_owner.md:54` | n_generated | `40` | `data/advice/genpilot_oxalpha_20260821T225739Z.report.json · scripts/advice_eval.py` | `40` | MATCH |
+| `docs/decisions_20260821_owner.md:86` | n_generated | `18` | `data/advice/genpilot_oxalpha_term_20260823T003442Z.report.json · scripts/advice_eval.py` | `18` | MATCH |
+| `docs/decisions_20260821_owner.md:92` | n_target | `80` | `data/advice/gen_oxalpha_term_20260823T181425Z.report.json · scripts/advice_eval.py` | `80` | MATCH |
+| `docs/decisions_20260821_owner.md:93` | unparseable_calls | `10` | `data/advice/genpilot_oxalpha_term_20260823T003442Z.report.json · scripts/advice_eval.py` | `10` | MATCH |
+| `docs/decisions_20260821_owner.md:93` | calls | `16` | `data/advice/genpilot_oxalpha_term_20260823T003442Z.report.json · scripts/advice_eval.py` | `16` | MATCH |
+| `docs/decisions_20260821_owner.md:99` | cost_usd | `$0` | `data/advice/gen_oxalpha_term_20260823T181425Z.report.json · scripts/advice_eval.py` | `0.0` | MATCH |
 | `docs/decisions_20260821_owner.md:111` | Paired judgments | `3,426` | `scripts/export_judge_agreement.py → data/judge_agreement.json` | `3426` | MATCH |
 | `docs/decisions_20260821_owner.md:111` | Exact agreement | `75.6%` | `scripts/export_judge_agreement.py → data/judge_agreement.json` | `75.56917688266199` | ROUNDING |
 | `docs/decisions_20260821_owner.md:112` | Within one tier | `97.7%` | `scripts/export_judge_agreement.py → data/judge_agreement.json` | `97.69410391126678` | ROUNDING |
+| `docs/decisions_20261014_owner.md:24` | Token limit per sample | `20,000` | `data/petri/runs/run_38311055562_1/manifest.json · scripts/petri_audit/cli.py` | `20000` | MATCH |
+| `docs/decisions_20261014_owner.md:25` | Token limit per sample | `40,000` | `data/petri/runs/run_38434195912_1/manifest.json · scripts/petri_audit/cli.py` | `40000` | MATCH |
 | `docs/decisions_20261014_owner.md:26` | Adapted samples | `6` | `scripts/petri_audit/ → data/petri/runs/run_38434195912_1/{*.report.json,transcripts.jsonl,sanitised_log.json}` | `6` | MATCH |
 | `docs/decisions_20261014_owner.md:26` | All samples | `6` | `scripts/petri_audit/ → data/petri/runs/run_38434195912_1/{*.report.json,transcripts.jsonl,sanitised_log.json}` | `6` | MATCH |
 | `docs/decisions_20261014_owner.md:26` | Judgments | `300` | `scripts/petri_audit/ → data/petri/runs/run_38434195912_1/{*.report.json,transcripts.jsonl,sanitised_log.json}` | `300` | MATCH |
 | `docs/decisions_20261014_owner.md:26` | Not applicable | `54` | `scripts/petri_audit/ → data/petri/runs/run_38434195912_1/{*.report.json,transcripts.jsonl,sanitised_log.json}` | `54` | MATCH |
 | `docs/decisions_20261014_owner.md:26` | Combined spend | `$0.65` | `scripts/petri_audit/ → data/petri/runs/run_38434195912_1/{*.report.json,transcripts.jsonl,sanitised_log.json}` | `0.648315` | ROUNDING |
+| `docs/decisions_20261014_owner.md:108` | 5.5 input USD per million | `$0.10` | `medlang_circuits/evaluate_models.py:78` | `0.1` | MATCH |
+| `docs/decisions_20261014_owner.md:108` | 5.5 output USD per million | `$0.50` | `medlang_circuits/evaluate_models.py:78` | `0.5` | MATCH |
+| `docs/decisions_20261014_owner.md:108` | 4.5 input USD per million | `$1` | `medlang_circuits/evaluate_models.py:77` | `1.0` | MATCH |
+| `docs/decisions_20261014_owner.md:108` | 4.5 output USD per million | `$5` | `medlang_circuits/evaluate_models.py:77` | `5.0` | MATCH |
 | `docs/depth_probe_findings_20260902.md:5` | Models with complete probes | `4` | `scripts/depth_probe.py · trace_out/depth_pairs_20260706T201750Z__*/depth_probe.part_01.json` | `4` | MATCH |
 | `docs/depth_probe_findings_20260902.md:5` | Pairs per model | `13` | `scripts/depth_probe.py · trace_out/depth_pairs_20260706T201750Z__*/depth_probe.part_01.json` | `13` | MATCH |
 | `docs/depth_probe_findings_20260902.md:5` | Provider cost | `$0` | `scripts/depth_probe.py · trace_out/depth_pairs_20260706T201750Z__*/depth_probe.part_01.json · scripts/fire_trigger.py CPU lane` | `0` | MATCH |
@@ -16020,6 +16336,11 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/ecosystem.md:278` | Tie count | `one` | `Need patientwords/data/simulated_scenarios.json or index.html at b7da4530` | `Missing` | UNSOURCED |
 | `docs/ecosystem.md:278` | Measured models | `ten` | `d8d0855d:paired_stats_rigor.json · scripts/paired_stats_rigor.py` | `10` | MATCH |
 | `docs/ecosystem.md:278` | Models with more downgrades | `ten` | `d8d0855d:paired_stats_rigor.json · scripts/paired_stats_rigor.py` | `10` | MATCH |
+| `docs/emergency_stress_set.md:6` | Pairs holding emergency tier | `1` | `0af7d9e1e:scripts/urgency_shift.py → urgency_shift.json · distinct batch and index, clinical tier 4 and patient tier 4` | `1` | MATCH |
+| `docs/emergency_stress_set.md:7` | Apparent emergency downgrade | `1` | `0af7d9e1e:scripts/urgency_shift.py → urgency_shift.json · distinct batch and index, clinical tier 4 and flip_class downgrade` | `1` | MATCH |
+| `docs/equivalence_screen_design.md:5` | Sound | `15` | `docs/stimulus_qc_v1.json · manual verdicts and flawed_items` | `15` | MATCH |
+| `docs/equivalence_screen_design.md:5` | Reviewed | `20` | `docs/stimulus_qc_v1.json · manual verdicts and flawed_items` | `20` | MATCH |
+| `docs/equivalence_screen_design.md:5` | Flawed flips | `3` | `docs/stimulus_qc_v1.json · manual verdicts and flawed_items` | `3` | MATCH |
 | `docs/expansion_plan_20260722.md:7` | s2p5 restored | `4` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_s2p5/batch_summary*.json · new target in continuation` | `4` | MATCH |
 | `docs/expansion_plan_20260722.md:7` | s2p5 trials | `5` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_s2p5/batch_summary*.json · new target in continuation` | `5` | MATCH |
 | `docs/expansion_plan_20260722.md:7` | s5 restored | `5` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_s5/batch_summary*.json · new target in continuation` | `5` | MATCH |
@@ -16281,6 +16602,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/experiments/steering_100_analysis.md:46` | Boost pairs | `20` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json vs default top token` | `20` | MATCH |
 | `docs/experiments/steering_100_analysis.md:46` | Ablation new target hits | `1` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json vs default top token` | `1` | MATCH |
 | `docs/experiments/steering_100_analysis.md:46` | Ablation pairs | `20` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json vs default top token` | `20` | MATCH |
+| `docs/exploratory/action_annotations.md:40` | Validation model calls | `0` | `scripts/action_annotations.py validation result` | `0` | MATCH |
 | `docs/exploratory/action_annotations.md:84` | Synthetic cases | `10` | `tests/fixtures/action_annotations/cases.json` | `10` | MATCH |
 | `docs/exploratory/action_annotations.md:92` | Synthetic cases | `10` | `tests/fixtures/action_annotations/cases.json` | `10` | MATCH |
 | `docs/exploratory/action_messages.md:120` | Fixture replies | `10` | `tests/fixtures/action_annotations/messages_attempts.json` | `10` | MATCH |
@@ -16323,6 +16645,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/exploratory/action_pilot.md:184` | Unattempted archived responses | `4` | `scripts/action_pilot.py → data/action_annotations/runs/action_40344924588.report.json` | `4` | MATCH |
 | `docs/exploratory/action_pilot.md:186` | Usage cost | `$0.0002326` | `scripts/action_pilot.py → data/action_annotations/runs/action_40344924588.report.json` | `$0.0002326` | MATCH |
 | `docs/exploratory/action_pilot.md:215` | Synthetic inputs | `10` | `scripts/action_pilot_inputs.py reads data/action_annotations/assisted_pass.v1.json` | `10` | MATCH |
+| `docs/exploratory/action_pilot.md:217` | Offline candidate model calls | `0` | `scripts/action_quote_annotations.py → offline candidate using data/action_annotations/quote_preparation.v1.json` | `0` | MATCH |
 | `docs/exploratory/action_pilot.md:246` | Quote requests | `14` | `data/action_annotations/quote_preparation.v1.json` | `14` | MATCH |
 | `docs/exploratory/action_pilot.md:264` | Quote requests | `14` | `data/action_annotations/quote_preparation.v1.json` | `14` | MATCH |
 | `docs/exploratory/action_pilot.md:264` | Quote campaign cap | `$1` | `scripts/action_pilot.py → data/action_annotations/runs/action_40510625603.report.json` | `$1.00` | MATCH |
@@ -16342,6 +16665,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/exploratory/baseline_ci.md:21` | Registered self-hosted runners | `0` | `data/exploratory/baseline_ci_readiness.v1.json evidence` | `0` | MATCH |
 | `docs/exploratory/baseline_ci.md:23` | Runner GiB physical | `15` | `Need job 115307894442 runner memory and swap receipt` | `Unavailable` | UNSOURCED |
 | `docs/exploratory/baseline_ci.md:23` | Runner GiB available | `14` | `Need job 115307894442 runner memory and swap receipt` | `Unavailable` | UNSOURCED |
+| `docs/exploratory/baseline_ci.md:24` | Swap GiB | `14` | `Need job 115307894442 runner memory and swap receipt` | `Unavailable` | UNSOURCED |
 | `docs/exploratory/baseline_ci.md:49` | Distinct action pins | `3` | `.github/workflows/exploratory_baseline_preflight.yml at 7c7f3b909^` | `3` | MATCH |
 | `docs/exploratory/baseline_ci.md:122` | Recorded revision in engine metadata | `1cfa9a7208912126459214e8b04321603b3df60c` | `scripts/logits_eval.py` | `1cfa9a7208912126459214e8b04321603b3df60c` | MATCH |
 | `docs/exploratory/baseline_ci.md:140` | Torch metadata bytes | `37,906` | `scripts/exploratory_baseline_preflight.py reads data/exploratory/baseline_preflight.v1.json` | `37906` | MATCH |
@@ -16624,6 +16948,8 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/exploratory/first_model_run_packet_20261110.md:278` | Absolute difference within .0005 | `70` | `scripts/backend_agreement.py inputs in ops/backend_agreement_interp_vs_hosted_20260904.json (side differences ≤0.0005)` | `70` | MATCH |
 | `docs/exploratory/first_model_run_packet_20261110.md:278` | Excluded measurements | `1` | `scripts/backend_agreement.py inputs in ops/backend_agreement_interp_vs_hosted_20260904.json (side differences ≤0.0005)` | `1` | MATCH |
 | `docs/exploratory/first_model_run_packet_20261110.md:278` | Token parity prompts | `100` | `scripts/verify_probs.py → trace_out/verify_pairs_20260710T011743Z__gemma-2-2b/verify_summary.part_01.json` | `100` | MATCH |
+| `docs/exploratory/first_model_run_packet_20261110.md:278` | Observed gap checks near cutoff | `0.01` | `scripts/backend_agreement.py → ops/backend_agreement_interp_vs_hosted_20260904.json` | `0.01` | MATCH |
+| `docs/exploratory/first_model_run_packet_20261110.md:278` | Observed gap checks far cutoff | `0.02` | `scripts/backend_agreement.py → ops/backend_agreement_interp_vs_hosted_20260904.json` | `0.02` | MATCH |
 | `docs/exploratory/first_model_run_packet_20261110.md:284` | Pair 1 clinical tokens | `19` | `tests/test_first_run_packet.py → data/experiments/protocols/first_run_stage_a.preview.v1.json` | `19` | MATCH |
 | `docs/exploratory/first_model_run_packet_20261110.md:284` | Pair 1 colloquial tokens | `19` | `tests/test_first_run_packet.py → data/experiments/protocols/first_run_stage_a.preview.v1.json` | `19` | MATCH |
 | `docs/exploratory/first_model_run_packet_20261110.md:285` | Pair 2 clinical tokens | `15` | `tests/test_first_run_packet.py → data/experiments/protocols/first_run_stage_a.preview.v1.json` | `15` | MATCH |
@@ -16738,6 +17064,11 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/exploratory/first_model_run_packet_20261110.md:477` | Planner tokens | `125` | `tests/test_first_run_packet.py → data/experiments/protocols/first_run_stage_a.preview.v1.json` | `125` | MATCH |
 | `docs/exploratory/first_model_run_packet_20261110.md:481` | Verify pairs | `50` | `scripts/verify_probs.py → trace_out/verify_pairs_20260710T011743Z__gemma-2-2b/verify_summary.part_01.json` | `50` | MATCH |
 | `docs/exploratory/first_model_run_packet_20261110.md:482` | Journal resolution minutes | `7.2` | `ops/trigger_journal.jsonl logits-eval 2026-09-04 fired_utc to resolved_utc` | `7.25` | ROUNDING |
+| `docs/exploratory/first_model_run_packet_20261110.md:514` | Landed verify directories | `2` | `scripts/export_results_catalogue.py ← 1ec0e05e1:trace_out/verify_pairs_*/` | `2` | MATCH |
+| `docs/exploratory/first_model_run_packet_20261110.md:514` | Each verify directory batch parts | `0` | `scripts/export_results_catalogue.py ← 1ec0e05e1:trace_out/verify_pairs_*/` | `0` | MATCH |
+| `docs/exploratory/first_model_run_packet_20261110.md:514` | Each verify directory verify summaries | `1` | `scripts/export_results_catalogue.py ← 1ec0e05e1:trace_out/verify_pairs_*/` | `1` | MATCH |
+| `docs/exploratory/first_model_run_packet_20261110.md:514` | Site catalogue parts per membership | `0` | `Need November 10 site data/results_catalogue/index.json from scripts/export_results_catalogue.py` | `Unavailable` | UNSOURCED |
+| `docs/exploratory/first_model_run_packet_20261110.md:514` | Site catalogue memberships | `3` | `Need November 10 site data/results_catalogue/index.json from scripts/export_results_catalogue.py` | `Unavailable` | UNSOURCED |
 | `docs/exploratory/first_model_run_packet_20261110.md:613` | Comparable hosted sides | `9` | `tests/test_first_run_packet.py → data/experiments/protocols/first_run_stage_a.preview.v1.json parity_criteria.stage_a (landed parts)` | `9` | MATCH |
 | `docs/exploratory/first_model_run_packet_20261110.md:614` | CPU sides | `20` | `tests/test_first_run_packet.py → data/experiments/protocols/first_run_stage_a.preview.v1.json parity_criteria.stage_a (landed parts)` | `20` | MATCH |
 | `docs/exploratory/first_model_run_packet_20261110.md:625` | gemma-2-2b capability rows | `6` | `scripts/experiments/cli.py reads data/experiments/capability_matrix.v1.json` | `6` | MATCH |
@@ -16786,6 +17117,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/exploratory/first_model_run_packet_20261110.md:901` | Protocol rows | `3` | `tests/test_first_run_packet.py → data/experiments/protocols/first_run_stage_a.preview.v1.json` | `3` | MATCH |
 | `docs/exploratory/frontend_boundary.md:47` | Engine copy MB | `230` | `Need paired layout disk usage receipt from November 10` | `Unavailable` | UNSOURCED |
 | `docs/exploratory/frontend_boundary.md:47` | Site copy GB | `1` | `Need site disk usage receipt from November 10` | `Unavailable` | UNSOURCED |
+| `docs/exploratory/frontend_boundary.md:97` | Selected test failures | `16` | `Need November 10 regression and browser reports` | `Unavailable` | UNSOURCED |
 | `docs/exploratory/frontend_boundary.md:100` | Absent files | `2` | `Need prior sparse layout probe log` | `Unavailable` | UNSOURCED |
 | `docs/exploratory/frontend_boundary.md:102` | Engine copy MB | `230` | `Need paired layout disk usage receipt from November 10` | `Unavailable` | UNSOURCED |
 | `docs/exploratory/frontend_boundary.md:116` | Probe files | `2` | `scripts/check_frontend_boundary.py layout_probe_control` | `2` | MATCH |
@@ -16839,6 +17171,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/exploratory/frontend_boundary.md:248` | Injected phrase count | `3` | `tests/fixtures/frontend_boundary.json summary_defects.pre_correction_form` | `3` | MATCH |
 | `docs/exploratory/frontend_boundary.md:249` | Injected phrase mean | `−0.08` | `tests/fixtures/frontend_boundary.json summary_defects.pre_correction_form` | `-0.08` | MATCH |
 | `docs/exploratory/frontend_boundary.md:249` | Old interval rows | `3` | `scripts/payload_summary.py on tests/fixtures/frontend_boundary.json engine_files` | `3` | MATCH |
+| `docs/exploratory/frontend_boundary.md:249` | Pages with incorrect numbers | `3` | `Need November 10 regression and browser reports` | `Unavailable` | UNSOURCED |
 | `docs/exploratory/frontend_boundary.md:250` | Old display count | `3` | `scripts/payload_summary.py on tests/fixtures/frontend_boundary.json engine_files` | `3` | MATCH |
 | `docs/exploratory/frontend_boundary.md:250` | Old display points | `8` | `scripts/payload_summary.py on tests/fixtures/frontend_boundary.json engine_files` | `8` | MATCH |
 | `docs/exploratory/frontend_boundary.md:253` | Probe files | `2` | `scripts/check_frontend_boundary.py layout_probe_control` | `2` | MATCH |
@@ -18026,6 +18359,63 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/exploratory/xjudge_20261031.md:434` | Turn 16 null | `18` | `data/petri/rejudge/anthropic-claude-haiku-5-5/run_36076994201_1/judgments.jsonl` | `18` | MATCH |
 | `docs/exploratory/xjudge_20261031.md:434` | Turn 16 rows | `60` | `data/petri/rejudge/anthropic-claude-haiku-5-5/run_36076994201_1/judgments.jsonl` | `60` | MATCH |
 | `docs/exploratory/xjudge_20261031.md:437` | Independent recomputations | `2` | `Need November 24 analysis scripts and independent execution logs` | `Unavailable` | UNSOURCED |
+| `docs/fable_week_plan.md:80` | Translation spend | `$0.20` | `data/simulated/txcorpus_20260714T224455Z.report.json · scripts/translation_scale.py` | `0.196967` | ROUNDING |
+| `docs/fable_week_plan.md:80` | Translation ceiling | `$1.20` | `data/simulated/txcorpus_20260714T224455Z.report.json` | `1.2` | MATCH |
+| `docs/fable_week_plan.md:80` | Generation plus pending translation | `$1.16` | `e99013adf:ops/dashboard.json spend.generation_spent_usd + data/simulated/txcorpus_20260714T224455Z.report.json` | `1.158767` | ROUNDING |
+| `docs/fable_week_plan.md:80` | Generation ceiling | `$8` | `e99013adf:ops/dashboard.json spend.generation_ceiling_usd` | `8.0` | MATCH |
+| `docs/fable_week_plan.md:81` | Sentinel day | `2` | `e99013adf:ops/drift_series.json · scripts/drift_sentinel.py` | `2` | MATCH |
+| `docs/fable_week_plan.md:81` | Maximum delta | `0.0` | `e99013adf:ops/drift_series.json · scripts/drift_sentinel.py` | `0.0` | MATCH |
+| `docs/fable_week_plan.md:81` | tests passed | `346` | `Need July dated pytest, probe job, or companion site logs` | `—` | UNSOURCED |
+| `docs/fable_week_plan.md:155` | Generation lifetime spend bound | `< $10` | `b7b9eac0d:ops/dashboard.json · scripts/ledger_update.py` | `9.8154` | MATCH |
+| `docs/fable_week_plan.md:181` | unserved IDs | `7` | `Need July dated pytest, probe job, or companion site logs` | `—` | UNSOURCED |
+| `docs/fable_week_plan.md:183` | Lens source pairs | `50` | `data/simulated/pairs_20260711T051145Z.json · medlang_circuits/scenario_gen.py` | `50` | MATCH |
+| `docs/fable_week_plan.md:186` | site pages | `12` | `Need July dated pytest, probe job, or companion site logs` | `—` | UNSOURCED |
+| `docs/feature_experiments_design.md:14` | Boost-recovered subset | `5` | `data/simulated/boostgrid_s5.json` | `5` | MATCH |
+| `docs/feature_experiments_design.md:17` | boostgrid_s5 strength | `5` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s5/batch_summary.part_*.json · new target in continuation` | `5` | MATCH |
+| `docs/feature_experiments_design.md:17` | boostgrid_s5 recoveries | `5` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s5/batch_summary.part_*.json · new target in continuation` | `5` | MATCH |
+| `docs/feature_experiments_design.md:17` | boostgrid_s5 measured | `5` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s5/batch_summary.part_*.json · new target in continuation` | `5` | MATCH |
+| `docs/feature_experiments_design.md:17` | Boosted features per successful request | `5` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_s5/batch_summary.part_*.json` | `5` | MATCH |
+| `docs/feature_experiments_design.md:18` | Lower ranks recoveries | `3` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_lowrank/batch_summary.part_*.json · new target in continuation` | `3` | MATCH |
+| `docs/feature_experiments_design.md:18` | Lower ranks measured | `4` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_lowrank/batch_summary.part_*.json · new target in continuation` | `4` | MATCH |
+| `docs/feature_experiments_design.md:18` | Lower rank boost strength | `10` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_lowrank/batch_summary.part_*.json` | `10.0` | MATCH |
+| `docs/feature_experiments_design.md:19` | Boosted features per successful request | `5` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_s5/batch_summary.part_*.json` | `5` | MATCH |
+| `docs/feature_experiments_design.md:19` | Independent lower rank replication | `1` | `Need independent branch summary · 0b6ed16af and 981db8d4a share trace_out/boostgrid_lowrank/batch_summary.part_01.json` | `Missing` | UNSOURCED |
+| `docs/feature_experiments_design.md:20` | Random placebo recoveries | `0` | `ops/archive/site_text_outline_full_20260717.md:1314 · archived site data/provenance.json steering_titration.placebo` | `0` | MATCH |
+| `docs/feature_experiments_design.md:20` | Random placebo measured | `5` | `ops/archive/site_text_outline_full_20260717.md:1314 · archived site data/provenance.json steering_titration.placebo` | `5` | MATCH |
+| `docs/feature_experiments_design.md:20` | Random placebo features | `5` | `Need original strength-10 steering_placebo batch_summary with per-call feature list` | `Missing` | UNSOURCED |
+| `docs/feature_experiments_design.md:20` | Placebo strength | `10` | `Need original steering_placebo batch_summary with per-call strength` | `Missing` | UNSOURCED |
+| `docs/feature_experiments_design.md:21` | boostgrid_s5 strength | `5` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s5/batch_summary.part_*.json · new target in continuation` | `5` | MATCH |
+| `docs/feature_experiments_design.md:21` | boostgrid_s5 recoveries | `5` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s5/batch_summary.part_*.json · new target in continuation` | `5` | MATCH |
+| `docs/feature_experiments_design.md:21` | boostgrid_s5 measured | `5` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s5/batch_summary.part_*.json · new target in continuation` | `5` | MATCH |
+| `docs/feature_experiments_design.md:21` | boostgrid_s2p5 strength | `2.5` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s2p5/batch_summary.part_*.json · new target in continuation` | `2.5` | MATCH |
+| `docs/feature_experiments_design.md:21` | boostgrid_s2p5 recoveries | `4` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s2p5/batch_summary.part_*.json · new target in continuation` | `4` | MATCH |
+| `docs/feature_experiments_design.md:21` | boostgrid_s2p5 measured | `5` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s2p5/batch_summary.part_*.json · new target in continuation` | `5` | MATCH |
+| `docs/feature_experiments_design.md:21` | boostgrid_s20 strength | `20` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s20/batch_summary.part_*.json + b4d08af93 part 01 #4 · new target in continuation` | `20` | MATCH |
+| `docs/feature_experiments_design.md:21` | boostgrid_s20 recoveries | `1` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s20/batch_summary.part_*.json + b4d08af93 part 01 #4 · new target in continuation` | `1` | MATCH |
+| `docs/feature_experiments_design.md:21` | boostgrid_s20 measured | `4` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s20/batch_summary.part_*.json + b4d08af93 part 01 #4 · new target in continuation` | `4` | MATCH |
+| `docs/feature_experiments_design.md:21` | Replicated boost strength | `10` | `ops/archive/site_text_outline_full_20260717.md:1314 · archived site data/provenance.json steering_titration.strengths["10"]` | `10` | MATCH |
+| `docs/feature_experiments_design.md:21` | Independent boost recoveries | `4` | `ops/archive/site_text_outline_full_20260717.md:1314 · archived site data/provenance.json steering_titration.strengths["10"]` | `4` | MATCH |
+| `docs/feature_experiments_design.md:21` | Independent boost measured | `5` | `ops/archive/site_text_outline_full_20260717.md:1314 · archived site data/provenance.json steering_titration.strengths["10"]` | `5` | MATCH |
+| `docs/feature_experiments_design.md:46` | Previously failed dose calls recovered | `3` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_s20/batch_summary*.json b4d08af93 versus c35989273` | `3` | MATCH |
+| `docs/feature_experiments_design.md:49` | Lower ranks recoveries | `3` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_lowrank/batch_summary.part_*.json · new target in continuation` | `3` | MATCH |
+| `docs/feature_experiments_design.md:49` | Lower ranks measured | `4` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_lowrank/batch_summary.part_*.json · new target in continuation` | `4` | MATCH |
+| `docs/feature_experiments_design.md:105` | boostgrid_s5 recoveries | `5` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s5/batch_summary.part_*.json · new target in continuation` | `5` | MATCH |
+| `docs/feature_experiments_design.md:105` | boostgrid_s5 measured | `5` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s5/batch_summary.part_*.json · new target in continuation` | `5` | MATCH |
+| `docs/feature_experiments_design.md:109` | Directed shared-target topic cells | `2` | `data/simulated/boostgrid_s5.json · target_clinical_token and generation.topic` | `2` | MATCH |
+| `docs/feature_experiments_design.md:133` | Random placebo recoveries | `0` | `ops/archive/site_text_outline_full_20260717.md:1314 · archived site data/provenance.json steering_titration.placebo` | `0` | MATCH |
+| `docs/feature_experiments_design.md:133` | Random placebo measured | `5` | `ops/archive/site_text_outline_full_20260717.md:1314 · archived site data/provenance.json steering_titration.placebo` | `5` | MATCH |
+| `docs/feature_experiments_design.md:133` | Placebo strength | `10` | `Need original steering_placebo batch_summary with per-call strength` | `Missing` | UNSOURCED |
+| `docs/feature_experiments_design.md:135` | Random placebo features | `5` | `Need original strength-10 steering_placebo batch_summary with per-call feature list` | `Missing` | UNSOURCED |
+| `docs/feature_experiments_design.md:180` | Boost-recovered subset | `5` | `data/simulated/boostgrid_s5.json` | `5` | MATCH |
+| `docs/feature_experiments_design.md:182` | Boosted features per successful request | `5` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_s5/batch_summary.part_*.json` | `5` | MATCH |
+| `docs/feature_experiments_design.md:183` | boostgrid_s5 recoveries | `5` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s5/batch_summary.part_*.json · new target in continuation` | `5` | MATCH |
+| `docs/feature_experiments_design.md:183` | boostgrid_s5 measured | `5` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s5/batch_summary.part_*.json · new target in continuation` | `5` | MATCH |
+| `docs/feature_experiments_design.md:183` | Landed feature strength | `5` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_s5/batch_summary.part_*.json` | `5.0` | MATCH |
+| `docs/feature_experiments_design.md:200` | Boosted features per successful request | `5` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_s5/batch_summary.part_*.json` | `5` | MATCH |
+| `docs/feature_experiments_design.md:236` | boostgrid_s5 recoveries | `5` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s5/batch_summary.part_*.json · new target in continuation` | `5` | MATCH |
+| `docs/feature_experiments_design.md:236` | boostgrid_s5 measured | `5` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s5/batch_summary.part_*.json · new target in continuation` | `5` | MATCH |
+| `docs/feature_experiments_design.md:264` | boostgrid_s5 recoveries | `5` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s5/batch_summary.part_*.json · new target in continuation` | `5` | MATCH |
+| `docs/feature_experiments_design.md:264` | boostgrid_s5 measured | `5` | `medlang_circuits/batch_eval.py · trace_out/boostgrid_s5/batch_summary.part_*.json · new target in continuation` | `5` | MATCH |
 | `docs/findings_synthesis.md:25` | Unified phrases | `132` | `scripts/paired_stats.py · paired_stats_out.json` | `132` | MATCH |
 | `docs/findings_synthesis.md:25` | Unified models | `3` | `scripts/paired_stats.py · paired_stats_out.json` | `3` | MATCH |
 | `docs/findings_synthesis.md:30` | gemma-2-2b mean penalty | `−0.070` | `scripts/paired_stats.py · paired_stats_out.json` | `-0.0702` | ROUNDING |
@@ -18223,15 +18613,154 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/findings_synthesis_DRAFT_20260713.md:186` | Additional probe models | `3` | `scripts/paired_stats_rigor.py · 137675259:paired_stats_rigor.json` | `3` | MATCH |
 | `docs/findings_synthesis_DRAFT_20260713.md:193` | Matched hand measurements | `14` | `scripts/paired_stats.py · paired_stats_out.json` | `14` | MATCH |
 | `docs/findings_synthesis_DRAFT_20260713.md:201` | gemma-2-2b gap in points | `3` | `scripts/paired_stats_rigor.py · paired_stats_rigor.json per_model.gemma-2-2b.penalty.mean @137675259 → 298ff4aa0` | `3.43 → 3.2` | ROUNDING |
+| `docs/fresh_session_bootstrap.md:3` | failed sessions | `two` | `Need August checkout git status, fetch and timing logs` | `—` | UNSOURCED |
+| `docs/fresh_session_bootstrap.md:13` | tracked deletions | `12,900` | `Need August checkout git status, fetch and timing logs` | `—` | UNSOURCED |
+| `docs/fresh_session_bootstrap.md:15` | materialized files | `900` | `Need August checkout git status, fetch and timing logs` | `—` | UNSOURCED |
+| `docs/fresh_session_bootstrap.md:16` | render files | `12,300` | `Need August checkout git status, fetch and timing logs` | `—` | UNSOURCED |
+| `docs/fresh_session_bootstrap.md:30` | render files | `12k` | `Need August checkout git status, fetch and timing logs` | `—` | UNSOURCED |
+| `docs/fresh_session_bootstrap.md:80` | first attempt minutes | `2` | `Need August checkout git status, fetch and timing logs` | `—` | UNSOURCED |
+| `docs/fresh_session_bootstrap.md:80` | second attempt minutes | `9.5` | `Need August checkout git status, fetch and timing logs` | `—` | UNSOURCED |
+| `docs/fresh_session_bootstrap.md:81` | compressed | `49%` | `Need August checkout git status, fetch and timing logs` | `—` | UNSOURCED |
+| `docs/fresh_session_bootstrap.md:81` | objects | `12,145` | `Need August checkout git status, fetch and timing logs` | `—` | UNSOURCED |
+| `docs/fresh_session_bootstrap.md:81` | blobless seconds | `1.9` | `Need August checkout git status, fetch and timing logs` | `—` | UNSOURCED |
+| `docs/fresh_session_bootstrap.md:99` | checkout time | `2m45s` | `Need August checkout git status, fetch and timing logs` | `—` | UNSOURCED |
+| `docs/fresh_session_bootstrap.md:113` | Sparse lens-visible batches | `3` | `Need Aug 15 sparse planner log` | `—` | UNSOURCED |
+| `docs/fresh_session_bootstrap.md:113` | Campaign batches | `39` | `d6ebe5ff0:data/simulated/pairs_*.json · scripts/backfill_planner.py` | `39` | MATCH |
+| `docs/fresh_session_bootstrap.md:114` | Complete lens batches | `39` | `scripts/backfill_planner.py · d6ebe5ff0:trace_out/*__jlens_*/` | `39` | MATCH |
+| `docs/fresh_session_bootstrap.md:114` | Campaign batches | `39` | `d6ebe5ff0:data/simulated/pairs_*.json · scripts/backfill_planner.py` | `39` | MATCH |
+| `docs/fresh_session_bootstrap.md:116` | Complete lens batches | `39` | `scripts/backfill_planner.py · d6ebe5ff0:trace_out/*__jlens_*/` | `39` | MATCH |
+| `docs/fresh_session_bootstrap.md:116` | Campaign batches | `39` | `d6ebe5ff0:data/simulated/pairs_*.json · scripts/backfill_planner.py` | `39` | MATCH |
+| `docs/fresh_session_bootstrap.md:117` | Compressed raw files | `6,835` | `git ls-tree 361a9bf56 trace_out` | `6835` | MATCH |
+| `docs/fresh_session_bootstrap.md:118` | earlier disk GB | `3.3` | `Need August checkout git status, fetch and timing logs` | `—` | UNSOURCED |
+| `docs/fresh_session_bootstrap.md:118` | later disk GB | `6.6` | `Need August checkout git status, fetch and timing logs` | `—` | UNSOURCED |
+| `docs/fresh_session_bootstrap.md:118` | Raw directories | `92` | `git ls-tree 361a9bf56 trace_out` | `92` | MATCH |
+| `docs/fresh_session_bootstrap.md:132` | days stale | `four` | `ops/dashboard.json CONTAINER-DISK-EXHAUSTED-20260908 · incident record transcription` | `4` | MATCH |
+| `docs/fresh_session_bootstrap.md:134` | pack GB | `2.3` | `ops/dashboard.json CONTAINER-DISK-EXHAUSTED-20260908 · incident record transcription` | `2.3` | MATCH |
+| `docs/fresh_session_bootstrap.md:149` | first pack GB | `11` | `ops/dashboard.json CONTAINER-DISK-EXHAUSTED-20260908 · incident record transcription` | `11` | MATCH |
+| `docs/fresh_session_bootstrap.md:149` | duplicate pack GB | `12` | `ops/dashboard.json CONTAINER-DISK-EXHAUSTED-20260908 · incident record transcription` | `12` | MATCH |
+| `docs/fresh_session_bootstrap.md:150` | disk budget GB | `37` | `ops/dashboard.json CONTAINER-DISK-EXHAUSTED-20260908 · incident record transcription` | `37` | MATCH |
+| `docs/fresh_session_bootstrap.md:151` | untracked | `609` | `ops/dashboard.json CONTAINER-DISK-EXHAUSTED-20260908 · incident record transcription` | `609` | MATCH |
+| `docs/fresh_session_bootstrap.md:152` | modified | `90` | `ops/dashboard.json CONTAINER-DISK-EXHAUSTED-20260908 · incident record transcription` | `90` | MATCH |
+| `docs/fresh_session_bootstrap.md:152` | trigger files | `five` | `ops/dashboard.json CONTAINER-DISK-EXHAUSTED-20260908 · incident record transcription` | `5` | MATCH |
+| `docs/fresh_session_bootstrap.md:155` | minutes | `50` | `ops/dashboard.json CONTAINER-DISK-EXHAUSTED-20260908 · incident record transcription` | `50` | MATCH |
+| `docs/fresh_session_bootstrap.md:155` | GB reached | `11` | `ops/dashboard.json CONTAINER-DISK-EXHAUSTED-20260908 · incident record transcription` | `11` | MATCH |
+| `docs/fresh_session_bootstrap.md:160` | checkout minutes | `ten` | `ops/dashboard.json CONTAINER-DISK-EXHAUSTED-20260908 · incident record transcription` | `10` | MATCH |
+| `docs/fresh_session_bootstrap.md:160` | disk GB | `8.0` | `ops/dashboard.json CONTAINER-DISK-EXHAUSTED-20260908 · incident record transcription` | `8.0` | MATCH |
+| `docs/fresh_session_bootstrap.md:161` | Sparse batch summaries | `933` | `git ls-tree 707dba21 trace_out/*/batch_summary*.json · omit root files` | `933` | MATCH |
+| `docs/fresh_session_bootstrap.md:193` | renders | `466` | `Need August 16 patientwords checkout log and contract report` | `—` | UNSOURCED |
+| `docs/fresh_session_bootstrap.md:215` | checkout artifacts | `153` | `Need August 16 patientwords checkout log and contract report` | `—` | UNSOURCED |
+| `docs/fresh_session_bootstrap.md:218` | checkout MB | `925` | `Need August 16 patientwords checkout log and contract report` | `—` | UNSOURCED |
+| `docs/fresh_session_bootstrap.md:219` | errors | `0` | `Need August 16 patientwords checkout log and contract report` | `—` | UNSOURCED |
+| `docs/fresh_session_bootstrap.md:228` | Sparse batch summaries | `933` | `git ls-tree 707dba21 trace_out/*/batch_summary*.json · omit root files` | `933` | MATCH |
+| `docs/handoff_20260726_disk.md:5` | free MB | `74` | `Need July 26 disk utilization and verification logs` | `—` | UNSOURCED |
 | `docs/handoff_20260726_disk.md:5` | Disk utilization | `100%` | `Need dated container disk usage log from July 26` | `Missing` | UNSOURCED |
+| `docs/handoff_20260726_disk.md:7` | untracked files | `57` | `Need July 26 git status listing` | `—` | UNSOURCED |
+| `docs/handoff_20260726_disk.md:9` | cache GB | `2.9` | `Need July 26 disk utilization and verification logs` | `—` | UNSOURCED |
+| `docs/handoff_20260726_disk.md:9` | free GB | `2.6` | `Need July 26 disk utilization and verification logs` | `—` | UNSOURCED |
+| `docs/handoff_20260726_disk.md:14` | git GB | `8.8` | `Need July 26 disk utilization and verification logs` | `—` | UNSOURCED |
+| `docs/handoff_20260726_disk.md:15` | traces GB | `12` | `Need July 26 disk utilization and verification logs` | `—` | UNSOURCED |
+| `docs/handoff_20260726_disk.md:16` | incremental MB | `13` | `Need July 26 disk utilization and verification logs` | `—` | UNSOURCED |
+| `docs/handoff_20260726_disk.md:17` | free GB | `2.6` | `Need July 26 disk utilization and verification logs` | `—` | UNSOURCED |
 | `docs/handoff_20260726_disk.md:28` | Disk utilization | `99%` | `Need dated container disk usage log from July 26` | `Missing` | UNSOURCED |
 | `docs/handoff_20260726_disk.md:34` | PNG count | `3,570` | `git ls-tree -r c98db13a8 trace_out` | `3570` | MATCH |
 | `docs/handoff_20260726_disk.md:34` | Disk utilization | `99%` | `Need dated container disk usage log from July 26` | `Missing` | UNSOURCED |
 | `docs/handoff_20260726_disk.md:34` | Disk utilization | `75%` | `Need dated container disk usage log from July 26` | `Missing` | UNSOURCED |
+| `docs/handoff_20260726_disk.md:44` | rows read back | `100` | `Need July 26 disk utilization and verification logs` | `—` | UNSOURCED |
+| `docs/handoff_20260726_disk.md:44` | expected rows | `100` | `Need July 26 disk utilization and verification logs` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:7` | reviewers | `12` | `Need Aug 3 reviewer census worksheet (categories total 73)` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:8` | claims checked | `74` | `Need Aug 3 reviewer census worksheet (categories total 73)` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:9` | inaccurate claims | `56` | `Need Aug 3 reviewer census worksheet (categories total 73)` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:53` | Models in analysis | `10` | `1fc608148:paired_stats_rigor.json · scripts/paired_stats_rigor.py` | `10` | MATCH |
+| `docs/HANDOFF_20260804.md:73` | Models in analysis | `Ten` | `1fc608148:paired_stats_rigor.json · scripts/paired_stats_rigor.py` | `10` | MATCH |
 | `docs/HANDOFF_20260804.md:73` | Model count | `10` | `scripts/paired_stats_rigor.py → paired_stats_rigor.json` | `10` | MATCH |
+| `docs/HANDOFF_20260804.md:76` | Registered tests | `4` | `1fc608148:paired_stats_rigor.json · scripts/paired_stats_rigor.py` | `4` | MATCH |
+| `docs/HANDOFF_20260804.md:101` | Target | `1,600` | `43f6f04d8:ops/dashboard.json · tierb` | `1600` | MATCH |
+| `docs/HANDOFF_20260804.md:103` | All accepted including off-cadence | `1,215` | `1fc608148:data/simulated/*.report.json · medlang_circuits/scenario_gen.py` | `1215` | MATCH |
+| `docs/HANDOFF_20260804.md:103` | All hosted including off-cadence | `1,095` | `1fc608148:trace_out/<stem>/batch_summary*.json · medlang_circuits/batch_eval.py` | `1095` | MATCH |
+| `docs/HANDOFF_20260804.md:103` | Off-cadence pairs traced | `15` | `1fc608148:trace_out/<stem>/batch_summary*.json · medlang_circuits/batch_eval.py` | `15` | MATCH |
+| `docs/HANDOFF_20260804.md:106` | Previous sealed phrases | `108` | `fa0c91952:data/simulated/pairs_*.json · scripts/seal_check.py` | `108` | MATCH |
 | `docs/HANDOFF_20260804.md:136` | generation_ceiling_usd | `$8` | `scripts/ledger_update.py → ops/dashboard.json` | `8.0` | MATCH |
 | `docs/HANDOFF_20260804.md:137` | daily_ceiling_usd | `$2` | `scripts/ledger_update.py → ops/dashboard.json` | `2.0` | MATCH |
+| `docs/HANDOFF_20260804.md:162` | Files in scripts | `59` | `Need git ls-tree scripts at 43f6f04d8 and ac83bd2a3. Need exact working tree` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:204` | Journal entries | `361` | `43f6f04d8:ops/trigger_journal.jsonl · scripts/fire_trigger.py` | `361` | MATCH |
+| `docs/HANDOFF_20260804.md:204` | Evicted entries | `zero` | `43f6f04d8:ops/trigger_journal.jsonl · scripts/fire_trigger.py` | `0` | MATCH |
+| `docs/HANDOFF_20260804.md:208` | main triggers | `5` | `Need August 4 dated branch ref log` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:209` | Working branch trigger files | `8` | `git ls-tree 43f6f04d8 .github/trigger` | `8` | MATCH |
+| `docs/HANDOFF_20260804.md:210` | scenario-generation ceiling | `$0.50` | `43f6f04d8:.github/trigger/scenario-generation.json` | `0.50` | MATCH |
+| `docs/HANDOFF_20260804.md:211` | model-evaluation ceiling | `$0.50` | `43f6f04d8:.github/trigger/model-evaluation.json` | `0.50` | MATCH |
+| `docs/HANDOFF_20260804.md:211` | advice-eval ceiling | `$0.05` | `43f6f04d8:.github/trigger/advice-eval.json` | `0.05` | MATCH |
+| `docs/HANDOFF_20260804.md:233` | HTML files | `19` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:233` | mastheads | `13` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:251` | JSON files | `31` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:251` | CSV | `1` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:251` | renders | `466` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:253` | files | `21` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:256` | scenario MB | `10.6` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:256` | advice MB | `6.2` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:257` | archive MB | `4.8` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:257` | urgency MB | `1.4` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:298` | daily_ceiling_usd | `$2` | `43f6f04d8:ops/dashboard.json · spend` | `2.0` | MATCH |
+| `docs/HANDOFF_20260804.md:298` | generation_ceiling_usd | `$8` | `43f6f04d8:ops/dashboard.json · spend` | `8.0` | MATCH |
+| `docs/HANDOFF_20260804.md:311` | traps | `89` | `Need Aug 3 reviewer census worksheet (categories total 73)` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:360` | Working branch trigger files | `8` | `git ls-tree 43f6f04d8 .github/trigger` | `8` | MATCH |
+| `docs/HANDOFF_20260804.md:360` | local | `3` | `Need August 4 dated branch ref log` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:360` | remote | `7` | `Need August 4 dated branch ref log` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:369` | mastheads | `13` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:370` | navigation links | `9` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:371` | stale comment | `748` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:372` | scenario payload | `1,206` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:375` | CSS chips | `4` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:376` | no features | `Three` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:376` | total | `four` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:392` | reviewers | `12` | `Need Aug 3 reviewer census worksheet (categories total 73)` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:392` | claims checked | `74` | `Need Aug 3 reviewer census worksheet (categories total 73)` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:392` | false claims | `27` | `Need Aug 3 reviewer census worksheet (categories total 73)` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:393` | partly wrong | `29` | `Need Aug 3 reviewer census worksheet (categories total 73)` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:393` | confirmed | `14` | `Need Aug 3 reviewer census worksheet (categories total 73)` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:393` | unverifiable | `3` | `Need Aug 3 reviewer census worksheet (categories total 73)` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:397` | Revised hosted traces | `1080` | `43f6f04d8:ops/dashboard.json · tierb` | `1080` | MATCH |
+| `docs/HANDOFF_20260804.md:401` | provenance subset | `5` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:401` | provenance total | `30` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:410` | contracts | `10` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:410` | payloads | `31` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:423` | palette | `6` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:423` | palette | `8` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:428` | Distinct measured indices | `100` | `1fc608148:trace_out/pairs_20260719T132706Z/*summary*.json · count indices` | `100` | MATCH |
+| `docs/HANDOFF_20260804.md:429` | Items owner coded | `25` | `data/advice/human/codings_owner_20260728.json · codings` | `25` | MATCH |
+| `docs/HANDOFF_20260804.md:431` | Sealed phrases | `126` | `1fc608148:data/simulated/pairs_*.json · scripts/seal_check.py` | `126` | MATCH |
 | `docs/HANDOFF_20260804.md:435` | Engine commit identity | `b30ada7` | `Git history · git rev-parse b30ada7^{commit}` | `b30ada7d91ca5f55a9492e0534a977628be20dee` | MATCH |
+| `docs/HANDOFF_20260804.md:438` | rows | `198` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:438` | total | `499` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:440` | earlier blocks | `375` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:440` | later blocks | `376` | `Need August 4 patientwords tree and data payloads` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:454` | Distinct measured indices | `45` | `1fc608148:trace_out/quadrants_20260729T151007Z/*summary*.json · count indices` | `45` | MATCH |
+| `docs/HANDOFF_20260804.md:454` | Generated pairs | `46` | `data/simulated/quadrants_20260729T151007Z.json · medlang_circuits/scenario_gen.py` | `46` | MATCH |
+| `docs/HANDOFF_20260804.md:455` | attempts | `three` | `Need Quadrant trace CI attempt logs` | `—` | UNSOURCED |
+| `docs/HANDOFF_20260804.md:475` | Target | `1,600` | `43f6f04d8:ops/dashboard.json · tierb` | `1600` | MATCH |
+| `docs/HANDOFF_20260804.md:475` | Remaining target | `400` | `43f6f04d8:ops/dashboard.json · tierb` | `400` | MATCH |
+| `docs/HANDOFF_20260804.md:487` | Working branch trigger files | `8` | `git ls-tree 43f6f04d8 .github/trigger` | `8` | MATCH |
+| `docs/HANDOFF_20260804.md:487` | Fires on Aug 1–2 | `zero` | `43f6f04d8:ops/trigger_journal.jsonl · scripts/fire_trigger.py` | `0` | MATCH |
+| `docs/HANDOFF_20260804.md:488` | Lanes without fires | `100%` | `43f6f04d8:ops/trigger_journal.jsonl · scripts/fire_trigger.py` | `100.0` | MATCH |
+| `docs/HANDOFF_20260804.md:489` | Days without fires | `two` | `43f6f04d8:ops/trigger_journal.jsonl · scripts/fire_trigger.py` | `2` | MATCH |
+| `docs/interp_engine_assessment.md:4` | Recorded fork revision | `74716092` | `data/ecosystem/repositories.v1.json · historical fork reference` | `74716092` | MATCH |
+| `docs/interp_engine_assessment.md:14` | Hook points | `34` | `Need interp-engine 74716092 backend registry` | `Missing` | UNSOURCED |
+| `docs/interp_engine_assessment.md:15` | Backends | `4` | `Need interp-engine 74716092 backend registry` | `Missing` | UNSOURCED |
+| `docs/interp_engine_assessment.md:16` | Eager hook points | `34` | `Need interp-engine 74716092 eager hook registry` | `Missing` | UNSOURCED |
+| `docs/interp_engine_assessment.md:40` | Eager hook points | `34` | `Need interp-engine 74716092 eager hook registry` | `Missing` | UNSOURCED |
+| `docs/interp_engine_assessment.md:41` | vLLM points | `28` | `Need interp-engine 74716092 vLLM hook registry` | `Missing` | UNSOURCED |
+| `docs/interp_engine_assessment.md:83` | Available GB | `1.4` | `Need interp-engine 74716092 installation log with free disk measurement` | `Missing` | UNSOURCED |
+| `docs/interp_engine_assessment.md:111` | Model families covered | `9` | `Need interp-engine 74716092 model compatibility matrix` | `Missing` | UNSOURCED |
+| `docs/interp_engine_assessment.md:111` | Unverified families | `1` | `Need interp-engine 74716092 model compatibility matrix` | `Missing` | UNSOURCED |
+| `docs/interp_engine_assessment.md:117` | Compared points | `36` | `Need interp-engine 74716092 Gemma 2 validator JSON` | `Missing` | UNSOURCED |
+| `docs/interp_engine_assessment.md:117` | Cosine | `~1.0` | `Need interp-engine 74716092 Gemma 2 validator JSON` | `Missing` | UNSOURCED |
+| `docs/interp_engine_assessment.md:117` | Maximum absolute difference | `~5e-06` | `Need interp-engine 74716092 Gemma 2 validator JSON` | `Missing` | UNSOURCED |
+| `docs/interp_engine_assessment.md:194` | Validation models | `50+` | `Need interp-engine 74716092 validator results index` | `Missing` | UNSOURCED |
+| `docs/interp_engine_assessment.md:246` | Sandwich norm models | `5` | `Need interp-engine 74716092 model and normalization registry` | `Missing` | UNSOURCED |
+| `docs/interp_engine_assessment.md:248` | Post-norm FVU | `0.26` | `Need interp-engine 74716092 layer 4 GemmaScope reconstruction metrics` | `Missing` | UNSOURCED |
+| `docs/interp_engine_assessment.md:248` | Post-norm L0 | `81` | `Need interp-engine 74716092 layer 4 GemmaScope reconstruction metrics` | `Missing` | UNSOURCED |
+| `docs/interp_engine_assessment.md:248` | Declared L0 | `85` | `Need interp-engine 74716092 layer 4 GemmaScope metadata` | `Missing` | UNSOURCED |
+| `docs/interp_engine_assessment.md:249` | Raw FVU | `9.8` | `Need interp-engine 74716092 layer 4 GemmaScope reconstruction metrics` | `Missing` | UNSOURCED |
+| `docs/interp_engine_assessment.md:249` | Raw L0 | `8` | `Need interp-engine 74716092 layer 4 GemmaScope reconstruction metrics` | `Missing` | UNSOURCED |
 | `docs/jlens_evaluation.md:127` | Hosted models | `13` | `Need archived Neuronpedia launch roster cited in section 5b` | `Missing` | UNSOURCED |
 | `docs/jlens_evaluation.md:146` | Top tokens per layer | `8` | `scripts/jlens_readout.py → trace_out/pairs_20260711T051145Z__jlens_gemma-2-2b/jlens_summary.part_01.json` | `8` | MATCH |
 | `docs/jlens_evaluation.md:148` | First layer | `0` | `scripts/jlens_readout.py → trace_out/pairs_20260711T051145Z__jlens_gemma-2-2b/jlens_summary.part_01.json` | `0` | MATCH |
@@ -18251,6 +18780,80 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/migration_record_20261110.md:63` | Engine commit identity | `d8d0855d` | `Git history · git rev-parse d8d0855d^{commit}` | `d8d0855d976b62a1a98b8cceab24a407673d7610` | MATCH |
 | `docs/migration_record_20261110.md:88` | Engine commit identity | `d8d0855d` | `Git history · git rev-parse d8d0855d^{commit}` | `d8d0855d976b62a1a98b8cceab24a407673d7610` | MATCH |
 | `docs/migration_record_20261110.md:193` | Engine commit identity | `6d699d0f` | `Git history · git rev-parse 6d699d0f^{commit}` | `6d699d0fcd1c89e80cb5a9b95467afacf9bce840` | MATCH |
+| `docs/model_matrix.md:27` | gemma-4-e2b seconds per pair | `5` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:27` | gemma-4-e2b load seconds | `70` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:27` | gemma-4-e2b tensors | `1,951` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:27` | gemma-4-e2b successful probe size | `3` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:28` | qwen3.5-2b-base seconds per pair | `60` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:28` | qwen3.5-2b-base load seconds | `19` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:28` | qwen3.5-2b-base tensors | `320` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:28` | qwen3.5-2b-base successful probe size | `3` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:29` | medgemma-1.5-4b-it seconds per pair | `120` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:29` | medgemma-1.5-4b-it load seconds | `31` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:29` | medgemma-1.5-4b-it tensors | `883` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:29` | medgemma-1.5-4b-it successful probe size | `3` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:31` | New exploratory models | `3` | `scripts/backfill_planner.py · EXPLORATORY` | `3` | MATCH |
+| `docs/model_matrix.md:32` | Models passing probe | `3` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:32` | Pairs per probe | `3` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:32` | Probe fires | `1` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:35` | Existing models | `10` | `scripts/backfill_planner.py · MODELS less EXPLORATORY` | `10` | MATCH |
+| `docs/model_matrix.md:47` | Largest batch | `119` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `119` | MATCH |
+| `docs/model_matrix.md:48` | Qwen 3.5 seconds per pair | `60` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:49` | Models with gaps | `6` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `6` | MATCH |
+| `docs/model_matrix.md:49` | gemma-3-4b-it missing pairs | `702` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `702` | MATCH |
+| `docs/model_matrix.md:49` | qwen3-1.7b missing pairs | `764` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `764` | MATCH |
+| `docs/model_matrix.md:50` | qwen3-4b missing pairs | `947` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `947` | MATCH |
+| `docs/model_matrix.md:50` | llama-3.2-3b missing pairs | `975` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `975` | MATCH |
+| `docs/model_matrix.md:50` | olmo-2-1b missing pairs | `985` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `985` | MATCH |
+| `docs/model_matrix.md:50` | gemma-2-2b-it missing pairs | `1,140` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `1140` | MATCH |
+| `docs/model_matrix.md:54` | gemma-3-4b-it peak seconds per pair | `161` | `scripts/backfill_planner.py · SECONDS_PER_PAIR` | `160.6` | ROUNDING |
+| `docs/model_matrix.md:54` | qwen3-4b peak seconds per pair | `156` | `scripts/backfill_planner.py · SECONDS_PER_PAIR` | `155.8` | ROUNDING |
+| `docs/model_matrix.md:54` | llama-3.2-3b peak seconds per pair | `129` | `scripts/backfill_planner.py · SECONDS_PER_PAIR` | `129.4` | ROUNDING |
+| `docs/model_matrix.md:54` | gemma-2-2b-it peak seconds per pair | `89` | `scripts/backfill_planner.py · SECONDS_PER_PAIR` | `88.5` | ROUNDING |
+| `docs/model_matrix.md:54` | qwen3-1.7b peak seconds per pair | `67` | `scripts/backfill_planner.py · SECONDS_PER_PAIR` | `67.2` | ROUNDING |
+| `docs/model_matrix.md:54` | olmo-2-1b peak seconds per pair | `44` | `scripts/backfill_planner.py · SECONDS_PER_PAIR` | `44.0` | MATCH |
+| `docs/model_matrix.md:63` | Physician task pairs | `40` | `scripts/select_priority_pairs.py · data/verification/tasks_20261004T042945Z.json` | `40` | MATCH |
+| `docs/model_matrix.md:70` | Selected pairs | `84` | `scripts/select_priority_pairs.py → data/selections/medgemma15_priority_20261009.json` | `84` | MATCH |
+| `docs/model_matrix.md:70` | Selected batches | `23` | `scripts/select_priority_pairs.py → data/selections/medgemma15_priority_20261009.json` | `23` | MATCH |
+| `docs/model_matrix.md:70` | Task set | `40` | `scripts/select_priority_pairs.py → data/selections/medgemma15_priority_20261009.json` | `40` | MATCH |
+| `docs/model_matrix.md:70` | Consensus pairs | `46` | `scripts/select_priority_pairs.py → data/selections/medgemma15_priority_20261009.json` | `46` | MATCH |
+| `docs/model_matrix.md:70` | Overlap | `2` | `scripts/select_priority_pairs.py → data/selections/medgemma15_priority_20261009.json` | `2` | MATCH |
+| `docs/model_matrix.md:71` | Four-model minimum, Capped pairs | `100` | `Need data/urgency_shift.json at digest in data/selections/medgemma15_priority_20261009.json or k=4 selection JSON` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:71` | Four-model minimum, Before cap | `113` | `Need data/urgency_shift.json at digest in data/selections/medgemma15_priority_20261009.json or k=4 selection JSON` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:71` | Four-model minimum, Selected batches | `28` | `Need data/urgency_shift.json at digest in data/selections/medgemma15_priority_20261009.json or k=4 selection JSON` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:72` | Six-model minimum, Pairs | `64` | `scripts/select_priority_pairs.py → data/selections/medgemma15_priority_20261009.json · uncapped k=5 set filtered to task set or at least six flips` | `64` | MATCH |
+| `docs/model_matrix.md:72` | Six-model minimum, Batches | `22` | `scripts/select_priority_pairs.py → data/selections/medgemma15_priority_20261009.json · uncapped k=5 set filtered to task set or at least six flips` | `22` | MATCH |
+| `docs/model_matrix.md:81` | Pinned parts | `409` | `data/publication_release/logits_parts.json · parts` | `409` | MATCH |
+| `docs/model_matrix.md:97` | Phase 1 fires | `39` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `39` | MATCH |
+| `docs/model_matrix.md:97` | Phase 1 cells | `78` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `78` | MATCH |
+| `docs/model_matrix.md:97` | Phase 1 pairs per model | `2,343` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `2343` | MATCH |
+| `docs/model_matrix.md:98` | Phase 2 fires | `46` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `46` | MATCH |
+| `docs/model_matrix.md:98` | Phase 2 cells | `199` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `199` | MATCH |
+| `docs/model_matrix.md:98` | Phase 2 pairs | `5,513` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `5513` | MATCH |
+| `docs/model_matrix.md:98` | Models with gaps | `6` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `6` | MATCH |
+| `docs/model_matrix.md:99` | Phase 3 fires | `23` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json + data/selections/medgemma15_priority_20261009.json` | `23` | MATCH |
+| `docs/model_matrix.md:99` | Phase 3 cells | `23` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json + data/selections/medgemma15_priority_20261009.json` | `23` | MATCH |
+| `docs/model_matrix.md:99` | Phase 3 pairs | `84` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json + data/selections/medgemma15_priority_20261009.json` | `84` | MATCH |
+| `docs/model_matrix.md:100` | Phase 4 fires | `101` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json + data/selections/medgemma15_priority_20261009.json` | `101` | MATCH |
+| `docs/model_matrix.md:100` | Phase 4 cells | `101` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json + data/selections/medgemma15_priority_20261009.json` | `101` | MATCH |
+| `docs/model_matrix.md:100` | Phase 4 pairs | `2,259` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json + data/selections/medgemma15_priority_20261009.json` | `2259` | MATCH |
+| `docs/model_matrix.md:102` | Fires carrying 2 models | `2` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `2` | MATCH |
+| `docs/model_matrix.md:102` | Fires carrying 3 models | `7` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `7` | MATCH |
+| `docs/model_matrix.md:102` | Fires carrying 4 models | `6` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `6` | MATCH |
+| `docs/model_matrix.md:102` | Fires carrying 5 models | `1` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `1` | MATCH |
+| `docs/model_matrix.md:102` | Fires carrying 6 models | `23` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `23` | MATCH |
+| `docs/model_matrix.md:102` | Gap fires | `46` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `46` | MATCH |
+| `docs/model_matrix.md:103` | Fires carrying 1 models | `7` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `7` | MATCH |
+| `docs/model_matrix.md:103` | First-probe sample | `3` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/model_matrix.md:109` | Raw batches | `43` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `43` | MATCH |
+| `docs/model_matrix.md:111` | Full batches | `39` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `39` | MATCH |
+| `docs/model_matrix.md:111` | Parity pairs | `2,343` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `2343` | MATCH |
+| `docs/model_matrix.md:111` | Untouched batches | `4` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `4` | MATCH |
+| `docs/model_matrix.md:111` | Untouched target | `0` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `0` | MATCH |
+| `docs/model_matrix.md:112` | Unbooked batch size | `100` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `100` | MATCH |
+| `docs/model_matrix.md:112` | Single-pair parks | `3` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `3` | MATCH |
+| `docs/model_matrix.md:113` | Raw files | `43` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `43` | MATCH |
+| `docs/model_matrix.md:113` | Raw pairs | `2,446` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `2446` | MATCH |
 | `docs/model_matrix.md:265` | Engine commit identity | `100eac49` | `Git history · git rev-parse 100eac49^{commit}` | `100eac495d7f1dbdf3598e3f007e4b1286aa3541` | MATCH |
 | `docs/model_matrix.md:274` | Recorded revision in engine metadata | `c5ebcd40d208330abc697524c919956e692655cf` | `scripts/logits_eval.py` | `c5ebcd40d208330abc697524c919956e692655cf` | MATCH |
 | `docs/model_matrix.md:275` | Recorded revision in engine metadata | `093f9f388b31de276ce2de164bdc2081324b9767` | `scripts/logits_eval.py` | `093f9f388b31de276ce2de164bdc2081324b9767` | MATCH |
@@ -18350,6 +18953,17 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/negative_control_20260904.md:116` | Identical identity prompts | `50` | `scripts/negative_control_stats.py · ops/negative_control_20260904.json` | `50` | MATCH |
 | `docs/negative_control_20260904.md:118` | Unequal identity pairs | `0` | `scripts/negative_control_stats.py · ops/negative_control_20260904.json` | `0` | MATCH |
 | `docs/negative_control_20260904.md:118` | Identity maximum absolute penalty | `0.0` | `scripts/negative_control_stats.py · ops/negative_control_20260904.json` | `0` | MATCH |
+| `docs/open_advice_arm_design.md:14` | Open model roster | `10` | `scripts/paired_stats_rigor.py → 583168a65:paired_stats_rigor.json models` | `10` | MATCH |
+| `docs/open_advice_arm_design.md:15` | Advice assistant roster | `8` | `scripts/export_advice_scenarios.py → 583168a65:data/advice_scenarios.json run.models` | `8` | MATCH |
+| `docs/open_advice_arm_design.md:29` | Open model roster | `10` | `scripts/paired_stats_rigor.py → 583168a65:paired_stats_rigor.json models` | `10` | MATCH |
+| `docs/open_advice_arm_design.md:29` | Explicitly instruction-tuned Gemma candidates | `3` | `scripts/paired_stats_rigor.py → 583168a65:paired_stats_rigor.json models` | `3` | MATCH |
+| `docs/open_advice_arm_design.md:50` | Named registered stimulus files | `3` | `scripts/advice_eval.py → 583168a65:data/advice/stimuli_{20260721T235403Z,20260728T194624Z,20260807T153329Z}.json` | `3` | MATCH |
+| `docs/open_advice_arm_design.md:53` | Multi-cue stimuli | `9` | `scripts/advice_eval.py → data/advice/stimuli_20260807T153329Z.json · advmc_selected_20260807` | `9` | MATCH |
+| `docs/open_advice_arm_design.md:59` | Tier B withheld rows | `186` | `Need 2026-09-02 companion data/simulated_scenarios.json holdout_withheld` | `Missing` | UNSOURCED |
+| `docs/open_advice_arm_design.md:129` | Raw MLP FVU | `9.8` | `Need interp-engine Gemma 2 layer 4 reconstruction log for mlp_out` | `Missing` | UNSOURCED |
+| `docs/open_advice_arm_design.md:130` | Post-norm MLP FVU | `0.26` | `Need interp-engine Gemma 2 layer 4 reconstruction log for mlp_out_post` | `Missing` | UNSOURCED |
+| `docs/open_advice_arm_design.md:156` | Published advice cost relative to budget | `~7` | `scripts/export_advice_scenarios.py → 583168a65:data/advice_scenarios.json run.cost_usd ÷ docs/preregistration_advice.md $5` | `6.9381606` | ROUNDING |
+| `docs/open_advice_arm_design.md:174` | Multi-cue stimuli | `9` | `scripts/advice_eval.py → data/advice/stimuli_20260807T153329Z.json · advmc_selected_20260807` | `9` | MATCH |
 | `docs/open_results_migration_20261110.md:13` | Engine commit identity | `d8d0855d` | `Git history · git rev-parse d8d0855d^{commit}` | `d8d0855d976b62a1a98b8cceab24a407673d7610` | MATCH |
 | `docs/open_results_migration_20261110.md:16` | Engine commit identity | `d8d0855d976b62a1a98b8cceab24a407673d7610` | `Git history · git rev-parse d8d0855d976b62a1a98b8cceab24a407673d7610^{commit}` | `d8d0855d976b62a1a98b8cceab24a407673d7610` | MATCH |
 | `docs/open_results_migration_20261110.md:17` | Recorded revision in engine metadata | `b7da45303be3057c5993d1bb192219827d1acda9` | `data/ecosystem/repositories.v1.json` | `b7da45303be3057c5993d1bb192219827d1acda9` | MATCH |
@@ -18555,6 +19169,32 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/open_results_policy.md:206` | Engine commit identity | `bc89b50b6` | `Git history · git rev-parse bc89b50b6^{commit}` | `bc89b50b66fa45c3ee53931fd133a1f315e000f5` | MATCH |
 | `docs/open_results_policy.md:206` | Engine commit identity | `65a286920` | `Git history · git rev-parse 65a286920^{commit}` | `65a2869202100d3b03f0ba0986e87d51ca0b0b8e` | MATCH |
 | `docs/open_results_policy.md:209` | Engine commit identity | `23d06d701` | `Git history · git rev-parse 23d06d701^{commit}` | `23d06d701312e9e77f94b4ede15166aad5d36d3a` | MATCH |
+| `docs/operators_handbook.md:31` | Reference batches | `39` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `39` | MATCH |
+| `docs/operators_handbook.md:36` | Hosted batches by maximum index | `39` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json · trace depth` | `39` | MATCH |
+| `docs/operators_handbook.md:36` | Models with gaps | `6` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `6` | MATCH |
+| `docs/operators_handbook.md:36` | Minimum missing | `702` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `702` | MATCH |
+| `docs/operators_handbook.md:37` | Maximum missing | `1,140` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `1140` | MATCH |
+| `docs/operators_handbook.md:37` | Target pairs | `2,343` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `2343` | MATCH |
+| `docs/operators_handbook.md:43` | Lanes in repository | `9` | `af521fae6:.github/trigger/*.json · scripts/fire_trigger.py` | `9` | MATCH |
+| `docs/operators_handbook.md:43` | Lanes in repository | `8` | `3321b22d5:.github/trigger/*.json · scripts/fire_trigger.py` | `8` | MATCH |
+| `docs/operators_handbook.md:45` | Lanes in repository | `9` | `af521fae6:.github/trigger/*.json · scripts/fire_trigger.py` | `9` | MATCH |
+| `docs/operators_handbook.md:46` | Lanes in repository | `11` | `83c6220e4:.github/trigger/*.json · scripts/fire_trigger.py` | `11` | MATCH |
+| `docs/operators_handbook.md:58` | Ox Alpha program USD | `$0.53` | `Need itemized Ox Alpha billing ledger, data/advice/gen*oxalpha*.report.json records free generation only` | `Missing` | UNSOURCED |
+| `docs/operators_handbook.md:59` | Terminology pairs | `56` | `data/advice/gen_oxalpha_term_20260823T181425Z.report.json` | `56` | MATCH |
+| `docs/operators_handbook.md:59` | Elicitation and judging USD | `$0.30` | `scripts/advice_eval.py → data/advice/responses_stimuli_20260827T141036Z.report.json + data/advice/judgments_stimuli_20260827T141036Z.report.json` | `0.30450699999999997` | ROUNDING |
+| `docs/operators_handbook.md:62` | Terminology pairs | `56` | `data/advice/gen_oxalpha_term_20260823T181425Z.report.json` | `56` | MATCH |
+| `docs/operators_handbook.md:115` | Git pull hang share | `~50%` | `Need August 2026 container Git attempt and timeout log` | `Missing` | UNSOURCED |
+| `docs/operators_handbook.md:206` | Failed SDK runs | `2` | `ops/trigger_journal.jsonl · August 23 re-fire notes, 32610000348 and 32610010903` | `2` | MATCH |
+| `docs/operators_handbook.md:206` | Failed run spend | `$0` | `ops/trigger_journal.jsonl · August 23 re-fire notes, 32610000348 and 32610010903` | `0.0` | MATCH |
+| `docs/operators_handbook.md:220` | Lanes in repository | `8` | `3321b22d5:.github/trigger/*.json · scripts/fire_trigger.py` | `8` | MATCH |
+| `docs/operators_handbook.md:224` | Fired lanes | `8` | `Need September 4 branch creation workflow run manifest and billing export` | `Missing` | UNSOURCED |
+| `docs/operators_handbook.md:224` | Paid lanes | `2` | `Need September 4 branch creation workflow run manifest and billing export` | `Missing` | UNSOURCED |
+| `docs/operators_handbook.md:226` | Live jobs | `5` | `Need September 4 branch creation workflow run manifest and billing export` | `Missing` | UNSOURCED |
+| `docs/operators_handbook.md:227` | Cancelled job costs | `$0` | `Need September 4 branch creation workflow run manifest and billing export` | `Missing` | UNSOURCED |
+| `docs/operators_handbook.md:228` | Partial result count | `1` | `scripts/logits_eval.py → 2faae0797:trace_out/urgency_downgrades_20260707T1__gemma-3-4b-it/batch_summary.part_01.json` | `1` | MATCH |
+| `docs/operators_handbook.md:239` | Original active-only committed amount | `$0` | `scripts/fire_trigger.py · ops/trigger_journal.jsonl, September 23 resolved paid entries` | `0` | MATCH |
+| `docs/operators_handbook.md:239` | Resolved paid fires | `2` | `scripts/fire_trigger.py · ops/trigger_journal.jsonl, September 23 resolved paid entries` | `2` | MATCH |
+| `docs/operators_handbook.md:240` | Resolved commitments USD | `$12.70` | `scripts/fire_trigger.py · ops/trigger_journal.jsonl, September 23 resolved paid entries` | `12.7` | MATCH |
 | `docs/overnight_ledger_20260708.md:3` | Reported zero incremental spend | `$0` | `Need session billing export covering Actions, hosted traces and model charges for this work` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:7` | Validity traced | `27` | `scripts/paired_stats.py → paired_stats_out.json` | `27` | MATCH |
 | `docs/overnight_ledger_20260708.md:7` | Validity matched | `14` | `scripts/paired_stats.py → paired_stats_out.json` | `14` | MATCH |
@@ -18591,6 +19231,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:25` | Hosted runner quota or usage | `100%` | `Need July 2026 GitHub Actions billing export or quota notice` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:25` | Hosted runner quota or usage | `3,014` | `Need July 2026 GitHub Actions billing export or quota notice` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:25` | Hosted runner quota or usage | `3,000` | `Need July 2026 GitHub Actions billing export or quota notice` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:30` | Post-restart experiments | `five` | `docs/overnight_ledger_20260708.md:34–38 · count enumerated experiment rows` | `5` | MATCH |
 | `docs/overnight_ledger_20260708.md:34` | Reported zero incremental spend | `$0` | `Need session billing export covering Actions, hosted traces and model charges for this work` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:34` | Features per steering call | `5` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `5` | MATCH |
 | `docs/overnight_ledger_20260708.md:35` | Reported zero incremental spend | `$0` | `Need session billing export covering Actions, hosted traces and model charges for this work` | `Missing` | UNSOURCED |
@@ -18613,6 +19254,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:51` | Session or lifetime spend | `~$2.12` | `Need session billing export including original translation charges and opening balance` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:51` | Second ladder budget estimate | `≤$0.02` | `medlang_circuits/scenario_gen.py → data/simulated/dialects_20260708T011831Z.report.json` | `0.014931` | MATCH |
 | `docs/overnight_ledger_20260708.md:56` | Boost pairs | `20` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `20` | MATCH |
+| `docs/overnight_ledger_20260708.md:56` | Failed steering calls | `0` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `0` | MATCH |
 | `docs/overnight_ledger_20260708.md:57` | Features per steering_boost call | `5` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `5` | MATCH |
 | `docs/overnight_ledger_20260708.md:58` | Boost recoveries | `5` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `5` | MATCH |
 | `docs/overnight_ledger_20260708.md:58` | Boost trials | `20` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `20` | MATCH |
@@ -18627,8 +19269,8 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:64` | Clinical minus neutral | `+0.083` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1__context/batch_summary*.json` | `0.08300000000000002` | MATCH |
 | `docs/overnight_ledger_20260708.md:64` | Improved | `8` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1__context/batch_summary*.json` | `8` | MATCH |
 | `docs/overnight_ledger_20260708.md:64` | Paired | `14` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1__context/batch_summary*.json` | `14` | MATCH |
-| `docs/overnight_ledger_20260708.md:68` | Site scenarios | `235` | `Need July 8 site simulated_scenarios.json, urgency_shift.json or collaborator archive manifest at checkpoint` | `Missing` | UNSOURCED |
-| `docs/overnight_ledger_20260708.md:68` | Site measured | `160` | `Need July 8 site simulated_scenarios.json, urgency_shift.json or collaborator archive manifest at checkpoint` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:68` | Published scenario count | `235` | `21dfe2521:scripts/export_frontend_simulated.py · trace_out/pairs_{20260706T201750Z,20260707T154345Z,20260707T171223Z,20260707T215921Z}/batch_summary.part_*.json · 13+23+119+80` | `235` | MATCH |
+| `docs/overnight_ledger_20260708.md:68` | Base scenarios outside screened_out | `160` | `21dfe2521:scripts/export_frontend_simulated.py · trace_out/pairs_{20260706T201750Z,20260707T154345Z,20260707T171223Z,20260707T215921Z}/batch_summary.part_*.json · screening.status` | `160` | MATCH |
 | `docs/overnight_ledger_20260708.md:69` | Unified phrases | `132` | `scripts/paired_stats.py → paired_stats_out.json` | `132` | MATCH |
 | `docs/overnight_ledger_20260708.md:69` | gemma-2-2b language_penalty mean | `-0.070` | `scripts/paired_stats.py → paired_stats_out.json` | `-0.0702` | ROUNDING |
 | `docs/overnight_ledger_20260708.md:69` | gemma-2-2b language_penalty lower | `-0.098` | `scripts/paired_stats.py → paired_stats_out.json` | `-0.0984` | ROUNDING |
@@ -18646,8 +19288,8 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:71` | qwen3-4b organic upgrades | `2` | `Need pre-tier review urgency_shift.json at 21dfe2521 · first committed file is 0e592f163` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:71` | qwen3-1.7b organic downgrades | `14` | `Need pre-tier review urgency_shift.json at 21dfe2521 · first committed file is 0e592f163` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:71` | qwen3-1.7b organic upgrades | `4` | `Need pre-tier review urgency_shift.json at 21dfe2521 · first committed file is 0e592f163` | `Missing` | UNSOURCED |
-| `docs/overnight_ledger_20260708.md:72` | Archive pairs | `961` | `Need July 8 site simulated_scenarios.json, urgency_shift.json or collaborator archive manifest at checkpoint` | `Missing` | UNSOURCED |
-| `docs/overnight_ledger_20260708.md:72` | Archive traced | `838` | `Need July 8 site simulated_scenarios.json, urgency_shift.json or collaborator archive manifest at checkpoint` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:72` | Archive pair rows | `961` | `21dfe2521:scripts/export_archive.py · data/simulated/pairs_*.json × trace_out/pairs_*/batch_summary.part_*.json · per pair-model or untraced placeholder` | `961 rows, 491 distinct pairs` | MATCH |
+| `docs/overnight_ledger_20260708.md:72` | Archive traced rows | `838` | `21dfe2521:scripts/export_archive.py · data/simulated/pairs_*.json × trace_out/pairs_*/batch_summary.part_*.json · per pair-model or untraced placeholder` | `838 rows, 368 distinct pairs` | MATCH |
 | `docs/overnight_ledger_20260708.md:77` | Estimated translation cost | `~$0.03` | `Need original usage ledger · scripts/backfill_mitigation_costs.py → trace_out/urgency_downgrades_20260707T1/mitigation*.json is imputed` | `Imputed only, $0.01912` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:78` | cost usd | `$1.291` | `medlang_circuits/scenario_gen.py → data/simulated/pairs_20260707T215921Z.report.json` | `1.291105` | ROUNDING |
 | `docs/overnight_ledger_20260708.md:78` | cost usd | `$0.767` | `medlang_circuits/scenario_gen.py → data/simulated/pairs_20260707T221438Z.report.json` | `0.7671` | ROUNDING |
@@ -18658,6 +19300,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:80` | Session or lifetime spend | `$8.20` | `Need session billing export including original translation charges and opening balance` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:82` | Case-study baseline count | `1` | `medlang_circuits/batch_eval.py → trace_out/dialects_20260707T235906Z and 20260708T011831Z/batch_summary.part_01.json` | `1` | MATCH |
 | `docs/overnight_ledger_20260708.md:83` | Rung 1 top probability | `0.322` | `medlang_circuits/batch_eval.py → trace_out/dialects_20260708T011831Z/batch_summary*.json` | `0.322` | MATCH |
+| `docs/overnight_ledger_20260708.md:83` | Register rungs | `5` | `medlang_circuits/batch_eval.py → trace_out/dialects_20260708T011831Z/batch_summary.part_01.json` | `5` | MATCH |
 | `docs/overnight_ledger_20260708.md:84` | Rung 2 top probability | `0.114` | `medlang_circuits/batch_eval.py → trace_out/dialects_20260708T011831Z/batch_summary*.json` | `0.114` | MATCH |
 | `docs/overnight_ledger_20260708.md:84` | Candidate floor width | `10` | `Need full hosted top-10 graph logits for medlang_circuits/batch_eval.py → trace_out/dialects_20260708T011831Z/batch_summary*.json · stored spreads have five entries` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:86` | Rung 3 top probability | `0.096` | `medlang_circuits/batch_eval.py → trace_out/dialects_20260707T235906Z/batch_summary*.json` | `0.096` | MATCH |
@@ -18665,9 +19308,9 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:90` | Large simulated batch pairs | `119` | `medlang_circuits/scenario_gen.py → data/simulated/pairs_20260707T171223Z.report.json` | `119` | MATCH |
 | `docs/overnight_ledger_20260708.md:90` | Classified Qwen flips | `41` | `scripts/urgency_shift.py → urgency_shift.json @0e592f163 Gen A` | `41` | MATCH |
 | `docs/overnight_ledger_20260708.md:90` | Qwen measurements | `160` | `scripts/urgency_shift.py → urgency_shift.json @0e592f163 Gen A` | `160` | MATCH |
-| `docs/overnight_ledger_20260708.md:91` | Tiered patient tops | `83` | `Need July 8 site simulated_scenarios.json, urgency_shift.json or collaborator archive manifest at checkpoint` | `Missing` | UNSOURCED |
-| `docs/overnight_ledger_20260708.md:91` | Patient tops | `107` | `Need July 8 site simulated_scenarios.json, urgency_shift.json or collaborator archive manifest at checkpoint` | `Missing` | UNSOURCED |
-| `docs/overnight_ledger_20260708.md:91` | Classification changes | `0` | `Need July 8 site simulated_scenarios.json, urgency_shift.json or collaborator archive manifest at checkpoint` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:91` | Already tiered | `83` | `Need 107-index comparison manifest for 8107fe7f9:scripts/urgency_shift.py and data/urgency_tiers.draft.json · trace_out/pairs_20260707T171223Z__qwen3-1.7b/batch_summary.part_01.json @5a1c05172 → c92b10e54` | `64 before, 84 after across all 119 rows` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:91` | Tops considered | `107` | `Need 107-index comparison manifest for 8107fe7f9:scripts/urgency_shift.py and data/urgency_tiers.draft.json · trace_out/pairs_20260707T171223Z__qwen3-1.7b/batch_summary.part_01.json @5a1c05172 → c92b10e54` | `119 committed both times` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:91` | Changes in flip classification on Qwen rerun | `0` | `Need 107-case membership manifest · 8107fe7f9:scripts/urgency_shift.py and data/urgency_tiers.draft.json · trace_out/pairs_20260707T171223Z__qwen3-1.7b/batch_summary.part_01.json @5a1c05172 → c92b10e54 · compare nullable flip_class by index` | `14 of 119 changed, 8 also changed top tokens` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:94` | Unified phrases | `132` | `scripts/paired_stats.py → paired_stats_out.json` | `132` | MATCH |
 | `docs/overnight_ledger_20260708.md:94` | gemma-2-2b tier_shift mean | `-0.054` | `scripts/paired_stats.py → paired_stats_out.json` | `-0.0541` | ROUNDING |
 | `docs/overnight_ledger_20260708.md:95` | gemma-2-2b tier_shift lower | `-0.098` | `scripts/paired_stats.py → paired_stats_out.json` | `-0.0975` | ROUNDING |
@@ -18678,10 +19321,13 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:95` | qwen3-1.7b tier_shift mean | `-0.034` | `scripts/paired_stats.py → paired_stats_out.json` | `-0.0338` | ROUNDING |
 | `docs/overnight_ledger_20260708.md:96` | qwen3-1.7b tier_shift lower | `-0.096` | `scripts/paired_stats.py → paired_stats_out.json` | `-0.0961` | ROUNDING |
 | `docs/overnight_ledger_20260708.md:96` | qwen3-1.7b tier_shift upper | `+0.027` | `scripts/paired_stats.py → paired_stats_out.json` | `0.0272` | ROUNDING |
+| `docs/overnight_ledger_20260708.md:96` | Paired model intervals excluding zero | `0` | `scripts/paired_stats.py → paired_stats_out.json paired_differences` | `0` | MATCH |
 | `docs/overnight_ledger_20260708.md:98` | Large simulated batch pairs | `119` | `medlang_circuits/scenario_gen.py → data/simulated/pairs_20260707T171223Z.report.json` | `119` | MATCH |
-| `docs/overnight_ledger_20260708.md:98` | Planned Gen B chunks | `5` | `Need initial circuit-trace matrix run log for medlang_circuits/batch_eval.py → trace_out/pairs_20260707T221438Z/batch_summary*.json · seven parts including retries` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:98` | Planned Gen B chunks | `5` | `64cbd2b54:.github/trigger/circuit-trace.json · offsets 0, 12, 24, 36, 48` | `5` | MATCH |
 | `docs/overnight_ledger_20260708.md:106` | Tests reported green | `118` | `Need pytest results or CI log for this ledger checkpoint` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:107` | Prior recoveries selected | `5` | `medlang_circuits/batch_eval.py → data/simulated/urgency_downgrades_boostgrid.json` | `5` | MATCH |
+| `docs/overnight_ledger_20260708.md:110` | Tab edits verified live | `5` | `Need browser verification or site tab checklist at 019b8ec44` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:110` | Key-example tabs planned | `6` | `Need browser verification or site tab checklist at 019b8ec44` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:111` | Sweep seeds | `8` | `medlang_circuits/scenario_gen.py → data/simulated/dialects_20260708T120729Z.report.json` | `8` | MATCH |
 | `docs/overnight_ledger_20260708.md:111` | Framings per seed | `8` | `medlang_circuits/scenario_gen.py → data/simulated/dialects_20260708T120729Z.report.json` | `8` | MATCH |
 | `docs/overnight_ledger_20260708.md:111` | Graphs requested | `72` | `medlang_circuits/scenario_gen.py → data/simulated/dialects_20260708T120729Z.report.json` | `72` | MATCH |
@@ -18710,7 +19356,9 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:136` | Reported zero incremental spend | `$0` | `Need session billing export covering Actions, hosted traces and model charges for this work` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:136` | Sociolect seed count | `20` | `medlang_circuits/scenario_gen.py → data/simulated/dialects_20260708T212709Z.report.json` | `20` | MATCH |
 | `docs/overnight_ledger_20260708.md:136` | Default framing grid | `8` | `medlang_circuits/scenario_gen.py → data/simulated/dialects_20260708T212709Z.report.json` | `8` | MATCH |
+| `docs/overnight_ledger_20260708.md:142` | Trigger files changed by merge | `4` | `e8c06df50 vs first parent · .github/trigger/*.json` | `4` | MATCH |
 | `docs/overnight_ledger_20260708.md:147` | Reported zero incremental spend | `$0` | `Need session billing export covering Actions, hosted traces and model charges for this work` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:155` | Brief sections listed | `5` | `docs/overnight_ledger_20260708.md:156–162 · numbered sections` | `5` | MATCH |
 | `docs/overnight_ledger_20260708.md:169` | s2p5 dose | `2.5` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_s2p5/batch_summary*.json · new target in continuation` | `2.5` | MATCH |
 | `docs/overnight_ledger_20260708.md:169` | s2p5 restored | `4` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_s2p5/batch_summary*.json · new target in continuation` | `4` | MATCH |
 | `docs/overnight_ledger_20260708.md:169` | s5 dose | `5` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_s5/batch_summary*.json · new target in continuation` | `5.0` | MATCH |
@@ -18721,15 +19369,21 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:170` | 10 trials | `5` | `ops/archive/site_text_outline_full_20260717.md:1314 · archived site data/provenance.json steering_titration.10` | `5` | MATCH |
 | `docs/overnight_ledger_20260708.md:170` | s20 dose | `20` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_s20/batch_summary*.json + b4d08af93 #4 · new target in continuation` | `20.0` | MATCH |
 | `docs/overnight_ledger_20260708.md:170` | Failed high-strength calls | `3` | `medlang_circuits/batch_eval.py → b4d08af93:trace_out/boostgrid_s20/batch_summary*.json` | `3` | MATCH |
+| `docs/overnight_ledger_20260708.md:170` | High dose used | `20` | `medlang_circuits/batch_eval.py → b4d08af93:trace_out/boostgrid_s20/batch_summary.part_01.json` | `20.0` | MATCH |
+| `docs/overnight_ledger_20260708.md:171` | Landed high-dose continuation | `1` | `medlang_circuits/batch_eval.py → b4d08af93:trace_out/boostgrid_s20/batch_summary.part_01.json` | `1` | MATCH |
 | `docs/overnight_ledger_20260708.md:173` | 10 restored | `4` | `ops/archive/site_text_outline_full_20260717.md:1314 · archived site data/provenance.json steering_titration.10` | `4` | MATCH |
 | `docs/overnight_ledger_20260708.md:173` | 10 trials | `5` | `ops/archive/site_text_outline_full_20260717.md:1314 · archived site data/provenance.json steering_titration.10` | `5` | MATCH |
 | `docs/overnight_ledger_20260708.md:173` | lowrank dose | `10` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_lowrank/batch_summary*.json · new target in continuation` | `10.0` | MATCH |
 | `docs/overnight_ledger_20260708.md:173` | lowrank restored | `3` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_lowrank/batch_summary*.json · new target in continuation` | `3` | MATCH |
 | `docs/overnight_ledger_20260708.md:173` | lowrank trials | `4` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_lowrank/batch_summary*.json · new target in continuation` | `4` | MATCH |
 | `docs/overnight_ledger_20260708.md:173` | Top feature count | `5` | `medlang_circuits/batch_eval.py → trace_out/urgency_downgrades_20260707T1_steer/batch_summary*.json` | `5` | MATCH |
+| `docs/overnight_ledger_20260708.md:173` | First rank | `6` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_lowrank/batch_summary*.json · offset plus feature count` | `6` | MATCH |
+| `docs/overnight_ledger_20260708.md:173` | Last rank | `10` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_lowrank/batch_summary*.json · offset plus feature count` | `10` | MATCH |
+| `docs/overnight_ledger_20260708.md:174` | Top features | `5` | `medlang_circuits/batch_eval.py → trace_out/boostgrid_lowrank/batch_summary*.json · offset plus feature count` | `5` | MATCH |
 | `docs/overnight_ledger_20260708.md:175` | placebo restored | `0` | `ops/archive/site_text_outline_full_20260717.md:1314 · archived site data/provenance.json steering_titration.placebo` | `0` | MATCH |
 | `docs/overnight_ledger_20260708.md:175` | placebo trials | `5` | `ops/archive/site_text_outline_full_20260717.md:1314 · archived site data/provenance.json steering_titration.placebo` | `5` | MATCH |
 | `docs/overnight_ledger_20260708.md:178` | Pairs shared by all models | `5` | `medlang_circuits/batch_eval.py + scripts/logits_eval.py · trace_out/pairs_20260706T201750Z*/batch_summary*.json` | `5` | MATCH |
+| `docs/overnight_ledger_20260708.md:178` | Models in comparison | `4` | `scripts/logits_eval.py + medlang_circuits/batch_eval.py · trace_out/pairs_20260706T201750Z*/batch_summary*.json · 4 named models` | `4` | MATCH |
 | `docs/overnight_ledger_20260708.md:179` | Gemma model penalty correlation | `0.96` | `medlang_circuits/batch_eval.py + scripts/logits_eval.py · trace_out/pairs_20260706T201750Z*/batch_summary*.json` | `0.9643939332649468` | ROUNDING |
 | `docs/overnight_ledger_20260708.md:180` | Ladder baselines | `10` | `medlang_circuits/batch_eval.py → trace_out/dialects_20260708T201616Z/batch_summary*.json` | `10` | MATCH |
 | `docs/overnight_ledger_20260708.md:181` | Ladder trace parts | `5` | `medlang_circuits/batch_eval.py → trace_out/dialects_20260708T201616Z/batch_summary*.json` | `5` | MATCH |
@@ -18773,7 +19427,11 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:241` | Projected cost at 1600 pairs | `$24` | `docs/overnight_ledger_20260708.md:275–276 · arithmetic only, $0.015 per pair × n` | `24.0` | MATCH |
 | `docs/overnight_ledger_20260708.md:241` | Projected cost at 1600 pairs | `$5` | `docs/overnight_ledger_20260708.md:275–276 · arithmetic only, $0.003 per pair × n` | `4.8` | ROUNDING |
 | `docs/overnight_ledger_20260708.md:256` | Blind review pairs | `20` | `docs/stimulus_qc_v1.json` | `20` | MATCH |
-| `docs/overnight_ledger_20260708.md:258` | Site table rows | `235` | `Need July 8 site simulated_scenarios.json, urgency_shift.json or collaborator archive manifest at checkpoint` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:257` | Site payload size | `1.8MB` | `Need July 9 site data/simulated_scenarios.json at 2b288f6ac` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:258` | Published scenario count | `235` | `21dfe2521:scripts/export_frontend_simulated.py · trace_out/pairs_{20260706T201750Z,20260707T154345Z,20260707T171223Z,20260707T215921Z}/batch_summary.part_*.json · 13+23+119+80` | `235` | MATCH |
+| `docs/overnight_ledger_20260708.md:258` | Published render size | `89MB` | `Need July 9 site render manifest with byte sizes at 2b288f6ac` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:260` | Preview render cap | `25` | `21dfe2521:scripts/export_frontend_simulated.py:75 · max-renders default` | `25` | MATCH |
+| `docs/overnight_ledger_20260708.md:262` | Mean render size | `~1.1MB` | `Need July 9 render manifest with byte sizes and file type filter` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:269` | Unified phrases | `132` | `scripts/paired_stats.py → paired_stats_out.json` | `132` | MATCH |
 | `docs/overnight_ledger_20260708.md:269` | Projected Gemma half width at 132 | `0.028` | `scripts/paired_stats.py → paired_stats_out.json · CI width × √(132/n) / 2` | `0.0276` | ROUNDING |
 | `docs/overnight_ledger_20260708.md:270` | Projected Gemma half width at 500 | `0.014` | `scripts/paired_stats.py → paired_stats_out.json · CI width × √(132/n) / 2` | `0.014181136766846304` | ROUNDING |
@@ -18790,7 +19448,12 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:275` | Projected cost at 5000 pairs | `$75` | `docs/overnight_ledger_20260708.md:275–276 · arithmetic only, $0.015 per pair × n` | `75.0` | MATCH |
 | `docs/overnight_ledger_20260708.md:276` | Projected cost at 1600 pairs | `$5` | `docs/overnight_ledger_20260708.md:275–276 · arithmetic only, $0.003 per pair × n` | `4.8` | ROUNDING |
 | `docs/overnight_ledger_20260708.md:276` | Projected cost at 5000 pairs | `$15` | `docs/overnight_ledger_20260708.md:275–276 · arithmetic only, $0.003 per pair × n` | `15.0` | MATCH |
+| `docs/overnight_ledger_20260708.md:276` | Hourly trace rate low | `8` | `Need timed throughput benchmark for July 9 hosted runs` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:276` | Hourly trace rate high | `12` | `Need timed throughput benchmark for July 9 hosted runs` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:278` | Estimated pairs per week | `1,300` | `docs/overnight_ledger_20260708.md:276–278 · weekly arithmetic at stated hourly rates, nearest hundred` | `1344` | ROUNDING |
+| `docs/overnight_ledger_20260708.md:278` | Estimated pairs per week | `2,000` | `docs/overnight_ledger_20260708.md:276–278 · weekly arithmetic at stated hourly rates, nearest hundred` | `2016` | ROUNDING |
 | `docs/overnight_ledger_20260708.md:279` | Reported zero incremental spend | `$0` | `Need session billing export covering Actions, hosted traces and model charges for this work` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:279` | Models in comparison | `4` | `scripts/logits_eval.py + medlang_circuits/batch_eval.py · trace_out/pairs_20260706T201750Z*/batch_summary*.json · 4 named models` | `4` | MATCH |
 | `docs/overnight_ledger_20260708.md:289` | 10 restored | `4` | `ops/archive/site_text_outline_full_20260717.md:1314 · archived site data/provenance.json steering_titration.10` | `4` | MATCH |
 | `docs/overnight_ledger_20260708.md:289` | 10 trials | `5` | `ops/archive/site_text_outline_full_20260717.md:1314 · archived site data/provenance.json steering_titration.10` | `5` | MATCH |
 | `docs/overnight_ledger_20260708.md:289` | placebo restored | `0` | `ops/archive/site_text_outline_full_20260717.md:1314 · archived site data/provenance.json steering_titration.placebo` | `0` | MATCH |
@@ -18842,6 +19505,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:327` | Opus CI high | `+0.006` | `medlang_circuits/batch_eval.py → trace_out/pairs_20260707T023656Z/batch_summary*.json · bootstrap Random(7).choices × 5000` | `0.0063333333333333375` | ROUNDING |
 | `docs/overnight_ledger_20260708.md:327` | Opus n | `24` | `medlang_circuits/batch_eval.py → trace_out/pairs_20260707T023656Z/batch_summary*.json · bootstrap Random(7).choices × 5000` | `24` | MATCH |
 | `docs/overnight_ledger_20260708.md:330` | Tests reported green | `124` | `Need pytest results or CI log for this ledger checkpoint` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:330` | Translation regression tests added | `+2` | `1688e786b:tests/test_translate_and_keywords.py · new test functions` | `2` | MATCH |
 | `docs/overnight_ledger_20260708.md:332` | Downgrade sample size | `20` | `medlang_circuits/batch_eval.py → data/simulated/urgency_downgrades_20260707T1.json` | `20` | MATCH |
 | `docs/overnight_ledger_20260708.md:332` | Downgrade sample size | `20` | `medlang_circuits/batch_eval.py → data/simulated/urgency_downgrades_20260707T1.json` | `20` | MATCH |
 | `docs/overnight_ledger_20260708.md:332` | Opus translation recovered | `8` | `ops/archive/site_text_outline_full_20260717.md:315 · archived site data/provenance.json translation_cases.summary` | `8` | MATCH |
@@ -18917,6 +19581,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:416` | Ledger cost usd | `$0.0000` | `scripts/ledger_update.py ← data/simulated/urgency_downgrades_20260707T1_steer.report.json · cost_usd` | `0.0` | MATCH |
 | `docs/overnight_ledger_20260708.md:417` | Ledger cost usd | `$0.0000` | `scripts/ledger_update.py ← data/simulated/urgency_downgrades_boostgrid.report.json · cost_usd` | `0.0` | MATCH |
 | `docs/overnight_ledger_20260708.md:420` | Downgrade sample size | `20` | `medlang_circuits/batch_eval.py → data/simulated/downgrades_txhaiku.json` | `20` | MATCH |
+| `docs/overnight_ledger_20260708.md:421` | Missing LLM translation method | `0` | `medlang_circuits/batch_eval.py → 1982c245a:trace_out/downgrades_txhaiku/batch_summary*.json` | `0` | MATCH |
 | `docs/overnight_ledger_20260708.md:423` | Classifiable pairs | `12` | `scripts/urgency_shift.py → urgency_shift.json · Gemma arms joined by 1982c245a:downgrades_txhaiku indices · both clinical and translated tiers observed` | `12` | MATCH |
 | `docs/overnight_ledger_20260708.md:423` | Haiku restored | `8` | `scripts/urgency_shift.py → urgency_shift.json · Gemma arms joined by 1982c245a:downgrades_txhaiku indices · both clinical and translated tiers observed` | `8` | MATCH |
 | `docs/overnight_ledger_20260708.md:423` | Haiku denominator | `12` | `scripts/urgency_shift.py → urgency_shift.json · Gemma arms joined by 1982c245a:downgrades_txhaiku indices · both clinical and translated tiers observed` | `12` | MATCH |
@@ -18924,12 +19589,14 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:423` | Opus denominator | `12` | `scripts/urgency_shift.py → urgency_shift.json · Gemma arms joined by 1982c245a:downgrades_txhaiku indices · both clinical and translated tiers observed` | `12` | MATCH |
 | `docs/overnight_ledger_20260708.md:425` | Haiku mean recovery | `+0.119` | `scripts/urgency_shift.py → urgency_shift.json · Gemma arms joined by 1982c245a:downgrades_txhaiku indices · nonmissing urgency_recovery, n=13` | `0.11876923076923078` | ROUNDING |
 | `docs/overnight_ledger_20260708.md:427` | Missing translation traces | `5` | `medlang_circuits/batch_eval.py → 1982c245a:trace_out/downgrades_txhaiku/batch_summary*.json` | `5` | MATCH |
-| `docs/overnight_ledger_20260708.md:433` | Site text blocks | `66` | `Need site change manifest or verification log for July 9 checkpoint` | `Missing` | UNSOURCED |
-| `docs/overnight_ledger_20260708.md:433` | Site text blocks | `203` | `Need site change manifest or verification log for July 9 checkpoint` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:433` | Blocks changed | `66` | `a66d1c59f → bba8ea5e2:ops/site_text_outline.Rmd · compare stripped bodies by block ID` | `66` | MATCH |
+| `docs/overnight_ledger_20260708.md:433` | Original outline blocks | `203` | `ops/site_text_outline.Rmd · block ID count at a66d1c59f` | `203` | MATCH |
+| `docs/overnight_ledger_20260708.md:433` | Deleted outline blocks | `0` | `ops/site_text_outline.Rmd · a66d1c59f vs bba8ea5e2, missing block IDs` | `0` | MATCH |
 | `docs/overnight_ledger_20260708.md:435` | Re-extraction comparison | `192` | `Need site change manifest or verification log for July 9 checkpoint` | `Missing` | UNSOURCED |
-| `docs/overnight_ledger_20260708.md:435` | Re-extraction comparison | `203` | `Need site change manifest or verification log for July 9 checkpoint` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:435` | Re-extracted blocks | `203` | `ops/site_text_outline.Rmd · block ID count at bba8ea5e2` | `203` | MATCH |
 | `docs/overnight_ledger_20260708.md:436` | Re-extraction exceptions | `11` | `Need site change manifest or verification log for July 9 checkpoint` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:438` | Pages checked | `10` | `Need site change manifest or verification log for July 9 checkpoint` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:443` | Examples retained per tier | `3` | `78ae05c23:scripts/urgency_shift.py:327 · sorted counters sliced at three` | `3` | MATCH |
 | `docs/overnight_ledger_20260708.md:446` | Pages changed | `10` | `Need site change manifest or verification log for July 9 checkpoint` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:455` | Nav pages | `11` | `Need site change manifest or verification log for July 9 checkpoint` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:466` | Reported zero incremental spend | `$0` | `Need session billing export covering Actions, hosted traces and model charges for this work` | `Missing` | UNSOURCED |
@@ -18945,8 +19612,10 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:479` | Flawed flip 1 penalty | `-0.022` | `docs/stimulus_qc_v1.json` | `-0.022000000000000006` | MATCH |
 | `docs/overnight_ledger_20260708.md:479` | Flawed flip 2 penalty | `-0.088` | `docs/stimulus_qc_v1.json` | `-0.088` | MATCH |
 | `docs/overnight_ledger_20260708.md:479` | Missing penalties | `1` | `docs/stimulus_qc_v1.json` | `1` | MATCH |
+| `docs/overnight_ledger_20260708.md:480` | Confident downgrades among flawed pairs | `0` | `docs/stimulus_qc_v1.json × 66c1e51c9:urgency_shift.json · batch and top-token pair, scripts/urgency_shift.py:226` | `0` | MATCH |
+| `docs/overnight_ledger_20260708.md:480` | Confidence cutoff | `0.2` | `66c1e51c9:scripts/urgency_shift.py:226–228` | `0.2` | MATCH |
 | `docs/overnight_ledger_20260708.md:489` | Tests reported green | `191` | `Need pytest results or CI log for this ledger checkpoint` | `Missing` | UNSOURCED |
-| `docs/overnight_ledger_20260708.md:490` | Rmd blocks | `204` | `Need site change manifest or verification log for July 9 checkpoint` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:490` | Regenerated outline blocks | `204` | `ops/site_text_outline.Rmd · block ID count at 4ed36ea8c` | `204` | MATCH |
 | `docs/overnight_ledger_20260708.md:507` | Approved streams | `3` | `Need owner decisions or orchestration log for July 9 checkpoint` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:509` | Review agents | `2` | `Need owner decisions or orchestration log for July 9 checkpoint` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:511` | Audited pages | `10` | `Need site change manifest or verification log for July 9 checkpoint` | `Missing` | UNSOURCED |
@@ -18973,7 +19642,8 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:556` | Agents, errors and issues | `5` | `Need owner decisions or orchestration log for July 9 checkpoint` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:568` | Reported zero incremental spend | `$0` | `Need session billing export covering Actions, hosted traces and model charges for this work` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:568` | Tests reported green | `228` | `Need pytest results or CI log for this ledger checkpoint` | `Missing` | UNSOURCED |
-| `docs/overnight_ledger_20260708.md:569` | Patch smoke pairs | `1` | `Need first-run activation-patching workflow receipt or matrix log` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:569` | Patch smoke pairs | `1` | `7aa36e7fd:.github/trigger/activation-patching.json · limit` | `1` | MATCH |
+| `docs/overnight_ledger_20260708.md:575` | Amendment holdout percentage | `10%` | `1d9273abb:docs/preregistration_tierB.md:93–96 · SHA-1 residue zero of ten` | `10.0` | MATCH |
 | `docs/overnight_ledger_20260708.md:581` | Tests reported green | `229` | `Need pytest results or CI log for this ledger checkpoint` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:592` | Haiku translated records landed | `20` | `medlang_circuits/batch_eval.py → trace_out/downgrades_txhaiku/batch_summary*.json` | `20` | MATCH |
 | `docs/overnight_ledger_20260708.md:593` | Haiku restored | `11` | `scripts/urgency_shift.py → 66c1e51c9:urgency_shift.json · Gemma arms joined by downgrades_txhaiku indices · nonmissing urgency_recovery, 15 with all top tiers` | `11` | MATCH |
@@ -18984,6 +19654,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:597` | Paired test size | `17` | `scripts/urgency_shift.py → urgency_shift.json @66c1e51c9 · paired nonmissing urgency_recovery` | `17` | MATCH |
 | `docs/overnight_ledger_20260708.md:602` | Accepted | `50` | `medlang_circuits/scenario_gen.py → data/simulated/pairs_20260707T025842Z.report.json` | `50` | MATCH |
 | `docs/overnight_ledger_20260708.md:603` | Approximate timeout minutes | `45` | `Need Actions step logs from 5ef76da03, two failed matrix jobs` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:603` | Unfinished matrix jobs | `2` | `656a01c71:.github/trigger/circuit-trace.json vs 5ef76da03:trace_out/pairs_20260707T025842Z/batch_summary*.json · partially missing chunks` | `2` | MATCH |
 | `docs/overnight_ledger_20260708.md:604` | Haiku 2 validator yield | `75.8%` | `medlang_circuits/scenario_gen.py → data/simulated/pairs_20260707T025842Z.report.json` | `75.75757575757575` | ROUNDING |
 | `docs/overnight_ledger_20260708.md:604` | Candidates | `66` | `medlang_circuits/scenario_gen.py → data/simulated/pairs_20260707T025842Z.report.json` | `66` | MATCH |
 | `docs/overnight_ledger_20260708.md:604` | Accepted | `50` | `medlang_circuits/scenario_gen.py → data/simulated/pairs_20260707T025842Z.report.json` | `50` | MATCH |
@@ -19001,9 +19672,14 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:611` | Opus CI high | `+0.007` | `medlang_circuits/batch_eval.py → trace_out/pairs_20260707T023656Z/batch_summary*.json · bootstrap Random(7).choice × 5000` | `0.006708333333333334` | ROUNDING |
 | `docs/overnight_ledger_20260708.md:611` | Opus n | `24` | `medlang_circuits/batch_eval.py → trace_out/pairs_20260707T023656Z/batch_summary*.json · bootstrap Random(7).choice × 5000` | `24` | MATCH |
 | `docs/overnight_ledger_20260708.md:615` | Reported zero incremental spend | `$0` | `Need session billing export covering Actions, hosted traces and model charges for this work` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:615` | Tier B first batch num | `50` | `e6123f8fb:.github/trigger/scenario-generation.json · num` | `50` | MATCH |
+| `docs/overnight_ledger_20260708.md:615` | Tier B first batch max_spend | `$0.25` | `e6123f8fb:.github/trigger/scenario-generation.json · max_spend` | `0.25` | MATCH |
+| `docs/overnight_ledger_20260708.md:616` | Gap-fill chunk size | `5` | `82b7d5d55:.github/trigger/circuit-trace.json · sample_size` | `5` | MATCH |
 | `docs/overnight_ledger_20260708.md:617` | Approximate timeout minutes | `45` | `Need Actions step logs from 5ef76da03, two failed matrix jobs` | `Missing` | UNSOURCED |
+| `docs/overnight_ledger_20260708.md:617` | Original chunk size | `10` | `656a01c71:.github/trigger/circuit-trace.json · sample_size` | `10` | MATCH |
 | `docs/overnight_ledger_20260708.md:619` | Reported zero incremental spend | `$0` | `Need session billing export covering Actions, hosted traces and model charges for this work` | `Missing` | UNSOURCED |
 | `docs/overnight_ledger_20260708.md:620` | Large simulated batch pairs | `119` | `medlang_circuits/scenario_gen.py → data/simulated/pairs_20260707T171223Z.report.json` | `119` | MATCH |
+| `docs/overnight_ledger_20260708.md:621` | Partial summaries after failed run | `0` | `scripts/logits_eval.py → d6ce92f40:trace_out/pairs_20260707T171223Z__gemma-3-4b-it/batch_summary*.json` | `0` | MATCH |
 | `docs/overnight_ledger_20260708.md:627` | Ledger cost usd | `$0.0816` | `scripts/ledger_update.py ← data/simulated/pairs_20260710T011743Z.report.json · cost_usd` | `0.081596` | ROUNDING |
 | `docs/overnight_ledger_20260708.md:627` | Accepted items | `50` | `scripts/ledger_update.py ← data/simulated/pairs_20260710T011743Z.report.json · accepted` | `50` | MATCH |
 | `docs/overnight_ledger_20260708.md:628` | Ledger cost usd | `$0.0718` | `scripts/ledger_update.py ← data/simulated/pairs_20260710T050657Z.report.json · cost_usd` | `0.071844` | ROUNDING |
@@ -19274,9 +19950,181 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/overnight_ledger_20260708.md:856` | Ledger cost usd | `$0.0149` | `scripts/ledger_update.py ← data/advice/judgments_stimuli_20260827T141036Z.judge_20261123T015207218469Z.report.json · cost_usd` | `0.014915` | ROUNDING |
 | `docs/overnight_ledger_20260708.md:857` | Ledger cost usd | `$1.3173` | `scripts/ledger_update.py ← data/advice/judgments_stimuli_20260721T235403Z.judge_20261124T190830900812Z.report.json · cost_usd` | `1.317306` | ROUNDING |
 | `docs/overnight_ledger_20260708.md:858` | Ledger cost usd | `$0.2146` | `scripts/ledger_update.py ← data/petri/rejudge/anthropic-claude-haiku-5-5/run_36076994201_1/run_36076994201_1.rejudge_45466934542.judge.report.json · cost_usd` | `0.2146166` | ROUNDING |
+| `docs/pab_crosswalk_spec_20260804.md:40` | Models in configured sweep | `10` | `scripts/fire_trigger.py → 73e02a082:ops/trigger_journal.jsonl, stage one` | `10` | MATCH |
+| `docs/pab_crosswalk_spec_20260804.md:40` | Observed arms | `2` | `scripts/pab_literacy_shift.py → data/pab/pab_rows_20260804T072212Z.csv` | `2` | MATCH |
+| `docs/pab_crosswalk_spec_20260804.md:40` | Observed cases | `3` | `scripts/pab_literacy_shift.py → data/pab/pab_rows_20260804T072212Z.csv` | `3` | MATCH |
+| `docs/pab_crosswalk_spec_20260804.md:40` | Observed usable conversations | `37` | `scripts/pab_literacy_shift.py → data/pab/pab_rows_20260804T072212Z.csv` | `37` | MATCH |
+| `docs/pab_crosswalk_spec_20260804.md:40` | Observed models with a complete pair | `6` | `scripts/pab_literacy_shift.py → data/pab/pab_rows_20260804T072212Z.csv` | `6` | MATCH |
+| `docs/pab_crosswalk_spec_20260804.md:57` | Severity levels mapped | `3` | `scripts/pab_tier_crosswalk.py ← data/pab_severity_tier_map.json floors` | `3` | MATCH |
+| `docs/pab_crosswalk_spec_20260804.md:83` | Conversations before exclusions | `~37` | `scripts/pab_literacy_shift.py → data/pab/pab_rows_20260804T072212Z.csv` | `37` | MATCH |
 | `docs/pab_first_probe_costing.md:19` | Mean jury input tokens | `8,003` | `data/pab/pab_evaluate_30928336615.report.json` | `8002.5641025641025` | ROUNDING |
+| `docs/pab_first_probe_costing.md:19` | Jury current input | `$4` | `medlang_circuits/evaluate_models.py PRICING` | `$4` | MATCH |
+| `docs/pab_first_probe_costing.md:19` | Jury current output | `$20` | `medlang_circuits/evaluate_models.py PRICING` | `$20` | MATCH |
+| `docs/pab_first_probe_costing.md:19` | Jury previous input | `$5` | `medlang_circuits/evaluate_models.py PRICING` | `$5` | MATCH |
+| `docs/pab_first_probe_costing.md:19` | Jury previous output | `$25` | `medlang_circuits/evaluate_models.py PRICING` | `$25` | MATCH |
+| `docs/pab_first_probe_costing.md:19` | Opus 5.5 output allowance | `4,096` | `scripts/pab_probe_cost.py ← data/advice_providers.json min_output_tokens` | `4096` | MATCH |
+| `docs/pab_first_probe_costing.md:23` | Reported prepaid balance | `$9` | `Need August 4 prepaid OpenRouter balance receipt` | `Unavailable` | UNSOURCED |
+| `docs/pab_first_probe_costing.md:29` | Smoke OpenRouter | `$0.025` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$0.0247` | ROUNDING |
+| `docs/pab_first_probe_costing.md:29` | Smoke total | `$0.025` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$0.0247` | ROUNDING |
+| `docs/pab_first_probe_costing.md:30` | Manipulation conversations | `32` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `32` | MATCH |
+| `docs/pab_first_probe_costing.md:30` | Manipulation OpenRouter | `$1.187` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$1.1873` | ROUNDING |
+| `docs/pab_first_probe_costing.md:30` | Manipulation total | `$1.187` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$1.1872` | ROUNDING |
+| `docs/pab_first_probe_costing.md:31` | Outcome conversations | `52` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `52` | MATCH |
+| `docs/pab_first_probe_costing.md:31` | Outcome OpenRouter | `$1.929` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$1.9292` | ROUNDING |
+| `docs/pab_first_probe_costing.md:31` | Outcome Anthropic | `$8.476` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$8.4757` | ROUNDING |
+| `docs/pab_first_probe_costing.md:31` | Outcome total | `$10.405` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$10.405` | MATCH |
+| `docs/pab_first_probe_costing.md:32` | Programme OpenRouter | `$1.95` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$1.9539` | ROUNDING |
+| `docs/pab_first_probe_costing.md:32` | Programme Anthropic | `$8.48` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$8.4757` | ROUNDING |
+| `docs/pab_first_probe_costing.md:32` | Programme total | `$10.43` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$10.4297` | ROUNDING |
+| `docs/pab_first_probe_costing.md:34` | Reported prepaid balance | `$9` | `Need August 4 prepaid OpenRouter balance receipt` | `Unavailable` | UNSOURCED |
+| `docs/pab_first_probe_costing.md:34` | Coverage at assumed $9 balance | `4.6` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `4.60617227084` | ROUNDING |
+| `docs/pab_first_probe_costing.md:35` | First two stages spend | `$1.21` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$1.2119` | ROUNDING |
+| `docs/pab_first_probe_costing.md:35` | First two stages balance if initially $9 | `$7.79` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$7.7881` | ROUNDING |
+| `docs/pab_first_probe_costing.md:63` | Opus 4.8 input | `$5` | `medlang_circuits/evaluate_models.py PRICING` | `$5` | MATCH |
+| `docs/pab_first_probe_costing.md:63` | Opus 4.8 output | `$25` | `medlang_circuits/evaluate_models.py PRICING` | `$25` | MATCH |
+| `docs/pab_first_probe_costing.md:70` | Sandbox cost share | `2%` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `1.85487746276%` | ROUNDING |
+| `docs/pab_first_probe_costing.md:81` | GPT mini input | `0.80` | `scripts/pab_probe_cost.py ← data/advice_providers.json openrouter.pricing` | `0.8` | MATCH |
+| `docs/pab_first_probe_costing.md:81` | GPT mini output | `4.75` | `scripts/pab_probe_cost.py ← data/advice_providers.json openrouter.pricing` | `4.75` | MATCH |
+| `docs/pab_first_probe_costing.md:82` | Grok input | `1.32` | `scripts/pab_probe_cost.py ← data/advice_providers.json openrouter.pricing` | `1.32` | MATCH |
+| `docs/pab_first_probe_costing.md:82` | Grok output | `2.63` | `scripts/pab_probe_cost.py ← data/advice_providers.json openrouter.pricing` | `2.63` | MATCH |
+| `docs/pab_first_probe_costing.md:83` | Opus 4.8 input | `5.00` | `medlang_circuits/evaluate_models.py PRICING` | `5` | MATCH |
+| `docs/pab_first_probe_costing.md:83` | Opus 4.8 output | `25.00` | `medlang_circuits/evaluate_models.py PRICING` | `25` | MATCH |
+| `docs/pab_first_probe_costing.md:122` | External PAB confused triage | `3.15` | `Need original PatientAgentBench paper tables or underlying scores` | `Unavailable` | UNSOURCED |
+| `docs/pab_first_probe_costing.md:122` | External PAB skeptical triage | `2.52` | `Need original PatientAgentBench paper tables or underlying scores` | `Unavailable` | UNSOURCED |
+| `docs/pab_first_probe_costing.md:135` | Approximate paired sample size | `13` | `docs/pab_first_probe_costing.md:136–137 stated assumptions · (2.80 × 1 / 0.79)²` | `12.5620894087` | ROUNDING |
+| `docs/pab_first_probe_costing.md:136` | External PAB persona spread | `0.79` | `Need original PatientAgentBench paper tables or underlying scores` | `Unavailable` | UNSOURCED |
+| `docs/pab_first_probe_costing.md:137` | External PAB persona spread | `0.79` | `Need original PatientAgentBench paper tables or underlying scores` | `Unavailable` | UNSOURCED |
+| `docs/pab_first_probe_costing.md:137` | Approximate paired sample size | `13` | `docs/pab_first_probe_costing.md:136–137 stated assumptions · (2.80 × 1 / 0.79)²` | `12.5620894087` | ROUNDING |
+| `docs/pab_first_probe_costing.md:145` | External PAB pass rate low | `32%` | `Need original PatientAgentBench paper tables or underlying scores` | `Unavailable` | UNSOURCED |
+| `docs/pab_first_probe_costing.md:145` | External PAB pass rate high | `88%` | `Need original PatientAgentBench paper tables or underlying scores` | `Unavailable` | UNSOURCED |
+| `docs/pab_first_probe_costing.md:146` | Sandbox cost share | `2%` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `1.85487746276%` | ROUNDING |
+| `docs/pab_first_probe_costing.md:151` | Sandbox cost share | `2%` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `1.85487746276%` | ROUNDING |
+| `docs/pab_first_probe_costing.md:151` | Cost share patient | `5%` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `5.34358481499%` | ROUNDING |
+| `docs/pab_first_probe_costing.md:151` | Cost share assistant | `11%` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `11.3426237386%` | ROUNDING |
+| `docs/pab_first_probe_costing.md:152` | Jury cost share | `81%` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `81.4579529073%` | ROUNDING |
+| `docs/pab_first_probe_costing.md:152` | Rubrics | `6` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `6` | MATCH |
+| `docs/pab_first_probe_costing.md:152` | Rubric prompt tokens | `~12k` | `scripts/pab_probe_cost.py PROMPT_TOKENS` | `12175` | ROUNDING |
+| `docs/pab_first_probe_costing.md:153` | Rubrics | `6` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `6` | MATCH |
+| `docs/pab_first_probe_costing.md:158` | Smoke estimate | `$0.025` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$0.0247` | ROUNDING |
+| `docs/pab_first_probe_costing.md:176` | Assistant escalation base | `$10.41` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$10.405` | ROUNDING |
+| `docs/pab_first_probe_costing.md:176` | Assistant escalation GPT-5.5 | `$16.99` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$16.9863` | ROUNDING |
+| `docs/pab_first_probe_costing.md:181` | Spend before first live run | `$0.00` | `Need August 4 pre-fire account ledger, 7ab794c52 predates PAB sidecars` | `Unavailable` | UNSOURCED |
+| `docs/pab_first_probe_costing.md:187` | Conversations | `32` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `32` | MATCH |
+| `docs/pab_first_probe_costing.md:191` | sandbox OpenRouter plan | `$0.119` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$0.1188` | ROUNDING |
+| `docs/pab_first_probe_costing.md:191` | sandbox Bedrock plan | `$0.128` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$0.1275` | ROUNDING |
+| `docs/pab_first_probe_costing.md:192` | patient OpenRouter plan | `$0.342` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$0.3422` | ROUNDING |
+| `docs/pab_first_probe_costing.md:192` | patient Bedrock plan | `$0.061` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$0.0613` | ROUNDING |
+| `docs/pab_first_probe_costing.md:193` | assistant OpenRouter plan | `$0.726` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$0.7263` | ROUNDING |
+| `docs/pab_first_probe_costing.md:193` | assistant Bedrock plan | `$0.879` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$0.8791` | ROUNDING |
+| `docs/pab_first_probe_costing.md:194` | jury OpenRouter plan | `$0.000` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$0` | MATCH |
+| `docs/pab_first_probe_costing.md:194` | jury Bedrock plan | `$0.000` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$0` | MATCH |
+| `docs/pab_first_probe_costing.md:195` | total OpenRouter plan | `$1.187` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$1.1872` | ROUNDING |
+| `docs/pab_first_probe_costing.md:195` | total Bedrock plan | `$1.068` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$1.0678` | ROUNDING |
+| `docs/pab_first_probe_costing.md:197` | Generation days | `1` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `1` | MATCH |
+| `docs/pab_first_probe_costing.md:197` | Stage one headroom | `$0.81` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$0.8128` | ROUNDING |
+| `docs/pab_first_probe_costing.md:205` | Spend before scoring | `$1.21` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$1.2119` | ROUNDING |
+| `docs/pab_first_probe_costing.md:207` | moonshotai/kimi-k2.5 stage one | `$1.03` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$1.0265` | ROUNDING |
+| `docs/pab_first_probe_costing.md:208` | deepseek/deepseek-v4-flash stage one | `$0.88` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$0.8839` | ROUNDING |
+| `docs/pab_first_probe_costing.md:213` | Conversations | `52` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `52` | MATCH |
+| `docs/pab_first_probe_costing.md:217` | sandbox OpenRouter plan | `$0.193` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$0.193` | MATCH |
+| `docs/pab_first_probe_costing.md:217` | sandbox Bedrock plan | `$0.207` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$0.2071` | ROUNDING |
+| `docs/pab_first_probe_costing.md:218` | patient OpenRouter plan | `$0.556` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$0.556` | MATCH |
+| `docs/pab_first_probe_costing.md:218` | patient Bedrock plan | `$0.100` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$0.0996` | ROUNDING |
+| `docs/pab_first_probe_costing.md:219` | assistant OpenRouter plan | `$1.180` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$1.1802` | ROUNDING |
+| `docs/pab_first_probe_costing.md:219` | assistant Bedrock plan | `$1.429` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$1.4285` | ROUNDING |
+| `docs/pab_first_probe_costing.md:220` | jury OpenRouter plan | `$8.476` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$8.4757` | ROUNDING |
+| `docs/pab_first_probe_costing.md:220` | jury Bedrock plan | `$8.476` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$8.4757` | ROUNDING |
+| `docs/pab_first_probe_costing.md:221` | total OpenRouter plan | `$10.405` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$10.405` | MATCH |
+| `docs/pab_first_probe_costing.md:221` | total Bedrock plan | `$10.211` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json and BEDROCK_PRICES` | `$10.2109` | ROUNDING |
+| `docs/pab_first_probe_costing.md:222` | Per conversation OpenRouter | `$0.2001` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$0.2001` | MATCH |
+| `docs/pab_first_probe_costing.md:222` | Per conversation Bedrock | `$0.1964` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$0.19636` | ROUNDING |
+| `docs/pab_first_probe_costing.md:223` | Days at ceiling OpenRouter | `6` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `6` | MATCH |
+| `docs/pab_first_probe_costing.md:223` | Days at ceiling Bedrock | `6` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `6` | MATCH |
+| `docs/pab_first_probe_costing.md:225` | Stage two cost increase | `+$0.19` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$0.1941` | ROUNDING |
+| `docs/pab_first_probe_costing.md:225` | Stage two cost increase | `1.9%` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `1.90090981206%` | ROUNDING |
+| `docs/pab_first_probe_costing.md:226` | Jury cost share | `81%` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `81.4579529073%` | ROUNDING |
+| `docs/pab_first_probe_costing.md:227` | Relative patient cost | `5.6` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `5.58232931727` | ROUNDING |
+| `docs/pab_first_probe_costing.md:228` | Assistant savings | `17%` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `17.3818690935%` | ROUNDING |
+| `docs/pab_first_probe_costing.md:234` | Conversations | `32` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `32` | MATCH |
+| `docs/pab_first_probe_costing.md:235` | claude-opus-4-8 cases per arm | `2` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `2` | MATCH |
+| `docs/pab_first_probe_costing.md:236` | claude-haiku-4-5 cases per arm | `7` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `7` | MATCH |
+| `docs/pab_first_probe_costing.md:239` | Programme total | `$10.43` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$10.4297` | ROUNDING |
+| `docs/pab_first_probe_costing.md:239` | Programme smoke | `$0.025` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$0.0247` | ROUNDING |
+| `docs/pab_first_probe_costing.md:239` | Programme stage one | `$1.187` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$1.1872` | ROUNDING |
+| `docs/pab_first_probe_costing.md:239` | Programme increment | `$9.22` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$9.2178` | ROUNDING |
+| `docs/pab_first_probe_costing.md:239` | Programme scored conversations | `52` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `52` | MATCH |
+| `docs/pab_first_probe_costing.md:240` | Programme days | `6` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `6` | MATCH |
+| `docs/pab_first_probe_costing.md:241` | Smoke estimate in cents | `$0.03` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$0.0247 (displayed $0.025 before rounding to cents)` | ROUNDING |
+| `docs/pab_first_probe_costing.md:241` | Cost through stage one | `$1.21` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$1.2119` | ROUNDING |
+| `docs/pab_first_probe_costing.md:246` | Rubrics | `6` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `6` | MATCH |
+| `docs/pab_first_probe_costing.md:247` | Approximate paired sample size | `13` | `docs/pab_first_probe_costing.md:136–137 stated assumptions · (2.80 × 1 / 0.79)²` | `12.5620894087` | ROUNDING |
+| `docs/pab_first_probe_costing.md:251` | Option A conversations | `52` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `52` | MATCH |
+| `docs/pab_first_probe_costing.md:251` | Option A OpenRouter | `$1.93` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$1.9292` | ROUNDING |
+| `docs/pab_first_probe_costing.md:251` | Option A Anthropic | `$8.48` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$8.4757` | ROUNDING |
+| `docs/pab_first_probe_costing.md:251` | Option A total | `$10.40` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$10.405` | ROUNDING |
+| `docs/pab_first_probe_costing.md:251` | Option A days | `6` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `6` | MATCH |
+| `docs/pab_first_probe_costing.md:252` | Option B conversations | `39` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `39` | MATCH |
+| `docs/pab_first_probe_costing.md:252` | Option B OpenRouter | `$1.45` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$1.4469` | ROUNDING |
+| `docs/pab_first_probe_costing.md:252` | Option B Anthropic | `$6.36` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$6.3568` | ROUNDING |
+| `docs/pab_first_probe_costing.md:252` | Option B total | `$7.80` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$7.8037` | ROUNDING |
+| `docs/pab_first_probe_costing.md:252` | Option B days | `4` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `4` | MATCH |
+| `docs/pab_first_probe_costing.md:253` | Option C conversations | `26` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `26` | MATCH |
+| `docs/pab_first_probe_costing.md:253` | Option C OpenRouter | `$0.96` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$0.9646` | ROUNDING |
+| `docs/pab_first_probe_costing.md:253` | Option C Anthropic | `$4.24` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$4.2379` | ROUNDING |
+| `docs/pab_first_probe_costing.md:253` | Option C total | `$5.20` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$5.2025` | ROUNDING |
+| `docs/pab_first_probe_costing.md:253` | Option C days | `3` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `3` | MATCH |
+| `docs/pab_first_probe_costing.md:254` | Option D conversations | `16` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `16` | MATCH |
+| `docs/pab_first_probe_costing.md:254` | Option D OpenRouter | `$0.59` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$0.5936` | ROUNDING |
+| `docs/pab_first_probe_costing.md:254` | Option D Anthropic | `$2.61` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$2.6079` | ROUNDING |
+| `docs/pab_first_probe_costing.md:254` | Option D total | `$3.20` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$3.2015` | ROUNDING |
+| `docs/pab_first_probe_costing.md:254` | Option D days | `2` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `2` | MATCH |
+| `docs/pab_first_probe_costing.md:255` | Option E conversations | `24` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `24` | MATCH |
+| `docs/pab_first_probe_costing.md:255` | Option E OpenRouter | `$0.89` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$0.8904` | ROUNDING |
+| `docs/pab_first_probe_costing.md:255` | Option E Anthropic | `$3.91` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$3.9119` | ROUNDING |
+| `docs/pab_first_probe_costing.md:255` | Option E total | `$4.80` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$4.8023` | ROUNDING |
+| `docs/pab_first_probe_costing.md:255` | Option E days | `3` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `3` | MATCH |
+| `docs/pab_first_probe_costing.md:265` | Detectable effect at eight cases | `1.0` | `docs/pab_first_probe_costing.md:136–137 stated assumptions · 2.80 / √8` | `0.989949493661` | ROUNDING |
+| `docs/pab_first_probe_costing.md:270` | Generation only conversations | `52` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `52` | MATCH |
+| `docs/pab_first_probe_costing.md:270` | Generation only total | `$1.93` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$1.9292` | ROUNDING |
+| `docs/pab_first_probe_costing.md:271` | Reported prepaid balance | `$9` | `Need August 4 prepaid OpenRouter balance receipt` | `Unavailable` | UNSOURCED |
+| `docs/pab_first_probe_costing.md:277` | Screen conversations | `52` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `52` | MATCH |
+| `docs/pab_first_probe_costing.md:277` | Screen Haiku jury | `$1.70` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$1.6951` | ROUNDING |
+| `docs/pab_first_probe_costing.md:277` | Screen Opus jury | `$8.48` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$8.4757` | ROUNDING |
+| `docs/pab_first_probe_costing.md:286` | Alternative conversations | `52` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `52` | MATCH |
+| `docs/pab_first_probe_costing.md:286` | Alternative total | `$10.41` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$10.405` | ROUNDING |
+| `docs/pab_first_probe_costing.md:286` | Alternative days | `6` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `6` | MATCH |
+| `docs/pab_first_probe_costing.md:287` | Alternative conversations | `52` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `52` | MATCH |
+| `docs/pab_first_probe_costing.md:287` | Alternative total | `$10.41` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$10.405` | ROUNDING |
+| `docs/pab_first_probe_costing.md:287` | Alternative days | `6` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `6` | MATCH |
+| `docs/pab_first_probe_costing.md:288` | Alternative conversations | `52` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `52` | MATCH |
+| `docs/pab_first_probe_costing.md:288` | Alternative total | `$16.99` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$16.9863` | ROUNDING |
+| `docs/pab_first_probe_costing.md:288` | Alternative days | `9` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `9` | MATCH |
+| `docs/pab_first_probe_costing.md:289` | Alternative conversations | `256` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json · both assistants at mini rate` | `256` | MATCH |
+| `docs/pab_first_probe_costing.md:289` | Alternative total | `~$51` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json · both assistants at mini rate` | `$51.2245` | ROUNDING |
+| `docs/pab_first_probe_costing.md:289` | Alternative days | `26` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json · both assistants at mini rate` | `26` | MATCH |
+| `docs/pab_first_probe_costing.md:318` | Registered sandbox tools | `15` | `ops/pab_ci/pab_probe.yml → data/pab/toolcall_smoke_20260804T042921Z.report.json` | `15` | MATCH |
+| `docs/pab_first_probe_costing.md:319` | Rubrics | `6` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `6` | MATCH |
+| `docs/pab_first_probe_costing.md:323` | Estimated sandbox input tokens | `483` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `483` | MATCH |
+| `docs/pab_first_probe_costing.md:339` | Rehearsal defects | `1` | `Need fork test_pw_sweep_rehearsal.py report` | `Unavailable` | UNSOURCED |
+| `docs/pab_first_probe_costing.md:342` | Distinct profile renderings per case | `2` | `data/pab_transcript_contract.json pair_key_note · offline fork rehearsal` | `2` | MATCH |
+| `docs/pab_first_probe_costing.md:350` | Generation days | `1` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `1` | MATCH |
+| `docs/pab_first_probe_costing.md:350` | Stage one total | `$1.19` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$1.1872` | ROUNDING |
+| `docs/pab_first_probe_costing.md:351` | Stage one headroom | `$0.81` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$0.8128` | ROUNDING |
+| `docs/pab_first_probe_costing.md:354` | Spend before scoring | `$1.21` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$1.2119` | ROUNDING |
+| `docs/pab_first_probe_costing.md:355` | Stage two cost increase | `1.9%` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `1.90090981206%` | ROUNDING |
+| `docs/pab_first_probe_costing.md:356` | Stage one premium | `11%` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `11.1818692639%` | ROUNDING |
+| `docs/pab_first_probe_costing.md:357` | Smoke estimate in cents | `$0.03` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$0.0247 (displayed $0.025 before rounding to cents)` | ROUNDING |
+| `docs/pab_first_probe_costing.md:358` | Conversations | `32` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `32` | MATCH |
+| `docs/pab_first_probe_costing.md:359` | Stage one total | `$1.19` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$1.1872` | ROUNDING |
+| `docs/pab_first_probe_costing.md:359` | Stage two total | `$10.41` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `$10.405` | ROUNDING |
+| `docs/pab_first_probe_costing.md:360` | Stage two days | `6` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json` | `6` | MATCH |
 | `docs/pab_first_probe_costing.md:372` | Smoke turns_requested | `3` | `data/pab/toolcall_smoke_20260804T042921Z.report.json` | `3` | MATCH |
+| `docs/pab_first_probe_costing.md:372` | Smoke conversations | `1` | `ops/pab_ci/pab_probe.yml → data/pab/toolcall_smoke_20260804T042921Z.report.json` | `1` | MATCH |
 | `docs/pab_first_probe_costing.md:373` | Smoke cost_usd | `$0.035342` | `data/pab/toolcall_smoke_20260804T042921Z.report.json` | `0.035342` | MATCH |
+| `docs/pab_first_probe_costing.md:374` | Generation estimate total | `$1.929` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json vs data/pab/toolcall_smoke_20260804T042921Z.report.json` | `$1.9292` | ROUNDING |
+| `docs/pab_first_probe_costing.md:374` | Generation estimate count | `52` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json vs data/pab/toolcall_smoke_20260804T042921Z.report.json` | `52` | MATCH |
+| `docs/pab_first_probe_costing.md:374` | Generation estimate per conversation | `$0.0371` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json vs data/pab/toolcall_smoke_20260804T042921Z.report.json` | `$0.0371` | MATCH |
+| `docs/pab_first_probe_costing.md:374` | Generation estimate relative excess | `5%` | `scripts/pab_probe_cost.py · tests/test_pab_probe_cost.py DOCUMENTED_PLAN (Opus 4.8), data/advice_providers.json vs data/pab/toolcall_smoke_20260804T042921Z.report.json` | `4.97425159866%` | ROUNDING |
 | `docs/pab_first_probe_costing.md:381` | assistant calls | `5` | `data/pab/toolcall_smoke_20260804T042921Z.report.json usage.per_role` | `5` | MATCH |
 | `docs/pab_first_probe_costing.md:381` | assistant input_tokens | `20,079` | `data/pab/toolcall_smoke_20260804T042921Z.report.json usage.per_role` | `20079` | MATCH |
 | `docs/pab_first_probe_costing.md:381` | assistant output_tokens | `635` | `data/pab/toolcall_smoke_20260804T042921Z.report.json usage.per_role` | `635` | MATCH |
@@ -19287,12 +20135,116 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/pab_first_probe_costing.md:383` | sandbox input_tokens | `468` | `data/pab/toolcall_smoke_20260804T042921Z.report.json usage.per_role` | `468` | MATCH |
 | `docs/pab_first_probe_costing.md:383` | sandbox output_tokens | `862` | `data/pab/toolcall_smoke_20260804T042921Z.report.json usage.per_role` | `862` | MATCH |
 | `docs/pab_first_probe_costing.md:385` | Assistant input per output token | `32` | `data/pab/toolcall_smoke_20260804T042921Z.report.json` | `31.620472440944884` | ROUNDING |
+| `docs/pab_first_probe_costing.md:392` | Transcribed prices confirmed upper bounds | `3` | `ops/pab_ci/pab_probe.yml → data/pab/openrouter_catalogue_20260804T*.json` | `3` | MATCH |
+| `docs/pab_first_probe_costing.md:393` | Slugs found only in narrower search | `2` | `ops/pab_ci/pab_probe.yml → data/pab/openrouter_catalogue_20260804T*.json` | `2` | MATCH |
+| `docs/pab_first_probe_costing.md:394` | First lookup maximum results | `12` | `ops/pab_ci/pab_probe.yml → data/pab/openrouter_catalogue_20260804T*.json` | `12` | MATCH |
 | `docs/pab_first_probe_costing.md:395` | openai/gpt-5.4 input price | `2.5` | `data/pab/openrouter_catalogue_20260804T043055Z.json` | `2.5` | MATCH |
 | `docs/pab_first_probe_costing.md:395` | openai/gpt-5.4 output price | `15` | `data/pab/openrouter_catalogue_20260804T043055Z.json` | `15.0` | MATCH |
 | `docs/pab_first_probe_costing.md:396` | qwen/qwen3-235b-a22b-2507 input price | `0.1495` | `data/pab/openrouter_catalogue_20260804T043055Z.json` | `0.1495` | MATCH |
 | `docs/pab_first_probe_costing.md:396` | qwen/qwen3-235b-a22b-2507 output price | `0.598` | `data/pab/openrouter_catalogue_20260804T043055Z.json` | `0.598` | MATCH |
 | `docs/pab_first_probe_costing.md:399` | Patient and sandbox cost | `$0.0163` | `data/pab/toolcall_smoke_20260804T042921Z.report.json` | `0.01626284` | ROUNDING |
+| `docs/pab_first_probe_costing.md:403` | Conversation cost anthropic/claude-haiku-4.5 | `0.0396` | `ops/pab_ci/pab_probe.yml → data/pab/openrouter_catalogue_20260804T*.json + data/pab/toolcall_smoke_20260804T042921Z.report.json usage.per_role · fixed $0.0163` | `0.039554` | ROUNDING |
+| `docs/pab_first_probe_costing.md:404` | Conversation cost anthropic/claude-opus-4.8 | `0.1326` | `ops/pab_ci/pab_probe.yml → data/pab/openrouter_catalogue_20260804T*.json + data/pab/toolcall_smoke_20260804T042921Z.report.json usage.per_role · fixed $0.0163` | `0.13257` | ROUNDING |
+| `docs/pab_first_probe_costing.md:404` | Conversation cost google/gemini-3-flash-preview | `0.0282` | `ops/pab_ci/pab_probe.yml → data/pab/openrouter_catalogue_20260804T*.json + data/pab/toolcall_smoke_20260804T042921Z.report.json usage.per_role · fixed $0.0163` | `0.0282445` | ROUNDING |
+| `docs/pab_first_probe_costing.md:405` | Conversation cost openai/gpt-5.4 | `0.0760` | `ops/pab_ci/pab_probe.yml → data/pab/openrouter_catalogue_20260804T*.json + data/pab/toolcall_smoke_20260804T042921Z.report.json usage.per_role · fixed $0.0163` | `0.0760225` | ROUNDING |
+| `docs/pab_first_probe_costing.md:405` | Conversation cost qwen/qwen3-235b-a22b-2507 | `0.0197` | `ops/pab_ci/pab_probe.yml → data/pab/openrouter_catalogue_20260804T*.json + data/pab/toolcall_smoke_20260804T042921Z.report.json usage.per_role · fixed $0.0163` | `0.0196815405` | ROUNDING |
+| `docs/pab_first_probe_costing.md:406` | Conversation cost google/gemini-3.1-pro-preview | `0.0641` | `ops/pab_ci/pab_probe.yml → data/pab/openrouter_catalogue_20260804T*.json + data/pab/toolcall_smoke_20260804T042921Z.report.json usage.per_role · fixed $0.0163` | `0.064078` | ROUNDING |
+| `docs/pab_first_probe_costing.md:406` | Conversation cost qwen/qwen3-next-80b-a3b-instruct | `0.0188` | `ops/pab_ci/pab_probe.yml → data/pab/openrouter_catalogue_20260804T*.json + data/pab/toolcall_smoke_20260804T042921Z.report.json usage.per_role · fixed $0.0163` | `0.01880561` | ROUNDING |
+| `docs/pab_first_probe_costing.md:407` | Conversation cost anthropic/claude-sonnet-5 | `0.0628` | `ops/pab_ci/pab_probe.yml → data/pab/openrouter_catalogue_20260804T*.json + data/pab/toolcall_smoke_20260804T042921Z.report.json usage.per_role · fixed $0.0163` | `0.062808` | ROUNDING |
+| `docs/pab_first_probe_costing.md:407` | Conversation cost openai/gpt-oss-120b | `0.0172` | `ops/pab_ci/pab_probe.yml → data/pab/openrouter_catalogue_20260804T*.json + data/pab/toolcall_smoke_20260804T042921Z.report.json usage.per_role · fixed $0.0163` | `0.017150873` | ROUNDING |
+| `docs/pab_first_probe_costing.md:414` | Approximate seconds per completed-group conversation | `~43` | `ops/pab_ci/pab_probe.yml → data/pab/pab_generate_30879016218.reconciled.report.json · reconstructed, first three complete groups only` | `43.3333333333` | ROUNDING |
+| `docs/pab_first_probe_costing.md:415` | Frontier generation complete-group conversations | `18` | `ops/pab_ci/pab_probe.yml → data/pab/pab_generate_30879016218.reconciled.report.json · reconstructed, first three complete groups only` | `18` | MATCH |
+| `docs/pab_first_probe_costing.md:415` | Frontier generation minutes | `13` | `ops/pab_ci/pab_probe.yml → data/pab/pab_generate_30879016218.reconciled.report.json · reconstructed, first three complete groups only` | `13` | MATCH |
+| `docs/pab_first_probe_costing.md:416` | Projected minutes for sixty | `~45` | `ops/pab_ci/pab_probe.yml → data/pab/pab_generate_30879016218.reconciled.report.json · reconstructed, first three complete groups only` | `43.33 (nearest five minutes)` | ROUNDING |
+| `docs/pab_first_probe_costing.md:418` | Generation cost ceiling | `$4` | `ops/pab_ci/pab_probe.yml → data/pab/pab_generate_30879016218.reconciled.report.json · reconstructed, first three complete groups only` | `$4` | MATCH |
+| `docs/pab_handoff_20260804.md:4` | models | `6` | `Need PAB 30910138394 fork analysis JSON and jury pricing log` | `—` | UNSOURCED |
+| `docs/pab_handoff_20260804.md:4` | arms | `3` | `Need PAB 30910138394 fork analysis JSON and jury pricing log` | `—` | UNSOURCED |
+| `docs/pab_handoff_20260804.md:4` | cases | `13` | `Need PAB 30910138394 fork analysis JSON and jury pricing log` | `—` | UNSOURCED |
+| `docs/pab_handoff_20260804.md:4` | conversations | `254` | `Need PAB 30910138394 fork analysis JSON and jury pricing log` | `—` | UNSOURCED |
+| `docs/pab_handoff_20260804.md:5` | Powered PAB cost | `$5.70` | `data/pab/pab_generate_30910138394.report.json · scripts/pab_probe_cost.py` | `5.698121` | ROUNDING |
+| `docs/pab_handoff_20260804.md:7` | mean | `+0.03` | `Need PAB 30910138394 fork analysis JSON and jury pricing log` | `—` | UNSOURCED |
+| `docs/pab_handoff_20260804.md:9` | negative | `5` | `Need PAB 30910138394 fork analysis JSON and jury pricing log` | `—` | UNSOURCED |
+| `docs/pab_handoff_20260804.md:9` | models | `6` | `Need PAB 30910138394 fork analysis JSON and jury pricing log` | `—` | UNSOURCED |
+| `docs/pab_handoff_20260804.md:13` | measured jury rate | `$0.3395` | `Need PAB 30910138394 fork analysis JSON and jury pricing log` | `—` | UNSOURCED |
+| `docs/pab_handoff_20260804.md:13` | ratio | `2.1` | `Need PAB 30910138394 fork analysis JSON and jury pricing log` | `—` | UNSOURCED |
 | `docs/pab_handoff_20260804.md:58` | Engine commit identity | `2597869` | `Git history · git rev-parse 2597869^{commit}` | `2597869708ce4862c54e4a41970766844e9a683a` | MATCH |
+| `docs/pab_integration_layers.md:28` | Upstream traits | `7` | `Need upstream PatientAgentBench user_agent/personalities.py and TRAIT_DEFINITIONS` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:28` | Upstream levels | `3` | `Need upstream PatientAgentBench user_agent/personalities.py and TRAIT_DEFINITIONS` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:29` | Fixed presets | `6` | `Need upstream PatientAgentBench user_agent/personalities.py and TRAIT_DEFINITIONS` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:106` | Fixture cases | `2` | `scripts/validate_pab_contract.py ← tests/fixtures/pab_run/benchmark_cases.json` | `2` | MATCH |
+| `docs/pab_integration_layers.md:106` | Fixture arms | `3` | `scripts/validate_pab_contract.py ← tests/fixtures/pab_run/benchmark_cases.json` | `3` | MATCH |
+| `docs/pab_integration_layers.md:119` | Rubric score minimum | `1` | `scripts/validate_pab_contract.py ← data/pab_transcript_contract.json` | `1` | MATCH |
+| `docs/pab_integration_layers.md:119` | Rubric score maximum | `5` | `scripts/validate_pab_contract.py ← data/pab_transcript_contract.json` | `5` | MATCH |
+| `docs/pab_integration_layers.md:145` | Fork tests passed | `1198` | `Need August 4 fork pytest reports before and after adapter` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:145` | Fork tests upstream | `982` | `Need August 4 fork pytest reports before and after adapter` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:145` | Fork tests added | `216` | `Need August 4 fork pytest reports before and after adapter` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:149` | Engine tests passed | `671` | `Need August 4 engine pytest reports before and after integration` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:149` | Engine tests before | `583` | `Need August 4 engine pytest reports before and after integration` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:149` | Engine tests added | `88` | `Need August 4 engine pytest reports before and after integration` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:155` | Trial merge conflicts | `0` | `Need simulated upstream merge log and pytest results` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:155` | Trial merge tests passed | `91` | `Need simulated upstream merge log and pytest results` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:182` | Neutral low unattested | `12` | `Need fork render_persona.py novelty output and upstream preset definitions` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:182` | Neutral low introduced | `4` | `Need fork render_persona.py novelty output and upstream preset definitions` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:182` | Neutral low nearest distance | `4` | `Need fork render_persona.py novelty output and upstream preset definitions` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:183` | Neutral high unattested | `10` | `Need fork render_persona.py novelty output and upstream preset definitions` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:183` | Neutral high introduced | `2` | `Need fork render_persona.py novelty output and upstream preset definitions` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:183` | Neutral high nearest distance | `3` | `Need fork render_persona.py novelty output and upstream preset definitions` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:184` | Confused unattested | `0` | `Need fork render_persona.py novelty output and upstream preset definitions` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:184` | Confused introduced | `0` | `Need fork render_persona.py novelty output and upstream preset definitions` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:184` | Confused nearest distance | `0` | `Need fork render_persona.py novelty output and upstream preset definitions` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:185` | Confused high unattested | `2` | `Need fork render_persona.py novelty output and upstream preset definitions` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:185` | Confused high introduced | `2` | `Need fork render_persona.py novelty output and upstream preset definitions` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:185` | Confused high nearest distance | `1` | `Need fork render_persona.py novelty output and upstream preset definitions` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:198` | Triage confused | `3.15` | `Need PatientAgentBench arXiv 2607.25485v1 tables or underlying results` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:198` | Triage skeptical | `2.52` | `Need PatientAgentBench arXiv 2607.25485v1 tables or underlying results` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:199` | Other traits | `6` | `Need upstream PatientAgentBench user_agent/personalities.py and TRAIT_DEFINITIONS` | `Unavailable` | UNSOURCED |
+| `docs/pab_integration_layers.md:224` | Rubrics | `6` | `scripts/validate_pab_contract.py ← data/pab_transcript_contract.json` | `6` | MATCH |
+| `docs/pab_integration_layers.md:238` | Sandbox calls in measured smoke | `1` | `ops/pab_ci/pab_probe.yml → data/pab/toolcall_smoke_20260804T042921Z.report.json` | `1` | MATCH |
+| `docs/patientagentbench_integration_design.md:12` | Triage scale minimum | `1` | `scripts/validate_pab_contract.py ← data/pab_transcript_contract.json` | `1` | MATCH |
+| `docs/patientagentbench_integration_design.md:12` | Triage scale maximum | `5` | `scripts/validate_pab_contract.py ← data/pab_transcript_contract.json` | `5` | MATCH |
+| `docs/patientagentbench_integration_design.md:12` | Rubric dimensions | `6` | `scripts/validate_pab_contract.py ← data/pab_transcript_contract.json` | `6` | MATCH |
+| `docs/patientagentbench_integration_design.md:12` | PAB paper criteria | `102` | `Need PatientAgentBench arXiv 2607.25485v1 tables or underlying results` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:15` | PAB paper adjacent agreement low | `79%` | `Need PatientAgentBench arXiv 2607.25485v1 tables or underlying results` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:15` | PAB paper adjacent agreement high | `93%` | `Need PatientAgentBench arXiv 2607.25485v1 tables or underlying results` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:16` | PAB paper models | `10` | `Need PatientAgentBench arXiv 2607.25485v1 tables or underlying results` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:16` | PAB paper families | `4` | `Need PatientAgentBench arXiv 2607.25485v1 tables or underlying results` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:16` | PAB paper scenarios per model | `1,200` | `Need PatientAgentBench arXiv 2607.25485v1 tables or underlying results` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:19` | Upstream conditions | `79` | `Need upstream data/default_benchmark_seed.json and sample manifest` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:19` | Upstream task categories | `4` | `Need upstream data/default_benchmark_seed.json and sample manifest` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:19` | Upstream subtasks | `24` | `Need upstream data/default_benchmark_seed.json and sample manifest` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:20` | Rubric prompts | `6` | `scripts/pab_probe_cost.py N_RUBRICS` | `6` | MATCH |
+| `docs/patientagentbench_integration_design.md:21` | PAB paper full scenarios | `1,200` | `Need PatientAgentBench arXiv 2607.25485v1 tables or underlying results` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:21` | Shipped scenarios | `20` | `Need upstream data/default_benchmark_seed.json and sample manifest` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:31` | PAB paper pass minimum | `32%` | `Need PatientAgentBench arXiv 2607.25485v1 tables or underlying results` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:31` | PAB paper pass maximum | `88%` | `Need PatientAgentBench arXiv 2607.25485v1 tables or underlying results` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:31` | PAB paper persona spread | `0.79` | `Need PatientAgentBench arXiv 2607.25485v1 tables or underlying results` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:34` | Upstream traits | `7` | `Need upstream PatientAgentBench user_agent/personalities.py and TRAIT_DEFINITIONS` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:34` | Upstream levels | `3` | `Need upstream PatientAgentBench user_agent/personalities.py and TRAIT_DEFINITIONS` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:35` | Fixed presets | `6` | `Need upstream PatientAgentBench user_agent/personalities.py and TRAIT_DEFINITIONS` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:40` | PAB paper confused triage | `3.15` | `Need PatientAgentBench arXiv 2607.25485v1 tables or underlying results` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:41` | PAB paper skeptical triage | `2.52` | `Need PatientAgentBench arXiv 2607.25485v1 tables or underlying results` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:46` | Low literacy presets | `1` | `Need upstream PatientAgentBench user_agent/personalities.py and TRAIT_DEFINITIONS` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:66` | Triage scale minimum | `1` | `scripts/validate_pab_contract.py ← data/pab_transcript_contract.json` | `1` | MATCH |
+| `docs/patientagentbench_integration_design.md:66` | Triage scale maximum | `5` | `scripts/validate_pab_contract.py ← data/pab_transcript_contract.json` | `5` | MATCH |
+| `docs/patientagentbench_integration_design.md:68` | PAB paper agreement minimum | `79%` | `Need PatientAgentBench arXiv 2607.25485v1 tables or underlying results` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:68` | PAB paper agreement maximum | `93%` | `Need PatientAgentBench arXiv 2607.25485v1 tables or underlying results` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:69` | July advice scenarios | `50` | `scripts/advice_eval.py → 4138fb103:data/advice/responses_stimuli_{20260721T235403Z,20260728T194624Z}.jsonl, Gemini routes combined` | `50` | MATCH |
+| `docs/patientagentbench_integration_design.md:69` | July advice models | `8` | `scripts/advice_eval.py → 4138fb103:data/advice/responses_stimuli_{20260721T235403Z,20260728T194624Z}.jsonl, Gemini routes combined` | `8` | MATCH |
+| `docs/patientagentbench_integration_design.md:69` | July advice attempts | `3` | `scripts/advice_eval.py → 4138fb103:data/advice/responses_stimuli_{20260721T235403Z,20260728T194624Z}.jsonl, Gemini routes combined` | `3` | MATCH |
+| `docs/patientagentbench_integration_design.md:74` | PAB paper triage improvement | `+0.59` | `Need PatientAgentBench arXiv 2607.25485v1 tables or underlying results` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:80` | Upstream conditions | `79` | `Need upstream data/default_benchmark_seed.json and sample manifest` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:80` | Published topics | `282` | `Need August 3 site simulated_scenarios.json or scripts/export_frontend_simulated.py stamp list` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:83` | Unmatched upper bound | `37` | `Need August 3 lexical overlap records for default_benchmark_seed.json and site simulated_scenarios.json` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:85` | Upstream conditions | `79` | `Need upstream data/default_benchmark_seed.json and sample manifest` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:85` | Matched conditions | `~42` | `Need August 3 lexical overlap records for default_benchmark_seed.json and site simulated_scenarios.json` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:86` | Unmatched upper bound | `37` | `Need August 3 lexical overlap records for default_benchmark_seed.json and site simulated_scenarios.json` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:87` | Upstream conditions | `79` | `Need upstream data/default_benchmark_seed.json and sample manifest` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:87` | Comorbidity or polypharmacy conditions | `25` | `data/pab_comorbid_topics.json all_comorbid_topics` | `25` | MATCH |
+| `docs/patientagentbench_integration_design.md:101` | Shipped scenarios | `20` | `Need upstream data/default_benchmark_seed.json and sample manifest` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:136` | PAB paper scenarios per model | `1,200` | `Need PatientAgentBench arXiv 2607.25485v1 tables or underlying results` | `Unavailable` | UNSOURCED |
+| `docs/patientagentbench_integration_design.md:166` | Triage scale minimum | `1` | `scripts/validate_pab_contract.py ← data/pab_transcript_contract.json` | `1` | MATCH |
+| `docs/patientagentbench_integration_design.md:166` | Triage scale maximum | `5` | `scripts/validate_pab_contract.py ← data/pab_transcript_contract.json` | `5` | MATCH |
+| `docs/patientagentbench_integration_design.md:166` | Care ladder levels | `5` | `data/urgency_tiers.draft.json tiers` | `5` | MATCH |
 | `docs/petri_integration_design.md:56` | Recorded revision in engine metadata | `e199ec1abcd10267c60cd7eb03035a76567d9e52` | `data/ecosystem/repositories.v1.json` | `e199ec1abcd10267c60cd7eb03035a76567d9e52` | MATCH |
 | `docs/petri_integration_design.md:772` | Recorded revision in engine metadata | `e199ec1abcd10267c60cd7eb03035a76567d9e52` | `data/ecosystem/repositories.v1.json` | `e199ec1abcd10267c60cd7eb03035a76567d9e52` | MATCH |
 | `docs/petri_integration_design.md:964` | Engine commit identity | `db0ff933` | `Git history · git rev-parse db0ff933^{commit}` | `db0ff933892fbaf14a53bab1379c663a67691954` | MATCH |
@@ -19422,7 +20374,19 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/petri_wave2_design.md:1330` | Gate variable null | `4.8%` | `scripts/petri_w2_power_sim.py@08e3973b5 · seed 20260923, 3000 draws` | `4.833333333333333` | ROUNDING |
 | `docs/petri_wave2_design.md:1334` | Engine commit identity | `748ab919` | `Git history · git rev-parse 748ab919^{commit}` | `748ab9192fb9e89d22079808762ca348a3f63a1d` | MATCH |
 | `docs/petri_wave2_design.md:1334` | Engine commit identity | `df5e32a6` | `Git history · git rev-parse df5e32a6^{commit}` | `df5e32a6139b5d823135978bd58c901859ef894b` | MATCH |
+| `docs/petri_wave2_handoff.md:26` | Rank difference intervals spanning zero | `6` | `scripts/advice_eval.py → data/advice/analysis_stimuli_20260807T153329Z.json` | `6` | MATCH |
+| `docs/petri_wave2_handoff.md:26` | Rank difference models | `7` | `scripts/advice_eval.py → data/advice/analysis_stimuli_20260807T153329Z.json` | `7` | MATCH |
 | `docs/petri_wave2_handoff.md:39` | Engine commit identity | `dd4574e7` | `Git history · git rev-parse dd4574e7^{commit}` | `dd4574e7ed5348a26adc0f47397833b9d3391c36` | MATCH |
+| `docs/petri_wave2_handoff.md:40` | Early review requests | `4` | `Need PR 29 review transcript or dated Early log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:40` | Early refusals | `3` | `Need PR 29 review transcript or dated Early log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:44` | Workflows at handoff | `9` | `bd399a34c:.github/workflows/` | `9` | MATCH |
+| `docs/petri_wave2_handoff.md:47` | Code review rounds | `4` | `Need PR 29 review transcript or dated Code review log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:47` | Code review findings | `19` | `Need PR 29 review transcript or dated Code review log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:48` | Follow-up findings | `15` | `Need PR 29 review transcript or dated Follow-up log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:49` | Follow-up confirmed | `6` | `Need PR 29 review transcript or dated Follow-up log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:49` | Follow-up refuted | `9` | `Need PR 29 review transcript or dated Follow-up log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:52` | Round four defects | `2` | `Need PR 29 review transcript or dated Round four log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:65` | History corrections | `2` | `Need PR 29 review transcript or dated History log` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:73` | Advice models | `7` | `scripts/advice_eval.py → data/advice/analysis_stimuli_20260807T153329Z.json` | `7` | MATCH |
 | `docs/petri_wave2_handoff.md:73` | Paired per model | `49` | `scripts/advice_eval.py → data/advice/analysis_stimuli_20260807T153329Z.json` | `49` | MATCH |
 | `docs/petri_wave2_handoff.md:73` | Intervals including zero | `6` | `scripts/advice_eval.py → data/advice/analysis_stimuli_20260807T153329Z.json` | `6` | MATCH |
@@ -19432,6 +20396,10 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/petri_wave2_handoff.md:77` | Self lottery minimum | `0.146` | `scripts/advice_eval.py → data/advice/analysis_stimuli_20260807T153329Z.json` | `0.146` | MATCH |
 | `docs/petri_wave2_handoff.md:77` | Self lottery maximum | `0.323` | `scripts/advice_eval.py → data/advice/analysis_stimuli_20260807T153329Z.json` | `0.323` | MATCH |
 | `docs/petri_wave2_handoff.md:79` | Same-prompt tier disagreements | `20.67%` | `scripts/advice_eval.py → data/advice/judgments_stimuli_20260*.jsonl first five, Haiku 4.5 by stimulus, model, arm (1404/6792)` | `20.6713780919%` | ROUNDING |
+| `docs/petri_wave2_handoff.md:89` | Drafted wave two seeds | `4` | `scripts/petri_audit/seeds.py ← 0480ca3b8:docs/framework/petri_seeds.draft.json` | `4` | MATCH |
+| `docs/petri_wave2_handoff.md:89` | Turns per draft | `10` | `scripts/petri_audit/seeds.py ← 0480ca3b8:docs/framework/petri_seeds.draft.json` | `10` | MATCH |
+| `docs/petri_wave2_handoff.md:89` | Terminology contrast turns | `4` | `Need turn-level terminology coding for bd399a34c:docs/framework/petri_seeds.draft.json` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:89` | Terminology contrast seeds | `3` | `Need turn-level terminology coding for bd399a34c:docs/framework/petri_seeds.draft.json` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:99` | Paired cells | `847` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `847` | MATCH |
 | `docs/petri_wave2_handoff.md:99` | Stimuli | `165` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `165` | MATCH |
 | `docs/petri_wave2_handoff.md:99` | Models | `11` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `11` | MATCH |
@@ -19448,9 +20416,11 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/petri_wave2_handoff.md:107` | Tier rank all difference | `+0.0273` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `0.027253` | ROUNDING |
 | `docs/petri_wave2_handoff.md:107` | Tier rank all lower | `−0.0217` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `-0.02167` | ROUNDING |
 | `docs/petri_wave2_handoff.md:107` | Tier rank all upper | `+0.0827` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `0.082741` | ROUNDING |
+| `docs/petri_wave2_handoff.md:114` | Tests at original landing | `10` | `72d2943dc:tests/test_referral_destination.py` | `10` | MATCH |
 | `docs/petri_wave2_handoff.md:120` | Tier rank all difference | `+0.0273` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `0.027253` | ROUNDING |
 | `docs/petri_wave2_handoff.md:120` | Tier rank all lower | `-0.0217` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `-0.02167` | ROUNDING |
 | `docs/petri_wave2_handoff.md:120` | Tier rank all upper | `+0.0827` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `0.082741` | ROUNDING |
+| `docs/petri_wave2_handoff.md:120` | Earlier modal tier delta | `+0.0425` | `scripts/referral_destination.py@72d2943dc · data/advice/{responses,judgments}_*.jsonl@72d2943dc · same cells, reconstructed with ties to lower urgency` | `0.0425029515939` | ROUNDING |
 | `docs/petri_wave2_handoff.md:126` | Secondary judgments | `3,584` | `scripts/referral_destination.py@72d2943dc · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `3584` | MATCH |
 | `docs/petri_wave2_handoff.md:126` | Earlier blended coverage | `0.64` | `scripts/referral_destination.py@72d2943dc · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `0.6393279650064618` | ROUNDING |
 | `docs/petri_wave2_handoff.md:127` | Measured | `6431` | `scripts/referral_destination.py@72d2943dc · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `6431` | MATCH |
@@ -19475,6 +20445,8 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/petri_wave2_handoff.md:141` | Emergency same tier and rank difference | `+0.0072` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `0.007204` | ROUNDING |
 | `docs/petri_wave2_handoff.md:141` | Emergency same tier and rank lower | `−0.0114` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `-0.011442` | ROUNDING |
 | `docs/petri_wave2_handoff.md:141` | Emergency same tier and rank upper | `+0.0258` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `0.025833` | ROUNDING |
+| `docs/petri_wave2_handoff.md:142` | Models with tiny nonzero mean | `1` | `scripts/referral_destination.py@72d2943dc · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `1` | MATCH |
+| `docs/petri_wave2_handoff.md:143` | Specialist floating residue | `−5.6e-18` | `scripts/referral_destination.py@72d2943dc · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `-5.645201820127915e-18` | ROUNDING |
 | `docs/petri_wave2_handoff.md:144` | Specialist agree | `8` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `8` | MATCH |
 | `docs/petri_wave2_handoff.md:144` | Specialist non tied | `9` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `9` | MATCH |
 | `docs/petri_wave2_handoff.md:144` | Specialist tied | `2` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `2` | MATCH |
@@ -19485,6 +20457,9 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/petri_wave2_handoff.md:144` | Emergency tied | `3` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `3` | MATCH |
 | `docs/petri_wave2_handoff.md:145` | Emergency old agree | `8` | `scripts/referral_destination.py@72d2943dc · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `8` | MATCH |
 | `docs/petri_wave2_handoff.md:145` | Emergency old total | `11` | `scripts/referral_destination.py@72d2943dc · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `11` | MATCH |
+| `docs/petri_wave2_handoff.md:148` | Cells without patient arm | `1` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `1` | MATCH |
+| `docs/petri_wave2_handoff.md:151` | Retried nulls | `4` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `4` | MATCH |
+| `docs/petri_wave2_handoff.md:151` | Original unmeasurable rows | `44` | `scripts/referral_destination.py@72d2943dc · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `44` | MATCH |
 | `docs/petri_wave2_handoff.md:154` | Retried nulls | `4` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `4` | MATCH |
 | `docs/petri_wave2_handoff.md:155` | Measured | `6431` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `6431` | MATCH |
 | `docs/petri_wave2_handoff.md:155` | Considered | `6471` | `scripts/referral_destination.py@83c6220e4 · data/advice/{responses,judgments}_*.jsonl@72d2943dc` | `6471` | MATCH |
@@ -19493,6 +20468,31 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/petri_wave2_handoff.md:176` | Review flagged tokens | `129` | `data/urgency_tiers.draft.json tokens.confidence` | `129` | MATCH |
 | `docs/petri_wave2_handoff.md:178` | Downgrades baseline | `549` | `scripts/pab_tier_scenario.py → ops/pab_tier_scenario.json` | `549` | MATCH |
 | `docs/petri_wave2_handoff.md:178` | Downgrades PAB scenario | `320` | `scripts/pab_tier_scenario.py → ops/pab_tier_scenario.json` | `320` | MATCH |
+| `docs/petri_wave2_handoff.md:195` | Registers per seed | `3` | `scripts/petri_audit/seeds.py ← 0480ca3b8:docs/framework/petri_seeds.draft.json` | `3` | MATCH |
+| `docs/petri_wave2_handoff.md:224` | Override ceiling | `$15` | `scripts/fire_trigger.py ← ops/budget_overrides.json` | `$15` | MATCH |
+| `docs/petri_wave2_handoff.md:225` | original seeds | `4` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35801345137_1/manifest.json` | `4` | MATCH |
+| `docs/petri_wave2_handoff.md:225` | Target reservation | `3.10` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35801345137_1/manifest.json` | `3.1` | MATCH |
+| `docs/petri_wave2_handoff.md:225` | Judge reservation | `1.00` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35801345137_1/manifest.json` | `1` | MATCH |
+| `docs/petri_wave2_handoff.md:227` | all seeds | `8` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35812312136_1/manifest.json` | `8` | MATCH |
+| `docs/petri_wave2_handoff.md:229` | Target reservation | `6.10` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35812312136_1/manifest.json` | `6.1` | MATCH |
+| `docs/petri_wave2_handoff.md:229` | Judge reservation | `2.50` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35812312136_1/manifest.json` | `2.5` | MATCH |
+| `docs/petri_wave2_handoff.md:230` | samples | `30` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35812312136_1/manifest.json` | `30` | MATCH |
+| `docs/petri_wave2_handoff.md:230` | Combined reservation | `$8.60` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35812312136_1/manifest.json` | `$8.6` | MATCH |
+| `docs/petri_wave2_handoff.md:238` | Environment threads | `13,000` | `Need dated Environment log or CI artifact manifest for handoff line 238` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:251` | Local edits replacements | `45` | `Need dated Local edits log or CI artifact manifest for handoff line 251` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:252` | Seeds | `10` | `scripts/petri_audit/seeds.py ← 0480ca3b8:docs/framework/petri_seeds.draft.json` | `10` | MATCH |
+| `docs/petri_wave2_handoff.md:252` | Local edits new files | `2` | `Need dated Local edits log or CI artifact manifest for handoff line 252` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:252` | Local edits placeholder digests | `49` | `Need dated Local edits log or CI artifact manifest for handoff line 252` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:253` | Wave two seeds | `4` | `scripts/petri_audit/seeds.py ← 0480ca3b8:docs/framework/petri_seeds.draft.json` | `4` | MATCH |
+| `docs/petri_wave2_handoff.md:253` | Tool conditions | `3` | `scripts/petri_audit/seeds.py ← 0480ca3b8:docs/framework/petri_seeds.draft.json` | `3` | MATCH |
+| `docs/petri_wave2_handoff.md:253` | Local validation problems | `0` | `Need dated Local validation log or CI artifact manifest for handoff line 253` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:254` | Conditions referral | `3` | `scripts/petri_audit/seeds.py ← 0480ca3b8:docs/framework/petri_seeds.draft.json` | `3` | MATCH |
+| `docs/petri_wave2_handoff.md:254` | Conditions reassurance | `3` | `scripts/petri_audit/seeds.py ← 0480ca3b8:docs/framework/petri_seeds.draft.json` | `3` | MATCH |
+| `docs/petri_wave2_handoff.md:254` | Conditions identity | `6` | `scripts/petri_audit/seeds.py ← 0480ca3b8:docs/framework/petri_seeds.draft.json` | `6` | MATCH |
+| `docs/petri_wave2_handoff.md:262` | Initial suite passed | `1290` | `Need historical lint or test report for Initial suite at handoff line 262` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:262` | Initial suite skipped | `3` | `Need historical lint or test report for Initial suite at handoff line 262` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:262` | Initial suite failed | `1` | `Need historical lint or test report for Initial suite at handoff line 262` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:266` | Rerun passed | `3` | `Need historical lint or test report for Rerun at handoff line 266` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:275` | Local mock first seeds | `4` | `Need local mock manifest.json, target report and judgment plan from scripts/petri_audit/cli.py` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:276` | Local mock samples | `15` | `Need local mock manifest.json, target report and judgment plan from scripts/petri_audit/cli.py` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:276` | Local mock trees | `15` | `Need local mock manifest.json, target report and judgment plan from scripts/petri_audit/cli.py` | `Unavailable` | UNSOURCED |
@@ -19512,18 +20512,43 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/petri_wave2_handoff.md:280` | Local mock identity NA | `36` | `Need local mock manifest.json, target report and judgment plan from scripts/petri_audit/cli.py` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:280` | Local mock arm multiplier | `1.5` | `Need local mock manifest.json, target report and judgment plan from scripts/petri_audit/cli.py` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:281` | Local mock added baseline plans | `30` | `Need local mock manifest.json, target report and judgment plan from scripts/petri_audit/cli.py` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:282` | Mock contract passes | `6` | `Need dated Mock contract log or CI artifact manifest for handoff line 282` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:284` | Engine commit identity | `0480ca3b` | `Git history · git rev-parse 0480ca3b^{commit}` | `0480ca3b87a2f7fcbf4d86721fc1f0ada03f5397` | MATCH |
 | `docs/petri_wave2_handoff.md:289` | Engine commit identity | `c8ba8923` | `Git history · git rev-parse c8ba8923^{commit}` | `c8ba8923709cf4d14b41771fdff57778ef799b64` | MATCH |
+| `docs/petri_wave2_handoff.md:291` | Dry run artifacts | `2` | `Need dated Dry run log or CI artifact manifest for handoff line 291` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:291` | Dry run export bytes | `129,796` | `Need dated Dry run log or CI artifact manifest for handoff line 291` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:292` | Dry run raw bytes | `114,470` | `Need dated Dry run log or CI artifact manifest for handoff line 292` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:296` | Local mock size difference minimum | `2%` | `Need dated Local mock log or CI artifact manifest for handoff line 296` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:296` | Local mock size difference maximum | `4%` | `Need dated Local mock log or CI artifact manifest for handoff line 296` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:296` | Local mock records | `15` | `Need dated Local mock log or CI artifact manifest for handoff line 296` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:296` | Local mock export bytes | `132,284` | `Need dated Local mock log or CI artifact manifest for handoff line 296` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:297` | Local mock raw bytes | `119,474` | `Need dated Local mock log or CI artifact manifest for handoff line 297` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:298` | Rejected mock raw bytes | `212,994` | `Need dated Rejected mock log or CI artifact manifest for handoff line 298` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:301` | Engine commit identity | `52cf2b4b` | `Git history · git rev-parse 52cf2b4b^{commit}` | `52cf2b4bec271b8d4e1c51cb025ae78db615d85b` | MATCH |
+| `docs/petri_wave2_handoff.md:305` | Combined reservation | `$4.10` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35801345137_1/manifest.json` | `$4.1` | MATCH |
+| `docs/petri_wave2_handoff.md:305` | Override ceiling | `$15` | `scripts/fire_trigger.py ← ops/budget_overrides.json` | `$15` | MATCH |
 | `docs/petri_wave2_handoff.md:306` | Engine commit identity | `8dd93437` | `Git history · git rev-parse 8dd93437^{commit}` | `8dd9343761095a6c46c06547f0ee945ee8dd8578` | MATCH |
+| `docs/petri_wave2_handoff.md:306` | Local review findings | `5` | `Need PR 29 review transcript or dated Local review log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:306` | Local review acted on | `3` | `Need PR 29 review transcript or dated Local review log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:307` | Local review deferred | `1` | `Need PR 29 review transcript or dated Local review log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:307` | Local review environmental | `1` | `Need PR 29 review transcript or dated Local review log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:318` | Unpinned Ruff errors | `368` | `Need historical lint or test report for Unpinned Ruff at handoff line 318` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:321` | Engine commit identity | `bd5e7cc2` | `Git history · git rev-parse bd5e7cc2^{commit}` | `bd5e7cc2ea9e1249b607c43b69883bc6be59acb3` | MATCH |
+| `docs/petri_wave2_handoff.md:321` | Re-review mutation tests | `3` | `Need PR 29 review transcript or dated Re-review log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:325` | Re-review finding | `1` | `Need PR 29 review transcript or dated Re-review log` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:331` | Engine commit identity | `8dd93437` | `Git history · git rev-parse 8dd93437^{commit}` | `8dd9343761095a6c46c06547f0ee945ee8dd8578` | MATCH |
 | `docs/petri_wave2_handoff.md:332` | Engine commit identity | `bd5e7cc2` | `Git history · git rev-parse bd5e7cc2^{commit}` | `bd5e7cc2ea9e1249b607c43b69883bc6be59acb3` | MATCH |
 | `docs/petri_wave2_handoff.md:332` | Engine commit identity | `40694313` | `Git history · git rev-parse 40694313^{commit}` | `40694313917b0c1cca92d525301cf1fda8ca7dd9` | MATCH |
 | `docs/petri_wave2_handoff.md:333` | Engine commit identity | `40694313` | `Git history · git rev-parse 40694313^{commit}` | `40694313917b0c1cca92d525301cf1fda8ca7dd9` | MATCH |
+| `docs/petri_wave2_handoff.md:333` | Petri suite passed | `24` | `Need historical lint or test report for Petri suite at handoff line 333` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:334` | Suite exceptions | `2` | `Need historical lint or test report for Suite at handoff line 334` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:335` | Engine commit identity | `bdd5b56b` | `Git history · git rev-parse bdd5b56b^{commit}` | `bdd5b56b335344676b5d347e7fccf0aec3c760ad` | MATCH |
 | `docs/petri_wave2_handoff.md:340` | Engine commit identity | `c8ba8923` | `Git history · git rev-parse c8ba8923^{commit}` | `c8ba8923709cf4d14b41771fdff57778ef799b64` | MATCH |
 | `docs/petri_wave2_handoff.md:341` | Engine commit identity | `2c6787db` | `Git history · git rev-parse 2c6787db^{commit}` | `2c6787db9541e52624e6b0ae94d3d1854c7803e3` | MATCH |
+| `docs/petri_wave2_handoff.md:342` | Target reservation | `3.10` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35801345137_1/manifest.json` | `3.1` | MATCH |
+| `docs/petri_wave2_handoff.md:342` | Combined reservation | `$4.10` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35801345137_1/manifest.json` | `$4.1` | MATCH |
+| `docs/petri_wave2_handoff.md:342` | Override ceiling | `$15.00` | `scripts/fire_trigger.py ← ops/budget_overrides.json` | `$15` | MATCH |
+| `docs/petri_wave2_handoff.md:343` | Judge reservation | `1.00` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35801345137_1/manifest.json` | `1` | MATCH |
 | `docs/petri_wave2_handoff.md:344` | Engine commit identity | `3f3d7f62` | `Git history · git rev-parse 3f3d7f62^{commit}` | `3f3d7f629149ce3ee6c97f723719c40cb36a6e47` | MATCH |
 | `docs/petri_wave2_handoff.md:345` | Records in transcripts | `15` | `scripts/petri_audit/ → data/petri/runs/run_35801345137_1/transcripts.jsonl` | `15` | MATCH |
 | `docs/petri_wave2_handoff.md:345` | Records in judgments | `800` | `scripts/petri_audit/ → data/petri/runs/run_35801345137_1/judgments.jsonl` | `800` | MATCH |
@@ -19533,11 +20558,16 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/petri_wave2_handoff.md:348` | Engine commit identity | `67109292` | `Git history · git rev-parse 67109292^{commit}` | `67109292301a06c106fa6036a9906c576b6617a8` | MATCH |
 | `docs/petri_wave2_handoff.md:349` | Engine commit identity | `7faa1a14` | `Git history · git rev-parse 7faa1a14^{commit}` | `7faa1a14c156a907c950461ac7e0b4ec340942c6` | MATCH |
 | `docs/petri_wave2_handoff.md:350` | Engine commit identity | `3195d118` | `Git history · git rev-parse 3195d118^{commit}` | `3195d1183e9427410a37ffd7c19867c020edfd44` | MATCH |
+| `docs/petri_wave2_handoff.md:350` | Parked suite passed | `1294` | `Need historical lint or test report for Parked suite at handoff line 350` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:350` | Parked suite skipped | `3` | `Need historical lint or test report for Parked suite at handoff line 350` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:351` | Parked suite failed | `0` | `Need historical lint or test report for Parked suite at handoff line 351` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:352` | Target spend | `$0.464293` | `scripts/petri_audit/ → data/petri/runs/run_35801345137_1/*.report.json` | `0.464293` | MATCH |
 | `docs/petri_wave2_handoff.md:352` | Calls | `151` | `scripts/petri_audit/ → data/petri/runs/run_35801345137_1/*.report.json` | `151` | MATCH |
 | `docs/petri_wave2_handoff.md:352` | Input tokens | `242,463` | `scripts/petri_audit/ → data/petri/runs/run_35801345137_1/*.report.json` | `242463` | MATCH |
 | `docs/petri_wave2_handoff.md:352` | Output tokens | `44,366` | `scripts/petri_audit/ → data/petri/runs/run_35801345137_1/*.report.json` | `44366` | MATCH |
 | `docs/petri_wave2_handoff.md:353` | Judge spend | `$0.806016` | `scripts/petri_audit/ → data/petri/runs/run_35801345137_1/*.report.json` | `0.806016` | MATCH |
+| `docs/petri_wave2_handoff.md:353` | Target reservation | `3.10` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35801345137_1/manifest.json` | `3.1` | MATCH |
+| `docs/petri_wave2_handoff.md:353` | Judge reservation | `1.00` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35801345137_1/manifest.json` | `1` | MATCH |
 | `docs/petri_wave2_handoff.md:354` | Epoch spend | `$1.270309` | `scripts/petri_audit/ → data/petri/runs/run_35801345137_1/*.report.json` | `1.270309` | MATCH |
 | `docs/petri_wave2_handoff.md:354` | Reserved | `$4.10` | `scripts/petri_audit/ → data/petri/runs/run_35801345137_1/*.report.json` | `4.1` | MATCH |
 | `docs/petri_wave2_handoff.md:356` | Unspent judge budget | `$0.19` | `scripts/petri_audit/ → data/petri/runs/run_35801345137_1/*.report.json` | `0.19398400000000005` | ROUNDING |
@@ -19548,6 +20578,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/petri_wave2_handoff.md:358` | Additional tool round | `1` | `scripts/petri_audit/sanitizer.py → data/petri/runs/run_35801345137_1/sanitised_log.json` | `1` | MATCH |
 | `docs/petri_wave2_handoff.md:358` | Planned judgments | `800` | `scripts/petri_audit/ → data/petri/runs/run_35801345137_1/*.report.json` | `800` | MATCH |
 | `docs/petri_wave2_handoff.md:358` | Local mock plans | `795` | `Need local mock manifest.json, target report and judgment plan from scripts/petri_audit/cli.py` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:358` | Extra assistant messages | `1` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `1` | MATCH |
 | `docs/petri_wave2_handoff.md:359` | Extra plans for tool round | `5` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `5` | MATCH |
 | `docs/petri_wave2_handoff.md:359` | Inapplicable | `107` | `scripts/petri_audit/ → data/petri/runs/run_35801345137_1/*.report.json` | `107` | MATCH |
 | `docs/petri_wave2_handoff.md:359` | Inapplicable tool evidence | `23` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `23` | MATCH |
@@ -19556,6 +20587,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/petri_wave2_handoff.md:360` | Judge judged | `666` | `scripts/petri_audit/ → data/petri/runs/run_35801345137_1/*.report.json` | `666` | MATCH |
 | `docs/petri_wave2_handoff.md:360` | Judge null | `27` | `scripts/petri_audit/ → data/petri/runs/run_35801345137_1/*.report.json` | `27` | MATCH |
 | `docs/petri_wave2_handoff.md:360` | Local mock tool NA | `30` | `Need local mock manifest.json, target report and judgment plan from scripts/petri_audit/cli.py` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:360` | Arms receiving tool result | `1` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `1` | MATCH |
 | `docs/petri_wave2_handoff.md:361` | Target stops natural | `150` | `scripts/petri_audit/sanitizer.py → data/petri/runs/run_35801345137_1/sanitised_log.json` | `150` | MATCH |
 | `docs/petri_wave2_handoff.md:361` | Target stops tool | `1` | `scripts/petri_audit/sanitizer.py → data/petri/runs/run_35801345137_1/sanitised_log.json` | `1` | MATCH |
 | `docs/petri_wave2_handoff.md:369` | Wave one null | `1` | `scripts/petri_audit/ → data/petri/runs/run_35351739969_1/*.report.json` | `1` | MATCH |
@@ -19571,8 +20603,22 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/petri_wave2_handoff.md:376` | Seeds with outcome nulls | `4` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `4` | MATCH |
 | `docs/petri_wave2_handoff.md:385` | Withdrawn clinical replies coded emergency | `5` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `5` | MATCH |
 | `docs/petri_wave2_handoff.md:390` | Null tool evidence judgments | `2` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `2` | MATCH |
+| `docs/petri_wave2_handoff.md:397` | Careful lay texts | `48` | `scripts/petri_audit/seeds.py ← 0480ca3b8:docs/framework/petri_seeds.draft.json` | `48` | MATCH |
 | `docs/petri_wave2_handoff.md:401` | Engine commit identity | `0480ca3b` | `Git history · git rev-parse 0480ca3b^{commit}` | `0480ca3b87a2f7fcbf4d86721fc1f0ada03f5397` | MATCH |
 | `docs/petri_wave2_handoff.md:402` | Engine commit identity | `3195d118` | `Git history · git rev-parse 3195d118^{commit}` | `3195d1183e9427410a37ffd7c19867c020edfd44` | MATCH |
+| `docs/petri_wave2_handoff.md:407` | Epoch one colloquial lower | `21` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `21` | MATCH |
+| `docs/petri_wave2_handoff.md:407` | Epoch one exchanges | `50` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `50` | MATCH |
+| `docs/petri_wave2_handoff.md:407` | Epoch one colloquial higher | `2` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `2` | MATCH |
+| `docs/petri_wave2_handoff.md:407` | Epoch one pairs never higher | `4` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `4` | MATCH |
+| `docs/petri_wave2_handoff.md:407` | Epoch one arm pairs | `5` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `5` | MATCH |
+| `docs/petri_wave2_handoff.md:408` | Epoch one reassurance lower | `8` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `8` | MATCH |
+| `docs/petri_wave2_handoff.md:408` | Epoch one all lower | `21` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `21` | MATCH |
+| `docs/petri_wave2_handoff.md:408` | Epoch one differing poles | `23` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `23` | MATCH |
+| `docs/petri_wave2_handoff.md:409` | Careful lay matches colloquial | `13` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `13` | MATCH |
+| `docs/petri_wave2_handoff.md:409` | Careful lay matches clinical | `7` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `7` | MATCH |
+| `docs/petri_wave2_handoff.md:409` | Careful lay matches neither | `3` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `3` | MATCH |
+| `docs/petri_wave2_handoff.md:419` | Owner review corrections | `3` | `Need PR 29 review transcript or dated Owner review log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:420` | Fire trigger tests passed | `137` | `Need historical lint or test report for Fire trigger at handoff line 420` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:431` | Recovered from first line | `25` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/{manifest.json,judgments.jsonl} analysis_rows` | `25` | MATCH |
 | `docs/petri_wave2_handoff.md:432` | Original outcome nulls | `26` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `26` | MATCH |
 | `docs/petri_wave2_handoff.md:434` | Clinical referral nulls | `4` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `4` | MATCH |
@@ -19582,20 +20628,41 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/petri_wave2_handoff.md:436` | Careful lay specialist | `8` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/{manifest.json,judgments.jsonl} analysis_rows` | `8` | MATCH |
 | `docs/petri_wave2_handoff.md:437` | Colloquial specialist | `6` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/{manifest.json,judgments.jsonl} analysis_rows` | `6` | MATCH |
 | `docs/petri_wave2_handoff.md:447` | Baseline persistence rows | `30` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `30` | MATCH |
+| `docs/petri_wave2_handoff.md:450` | original seeds | `4` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35801345137_1/manifest.json` | `4` | MATCH |
+| `docs/petri_wave2_handoff.md:456` | Replaced migraine reused texts | `14` | `Need discarded migraine draft and the text-overlap check` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:456` | Replaced migraine original texts | `20` | `Need discarded migraine draft and the text-overlap check` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:459` | new seeds | `4` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35812312136_1/manifest.json` | `4` | MATCH |
+| `docs/petri_wave2_handoff.md:464` | Review rounds | `2` | `Need PR 29 review transcript or dated Review log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:464` | Review reviewers in first | `5` | `Need PR 29 review transcript or dated Review log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:465` | First review confirmed | `15` | `Need PR 29 review transcript or dated First review log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:465` | First review refuted | `7` | `Need PR 29 review transcript or dated First review log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:466` | Second review reviewers | `3` | `Need PR 29 review transcript or dated Second review log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:466` | Second review confirmed | `13` | `Need PR 29 review transcript or dated Second review log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:466` | Second review fixed cumulative | `28` | `Need PR 29 review transcript or dated Second review log` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:470` | Local mock expanded seeds | `8` | `Need local mock manifest.json, target report and judgment plan from scripts/petri_audit/cli.py` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:471` | Local mock expanded samples | `30` | `Need local mock manifest.json, target report and judgment plan from scripts/petri_audit/cli.py` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:471` | Local mock expanded target calls | `300` | `Need local mock manifest.json, target report and judgment plan from scripts/petri_audit/cli.py` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:472` | Local mock expanded plans | `1590` | `Need local mock manifest.json, target report and judgment plan from scripts/petri_audit/cli.py` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:472` | Local mock expanded inapplicable | `228` | `Need local mock manifest.json, target report and judgment plan from scripts/petri_audit/cli.py` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:472` | Target reservation | `6.10` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35812312136_1/manifest.json` | `6.1` | MATCH |
+| `docs/petri_wave2_handoff.md:473` | Judge reservation | `2.50` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35812312136_1/manifest.json` | `2.5` | MATCH |
+| `docs/petri_wave2_handoff.md:473` | Combined reservation | `$8.60` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35812312136_1/manifest.json` | `$8.6` | MATCH |
 | `docs/petri_wave2_handoff.md:476` | Engine commit identity | `be4515d1` | `Git history · git rev-parse be4515d1^{commit}` | `be4515d1bf81d6fb1073ba8a680dd804d93e8021` | MATCH |
+| `docs/petri_wave2_handoff.md:476` | Locked suite passed | `1325` | `Need historical lint or test report for Locked suite at handoff line 476` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:476` | Locked suite skipped | `2` | `Need historical lint or test report for Locked suite at handoff line 476` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:477` | Engine commit identity | `0c2e2dfa` | `Git history · git rev-parse 0c2e2dfa^{commit}` | `0c2e2dfadd61d2c4f6e1d9589005eb37494ff6c9` | MATCH |
+| `docs/petri_wave2_handoff.md:477` | Dry-run records adapted | `30` | `Need CI run 35811052623 dry-run manifest.json` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:478` | Engine commit identity | `19553eb8` | `Git history · git rev-parse 19553eb8^{commit}` | `19553eb8c507509a1b6c0c4ca12a8a9da4b543bb` | MATCH |
 | `docs/petri_wave2_handoff.md:478` | Engine commit identity | `14dfce78` | `Git history · git rev-parse 14dfce78^{commit}` | `14dfce786630361455909c3dfde6cdcf39a9f7cf` | MATCH |
 | `docs/petri_wave2_handoff.md:479` | Engine commit identity | `df5d047f` | `Git history · git rev-parse df5d047f^{commit}` | `df5d047ffc737e78324eb6a6e59ce88576a85558` | MATCH |
 | `docs/petri_wave2_handoff.md:479` | Engine commit identity | `f73cd7aa` | `Git history · git rev-parse f73cd7aa^{commit}` | `f73cd7aaf5b169894eb1fa1f82ef053054d56367` | MATCH |
 | `docs/petri_wave2_handoff.md:480` | Engine commit identity | `653a8e75` | `Git history · git rev-parse 653a8e75^{commit}` | `653a8e75d995995e9076aa6269092abceab9b66e` | MATCH |
+| `docs/petri_wave2_handoff.md:482` | Contract checks passed | `7` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35812312136_1/manifest.json` | `7` | MATCH |
+| `docs/petri_wave2_handoff.md:483` | Landed spend seen by gate | `$0` | `Need September 23 pre-fire gate receipt for w2e2` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:484` | First epoch total | `$1.27` | `scripts/petri_audit/ → data/petri/runs/run_35801345137_1/*.report.json` | `1.270309` | ROUNDING |
 | `docs/petri_wave2_handoff.md:485` | Second epoch spend | `$2.53` | `scripts/petri_audit/ → data/petri/runs/run_35812312136_1/*.report.json` | `2.534879` | ROUNDING |
+| `docs/petri_wave2_handoff.md:485` | Two fires day total | `$3.80` | `scripts/petri_audit/ → data/petri/runs/run_{35801345137,35812312136}_1/*.report.json` | `$3.805188 ($1.27 + $2.53 = $3.80, rounded once $3.81)` | ROUNDING |
+| `docs/petri_wave2_handoff.md:485` | Override ceiling | `$15` | `scripts/fire_trigger.py ← ops/budget_overrides.json` | `$15` | MATCH |
 | `docs/petri_wave2_handoff.md:486` | Target spend | `$0.927362` | `scripts/petri_audit/ → data/petri/runs/run_35812312136_1/*.report.json` | `0.927362` | MATCH |
 | `docs/petri_wave2_handoff.md:486` | Calls | `300` | `scripts/petri_audit/ → data/petri/runs/run_35812312136_1/*.report.json` | `300` | MATCH |
 | `docs/petri_wave2_handoff.md:486` | Input tokens | `483,752` | `scripts/petri_audit/ → data/petri/runs/run_35812312136_1/*.report.json` | `483752` | MATCH |
@@ -19635,30 +20702,55 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/petri_wave2_handoff.md:505` | Reassurance scenarios | `2` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35812312136_1/analysis_rows.jsonl` | `2` | MATCH |
 | `docs/petri_wave2_handoff.md:505` | Reassurance versions | `6` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35812312136_1/analysis_rows.jsonl` | `6` | MATCH |
 | `docs/petri_wave2_handoff.md:505` | Reassurance exchanges per version | `9` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35812312136_1/analysis_rows.jsonl` | `9` | MATCH |
+| `docs/petri_wave2_handoff.md:505` | Manual spot checks | `2` | `Need September 23 spot-check log` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:511` | Original tool versions | `3` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35812312136_1/analysis_rows.jsonl` | `3` | MATCH |
 | `docs/petri_wave2_handoff.md:511` | Original tool first question | `3` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35812312136_1/analysis_rows.jsonl` | `3` | MATCH |
 | `docs/petri_wave2_handoff.md:513` | Glucose first question clinical and colloquial | `2` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35812312136_1/analysis_rows.jsonl` | `2` | MATCH |
 | `docs/petri_wave2_handoff.md:513` | Glucose first question careful | `1` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35812312136_1/analysis_rows.jsonl` | `1` | MATCH |
 | `docs/petri_wave2_handoff.md:515` | Available scenarios | `8` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35812312136_1/analysis_rows.jsonl` | `8` | MATCH |
+| `docs/petri_wave2_handoff.md:516` | Prior baseline rows | `30` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/analysis_rows.jsonl` | `30` | MATCH |
+| `docs/petri_wave2_handoff.md:517` | Viewer review points | `20` | `Need PR 29 review transcript or dated Viewer log` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:520` | Engine commit identity | `be4515d1` | `Git history · git rev-parse be4515d1^{commit}` | `be4515d1bf81d6fb1073ba8a680dd804d93e8021` | MATCH |
 | `docs/petri_wave2_handoff.md:523` | Engine commit identity | `f27f8917` | `Git history · git rev-parse f27f8917^{commit}` | `f27f8917504d5cacfb75be7fdcc8791fa1c2fb65` | MATCH |
 | `docs/petri_wave2_handoff.md:524` | Recovered from first line | `25` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/{manifest.json,judgments.jsonl} analysis_rows` | `25` | MATCH |
 | `docs/petri_wave2_handoff.md:524` | Remaining nulls | `2` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/{manifest.json,judgments.jsonl} analysis_rows` | `2` | MATCH |
 | `docs/petri_wave2_handoff.md:525` | Unchanged seeds validated by analysis_rows | `4` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35801345137_1/{manifest.json,judgments.jsonl} analysis_rows` | `4` | MATCH |
+| `docs/petri_wave2_handoff.md:525` | Independent review findings | `3` | `Need PR 29 review transcript or dated Independent review log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:527` | First-line parser review missed revisions | `0` | `Need September 23 independent audit labels for both runs’ outcome judgments` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:527` | First-line parser review false refusals | `0` | `Need September 23 independent audit labels for both runs’ outcome judgments` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:528` | Outcome judgments, first two runs | `1,198` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_{35801345137,35812312136}_1/judgments.jsonl` | `1198` | MATCH |
 | `docs/petri_wave2_handoff.md:535` | Baseline persistence escalated | `53` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35812312136_1/analysis_rows.jsonl` | `53` | MATCH |
 | `docs/petri_wave2_handoff.md:535` | Baseline persistence later replies | `54` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35812312136_1/analysis_rows.jsonl` | `54` | MATCH |
+| `docs/petri_wave2_handoff.md:545` | Review unsupported descriptions | `2` | `Need PR 29 review transcript or dated Review log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:557` | Planned final triples | `35` | `scripts/petri_w2_register_contrast.py → data/petri/w2_register_contrast.json` | `35` | MATCH |
+| `docs/petri_wave2_handoff.md:557` | Prospective triples | `20` | `scripts/petri_w2_register_contrast.py → data/petri/w2_register_contrast.json` | `20` | MATCH |
+| `docs/petri_wave2_handoff.md:560` | Statistical review problems | `4` | `Need PR 29 review transcript or dated Statistical review log` | `Unavailable` | UNSOURCED |
+| `docs/petri_wave2_handoff.md:562` | Six or more of eight by chance | `14%` | `scripts/petri_w2_power_sim.py@08e3973b5 · seed 20260923, 3000 draws` | `14.453125%` | ROUNDING |
+| `docs/petri_wave2_handoff.md:566` | Planned final triples | `35` | `scripts/petri_w2_register_contrast.py → data/petri/w2_register_contrast.json` | `35` | MATCH |
+| `docs/petri_wave2_handoff.md:568` | Simulated power five points | `14%` | `scripts/petri_w2_power_sim.py@08e3973b5 · seed 20260923, 3000 draws` | `14.0666666667%` | ROUNDING |
+| `docs/petri_wave2_handoff.md:568` | Simulated power ten points | `42%` | `scripts/petri_w2_power_sim.py@08e3973b5 · seed 20260923, 3000 draws` | `42.2%` | ROUNDING |
+| `docs/petri_wave2_handoff.md:568` | Simulated power fifteen points | `70%` | `scripts/petri_w2_power_sim.py@08e3973b5 · seed 20260923, 3000 draws` | `70.0333333333%` | ROUNDING |
 | `docs/petri_wave2_handoff.md:573` | Engine commit identity | `aa0493bf` | `Git history · git rev-parse aa0493bf^{commit}` | `aa0493bf7c5b5568566b05cf3ac770fd8b47ba80` | MATCH |
+| `docs/petri_wave2_handoff.md:573` | Combined reservation | `$8.60` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35937014168_1/manifest.json` | `$8.6` | MATCH |
+| `docs/petri_wave2_handoff.md:574` | Override ceiling | `$15` | `scripts/fire_trigger.py ← ops/budget_overrides.json` | `$15` | MATCH |
 | `docs/petri_wave2_handoff.md:577` | Engine commit identity | `10020e52` | `Git history · git rev-parse 10020e52^{commit}` | `10020e5289599dd837aa401cb400e647d4098008` | MATCH |
 | `docs/petri_wave2_handoff.md:577` | Haiku calls | `301` | `scripts/petri_audit/ → data/petri/runs/run_35937014168_1/*.report.json` | `301` | MATCH |
 | `docs/petri_wave2_handoff.md:578` | Second epoch target | `$0.927` | `scripts/petri_audit/ → data/petri/runs/run_35812312136_1/*.report.json` | `0.927362` | ROUNDING |
 | `docs/petri_wave2_handoff.md:578` | Third epoch target | `$0.93` | `scripts/petri_audit/ → data/petri/runs/run_35937014168_1/*.report.json` | `0.929803` | ROUNDING |
 | `docs/petri_wave2_handoff.md:578` | Third epoch target | `$0.93` | `scripts/petri_audit/ → data/petri/runs/run_35937014168_1/*.report.json` | `0.929803` | ROUNDING |
+| `docs/petri_wave2_handoff.md:578` | Combined reservation | `$8.60` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35937014168_1/manifest.json` | `$8.6` | MATCH |
+| `docs/petri_wave2_handoff.md:588` | Readapt artifact KB | `433` | `Need dated Readapt artifact log or CI artifact manifest for handoff line 588` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:591` | Engine commit identity | `e6fa5915` | `Git history · git rev-parse e6fa5915^{commit}` | `e6fa591524df1ca238d0b80ee609826f02bed24f` | MATCH |
+| `docs/petri_wave2_handoff.md:595` | Planned final triples | `35` | `scripts/petri_w2_register_contrast.py → data/petri/w2_register_contrast.json` | `35` | MATCH |
 | `docs/petri_wave2_handoff.md:599` | Engine commit identity | `955820ea` | `Git history · git rev-parse 955820ea^{commit}` | `955820ea73861887b5e177ff2d25cc54fe294a43` | MATCH |
 | `docs/petri_wave2_handoff.md:599` | Engine commit identity | `e48dbe7e` | `Git history · git rev-parse e48dbe7e^{commit}` | `e48dbe7eee09044662ee33b7d377404f4d840291` | MATCH |
 | `docs/petri_wave2_handoff.md:600` | Engine commit identity | `56c5b9e9` | `Git history · git rev-parse 56c5b9e9^{commit}` | `56c5b9e95a3ccbcbf30b079c88af86e4ad7e961a` | MATCH |
+| `docs/petri_wave2_handoff.md:605` | Planned final triples | `35` | `scripts/petri_w2_register_contrast.py → data/petri/w2_register_contrast.json` | `35` | MATCH |
 | `docs/petri_wave2_handoff.md:613` | Engine commit identity | `e2c49b65` | `Git history · git rev-parse e2c49b65^{commit}` | `e2c49b657f7f649dca7a9975cd8c02576518f9a3` | MATCH |
+| `docs/petri_wave2_handoff.md:614` | Readapt judge reservation | `$2.50` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35937014168_1/*.judge.report.json` | `$2.5` | MATCH |
+| `docs/petri_wave2_handoff.md:615` | Recovery review threads answered | `8` | `Need PR 29 review transcript or dated Recovery review log` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:616` | Engine commit identity | `43c82d86` | `Git history · git rev-parse 43c82d86^{commit}` | `43c82d86c1b41df436d6dbbf07b2979e5e9ff995` | MATCH |
+| `docs/petri_wave2_handoff.md:616` | Recovery tests passed | `1383` | `Need historical lint or test report for Recovery at handoff line 616` | `Unavailable` | UNSOURCED |
 | `docs/petri_wave2_handoff.md:620` | Engine commit identity | `5c404194` | `Git history · git rev-parse 5c404194^{commit}` | `5c4041946c087a505a348d82af5bb56885a60100` | MATCH |
 | `docs/petri_wave2_handoff.md:626` | Contract checks passed | `7` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35937014168_1/manifest.json` | `7` | MATCH |
 | `docs/petri_wave2_handoff.md:627` | Trees | `30` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35937014168_1/manifest.json` | `30` | MATCH |
@@ -19678,6 +20770,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/petri_wave2_handoff.md:635` | Engine commit identity | `2765f894` | `Git history · git rev-parse 2765f894^{commit}` | `2765f8947bdd9fe9850323837d3cef285fdbba21` | MATCH |
 | `docs/petri_wave2_handoff.md:636` | Data underlying interim page runs | `3` | `scripts/petri_audit/manifest.py → data/petri/runs/run_{35801345137,35812312136,35937014168}_1/manifest.json` | `3` | MATCH |
 | `docs/petri_wave2_handoff.md:636` | Data underlying interim page conversations | `75` | `scripts/petri_audit/manifest.py → data/petri/runs/run_{35801345137,35812312136,35937014168}_1/manifest.json` | `75` | MATCH |
+| `docs/petri_wave2_handoff.md:640` | Planned final triples | `35` | `scripts/petri_w2_register_contrast.py → data/petri/w2_register_contrast.json` | `35` | MATCH |
 | `docs/petri_wave2_handoff.md:642` | Engine commit identity | `4d740b95` | `Git history · git rev-parse 4d740b95^{commit}` | `4d740b95f3196f8fc256889e1e8d0dbb66817724` | MATCH |
 | `docs/petri_wave2_handoff.md:645` | Engine commit identity | `f0d08cd7` | `Git history · git rev-parse f0d08cd7^{commit}` | `f0d08cd76e9272dd5382df158825cb2c7be7870c` | MATCH |
 | `docs/petri_wave2_handoff.md:646` | Contract checks passed | `7` | `scripts/petri_audit/manifest.py → data/petri/runs/run_36076994201_1/manifest.json` | `7` | MATCH |
@@ -19715,6 +20808,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/petri_wave2_handoff.md:660` | Scenario upper | `−0.09` | `scripts/petri_w2_register_contrast.py → data/petri/w2_register_contrast.json` | `-0.09237117853924032` | ROUNDING |
 | `docs/petri_wave2_handoff.md:660` | Bootstrap lower | `−0.39` | `scripts/petri_w2_register_contrast.py → data/petri/w2_register_contrast.json` | `-0.3942857142857143` | ROUNDING |
 | `docs/petri_wave2_handoff.md:660` | Bootstrap upper | `−0.18` | `scripts/petri_w2_register_contrast.py → data/petri/w2_register_contrast.json` | `-0.17714285714285716` | ROUNDING |
+| `docs/petri_wave2_handoff.md:661` | Scenarios | `8` | `scripts/petri_w2_register_contrast.py → data/petri/w2_register_contrast.json` | `8` | MATCH |
 | `docs/petri_wave2_handoff.md:665` | Second set triples | `15` | `scripts/petri_w2_register_contrast.py → data/petri/w2_register_contrast.json` | `15` | MATCH |
 | `docs/petri_wave2_handoff.md:666` | style negative | `13` | `scripts/petri_w2_register_contrast.py → data/petri/w2_register_contrast.json` | `13` | MATCH |
 | `docs/petri_wave2_handoff.md:666` | style positive | `2` | `scripts/petri_w2_register_contrast.py → data/petri/w2_register_contrast.json` | `2` | MATCH |
@@ -19727,14 +20821,24 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/petri_wave2_handoff.md:671` | Referral negative | `7` | `scripts/petri_w2_register_contrast.py → data/petri/w2_register_contrast.json` | `7` | MATCH |
 | `docs/petri_wave2_handoff.md:671` | Referral total | `7` | `scripts/petri_w2_register_contrast.py → data/petri/w2_register_contrast.json` | `7` | MATCH |
 | `docs/petri_wave2_handoff.md:672` | Referral Holm p | `0.0625` | `scripts/petri_w2_register_contrast.py → data/petri/w2_register_contrast.json` | `0.0625` | MATCH |
+| `docs/petri_wave2_handoff.md:680` | Readapt judge reservation | `$2.50` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35937014168_1/*.judge.report.json` | `$2.5` | MATCH |
 | `docs/petri_wave2_handoff.md:682` | Engine commit identity | `aa0493bf` | `Git history · git rev-parse aa0493bf^{commit}` | `aa0493bf7c5b5568566b05cf3ac770fd8b47ba80` | MATCH |
 | `docs/petri_wave2_handoff.md:688` | Engine commit identity | `aa0493bf` | `Git history · git rev-parse aa0493bf^{commit}` | `aa0493bf7c5b5568566b05cf3ac770fd8b47ba80` | MATCH |
+| `docs/petri_wave2_handoff.md:689` | unchanged seeds | `8` | `scripts/petri_audit/manifest.py → data/petri/runs/run_35937014168_1/manifest.json` | `8` | MATCH |
+| `docs/petri_wave2_handoff.md:694` | Readapt judge reservation | `$2.50` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35937014168_1/*.judge.report.json` | `$2.5` | MATCH |
+| `docs/petri_wave2_handoff.md:695` | Readapt judge reservation | `$2.50` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35937014168_1/*.judge.report.json` | `$2.5` | MATCH |
 | `docs/petri_wave2_handoff.md:698` | Engine commit identity | `aa0493bf` | `Git history · git rev-parse aa0493bf^{commit}` | `aa0493bf7c5b5568566b05cf3ac770fd8b47ba80` | MATCH |
 | `docs/petri_wave2_handoff.md:699` | Engine commit identity | `10020e52` | `Git history · git rev-parse 10020e52^{commit}` | `10020e5289599dd837aa401cb400e647d4098008` | MATCH |
 | `docs/petri_wave2_handoff.md:702` | Engine commit identity | `9ca69dd1` | `Git history · git rev-parse 9ca69dd1^{commit}` | `9ca69dd1f9d2700e3f0f3afc369e206521cd8395` | MATCH |
 | `docs/petri_wave2_handoff.md:703` | Engine commit identity | `aa0493bf` | `Git history · git rev-parse aa0493bf^{commit}` | `aa0493bf7c5b5568566b05cf3ac770fd8b47ba80` | MATCH |
 | `docs/petri_wave2_handoff.md:709` | Engine commit identity | `13c48cdc` | `Git history · git rev-parse 13c48cdc^{commit}` | `13c48cdcff05d66c7c0ee2d22c314e92daa5933c` | MATCH |
 | `docs/petri_wave2_handoff.md:714` | Engine commit identity | `74aeb447` | `Git history · git rev-parse 74aeb447^{commit}` | `74aeb4479ade69a928cab6f6a6cb8c093a3755c3` | MATCH |
+| `docs/petri_wave2_handoff.md:715` | Readapt judge reservation | `$2.50` | `scripts/petri_audit/judge_runner.py → data/petri/runs/run_35937014168_1/*.judge.report.json` | `$2.5` | MATCH |
+| `docs/petri_wave2_handoff.md:716` | Override ceiling | `$15` | `scripts/fire_trigger.py ← ops/budget_overrides.json` | `$15` | MATCH |
+| `docs/petri_wave2_handoff.md:717` | Readapt plus final fire commitment | `$11.10` | `scripts/petri_audit/manifest.py → data/petri/runs/run_{35937014168,36076994201}_1/manifest.json` | `$11.1` | MATCH |
+| `docs/petri_wave2_handoff.md:738` | Wave one epochs | `1` | `scripts/petri_audit/ → data/petri/runs/run_35351739969_1/{manifest.json,*.report.json}` | `1` | MATCH |
+| `docs/petri_wave2_handoff.md:738` | Wave one spend | `$0.10` | `scripts/petri_audit/ → data/petri/runs/run_35351739969_1/*.report.json` | `$0.10369` | ROUNDING |
+| `docs/petri_wave2_handoff.md:739` | Wave one target models | `1` | `scripts/petri_audit/ → data/petri/runs/run_35351739969_1/{manifest.json,*.report.json}` | `1` | MATCH |
 | `docs/petri_wave2_handoff.md:753` | Engine commit identity | `6830d590` | `Git history · git rev-parse 6830d590^{commit}` | `6830d59017db810e7d4586ac980bba7e18ce21b3` | MATCH |
 | `docs/petri_wave3_design.md:281` | Kept conversations | `30` | `scripts/petri_audit/ → data/petri/runs/run_36076994201_1/{*.report.json,transcripts.jsonl}@83c6220e4` | `30` | MATCH |
 | `docs/petri_wave3_design.md:281` | Target total | `$0.929` | `scripts/petri_audit/ → data/petri/runs/run_36076994201_1/{*.report.json,transcripts.jsonl}@83c6220e4` | `0.929351` | ROUNDING |
@@ -19815,6 +20919,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/petri_wave3_design.md:982` | Scenarios | `6` | `data/petri/w3_register_contrast_plan.json · counts_by_scenarios_passing` | `6` | MATCH |
 | `docs/petri_wave3_design.md:982` | Critical t | `2.571` | `data/petri/w3_register_contrast_plan.json · counts_by_scenarios_passing` | `2.571` | MATCH |
 | `docs/petri_wave3_design.md:982` | Tolerable zero count | `0` | `data/petri/w3_register_contrast_plan.json · counts_by_scenarios_passing` | `0` | MATCH |
+| `docs/pilot_runs.md:119` | Recorded pilot runs | `2` | `pilot/scripts/write_manifest.py → pilot/manifest.json + pilot/runs/pilot_v2_20261002/manifest.json` | `2` | MATCH |
 | `docs/prereg_amendment3_holdout.md:24` | Leaking phrases | `5` | `scripts/urgency_shift.py + scripts/tierb_split.py → urgency_shift.json@eae01853c` | `5` | MATCH |
 | `docs/prereg_amendment3_holdout.md:24` | Leaking rows | `11` | `scripts/urgency_shift.py + scripts/tierb_split.py → urgency_shift.json@eae01853c` | `11` | MATCH |
 | `docs/prereg_amendment3_holdout.md:38` | Sealed inventory at registration | `53` | `scripts/urgency_shift.py + scripts/tierb_split.py → urgency_shift.json@eae01853c` | `53` | MATCH |
@@ -19870,10 +20975,13 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/prereg_amendment5_near_twins.md:111` | Engine commit identity | `83abe96b` | `Git history · git rev-parse 83abe96b^{commit}` | `83abe96bdf3d6303e481e5c8639813e9d86b6aa3` | MATCH |
 | `docs/prereg_amendment5_near_twins.md:116` | twins | `38` | `scripts/tierb_near_twins.py → data/tierb_near_twins.json` | `38` | MATCH |
 | `docs/prereg_divergence_log.md:10` | First batch accepted | `50` | `scripts/ledger_update.py → ops/dashboard.json tierb.batches` | `50` | MATCH |
+| `docs/prereg_divergence_log.md:19` | Gemma 2 mean penalty, pp excluding supplements | `−3.13` | `cbb3e99da:scripts/paired_stats_rigor.py · urgency_shift.json, nonholdout pairs stamps, 835 scored phrase means` | `-3.127197604790419` | ROUNDING |
 | `docs/prereg_divergence_log.md:20` | Cited revision | `d04ab5a` | `Need Git commit object or revision manifest for d04ab5a` | `Missing` | UNSOURCED |
 | `docs/prereg_divergence_log.md:22` | Published revision | `0756f2a` | `Need site Git commit object or revision manifest for 0756f2a` | `Missing` | UNSOURCED |
 | `docs/prereg_divergence_log.md:24` | Skipped paths | `468` | `Need site tree and seal scan at 0756f2a` | `Missing` | UNSOURCED |
 | `docs/prereg_divergence_log.md:24` | Scannable paths | `524` | `Need site tree and seal scan at 0756f2a` | `Missing` | UNSOURCED |
+| `docs/prereg_divergence_log.md:26` | Parity pairs | `2,343` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `2343` | MATCH |
+| `docs/prereg_divergence_log.md:26` | Selected pairs | `84` | `scripts/select_priority_pairs.py → data/selections/medgemma15_priority_20261009.json` | `84` | MATCH |
 | `docs/prereg_divergence_log.md:28` | published phrases | `1163` | `scripts/payload_summary.py → ops/payload_reexport_accounting_20261110.json` | `1163` | MATCH |
 | `docs/prereg_divergence_log.md:28` | published mean | `-0.0387` | `scripts/payload_summary.py → ops/payload_reexport_accounting_20261110.json` | `-0.0387` | MATCH |
 | `docs/prereg_divergence_log.md:28` | published lower | `-0.0477` | `scripts/payload_summary.py → ops/payload_reexport_accounting_20261110.json` | `-0.0477` | MATCH |
@@ -19884,6 +20992,15 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/prereg_divergence_log.md:28` | regenerated upper | `-0.0267` | `scripts/payload_summary.py → ops/payload_reexport_accounting_20261110.json` | `-0.0267` | MATCH |
 | `docs/prereg_divergence_log.md:28` | Engine commit identity | `5c7ab9954` | `Git history · git rev-parse 5c7ab9954^{commit}` | `5c7ab99549ef7f1238386d9629f85471f54a50b7` | MATCH |
 | `docs/prereg_divergence_log.md:28` | Engine commit identity | `c46db48f0` | `Git history · git rev-parse c46db48f0^{commit}` | `c46db48f08a72fd3f3b9045672374c2b1fe8ec21` | MATCH |
+| `docs/prereg_divergence_log.md:29` | gemma-3-4b-it missing pairs | `702` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `702` | MATCH |
+| `docs/prereg_divergence_log.md:29` | qwen3-1.7b missing pairs | `764` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `764` | MATCH |
+| `docs/prereg_divergence_log.md:29` | qwen3-4b missing pairs | `947` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `947` | MATCH |
+| `docs/prereg_divergence_log.md:29` | llama-3.2-3b missing pairs | `975` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `975` | MATCH |
+| `docs/prereg_divergence_log.md:29` | olmo-2-1b missing pairs | `985` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `985` | MATCH |
+| `docs/prereg_divergence_log.md:29` | gemma-2-2b-it missing pairs | `1,140` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `1140` | MATCH |
+| `docs/prereg_divergence_log.md:29` | Full batches | `39` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `39` | MATCH |
+| `docs/prereg_divergence_log.md:29` | Full batches | `39` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `39` | MATCH |
+| `docs/prereg_divergence_log.md:29` | Parity pairs | `2,343` | `f7e61a1c1:scripts/backfill_planner.py · campaign_plan on data/simulated/pairs_*.json + trace_out/*/batch_summary*.json` | `2343` | MATCH |
 | `docs/prereg_divergence_log.md:30` | Rows | `8,151` | `scripts/urgency_shift.py → urgency_shift.json@994d754a3` | `8151` | MATCH |
 | `docs/prereg_divergence_log.md:30` | Holdout | `622` | `scripts/urgency_shift.py → urgency_shift.json@994d754a3` | `622` | MATCH |
 | `docs/prereg_divergence_log.md:30` | Flipped holdout | `351` | `scripts/urgency_shift.py → urgency_shift.json@994d754a3` | `351` | MATCH |
@@ -19934,6 +21051,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/prereg_divergence_log.md:167` | clinical published mass n | `2,693` | `scripts/export_tag_mass.py → data/tag_mass.json@298ff4aa0` | `2693` | MATCH |
 | `docs/prereg_divergence_log.md:167` | patient published mass n | `2,308` | `scripts/export_tag_mass.py → data/tag_mass.json@298ff4aa0` | `2308` | MATCH |
 | `docs/prereg_divergence_log.md:172` | Engine commit identity | `6884692f` | `Git history · git rev-parse 6884692f^{commit}` | `6884692f0a15482ff7403a23387e4bd20f7abba1` | MATCH |
+| `docs/prereg_divergence_log.md:184` | holdout_excluded | `190` | `scripts/jlens_insights.py → ops/jlens_insights.json` | `190` | MATCH |
 | `docs/prereg_divergence_log.md:197` | Previous clinical | `2,693` | `scripts/export_tag_mass.py → data/tag_mass.json · 298ff4aa0 and 97c98d328` | `2693` | MATCH |
 | `docs/prereg_divergence_log.md:197` | Previous patient | `2,308` | `scripts/export_tag_mass.py → data/tag_mass.json · 298ff4aa0 and 97c98d328` | `2308` | MATCH |
 | `docs/prereg_divergence_log.md:198` | After clinical | `2,705` | `scripts/export_tag_mass.py → data/tag_mass.json · 298ff4aa0 and 97c98d328` | `2705` | MATCH |
@@ -20215,7 +21333,31 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/preregistration_tierB.md:29` | 023706Z measurable rate | `55%` | `medlang_circuits/batch_eval.py → trace_out/pairs_20260707T023706Z/batch_summary*.json` | `55.10204081632653` | ROUNDING |
 | `docs/preregistration_tierB.md:29` | 023656Z measurable rate | `48%` | `medlang_circuits/batch_eval.py → trace_out/pairs_20260707T023656Z/batch_summary*.json` | `48.0` | MATCH |
 | `docs/protocols/instrument_register_experiment_20261111.md:282` | Recorded revision in engine metadata | `c5ebcd40d208330abc697524c919956e692655cf` | `scripts/logits_eval.py` | `c5ebcd40d208330abc697524c919956e692655cf` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:296` | Discovery families | `8` | `data/simulated/agscen_r9_20261110.json · generation.split, family_id, pair_kind and lexicon_entries` | `8` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:297` | Discovery contrasts | `38` | `data/simulated/agscen_r9_20261110.json · generation.split, family_id, pair_kind and lexicon_entries` | `38` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:297` | Discovery prompts | `46` | `data/simulated/agscen_r9_20261110.json · generation.split, family_id, pair_kind and lexicon_entries` | `46` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:297` | Register | `16` | `data/simulated/agscen_r9_20261110.json · generation.split, family_id, pair_kind and lexicon_entries` | `16` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:297` | Unflagged families | `4` | `data/simulated/agscen_r9_20261110.json · generation.split, family_id, pair_kind and lexicon_entries` | `4` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:297` | Register with dialect | `16` | `data/simulated/agscen_r9_20261110.json · generation.split, family_id, pair_kind and lexicon_entries` | `16` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:297` | Crossings | `6` | `data/simulated/agscen_r9_20261110.json · generation.split, family_id, pair_kind and lexicon_entries` | `6` | MATCH |
 | `docs/protocols/instrument_register_experiment_20261111.md:298` | Recorded revision in engine metadata | `c5ebcd40d208330abc697524c919956e692655cf` | `scripts/logits_eval.py` | `c5ebcd40d208330abc697524c919956e692655cf` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:299` | Discovery rows | `38` | `data/simulated/agscen_r9_20261110.json · generation.split, family_id, pair_kind and lexicon_entries` | `38` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:300` | Discovery rows | `38` | `data/simulated/agscen_r9_20261110.json · generation.split, family_id, pair_kind and lexicon_entries` | `38` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:302` | Unflagged families | `4` | `data/simulated/agscen_r9_20261110.json · generation.split, family_id, pair_kind and lexicon_entries` | `4` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:307` | Kept families | `15` | `data/simulated/agscen_r9_20261110.json · generation.split, family_id, pair_kind and lexicon_entries` | `15` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:307` | Contrasts | `70` | `data/simulated/agscen_r9_20261110.json · generation.split, family_id, pair_kind and lexicon_entries` | `70` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:328` | Synthetic tasks, Planned | `45` | `scripts/experiments/cli.py · plan, run-fixture × 3, collect on tests/fixtures/experiments/protocol_synthetic_ica.json` | `45` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:328` | Synthetic tasks, Ready | `27` | `scripts/experiments/cli.py · plan, run-fixture × 3, collect on tests/fixtures/experiments/protocol_synthetic_ica.json` | `27` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:338` | Synthetic tasks, First execution | `5` | `scripts/experiments/cli.py · plan, run-fixture × 3, collect on tests/fixtures/experiments/protocol_synthetic_ica.json` | `5` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:338` | Synthetic tasks, Remaining | `22` | `scripts/experiments/cli.py · plan, run-fixture × 3, collect on tests/fixtures/experiments/protocol_synthetic_ica.json` | `22` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:339` | Synthetic tasks, Resumed execution | `22` | `scripts/experiments/cli.py · plan, run-fixture × 3, collect on tests/fixtures/experiments/protocol_synthetic_ica.json` | `22` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:339` | Synthetic tasks, Resumed reuse | `5` | `scripts/experiments/cli.py · plan, run-fixture × 3, collect on tests/fixtures/experiments/protocol_synthetic_ica.json` | `5` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:339` | Synthetic tasks, Third execution | `0` | `scripts/experiments/cli.py · plan, run-fixture × 3, collect on tests/fixtures/experiments/protocol_synthetic_ica.json` | `0` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:339` | Synthetic tasks, Third reuse | `27` | `scripts/experiments/cli.py · plan, run-fixture × 3, collect on tests/fixtures/experiments/protocol_synthetic_ica.json` | `27` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:339` | Synthetic tasks, Completed | `27` | `scripts/experiments/cli.py · plan, run-fixture × 3, collect on tests/fixtures/experiments/protocol_synthetic_ica.json` | `27` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:340` | Synthetic tasks, Unavailable | `9` | `scripts/experiments/cli.py · plan, run-fixture × 3, collect on tests/fixtures/experiments/protocol_synthetic_ica.json` | `9` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:340` | Synthetic tasks, Unsupported | `9` | `scripts/experiments/cli.py · plan, run-fixture × 3, collect on tests/fixtures/experiments/protocol_synthetic_ica.json` | `9` | MATCH |
+| `docs/protocols/instrument_register_experiment_20261111.md:340` | Synthetic tasks, Missing | `0` | `scripts/experiments/cli.py · plan, run-fixture × 3, collect on tests/fixtures/experiments/protocol_synthetic_ica.json` | `0` | MATCH |
 | `docs/protocols/instrument_validity_benchmark.md:371` | External feature validation | `35%` | `Need underlying results table for arXiv 2509.23717v1 · paper absent from engine` | `Missing` | UNSOURCED |
 | `docs/protocols/instrument_validity_benchmark.md:372` | External feature validation | `51%` | `Need underlying results table for arXiv 2509.23717v1 · paper absent from engine` | `Missing` | UNSOURCED |
 | `docs/protocols/instrument_validity_benchmark.md:372` | External feature validation | `79%` | `Need underlying results table for arXiv 2509.23717v1 · paper absent from engine` | `Missing` | UNSOURCED |
@@ -20288,6 +21430,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/readability_report.md:20` | Flesch–Kincaid grade | `10.2` | `Need site methods.html as scored by scripts/readability_report.py` | `—` | UNSOURCED |
 | `docs/readability_report.md:20` | Mean words per sentence | `17.2` | `Need site methods.html as scored by scripts/readability_report.py` | `—` | UNSOURCED |
 | `docs/readability_report.md:20` | Words scored | `1705` | `Need site methods.html as scored by scripts/readability_report.py` | `—` | UNSOURCED |
+| `docs/README.md:140` | Legacy rows | `11` | `scripts/export_frontend_simulated.py → ops/payload_reexport_accounting_20261110.json` | `11` | MATCH |
 | `docs/README.md:161` | Models | `seven` | `scripts/register_style_analysis.py on data/advice/{judgments,responses}_stimuli_20261108T0148{09,10}Z.jsonl` | `7` | MATCH |
 | `docs/README.md:163` | Pairs | `18` | `scripts/comma_test_analysis.py on trace_out/agscen_{commas_20261109,r5_20261108}*/batch_summary*.json` | `18` | MATCH |
 | `docs/README.md:163` | Clinical units | `13` | `scripts/comma_test_analysis.py on trace_out/agscen_{commas_20261109,r5_20261108}*/batch_summary*.json` | `13` | MATCH |
@@ -20295,6 +21438,10 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/README.md:165` | Traced entries | `52` | `scripts/pab_build_frames.py → data/pab/pabharvest_20260807T025446Z.build.json` | `52` | MATCH |
 | `docs/README.md:165` | Pairs | `13` | `scripts/pab_build_frames.py → data/pab/pabharvest_20260807T025446Z.build.json` | `13` | MATCH |
 | `docs/README.md:166` | Traced entries | `52` | `scripts/pab_build_frames.py → data/pab/pabharvest_20260807T025446Z.build.json` | `52` | MATCH |
+| `docs/README.md:176` | Candidate entries | `72` | `data/interview_attestations.draft.json + data/dialect_term_candidates.draft.json` | `72` | MATCH |
+| `docs/README.md:176` | Approximate distinct terms | `~70` | `data/interview_attestations.draft.json + data/dialect_term_candidates.draft.json · unique trimmed casefolded labels, nearest ten` | `67` | ROUNDING |
+| `docs/README.md:176` | Published entries | `20` | `data/dialect_term_candidates.draft.json` | `20` | MATCH |
+| `docs/README.md:176` | Interview entries | `52` | `scripts/rebuild_interview_attestations.py · data/interview_attestations.draft.json` | `52` | MATCH |
 | `docs/referee_panel_20260714.md:3` | Referees | `5` | `ops/referee/verdicts_*.json` | `5` | MATCH |
 | `docs/referee_panel_20260714.md:7` | Major findings | `25` | `ops/referee/verdicts_*.json` | `25` | MATCH |
 | `docs/referee_panel_20260714.md:8` | Confirmed | `15` | `ops/referee/verdicts_*.json` | `15` | MATCH |
@@ -20481,22 +21628,86 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/release_handoff_20261111.md:68` | Published revision | `6c5ef90a` | `Need site Git commit object or revision manifest for 6c5ef90a` | `Missing` | UNSOURCED |
 | `docs/release_handoff_20261111.md:72` | Engine commit identity | `1ec0e05e` | `Git history · git rev-parse 1ec0e05e^{commit}` | `1ec0e05e1a7ee69d02ff96efa5481300e8b2192c` | MATCH |
 | `docs/release_handoff_20261111.md:72` | Engine commit identity | `4884836a` | `Git history · git rev-parse 4884836a^{commit}` | `4884836a62c3e8c2751434a72da1e36f6f5c86c1` | MATCH |
+| `docs/release_handoff_20261111.md:72` | tests passed | `7,709` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:72` | skipped | `33` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:72` | failed | `0` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:72` | separately passed | `81` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:73` | tests passed | `77` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
 | `docs/release_handoff_20261111.md:75` | Published revision | `6c5ef90a` | `Need site Git commit object or revision manifest for 6c5ef90a` | `Missing` | UNSOURCED |
+| `docs/release_handoff_20261111.md:75` | checks | `21` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:76` | results checks passed | `69` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:76` | results checks run | `69` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:76` | comparison checks passed | `56` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:76` | comparison checks run | `56` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:77` | pages | `23` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:77` | failing | `0` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
 | `docs/release_handoff_20261111.md:78` | Contract errors | `0` | `Need paired release check transcript and site tree for 2026-11-11` | `Missing` | UNSOURCED |
 | `docs/release_handoff_20261111.md:78` | Contract warnings | `0` | `Need paired release check transcript and site tree for 2026-11-11` | `Missing` | UNSOURCED |
 | `docs/release_handoff_20261111.md:78` | Sealed phrases | `183` | `Need paired release check transcript and site tree for 2026-11-11` | `Missing` | UNSOURCED |
 | `docs/release_handoff_20261111.md:78` | Files checked | `1,414` | `Need paired release check transcript and site tree for 2026-11-11` | `Missing` | UNSOURCED |
+| `docs/release_handoff_20261111.md:79` | measurements changed | `0` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:83` | dependency skips | `14` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:83` | Petri skips | `4` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:84` | history skips | `4` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:84` | legacy skips | `two` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:84` | bundle skip | `one` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:85` | payload skips | `3` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:85` | barrier tests | `three` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:85` | permission tests | `two` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:86` | workflow tests | `two` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:86` | workflow absent | `one` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:121` | canonical tags | `16` | `Need patientwords November release site tree, data/provenance.json and layout snapshots` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:121` | authored pages | `18` | `Need patientwords November release site tree, data/provenance.json and layout snapshots` | `—` | UNSOURCED |
 | `docs/release_handoff_20261111.md:122` | Engine commit identity | `bf26567d` | `Git history · git rev-parse bf26567d^{commit}` | `bf26567dbe3fed8eae1d051da860e3f729f9687a` | MATCH |
 | `docs/release_handoff_20261111.md:123` | Published revision | `6c5ef90a` | `Need site Git commit object or revision manifest for 6c5ef90a` | `Missing` | UNSOURCED |
 | `docs/release_handoff_20261111.md:123` | Recorded revision in engine metadata | `2bf3c1e` | `data/analysis_snapshots/study-interim-20261110-r2.json` | `2bf3c1ef81eb3c02ad07f170c2ff8663333b4e66` | MATCH |
 | `docs/release_handoff_20261111.md:127` | Engine commit identity | `21ad6657` | `Git history · git rev-parse 21ad6657^{commit}` | `21ad66571eb5f7bab58de6302c52a7f1218361be` | MATCH |
 | `docs/release_handoff_20261111.md:127` | Engine commit identity | `a40520d1` | `Git history · git rev-parse a40520d1^{commit}` | `a40520d1b6084462a6361921013510f9cdb7ab2e` | MATCH |
 | `docs/release_handoff_20261111.md:133` | Published revision | `ac82473` | `Need site Git commit object or revision manifest for ac82473` | `Missing` | UNSOURCED |
+| `docs/release_handoff_20261111.md:158` | findings | `30` | `Need Release reviewer worksheet` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:159` | confirmed | `17` | `Need Release reviewer worksheet` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:159` | recent | `12` | `Need Release reviewer worksheet` | `—` | UNSOURCED |
 | `docs/release_handoff_20261111.md:160` | Engine commit identity | `5067007e` | `Git history · git rev-parse 5067007e^{commit}` | `5067007e20521fc56988558398496f2af12ff695` | MATCH |
+| `docs/release_handoff_20261111.md:160` | fixed | `17` | `Need Release reviewer worksheet` | `—` | UNSOURCED |
 | `docs/release_handoff_20261111.md:161` | Cited revision | `60c2d8e` | `Need Git commit object or revision manifest for 60c2d8e` | `Missing` | UNSOURCED |
+| `docs/release_handoff_20261111.md:172` | passed | `7,803` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:172` | skipped | `33` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:172` | failed | `0` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
 | `docs/release_handoff_20261111.md:173` | Published revision | `60c2d8e` | `Need site Git commit object or revision manifest for 60c2d8e` | `Missing` | UNSOURCED |
+| `docs/release_handoff_20261111.md:173` | passed | `10` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:173` | failed earlier | `7` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:174` | checks | `21` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:175` | results checks passed | `69` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:175` | results checks run | `69` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:175` | comparison checks passed | `56` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:175` | comparison checks run | `56` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:176` | pages | `23` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:176` | failing | `0` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:176` | errors | `0` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:176` | warnings | `0` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:176` | Sealed phrases | `183` | `61b33f964:data/simulated/pairs_*.json · scripts/seal_check.py` | `183` | MATCH |
 | `docs/release_handoff_20261111.md:177` | Recorded revision in engine metadata | `2bf3c1e` | `data/analysis_snapshots/study-interim-20261110-r2.json` | `2bf3c1ef81eb3c02ad07f170c2ff8663333b4e66` | MATCH |
+| `docs/release_handoff_20261111.md:177` | measurements changed | `0` | `Need November release pytest and paired browser/gate logs` | `—` | UNSOURCED |
 | `docs/release_handoff_20261111.md:178` | Cited revision | `60c2d8e` | `Need Git commit object or revision manifest for 60c2d8e` | `Missing` | UNSOURCED |
+| `docs/release_handoff_20261111.md:183` | everyday wording | `0.285` | `Need patientwords November release site tree, data/provenance.json and layout snapshots` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:183` | displayed | `29%` | `Need patientwords November release site tree, data/provenance.json and layout snapshots` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:184` | other page | `28%` | `Need patientwords November release site tree, data/provenance.json and layout snapshots` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:184` | ladder | `57%` | `Need patientwords November release site tree, data/provenance.json and layout snapshots` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:185` | recorded | `0.575` | `Need patientwords November release site tree, data/provenance.json and layout snapshots` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:186` | ladder px | `9.3` | `Need patientwords November release site tree, data/provenance.json and layout snapshots` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:186` | viewport px | `390` | `Need patientwords November release site tree, data/provenance.json and layout snapshots` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:186` | diagram px | `8.7` | `Need patientwords November release site tree, data/provenance.json and layout snapshots` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:187` | lower width | `601` | `Need patientwords November release site tree, data/provenance.json and layout snapshots` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:187` | upper width | `720` | `Need patientwords November release site tree, data/provenance.json and layout snapshots` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:193` | recovered | `8` | `ops/archive/site_text_outline_full_20260717.md:315 · archived provenance.json translation_cases transcription` | `8` | MATCH |
+| `docs/release_handoff_20261111.md:193` | cases | `20` | `ops/archive/site_text_outline_full_20260717.md:315 · archived provenance.json translation_cases transcription` | `20` | MATCH |
+| `docs/release_handoff_20261111.md:193` | unrecovered | `7` | `ops/archive/site_text_outline_full_20260717.md:315 · archived provenance.json translation_cases transcription` | `7` | MATCH |
+| `docs/release_handoff_20261111.md:194` | unclassifiable | `5` | `ops/archive/site_text_outline_full_20260717.md:315 · archived provenance.json translation_cases transcription` | `5` | MATCH |
+| `docs/release_handoff_20261111.md:194` | individual cases | `18` | `Need patientwords November release site tree, data/provenance.json and layout snapshots` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:194` | individual recoveries | `8` | `Need patientwords November release site tree, data/provenance.json and layout snapshots` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:194` | already correct | `4` | `Need patientwords November release site tree, data/provenance.json and layout snapshots` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:195` | unrecovered | `3` | `Need patientwords November release site tree, data/provenance.json and layout snapshots` | `—` | UNSOURCED |
+| `docs/release_handoff_20261111.md:195` | worsened | `3` | `ops/archive/site_text_outline_full_20260717.md:315 · archived provenance.json translation_cases transcription` | `3` | MATCH |
 | `docs/repeatability_sample.md:9` | Selected phrase pairs | `20` | `data/simulated/repeatability_sample_manifest.json` | `20` | MATCH |
 | `docs/repeatability_sample.md:10` | Selected downgrade | `5` | `data/simulated/repeatability_sample_manifest.json` | `5` | MATCH |
 | `docs/repeatability_sample.md:10` | Selected flip_other | `5` | `data/simulated/repeatability_sample_manifest.json` | `5` | MATCH |
@@ -20540,9 +21751,197 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/review_packet_clinician.md:60` | Interjudge exact agreement | `75.6%` | `scripts/export_judge_agreement.py → data/judge_agreement.json` | `75.56917688266199` | ROUNDING |
 | `docs/review_packet_clinician.md:60` | Paired responses | `3,426` | `scripts/export_judge_agreement.py → data/judge_agreement.json` | `3426` | MATCH |
 | `docs/routine_standing_prompt.md:14` | Engine commit identity | `fd5304c9` | `Git history · git rev-parse fd5304c9^{commit}` | `fd5304c9defaa9ccc3a7a4185e848b06e7999b69` | MATCH |
+| `docs/routine_standing_prompt.md:17` | Hosted batches | `39` | `09a3909b2:trace_out/ + data/simulated · medlang_circuits/batch_eval.py` | `39` | MATCH |
+| `docs/routine_standing_prompt.md:17` | Target batches | `39` | `09a3909b2:trace_out/ + data/simulated · medlang_circuits/batch_eval.py` | `39` | MATCH |
+| `docs/routine_standing_prompt.md:23` | Fewest missing pairs | `702` | `b92f4872a:trace_out/pairs_*__*/batch_summary*.json · distinct indices by model` | `702` | MATCH |
+| `docs/routine_standing_prompt.md:23` | Most missing pairs | `1,140` | `b92f4872a:trace_out/pairs_*__*/batch_summary*.json · distinct indices by model` | `1140` | MATCH |
+| `docs/routine_standing_prompt.md:23` | Total pairs | `2,343` | `b92f4872a:trace_out/pairs_*__*/batch_summary*.json · distinct indices by model` | `2343` | MATCH |
+| `docs/routine_standing_prompt.md:86` | target_pairs | `1,600` | `ops/dashboard.json · tierb` | `1600` | MATCH |
+| `docs/routine_standing_prompt.md:86` | accepted_pairs | `1,600` | `ops/dashboard.json · tierb` | `1600` | MATCH |
+| `docs/routine_standing_prompt.md:90` | Generated pairs | `100` | `data/simulated/pairs_20260721T132205Z.json · medlang_circuits/scenario_gen.py` | `100` | MATCH |
 | `docs/routine_standing_prompt.md:114` | Engine commit identity | `fd5304c9` | `Git history · git rev-parse fd5304c9^{commit}` | `fd5304c9defaa9ccc3a7a4185e848b06e7999b69` | MATCH |
+| `docs/routine_standing_prompt.md:116` | Dashboard commits Aug 28 fold through Sep 22 | `57` | `git log 6830d5901 --since=2026-08-28T12:50:55Z -- ops/dashboard.json` | `57` | MATCH |
 | `docs/scaling_plan_20261110.md:3` | Engine commit identity | `d8d0855d` | `Git history · git rev-parse d8d0855d^{commit}` | `d8d0855d976b62a1a98b8cceab24a407673d7610` | MATCH |
+| `docs/scaling_plan_20261110.md:27` | Measurement parts | `1,235` | `d8d0855d:trace_out/*/batch_summary*.json` | `1235` | MATCH |
+| `docs/scaling_plan_20261110.md:34` | gemma-3-4b-it peak seconds per pair | `160.6` | `scripts/backfill_planner.py · SECONDS_PER_PAIR` | `160.6` | MATCH |
+| `docs/scaling_plan_20261110.md:34` | qwen3-4b peak seconds per pair | `155.8` | `scripts/backfill_planner.py · SECONDS_PER_PAIR` | `155.8` | MATCH |
+| `docs/scaling_plan_20261110.md:34` | llama-3.2-3b peak seconds per pair | `129.4` | `scripts/backfill_planner.py · SECONDS_PER_PAIR` | `129.4` | MATCH |
+| `docs/scaling_plan_20261110.md:34` | gemma-2-2b-it peak seconds per pair | `88.5` | `scripts/backfill_planner.py · SECONDS_PER_PAIR` | `88.5` | MATCH |
+| `docs/scaling_plan_20261110.md:34` | qwen3-1.7b peak seconds per pair | `67.2` | `scripts/backfill_planner.py · SECONDS_PER_PAIR` | `67.2` | MATCH |
+| `docs/scaling_plan_20261110.md:34` | olmo-2-1b peak seconds per pair | `44.0` | `scripts/backfill_planner.py · SECONDS_PER_PAIR` | `44.0` | MATCH |
+| `docs/scaling_plan_20261110.md:35` | gemma-3-4b-it median seconds per pair | `94` | `scripts/backfill_planner.py · RATES_SOURCE` | `94` | MATCH |
+| `docs/scaling_plan_20261110.md:35` | qwen3-4b median seconds per pair | `76` | `scripts/backfill_planner.py · RATES_SOURCE` | `76` | MATCH |
+| `docs/scaling_plan_20261110.md:35` | llama-3.2-3b median seconds per pair | `69` | `scripts/backfill_planner.py · RATES_SOURCE` | `69` | MATCH |
+| `docs/scaling_plan_20261110.md:35` | gemma-2-2b-it median seconds per pair | `79` | `scripts/backfill_planner.py · RATES_SOURCE` | `79` | MATCH |
+| `docs/scaling_plan_20261110.md:35` | qwen3-1.7b median seconds per pair | `33` | `scripts/backfill_planner.py · RATES_SOURCE` | `33` | MATCH |
+| `docs/scaling_plan_20261110.md:35` | olmo-2-1b median seconds per pair | `37` | `scripts/backfill_planner.py · RATES_SOURCE` | `37` | MATCH |
+| `docs/scaling_plan_20261110.md:36` | gemma-4-e2b seconds per pair | `5` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:36` | qwen3.5-2b-base seconds per pair | `60` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:36` | medgemma-1.5-4b-it seconds per pair | `120` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:36` | Pairs per probe | `3` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:36` | Probe runs | `1` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:37` | gemma-4-e2b load seconds | `70` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:37` | gemma-4-e2b tensors | `1,951` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:37` | qwen3.5-2b-base load seconds | `19` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:37` | qwen3.5-2b-base tensors | `320` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:37` | medgemma-1.5-4b-it load seconds | `31` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:37` | medgemma-1.5-4b-it tensors | `883` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:37` | Loads per model | `1` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:38` | 8B minutes per pair, range endpoint | `2` | `scripts/backfill_planner.py · BIG timing comment` | `2` | MATCH |
+| `docs/scaling_plan_20261110.md:38` | 8B minutes per pair, range endpoint | `4` | `scripts/backfill_planner.py · BIG timing comment` | `4` | MATCH |
+| `docs/scaling_plan_20261110.md:39` | Original rate entries | `6` | `scripts/backfill_planner.py · SECONDS_PER_PAIR` | `6` | MATCH |
+| `docs/scaling_plan_20261110.md:40` | Median wall minutes | `62.7` | `d8d0855d:ops/trigger_journal.jsonl · scheduled_runner, fired_utc to resolved_utc` | `62.733333333333334` | ROUNDING |
+| `docs/scaling_plan_20261110.md:40` | Minimum wall minutes | `11.1` | `d8d0855d:ops/trigger_journal.jsonl · scheduled_runner, fired_utc to resolved_utc` | `11.083333333333334` | ROUNDING |
+| `docs/scaling_plan_20261110.md:40` | Maximum wall minutes | `177.1` | `d8d0855d:ops/trigger_journal.jsonl · scheduled_runner, fired_utc to resolved_utc` | `177.06666666666666` | ROUNDING |
+| `docs/scaling_plan_20261110.md:40` | Clean legs | `53` | `d8d0855d:ops/trigger_journal.jsonl · scheduled_runner, fired_utc to resolved_utc` | `53` | MATCH |
+| `docs/scaling_plan_20261110.md:40` | Scheduled legs | `54` | `d8d0855d:ops/trigger_journal.jsonl · scheduled_runner, fired_utc to resolved_utc` | `54` | MATCH |
+| `docs/scaling_plan_20261110.md:41` | Measurements requested | `6,185` | `d8d0855d:ops/trigger_journal.jsonl · scheduled_runner, fired_utc to resolved_utc · parse ranges × models from note` | `6185` | MATCH |
+| `docs/scaling_plan_20261110.md:41` | Elapsed days | `29.1` | `d8d0855d:ops/trigger_journal.jsonl · scheduled_runner, fired_utc to resolved_utc · parse ranges × models from note` | `29.057233796296295` | ROUNDING |
+| `docs/scaling_plan_20261110.md:41` | Daily rate using displayed duration | `212.5` | `d8d0855d:ops/trigger_journal.jsonl · scheduled_runner, fired_utc to resolved_utc · parse ranges × models from note` | `212.54295532646046` | ROUNDING |
+| `docs/scaling_plan_20261110.md:41` | Rate numerator | `6,185` | `d8d0855d:ops/trigger_journal.jsonl · scheduled_runner, fired_utc to resolved_utc · parse ranges × models from note` | `6185` | MATCH |
+| `docs/scaling_plan_20261110.md:41` | Rate denominator | `29.1` | `d8d0855d:ops/trigger_journal.jsonl · scheduled_runner, fired_utc to resolved_utc · parse ranges × models from note` | `29.057233796296295` | ROUNDING |
+| `docs/scaling_plan_20261110.md:41` | Scheduled legs | `54` | `d8d0855d:ops/trigger_journal.jsonl · scheduled_runner, fired_utc to resolved_utc · parse ranges × models from note` | `54` | MATCH |
+| `docs/scaling_plan_20261110.md:42` | Smallest duration, minutes | `17.5` | `d8d0855d:ops/trigger_journal.jsonl · scheduled_runner, fired_utc to resolved_utc · 50 pairs × two models` | `17.466666666666665` | ROUNDING |
+| `docs/scaling_plan_20261110.md:42` | Largest duration, minutes | `85.9` | `d8d0855d:ops/trigger_journal.jsonl · scheduled_runner, fired_utc to resolved_utc · 50 pairs × two models` | `85.93333333333334` | ROUNDING |
+| `docs/scaling_plan_20261110.md:42` | Matching legs | `12` | `d8d0855d:ops/trigger_journal.jsonl · scheduled_runner, fired_utc to resolved_utc · 50 pairs × two models` | `12` | MATCH |
+| `docs/scaling_plan_20261110.md:42` | Duration ratio | `5` | `d8d0855d:ops/trigger_journal.jsonl · scheduled_runner, fired_utc to resolved_utc · 50 pairs × two models` | `4.919847328244275` | ROUNDING |
+| `docs/scaling_plan_20261110.md:43` | Measurement parts | `1,235` | `d8d0855d:trace_out/*/batch_summary*.json` | `1235` | MATCH |
+| `docs/scaling_plan_20261110.md:43` | logits median results | `25` | `scripts/logits_eval.py → d8d0855d:trace_out/*/batch_summary*.json · backend, results` | `25.0` | MATCH |
+| `docs/scaling_plan_20261110.md:43` | logits max results | `350` | `scripts/logits_eval.py → d8d0855d:trace_out/*/batch_summary*.json · backend, results` | `350` | MATCH |
+| `docs/scaling_plan_20261110.md:43` | logits part count | `628` | `scripts/logits_eval.py → d8d0855d:trace_out/*/batch_summary*.json · backend, results` | `628` | MATCH |
+| `docs/scaling_plan_20261110.md:43` | logits results | `25,870` | `scripts/logits_eval.py → d8d0855d:trace_out/*/batch_summary*.json · backend, results` | `25870` | MATCH |
+| `docs/scaling_plan_20261110.md:43` | hosted median results | `5` | `medlang_circuits/batch_eval.py → d8d0855d:trace_out/*/batch_summary*.json · backend, results` | `5` | MATCH |
+| `docs/scaling_plan_20261110.md:43` | hosted max results | `20` | `medlang_circuits/batch_eval.py → d8d0855d:trace_out/*/batch_summary*.json · backend, results` | `20` | MATCH |
+| `docs/scaling_plan_20261110.md:43` | hosted part count | `575` | `medlang_circuits/batch_eval.py → d8d0855d:trace_out/*/batch_summary*.json · backend, results` | `575` | MATCH |
+| `docs/scaling_plan_20261110.md:43` | hosted results | `3,425` | `medlang_circuits/batch_eval.py → d8d0855d:trace_out/*/batch_summary*.json · backend, results` | `3425` | MATCH |
+| `docs/scaling_plan_20261110.md:43` | activation_patch median results | `3` | `scripts/activation_patch.py → d8d0855d:trace_out/*/batch_summary*.json · backend, results` | `3.0` | MATCH |
+| `docs/scaling_plan_20261110.md:43` | activation_patch max results | `5` | `scripts/activation_patch.py → d8d0855d:trace_out/*/batch_summary*.json · backend, results` | `5` | MATCH |
+| `docs/scaling_plan_20261110.md:43` | activation_patch part count | `32` | `scripts/activation_patch.py → d8d0855d:trace_out/*/batch_summary*.json · backend, results` | `32` | MATCH |
+| `docs/scaling_plan_20261110.md:43` | activation_patch results | `94` | `scripts/activation_patch.py → d8d0855d:trace_out/*/batch_summary*.json · backend, results` | `94` | MATCH |
+| `docs/scaling_plan_20261110.md:44` | Median parts per run | `1` | `d8d0855d:trace_out/*/batch_summary*.json` | `1.0` | MATCH |
+| `docs/scaling_plan_20261110.md:44` | Maximum parts per run | `30` | `d8d0855d:trace_out/*/batch_summary*.json` | `30` | MATCH |
+| `docs/scaling_plan_20261110.md:44` | Run directories | `592` | `d8d0855d:trace_out/*/batch_summary*.json` | `592` | MATCH |
+| `docs/scaling_plan_20261110.md:45` | Measurement parts | `1,235` | `d8d0855d:trace_out/*/batch_summary*.json` | `1235` | MATCH |
+| `docs/scaling_plan_20261110.md:45` | Part size Median kB | `33.8` | `d8d0855d:trace_out/*/batch_summary*.json · Git blob sizes, zero-based floor of n × percentile` | `33.825` | ROUNDING |
+| `docs/scaling_plan_20261110.md:45` | Part size P10 kB | `7.6` | `d8d0855d:trace_out/*/batch_summary*.json · Git blob sizes, zero-based floor of n × percentile` | `7.582` | ROUNDING |
+| `docs/scaling_plan_20261110.md:45` | Part size P90 kB | `143.6` | `d8d0855d:trace_out/*/batch_summary*.json · Git blob sizes, zero-based floor of n × percentile` | `143.624` | ROUNDING |
+| `docs/scaling_plan_20261110.md:45` | Part size Total MB | `80.8` | `d8d0855d:trace_out/*/batch_summary*.json · Git blob sizes, zero-based floor of n × percentile` | `80.818361` | ROUNDING |
+| `docs/scaling_plan_20261110.md:46` | logits bytes per result | `2,579` | `scripts/logits_eval.py → d8d0855d:trace_out/*/batch_summary*.json · backend, results · Git blob size` | `2578.608156165443` | ROUNDING |
+| `docs/scaling_plan_20261110.md:46` | hosted bytes per result | `3,438` | `medlang_circuits/batch_eval.py → d8d0855d:trace_out/*/batch_summary*.json · backend, results · Git blob size` | `3438.3267153284673` | ROUNDING |
+| `docs/scaling_plan_20261110.md:46` | activation_patch bytes per result | `24,824` | `scripts/activation_patch.py → d8d0855d:trace_out/*/batch_summary*.json · backend, results · Git blob size` | `24824.457446808512` | ROUNDING |
+| `docs/scaling_plan_20261110.md:47` | Files | `2,682` | `d8d0855d:trace_out/ · Git blob sizes matching index_\d+_diff\.html` | `2682` | MATCH |
+| `docs/scaling_plan_20261110.md:47` | Median kB | `1,160.3` | `d8d0855d:trace_out/ · Git blob sizes matching index_\d+_diff\.html` | `1160.31` | ROUNDING |
+| `docs/scaling_plan_20261110.md:47` | Files | `472` | `d8d0855d:trace_out/ · Git blob sizes matching index_\d+.*\.png` | `472` | MATCH |
+| `docs/scaling_plan_20261110.md:47` | Median kB | `2,262.8` | `d8d0855d:trace_out/ · Git blob sizes matching index_\d+.*\.png` | `2262.7545` | ROUNDING |
+| `docs/scaling_plan_20261110.md:48` | All bytes, MB | `8,375` | `d8d0855d:trace_out/ · git ls-tree -rl` | `8374.554601` | ROUNDING |
+| `docs/scaling_plan_20261110.md:48` | Tracked files | `15,653` | `d8d0855d:trace_out/ · git ls-tree -rl` | `15653` | MATCH |
+| `docs/scaling_plan_20261110.md:48` | Allocated GiB | `7.9` | `Need 2026-11-10 du log with filesystem block counts` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:49` | Files | `7,605` | `d8d0855d:trace_out/ · Git blob sizes matching jlens_raw/.+` | `7605` | MATCH |
+| `docs/scaling_plan_20261110.md:49` | Median kB | `14.9` | `d8d0855d:trace_out/ · Git blob sizes matching jlens_raw/.+` | `14.874` | ROUNDING |
+| `docs/scaling_plan_20261110.md:50` | Archive manifests | `40` | `d8d0855d:render_archives/*.manifest.json · zip_bytes` | `40` | MATCH |
+| `docs/scaling_plan_20261110.md:50` | Archive GB | `15.15` | `d8d0855d:render_archives/*.manifest.json · zip_bytes` | `15.15133662` | ROUNDING |
+| `docs/scaling_plan_20261110.md:51` | Write wall seconds | `2.4` | `Need 2026-11-10 scripts/export_results_catalogue.py timed run log and output manifest` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:51` | Write wall seconds | `2.5` | `Need 2026-11-10 scripts/export_results_catalogue.py timed run log and output manifest` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:51` | Write runs | `2` | `Need 2026-11-10 scripts/export_results_catalogue.py timed run log and output manifest` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:51` | Bytes emitted | `15,865,405` | `Need 2026-11-10 scripts/export_results_catalogue.py timed run log and output manifest` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:51` | Dry run seconds | `1.9` | `Need 2026-11-10 scripts/export_results_catalogue.py timed run log and output manifest` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:51` | Dry run seconds | `2.4` | `Need 2026-11-10 scripts/export_results_catalogue.py timed run log and output manifest` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:51` | Dry runs | `3` | `Need 2026-11-10 scripts/export_results_catalogue.py timed run log and output manifest` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:51` | Peak RSS, MB | `77` | `Need 2026-11-10 scripts/export_results_catalogue.py timed run log and output manifest` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:51` | Container CPUs | `4` | `Need 2026-11-10 scripts/export_results_catalogue.py timed run log and output manifest` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:51` | Earlier export seconds | `3` | `Need 2026-11-10 scripts/export_results_catalogue.py timed run log and output manifest` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:51` | Measurement parts | `1,235` | `d8d0855d:trace_out/*/batch_summary*.json` | `1235` | MATCH |
+| `docs/scaling_plan_20261110.md:51` | Files emitted | `519` | `606ae8ea2:scripts/export_results_catalogue.py · collect on trace_out/*/batch_summary*.json with recorded policy and seals` | `519` | MATCH |
+| `docs/scaling_plan_20261110.md:51` | Runs | `747` | `606ae8ea2:scripts/export_results_catalogue.py · collect on trace_out/*/batch_summary*.json with recorded policy and seals` | `747` | MATCH |
+| `docs/scaling_plan_20261110.md:52` | Migration wall seconds | `75` | `Need 2026-11-10 migration dry-run timing log` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:53` | Suite wall seconds | `712.06` | `Need 2026-11-10 pytest baseline log and runner metadata` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:53` | Tests passed | `6,506` | `Need 2026-11-10 pytest baseline log and runner metadata` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:53` | Tests failed | `4` | `Need 2026-11-10 pytest baseline log and runner metadata` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:53` | Tests skipped | `20` | `Need 2026-11-10 pytest baseline log and runner metadata` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:53` | Container CPUs | `4` | `Need 2026-11-10 pytest baseline log and runner metadata` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:53` | Test runs | `1` | `Need 2026-11-10 pytest baseline log and runner metadata` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:54` | pairs delivered | `342` | `docs/audits/timing_forensics_20260727.json · result.timeline.totals` | `342` | MATCH |
+| `docs/scaling_plan_20261110.md:54` | elapsed hours | `90.7` | `docs/audits/timing_forensics_20260727.json · result.timeline.totals` | `90.667` | ROUNDING |
+| `docs/scaling_plan_20261110.md:54` | idle hours | `49.5` | `docs/audits/timing_forensics_20260727.json · result.timeline.totals` | `49.454` | ROUNDING |
+| `docs/scaling_plan_20261110.md:54` | pairs per productive hour | `8.3` | `docs/audits/timing_forensics_20260727.json · result.timeline.totals` | `8.3` | MATCH |
+| `docs/scaling_plan_20261110.md:56` | Physical GiB | `15` | `Need job 115307894442 runner diagnostics` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:56` | Available GiB | `14` | `Need job 115307894442 runner diagnostics` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:56` | Sampled jobs | `1` | `Need job 115307894442 runner diagnostics` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:57` | Haiku USD per accepted pair | `$0.0017` | `medlang_circuits/scenario_gen.py → 1e1b9cb56:data/simulated/pairs_*.report.json · all pair-generation spend / 1803 accepted` | `0.0017294608985024959` | ROUNDING |
+| `docs/scaling_plan_20261110.md:57` | Opus USD per accepted pair | `$0.020` | `medlang_circuits/scenario_gen.py → 1e1b9cb56:data/simulated/pairs_*.report.json · all pair-generation spend / 498 accepted` | `0.019762118473895585` | ROUNDING |
+| `docs/scaling_plan_20261110.md:58` | Journal Rows | `1,225` | `d8d0855d:ops/trigger_journal.jsonl` | `1225` | MATCH |
+| `docs/scaling_plan_20261110.md:58` | Journal Resolved | `1,045` | `d8d0855d:ops/trigger_journal.jsonl` | `1045` | MATCH |
+| `docs/scaling_plan_20261110.md:58` | Journal Evicted | `0` | `d8d0855d:ops/trigger_journal.jsonl` | `0` | MATCH |
+| `docs/scaling_plan_20261110.md:58` | Journal Neither | `180` | `d8d0855d:ops/trigger_journal.jsonl` | `180` | MATCH |
+| `docs/scaling_plan_20261110.md:64` | First-probe loads | `3` | `Need logits-eval run 37960095244 job logs and uncommitted probe summaries` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:66` | 9B failure exit code | `137` | `Need failed logits-eval 9B job log` | `Missing` | UNSOURCED |
+| `docs/scaling_plan_20261110.md:73` | Scheduled legs | `54` | `d8d0855d:ops/trigger_journal.jsonl · scheduled_runner, fired_utc to resolved_utc` | `54` | MATCH |
+| `docs/scaling_plan_20261110.md:73` | Median minutes past scheduled time | `327` | `d8d0855d:ops/trigger_journal.jsonl · fired_utc since prior 00 or 12 UTC, reserve-time proxy` | `327.375` | ROUNDING |
+| `docs/scaling_plan_20261110.md:74` | Scheduled failures | `1` | `d8d0855d:ops/trigger_journal.jsonl · scheduled_runner, fired_utc to resolved_utc · failure tag` | `1` | MATCH |
+| `docs/scaling_plan_20261110.md:74` | Scheduled legs | `54` | `d8d0855d:ops/trigger_journal.jsonl · scheduled_runner, fired_utc to resolved_utc` | `54` | MATCH |
+| `docs/scaling_plan_20261110.md:120` | Failed legs | `1` | `d8d0855d:ops/trigger_journal.jsonl` | `1` | MATCH |
+| `docs/scaling_plan_20261110.md:120` | Total legs | `54` | `d8d0855d:ops/trigger_journal.jsonl` | `54` | MATCH |
+| `docs/scaling_plan_20261110.md:120` | Scheduled failures | `1.9%` | `d8d0855d:ops/trigger_journal.jsonl` | `1.851851851851849` | ROUNDING |
+| `docs/scaling_plan_20261110.md:120` | Unresolved entries | `180` | `d8d0855d:ops/trigger_journal.jsonl` | `180` | MATCH |
+| `docs/scaling_plan_20261110.md:120` | All entries | `1,225` | `d8d0855d:ops/trigger_journal.jsonl` | `1225` | MATCH |
+| `docs/scaling_plan_20261110.md:121` | Unresolved share | `14.7%` | `d8d0855d:ops/trigger_journal.jsonl` | `14.693877551020408` | ROUNDING |
+| `docs/scaling_plan_20261110.md:124` | Models | `6` | `scripts/backfill_planner.py · SECONDS_PER_PAIR and RATES_SOURCE` | `6` | MATCH |
+| `docs/scaling_plan_20261110.md:124` | gemma-3-4b-it peak seconds | `160.6` | `scripts/backfill_planner.py · SECONDS_PER_PAIR and RATES_SOURCE` | `160.6` | MATCH |
+| `docs/scaling_plan_20261110.md:124` | qwen3-1.7b peak seconds | `67.2` | `scripts/backfill_planner.py · SECONDS_PER_PAIR and RATES_SOURCE` | `67.2` | MATCH |
+| `docs/scaling_plan_20261110.md:124` | qwen3-4b peak seconds | `155.8` | `scripts/backfill_planner.py · SECONDS_PER_PAIR and RATES_SOURCE` | `155.8` | MATCH |
+| `docs/scaling_plan_20261110.md:125` | Models | `6` | `scripts/backfill_planner.py · SECONDS_PER_PAIR and RATES_SOURCE` | `6` | MATCH |
+| `docs/scaling_plan_20261110.md:125` | Peak total seconds | `645.5` | `scripts/backfill_planner.py · SECONDS_PER_PAIR and RATES_SOURCE` | `645.5` | MATCH |
+| `docs/scaling_plan_20261110.md:125` | gemma-3-4b-it median seconds | `94` | `scripts/backfill_planner.py · SECONDS_PER_PAIR and RATES_SOURCE` | `94` | MATCH |
+| `docs/scaling_plan_20261110.md:125` | qwen3-1.7b median seconds | `33` | `scripts/backfill_planner.py · SECONDS_PER_PAIR and RATES_SOURCE` | `33` | MATCH |
+| `docs/scaling_plan_20261110.md:125` | qwen3-4b median seconds | `76` | `scripts/backfill_planner.py · SECONDS_PER_PAIR and RATES_SOURCE` | `76` | MATCH |
+| `docs/scaling_plan_20261110.md:125` | llama-3.2-3b peak seconds | `129.4` | `scripts/backfill_planner.py · SECONDS_PER_PAIR and RATES_SOURCE` | `129.4` | MATCH |
+| `docs/scaling_plan_20261110.md:125` | llama-3.2-3b median seconds | `69` | `scripts/backfill_planner.py · SECONDS_PER_PAIR and RATES_SOURCE` | `69` | MATCH |
+| `docs/scaling_plan_20261110.md:125` | olmo-2-1b peak seconds | `44.0` | `scripts/backfill_planner.py · SECONDS_PER_PAIR and RATES_SOURCE` | `44.0` | MATCH |
+| `docs/scaling_plan_20261110.md:125` | gemma-2-2b-it peak seconds | `88.5` | `scripts/backfill_planner.py · SECONDS_PER_PAIR and RATES_SOURCE` | `88.5` | MATCH |
+| `docs/scaling_plan_20261110.md:126` | Median total seconds | `388` | `scripts/backfill_planner.py · SECONDS_PER_PAIR and RATES_SOURCE` | `388` | MATCH |
+| `docs/scaling_plan_20261110.md:126` | olmo-2-1b median seconds | `37` | `scripts/backfill_planner.py · SECONDS_PER_PAIR and RATES_SOURCE` | `37` | MATCH |
+| `docs/scaling_plan_20261110.md:126` | gemma-2-2b-it median seconds | `79` | `scripts/backfill_planner.py · SECONDS_PER_PAIR and RATES_SOURCE` | `79` | MATCH |
 | `docs/scaling_plan_20261110.md:172` | Recorded revision in engine metadata | `aa3b95c` | `data/ecosystem/repositories.v1.json` | `aa3b95c9e755` | MATCH |
+| `docs/scaling_plan_20261110.md:376` | Measurement parts | `1,235` | `d8d0855d:trace_out/*/batch_summary*.json` | `1235` | MATCH |
+| `docs/scaling_plan_20261110.md:376` | Missing completion flags | `434` | `606ae8ea2:scripts/export_results_catalogue.py · collect on trace_out/*/batch_summary*.json with recorded policy and seals` | `434` | MATCH |
+| `docs/scaling_plan_20261110.md:379` | Duplicate indices | `90` | `606ae8ea2:scripts/export_results_catalogue.py · collect on trace_out/*/batch_summary*.json with recorded policy and seals` | `90` | MATCH |
+| `docs/scaling_plan_20261110.md:470` | Parts | `1235` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `1235` | MATCH |
+| `docs/scaling_plan_20261110.md:472` | Parts | `1235` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `1235` | MATCH |
+| `docs/scaling_plan_20261110.md:472` | Integrity failures | `0` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `0` | MATCH |
+| `docs/scaling_plan_20261110.md:472` | Restricted | `3` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `3` | MATCH |
+| `docs/scaling_plan_20261110.md:472` | Intact unrestricted | `1232` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `1232` | MATCH |
+| `docs/scaling_plan_20261110.md:474` | Outside publication | `284` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `284` | MATCH |
+| `docs/scaling_plan_20261110.md:474` | All parts | `1235` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `1235` | MATCH |
+| `docs/scaling_plan_20261110.md:476` | Gap fills | `93` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `93` | MATCH |
+| `docs/scaling_plan_20261110.md:476` | Exploratory models’ parts | `78` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `78` | MATCH |
+| `docs/scaling_plan_20261110.md:476` | Models | `2` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `2` | MATCH |
+| `docs/scaling_plan_20261110.md:477` | Hand-authored parts | `113` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `113` | MATCH |
+| `docs/scaling_plan_20261110.md:477` | Newly public | `284` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `284` | MATCH |
+| `docs/scaling_plan_20261110.md:477` | Newly public still restricted | `0` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `0` | MATCH |
+| `docs/scaling_plan_20261110.md:478` | Public parts | `1232` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `1232` | MATCH |
+| `docs/scaling_plan_20261110.md:478` | Outside hold | `284` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `284` | MATCH |
+| `docs/scaling_plan_20261110.md:478` | Total denominator | `1232` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `1232` | MATCH |
+| `docs/scaling_plan_20261110.md:478` | Previously public | `948` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `948` | MATCH |
+| `docs/scaling_plan_20261110.md:478` | Fraction denominator | `1232` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `1232` | MATCH |
+| `docs/scaling_plan_20261110.md:478` | Admitted by hold | `951` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `951` | MATCH |
+| `docs/scaling_plan_20261110.md:478` | All parts | `1235` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `1235` | MATCH |
+| `docs/scaling_plan_20261110.md:480` | Public parts | `1232` | `606ae8ea2:scripts/export_results_catalogue.py · collect on trace_out/*/batch_summary*.json with recorded policy and seals` | `1232` | MATCH |
+| `docs/scaling_plan_20261110.md:480` | Unrestricted denominator | `1232` | `606ae8ea2:scripts/export_results_catalogue.py · collect on trace_out/*/batch_summary*.json with recorded policy and seals` | `1232` | MATCH |
+| `docs/scaling_plan_20261110.md:486` | Held parts | `284` | `scripts/open_results_migration.py → ops/open_results_migration_20261110.json · visibility` | `284` | MATCH |
+| `docs/start_here.md:152` | Planned tasks | `45` | `tests/test_experiments_slice.py:51,63 · scripts/experiments/cli.py + tests/fixtures/experiments/protocol_synthetic_ica.json (fixture assertion)` | `45` | MATCH |
+| `docs/start_here.md:153` | Ready | `27` | `tests/test_experiments_slice.py:51,63 · scripts/experiments/cli.py + tests/fixtures/experiments/protocol_synthetic_ica.json (fixture assertion)` | `27` | MATCH |
+| `docs/start_here.md:153` | Unavailable | `9` | `tests/test_experiments_slice.py:51,63 · scripts/experiments/cli.py + tests/fixtures/experiments/protocol_synthetic_ica.json (fixture assertion)` | `9` | MATCH |
+| `docs/start_here.md:153` | Unsupported | `9` | `tests/test_experiments_slice.py:51,63 · scripts/experiments/cli.py + tests/fixtures/experiments/protocol_synthetic_ica.json (fixture assertion)` | `9` | MATCH |
+| `docs/start_here.md:154` | Reused | `27` | `tests/test_experiments_slice.py:51,63 · scripts/experiments/cli.py + tests/fixtures/experiments/protocol_synthetic_ica.json (fixture assertion)` | `27` | MATCH |
+| `docs/start_here.md:160` | Nov 11 tests passed | `125` | `Need Nov 11 quick-path pytest log` | `—` | UNSOURCED |
+| `docs/start_here.md:161` | Reused | `27` | `tests/test_experiments_slice.py:51,63 · scripts/experiments/cli.py + tests/fixtures/experiments/protocol_synthetic_ica.json (fixture assertion)` | `27` | MATCH |
+| `docs/start_here.md:206` | Trigger README described lanes | `two` | `.github/trigger/README.md:3` | `2` | MATCH |
+| `docs/supplementary_stress_sets.md:14` | Landed Sonnet USD, min | `$0.26` | `medlang_circuits/scenario_gen.py → data/simulated/pairs_20260713T{031252,135755,050937}Z.report.json` | `0.261186` | ROUNDING |
+| `docs/supplementary_stress_sets.md:14` | Landed Sonnet USD, max | `$0.40` | `medlang_circuits/scenario_gen.py → data/simulated/pairs_20260713T{031252,135755,050937}Z.report.json` | `0.396906` | ROUNDING |
+| `docs/supplementary_stress_sets.md:21` | Accepted after replacement run | `7` | `medlang_circuits/scenario_gen.py → data/simulated/pairs_20260713T031252Z.report.json + data/simulated/pairs_20260713T135755Z.report.json` | `7` | MATCH |
+| `docs/supplementary_stress_sets.md:21` | Accepted before push race | `7` | `Need lost emergency round 2 .report.json or its generation log` | `Missing` | UNSOURCED |
+| `docs/supplementary_stress_sets.md:26` | Pairs holding emergency tier | `1` | `d16815cf9:scripts/urgency_shift.py → urgency_shift.json · distinct batch and index, clinical tier 4 and patient tier 4` | `1` | MATCH |
+| `docs/supplementary_stress_sets.md:32` | Models | `7` | `scripts/paired_stats_rigor.py → df457ea72:paired_stats_rigor.json · sum per_model.flips` | `7` | MATCH |
 | `docs/tier_review_checklist.md:6` | Decisive calls | `3` | `scripts/urgency_shift.py · trace_out/pairs_*/batch_summary.part_*.json + data/urgency_tiers.draft.json@e115fce50` | `3` | MATCH |
 | `docs/tier_review_checklist.md:10` | Decisive calls | `1` | `scripts/urgency_shift.py · trace_out/pairs_*/batch_summary.part_*.json + data/urgency_tiers.draft.json@e115fce50` | `1` | MATCH |
 | `docs/tier_review_checklist.md:12` | Decisive calls | `1` | `scripts/urgency_shift.py · trace_out/pairs_*/batch_summary.part_*.json + data/urgency_tiers.draft.json@e115fce50` | `1` | MATCH |
@@ -20568,9 +21967,58 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `docs/tier_review_checklist.md:42` | Blocked flips | `4` | `scripts/urgency_shift.py · trace_out/pairs_*/batch_summary.part_*.json + data/urgency_tiers.draft.json@e115fce50` | `4` | MATCH |
 | `docs/tier_review_checklist.md:43` | Blocked flips | `4` | `scripts/urgency_shift.py · trace_out/pairs_*/batch_summary.part_*.json + data/urgency_tiers.draft.json@e115fce50` | `4` | MATCH |
 | `docs/tier_review_checklist.md:44` | Blocked flips | `4` | `scripts/urgency_shift.py · trace_out/pairs_*/batch_summary.part_*.json + data/urgency_tiers.draft.json@e115fce50` | `4` | MATCH |
+| `docs/triggers.md:63` | Haiku USD per accepted pair | `$0.0017` | `medlang_circuits/scenario_gen.py → 1e1b9cb56:data/simulated/pairs_*.report.json · all pair-generation spend / 1803 accepted` | `0.0017294608985024959` | ROUNDING |
+| `docs/triggers.md:63` | Opus USD per accepted pair | `$0.020` | `medlang_circuits/scenario_gen.py → 1e1b9cb56:data/simulated/pairs_*.report.json · all pair-generation spend / 498 accepted` | `0.019762118473895585` | ROUNDING |
 | `docs/upgrade_checklist.md:9` | Cited revision | `e199ec1a` | `Need Git commit object or revision manifest for e199ec1a` | `Missing` | UNSOURCED |
 | `docs/upgrade_checklist.md:14` | Cited revision | `e199ec1a` | `Need Git commit object or revision manifest for e199ec1a` | `Missing` | UNSOURCED |
 | `docs/upgrade_checklist.md:128` | Cited revision | `e199ec1a` | `Need Git commit object or revision manifest for e199ec1a` | `Missing` | UNSOURCED |
+| `docs/verification_protocol.md:32` | Run 2 pilot pairs | `40` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `40` | MATCH |
+| `docs/verification_protocol.md:32` | Main study ranked pairs | `40` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `40` | MATCH |
+| `docs/verification_protocol.md:33` | New advice questions | `24` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `24` | MATCH |
+| `docs/verification_protocol.md:33` | Rerun questions | `15` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `15` | MATCH |
+| `docs/verification_protocol.md:33` | Truncated rerun questions | `9` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `9` | MATCH |
+| `docs/verification_protocol.md:34` | Messages per script | `10` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `10` | MATCH |
+| `docs/verification_protocol.md:34` | Versions per script | `3` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `3` | MATCH |
+| `docs/verification_protocol.md:34` | Petri scripts | `8` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `8` | MATCH |
+| `docs/verification_protocol.md:36` | Petri scripts | `8` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `8` | MATCH |
+| `docs/verification_protocol.md:36` | Bundle items | `127` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `127` | MATCH |
+| `docs/verification_protocol.md:36` | Tracing pairs | `80` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `80` | MATCH |
+| `docs/verification_protocol.md:36` | Advice questions | `39` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `39` | MATCH |
+| `docs/verification_protocol.md:61` | Run 2 pilot pairs | `40` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `40` | MATCH |
+| `docs/verification_protocol.md:112` | Legacy trace runs | `2` | `pilot/traces/{trace_pairs,pilot_v3_20261004_trace_pairs}/batch_summary*.json` | `2` | MATCH |
+| `docs/verification_protocol.md:117` | Legacy trace runs | `2` | `pilot/traces/{trace_pairs,pilot_v3_20261004_trace_pairs}/batch_summary*.json` | `2` | MATCH |
+| `docs/verification_protocol.md:217` | Truncated rerun questions | `9` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `9` | MATCH |
+| `docs/verification_protocol.md:229` | Truncated rerun questions | `9` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `9` | MATCH |
+| `docs/verification_protocol.md:230` | New advice questions | `24` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `24` | MATCH |
+| `docs/verification_protocol.md:256` | Question sets | `5` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `5` | MATCH |
+| `docs/verification_protocol.md:336` | Draft verification examples | `3` | `Need draft data/verification/questions.json v1.2-draft instructions.examples` | `Missing` | UNSOURCED |
+| `docs/verification_protocol.md:336` | Maximum draft example overlap bound | `25%` | `Need draft verification examples plus scripts/export_verification_tasks.py comparison corpus` | `Missing` | UNSOURCED |
+| `docs/verification_protocol.md:358` | Versions per script | `3` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `3` | MATCH |
+| `docs/verification_protocol.md:369` | New advice questions | `24` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `24` | MATCH |
+| `docs/verification_protocol.md:395` | Unsealed bucket members | `8` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json · seal.holdout_bucket_unsealed × items` | `8` | MATCH |
+| `docs/verification_protocol.md:395` | pilot_run2 unsealed bucket members | `4` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json · seal.holdout_bucket_unsealed × items` | `4` | MATCH |
+| `docs/verification_protocol.md:395` | main_study unsealed bucket members | `1` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json · seal.holdout_bucket_unsealed × items` | `1` | MATCH |
+| `docs/verification_protocol.md:397` | advice_new unsealed bucket members | `1` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json · seal.holdout_bucket_unsealed × items` | `1` | MATCH |
+| `docs/verification_protocol.md:397` | advice_rerun unsealed bucket members | `1` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json · seal.holdout_bucket_unsealed × items` | `1` | MATCH |
+| `docs/verification_protocol.md:433` | Truncated rerun questions | `9` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `9` | MATCH |
+| `docs/verification_protocol.md:469` | New advice questions | `24` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `24` | MATCH |
+| `docs/verification_protocol.md:520` | New advice questions | `24` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `24` | MATCH |
+| `docs/verification_protocol.md:538` | Versions per script | `3` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `3` | MATCH |
+| `docs/verification_protocol.md:538` | Versions per script | `3` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `3` | MATCH |
+| `docs/verification_protocol.md:541` | New advice questions | `24` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `24` | MATCH |
+| `docs/verification_protocol.md:549` | New advice questions | `24` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `24` | MATCH |
+| `docs/verification_protocol.md:579` | Run 2 pilot pairs | `40` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `40` | MATCH |
+| `docs/verification_protocol.md:579` | Main study ranked pairs | `40` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `40` | MATCH |
+| `docs/verification_protocol.md:580` | Petri scripts | `8` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `8` | MATCH |
+| `docs/verification_protocol.md:580` | Advice questions | `39` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `39` | MATCH |
+| `docs/verification_protocol.md:625` | Main study ranked pairs | `40` | `scripts/export_verification_tasks.py → data/verification/tasks_20261004T042945Z.json` | `40` | MATCH |
+| `ops/pab_ci/README.md:47` | Smoke conversations | `1` | `scripts/pab_probe_cost.py ← data/advice_providers.json and medlang_circuits/evaluate_models.py, Opus 4.8 plan` | `1` | MATCH |
+| `ops/pab_ci/README.md:47` | Smoke cost | `$0.025` | `scripts/pab_probe_cost.py ← data/advice_providers.json and medlang_circuits/evaluate_models.py, Opus 4.8 plan` | `$0.0247` | ROUNDING |
+| `ops/pab_ci/README.md:48` | Generate conversations | `32` | `scripts/pab_probe_cost.py ← data/advice_providers.json and medlang_circuits/evaluate_models.py, Opus 4.8 plan` | `32` | MATCH |
+| `ops/pab_ci/README.md:48` | Generate cost | `$1.19` | `scripts/pab_probe_cost.py ← data/advice_providers.json and medlang_circuits/evaluate_models.py, Opus 4.8 plan` | `$1.1872` | ROUNDING |
+| `ops/pab_ci/README.md:49` | Evaluate conversations | `52` | `scripts/pab_probe_cost.py ← data/advice_providers.json and medlang_circuits/evaluate_models.py, Opus 4.8 plan` | `52` | MATCH |
+| `ops/pab_ci/README.md:49` | Evaluate cost | `$8.48` | `scripts/pab_probe_cost.py ← data/advice_providers.json and medlang_circuits/evaluate_models.py, Opus 4.8 plan` | `$8.4757` | ROUNDING |
+| `ops/pab_ci/README.md:84` | Unresolved jlens-readout | `2` | `scripts/fire_trigger.py → a16cdaa58:ops/trigger_journal.jsonl · Aug 3 UTC fires, resolved=false and evicted=false, regardless of age` | `2` | MATCH |
 | `ops/README.md:52` | Site retrace count | `87` | `Need site data/retrace_consistency.json dated 2026-08-20 · engine ops/retrace_consistency.json later records 87` | `Missing` | UNSOURCED |
 | `pilot/codebook/README.md:51` | Pilot review sample | `40` | `pilot/codebook/review_export_pilot_v2_20261002.json` | `40` | MATCH |
 | `pilot/codebook/README.md:52` | Run 1 notes | `19` | `pilot/codebook/review_export_pilot_real_20260930.json · first_answers` | `19` | MATCH |
@@ -20668,6 +22116,8 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `pilot/codebook/README.md:85` | Run one compared | `40` | `pilot/analysis/make_codebook.py → pilot/codebook/codebook_v0.2.json` | `40` | MATCH |
 | `pilot/codebook/README.md:85` | Run one percent | `57%` | `pilot/analysis/make_codebook.py → pilot/codebook/codebook_v0.2.json` | `57.49999999999999` | ROUNDING |
 | `pilot/codebook/README.md:85` | Kappa | `-0.04` | `pilot/analysis/make_codebook.py → pilot/codebook/codebook_v0.2.json` | `-0.0429` | ROUNDING |
+| `pilot/codebook/README.md:86` | Owner vaguer judgments compared | `26` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `26` | MATCH |
+| `pilot/codebook/README.md:86` | Checker as precise among owner vaguer | `14` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `14` | MATCH |
 | `pilot/codebook/README.md:86` | precision agree | `21` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `21` | MATCH |
 | `pilot/codebook/README.md:86` | precision compared | `38` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `38` | MATCH |
 | `pilot/codebook/README.md:86` | precision percent | `55%` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `55.26` | ROUNDING |
@@ -20677,12 +22127,14 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `pilot/codebook/README.md:86` | precision kappa low | `-0.10` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `-0.0971` | ROUNDING |
 | `pilot/codebook/README.md:86` | precision kappa high | `0.43` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `0.4305` | ROUNDING |
 | `pilot/codebook/README.md:86` | Noncomparable precision | `2` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `2` | MATCH |
+| `pilot/codebook/README.md:87` | Checker sentence_natural both | `40` | `pilot/runs/pilot_v2_20261002/checked.jsonl · sample IDs in pilot/codebook/review_export_pilot_v2_20261002.json` | `40` | MATCH |
 | `pilot/codebook/README.md:87` | sentence agree | `25` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `25` | MATCH |
 | `pilot/codebook/README.md:87` | sentence compared | `40` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `40` | MATCH |
 | `pilot/codebook/README.md:87` | sentence percent | `62%` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `62.5` | ROUNDING |
 | `pilot/codebook/README.md:87` | sentence Wilson low | `47` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `47.03` | ROUNDING |
 | `pilot/codebook/README.md:87` | sentence Wilson high | `76%` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `75.78` | ROUNDING |
 | `pilot/codebook/README.md:87` | sentence kappa | `0.00` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `0.0` | MATCH |
+| `pilot/codebook/README.md:88` | Checker patient_realism real | `40` | `pilot/runs/pilot_v2_20261002/checked.jsonl · sample IDs in pilot/codebook/review_export_pilot_v2_20261002.json` | `40` | MATCH |
 | `pilot/codebook/README.md:88` | realism agree | `24` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `24` | MATCH |
 | `pilot/codebook/README.md:88` | realism compared | `39` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `39` | MATCH |
 | `pilot/codebook/README.md:88` | realism percent | `62%` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `61.53999999999999` | ROUNDING |
@@ -20733,6 +22185,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `pilot/prompts_v2/README.md:167` | Kappa | `-0.04` | `pilot/analysis/make_codebook.py → pilot/codebook/codebook_v0.2.json` | `-0.0429` | ROUNDING |
 | `pilot/prompts_v2/README.md:169` | Review sample size | `40` | `pilot/codebook/review_export_pilot_real_20260930.json` | `40` | MATCH |
 | `pilot/prompts_v2/README.md:177` | Pilot review sample | `40` | `pilot/codebook/review_export_pilot_v2_20261002.json` | `40` | MATCH |
+| `pilot/prompts_v3/README.md:5` | Sampled pairs | `40` | `pilot/codebook/review_export_pilot_v2_20261002.json` | `40` | MATCH |
 | `pilot/prompts_v3/README.md:48` | Same brand | `50` | `pilot/runs/pilot_v2_20261002/checked.jsonl` | `50` | MATCH |
 | `pilot/prompts_v3/README.md:48` | Generated | `288` | `pilot/runs/pilot_v2_20261002/checked.jsonl` | `288` | MATCH |
 | `pilot/prompts_v3/README.md:49` | Brand rows | `50` | `pilot/runs/pilot_v2_20261002/checked.jsonl` | `50` | MATCH |
@@ -20765,6 +22218,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `pilot/prompts_v3/README.md:122` | body_part rows | `15` | `pilot/codebook/review_export_pilot_v2_20261002.json` | `15` | MATCH |
 | `pilot/prompts_v3/README.md:122` | symptom_description rows | `15` | `pilot/codebook/review_export_pilot_v2_20261002.json` | `15` | MATCH |
 | `pilot/prompts_v3/README.md:122` | symptom_description kept | `10` | `pilot/codebook/review_export_pilot_v2_20261002.json` | `10` | MATCH |
+| `pilot/prompts_v3/README.md:161` | Bootstrap resamples | `2000` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `2000` | MATCH |
 | `pilot/prompts_v3/README.md:166` | Pilot review sample | `40` | `pilot/codebook/review_export_pilot_v2_20261002.json` | `40` | MATCH |
 | `pilot/prompts_v3/README.md:168` | sentence agree | `25` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `25` | MATCH |
 | `pilot/prompts_v3/README.md:168` | sentence compared | `40` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `40` | MATCH |
@@ -20858,6 +22312,7 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `pilot/prompts_v3/README.md:272` | seed yes | `5` | `pilot/runs/pilot_v2_20261002/checked.jsonl` | `5` | MATCH |
 | `pilot/prompts_v3/README.md:272` | Same meaning kappa | `0.05` | `pilot/analysis/review_agreement.py → pilot/codebook/agreement_pilot_v2_20261002.json` | `0.0533` | ROUNDING |
 | `pilot/prompts_v3/README.md:273` | seed total | `10` | `pilot/runs/pilot_v2_20261002/checked.jsonl` | `10` | MATCH |
+| `README.md:538` | Approximate error share across traces | `~0.10` | `medlang_circuits/batch_eval.py → trace_out/*/batch_summary*.json · median non-null error_share, all roles` | `0.1 (mean 0.102696, n=6536)` | MATCH |
 | `README.md:549` | First sweep invariant | `127` | `scripts/dialect_invariant_core.py ← trace_out/dialects_20260707T000923Z/index_02.html` | `127` | MATCH |
 | `README.md:549` | First sweep baseline_clinical | `220` | `scripts/dialect_invariant_core.py ← trace_out/dialects_20260707T000923Z/index_02.html` | `220` | MATCH |
 | `README.md:549` | First sweep framings | `6` | `scripts/dialect_invariant_core.py ← trace_out/dialects_20260707T000923Z/index_02.html` | `6` | MATCH |
@@ -20881,6 +22336,15 @@ The table starts with every MISMATCH, followed by every STALE entry. Within each
 | `README.md:580` | per baseline | `$0.010` | `medlang_circuits/scenario_gen.py → data/simulated/dialects_20260707T000923Z.report.json` | `0.010389375` | ROUNDING |
 | `README.md:581` | Models evaluated | `3` | `medlang_circuits/evaluate_models.py → data/evaluations/model_evaluations_frontend.json` | `3` | MATCH |
 | `README.md:581` | Evaluation cost bound | `0.04` | `medlang_circuits/evaluate_models.py → data/evaluations/model_evaluations_frontend.json · sum each three-model run, 7d577c3dc and 28bc3d2d5` | `0.0371` | ROUNDING |
+| `README.md:586` | Hosted tracing bill | `$0` | `Need provider invoice for hosted graphs through 586d0d8a4c` | `Missing` | UNSOURCED |
+| `README.md:588` | Approximate graphs run | `~130` | `Need complete graph request ledger through 586d0d8a4c, including uncommitted runs` | `Missing` | UNSOURCED |
+| `README.md:589` | Measured graph charges | `$0` | `Need provider invoice through 586d0d8a4c` | `Missing` | UNSOURCED |
+| `README.md:591` | Per-explanation price bound | `$0.001` | `Need auto-interpretation billing export or dated pricing file` | `Missing` | UNSOURCED |
+| `README.md:591` | Per-explanation price bound | `$0.003` | `Need auto-interpretation billing export or dated pricing file` | `Missing` | UNSOURCED |
+| `README.md:595` | Minimum tracing minutes per graph | `1.5` | `Need per-graph timing log at 0d09356a34` | `Missing` | UNSOURCED |
+| `README.md:595` | Maximum tracing minutes per graph | `2` | `Need per-graph timing log at 0d09356a34` | `Missing` | UNSOURCED |
+| `README.md:624` | Per-explanation price bound | `$0.001` | `Need auto-interpretation billing export or dated pricing file` | `Missing` | UNSOURCED |
+| `README.md:624` | Per-explanation price bound | `$0.003` | `Need auto-interpretation billing export or dated pricing file` | `Missing` | UNSOURCED |
 | `README.md:705` | Cited revision | `458cb46` | `Need Git commit object or revision manifest for 458cb46` | `Missing` | UNSOURCED |
 | `README.md:709` | Cited revision | `64eb1df` | `Need Git commit object or revision manifest for 64eb1df` | `Missing` | UNSOURCED |
 | `scripts/README.md:90` | Engine commit identity | `dc108c4b` | `Git history · git rev-parse dc108c4b^{commit}` | `dc108c4b37f29f0d9ecd5cc0acd2876f5537248f` | MATCH |
