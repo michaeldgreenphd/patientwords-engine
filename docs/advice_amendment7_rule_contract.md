@@ -2,9 +2,10 @@
 
 This page fixes the input files and the output of `scripts/advice_amendment7_rule.py`, the analysis script of
 Amendment 7 to the advice preregistration (replication of the candidate pairs). For each output field it names
-the section of the amendment that the field reports. The amendment's text, its status and the hash of its final
-copy belong in `docs/preregistration_advice.md`, which receives them through a separate pull request. Where this
-page and the amendment differ, the amendment governs.
+the section of the amendment that the field reports. The amendment's text is
+`docs/preregistration_advice_amendment7.md`; its status, its approval record and the SHA-256 of the approved
+file are in the Amendment 7 section of `docs/preregistration_advice.md`. Where this page and the amendment
+differ, the amendment governs.
 
 Status on the day this page was written: the script has run on synthetic cases only. No reply has been
 collected under the amendment.
