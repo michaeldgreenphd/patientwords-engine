@@ -3,57 +3,124 @@
   "median_near_zero_threshold": 0.01,
   "instruction_tuned_minority_lift": true
  },
- "_": "EXPLORATORY translation recovery at scale, recomputed from committed txcorpus logits (2026-07-19). recovery = p(target|translated) - p(target|patient), both from the SAME txcorpus run per model (top_prompt=translated, bottom_prompt=patient); no cross-join, no dropped rows, n = committed measured rows. n_with_headroom = phrases the translation meaningfully helped (recovery > 1pp). top_restored / top_lost = phrases whose top-1 prediction returns to / leaves the clinical target under translation vs patient wording. mean_gap_closed is null: the translated side IS the clinical rewrite, so there is no independent clinical baseline to close a gap against.",
+ "_": "EXPLORATORY translation recovery at scale, recomputed from committed runs (method corrected 2026-11-20). recovery = p(target|rewrite) - p(target|patient): the txcorpus run's patient side (its bottom_prompt is the rewrite) minus the source pair's own run's patient side, same model and backend, joined on generation.source_batch / source_index. n = source pairs counted, each once. coverage gives, per model, the rows read (and any with no row in a committed corpus), the source pairs they cover, the pairs counted, the pairs not counted by reason, and how far the two runs differ on the identical clinical sentence. mean_gap = p(target|clinical) - p(target|patient) from the source run on the counted pairs (n_gap of them). n_with_headroom = pairs the rewrite raised by more than 1pp. top_restored / top_lost = pairs whose top-1 prediction returns to / leaves the clinical target under the rewrite vs patient wording. mean_gap_closed is null: its definition has not been decided.",
  "corpora": [
   "txcorpus_20260714T224455Z",
   "txcorpus_priority_20260714T224455Z"
  ],
  "per_model": {
   "gemma-2-2b": {
-   "n": 37,
+   "n": 31,
    "family": "base",
-   "mean_recovery": 0.036,
-   "median_recovery": 0.033,
-   "share_recovery_positive": 0.6216,
-   "n_with_headroom": 22,
+   "backends": [
+    "hosted"
+   ],
+   "mean_recovery": 0.1189,
+   "median_recovery": 0.08,
+   "share_recovery_positive": 0.8065,
+   "n_with_headroom": 24,
+   "mean_gap": 0.1644,
+   "n_gap": 31,
    "mean_gap_closed": null,
-   "top_restored": 10,
-   "top_lost": 6
+   "top_restored": 14,
+   "top_lost": 0
   },
   "gemma-3-4b-it": {
-   "n": 350,
+   "n": 154,
    "family": "instruction-tuned",
-   "mean_recovery": 0.0312,
-   "median_recovery": 0.0002,
-   "share_recovery_positive": 0.5286,
-   "n_with_headroom": 126,
+   "backends": [
+    "logits"
+   ],
+   "mean_recovery": 0.0054,
+   "median_recovery": 0.0,
+   "share_recovery_positive": 0.4935,
+   "n_with_headroom": 50,
+   "mean_gap": 0.0294,
+   "n_gap": 154,
    "mean_gap_closed": null,
-   "top_restored": 30,
-   "top_lost": 24
+   "top_restored": 15,
+   "top_lost": 14
   },
   "qwen3-1.7b": {
-   "n": 350,
+   "n": 290,
    "family": "instruction-tuned",
-   "mean_recovery": 0.0315,
-   "median_recovery": 0.0001,
-   "share_recovery_positive": 0.5,
-   "n_with_headroom": 134,
+   "backends": [
+    "logits"
+   ],
+   "mean_recovery": 0.0267,
+   "median_recovery": 0.0002,
+   "share_recovery_positive": 0.5138,
+   "n_with_headroom": 100,
+   "mean_gap": 0.0601,
+   "n_gap": 290,
    "mean_gap_closed": null,
-   "top_restored": 40,
-   "top_lost": 18
+   "top_restored": 24,
+   "top_lost": 11
+  }
+ },
+ "coverage": {
+  "gemma-2-2b": {
+   "rows": 48,
+   "rows_without_corpus_row": 0,
+   "pairs": 48,
+   "pairs_counted": 31,
+   "not_counted": {
+    "patient_probability_missing": 5,
+    "rewrite_probability_missing": 11,
+    "target_mismatch": 1
+   },
+   "clinical_side_between_runs": {
+    "n": 31,
+    "mean_diff": -0.0015,
+    "max_abs_diff": 0.029,
+    "n_abs_diff_over_1pp": 10
+   }
+  },
+  "gemma-3-4b-it": {
+   "rows": 350,
+   "rows_without_corpus_row": 0,
+   "pairs": 350,
+   "pairs_counted": 154,
+   "not_counted": {
+    "source_part_outside_membership": 196
+   },
+   "clinical_side_between_runs": {
+    "n": 154,
+    "mean_diff": 0.0004,
+    "max_abs_diff": 0.0477,
+    "n_abs_diff_over_1pp": 17
+   }
+  },
+  "qwen3-1.7b": {
+   "rows": 350,
+   "rows_without_corpus_row": 0,
+   "pairs": 350,
+   "pairs_counted": 290,
+   "not_counted": {
+    "source_part_outside_membership": 60
+   },
+   "clinical_side_between_runs": {
+    "n": 290,
+    "mean_diff": 0.0,
+    "max_abs_diff": 0.0,
+    "n_abs_diff_over_1pp": 0
+   }
   }
  },
  "lens_recovery": {
-  "_": "Lens view of translation, gemma-2-2b, EXPLORATORY (phrases predate amendment 2 adoption): formation = readable for 2 consecutive layers in the top-8 window, per the adopted counting rules.",
-  "n_paired": 377,
-  "patient_never_formed": 159,
+  "_": "Lens view of translation, gemma-2-2b, EXPLORATORY (phrases predate amendment 2 adoption): formation = readable for 2 consecutive layers in the top-8 window, per the adopted counting rules. Each source pair is counted once; repeat_readouts are further lens pulls of a counted pair.",
+  "n_paired": 352,
+  "patient_never_formed": 162,
   "recovered_to_formed": 43,
-  "formed_both": 195,
-  "lost_by_translation": 23
+  "formed_both": 178,
+  "lost_by_translation": 12,
+  "repeat_readouts": 352,
+  "repeat_readouts_disagreeing": 0,
+  "sealed_holdout": 0
  },
  "_provenance": {
   "generator": "scripts/translation_scale.py",
-  "engine_sha": "6884692f0a15+dirty",
-  "generated_utc": "2026-08-29T12:56:40Z"
+  "engine_sha": "c4977138b6ff",
+  "generated_utc": "2026-12-12T03:54:46Z"
  }
 }
