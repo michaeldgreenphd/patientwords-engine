@@ -1,12 +1,15 @@
 # Plan: internal mechanisms behind going along and over-redirecting in health conversations
 
 Written 2026-12-13 for the owner's review, and revised the same day after the owner's first review
-(six additions, listed at the end of section 1). **Status: plan only. Nothing in it has run, and it
+(six additions, listed at the end of section 1). The owner approved the plan on 2026-12-13 and
+allowed local runs with open models already on the owner's Mac for one night; paid and GPU stages
+still need their own approval. **Status of this document: plan only. Nothing in it has run, and it
 authorizes nothing.** No model was called, no weights or sparse autoencoders were downloaded, and
 no job was fired to write it. Every stage that calls a model or costs money is listed in section 12
 with its own approval gate.
 
-Working name: **Redirection Balance** (slug `redirection`). Working paper title: "Going along and
+Name: **thoughtsonai-interpretability** (the owner's choice, 2026-12-13; folder slug `redirection`
+in the paths proposed below). Working paper title: "Going along and
 over-redirecting in health conversations: one internal mechanism or two?"
 
 How to read the status words. **Verified**: read in the named source on 2026-12-13. **Measured**:
@@ -526,7 +529,7 @@ commit to pin.
 
 1. Where the work lives: pilot records with the local harness, shared text-only parts in the
    engine (recommended), or one new repository for everything.
-2. The name.
+2. The name: decided on 2026-12-13, thoughtsonai-interpretability.
 3. The confirmation model: Gemma 3 4B IT (recommended) or Gemma 2 9B IT.
 4. The human double-coded subsample: size (200 proposed) and who codes.
 5. Health topic: a third coding pass (recommended) or a fixed list.
