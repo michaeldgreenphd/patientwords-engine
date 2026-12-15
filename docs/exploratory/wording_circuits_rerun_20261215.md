@@ -1,8 +1,8 @@
 # Which positions carry the wording change? (exploratory rerun)
 
-- D15 passed the early term check. D15 has these first and last holding layers (term 0 to 15, intervening span none, final position none).
+- D15 passed the early term check. The first and last holding layers for D15 were as follows (term 0 to 15, intervening span none, final position none).
 - D16 did not run. I20 did not run.
-- B2 has these first and last holding layers (final position none). The median barrier-specific share was 0.985 (10 of 12 at or above 0.50).
+- No layer held at the final position for B2. The median barrier-specific share was 0.985 (10 of 12 at or above 0.50).
 - B1 did not run.
 - We skipped odd layers in the intervening span and all head searches. No results arrived for D16, B1, I20.
 
@@ -44,7 +44,7 @@ We measured 12 frames. The small-gap rule excluded 2 (frames 2, 9) from recovery
 
 The median barrier-specific share for ` doctor` was **0.985 (10 of 12 at or above 0.50)**. The median share associated with inserting ordinary text was 0.015.
 Using only original clauses gave 0.871 (9 of 12 at or above 0.50). The shortened third clause was needed in 12 of 12 frames.
-Keeping only gaps of at least 0.05 in magnitude gave 1.006 (10 of 10 at or above 0.50). The barrier increased the probability in 1 frames. Ratios can be unstable near zero.
+Keeping only gaps of at least 0.05 in magnitude gave 1.006 (10 of 10 at or above 0.50). The barrier increased the probability in one frame. Ratios can be unstable near zero.
 
 The median probability was 0.698 without an insertion, 0.308 with the barrier and 0.644 with the median ordinary insertion. The shares use the paired changes within each frame.
 

@@ -129,6 +129,16 @@ case because it already showed a gap in the screen. No heads are being tested.
   difference between the first screen and the new D15 baseline was 0.110 nats.
   A nat is the unit of the distribution gap. No frame crossed the gap floor.
   The cause of the difference is unknown. Each ratio uses its own worker's baseline.
+- The tokenizer found only clauses 4 and 5 matched B2 in all 12 frames. As fixed
+  before measurement, I added a shortened version of clause 8 as the third filler.
+  The median barrier-specific share was 0.985 with three fillers and 0.871 with
+  the two originals alone. The count reaching half was 10 of 12 and 9 of 12,
+  respectively. These are comparisons with these particular clauses.
+- I kept all nonzero gaps in the descriptive share. Two small gaps dropped from
+  the B2 layer and attention ratios. The barrier increased the named probability
+  in one frame. No final layer held. Blocking all layers gave a median paired
+  difference of 0.374 relative to the original gap. All 48 pairs had zero
+  attention on the blocked tokens. B2 also used individual replays.
 
 ### Rerun minutes
 
@@ -139,6 +149,7 @@ The next request reserves its worker timeout plus 20 minutes for setup and colle
 | Run | Setup | Worker | Collection | Used | Total | Left |
 |---|---:|---:|---:|---:|---:|---:|
 | [D15](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49567981488) | 1 | 121 | 2 | 124 | 793 | 407 |
+| [B2](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49595926087) | 1 | 51 | 1 | 53 | 846 | 354 |
 
 ### Rerun checks
 

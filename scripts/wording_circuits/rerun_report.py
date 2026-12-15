@@ -63,8 +63,12 @@ class Summary:
     def overview(self) -> str:
         if not self.rows:
             return f"{self.cid} did not run."
+        if not self.missing() and not any(self.holding(s) for s in sites(self.cid)):
+            if self.cid in BARRIERS:
+                return f"No layer held at the final position for {self.cid}."
+            return f"No layer held at any tested position for {self.cid}."
         ends = ", ".join(f"{LABELS[s]} {self.bounds(s)}" for s in sites(self.cid))
-        return f"{self.cid} has these first and last holding layers ({ends})."
+        return f"The first and last holding layers for {self.cid} were as follows ({ends})."
 
 
 def share_summary(rows: list[Row], field: str = "barrier_share") -> str:
@@ -142,13 +146,14 @@ def alternatives(c: Summary, case: Case) -> list[str]:
 def barrier(c: Summary, case: Case) -> list[str]:
     start = case["answer_starts"][0]
     reversed_count = sum(float(r["gap"]) < 0 for r in c.base)
+    reversals = "one frame" if reversed_count == 1 else f"{reversed_count} frames"
     shortened = sum(len(json.loads(r["matches"])) == 2 and len(json.loads(r["fillers"])) == 3 for r in c.base)
     lines = [f"The median barrier-specific share for `{start}` was **{share_summary(c.base)}**. "
              f"The median share associated with inserting ordinary text was {mid(c.base, 'insertion_share')}.",
              f"Using only original clauses gave {share_summary(c.base, 'original_share')}. "
              f"The shortened third clause was needed in {shortened} of {len(c.base)} frames.",
              f"Keeping only gaps of at least 0.05 in magnitude gave {share_summary(c.kept())}. "
-             f"The barrier increased the probability in {reversed_count} frames. Ratios can be unstable near zero.",
+             f"The barrier increased the probability in {reversals}. Ratios can be unstable near zero.",
              "", f"The median probability was {mid(c.base, 'ref_mass')} without an insertion, "
              f"{mid(c.base, 'changed_mass')} with the barrier and {mid(c.base, 'filler_median')} "
              "with the median ordinary insertion. The shares use the paired changes within each frame.",
@@ -244,8 +249,9 @@ def render_rerun(rows: list[Row], bank: dict[str, Case], digest: str) -> tuple[s
         if c.cells:
             figures[f"rerun_{cid}"] = figure(cid, c.cells, rerun=True)
             lines.extend(["", f"![{cid} median recovery and specific recovery by layer]({PATH}/figures/rerun_{cid}.svg)"])
+    measured = "one measured case" if len(by_case) == 1 else f"{len(by_case)} measured cases"
     lines.extend(["", "## Coverage, deviations and source", "",
-                  f"The CSV contains {len(rows)} rows across {len(by_case)} measured cases. The "
+                  f"The CSV contains {len(rows)} rows across {measured}. The "
                   "[fixed plan](wording_circuits_rerun_plan_20261215.md#deviations) records the runner limit "
                   "and the shortened filler option. Only even intervening layers were scheduled. "
                   "No attention heads were searched.", "",
