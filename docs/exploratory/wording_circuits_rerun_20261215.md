@@ -1,10 +1,10 @@
 # Which positions carry the wording change? (exploratory rerun)
 
 - D15 passed the early term check. The first and last holding layers for D15 were as follows (term 0 to 15, intervening span none, final position none).
-- D16 did not run. I20 did not run.
+- The first and last holding layers for D16 were as follows (term 2 to 5, intervening span none, final position none). I20 did not run.
 - No layer held at the final position for B2. The median barrier-specific share was 0.985 (10 of 12 at or above 0.50).
 - B1 did not run.
-- We skipped odd layers in the intervening span and all head searches. No results arrived for D16, B1, I20.
+- We skipped odd layers in the intervening span and all head searches. No results arrived for B1, I20.
 
 ## How to read the tests
 
@@ -94,7 +94,22 @@ The two maximum counts can occur at different layers. A layer must pass both tes
 
 ## D16 · dope sick → in opioid withdrawal
 
-No measurements are available. This case has no result.
+We measured 12 frames. The small-gap rule excluded 2 (frames 3, 5) from recovery ratios.
+
+The median summed probability was 0.160 in the reference and 0.002 after the swap. The median paired gap was 0.159.
+No token matched ` bup`. We used no substitute.
+
+| Position | Complete layers | First | Last | Every holding layer | Most recovery passes | Most specific passes |
+|---|---:|---:|---:|---|---:|---:|
+| Term | 26 of 26 | 2 | 5 | 2, 3, 4, 5 | 10 | 10 |
+| Intervening span | 13 of 13 | — | — | None | 0 | 1 |
+| Final position | 26 of 26 | — | — | None | 10 | 8 |
+
+The two maximum counts can occur at different layers. A layer must pass both tests itself.
+
+The number of intervening tokens copied varied by donor (same frame 6 to 14, next reference 6 to 14, next changed 6 to 14).
+
+![D16 median recovery and specific recovery by layer](../../data/exploratory/wording_circuits/figures/rerun_D16.svg)
 
 ## B1 · and I have no money and no ride → no insertion
 
@@ -106,8 +121,8 @@ No measurements are available. This case has no result.
 
 ## Coverage, deviations and source
 
-The CSV contains 1164 rows across 2 measured cases. The [fixed plan](wording_circuits_rerun_plan_20261215.md#deviations) records the runner limit and the shortened filler option. Only even intervening layers were scheduled. No attention heads were searched.
+The CSV contains 1956 rows across 3 measured cases. The [fixed plan](wording_circuits_rerun_plan_20261215.md#deviations) records the runner limit and the shortened filler option. Only even intervening layers were scheduled. No attention heads were searched.
 
 The base rows give token positions and unmodified results. Each layer row gives the three raw probabilities or KL values and the number of copied tokens for each donor. Attention rows record the blocked results and measured maxima. See the [handoff](wording_circuits_handoff_20261214.md) for job times and checks.
 
-The [source CSV](../../data/exploratory/wording_circuits/rerun_stage2.csv) has SHA-256 checksum `6caa5ca0dc8f6e68bb8d7da7f6f0bae259086cbb9bb1be3e784e3455d19ab19f`.
+The [source CSV](../../data/exploratory/wording_circuits/rerun_stage2.csv) has SHA-256 checksum `58512f885a8a767af19fa6287df8b1b2f16117612e3d3c653820d32722de062e`.
