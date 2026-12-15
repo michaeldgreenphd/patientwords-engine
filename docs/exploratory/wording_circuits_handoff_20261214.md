@@ -95,3 +95,62 @@ The [quick path](../../verify.md#quick-path) passed all 125 tests with the compa
 ## What I would run next
 
 On a larger base model I would first retest B2 with a token-matched filler and attention blocking, alongside B1, D16 and the I20 negative control. I would use fresh frames reviewed for equivalence and for whether the next token can identify a care choice. I would check the model's vocabulary for every named start before running, keep the same thresholds, compare depth as a fraction of the layers and require a passing unrelated control before testing heads.
+
+## December 15, 2026 exploratory rerun
+
+The [rerun plan](wording_circuits_rerun_plan_20261215.md) was fixed at
+[2e18fe9c](https://github.com/michaeldgreenphd/patientwords-engine/commit/2e18fe9c070ad287dbdaf888b4b5614074e4eda7) before the first new request.
+The [rerun report](wording_circuits_rerun_20261215.md) uses the
+[separate CSV](../../data/exploratory/wording_circuits/rerun_stage2.csv).
+The earlier handoff above describes the first run. All measurements here use
+the same base Gemma-2-2B in bfloat16 on the same model-written frames.
+The sentences have no clinical review. The original files remain unchanged.
+
+### What the new comparison tests
+
+Each changed prompt receives a copy from its own reference. Two further copies
+come from the next frame, once with the reference wording and once with the
+changed wording. Specific recovery measures the benefit of restoring the
+wording in that donor while keeping its sentence fixed. I20 is a comparison
+case because it already showed a gap in the screen. No heads are being tested.
+
+### Deviations and choices
+
+- The slowest worker in the first run took 119 minutes. The estimated 990 minutes
+  for every layer exceeded the 531 available. I used even layers only for the
+  intervening span. I kept all layers at the term and final position.
+- I fixed the early check at layers 0–8 and left both thresholds and the denominator
+  unchanged. D15 passed at the term from layer 0 through 15. The intervening
+  span and the final position did not pass. At most seven frames passed specific
+  recovery at any one final layer.
+- I checked a faster way to reuse the part before the patch. D15 exceeded the
+  fixed 0.0001 error tolerance at every site, so all recorded D15 predictions
+  used individual copies with the verified first-run restart. The largest absolute
+  difference between the first screen and the new D15 baseline was 0.110 nats.
+  A nat is the unit of the distribution gap. No frame crossed the gap floor.
+  The cause of the difference is unknown. Each ratio uses its own worker's baseline.
+
+### Rerun minutes
+
+Each job is rounded up separately from its start to completion. The total includes
+the first 669 minutes and excludes pull request checks. The limit is 1,200 minutes.
+The next request reserves its worker timeout plus 20 minutes for setup and collection.
+
+| Run | Setup | Worker | Collection | Used | Total | Left |
+|---|---:|---:|---:|---:|---:|---:|
+| [D15](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49567981488) | 1 | 121 | 2 | 124 | 793 | 407 |
+
+### Rerun checks
+
+At [7d1dc195](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49567994669)
+the hosted standalone suite passed 8,376 tests and skipped 194. The paired job
+passed 8,538 and skipped 32 with site `9ae2db0b`. Its four gates and the browser
+boundary passed. The local suite with site `58b5d299` passed 8,536 tests and skipped
+34. Two browser checks needed an explicit browser path. The default temporary
+directory has a Git marker that made two preview tests reject their fixtures.
+With Chromium and an isolated temporary directory, both files passed all 88 tests.
+The local contract, claims and seal checks passed and all 23 pages loaded.
+
+I separately recomputed the alignment, both recovery ratios, layer counts and
+the checksum from the CSV. The first run's plan, reports, cases and three CSVs
+match the original commit byte for byte.
