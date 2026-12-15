@@ -7,7 +7,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import Any
 
-from . import Row
+from . import COUNT, Row
 from .hooks import residual
 from .readout import Readout, divergence
 from .replay import finish, replace
@@ -81,7 +81,7 @@ def shared_prefix(trial: Trial, entry: Callable[..., Any]) -> dict[int, Any]:
 
 
 def batched(model: Any, trial: Trial, concat: Callable[..., Any], entry: Callable[..., Any],
-            layers: list[int]) -> Iterator[tuple[int, Any]]:
+            layers: list[int], *, last_only: bool = False) -> Iterator[tuple[int, Any]]:
     """Each batch row has exactly one patch. No row can attend to another row."""
     past = shared_prefix(trial, entry)
     cut = trial.positions["dst"]
@@ -107,25 +107,26 @@ def batched(model: Any, trial: Trial, concat: Callable[..., Any], entry: Callabl
         for layer in layers:
             end = model.run_with_hooks(changed_suffix(layer), past_kv_cache=past, start_at_layer=layer + 1,
                                        stop_at_layer=26, fwd_hooks=[])
-            yield layer, project(model, end)
+            yield layer, end[:, -1:].clone() if last_only else project(model, end)
 
 
-def fast_predictions(model: Any, trial: Trial, layers: list[int]) -> Iterator[tuple[int, Any]]:
+def fast_predictions(model: Any, trial: Trial, layers: list[int], *,
+                     last_only: bool = False) -> Iterator[tuple[int, Any]]:
     """The model stack is installed only in the hosted worker."""
     import torch
     from transformer_lens.cache.key_value_cache_entry import TransformerLensKeyValueCacheEntry
 
-    yield from batched(model, trial, torch.cat, TransformerLensKeyValueCacheEntry, layers)
+    yield from batched(model, trial, torch.cat, TransformerLensKeyValueCacheEntry, layers, last_only=last_only)
 
 
 def whole_predictions(model: Any, trial: Trial, layers: list[int],
-                      concat: Callable[..., Any]) -> Iterator[tuple[int, Any]]:
+                      concat: Callable[..., Any], *, last_only: bool = False) -> Iterator[tuple[int, Any]]:
     """Keep the entire prompt in each independent batch row, without a prefix cache."""
     for layer in layers:
         original = trial.target.state[residual(layer)]
         states = concat([trial.copy(original.clone(), layer, i) for i in range(len(SOURCES))])
         end = model.run_with_hooks(states, start_at_layer=layer + 1, stop_at_layer=26, fwd_hooks=[])
-        yield layer, project(model, end)
+        yield layer, end[:, -1:].clone() if last_only else project(model, end)
 
 
 def compare(model: Any, trial: Trial, read: Readout, ref: Any, concat: Callable[..., Any] | None = None) -> Row:
@@ -241,6 +242,27 @@ def by_layer(model: Any, trials: list[Trial], read: Readout, checks: Row,
         else:
             yield from score_by_layer(model, trials, read, checks, layers, concat)
             return
+    if first.site != "final" and concat is not None and (prefix or whole) and len(trials) == COUNT:
+        def ends(trial: Trial, steps: list[int]) -> Iterator[tuple[int, Any]]:
+            if prefix:
+                return fast_predictions(model, trial, steps, last_only=True)
+            return whole_predictions(model, trial, steps, concat, last_only=True)
+
+        try:
+            check = check_joint_scores(model, first, read, len(trials), ends, concat)
+        except (AttributeError, TypeError, RuntimeError, ValueError, AssertionError) as exc:
+            check = dict(enabled=False, reason=type(exc).__name__)
+        checks[first.site]["joint_scores"] = check
+        print("Joint score check", first.site, check, flush=True)
+        if check["enabled"]:
+            states = [ends(t, layers) for t in trials]
+            for layer in layers:
+                step = [next(stream) for stream in states]
+                if any(i != layer for i, _ in step):
+                    raise ValueError("Incomplete layer for joint scoring")
+                logp = project(model, concat([x for _, x in step]))
+                yield from scored_rows(trials, read, layer, logp)
+            return
     streams = [predictions(model, trial, read, trial.sources[0].logp, checks, layers, whole) for trial in trials]
     for layer in layers:
         for j, stream in enumerate(streams):
@@ -264,11 +286,47 @@ def score_by_layer(model: Any, trials: list[Trial], read: Readout, checks: Row, 
         if projection["enabled"]:
             ends = [trial.last_state(model, layer, i) for trial in trials for i in range(len(SOURCES))]
             logp = project(model, concat(ends))
-        for j, trial in enumerate(trials):
-            ref = trial.sources[0].logp
-            if projection["enabled"]:
-                start = j * len(SOURCES)
-                yield j, layer, {key: value(read, ref, logp[start + i]) for i, key in enumerate(SOURCES)}
-            else:
+            yield from scored_rows(trials, read, layer, logp)
+        else:
+            for j, trial in enumerate(trials):
+                ref = trial.sources[0].logp
                 yield j, layer, {key: value(read, ref, trial.individual(model, layer, i))
                                  for i, key in enumerate(SOURCES)}
+
+
+def scored_rows(trials: list[Trial], read: Readout, layer: int, logp: Any) -> Iterator[tuple[int, int, Row]]:
+    for j, trial in enumerate(trials):
+        ref = trial.sources[0].logp
+        start = j * len(SOURCES)
+        yield j, layer, {key: value(read, ref, logp[start + i]) for i, key in enumerate(SOURCES)}
+
+
+def check_joint_scores(model: Any, first: Trial, read: Readout, count: int,
+                       ends: Callable[..., Any], concat: Callable[..., Any]) -> Row:
+    """Check the complete path with the same scoring width used for all frames."""
+    layers = [0, 12, SITES[first.site][-1]]
+    separate = joint = 0.0
+    checks = []
+    ref = first.sources[0].logp
+    for i, (layer, state) in enumerate(ends(first, layers)):
+        expected = first.individual(model, layer, i)
+        start = time.perf_counter()
+        per_frame = project(model, state)
+        separate += time.perf_counter() - start
+        start = time.perf_counter()
+        batch = project(model, concat([state] * count))
+        joint += time.perf_counter() - start
+        # Check every row against separate scoring. Also compare the planned
+        # donor to its fully individual prediction, including the block replay.
+        error = delta = 0.0
+        for j in range(len(SOURCES)):
+            copies = batch[j::len(SOURCES)]
+            for reference in ([per_frame[j], expected] if j == i else [per_frame[j]]):
+                error = max(error, (copies.exp() - reference.exp()).abs().max().item())
+                target = value(read, ref, reference)
+                delta = max(delta, max(abs(value(read, ref, actual) - target) for actual in copies))
+        checks.append(dict(layer=layer, donor=SOURCES[i], probability_error=error, readout_error=delta))
+    valid = ([r["layer"] for r in checks] == layers
+             and all(max(r["probability_error"], r["readout_error"]) <= 1e-4 for r in checks))
+    return dict(enabled=valid and joint < count * separate, checks=checks, batch_seconds=joint,
+                per_frame_seconds=separate, size=count * len(SOURCES))

@@ -5,7 +5,7 @@ from __future__ import annotations
 from html import escape
 from math import ceil, copysign, log10
 
-from . import Row
+from . import COUNT, Row
 
 
 def scale(value: float) -> float:
@@ -43,7 +43,8 @@ def figure(cid: str, cells: list[Row], *, rerun: bool = False) -> str:
     transform = float if linear else scale
     note = ("All panels use the same linear scale." if linear else
             "Outside the range from minus to plus one hundred percent, the vertical scale is logarithmic.")
-    height = 104 + 300 * len(sites)
+    partial = rerun and any(c.get("n", COUNT) < COUNT for c in cells)
+    height = 104 + 300 * len(sites) + (24 if partial else 0)
     ink = "#1e3037"
     axis = "#95a4a5"
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 {height}" width="840" height="{height}">',
@@ -101,6 +102,15 @@ def figure(cid: str, cells: list[Row], *, rerun: bool = False) -> str:
                     active = False
                     continue
                 x, y = xy(layer, value)
+                n = subset[layer].get("n", COUNT)
+                if rerun and n < COUNT:
+                    active = False
+                    dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="white" stroke="{color}" '
+                                f'stroke-width="2.4"><title>{name} · layer {layer} · {value:.0%} · '
+                                f'{n} of {COUNT} frames</title></circle>')
+                    if last is None:
+                        last = (x, y)
+                    continue
                 path.append(f'{"L" if active else "M"}{x:.1f} {y:.1f}')
                 active = True
                 last = (x, y)
@@ -121,6 +131,8 @@ def figure(cid: str, cells: list[Row], *, rerun: bool = False) -> str:
             label(670, y + dy + 6, name, color, 21)
     note = ("A negative specific value favors the donor with the changed wording." if rerun
             else "Negative values mean the patch widened the gap.")
+    if partial:
+        label(20, height - 54, f"Hollow points have fewer than {COUNT} frames and cannot establish a holding layer.")
     label(20, height - 30, note, size=18)
     footer = ("Counts across frames determine which layers hold. The lines show medians." if linear
               else "Beyond ±100%, every tick marks a tenfold change.")

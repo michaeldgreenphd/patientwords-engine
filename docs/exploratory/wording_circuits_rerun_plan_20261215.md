@@ -226,3 +226,22 @@ and proceed to I20. Save the worker count after each new row. For final
 positions also test scoring the whole group of independent last states at
 once. Compare with individual predictions at the original three test layers.
 Return to the previous scoring method if the same 0.0001 tolerance fails.
+
+### December 15, 2026 at 22:59 UTC
+
+The [baseline check](../../data/exploratory/wording_circuits/status/49666159026-rerun-B1.json)
+found different fingerprints on the second set of unmodified B1 runs. It
+stopped before any further copies. The worker saved the two checksums but
+did not record the size or cause of the mismatch. Keep the 194 B1 rows
+unchanged. Draw no conclusion about the incomplete layers.
+
+The check used eight more minutes, leaving 78. I20 is the last comparison.
+Its 2,364 predictions would take 219.1 minutes at the original 119-minute
+rate. Reserve 58 minutes for the worker plus 20 for setup and collection.
+Keep the term, final position and intervening span in that order. Retain
+the same donors, thresholds and even layers for the span. When independent
+copies can run in a batch, also check whether scoring the 12 frames together
+saves time. Compare all scores to separate scoring at three sampled layers
+and check the planned donor against a fully individual replay at each one.
+Require the same 0.0001 tolerance and a measured time saving. Preserve any
+partial coverage and return the request to offline mode during collection.

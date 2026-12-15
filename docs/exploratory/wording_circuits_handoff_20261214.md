@@ -183,6 +183,15 @@ case because it already showed a gap in the screen. No heads are being tested.
   two frames. I reserved 20 worker minutes to fill the 178 missing cells only
   if all 12 baselines match exactly. I kept all completed rows and required
   each added row to record the repeated baseline and its own origin.
+- The [continuation](../../data/exploratory/wording_circuits/status/49666159026-rerun-B1.json)
+  found different checksums for the saved and repeated B1 baselines. It did
+  not measure any further layers. The check establishes a mismatch but cannot
+  locate its cause or size. I kept the first worker's 194 rows intact.
+  Hollow points mark partial layers and cannot count toward a decision.
+- The original estimate for I20 with even intervening layers was 219.1 minutes.
+  After the continuation 78 minutes remained. I reserved 58 for I20 with
+  20 for the other two jobs. This final request also checks whether sharing
+  the last scoring operation across frames is accurate and faster.
 
 ### Rerun minutes
 
@@ -198,6 +207,7 @@ The next request reserves its worker timeout plus 20 minutes for setup and colle
 | [B1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49635741568) | 1 | 48 | 1 | 50 | 1022 | 178 |
 | [B1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49645863346) | 1 | 47 | 1 | 49 | 1071 | 129 |
 | [B1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49656952096) | 1 | 41 | 1 | 43 | 1114 | 86 |
+| [B1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49666159026) | 1 | 5 | 2 | 8 | 1122 | 78 |
 
 ### Rerun checks
 

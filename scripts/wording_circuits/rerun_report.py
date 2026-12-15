@@ -302,8 +302,8 @@ def render_rerun(rows: list[Row], bank: dict[str, Case], digest: str) -> tuple[s
         lines.extend(table(c))
         if c.cells:
             if any(r["n"] < COUNT for r in c.cells):
-                lines.extend(["", "The figure includes partial layers using the available frames. "
-                              "Only complete layers count in the table."])
+                lines.extend(["", "Hollow points show medians for incomplete layers, using only the available "
+                              "frames. Only complete layers count in the table."])
             figures[f"rerun_{cid}"] = figure(cid, c.cells, rerun=True)
             lines.extend(["", f"![{cid} median recovery and specific recovery by layer]({PATH}/figures/rerun_{cid}.svg)"])
     measured = "one measured case" if len(by_case) == 1 else f"{len(by_case)} measured cases"

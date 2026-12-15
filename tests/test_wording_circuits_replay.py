@@ -307,3 +307,56 @@ def test_continuation_requires_identical_baselines_and_only_adds_missing_layers(
     write_csv(path, RERUN, [*recorded, dict(rows[0], changed_span="[]")])
     with pytest.raises(ValueError, match="exact frame"):
         read_csv(RERUN, tmp_path)
+
+
+@pytest.mark.parametrize("site", ["term", "middle"])
+@pytest.mark.parametrize("prefix,mode", [(True, "fast"), (False, "fast"), (True, "slow"), (False, "changed")])
+def test_joint_scores_validate_full_path_and_preserve_every_source(monkeypatch: pytest.MonkeyPatch, site: str,
+                                                                   prefix: bool, mode: str) -> None:
+    from scripts.wording_circuits import COUNT
+
+    model = Causal()
+    trials = [Trial.at(model.arm(12, 4, i), (model.arm(13, 5, 30 + i), model.arm(11, 7, i + 2),
+                                              model.arm(9, 5, i + 3)), site) for i in range(COUNT)]
+    read = Readout(model, {})
+    checks = {site: dict(enabled=prefix)}
+    project = replay.project
+
+    def score(model: Causal, end: Tensor) -> Tensor:
+        batch = project(model, end)
+        if len(batch) == 3 * COUNT and mode == "changed":
+            batch[-1] = batch[0]
+        return batch
+
+    def fast(model: Causal, trial: Trial, layers: list[int], **kwargs: Any) -> Any:
+        return batched(model, trial, concat, entry, layers, **kwargs)
+
+    ticks = iter(([] if prefix else [0, 1, 2, 3]) + [0, 1, 2, 16 if mode == "slow" else 3] * 3)
+    monkeypatch.setattr(replay, "time", SimpleNamespace(perf_counter=lambda: next(ticks)))
+    monkeypatch.setattr(replay, "project", score)
+    monkeypatch.setattr(replay, "fast_predictions", fast)
+    results = list(replay.by_layer(model, trials, read, checks, concat))
+    assert len(results) == len(SITES[site]) * COUNT
+    for j, layer, values in results:
+        trial = trials[j]
+        ref = trial.sources[0].logp
+        expected = {key: replay.value(read, ref, trial.individual(model, layer, i))
+                    for i, key in enumerate(replay.SOURCES)}
+        assert values == pytest.approx(expected, abs=1e-7)
+    assert checks[site]["joint_scores"]["size"] == COUNT * 3
+    assert checks[site]["joint_scores"]["enabled"] == (mode == "fast")
+
+
+def test_incomplete_layers_have_hollow_points_and_break_the_line() -> None:
+    from xml.etree import ElementTree
+
+    from scripts.wording_circuits.figure import figure
+
+    cells = [dict(site="final", layer=i, median=.25, specific=.5, n=2 if i == 1 else 12) for i in range(3)]
+    drawing = figure("B1", cells, rerun=True)
+    root = ElementTree.fromstring(drawing)
+    circles = root.findall('.//{*}circle[@fill="white"]')
+    assert len(circles) == 2 and "Hollow points" in drawing
+    assert "2 of 12 frames" in drawing
+    assert all(p.attrib["d"].count("M") == 2 and "L" not in p.attrib["d"]
+               for p in root.findall('.//{*}path[@stroke-linejoin]'))

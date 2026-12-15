@@ -172,7 +172,7 @@ For the final position, no measurements arrived for layers 0, 1, 2, 3, 4, 5, 6, 
 
 For the final position, coverage was partial at layer 14 (2 of 12 frames).
 
-The figure includes partial layers using the available frames. Only complete layers count in the table.
+Hollow points show medians for incomplete layers, using only the available frames. Only complete layers count in the table.
 
 ![B1 median recovery and specific recovery by layer](../../data/exploratory/wording_circuits/figures/rerun_B1.svg)
 
