@@ -178,3 +178,27 @@ separately projecting only the final position to the vocabulary. Compare each
 with a full patched pass at layers 0, 12 and 25 on I20. Enable an optimization
 only if its maximum absolute probability error is at most 0.0001 at all three.
 The layer sites, token positions, model precision and decision rules stay fixed.
+
+### December 15, 2026 at 02:01 UTC
+
+[The repeat smoke](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49441072519) passed in both precisions.
+Bfloat16 averaged 3.312 seconds per forward pass on a different runner. The three
+resumed predictions agreed exactly with the full passes. Scoring the last position
+alone differed by at most 0.000000008 in probability. Use both optimizations and
+retain the original numerical checks. The model's vocabulary split the unavailable
+start into two pieces. It has no single piece with that prefix.
+
+| Test | Passes | Minutes at the repeat speed | Minutes allowing for reuse |
+|---|---|---|---|
+| Full screen | 1,296 | 71.5 | 71.5 |
+| Each screen worker | 432 | 23.8 | 23.8 |
+| Term case | 1,284 | 70.9 | 43.2 |
+| Barrier case | 720 | 39.7 | 25.9 |
+| Head case with six layers and I20 | 1,152 | 63.6 | 63.6 |
+| Optional route with six layers | 348 | 19.2 | 19.2 |
+| Optional fresh check | 138 | 7.6 | 7.6 |
+
+The three sampled restarts averaged 1.980 seconds. The term estimate uses 36 full
+and 1,248 resumed passes. The barrier estimate uses 96 full and 624 resumed passes.
+These are scheduling estimates. Speeds varied markedly between machines. Request all
+36 cases, with a 115-minute limit per screen worker to cover the slower timing.

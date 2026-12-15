@@ -10,9 +10,11 @@ The [plan](wording_circuits_plan_20261214.md) and cases were fixed at [edba09f1]
 
 Both models loaded at the pinned revision in [the first smoke run](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49438509923). Bfloat16 took 195.57 seconds to load, peaked at 15,462,560 KiB and averaged 10.815 seconds over 20 forward passes. Float32 took 220.55 seconds to load, peaked at 14,643,012 KiB and averaged 9.138 seconds over 20 passes. Both had zero maximum probability error for the three identity tests. The subsequent vocabulary audit stopped both workers because one D16 start has no single-token match. This was a vocabulary check failure after loading. Neither job ran a screen.
 
+The [repeat smoke](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49441072519) passed. Bfloat16 loaded in 168.66 seconds with a peak of 15,579,924 KiB and averaged 3.312 seconds per pass over 20 passes. Float32 loaded in 181.46 seconds with a peak of 14,970,392 KiB and averaged 18.533 seconds per pass over 20 passes. Peak memory is the process high-water mark in kibibytes. The three maximum probability errors were again zero for each precision. The printed inventory included `attn.hook_attn_scores`, `attn.hook_pattern`, `attn.hook_z` and the block input and output hooks at all 26 layers. The model has eight heads per layer. Float32 was used for timing and checks only.
+
 ## Screen
 
-The screen has no measured rows yet. No swap can be classified from the motivating examples.
+The full screen was requested in three parallel jobs after the repeat smoke passed. No outcome is available in this entry yet.
 
 ## Layers
 
@@ -40,8 +42,9 @@ I counted each job from start through completion, rounded up to a whole minute. 
 | [Offline setup and first test run](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49437893279) | 3 | 3 |
 | [Offline check after the test fix](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49438173927) | 3 | 6 |
 | [Parallel smoke and vocabulary audit](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49438509923) | 20 | 26 |
+| [Repeat smoke and numerical agreement](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49441072519) | 19 | 45 |
 
-The workflow used 26 runner minutes in total.
+The workflow used 45 runner minutes in total.
 
 ## Software checks
 
