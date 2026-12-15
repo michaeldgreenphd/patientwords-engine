@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -109,3 +110,106 @@ def test_failed_probability_check_returns_to_individual_runs(monkeypatch: pytest
     assert list(predictions(model, trial, read, baseline, checks)) == expected
     assert not checks["term"]["enabled"]
     assert checks["term"]["checks"][1]["probability_error"] > 1e-4
+
+
+@pytest.mark.parametrize("site", SITES)
+@pytest.mark.parametrize("mode", ["projection", "failed", "slow", "prefix", "whole"])
+def test_layer_order_and_projection_check_on_independent_donors(monkeypatch: pytest.MonkeyPatch, site: str,
+                                                              mode: str) -> None:
+    model = Causal()
+    read = Readout(model, {})
+    trials = [Trial.at(model.arm(12, 4, i), (model.arm(13, 5, 30 + i), model.arm(11, 7, i + 2),
+                                              model.arm(9, 5, i + 3)), site) for i in range(3)]
+    expected = [list(predictions(model, t, read, t.sources[0].logp, {site: dict(enabled=False)})) for t in trials]
+    checks = {site: dict(enabled=mode == "prefix")}
+
+    def join(parts: list[Tensor]) -> Tensor:
+        result = concat(parts)
+        if mode == "failed":
+            result[-1] = result[0]
+            result[0] = result[1]
+        return result
+
+    # Control timing independently of the computer running the tests.
+    ticks = iter([0, 1 if mode == "whole" else 4, 5, 6, 7, 8, 9, 20 if mode == "slow" else 10])
+    monkeypatch.setattr(replay, "time", SimpleNamespace(perf_counter=lambda: next(ticks)))
+    monkeypatch.setattr(replay, "fast_predictions", lambda m, t, ls: batched(m, t, concat, entry, ls))
+    result = list(replay.by_layer(model, trials, read, checks, join))
+    layers = list(SITES[site])
+    if site == "final":
+        layers.reverse()
+    assert [(j, layer) for j, layer, _ in result] == [(j, layer) for layer in layers for j in range(3)]
+    for j, layer, values in result:
+        assert values == pytest.approx(dict(expected[j])[layer], abs=1e-7)
+    if mode != "prefix":
+        assert checks[site]["whole_prompt"]["enabled"] == (mode == "whole")
+    if mode in ("prefix", "whole"):
+        assert "projection_only" not in checks[site]
+    else:
+        check = checks[site]["projection_only"]
+        assert check["enabled"] == (mode == "projection")
+        assert check["size"] == 9
+        assert [r["layer"] for r in check["checks"]] == [0, 12, SITES[site][-1]]
+        if mode == "failed":
+            assert check["checks"][-1]["probability_error"] > .0001
+
+
+@pytest.mark.parametrize("cid", ["I20", "B1"])
+def test_last_cases_prioritize_whole_layers_with_unchanged_scalar_results(cid: str) -> None:
+    from test_wording_circuits_rerun import NamedHooks, discover
+
+    from scripts.wording_circuits import CONTROL, COUNT, cases
+    from scripts.wording_circuits.rerun import measure_frame, pair, rerun_case
+    from scripts.wording_circuits.transfer import donor
+
+    case = cases()[cid]
+    model = NamedHooks()
+    names = discover(model)
+    rows = list(rerun_case(model, case, names, {}))
+    before = COUNT if cid == CONTROL else 5 * COUNT
+    assert [r["frame"] for r in rows[:before] if r["site"] == "base"] == list(range(1, COUNT + 1))
+    assert all(r["site"] in ("base", "attention") for r in rows[:before])
+    order = ("term", "final", "middle") if cid == CONTROL else ("final",)
+    cells = [(site, layer) for site in order for layer in (SITES[site][::-1] if site == "final" else SITES[site])]
+    assert [(r["site"], r["layer"]) for r in rows[before:]] == [cell for cell in cells for _ in range(COUNT)]
+    ordinary = []
+    for f in range(1, COUNT + 1):
+        ordinary.extend(measure_frame(model, case, f, pair(model, case, f), pair(model, case, donor(f)),
+                                      Readout(model, case), names, {}))
+
+    def index(row: Row) -> tuple[int, str, str]:
+        return row["frame"], row["site"], str(row["layer"])
+
+    assert sorted(ordinary, key=index) == sorted(rows, key=index)
+
+
+def test_only_the_last_exploratory_case_is_parked_during_collection(tmp_path: Path,
+                                                                   monkeypatch: pytest.MonkeyPatch) -> None:
+    import json
+
+    from scripts.wording_circuits import collect
+    from scripts.wording_circuits.request import work_items
+    from scripts.wording_circuits.transfer import ORDER
+
+    monkeypatch.setattr(collect, "DATA", tmp_path)
+    path = tmp_path / "run_request.json"
+    for cid in ORDER[:-1]:
+        collect.park_last_request(dict(case_ids=[cid]), "123")
+        assert not path.exists()
+    collect.park_last_request(dict(case_ids=[ORDER[-1]], minutes_before=1100), "124")
+    config = json.loads(path.read_text())
+    assert config["status"] == "exploratory" and config["stage"] == "park"
+    assert config["minutes_before"] == 1100 and "124" in config["note"]
+    assert work_items(config) == [dict(label="park", ids=[], dtype="none")]
+
+
+def test_partial_coverage_distinguishes_missing_and_incomplete_layers() -> None:
+    from scripts.wording_circuits.rerun_report import Summary, table
+
+    rows = [dict(site="final", layer=i, frame=f, recovery=.4, specific=.15)
+            for i in range(26) if i != 1 for f in range(1, 13 if i else 6)]
+    measured = Summary.build("B1", rows)
+    text = "\n".join(table(measured))
+    assert "24 of 26" in text and "Incomplete" in text
+    assert "no measurements arrived for layer 1." in text and "partial at layer 0 (5 of 12 frames)" in text
+    assert "no complete layer tests" in Summary.build("B1", rows[:5]).overview()

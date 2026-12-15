@@ -95,7 +95,7 @@ def execute(item: Row, path: Path, stats: Row) -> None:
                 elif stage == "stage2":
                     measurements = layer_case(model, case, bank, names, windows=config.get("windows", True))
                 elif stage == "rerun":
-                    measurements = rerun_case(model, case, names, stats, set(item["skip"]))
+                    measurements = rerun_case(model, case, names, stats, set(item["skip"]), torch.cat)
                 elif stage == "stage3":
                     measurements = localize(model, case, bank[CONTROL], names, layer_choices()[cid])
                 else:

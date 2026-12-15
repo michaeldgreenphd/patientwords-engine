@@ -156,6 +156,13 @@ case because it already showed a gap in the screen. No heads are being tested.
   stopped during inference. GitHub had no worker log or artifact, and the
   collector recorded zero new rows. I charged every job and requested the
   missing case again without changing its design or replacing any observation.
+- The [second B1 worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49645863346/job/152905147569)
+  also stopped during inference. Both collectors recorded zero B1 rows. Neither
+  worker reached the upload step. The second request used 49 minutes, leaving
+  129 in total. I limited the next B1 worker to 42 minutes and put the matched
+  insertions and paired attention tests first. The last two cases now finish
+  each layer across frames before moving on. This protects complete comparisons
+  if time runs out. The planned thresholds and donor pairs still apply.
 
 ### Rerun minutes
 
@@ -169,6 +176,7 @@ The next request reserves its worker timeout plus 20 minutes for setup and colle
 | [B2](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49595926087) | 1 | 51 | 1 | 53 | 846 | 354 |
 | [D16](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49608957787) | 1 | 124 | 1 | 126 | 972 | 228 |
 | [B1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49635741568) | 1 | 48 | 1 | 50 | 1022 | 178 |
+| [B1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49645863346) | 1 | 47 | 1 | 49 | 1071 | 129 |
 
 ### Rerun checks
 

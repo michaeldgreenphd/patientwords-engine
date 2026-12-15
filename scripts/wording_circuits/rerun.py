@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import json
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import Any
 
-from . import COUNT, DATA, Case, Row, prompts
+from . import CONTROL, COUNT, DATA, Case, Row, prompts
 from .hooks import block, matching_fillers, residual, token_span
-from .intervene import KV, Arm, Trial, predictions
+from .intervene import KV, Arm, Trial, by_layer, predictions
 from .measure import cached, run
 from .readout import Readout, compact
 from .records import COMMON, FIELDS
@@ -84,10 +84,9 @@ def masks(model: Any, target: Arm, first: Any, read: Readout, names: dict[str, l
                    **blocked_effects(gap, read.mass(target.logp), filler, masked, masked_filler))
 
 
-def measure_frame(model: Any, case: Case, frame: int, own: tuple[Arm, Arm], other: tuple[Arm, Arm],
-                  read: Readout, names: dict[str, list[str]], checks: Row) -> Iterator[Row]:
+def baseline_rows(cid: str, frame: int, own: tuple[Arm, Arm], read: Readout) -> tuple[Row, Row]:
+    """Separate repeated CSV fields from the one-time unmodified values."""
     ref, target = own
-    cid = case["id"]
     gap = read.contrast(ref.logp, target.logp)
     mass = read.mass(target.logp) if read.selected else None
     metric = "mass" if read.selected else "KL"
@@ -96,6 +95,18 @@ def measure_frame(model: Any, case: Case, frame: int, own: tuple[Arm, Arm], othe
     baseline = dict(site="base", layer="", ref_length=ref.layout.length, changed_length=target.layout.length,
                     ref_span=compact(ref.layout.span), changed_span=compact(target.layout.span),
                     ref_starts=compact(read.answers(ref.logp)), changed_starts=compact(read.answers(target.logp)))
+    return common, baseline
+
+
+def patch_row(common: Row, trial: Trial, layer: int, values: Row) -> Row:
+    ratios = effects(common["metric"], common["gap"], common["changed_mass"], **values)
+    return dict(common, site=trial.site, layer=layer, **trial.positions, **values, **ratios)
+
+
+def unpatched(model: Any, case: Case, target: Arm, read: Readout, names: dict[str, list[str]],
+              common: Row, baseline: Row) -> Iterator[Row]:
+    """Keep the no-copy measurements and paired masks together for each frame."""
+    cid, frame, gap = case["id"], common["frame"], common["gap"]
     first = None
     if cid in BARRIERS:
         detail, first = fillers(model, case, frame, target, read, gap)
@@ -106,16 +117,42 @@ def measure_frame(model: Any, case: Case, frame: int, own: tuple[Arm, Arm], othe
         for match in masks(model, target, first, read, names, gap, filler):
             yield common | match
 
-    for site in sites(cid):
+
+def measure_frame(model: Any, case: Case, frame: int, own: tuple[Arm, Arm], other: tuple[Arm, Arm],
+                  read: Readout, names: dict[str, list[str]], checks: Row) -> Iterator[Row]:
+    ref, target = own
+    common, baseline = baseline_rows(case["id"], frame, own, read)
+    yield from unpatched(model, case, target, read, names, common, baseline)
+    for site in sites(case["id"]):
         trial = Trial.at(target, (ref, *other), site)
         for layer, values in predictions(model, trial, read, ref.logp, checks):
-            yield dict(common, site=site, layer=layer, **trial.positions, **values,
-                       **effects(metric, gap, mass, **values))
+            yield patch_row(common, trial, layer, values)
+
+
+def layer_first(model: Any, case: Case, names: dict[str, list[str]], read: Readout, checks: Row,
+                skip: set[int], concat: Callable[..., Any] | None) -> Iterator[Row]:
+    """Measure the insertion controls first, then finish whole layers across all frames."""
+    pairs = {i: pair(model, case, i) for i in range(1, COUNT + 1)}
+    frames = [i for i in pairs if i not in skip]
+    common = []
+    for i in frames:
+        fields, baseline = baseline_rows(case["id"], i, pairs[i], read)
+        common.append(fields)
+        yield from unpatched(model, case, pairs[i][1], read, names, fields, baseline)
+    order = ("final",) if case["id"] in BARRIERS else ("term", "final", "middle")
+    for site in order:
+        trials = [Trial.at(pairs[i][1], (pairs[i][0], *pairs[donor(i)]), site) for i in frames]
+        start = time.perf_counter()
+        for j, layer, values in by_layer(model, trials, read, checks, concat):
+            yield patch_row(common[j], trials[j], layer, values)
+            if j == len(trials) - 1:
+                print(case["id"], site, layer, "seconds", round(time.perf_counter() - start, 3), flush=True)
+                start = time.perf_counter()
 
 
 def rerun_case(model: Any, case: Case, names: dict[str, list[str]], stats: Row,
-               skip: set[int] | None = None) -> Iterator[Row]:
-    """Keep only the first and two adjacent pairs in memory for cyclic donors."""
+               skip: set[int] | None = None, concat: Callable[..., Any] | None = None) -> Iterator[Row]:
+    """Use rolling pairs for the initial cases and complete layers first for the last two."""
     read = Readout(model, case)
     checks: Row = {}
     stats["cross_frame_checks"] = checks
@@ -123,6 +160,9 @@ def rerun_case(model: Any, case: Case, names: dict[str, list[str]], stats: Row,
                                 and getattr(model, "wording_last_only", False)
                                 and not getattr(model.cfg, "use_qk_norm", False)
                                 and all(k in model.hook_dict for pair_keys in KV for k in pair_keys))
+    if case["id"] in ("B1", CONTROL):
+        yield from layer_first(model, case, names, read, checks, skip or set(), concat)
+        return
     first = current = pair(model, case, 1)
     for frame in range(1, COUNT + 1):
         start = time.perf_counter()

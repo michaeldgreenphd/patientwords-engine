@@ -60,6 +60,8 @@ class Summary:
             return f"No layer held at any tested position for {self.cid}."
         held = [s for s in sites(self.cid) if self.holding(s)]
         if not held:
+            if not any(r["n"] == COUNT for r in self.cells):
+                return f"{self.cid} has no complete layer tests."
             return f"{self.cid} has no holding layer in its completed tests."
         qualifiers = []
         for site in held:
@@ -116,6 +118,16 @@ def table(c: Summary) -> list[str]:
         lines.append(f"| {LABELS[site].capitalize()} | {len(cells)} of {len(SITES[site])} | {first} | {last} | "
                      f"{listing} | {peaks[0]} | {peaks[1]} |")
     lines.extend(["", "The two maximum counts can occur at different layers. A layer must pass both tests itself."])
+    if c.missing():
+        for site in sites(c.cid):
+            observed = {r["layer"]: r["n"] for r in c.cells if r["site"] == site}
+            missing = [str(i) for i in SITES[site] if i not in observed]
+            unfinished = [f"layer {i} ({n} of {COUNT} frames)" for i, n in sorted(observed.items()) if n < COUNT]
+            if missing:
+                lines.extend(["", f"For the {LABELS[site]}, no measurements arrived for "
+                              + ("layer " if len(missing) == 1 else "layers ") + ", ".join(missing) + "."])
+            if unfinished:
+                lines.extend(["", f"For the {LABELS[site]}, coverage was partial at " + ", ".join(unfinished) + "."])
     spans = [r for r in c.rows if r["site"] == "middle"]
     if spans:
         parts = []
@@ -289,6 +301,9 @@ def render_rerun(rows: list[Row], bank: dict[str, Case], digest: str) -> tuple[s
             lines.extend(["### Did copying the final position transfer the change?", ""])
         lines.extend(table(c))
         if c.cells:
+            if any(r["n"] < COUNT for r in c.cells):
+                lines.extend(["", "The figure includes partial layers using the available frames. "
+                              "Only complete layers count in the table."])
             figures[f"rerun_{cid}"] = figure(cid, c.cells, rerun=True)
             lines.extend(["", f"![{cid} median recovery and specific recovery by layer]({PATH}/figures/rerun_{cid}.svg)"])
     measured = "one measured case" if len(by_case) == 1 else f"{len(by_case)} measured cases"

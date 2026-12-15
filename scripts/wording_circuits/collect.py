@@ -11,7 +11,7 @@ from . import COUNT, DATA, STAGES, Row, cases
 from .records import read_csv, write_csv
 from .report import COVERAGE, sync
 from .request import RUN_STAGES, request, work_items
-from .transfer import RERUN, planned
+from .transfer import ORDER, RERUN, planned
 from .worker import save
 
 
@@ -52,6 +52,16 @@ def combine_missing(stage: str, previous: list[Row], incoming: list[Row], covera
     rows.sort(key=lambda row: (row["case"], int(row["frame"])))
     complete = enough(stage, rows, dict(config, case_ids=coverage["case_ids"]))
     return rows, dict(coverage, partial=not complete, note=coverage["note"] + " " + config["note"])
+
+
+def park_last_request(config: Row, run: str) -> None:
+    """Leave the last exploratory run offline in its collection commit, without another job."""
+    if config["case_ids"] == [ORDER[-1]]:
+        save(DATA / "run_request.json", dict(
+            status="exploratory", stage="park", case_ids=[], timeout=5, minutes_before=config["minutes_before"],
+            note=f"Offline after run {run}. Minutes before refers to the start of that request. "
+                 "The handoff records the actual total including collection."
+        ))
 
 
 def main() -> None:
@@ -102,6 +112,7 @@ def main() -> None:
     save(folder / f"{run}-request.json", stats)
     if stage == "rerun":
         sync(check=False, rerun_only=True)
+        park_last_request(config, run)
         print("Collected", stats["rows"], "rerun observations. Partial:", partial)
         return
     state = json.loads(COVERAGE.read_text(encoding="utf-8")) if COVERAGE.exists() else {"status": "exploratory"}

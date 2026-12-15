@@ -10,7 +10,7 @@ from typing import Any
 from . import Row
 from .hooks import residual
 from .readout import Readout, divergence
-from .replay import replace
+from .replay import finish, replace
 from .transfer import SITES, SOURCES, Layout, alignment
 
 # Both hooks at every layer were printed in the bfloat16 smoke job 152190417580.
@@ -45,6 +45,12 @@ class Trial:
         state[0, dst:dst + n] = self.sources[index].state[residual(layer)][0, src:src + n]
         return state
 
+    def last_state(self, model: Any, layer: int, index: int) -> Any:
+        """Run each remaining block independently and keep only its final prediction site."""
+        state = self.copy(self.target.state[residual(layer)].clone(), layer, index)
+        end = model.run_with_hooks(state, start_at_layer=layer + 1, stop_at_layer=26, fwd_hooks=[])
+        return end[:, -1:].clone()
+
     def individual(self, model: Any, layer: int, index: int) -> Any:
         def write(state: Any, hook: Any = None) -> Any:
             return self.copy(state, layer, index)
@@ -54,6 +60,12 @@ class Trial:
 
 def value(read: Readout, ref: Any, logp: Any) -> float:
     return read.mass(logp) if read.selected else divergence(ref, logp)
+
+
+def project(model: Any, end: Any) -> Any:
+    """Keep the pinned model's own normalization and vocabulary projection."""
+    logits = model.run_with_hooks(end[:, -1:].contiguous(), start_at_layer=26, fwd_hooks=[])
+    return logits[:, -1, :].float().log_softmax(dim=-1)
 
 
 def shared_prefix(trial: Trial, entry: Callable[..., Any]) -> dict[int, Any]:
@@ -78,10 +90,6 @@ def batched(model: Any, trial: Trial, concat: Callable[..., Any], entry: Callabl
         suffix = trial.target.state[residual(layer)][:, cut:]
         return concat([trial.copy(suffix.clone(), layer, i, cut) for i in range(len(SOURCES))])
 
-    def score(end: Any) -> Any:
-        logits = model.run_with_hooks(end[:, -1:].contiguous(), start_at_layer=26, fwd_hooks=[])
-        return logits[:, -1, :].float().log_softmax(dim=-1)
-
     if trial.site == "final":
         # Only one token can still change. At each block, advance all earlier
         # trials by one block before introducing three fresh post-block copies.
@@ -93,12 +101,12 @@ def batched(model: Any, trial: Trial, concat: Callable[..., Any], entry: Callabl
         # Bound the memory needed for vocabulary projection.
         for layer in layers:
             first = layer * len(SOURCES)
-            yield layer, score(active[first:first + len(SOURCES)])
+            yield layer, project(model, active[first:first + len(SOURCES)])
     else:
         for layer in layers:
             end = model.run_with_hooks(changed_suffix(layer), past_kv_cache=past, start_at_layer=layer + 1,
                                        stop_at_layer=26, fwd_hooks=[])
-            yield layer, score(end)
+            yield layer, project(model, end)
 
 
 def fast_predictions(model: Any, trial: Trial, layers: list[int]) -> Iterator[tuple[int, Any]]:
@@ -109,11 +117,22 @@ def fast_predictions(model: Any, trial: Trial, layers: list[int]) -> Iterator[tu
     yield from batched(model, trial, torch.cat, TransformerLensKeyValueCacheEntry, layers)
 
 
-def compare(model: Any, trial: Trial, read: Readout, ref: Any) -> Row:
+def whole_predictions(model: Any, trial: Trial, layers: list[int],
+                      concat: Callable[..., Any]) -> Iterator[tuple[int, Any]]:
+    """Keep the entire prompt in each independent batch row, without a prefix cache."""
+    for layer in layers:
+        original = trial.target.state[residual(layer)]
+        states = concat([trial.copy(original.clone(), layer, i) for i in range(len(SOURCES))])
+        end = model.run_with_hooks(states, start_at_layer=layer + 1, stop_at_layer=26, fwd_hooks=[])
+        yield layer, project(model, end)
+
+
+def compare(model: Any, trial: Trial, read: Readout, ref: Any, concat: Callable[..., Any] | None = None) -> Row:
     """Check all three donor roles across early, middle and late interventions."""
     layers = [0, 12, SITES[trial.site][-1]]
     start = time.perf_counter()
-    test = list(fast_predictions(model, trial, layers))
+    test = list(fast_predictions(model, trial, layers) if concat is None
+                else whole_predictions(model, trial, layers, concat))
     seconds = time.perf_counter() - start
     if [layer for layer, _ in test] != layers:
         raise ValueError("Missing replay check")
@@ -129,8 +148,8 @@ def compare(model: Any, trial: Trial, read: Readout, ref: Any) -> Row:
                 checks=checks, batch_seconds=seconds, individual_seconds=time.perf_counter() - start)
 
 
-def predictions(model: Any, trial: Trial, read: Readout, ref: Any, checks: Row) -> Iterator[tuple[int, Row]]:
-    """Use a checked shortcut per site, otherwise repeat the original scalar procedure."""
+def prefix_check(model: Any, trial: Trial, read: Readout, ref: Any, checks: Row) -> bool:
+    """Evaluate a site's numerical checks just once, before recording its predictions."""
     site = trial.site
     if site not in checks:
         check: Row = dict(enabled=False, reason="No verified prefix cache")
@@ -143,11 +162,98 @@ def predictions(model: Any, trial: Trial, read: Readout, ref: Any, checks: Row) 
                 print("Prefix check unavailable", site, type(exc).__name__, flush=True)
         checks[site] = check
         print("Replay check", site, check, flush=True)
-    layers = list(SITES[site])
-    if checks[site]["enabled"]:
-        for layer, batch in fast_predictions(model, trial, layers):
+    return checks[site]["enabled"]
+
+
+def predictions(model: Any, trial: Trial, read: Readout, ref: Any, checks: Row,
+                layers: list[int] | None = None, concat: Callable[..., Any] | None = None) -> Iterator[tuple[int, Row]]:
+    """Use a checked shortcut per site, otherwise repeat the original scalar procedure."""
+    if layers is None:
+        layers = list(SITES[trial.site])
+    if prefix_check(model, trial, read, ref, checks) or concat is not None:
+        batches = (fast_predictions(model, trial, layers) if concat is None
+                   else whole_predictions(model, trial, layers, concat))
+        for layer, batch in batches:
             yield layer, {key: value(read, ref, batch[i]) for i, key in enumerate(SOURCES)}
     else:
         for layer in layers:
             yield layer, {key: value(read, ref, trial.individual(model, layer, i))
                           for i, key in enumerate(SOURCES)}
+
+
+def check_projection(model: Any, trial: Trial, read: Readout, count: int, concat: Callable[..., Any]) -> Row:
+    """Test only the last scoring operation, at the exact batch size to be used."""
+    layers = (0, 12, SITES[trial.site][-1])
+    ends = [trial.last_state(model, layer, i) for i, layer in enumerate(layers)]
+    start = time.perf_counter()
+    singles = [finish(model, x) for x in ends]
+    individual_seconds = time.perf_counter() - start
+    start = time.perf_counter()
+    batch = project(model, concat(ends * count))
+    batch_seconds = time.perf_counter() - start
+    ref = trial.sources[0].logp
+    checks = []
+    for i, expected in enumerate(singles):
+        copies = batch[i::len(SOURCES)]
+        error = (copies.exp() - expected.exp()).abs().max().item()
+        delta = max(abs(value(read, ref, actual) - value(read, ref, expected)) for actual in copies)
+        checks.append(dict(layer=layers[i], donor=SOURCES[i], probability_error=error, readout_error=delta))
+    valid = all(max(c["probability_error"], c["readout_error"]) <= 1e-4 for c in checks)
+    return dict(enabled=valid and batch_seconds < individual_seconds * count, checks=checks,
+                batch_seconds=batch_seconds, individual_seconds=individual_seconds, size=len(batch))
+
+
+def by_layer(model: Any, trials: list[Trial], read: Readout, checks: Row,
+             concat: Callable[..., Any] | None) -> Iterator[tuple[int, int, Row]]:
+    """Run a whole layer across frames before the next one, preserving independent donor runs."""
+    first = trials[0]
+    layers = list(SITES[first.site])
+    if first.site == "final":
+        layers.reverse()  # Later interventions leave fewer blocks to run.
+    prefix = prefix_check(model, first, read, first.sources[0].logp, checks)
+    whole = None
+    if (not prefix and concat is not None and getattr(model, "wording_resume", False)
+            and getattr(model, "wording_last_only", False)):
+        try:
+            check = compare(model, first, read, first.sources[0].logp, concat)
+            check["enabled"] &= check["batch_seconds"] < len(SOURCES) * check["individual_seconds"]
+        except (AttributeError, TypeError, RuntimeError, ValueError, AssertionError) as exc:
+            check = dict(enabled=False, reason=type(exc).__name__)
+        checks[first.site]["whole_prompt"] = check
+        print("Whole prompt check", first.site, check, flush=True)
+        if check["enabled"]:
+            whole = concat
+        else:
+            yield from score_by_layer(model, trials, read, checks, layers, concat)
+            return
+    streams = [predictions(model, trial, read, trial.sources[0].logp, checks, layers, whole) for trial in trials]
+    for layer in layers:
+        for j, stream in enumerate(streams):
+            measured, values = next(stream)
+            if measured != layer:
+                raise ValueError("Mismatched layer order")
+            yield j, layer, values
+
+
+def score_by_layer(model: Any, trials: list[Trial], read: Readout, checks: Row, layers: list[int],
+                   concat: Callable[..., Any]) -> Iterator[tuple[int, int, Row]]:
+    """On a failed transformer batch check, try sharing only the final scoring operation."""
+    first = trials[0]
+    try:
+        projection = check_projection(model, first, read, len(trials), concat)
+    except (AttributeError, TypeError, RuntimeError, ValueError, AssertionError) as exc:
+        projection = dict(enabled=False, reason=type(exc).__name__)
+    checks[first.site]["projection_only"] = projection
+    print("Projection check", first.site, projection, flush=True)
+    for layer in layers:
+        if projection["enabled"]:
+            ends = [trial.last_state(model, layer, i) for trial in trials for i in range(len(SOURCES))]
+            logp = project(model, concat(ends))
+        for j, trial in enumerate(trials):
+            ref = trial.sources[0].logp
+            if projection["enabled"]:
+                start = j * len(SOURCES)
+                yield j, layer, {key: value(read, ref, logp[start + i]) for i, key in enumerate(SOURCES)}
+            else:
+                yield j, layer, {key: value(read, ref, trial.individual(model, layer, i))
+                                 for i, key in enumerate(SOURCES)}

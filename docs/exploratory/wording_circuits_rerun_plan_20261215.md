@@ -176,3 +176,28 @@ B1 alone with the same 120-minute worker limit. The earlier 119-minute worker
 implies 101.2 minutes for this design. The completed B2 worker took 51 minutes.
 The failed request cost 50 minutes, leaving 178. Reserve 140 including setup
 and collection, then use actual elapsed minutes to budget I20.
+
+### December 15, 2026 at 21:53 UTC
+
+The [second B1 request](../../data/exploratory/wording_circuits/status/49645863346-request.json)
+also returned no measurements. Its three jobs used 49 minutes. The two B1
+workers stopped during inference after 48 and 47 rounded minutes. Their
+collectors ran, but neither worker uploaded a status file. The cause is unknown.
+
+With 129 minutes left, try B1 once more with a 42-minute worker limit and
+the same 90-second upload reserve. This is shorter than the 101.2-minute
+estimate from the original run and the 51 minutes that B2 took. Reserve
+62 minutes including setup and collection. Keep all 12 frames. Measure
+the filler and paired attention tests before the layer tests. For B1 and
+I20 finish each layer across frames before starting the next. Work backwards
+at the final position, where later copies need fewer blocks to finish.
+For I20 try the term first, then the final position, then the intervening
+span. Work forwards at the term and in the span.
+
+If reusing the unchanged prefix fails its comparison, also check a batch
+of three full prompts with independent copies. If that fails, run the
+remaining blocks individually and check whether the last vocabulary scores
+can be calculated together. For each option compare the same three layers
+and donors against individual results on the first frame. Keep the 0.0001
+tolerance on probabilities and the main measure. Use the individual method
+if none passes. Keep any partial rows and identify untested layers explicitly.
