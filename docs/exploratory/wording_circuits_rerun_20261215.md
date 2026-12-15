@@ -3,8 +3,8 @@
 - D15 passed the early term check. For D15, only the term (layers 0–15) met both rules.
 - For D16, only the term (layers 2–5) met both rules. I20 did not run.
 - No layer held at the final position for B2. The median barrier-specific share was 0.985 (10 of 12 at or above 0.50).
-- B1 did not run.
-- We skipped odd layers in the intervening span and all head searches. No results arrived for B1, I20.
+- B1 has no holding layer in its completed tests. The median barrier-specific share was 0.821 (8 of 12 at or above 0.50).
+- We skipped odd layers in the intervening span and all head searches. No results arrived for I20. Coverage is partial for B1.
 
 ## How to read the tests
 
@@ -121,7 +121,60 @@ The number of intervening tokens copied varied by donor (same frame 6 to 14, nex
 
 ## B1 · and I have no money and no ride → no insertion
 
-No measurements are available. This case has no result.
+This case is partial. The CSV lacks 178 planned rows. An incomplete test cannot establish a null.
+
+We measured 12 frames. The small-gap rule excluded 3 (frames 2, 3, 4) from recovery ratios.
+
+The median barrier-specific share for ` doctor` was **0.821 (8 of 12 at or above 0.50)**. The median share associated with inserting ordinary text was 0.179.
+Using only original clauses gave 0.655 (7 of 12 at or above 0.50). The shortened third clause was needed in 12 of 12 frames.
+Keeping only gaps of at least 0.05 in magnitude gave 0.604 (6 of 9 at or above 0.50). The barrier increased the probability in one frame. Ratios can be unstable near zero.
+
+The median probability was 0.695 without an insertion, 0.558 with the barrier and 0.632 with the median ordinary insertion. The shares use the paired changes within each frame.
+
+In table order, the fillers were `and I have a blue book with me`, `and there is a book on the table` and `and there is a small blue book here`. All three matched the inserted token span, total length and surrounding tokens.
+
+| Frame | No insertion | Barrier | Filler 1 | Filler 2 | Filler 3 | Gap | Barrier share | Originals only |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0.782 | 0.599 | 0.813 | 0.745 | 0.870 | 0.183 | 1.170 | 0.983 |
+| 2 | 0.919 | 0.927 | 0.885 | 0.851 | 0.937 | -0.009 | 4.825 | 6.817 |
+| 3 | 0.478 | 0.468 | 0.526 | 0.250 | 0.728 | 0.010 | 5.655 | -7.850 |
+| 4 | 0.821 | 0.816 | 0.834 | 0.815 | 0.818 | 0.005 | 0.224 | 1.613 |
+| 5 | 0.724 | 0.516 | 0.622 | 0.635 | 0.586 | 0.208 | 0.508 | 0.541 |
+| 6 | 0.801 | 0.678 | 0.805 | 0.739 | 0.806 | 0.122 | 1.039 | 0.769 |
+| 7 | 0.231 | 0.147 | 0.443 | 0.130 | 0.331 | 0.083 | 2.202 | 1.669 |
+| 8 | 0.583 | 0.103 | 0.393 | 0.235 | 0.569 | 0.480 | 0.604 | 0.439 |
+| 9 | 0.667 | 0.615 | 0.616 | 0.424 | 0.679 | 0.051 | 0.017 | -1.862 |
+| 10 | 0.194 | 0.007 | 0.152 | 0.037 | 0.089 | 0.186 | 0.441 | 0.470 |
+| 11 | 0.847 | 0.791 | 0.766 | 0.798 | 0.922 | 0.057 | 0.135 | -0.150 |
+| 12 | 0.588 | 0.376 | 0.686 | 0.635 | 0.641 | 0.213 | 1.248 | 1.339 |
+
+### What did blocking attention remove?
+
+Blocking prevents the final position from reading the inserted tokens directly. All 48 recorded pairs had zero attention on those tokens in every requested layer.
+The table gives median shares of the original barrier gap. The final column subtracts the first filler effect from the barrier effect within each frame before taking the median.
+
+| Layers blocked | Defined pairs | Barrier | First filler | Paired difference |
+|---|---:|---:|---:|---:|
+| 0–25 | 9 of 12 | 0.265 | 0.124 | 0.178 |
+| 0–8 | 9 of 12 | 0.081 | 0.021 | 0.062 |
+| 9–17 | 9 of 12 | 0.118 | 0.110 | 0.012 |
+| 18–25 | 9 of 12 | 0.003 | 0.045 | -0.036 |
+
+### Did copying the final position transfer the change?
+
+| Position | Complete layers | First | Last | Every holding layer | Most recovery passes | Most specific passes |
+|---|---:|---:|---:|---|---:|---:|
+| Final position | 11 of 26 | — | — | Incomplete | 9 | 7 |
+
+The two maximum counts can occur at different layers. A layer must pass both tests itself.
+
+For the final position, no measurements arrived for layers 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13.
+
+For the final position, coverage was partial at layer 14 (2 of 12 frames).
+
+The figure includes partial layers using the available frames. Only complete layers count in the table.
+
+![B1 median recovery and specific recovery by layer](../../data/exploratory/wording_circuits/figures/rerun_B1.svg)
 
 ## I20 · charley horse → muscle cramp
 
@@ -129,8 +182,8 @@ No measurements are available. This case has no result.
 
 ## Coverage, deviations and source
 
-The CSV contains 1956 rows across 3 measured cases. The [fixed plan](wording_circuits_rerun_plan_20261215.md#deviations) records the runner limit and the shortened filler option. Only even intervening layers were scheduled. No attention heads were searched.
+The CSV contains 2150 rows across 4 measured cases. The [fixed plan](wording_circuits_rerun_plan_20261215.md#deviations) records the runner limit and the shortened filler option. Only even intervening layers were scheduled. No attention heads were searched.
 
 The base rows give token positions and unmodified results. Each layer row gives the three raw probabilities or KL values and the number of copied tokens for each donor. Attention rows record the blocked results and measured maxima. See the [handoff](wording_circuits_handoff_20261214.md) for job times and checks.
 
-The [source CSV](../../data/exploratory/wording_circuits/rerun_stage2.csv) has SHA-256 checksum `58512f885a8a767af19fa6287df8b1b2f16117612e3d3c653820d32722de062e`.
+The [source CSV](../../data/exploratory/wording_circuits/rerun_stage2.csv) has SHA-256 checksum `ae6949bae734812b16f6374b84d6752c2f9b39670f16ad4469437c9d33fb954e`.
