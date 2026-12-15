@@ -1,0 +1,110 @@
+{
+  "status": "exploratory",
+  "run": "49567981488",
+  "stage": "rerun",
+  "commit": "7d1dc1956eef3de3cc1b145fa4e234cc22840550",
+  "item": {
+    "label": "rerun-D15",
+    "ids": [
+      "D15"
+    ],
+    "dtype": "bfloat16",
+    "skip": []
+  },
+  "rows": 792,
+  "model": "google/gemma-2-2b",
+  "pinned": "c5ebcd40d208330abc697524c919956e692655cf",
+  "dtype": "bfloat16",
+  "python": "3.11.18",
+  "versions": {
+    "torch": "2.13.0+cpu",
+    "transformers": "5.14.1",
+    "transformer-lens": "3.5.1",
+    "accelerate": "1.14.0"
+  },
+  "load_seconds": 161.959298159,
+  "peak_kib": 15534200,
+  "revision": "c5ebcd40d208330abc697524c919956e692655cf",
+  "layers": 26,
+  "heads": 8,
+  "resume": true,
+  "last_only": true,
+  "cross_frame_checks": {
+    "term": {
+      "enabled": false,
+      "checks": [
+        {
+          "layer": 0,
+          "donor": "same",
+          "probability_error": 0.012033693492412567,
+          "readout_error": 0.005048043053288549
+        },
+        {
+          "layer": 12,
+          "donor": "clean",
+          "probability_error": 0.0007979730144143105,
+          "readout_error": 0.00037302329887091423
+        },
+        {
+          "layer": 25,
+          "donor": "corrupt",
+          "probability_error": 0.0,
+          "readout_error": 0.0
+        }
+      ],
+      "batch_seconds": 9.052708911999986,
+      "individual_seconds": 9.027883903000031
+    },
+    "middle": {
+      "enabled": false,
+      "checks": [
+        {
+          "layer": 0,
+          "donor": "same",
+          "probability_error": 0.0061616189777851105,
+          "readout_error": 0.006323064948335677
+        },
+        {
+          "layer": 12,
+          "donor": "clean",
+          "probability_error": 0.0190933495759964,
+          "readout_error": 0.005169112053030389
+        },
+        {
+          "layer": 24,
+          "donor": "corrupt",
+          "probability_error": 1.6055921150837094e-05,
+          "readout_error": 1.5154656031635128e-05
+        }
+      ],
+      "batch_seconds": 9.125528115999998,
+      "individual_seconds": 8.940901994000058
+    },
+    "final": {
+      "enabled": false,
+      "checks": [
+        {
+          "layer": 0,
+          "donor": "same",
+          "probability_error": 0.006024405360221863,
+          "readout_error": 0.006575468480820579
+        },
+        {
+          "layer": 12,
+          "donor": "clean",
+          "probability_error": 0.004123792052268982,
+          "readout_error": 0.005415609287033218
+        },
+        {
+          "layer": 25,
+          "donor": "corrupt",
+          "probability_error": 0.0,
+          "readout_error": 0.0
+        }
+      ],
+      "batch_seconds": 7.571488776000024,
+      "individual_seconds": 8.690900645000056
+    }
+  },
+  "outcome": "success"
+}

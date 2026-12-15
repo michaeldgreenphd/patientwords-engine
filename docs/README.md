@@ -152,6 +152,7 @@ guides*.
 |---|---|
 | [`docs/exploratory/wording_circuits_plan_20261214.md`](exploratory/wording_circuits_plan_20261214.md) | The exploratory plan fixes the wording comparisons and pass rules before measurement. |
 | [`docs/exploratory/wording_circuits_rerun_plan_20261215.md`](exploratory/wording_circuits_rerun_plan_20261215.md) | The exploratory rerun plan fixes how to compare donors and separate a barrier from the effect of adding a clause. |
+| [`docs/exploratory/wording_circuits_rerun_20261215.md`](exploratory/wording_circuits_rerun_20261215.md) | The exploratory rerun compares donors, equally long insertions and the effect of blocking attention. |
 | [`docs/exploratory/wording_circuits_handoff_20261214.md`](exploratory/wording_circuits_handoff_20261214.md) | The exploratory handoff records results, limits, runner time and next steps. |
 | [`docs/exploratory/wording_circuits_stage1_20261214.md`](exploratory/wording_circuits_stage1_20261214.md) | The exploratory screen compares wording changes with neutral edits. |
 | [`docs/exploratory/wording_circuits_stage2_20261214.md`](exploratory/wording_circuits_stage2_20261214.md) | The exploratory layer tests compare each patch with controls. |
