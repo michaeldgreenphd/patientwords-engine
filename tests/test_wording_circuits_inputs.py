@@ -167,6 +167,12 @@ def test_branch_filter_job_guards_action_pins_and_budget() -> None:
     assert all("!github.event.created" in job["if"] for job in doc["jobs"].values())
     assert all(re.search("@[a-f0-9]{40}$", step["uses"]) for job in doc["jobs"].values()
                for step in job["steps"] if "uses" in step)
+    steps = doc["jobs"]["measure"]["steps"]
+    assert steps[0]["env"]["JOB_MINUTES"] == "${{ needs.plan.outputs.timeout }}"
+    assert "JOB_MINUTES * 60 - 90" in steps[0]["run"]
+    run = next(step["run"] for step in steps if step.get("name") == "Run the pinned model")
+    assert "seconds_left < 1" in run and "timeout --signal=INT" in run
+    assert steps[-2]["if"] == steps[-1]["if"] == "always()"
     config = dict(stage="smoke", case_ids=[], timeout=30, minutes_before=0, status="exploratory")
     assert {i["dtype"] for i in work_items(config)} == {"bfloat16", "float32"}
     with pytest.raises(ValueError, match="budget"):
