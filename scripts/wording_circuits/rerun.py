@@ -1,0 +1,133 @@
+"""Run the exploratory cross-frame and matched-insertion tests on the pinned model."""
+
+from __future__ import annotations
+
+import json
+import time
+from collections.abc import Iterator
+from typing import Any
+
+from . import COUNT, DATA, Case, Row, prompts
+from .hooks import block, matching_fillers, residual, token_span
+from .intervene import KV, Arm, Trial, predictions
+from .measure import cached, run
+from .readout import Readout, compact
+from .records import COMMON, FIELDS
+from .transfer import (BARRIERS, RERUN, WINDOWS, Layout, blocked_effects, donor, effects, shares, sites)
+
+EMPTY = dict.fromkeys(FIELDS[RERUN][len(COMMON):])
+
+
+def filler_list() -> tuple[list[str], str]:
+    fixed = json.loads((DATA / "cases.json").read_text(encoding="utf-8"))["fillers"]
+    alt = json.loads((DATA / "rerun_fillers.json").read_text(encoding="utf-8"))
+    source = fixed[alt["source_index_one_based"] - 1]
+    short = source.replace(alt["remove_once"], "", 1)
+    if short != alt["shortened"] or short in fixed:
+        raise ValueError("Unexpected shortened clause")
+    return fixed, short
+
+
+def pair(model: Any, case: Case, frame: int) -> tuple[Arm, Arm]:
+    """Cache both baselines once, including exact token spans for later alignment."""
+    keys = [residual(i) for i in range(26)]
+    ref, changed, _ = prompts(case, frame)
+
+    def arm(text: str, term: str, extra: list[str]) -> Arm:
+        tokens = model.to_tokens(text)
+        span = token_span(model, case, frame, term, tokens) if term else []
+        logp, state = cached(model, tokens, keys + extra)
+        return Arm(tokens, Layout(len(tokens[0]), tuple(span)), logp, state)
+
+    extra = [k for names in KV for k in names] if getattr(model, "wording_prefix", False) else []
+    return arm(ref, case["clinical"], []), arm(changed, case["patient"], extra)
+
+
+def fillers(model: Any, case: Case, frame: int, target: Arm, read: Readout, gap: float) -> tuple[Row, Any]:
+    """Prefer unmodified originals and keep their estimate distinct from the three-way median."""
+    fixed, short = filler_list()
+    span = list(target.layout.span)
+    matches = list(matching_fillers(model, case, frame, target.tokens, span, fixed))
+    chosen = matches[:3]
+    if len(chosen) == 2:
+        chosen.extend(matching_fillers(model, case, frame, target.tokens, span, [short]))
+    results = []
+    for clause, tokens in chosen:
+        logp = run(model, tokens)
+        results.append(dict(clause=clause, length=len(tokens[0]), span=token_span(model, case, frame, clause, tokens),
+                            mass=read.mass(logp), starts=read.answers(logp)))
+    values = shares(gap, read.mass(target.logp), [r["mass"] for r in results], min(3, len(matches)))
+    detail = dict(matches=compact([fixed.index(s) + 1 for s, _ in matches]), fillers=compact(results), **values)
+    return detail, chosen[0][1] if chosen else None
+
+
+def masks(model: Any, target: Arm, first: Any, read: Readout, names: dict[str, list[str]],
+          gap: float, filler: float) -> Iterator[Row]:
+    """Compare matched masks and require that every selected layer was inspected."""
+    for start, end in WINDOWS:
+        layers = range(start, end + 1)
+
+        def measure(tokens: Any) -> tuple[Any, float]:
+            observed: dict[str, float] = {}
+            hooks = block(names, layers, list(target.layout.span), observed)
+            result = run(model, tokens, hooks)
+            if set(observed) != {names["pattern"][i] for i in layers}:
+                raise ValueError("A requested attention check did not run")
+            return result, max(observed.values())
+
+        a, maximum = measure(target.tokens)
+        b, filler_max = measure(first)
+        masked, masked_filler = read.mass(a), read.mass(b)
+        yield dict(site="attention", layer=f"{start}-{end}", masked=masked, masked_filler=masked_filler,
+                   masked_starts=compact(read.answers(a)), masked_filler_starts=compact(read.answers(b)),
+                   mask_max=maximum, filler_mask_max=filler_max, checked_layers=compact(list(layers)),
+                   **blocked_effects(gap, read.mass(target.logp), filler, masked, masked_filler))
+
+
+def measure_frame(model: Any, case: Case, frame: int, own: tuple[Arm, Arm], other: tuple[Arm, Arm],
+                  read: Readout, names: dict[str, list[str]], checks: Row) -> Iterator[Row]:
+    ref, target = own
+    cid = case["id"]
+    gap = read.contrast(ref.logp, target.logp)
+    mass = read.mass(target.logp) if read.selected else None
+    metric = "mass" if read.selected else "KL"
+    common = dict(EMPTY, case=cid, frame=frame, metric=metric, gap=gap, donor=donor(frame),
+                  ref_mass=read.mass(ref.logp) if read.selected else None, changed_mass=mass)
+    baseline = dict(site="base", layer="", ref_length=ref.layout.length, changed_length=target.layout.length,
+                    ref_span=compact(ref.layout.span), changed_span=compact(target.layout.span),
+                    ref_starts=compact(read.answers(ref.logp)), changed_starts=compact(read.answers(target.logp)))
+    first = None
+    if cid in BARRIERS:
+        detail, first = fillers(model, case, frame, target, read, gap)
+        baseline.update(detail)
+    yield common | baseline
+    if first is not None:
+        filler = json.loads(baseline["fillers"])[0]["mass"]
+        for match in masks(model, target, first, read, names, gap, filler):
+            yield common | match
+
+    for site in sites(cid):
+        trial = Trial.at(target, (ref, *other), site)
+        for layer, values in predictions(model, trial, read, ref.logp, checks):
+            yield dict(common, site=site, layer=layer, **trial.positions, **values,
+                       **effects(metric, gap, mass, **values))
+
+
+def rerun_case(model: Any, case: Case, names: dict[str, list[str]], stats: Row,
+               skip: set[int] | None = None) -> Iterator[Row]:
+    """Keep only the first and two adjacent pairs in memory for cyclic donors."""
+    read = Readout(model, case)
+    checks: Row = {}
+    stats["cross_frame_checks"] = checks
+    model.wording_prefix = bool(getattr(model, "wording_resume", False)
+                                and getattr(model, "wording_last_only", False)
+                                and not getattr(model.cfg, "use_qk_norm", False)
+                                and all(k in model.hook_dict for pair_keys in KV for k in pair_keys))
+    first = current = pair(model, case, 1)
+    for frame in range(1, COUNT + 1):
+        start = time.perf_counter()
+        other = first if frame == COUNT else pair(model, case, donor(frame))
+        if not skip or frame not in skip:
+            yield from measure_frame(model, case, frame, current, other, read, names, checks)
+            print(case["id"], "rerun frame", frame, "seconds", round(time.perf_counter() - start, 3), flush=True)
+        current = other

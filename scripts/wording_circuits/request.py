@@ -8,16 +8,17 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from . import CONTROL, DATA, REQUEST, STAGES, Row, cases
+from . import CONTROL, COUNT, DATA, REQUEST, STAGES, Row, cases
 from .readout import compact
 from .records import read_csv
 from .rules import candidates, groups, promoted, supported
+from .transfer import ORDER, RERUN
 
 LIMIT = 1200
 OVERHEAD = 5 + 15  # Limits on the setup and collection jobs.
 MAX_TIMEOUT = {"check": 5, "smoke": 30, "stage1": 115, "stage2": 150, "stage3": 100,
-               "paths": 100, "fresh": 100, "park": 5}
-RUN_STAGES = (*STAGES, "paths", "fresh")
+               "paths": 100, "fresh": 100, "park": 5, "rerun": 230}
+RUN_STAGES = (*STAGES, "paths", "fresh", "rerun")
 
 
 def request() -> Row:
@@ -48,6 +49,16 @@ def missing_cases(stage: str) -> set[str]:
     return set(coverage["case_ids"]) - {r["case"] for r in read_csv(stage)}
 
 
+def rerun_item(ids: list[str]) -> Row:
+    """Only the next planned case may run. Never revisit a frame with saved results."""
+    rows = read_csv(RERUN) if (DATA / f"{RERUN}.csv").exists() else []
+    frames = {cid: sorted({int(r["frame"]) for r in rows if r["case"] == cid}) for cid in ORDER}
+    next_id = next((cid for cid in ORDER if len(frames[cid]) < COUNT), None)
+    if ids != [next_id] or next_id is None:
+        raise ValueError("Expected the next unmeasured case in rerun order")
+    return dict(label=f"rerun-{next_id}", ids=ids, dtype="bfloat16", skip=frames[next_id])
+
+
 def work_items(config: Row) -> list[Row]:
     """Build a bounded matrix. Only fixed identifiers, never shell arguments, come from JSON."""
     stage, ids, timeout = config["stage"], config["case_ids"], config["timeout"]
@@ -70,6 +81,10 @@ def work_items(config: Row) -> list[Row]:
         if not recover and (len(ids) < 3 or CONTROL not in ids):
             raise ValueError("Expected three shards including the negative control")
         items = [dict(label=f"screen-{i}", ids=ids[i::3], dtype="bfloat16") for i in range(min(3, len(ids)))]
+    elif stage == "rerun":
+        if type(config["minutes_before"]) is not int or config["minutes_before"] < 669:
+            raise ValueError("Rerun budget must include the first run")
+        items = [rerun_item(ids)]
     elif stage in ("check", "park"):
         items = [dict(label=stage, ids=[], dtype="none")]
     else:
@@ -103,7 +118,11 @@ def authorize(config: Row, now: datetime) -> None:
         smoke_record()
     if stage in STAGES and (DATA / f"{stage}.csv").exists() and not config.get("fill_missing"):
         raise ValueError("Refusing to overwrite a landed stage")
-    if stage not in ("check", "park"):
+    if stage == "rerun":
+        if not datetime(2026, 12, 15, 14, 34, tzinfo=timezone.utc) <= now < datetime(
+                2026, 12, 16, 14, 34, tzinfo=timezone.utc):
+            raise ValueError("Outside the rerun window")
+    elif stage not in ("check", "park"):
         stop = datetime(2026, 12, 15, 10, 15, tzinfo=timezone.utc)
         if now >= stop or (stage == "stage3" and now > stop.replace(hour=8, minute=0)):
             raise ValueError("Outside the measurement window")

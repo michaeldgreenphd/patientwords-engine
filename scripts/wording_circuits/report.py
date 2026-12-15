@@ -13,6 +13,8 @@ from statistics import median
 from . import CONTROL, COUNT, DATA, DOCS, STAGES, Case, Row, cases, report_path
 from .figure import figure
 from .records import read_csv
+from .rerun_report import NAME, render_rerun
+from .transfer import RERUN
 from .rules import (MIN_GAP, VOTES, candidates, flagged, groups, knockout_passes, layer_results,
                     promoted, ratios, screen, supported)
 
@@ -389,7 +391,7 @@ def render(stage: str, rows: list[Row], coverage: Row, bank: dict[str, Case],
     return "\n".join(lines) + "\n", figures
 
 
-def sync(check: bool = True) -> None:
+def sync(check: bool = True, *, rerun_only: bool = False) -> None:
     """Compare every byte, including each figure. Missing paired files are errors."""
     state = json.loads(COVERAGE.read_text(encoding="utf-8")) if COVERAGE.exists() else {}
     index_path = DOCS.parent / "README.md"
@@ -418,11 +420,28 @@ def sync(check: bool = True) -> None:
                 raise ValueError("Missing index insertion point")
             entry = f"| [`docs/exploratory/{report.name}`](exploratory/{report.name}) | {INDEX[stage]} |\n"
             index = index.replace(marker, entry + marker, 1)
+    originals = set(expected)
+    table = DATA / f"{RERUN}.csv"
+    if table.exists():
+        rows = read_csv(RERUN)
+        digest = hashlib.sha256(table.read_bytes()).hexdigest()
+        content, plots = render_rerun(rows, cases(), digest)
+        expected[DOCS / NAME] = content
+        expected.update({DATA / "figures" / f"{name}.svg": svg for name, svg in plots.items()})
+        if NAME not in index:
+            marker = "| [`docs/exploratory/wording_circuits_handoff_"
+            if check or marker not in index:
+                raise ValueError("Missing rerun index entry or insertion point")
+            entry = (f"| [`docs/exploratory/{NAME}`](exploratory/{NAME}) | The exploratory rerun compares "
+                     "donors, equally long insertions and the effect of blocking attention. |\n")
+            index = index.replace(marker, entry + marker, 1)
+    elif (DOCS / NAME).exists() or NAME in index or any((DATA / "status").glob("*-rerun-*.json")):
+        raise ValueError("Missing rerun CSV")
     for path, content in expected.items():
-        if check:
+        if check or (rerun_only and path in originals):
             if path.read_bytes() != content.encode("utf-8"):
                 raise ValueError(f"Report or figure differs from CSV: {path}")
-        else:
+        elif not path.exists() or path.read_bytes() != content.encode("utf-8"):
             path.parent.mkdir(exist_ok=True, parents=True)
             path.write_text(content, encoding="utf-8")
     if set((DATA / "figures").glob("*.svg")) - set(expected):

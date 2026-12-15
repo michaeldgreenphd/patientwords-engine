@@ -11,9 +11,17 @@ from scripts.activation_patch import resolve_model
 
 from . import COUNT, DATA, MODEL, Row, cases
 from .rules import recovery
+from .transfer import RERUN
 
 COMMON = "status run commit model revision dtype case frame metric gap".split()
 FIELDS = {
+    RERUN: COMMON + (
+        "site layer donor ref_mass changed_mass ref_length changed_length ref_span changed_span "
+        "ref_starts changed_starts matches fillers filler_median barrier_share original_share insertion_share "
+        "dst src_same n_same src_clean n_clean src_corrupt n_corrupt same clean corrupt recovery specific "
+        "masked masked_filler masked_starts masked_filler_starts mask_max filler_mask_max checked_layers "
+        "delta_barrier delta_filler removed filler_removed difference"
+    ).split(),
     "stage1": COMMON + ("lengths neutral_gap kl neutral_kl flip neutral_flip cross "
                         "top_ref top_changed top_neutral starts_ref starts_changed starts_neutral "
                         "mass_ref mass_changed mass_neutral").split(),
@@ -47,6 +55,11 @@ def check_ratio(row: Row, remaining: str, result: str) -> None:
 def validate(stage: str, rows: list[Row]) -> None:
     """Reject duplicated measurements and arithmetic inconsistent with the recorded inputs."""
     bank = cases()
+    if stage == RERUN:
+        from .rerun_records import validate_rerun
+
+        validate_rerun(rows, bank)
+        return
     name, pin = resolve_model(MODEL)
     seen = set()
     for row in rows:

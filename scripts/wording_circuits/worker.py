@@ -21,6 +21,7 @@ from .readout import compact
 from .records import read_csv
 from .replay import benchmark
 from .request import layer_choices, request, smoke_record, work_items
+from .rerun import rerun_case
 from .rules import draws
 from .smoke import load, peak_kib, verify
 
@@ -93,6 +94,8 @@ def execute(item: Row, path: Path, stats: Row) -> None:
                     measurements = screen_case(model, case)
                 elif stage == "stage2":
                     measurements = layer_case(model, case, bank, names, windows=config.get("windows", True))
+                elif stage == "rerun":
+                    measurements = rerun_case(model, case, names, stats, set(item["skip"]))
                 elif stage == "stage3":
                     measurements = localize(model, case, bank[CONTROL], names, layer_choices()[cid])
                 else:

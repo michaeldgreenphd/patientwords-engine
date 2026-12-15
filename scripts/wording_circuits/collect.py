@@ -11,11 +11,17 @@ from . import COUNT, DATA, STAGES, Row, cases
 from .records import read_csv, write_csv
 from .report import COVERAGE, sync
 from .request import RUN_STAGES, request, work_items
+from .transfer import RERUN, planned
 from .worker import save
 
 
 def enough(stage: str, rows: list[Row], config: Row) -> bool:
     """Require all planned cells before labelling a measurement complete."""
+    if stage == "rerun":
+        cid, = config["case_ids"]
+        expected = {(frame, site, layer) for frame in range(1, COUNT + 1) for site, layer in planned(cid)}
+        actual = {(int(r["frame"]), r["site"], str(r["layer"])) for r in rows if r["case"] == cid}
+        return actual == expected
     if stage not in STAGES:
         return bool(rows)
     bank = cases()
@@ -80,11 +86,24 @@ def main() -> None:
                     if row["run"] != run or row["commit"] != commit or row["case"] not in item["ids"]:
                         raise ValueError("Mismatched measurement")
                     rows.append(row)
+    stats["rows"] = len(rows)
+    if stage == "rerun":
+        path = DATA / f"{RERUN}.csv"
+        previous = read_csv(RERUN) if path.exists() else []
+        measured = {(r["case"], int(r["frame"])) for r in previous}
+        if any((r["case"], int(r["frame"])) in measured for r in rows):
+            raise ValueError("Cannot overwrite a rerun frame")
+        rows = previous + rows
+        write_csv(path, RERUN, rows)
     partial = bool(stats["missing"] or stats["failed"])
     if stage in RUN_STAGES:
         partial = partial or not enough(stage, rows, config)
-    stats.update(partial=partial, rows=len(rows))
+    stats.update(partial=partial)
     save(folder / f"{run}-request.json", stats)
+    if stage == "rerun":
+        sync(check=False, rerun_only=True)
+        print("Collected", stats["rows"], "rerun observations. Partial:", partial)
+        return
     state = json.loads(COVERAGE.read_text(encoding="utf-8")) if COVERAGE.exists() else {"status": "exploratory"}
     if stage in RUN_STAGES:
         target = stage if stage in STAGES else "stage3"

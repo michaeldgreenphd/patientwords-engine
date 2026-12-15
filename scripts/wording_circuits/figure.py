@@ -23,14 +23,18 @@ def ticks(values: list[float]) -> list[float]:
             + [-1, -0.5, 0, 0.5, 1] + [10**i for i in range(1, positive + 1)])
 
 
-def figure(cid: str, cells: list[Row]) -> str:
+def figure(cid: str, cells: list[Row], *, rerun: bool = False) -> str:
     """Show all finite medians, including reversals, and break lines across missing cells."""
-    sites = [site for site in ("term", "final") if any(c["site"] == site for c in cells)]
+    order = ("term", "middle", "final") if rerun else ("term", "final")
+    sites = [site for site in order if any(c["site"] == site for c in cells)]
+    comparison = "specific recovery" if rerun else "unrelated control"
+    series = (("median", "Same frame" if rerun else "Patch", "#006859"),
+              ("specific", "Specific", "#a14221") if rerun else ("control", "Unrelated", "#a14221"))
     height = 104 + 300 * len(sites)
-    ink, teal, clay = "#1e3037", "#006859", "#a14221"
+    ink = "#1e3037"
     axis = "#95a4a5"
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 {height}" width="840" height="{height}">',
-             f"<title>{escape(cid)} · exploratory median recovery by layer and unrelated control</title>",
+             f"<title>{escape(cid)} · exploratory median recovery by layer and {comparison}</title>",
              "<desc>Negative recovery widens the original gap. Outside the range from minus to plus "
              "one hundred percent, the vertical scale is logarithmic.</desc>",
              '<rect width="100%" height="100%" fill="white"/>',
@@ -49,9 +53,10 @@ def figure(cid: str, cells: list[Row]) -> str:
         subset = {r["layer"]: r for r in cells if r["site"] == site}
         top = 88 + index * 300
         bottom = top + 213
-        title = "Last token of the term" if site == "term" else "Final position"
+        title = {"term": "Last token of the term", "final": "Final position",
+                 "middle": "Between the term and the final position · even layers only"}[site]
         label(20, top - 24, title, size=21)
-        vals = [r[k] for r in subset.values() for k in ("median", "control") if r[k] is not None]
+        vals = [r[k] for r in subset.values() for k, _, _ in series if r[k] is not None]
         if not vals:
             label(110, top + 85, "No ratios passed the gap floor.", size=22)
             continue
@@ -73,12 +78,12 @@ def figure(cid: str, cells: list[Row]) -> str:
         label(660, bottom + 29, "Layer", size=18)
 
         ends = []
-        for key, name, color in (("median", "Patch", teal), ("control", "Unrelated", clay)):
+        for key, name, color in series:
             path = []
             active = False
             last = None
             dots = []
-            for layer in range(26):
+            for layer in range(0, 26, 2 if site == "middle" else 1):
                 value = subset.get(layer, {}).get(key)
                 if value is None:
                     active = False
@@ -91,7 +96,7 @@ def figure(cid: str, cells: list[Row]) -> str:
                             f'<title>{name} · layer {layer} · {value:.0%}</title></circle>')
             if last:
                 ends.append((last[1], last[0], name, color))
-                dash = ' stroke-dasharray="7 4"' if key == "control" else ""
+                dash = ' stroke-dasharray="7 4"' if key != "median" else ""
                 parts.append(f'<path d="{" ".join(path)}" stroke="{color}" fill="none" '
                              f'stroke-width="3" stroke-linejoin="round"{dash}/>')
                 parts.extend(dots)
@@ -102,7 +107,9 @@ def figure(cid: str, cells: list[Row]) -> str:
                 dy = -14 if i == 0 else 14
             line(x + 4, y, 663, y + dy, color)
             label(670, y + dy + 6, name, color, 21)
-    label(20, height - 30, "Negative values mean the patch widened the gap.", size=18)
+    note = ("A negative specific value favors the donor with the changed wording." if rerun
+            else "Negative values mean the patch widened the gap.")
+    label(20, height - 30, note, size=18)
     label(20, height - 8, "Beyond ±100%, every tick marks a tenfold change.", size=18)
     parts.append("</g></svg>")
     return "\n".join(parts) + "\n"

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from typing import Any
 
 from . import Case
@@ -36,15 +36,23 @@ def token_span(model: Any, case: Case, frame: int, term: str, tokens: Any) -> li
 def filler_tokens(model: Any, case: Case, frame: int, changed: Any, span: list[int],
                   options: list[str]) -> tuple[str, Any]:
     """Match the number and positions of inserted tokens and both surrounding regions."""
+    first = next(matching_fillers(model, case, frame, changed, span, options), None)
+    if first is None:
+        raise ValueError(f"No token-matched filler for {case['id']} frame {frame}")
+    return first
+
+
+def matching_fillers(model: Any, case: Case, frame: int, changed: Any, span: list[int],
+                     options: list[str]) -> Iterator[tuple[str, Any]]:
+    """Return every distinct match in fixed order for the exploratory rerun."""
     original = changed[0].tolist()
-    for text in options:
+    for text in dict.fromkeys(options):
         tokens = model.to_tokens(case["rewordings"][frame - 1]["carrier"].format(term=text))
         ids = tokens[0].tolist()
         if (len(original) == len(ids) and ids[:span[0]] == original[:span[0]]
                 and ids[span[-1] + 1:] == original[span[-1] + 1:]
                 and token_span(model, case, frame, text, tokens) == span):
-            return text, tokens
-    raise ValueError(f"No token-matched filler for {case['id']} frame {frame}")
+            yield text, tokens
 
 
 def residual(layer: int) -> str:
@@ -102,7 +110,8 @@ def heads(names: list[str], chosen: Iterable[Head], cache: Any = None) -> list[H
     return hooks
 
 
-def block(names: dict[str, list[str]], layers: Iterable[int], span: list[int]) -> list[Hook]:
+def block(names: dict[str, list[str]], layers: Iterable[int], span: list[int],
+          observed: dict[str, float] | None = None) -> list[Hook]:
     """Set the last query's scores to minus infinity and verify its resulting attention."""
     if not span:
         raise ValueError("Nothing to mask")
@@ -112,7 +121,10 @@ def block(names: dict[str, list[str]], layers: Iterable[int], span: list[int]) -
         return scores
 
     def check(pattern: Any, hook: Any = None) -> Any:
-        if pattern[:, :, -1, span].abs().max().item() != 0:
+        maximum = pattern[:, :, -1, span].abs().max().item()
+        if observed is not None:
+            observed[hook.name] = maximum
+        if maximum != 0:
             raise ValueError("Masked positions received attention")
         return pattern
 
