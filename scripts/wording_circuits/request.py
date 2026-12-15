@@ -1,0 +1,107 @@
+"""Validate a branch-only exploratory run request and reserve time before loading anything."""
+
+from __future__ import annotations
+
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from . import CONTROL, DATA, REQUEST, STAGES, Row, cases
+from .readout import compact
+from .records import read_csv
+from .rules import candidates, groups, promoted, supported
+
+LIMIT = 1200
+OVERHEAD = 5 + 15  # Limits on the setup and collection jobs.
+MAX_TIMEOUT = {"check": 5, "smoke": 30, "stage1": 65, "stage2": 150, "stage3": 100,
+               "paths": 100, "fresh": 100, "park": 5}
+RUN_STAGES = (*STAGES, "paths", "fresh")
+
+
+def request() -> Row:
+    return json.loads(REQUEST.read_text(encoding="utf-8"))
+
+
+def smoke_record() -> Row:
+    records = sorted((DATA / "status").glob("*-bfloat16.json"))
+    if not records:
+        raise ValueError("No bfloat16 smoke record")
+    stats = json.loads(records[-1].read_text(encoding="utf-8"))
+    if stats.get("outcome") != "success" or not stats.get("verified") or stats.get("dtype") != "bfloat16":
+        raise ValueError("Bfloat16 smoke did not pass")
+    return stats
+
+
+def layer_choices() -> dict[str, list[int]]:
+    return candidates(read_csv("stage1"), read_csv("stage2"), cases())
+
+
+def work_items(config: Row) -> list[Row]:
+    """Build a bounded matrix. Only fixed identifiers, never shell arguments, come from JSON."""
+    stage, ids, timeout = config["stage"], config["case_ids"], config["timeout"]
+    if config["status"] != "exploratory" or stage not in MAX_TIMEOUT:
+        raise ValueError("Unknown request")
+    if type(timeout) is not int or not 1 <= timeout <= MAX_TIMEOUT[stage]:
+        raise ValueError("Invalid job timeout")
+    if not isinstance(ids, list) or len(ids) != len(set(ids)) or set(ids) - cases().keys():
+        raise ValueError("Unknown or duplicate case")
+    if bool(ids) != (stage in RUN_STAGES):
+        raise ValueError("Wrong case count")
+    if type(config.get("windows", True)) is not bool:
+        raise ValueError("Invalid window setting")
+    if stage == "smoke":
+        items = [dict(label=d, ids=[], dtype=d) for d in ("bfloat16", "float32")]
+    elif stage == "stage1":
+        if len(ids) < 3 or CONTROL not in ids:
+            raise ValueError("Expected three shards including the negative control")
+        items = [dict(label=f"screen-{i}", ids=ids[i::3], dtype="bfloat16") for i in range(3)]
+    elif stage in ("check", "park"):
+        items = [dict(label=stage, ids=[], dtype="none")]
+    else:
+        if stage == "stage2":
+            permitted = promoted(read_csv("stage1"), cases())
+            if CONTROL not in ids or [cid for cid in ids if cid != CONTROL] != permitted[:len(ids)-1]:
+                raise ValueError("Expected the strongest eligible cases plus the control")
+        elif stage == "stage3":
+            eligible = list(layer_choices())
+            if ids != eligible[:len(ids)]:
+                raise ValueError("Only holding cases may enter the head search")
+        else:
+            previous = groups(read_csv("stage3"))
+            if any(not supported(previous.get(cid, [])) for cid in ids):
+                raise ValueError("No supported head set")
+        items = [dict(label=f"{stage}-{cid}", ids=[cid], dtype="bfloat16") for cid in ids]
+    used = config["minutes_before"]
+    if type(used) is not int or used < 0 or used + OVERHEAD + timeout * len(items) > LIMIT:
+        raise ValueError("Runner-minute budget exceeded")
+    return items
+
+
+def authorize(config: Row, now: datetime) -> None:
+    """Fail closed on repeats and on measurements outside the requested window."""
+    if os.environ.get("GITHUB_RUN_ATTEMPT") != "1" or os.environ.get("GITHUB_REF_NAME") != "astra/wording-circuits":
+        raise ValueError("Expected a first attempt on the exploratory branch")
+    stage = config["stage"]
+    if stage in RUN_STAGES:
+        smoke_record()
+    if stage in STAGES and (DATA / f"{stage}.csv").exists():
+        raise ValueError("Refusing to overwrite a landed stage")
+    if stage not in ("check", "park"):
+        stop = datetime(2026, 12, 15, 10, 15, tzinfo=timezone.utc)
+        if now >= stop or (stage == "stage3" and now > stop.replace(hour=8, minute=0)):
+            raise ValueError("Outside the measurement window")
+
+
+def emit(path: Path, config: dict[str, Any]) -> None:
+    items = work_items(config)
+    authorize(config, datetime.now(timezone.utc))
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write(f"matrix={compact(items)}\ntimeout={config['timeout']}\n")
+    print(config["stage"], "jobs", len(items), "minutes reserved including prior usage",
+          config["minutes_before"] + OVERHEAD + len(items) * config["timeout"])
+
+
+if __name__ == "__main__":
+    emit(Path(os.environ["GITHUB_OUTPUT"]), request())

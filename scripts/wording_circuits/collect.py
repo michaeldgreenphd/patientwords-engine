@@ -1,0 +1,103 @@
+"""Collect exploratory worker outputs from this run and render evidence in one commit."""
+
+from __future__ import annotations
+
+import json
+import os
+from collections import Counter
+from pathlib import Path
+
+from . import COUNT, DATA, STAGES, Row, cases
+from .records import read_csv, write_csv
+from .report import COVERAGE, sync
+from .request import RUN_STAGES, request, work_items
+from .worker import save
+
+
+def enough(stage: str, rows: list[Row], config: Row) -> bool:
+    """Require all planned cells before labelling a measurement complete."""
+    if stage not in STAGES:
+        return bool(rows)
+    bank = cases()
+    counts = Counter((r["case"], r["frame"]) for r in rows)
+    for cid in config["case_ids"]:
+        for frame in range(1, COUNT + 1):
+            n = counts[cid, frame]
+            if stage == "stage1" and n != 1:
+                return False
+            if stage == "stage2":
+                expected = (26 + (4 if config.get("windows", True) else 1)
+                            if bank[cid]["kind"] == "insertion" else 52)
+                if n != expected:
+                    return False
+            if stage == "stage3" and not n:
+                return False
+    return True
+
+
+def main() -> None:
+    config = request()
+    run = os.environ["GITHUB_RUN_ID"]
+    commit = os.environ["GITHUB_SHA"]
+    stage = config["stage"]
+    incoming = Path(os.environ["OUTPUT_DIR"])
+    folder = DATA / "status"
+    folder.mkdir(parents=True, exist_ok=True)
+    stats = dict(config, run=run, commit=commit, missing=[], failed=[])
+    rows = []
+    for item in work_items(config):
+        label = item["label"]
+        path = incoming / f"{label}.json"
+        if not path.exists():
+            stats["missing"].append(label)
+            continue
+        status = json.loads(path.read_text(encoding="utf-8"))
+        if status["run"] != run or status["commit"] != commit or status["item"] != item:
+            raise ValueError("Mismatched worker artifact")
+        save(folder / f"{run}-{label}.json", status)
+        if status["outcome"] != "success":
+            stats["failed"].append(label)
+        shard = path.with_suffix(".jsonl")
+        if shard.exists():
+            if stage not in RUN_STAGES:
+                raise ValueError("Unexpected measurements")
+            with shard.open(encoding="utf-8") as stream:
+                for line in stream:
+                    row = json.loads(line)
+                    if row["run"] != run or row["commit"] != commit or row["case"] not in item["ids"]:
+                        raise ValueError("Mismatched measurement")
+                    rows.append(row)
+    partial = bool(stats["missing"] or stats["failed"])
+    if stage in RUN_STAGES:
+        partial = partial or not enough(stage, rows, config)
+    stats.update(partial=partial, rows=len(rows))
+    save(folder / f"{run}-request.json", stats)
+    state = json.loads(COVERAGE.read_text(encoding="utf-8")) if COVERAGE.exists() else {"status": "exploratory"}
+    if stage in RUN_STAGES:
+        target = stage if stage in STAGES else "stage3"
+        path = DATA / f"{target}.csv"
+        if stage in STAGES and path.exists():
+            raise ValueError("Refusing to overwrite a measured stage")
+        if stage != target:
+            previous = read_csv(target)
+            rows = previous + rows
+            state[target]["note"] += " " + config["note"]
+            state[target]["partial"] |= partial
+        else:
+            rows.sort(key=lambda r: (r["case"], r["frame"]))
+            state[stage] = dict(case_ids=config["case_ids"], note=config["note"], partial=partial)
+        write_csv(path, target, rows)
+    if stage == "park":
+        for skipped, note in config.get("skip", {}).items():
+            if skipped not in STAGES or skipped in state or (DATA / f"{skipped}.csv").exists():
+                raise ValueError("Expected an unmeasured stage")
+            state[skipped] = dict(case_ids=[], note=note, partial=False)
+            write_csv(DATA / f"{skipped}.csv", skipped, [])
+    if len(state) > 1:
+        save(COVERAGE, state)
+        sync(check=False)
+    print("Collected", stats["rows"], "observations. Partial:", partial)
+
+
+if __name__ == "__main__":
+    main()
