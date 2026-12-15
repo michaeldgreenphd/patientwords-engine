@@ -240,3 +240,18 @@ and collection. Estimate the next term job from the slowest completed term job,
 and scale that time by the pass counts for B2 with an extra ten minutes for
 loading and masks. Use duration and capacity alone to make this choice.
 The rank order, controls and thresholds do not change.
+
+### December 15, 2026 at 06:35 UTC
+
+The [layer run](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49462975958)
+completed at 06:25 UTC. It used 337 runner minutes, or 666 cumulatively. The slowest
+term job used 119 minutes. The fixed timing rule gives 76.7 minutes for B2 and
+119 for D17 before allowing 20 minutes for setup and collection. The 07:45 deadline
+left under 80 minutes even at collection time. Omit both cases from the layer grid.
+No barrier case was tested by patching, filler insertion or attention blocking.
+
+No measured case cleared both layer thresholds. Do not run a head search, a path
+test or fresh frames. Record a header-only file for the unrun stage. The screen,
+the layer grid and all decision thresholds stand. Report the observed variation
+in repeated unpatched gaps and use a labelled scale for large control effects in
+the figures. Neither display changes a recorded observation or decision.

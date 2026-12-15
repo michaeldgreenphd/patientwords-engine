@@ -1,15 +1,11 @@
 {
   "status": "exploratory",
-  "stage": "stage2",
-  "case_ids": [
-    "D15",
-    "D14",
-    "I18b",
-    "I09",
-    "I20"
-  ],
-  "minutes_before": 329,
-  "timeout": 150,
-  "windows": true,
-  "note": "The screen left too few runner minutes to reserve the full timeout for the entire shortlist at once. The first request took the highest-ranked eligible swaps and I20 in separate jobs. No barrier entered this request, so the filler and attention tests did not run in it. The smoke comparison verified resuming after the patched layer and scoring the final position only. Each job reserved time to save any partial observations."
+  "stage": "park",
+  "case_ids": [],
+  "timeout": 5,
+  "minutes_before": 666,
+  "note": "Record the unrun head search and leave the workflow in its offline state.",
+  "skip": {
+    "stage3": "The [layer tests](wording_circuits_stage2_20261214.md) found no eligible case. The fixed rule therefore stopped the head search before any model call. No head removal, random control, path test or fresh rewording ran. This is an untested stage. The CSV contains only its header."
+  }
 }

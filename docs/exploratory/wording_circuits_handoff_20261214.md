@@ -1,28 +1,38 @@
 # Wording circuits handoff (exploratory)
 
-This is an exploratory test of the base Gemma-2-2B model in bfloat16 on [model-written prompts](../../data/exploratory/wording_circuits/cases.json). The sentences are model-written, not clinician-reviewed. Predictions at a single token do not establish the quality or safety of care.
+**No tested layer passed both the recovery and control rules.** This exploratory test used the base model `google/gemma-2-2b` in bfloat16, a reduced precision format, on [model-written prompts](../../data/exploratory/wording_circuits/cases.json). The sentences are model-written, not clinician-reviewed. A token can be a word or part of one. Its probability cannot establish the quality or safety of care.
 
 ## What ran
 
-The [plan](wording_circuits_plan_20261214.md) and cases were fixed at [edba09f1](https://github.com/michaeldgreenphd/patientwords-engine/commit/edba09f151d7fb7f34e6ea5c2b631e059e493cb5) before any model run.
+The [plan](wording_circuits_plan_20261214.md) and cases were fixed at [edba09f1](https://github.com/michaeldgreenphd/patientwords-engine/commit/edba09f151d7fb7f34e6ea5c2b631e059e493cb5) before any model run. GitHub Actions ran the model at revision `c5ebcd40d208330abc697524c919956e692655cf` on CPUs. No hosted attribution graph or transcoder supplied an observation.
+
+### Screen
+
+The [screen](wording_circuits_stage1_20261214.md) covered all 12 rewordings of 35 cases, including all 26 English cases and nine unchecked non-English cases, with I45 omitted. Of 25 eligible cases, 20 passed, but the negative control I20 also passed in nine frames with only two top-token changes, so the screen alone cannot show a specific shift in advice.
+
+### Layers
+
+The [layer report and five figures](wording_circuits_stage2_20261214.md) cover D15, D14, I18b, I09 and I20 at both positions in all 26 layers, with no dropped ratios. Excluding I20, 82 of 208 combinations of case, position and layer recovered at least half the gap in nine or more frames, but the unrelated patch stayed below a tenth of the gap in magnitude in at most four frames at those sites.
+
+### Heads
+
+No layer qualified for a head search, so no head removals, path tests or fresh rewordings ran on Gemma. There is no measured head effect to report.
+
+## How to read the screen
+
+Only B2 passed among the cases with named answer starts. Across frames, the median probability of a token beginning with ` doctor` was 0.690 without the barrier, 0.313 with the barrier and 0.681 after a neutral edit. The leading token changed once for the barrier and once for the neutral edit. B1 cleared the rule in five frames and D16 in six. The other screen positives came from a change across the whole next-token distribution.
+
+Each of the four swaps tested by layer is marked as a partial match in meaning. D14 and D15 also share a clinical counterpart. The experiment cannot separate vocabulary, meaning and grammar in these pairs. The unrelated patch often widened the gap. A large change in either direction failed the control rule.
 
 ## Loading, speed and verification
 
-Both models loaded at the pinned revision in [the first smoke run](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49438509923). Bfloat16 took 195.57 seconds to load, peaked at 15,462,560 KiB and averaged 10.815 seconds over 20 forward passes. Float32 took 220.55 seconds to load, peaked at 14,643,012 KiB and averaged 9.138 seconds over 20 passes. Both had zero maximum probability error for the three identity tests. The subsequent vocabulary audit stopped both workers because one D16 start has no single-token match. This was a vocabulary check failure after loading. Neither job ran a screen.
+The initial check, called a smoke run, measured loading, speed and three tests of unchanged predictions. Copying a state into its own run, copying every position at the first layer across equal-length inputs and removing zero heads each reproduced the expected probabilities exactly. A forward pass computes a prediction from the prompt.
+
+Both precisions loaded at the pinned revision in [the first smoke run](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49438509923). Bfloat16 took 195.57 seconds to load, peaked at 15,462,560 KiB and averaged 10.815 seconds per pass over 20 forward passes. Float32 took 220.55 seconds to load, peaked at 14,643,012 KiB and averaged 9.138 seconds per pass over 20 passes. Both had zero maximum probability error for the three identity tests. The subsequent vocabulary audit stopped both workers because one D16 start has no single-token match. This was a vocabulary check failure after loading. Neither job ran a screen.
 
 The [repeat smoke](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49441072519) passed. Bfloat16 loaded in 168.66 seconds with a peak of 15,579,924 KiB and averaged 3.312 seconds per pass over 20 passes. Float32 loaded in 181.46 seconds with a peak of 14,970,392 KiB and averaged 18.533 seconds per pass over 20 passes. Peak memory is the process high-water mark in kibibytes. The three maximum probability errors were again zero for each precision. The printed inventory included `attn.hook_attn_scores`, `attn.hook_pattern`, `attn.hook_z` and the block input and output hooks at all 26 layers. The model has eight heads per layer. Float32 was used for timing and checks only.
 
-## Screen
-
-The [screen](wording_circuits_stage1_20261214.md) covered 420 comparisons in 35 cases, all 26 English cases and nine unchecked non-English cases, with only I45 missing. Of 25 eligible cases, 20 passed, but I20 also met the rule in nine frames and changed its top token in only two, so the screen alone cannot show a specific shift in care advice.
-
-## Layers
-
-I requested all layers for D15, D14, I18b, I09 and the control I20. The first set of jobs is pending.
-
-## Heads
-
-No attention head has been tested yet. No head claim is available.
+The layer workers repeated the unpatched predictions. The largest differences from the screen in Kullback–Leibler divergence, a measure of distribution change, were 0.063 nats for D14 and 0.038 for I20. The other three cases agreed exactly. No frame crossed the minimum gap for reporting recovery. The cause of the differences is unknown. I used each worker's own baseline for its ratios.
 
 ## Choices I made
 
@@ -34,8 +44,9 @@ No attention head has been tested yet. No head claim is available.
 - Full replay would exceed the layer timeout at the first measured speed. I added a comparison of full and resumed passes at three layers. The code only enables reuse when its largest probability difference stays within 0.0001.
 - The [lost worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49443343372/job/152198134862) sent neither a status file nor any observations. GitHub reported lost communication at 02:48 UTC. I allowed a repeat only for planned cases with no saved rows. The collector rejects any overlap and keeps the first run identifier for each existing row.
 - The [second missing worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49453158583/job/152231485809) was cancelled at 04:08 UTC. Neither lost worker supplied a status within ten minutes of its timeout. Under the requested rule I treated them as memory kills. GitHub confirmed the first lost contact and the second was cancelled, without establishing the memory cause. I cut I45 first and reserved the last 90 seconds of later timeouts to upload any partial output.
-- I reserved the entire timeout for each worker, including I20. Only the four highest-ranked swaps fit in the first request alongside I20. B2 and D17 remain next in order if the measured times leave room.
-- I kept I20 as the negative control despite its screen result. A first token can be an article, punctuation or part of a word, and a change elsewhere in the distribution can leave it unchanged. D15 and D14 also share a clinical term and have limited equivalence, so their results need particular caution.
+- I reserved the entire timeout for each worker, including I20. Only the four highest-ranked swaps fit in the first request alongside I20. The slowest job took 119 minutes. The [timing rule](wording_circuits_plan_20261214.md#deviations) left too little time for B2 and D17. Neither entered the layer tests, so no barrier filler or attention blocking ran.
+- I kept I20 as the negative control despite its screen result. I did not lower the thresholds or substitute the next case after looking at the controls.
+- I kept all signed ratios in the CSV. To keep large negative values from hiding changes near zero, each step beyond full recovery in either direction multiplies the plotted magnitude by ten.
 
 ## Runner minutes
 
@@ -50,8 +61,9 @@ I counted each job from start through completion, rounded up to a whole minute. 
 | [First screen including the lost worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49443343372) | 149 | 194 |
 | [Repeat screen including the cancelled worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49453158583) | 107 | 301 |
 | [Last English screen cases](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49460793863) | 28 | 329 |
+| [Layer tests and collection](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49462975958) | 337 | 666 |
 
-The workflow used 329 runner minutes through the screen.
+The workflow used 666 runner minutes through the layer tests.
 
 ## Software checks
 
