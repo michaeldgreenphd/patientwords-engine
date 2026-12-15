@@ -14,7 +14,7 @@ The [repeat smoke](https://github.com/michaeldgreenphd/patientwords-engine/actio
 
 ## Screen
 
-Two workers returned 288 complete comparisons for 24 cases in the [first screen](wording_circuits_stage1_20261214.md). One runner lost contact, so I requested the 12 missing cases before ranking the full screen.
+The [screen](wording_circuits_stage1_20261214.md) has 384 complete comparisons across 32 cases after two requests. I requested the three remaining English cases and cut I45 to stay within the screen deadline.
 
 ## Layers
 
@@ -33,6 +33,7 @@ No attention head has been tested yet. No head claim is available.
 - I kept the unavailable D16 start in the fixed list and stored both probabilities as null. The primary sum covers the three representable starts only. No shorter or differently cased piece is substituted.
 - Full replay would exceed the layer timeout at the first measured speed. I added a comparison of full and resumed passes at three layers. The code only enables reuse when its largest probability difference stays within 0.0001.
 - The [lost worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49443343372/job/152198134862) sent neither a status file nor any observations. GitHub reported lost communication at 02:48 UTC. I allowed a repeat only for planned cases with no saved rows. The collector rejects any overlap and keeps the first run identifier for each existing row.
+- The [second missing worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49453158583/job/152231485809) was cancelled at 04:08 UTC. Neither lost worker supplied a status within ten minutes of its timeout. Under the requested rule I treated them as memory kills. GitHub confirmed the first lost contact and the second was cancelled, without establishing the memory cause. I cut I45 first and reserved the last 90 seconds of later timeouts to upload any partial output.
 
 ## Runner minutes
 
@@ -45,8 +46,9 @@ I counted each job from start through completion, rounded up to a whole minute. 
 | [Parallel smoke and vocabulary audit](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49438509923) | 20 | 26 |
 | [Repeat smoke and numerical agreement](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49441072519) | 19 | 45 |
 | [First screen including the lost worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49443343372) | 149 | 194 |
+| [Repeat screen including the cancelled worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49453158583) | 107 | 301 |
 
-The workflow used 194 runner minutes through the first screen.
+The workflow used 301 runner minutes through the repeat screen.
 
 ## Software checks
 
@@ -57,6 +59,8 @@ The first offline workflow request ran the seven quick files with 119 passes and
 The [second offline request](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49438173927) passed the quick files, the focused tests (106 passed, three skips for workflows without a push trigger), lint, report and whitespace checks. The bot pushed its status after a pull with rebase. GitHub created a separate [pull request run](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49438320848) for the bot commit marked action_required with zero jobs. No model lane ran in response.
 
 The [checks on the first screen request](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49443347256) passed. There were 8,353 passes and 194 skips in the standalone suite, then 8,515 passes and 32 skips with site 58b5d299. The four site gates and the browser boundary passed. The cloud shell became available at 02:41 UTC. From that point I used a local pull with rebase and ran the quick checks before each push.
+
+The first local full-suite attempts rejected temporary fixtures because the sandbox placed a Git marker in the temporary directory. Repeating `python -m pytest -q -ra` with an isolated temporary directory passed with 8,386 tests and 164 skips. The [hosted repeat screen checks](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49453163967) had 8,356 standalone passes and 194 skips, then 8,518 paired passes and 32 skips on site 58b5d299. The paired gates and 21 browser boundary checks passed.
 
 ## What I would run next
 

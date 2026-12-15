@@ -212,3 +212,14 @@ jobs with four cases apiece. Each job needs 144 passes, about 7.9 to 26.0 minute
 at the two measured speeds, plus setup and loading. Use a 45-minute timeout.
 Lower the model process priority to leave time for the runner's own work.
 Keep the original case order for ranking, all 12 frames and all decision rules.
+
+### December 15, 2026 at 04:09 UTC
+
+The [repeat screen](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49453158583)
+saved another 96 comparisons. A second worker returned no artifact. Treat both
+missing workers as killed for memory under the timeout rule. The cause is unconfirmed.
+Cut I45, an unchecked, screen-only entry. Request D15, I08 and I23 separately,
+each with all 12 frames, in the time left for the screen. Each job needs 36 passes,
+about 2.0 to 6.5 minutes at the smoke speeds. Allow 16 minutes per worker and leave
+the last 90 seconds for saving results if a worker is too slow. Use that same
+upload allowance inside the original job limits for later tests.
