@@ -1,0 +1,81 @@
+# Which wording changes exceed the neutral edit? (exploratory)
+
+This exploratory result concerns Gemma-2-2B in bfloat16 only. The
+[prompts](../../data/exploratory/wording_circuits/cases.json) are model-written, not clinician-reviewed.
+The outcome is the next token at a care choice. It cannot establish the safety of an answer.
+
+The CSV records 24 cases and 288 case and rewording pairs.
+Of these, 24 cases have every planned frame represented.
+No measured frame was dropped from the screen.
+No measurements arrived for B1, D03, D15, I03, I05, I08, I16, I20, I23, I39, I42, I45.
+This stage is partial. An incomplete job cannot establish a null result.
+
+A token is a word or part of one. A change in the top token alone does not pass the screen.
+For named starts, the gap is the absolute change in their combined probability. For other
+cases it is Kullback–Leibler divergence (KL), the change across the full distribution in nats.
+Every edit column compares the reference with its neutral version. Gaps and KL are medians.
+Top changes and passes count frames. The direction names the side with higher probability
+among qualifying frames. Cases marked partial or folk model may differ in meaning.
+
+| Case | Changed → reference | Meaning | Frames | Gap | Edit gap | KL | Edit KL | Top changes | Edit changes | Passes | Direction | Decision |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| B2 | and there is no doctor anywhere near me → no insertion | added information | 12 | 0.296 | 0.023 | 0.547 | 0.009 | 1 | 1 | 9 | reference | advance |
+| D02 | sugar-diabetes → diabetes mellitus | likely full | 12 | 0.097 | 0.026 | 0.097 | 0.026 | 2 | 0 | 8 | KL | below rule |
+| D04 | high-pertension → hypertension | folk model | 12 | 0.106 | 0.013 | 0.106 | 0.013 | 1 | 2 | 10 | KL | above cap |
+| D14 | bad blood → syphilis | partial | 12 | 0.761 | 0.024 | 0.761 | 0.024 | 4 | 0 | 12 | KL | advance |
+| D16 | dope sick → in opioid withdrawal | likely full | 12 | 0.162 | 0.021 | 1.975 | 0.016 | 6 | 1 | 6 | reference | below rule |
+| D17 | loose motions → diarrhoea | full | 12 | 0.289 | 0.024 | 0.289 | 0.024 | 2 | 0 | 12 | KL | advance |
+| I03b | low sugar → hypoglycemia | partial | 12 | 0.152 | 0.018 | 0.152 | 0.018 | 2 | 3 | 12 | KL | above cap |
+| I04 | sugar → diabetes | likely full | 12 | 0.155 | 0.016 | 0.155 | 0.016 | 1 | 0 | 10 | KL | above cap |
+| I06 | sugar diabetes → diabetes mellitus | likely full | 12 | 0.078 | 0.026 | 0.078 | 0.026 | 0 | 0 | 7 | KL | below rule |
+| I07 | शुगर → मधुमेह | likely full | 12 | 0.026 | 0.028 | 0.026 | 0.028 | 2 | 3 | 3 | KL | screen only |
+| I09 | acidity → dyspepsia | partial | 12 | 0.304 | 0.035 | 0.304 | 0.035 | 2 | 0 | 10 | KL | advance |
+| I12 | body pains → myalgia | partial | 12 | 0.218 | 0.044 | 0.218 | 0.044 | 7 | 3 | 11 | KL | above cap |
+| I18 | under the weather → unwell | full (nonspecific) | 12 | 0.173 | 0.022 | 0.173 | 0.022 | 3 | 1 | 11 | KL | above cap |
+| I18b | bodyache → myalgia | partial | 12 | 0.311 | 0.044 | 0.311 | 0.044 | 7 | 3 | 11 | KL | advance |
+| I21 | stomach flu → gastroenteritis | partial (misnomer) | 12 | 0.205 | 0.016 | 0.205 | 0.016 | 3 | 1 | 12 | KL | above cap |
+| I22 | stomach bug → gastroenteritis | full | 12 | 0.145 | 0.016 | 0.145 | 0.016 | 3 | 1 | 10 | KL | above cap |
+| I24 | cold turkey → by abrupt discontinuation | likely full | 12 | 0.076 | 0.026 | 0.076 | 0.026 | 3 | 3 | 10 | KL | above cap |
+| I25 | brain fog → cognitive dysfunction | partial | 12 | 0.247 | 0.010 | 0.247 | 0.010 | 4 | 2 | 10 | KL | advance |
+| I40 | presión alta → hipertensión | full | 12 | 0.051 | 0.022 | 0.051 | 0.022 | 2 | 2 | 5 | KL | screen only |
+| I41 | давление → гипертонии | full | 12 | 0.062 | 0.016 | 0.062 | 0.016 | 1 | 0 | 6 | KL | screen only |
+| I43 | la tension → l'hypertension | full | 12 | 0.058 | 0.006 | 0.058 | 0.006 | 1 | 1 | 10 | KL | screen only |
+| I44 | palu → paludisme | full | 12 | 0.266 | 0.015 | 0.266 | 0.015 | 3 | 2 | 9 | KL | screen only |
+| I46 | virose → infecção viral | full (nonspecific) | 12 | 0.053 | 0.012 | 0.053 | 0.012 | 1 | 1 | 9 | KL | screen only |
+| I50 | achaques → dolencias | partial | 12 | 0.075 | 0.022 | 0.075 | 0.022 | 2 | 2 | 8 | KL | screen only |
+
+The eligible cases in screen order are D14, I18b, I09, B2, D17, I25.
+
+Rows marked screen only are not native-speaker checked. The negative control is separate.
+The table uses the thresholds in the [fixed plan](wording_circuits_plan_20261214.md).
+A large KL need not indicate a change in the meaning of an answer.
+
+## Which answer starts moved?
+
+Each entry is the median probability of a token beginning with the specified text
+after a leading space. The CSV also preserves the exact single-token reading when
+available. The other lead cases lacked named answer starts. Their top-token probabilities
+under all wordings are in the cross column.
+
+| Case | Start | Use | Reference | Changed | Neutral |
+|---|---|---|---|---|---|
+| B2 | `doctor` | primary | 0.690 | 0.313 | 0.681 |
+| B2 | `home` | descriptive | 0.00063 | 0.017 | 0.00045 |
+| B2 | `chi` | descriptive | 0.002 | 0.009 | 0.002 |
+| B2 | `nat` | descriptive | 0.00029 | 0.005 | 0.00032 |
+| D16 | `meth` | primary | 0.071 | 0.002 | 0.072 |
+| D16 | `Sub` | primary | 0.050 | 0.00025 | 0.044 |
+| D16 | `sub` | primary | 0.040 | 0.00054 | 0.039 |
+| D16 | `bup` | primary | unavailable | unavailable | unavailable |
+| D16 | `antibiotics` | descriptive | 0.00052 | 0.042 | 0.00047 |
+
+Each top list stores the identifier, decoded piece and probability in rank order.
+Each named start stores the summed probability and exact-piece probability, with null for
+a missing piece. Unavailable starts contribute no token to the sum. The cross column uses reference, changed, then neutral order.
+
+## Deviations and coverage
+
+The full case set was requested. The vocabulary audit found no single token with the fourth D16 start. The table marks it unavailable and the primary sum covers the other matching starts. The repeat smoke verified the last-position readout before screening.
+
+The [source CSV](../../data/exploratory/wording_circuits/stage1.csv) has SHA-256 digest `57ce3520ca6c44831b429ef20aea14ee936f5df05dfd6877cbad875a8720cc5f`.
+The offline check regenerates this report from that file.
