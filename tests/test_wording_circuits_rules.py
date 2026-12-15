@@ -12,7 +12,7 @@ from scripts.wording_circuits import CONTROL, COUNT, Case, Row, cases
 from scripts.wording_circuits.figure import figure
 from scripts.wording_circuits.readout import Readout
 from scripts.wording_circuits.records import check_ratio
-from scripts.wording_circuits.report import render
+from scripts.wording_circuits.report import common_winners, render
 from scripts.wording_circuits.rules import (choose_heads, draws, flagged, knockout_passes, layer_results,
                                            promoted, recovery, screen, supported)
 
@@ -141,11 +141,20 @@ def test_figures_are_parseable_with_missing_and_extreme_values() -> None:
 
 
 def test_report_shows_a_partial_screen_and_both_neutral_comparisons() -> None:
-    rows = [dict(row, kl=0.4, neutral_kl=0.2, flip=1, neutral_flip=0) for row in toy(0.4, 0.2, "KL", CONTROL)[:8]]
+    first, second = json.dumps([[2, " x", 0.4]]), json.dumps([[1, " y", 0.2]])
+    rows = [dict(row, kl=0.4, neutral_kl=0.2, flip=1, neutral_flip=0,
+                 top_ref=first, top_changed=second, top_neutral=first) for row in toy(0.4, 0.2, "KL", CONTROL)[:8]]
     coverage = dict(case_ids=[CONTROL], partial=True, note="The run ended early.")
     report, plots = render("stage1", rows, coverage, cases(), "abc")
     assert not plots and "partial" in report and "8 case and rewording pairs" in report
     assert "Edit KL" in report and "Edit changes" in report and "control" in report
+    assert '| <code>" x"</code> (8) | <code>" y"</code> (8) | <code>" x"</code> (8) |' in report
+
+
+def test_top_choice_summary_breaks_ties_by_identifier_and_keeps_table_cells_safe() -> None:
+    rows = [dict(top_ref=json.dumps([[i, x, 1.0]])) for i, x in
+            ((5, "c"), (2, " <a>|"), (3, "b"), (2, " <a>|"), (3, "b"))]
+    assert common_winners(rows, "ref") == '<code>" &lt;a&gt;&#124;"</code> (2), <code>"b"</code> (2)'
 
 
 def test_report_check_detects_edits_even_if_table_numbers_are_unchanged(tmp_path: Path,

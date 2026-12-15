@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 from collections import Counter
+from html import escape
 from pathlib import Path
 from statistics import median
 
@@ -44,10 +45,36 @@ def pair(case: Case) -> str:
     return case["patient"].strip() + " → " + (case["clinical"] or "no insertion")
 
 
+def common_winners(rows: list[Row], arm: str) -> str:
+    """Count first-place pieces, keeping tied choices in token identifier order."""
+    counts: Counter[tuple[int, str]] = Counter()
+    for row in rows:
+        identifier, piece, _ = json.loads(row["top_" + arm])[0]
+        counts[identifier, piece] += 1
+    result = []
+    for (_, piece), count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:2]:
+        # Distinguish a leading space from no space, even for a whitespace-only token.
+        quoted = json.dumps(piece, ensure_ascii=False)
+        text = escape(quoted, quote=False).replace("|", "&#124;").replace("`", "&#96;")
+        result.append(f"<code>{text}</code> ({count})")
+    return ", ".join(result)
+
+
 def screening(rows: list[Row], bank: dict[str, Case]) -> list[str]:
     selected = promoted(rows, bank)
+    blocks = groups(rows)
+    above = [cid for cid, block in blocks.items() if bank[cid]["role"] == "screen" and screen(block).passes]
     lines = [
+        f"Among cases allowed to advance, {len(above)} met the screen rule.",
+        "The shortlist in order of median gap is " + ", ".join(selected) + "." if selected else
+        "No eligible case passed the screen.",
+        "The negative control is separate. Rows marked screen only are not native-speaker checked.",
+        "",
+        "## How often did the change exceed a neutral edit?",
+        "",
         "A token is a word or part of one. A change in the top token alone does not pass the screen.",
+        "The reference uses the clinical term or omits the barrier. The changed prompt uses",
+        "the patient term or adds the barrier. The neutral edit replaces an ordinary word in the reference.",
         "For named starts, the gap is the absolute change in their combined probability. For other",
         "cases it is Kullback–Leibler divergence (KL), the change across the full distribution in nats.",
         "Every edit column compares the reference with its neutral version. Gaps and KL are medians.",
@@ -57,7 +84,6 @@ def screening(rows: list[Row], bank: dict[str, Case]) -> list[str]:
         "| Case | Changed → reference | Meaning | Frames | Gap | Edit gap | KL | Edit KL | Top changes | Edit changes | Passes | Direction | Decision |",
         "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
-    blocks = groups(rows)
     for cid, block in sorted(blocks.items()):
         case = bank[cid]
         result = screen(block)
@@ -68,7 +94,7 @@ def screening(rows: list[Row], bank: dict[str, Case]) -> list[str]:
         elif len(block) != COUNT:
             decision = "partial"
         elif cid in selected:
-            decision = "advance"
+            decision = "shortlist"
         elif result.passes:
             decision = "above cap"
         else:
@@ -78,20 +104,33 @@ def screening(rows: list[Row], bank: dict[str, Case]) -> list[str]:
         lines.append(f"| {cid} | {pair(case)} | {case['equivalence']} | {len(block)} | {number(result.gap)} | "
                      f"{number(result.neutral)} | {middle(ratios(block, 'kl'))} | {middle(ratios(block, 'neutral_kl'))} | "
                      f"{change} | {neutral} | {result.votes} | {result.direction} | {decision} |")
-    lines.extend(["", "The eligible cases in screen order are " + ", ".join(selected) + "." if selected else
-                  "No eligible case passed the screen.", "",
-                  "Rows marked screen only are not native-speaker checked. The negative control is separate.",
-                  "The table uses the thresholds in the [fixed plan](wording_circuits_plan_20261214.md).",
-                  "A large KL need not indicate a change in the meaning of an answer.", "",
+    lines.extend(["", "The table uses the thresholds in the [fixed plan](wording_circuits_plan_20261214.md).",
+                  "A large KL need not indicate a change in the meaning of an answer. The shortlist",
+                  "is a priority order. The layer report records which cases were actually tested.", "",
+                  "## Which tokens came first?", "",
+                  "Each cell shows the most frequent winner and the runner-up, when present.",
+                  "Counts in parentheses are the number of frames in which that piece ranked first.",
+                  "Ties in frequency use the lower token identifier first. Quotes preserve leading spaces.",
+                  "The CSV keeps the full ranked lists for each frame.", "",
+                  "| Case | Reference | Changed | Neutral |", "|---|---|---|---|"])
+    for cid, block in sorted(blocks.items()):
+        values = [common_winners(block, arm) for arm in ("ref", "changed", "neutral")]
+        lines.append(f"| {cid} | " + " | ".join(values) + " |")
+    lines.extend(["",
                   "## Which answer starts moved?", "",
                   "Each entry is the median probability of a token beginning with the specified text",
-                  "after a leading space. The CSV also preserves the exact single-token reading when",
+                  "after a leading space. A start can match several words with different meanings.",
+                  "The combined row sums the available primary starts within each frame before taking the median.",
+                  "The CSV also preserves the exact single-token reading when",
                   "available. The other lead cases lacked named answer starts. Their top-token probabilities",
                   "under all wordings are in the cross column.", "",
                   "| Case | Start | Use | Reference | Changed | Neutral |",
                   "|---|---|---|---|---|---|"])
     found = False
     for cid, block in sorted(blocks.items()):
+        if bank[cid].get("primary_count", 0) > 1:
+            totals = [middle(ratios(block, "mass_" + arm)) for arm in ("ref", "changed", "neutral")]
+            lines.append(f"| {cid} | Combined | primary | " + " | ".join(totals) + " |")
         for index, start in enumerate(bank[cid].get("answer_starts", [])):
             found = True
             usage = "primary" if index < bank[cid]["primary_count"] else "descriptive"
