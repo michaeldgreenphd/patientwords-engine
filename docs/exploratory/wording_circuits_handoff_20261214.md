@@ -163,6 +163,26 @@ case because it already showed a gap in the screen. No heads are being tested.
   insertions and paired attention tests first. The last two cases now finish
   each layer across frames before moving on. This protects complete comparisons
   if time runs out. The planned thresholds and donor pairs still apply.
+- Both lost workers have a GitHub annotation saying the runner lost contact.
+  For the first, the original ten-minute grace period after timeout has also
+  elapsed. Under the original convention that counts as a presumed memory
+  kill. GitHub did not identify the cause.
+- On the [short B1 run](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49656952096)
+  the worker exited with code 137 at the upload reserve. Its last saved counter
+  still read zero. The collector, uploaded records and CSV agree on all 194
+  rows. I checked the archive checksum and compared every field for each
+  measured case. I kept the original status intact. Later workers save the
+  counter after each row.
+- B1 had a median barrier-specific share of 0.821. Eight of 12 frames reached
+  half. The ordinary insertion share was 0.179. As in B2, only the two original
+  clauses matched. Those alone gave 0.655 with seven of 12 reaching half.
+  Applying the gap floor gave 0.604 with six of nine reaching half. All 48
+  mask pairs had zero attention on the blocked tokens. The median paired
+  difference for blocking all layers was 0.178.
+- No final layer from 15 through 25 held in the short run. Layer 14 had only
+  two frames. I reserved 20 worker minutes to fill the 178 missing cells only
+  if all 12 baselines match exactly. I kept all completed rows and required
+  each added row to record the repeated baseline and its own origin.
 
 ### Rerun minutes
 
@@ -177,6 +197,7 @@ The next request reserves its worker timeout plus 20 minutes for setup and colle
 | [D16](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49608957787) | 1 | 124 | 1 | 126 | 972 | 228 |
 | [B1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49635741568) | 1 | 48 | 1 | 50 | 1022 | 178 |
 | [B1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49645863346) | 1 | 47 | 1 | 49 | 1071 | 129 |
+| [B1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49656952096) | 1 | 41 | 1 | 43 | 1114 | 86 |
 
 ### Rerun checks
 

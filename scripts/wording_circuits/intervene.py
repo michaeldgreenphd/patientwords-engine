@@ -98,10 +98,11 @@ def batched(model: Any, trial: Trial, concat: Callable[..., Any], entry: Callabl
             advanced = model.run_with_hooks(active, past_kv_cache=past, start_at_layer=layer,
                                             stop_at_layer=layer + 1, fwd_hooks=[])
             active = concat([advanced, changed_suffix(layer)])
-        # Bound the memory needed for vocabulary projection.
+        # The entire group has exactly the same shape in the check and in the experiment.
+        together = project(model, active) if getattr(model, "wording_pack_final", False) else None
         for layer in layers:
-            first = layer * len(SOURCES)
-            yield layer, project(model, active[first:first + len(SOURCES)])
+            block = slice(layer * len(SOURCES), (layer + 1) * len(SOURCES))
+            yield layer, (project(model, active[block]) if together is None else together[block])
     else:
         for layer in layers:
             end = model.run_with_hooks(changed_suffix(layer), past_kv_cache=past, start_at_layer=layer + 1,
@@ -156,6 +157,12 @@ def prefix_check(model: Any, trial: Trial, read: Readout, ref: Any, checks: Row)
         if getattr(model, "wording_prefix", False):
             try:
                 check = compare(model, trial, read, ref)
+                if site == "final" and getattr(model, "wording_pack_final", False):
+                    if check["enabled"]:
+                        check["joint_projection"] = True
+                    else:
+                        model.wording_pack_final = False
+                        check = dict(compare(model, trial, read, ref), rejected_joint_projection=check)
             except (ImportError, AttributeError, TypeError, RuntimeError, ValueError, AssertionError) as exc:
                 # The original replay remains available on machines that lack cache support.
                 check = dict(enabled=False, reason=type(exc).__name__)
@@ -173,8 +180,16 @@ def predictions(model: Any, trial: Trial, read: Readout, ref: Any, checks: Row,
     if prefix_check(model, trial, read, ref, checks) or concat is not None:
         batches = (fast_predictions(model, trial, layers) if concat is None
                    else whole_predictions(model, trial, layers, concat))
-        for layer, batch in batches:
-            yield layer, {key: value(read, ref, batch[i]) for i, key in enumerate(SOURCES)}
+        def scores(batch: Any) -> Row:
+            return {key: value(read, ref, batch[i]) for i, key in enumerate(SOURCES)}
+
+        if trial.site == "final" and concat is None and getattr(model, "wording_pack_final", False):
+            # Reduce each frame before the next one to avoid holding a full vocabulary for all frames.
+            measured = [(layer, scores(batch)) for layer, batch in batches]
+            yield from measured
+        else:
+            for layer, batch in batches:
+                yield layer, scores(batch)
     else:
         for layer in layers:
             yield layer, {key: value(read, ref, trial.individual(model, layer, i))
@@ -204,10 +219,10 @@ def check_projection(model: Any, trial: Trial, read: Readout, count: int, concat
 
 
 def by_layer(model: Any, trials: list[Trial], read: Readout, checks: Row,
-             concat: Callable[..., Any] | None) -> Iterator[tuple[int, int, Row]]:
+             concat: Callable[..., Any] | None, selected: set[int] | None = None) -> Iterator[tuple[int, int, Row]]:
     """Run a whole layer across frames before the next one, preserving independent donor runs."""
     first = trials[0]
-    layers = list(SITES[first.site])
+    layers = [i for i in SITES[first.site] if selected is None or i in selected]
     if first.site == "final":
         layers.reverse()  # Later interventions leave fewer blocks to run.
     prefix = prefix_check(model, first, read, first.sources[0].logp, checks)

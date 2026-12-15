@@ -8,6 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 from . import COUNT, DATA, STAGES, Row, cases
+from .continuation import Remaining
 from .records import read_csv, write_csv
 from .report import COVERAGE, sync
 from .request import RUN_STAGES, request, work_items
@@ -74,6 +75,7 @@ def main() -> None:
     folder.mkdir(parents=True, exist_ok=True)
     stats = dict(config, run=run, commit=commit, missing=[], failed=[])
     rows = []
+    status: Row = {}
     for item in work_items(config):
         label = item["label"]
         path = incoming / f"{label}.json"
@@ -101,7 +103,9 @@ def main() -> None:
         path = DATA / f"{RERUN}.csv"
         previous = read_csv(RERUN) if path.exists() else []
         measured = {(r["case"], int(r["frame"])) for r in previous}
-        if any((r["case"], int(r["frame"])) in measured for r in rows):
+        if "finish_from" in config:
+            Remaining.from_rows(previous, config["finish_from"]).verify(rows, status)
+        elif any((r["case"], int(r["frame"])) in measured for r in rows):
             raise ValueError("Cannot overwrite a rerun frame")
         rows = previous + rows
         write_csv(path, RERUN, rows)

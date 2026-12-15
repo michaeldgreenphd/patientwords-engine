@@ -9,6 +9,7 @@ from math import isclose, isfinite
 from scripts.activation_patch import resolve_model
 
 from . import COUNT, MODEL, Case, Row
+from .continuation import BASE_KEYS
 from .rerun import filler_list
 from .transfer import (BARRIERS, SITES, SOURCES, Layout, alignment, blocked_effects, donor,
                        effects, planned, shares)
@@ -112,8 +113,12 @@ def validate_rerun(rows: list[Row], bank: dict[str, Case]) -> None:
             raise ValueError(f"Unexpected or duplicate rerun observation {key}")
         seen.add(key)
         base = bases.get((cid, f))
-        if not base or any(row[k] != base[k] for k in ("run", "commit", "gap", "ref_mass", "changed_mass")):
+        if not base or any(row[k] != base[k] for k in ("gap", "ref_mass", "changed_mass")):
             raise ValueError("Missing or inconsistent frame baseline")
+        if (row["run"], row["commit"]) != (base["run"], base["commit"]):
+            if (cid != "B1" or row["site"] != "final" or row["run"] == base["run"]
+                    or any(row[k] != base[k] for k in BASE_KEYS)):
+                raise ValueError("A continuation must repeat the exact frame baseline")
         ref, target = layout(base, "ref"), layout(base, "changed")
         if not target.span or bool(ref.span) == (cid in BARRIERS):
             raise ValueError("Missing term or unexpected reference insertion")

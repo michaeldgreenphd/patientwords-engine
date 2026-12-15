@@ -8,6 +8,7 @@ from collections.abc import Callable, Iterator
 from typing import Any
 
 from . import CONTROL, COUNT, DATA, Case, Row, prompts
+from .continuation import Remaining, fingerprint
 from .hooks import block, matching_fillers, residual, token_span
 from .intervene import KV, Arm, Trial, by_layer, predictions
 from .measure import cached, run
@@ -130,28 +131,40 @@ def measure_frame(model: Any, case: Case, frame: int, own: tuple[Arm, Arm], othe
 
 
 def layer_first(model: Any, case: Case, names: dict[str, list[str]], read: Readout, checks: Row,
-                skip: set[int], concat: Callable[..., Any] | None) -> Iterator[Row]:
+                skip: set[int], concat: Callable[..., Any] | None, rest: Remaining | None, stats: Row) -> Iterator[Row]:
     """Measure the insertion controls first, then finish whole layers across all frames."""
     pairs = {i: pair(model, case, i) for i in range(1, COUNT + 1)}
     frames = [i for i in pairs if i not in skip]
     common = []
     for i in frames:
         fields, baseline = baseline_rows(case["id"], i, pairs[i], read)
-        common.append(fields)
-        yield from unpatched(model, case, pairs[i][1], read, names, fields, baseline)
+        if rest:
+            common.append(fields | baseline)
+        else:
+            common.append(fields)
+            yield from unpatched(model, case, pairs[i][1], read, names, fields, baseline)
+    if rest:
+        repeated = fingerprint(common)
+        stats["baseline_check"] = dict(original=rest.digest, repeated=repeated)
+        print("All unmodified B1 values agree:", rest.digest == repeated, flush=True)
+        if rest.digest != repeated:
+            return
     order = ("final",) if case["id"] in BARRIERS else ("term", "final", "middle")
     for site in order:
         trials = [Trial.at(pairs[i][1], (pairs[i][0], *pairs[donor(i)]), site) for i in frames]
         start = time.perf_counter()
-        for j, layer, values in by_layer(model, trials, read, checks, concat):
-            yield patch_row(common[j], trials[j], layer, values)
+        layers = {layer for _, layer in rest.cells} if rest else None
+        for j, layer, values in by_layer(model, trials, read, checks, concat, layers):
+            if not rest or (frames[j], layer) in rest.cells:
+                yield patch_row(common[j], trials[j], layer, values)
             if j == len(trials) - 1:
                 print(case["id"], site, layer, "seconds", round(time.perf_counter() - start, 3), flush=True)
                 start = time.perf_counter()
 
 
 def rerun_case(model: Any, case: Case, names: dict[str, list[str]], stats: Row,
-               skip: set[int] | None = None, concat: Callable[..., Any] | None = None) -> Iterator[Row]:
+               skip: set[int] | None = None, concat: Callable[..., Any] | None = None,
+               rest: Remaining | None = None) -> Iterator[Row]:
     """Use rolling pairs for the initial cases and complete layers first for the last two."""
     read = Readout(model, case)
     checks: Row = {}
@@ -160,8 +173,11 @@ def rerun_case(model: Any, case: Case, names: dict[str, list[str]], stats: Row,
                                 and getattr(model, "wording_last_only", False)
                                 and not getattr(model.cfg, "use_qk_norm", False)
                                 and all(k in model.hook_dict for pair_keys in KV for k in pair_keys))
+    model.wording_pack_final = bool(rest) or case["id"] == CONTROL
+    if rest and (case["id"] != "B1" or skip):
+        raise ValueError("A continuation requires all B1 baseline frames")
     if case["id"] in ("B1", CONTROL):
-        yield from layer_first(model, case, names, read, checks, skip or set(), concat)
+        yield from layer_first(model, case, names, read, checks, skip or set(), concat, rest, stats)
         return
     first = current = pair(model, case, 1)
     for frame in range(1, COUNT + 1):

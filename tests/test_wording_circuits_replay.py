@@ -213,3 +213,97 @@ def test_partial_coverage_distinguishes_missing_and_incomplete_layers() -> None:
     assert "24 of 26" in text and "Incomplete" in text
     assert "no measurements arrived for layer 1." in text and "partial at layer 0 (5 of 12 frames)" in text
     assert "no complete layer tests" in Summary.build("B1", rows[:5]).overview()
+
+
+@pytest.mark.parametrize("altered", [True, False])
+def test_joint_final_scoring_must_agree_with_independent_donors(monkeypatch: pytest.MonkeyPatch,
+                                                              altered: bool) -> None:
+    model = Causal()
+    read = Readout(model, {})
+    trial = Trial.at(model.arm(12, 4, 1), (model.arm(13, 5, 2), model.arm(11, 7, 3), model.arm(9, 5, 4)), "final")
+    ref = trial.sources[0].logp
+    expected = list(predictions(model, trial, read, ref, {"final": dict(enabled=False)}))
+    model.wording_pack_final = True
+
+    def fake_batches(model: Causal, trial: Trial, layers: list[int]) -> Any:
+        for layer, batch in batched(model, trial, concat, entry, layers):
+            if model.wording_pack_final and altered and layer == 0:
+                batch[0] = batch[1]
+            yield layer, batch
+
+    monkeypatch.setattr(replay, "fast_predictions", fake_batches)
+    checks: Row = {}
+    requested = list(range(14, -1, -1))
+    result = list(predictions(model, trial, read, ref, checks, requested))
+    assert checks["final"]["enabled"]
+    assert model.wording_pack_final == (not altered)
+    assert ("rejected_joint_projection" in checks["final"]) == altered
+    assert [layer for layer, _ in result] == requested
+    for layer, values in result:
+        assert values == pytest.approx(dict(expected)[layer], abs=1e-7)
+
+
+def test_continuation_requires_identical_baselines_and_only_adds_missing_layers(tmp_path: Path,
+                                                                             monkeypatch: pytest.MonkeyPatch) -> None:
+    from dataclasses import replace
+
+    from test_wording_circuits_rerun import NamedHooks, discover, roundtrip
+
+    from scripts.wording_circuits import cases
+    from scripts.wording_circuits import request as jobs
+    from scripts.wording_circuits.collect import enough
+    from scripts.wording_circuits.continuation import Remaining
+    from scripts.wording_circuits.records import read_csv, write_csv
+    from scripts.wording_circuits.rerun import rerun_case
+    from scripts.wording_circuits.transfer import ORDER, RERUN
+
+    model = NamedHooks()
+    names = discover(model)
+    case = cases()["B1"]
+    raw = list(rerun_case(model, case, names, {}))
+    recorded = roundtrip(tmp_path, RERUN, raw[:194])
+    rest = Remaining.from_rows(recorded, "123")
+    assert len(rest.cells) == 178
+    with pytest.raises(ValueError, match="source"):
+        Remaining.from_rows(recorded, "124")
+    with pytest.raises(ValueError, match="final-position"):
+        Remaining.from_rows(recorded[1:], "123")
+    first = [dict(case=cid, frame=i) for cid in ORDER[:3] for i in range(1, 13)]
+    monkeypatch.setattr(jobs, "DATA", tmp_path)
+    monkeypatch.setattr(jobs, "read_csv", lambda _: first + recorded)
+    assert jobs.rerun_item(["B1"], "123")["finish_from"] == "123"
+    with pytest.raises(ValueError, match="order"):
+        jobs.rerun_item(["B1"])
+    with pytest.raises(ValueError, match="unfinished"):
+        jobs.rerun_item(["D15"], "123")
+    with pytest.raises(ValueError, match="baseline"):
+        list(rerun_case(model, case, names, {}, skip={1}, rest=rest))
+    bad: Row = {}
+    assert not list(rerun_case(model, case, names, bad, rest=replace(rest, digest="other")))
+    assert bad["baseline_check"]["repeated"] == rest.digest
+    status: Row = {}
+    new = list(rerun_case(model, case, names, status, rest=rest))
+    assert status["baseline_check"] == dict(original=rest.digest, repeated=rest.digest)
+    rows = [dict(r, run="124", commit="b" * 40, status="exploratory", dtype="bfloat16",
+                 revision=recorded[0]["revision"], model=recorded[0]["model"]) for r in new]
+    rest.verify(rows, status)
+    with pytest.raises(ValueError, match="proof"):
+        rest.verify(rows, bad)
+    with pytest.raises(ValueError, match="previously missing"):
+        rest.verify(rows + rows[:1], status)
+    with pytest.raises(ValueError, match="previously missing"):
+        rest.verify([dict(rows[0], layer=25)], status)
+    path = tmp_path / f"{RERUN}.csv"
+    original = path.read_bytes()
+    write_csv(path, RERUN, recorded + rows)
+    combined = read_csv(RERUN, tmp_path)
+    assert path.read_bytes().startswith(original)
+    assert enough("rerun", combined, dict(case_ids=["B1"]))
+    for earlier, recovered in zip(raw[len(recorded):], new, strict=True):
+        for field in ("frame", "layer", "same", "clean", "corrupt", "recovery", "specific"):
+            assert earlier[field] == recovered[field]
+    with pytest.raises(ValueError, match="source"):
+        Remaining.from_rows(combined, "123")
+    write_csv(path, RERUN, [*recorded, dict(rows[0], changed_span="[]")])
+    with pytest.raises(ValueError, match="exact frame"):
+        read_csv(RERUN, tmp_path)

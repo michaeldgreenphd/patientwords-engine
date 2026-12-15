@@ -201,3 +201,28 @@ can be calculated together. For each option compare the same three layers
 and donors against individual results on the first frame. Keep the 0.0001
 tolerance on probabilities and the main measure. Use the individual method
 if none passes. Keep any partial rows and identify untested layers explicitly.
+
+### December 15, 2026 at 22:42 UTC
+
+The [short B1 run](../../data/exploratory/wording_circuits/status/49656952096-request.json)
+returned all filler and attention tests. It lacked 178 final-position rows
+at layers 0–14. The collector preserved 194 rows. Its setup, worker and
+collection used 43 minutes, leaving 86. Before I20 try only these missing
+B1 cells, with a 20-minute worker limit and a 40-minute reservation including
+overhead. The first run's 119-minute benchmark gives 52.3 minutes for 24
+baseline and 540 patch predictions, including the two already recorded
+triplets in the layer 14 batch. The last B1 worker completed the first layer
+in 199 seconds including checks and the rest in about 17 seconds per layer.
+At that rate, loading and repeating just the unmodified arms and missing
+layers should fit. Stop this continuation if any of the 12 original pairs
+of measurements fails to match exactly. Do not repeat the insertion controls.
+
+Compare all baseline probabilities, gaps, token lengths, spans and answer
+records at full saved precision. Retain the old worker and run on every old
+row. On a match, each additional row carries its own run and commit plus
+the repeated baseline fields. Exclude every previously recorded cell.
+If the match fails or the worker stops, leave the remaining cells missing
+and proceed to I20. Save the worker count after each new row. For final
+positions also test scoring the whole group of independent last states at
+once. Compare with individual predictions at the original three test layers.
+Return to the previous scoring method if the same 0.0001 tolerance fails.

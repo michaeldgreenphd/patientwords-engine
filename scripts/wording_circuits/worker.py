@@ -15,6 +15,7 @@ from pathlib import Path
 from scripts.activation_patch import resolve_model
 
 from . import CONTROL, DATA, MODEL, Case, Row, cases
+from .continuation import Remaining
 from .heads import localize, routes, test_sets
 from .measure import layer_case, screen_case
 from .readout import compact
@@ -24,6 +25,7 @@ from .request import layer_choices, request, smoke_record, work_items
 from .rerun import rerun_case
 from .rules import draws
 from .smoke import load, peak_kib, verify
+from .transfer import RERUN
 
 
 def save(path: Path, record: Row) -> None:
@@ -95,7 +97,9 @@ def execute(item: Row, path: Path, stats: Row) -> None:
                 elif stage == "stage2":
                     measurements = layer_case(model, case, bank, names, windows=config.get("windows", True))
                 elif stage == "rerun":
-                    measurements = rerun_case(model, case, names, stats, set(item["skip"]), torch.cat)
+                    rest = (Remaining.from_rows(read_csv(RERUN), item["finish_from"])
+                            if "finish_from" in item else None)
+                    measurements = rerun_case(model, case, names, stats, set(item["skip"]), torch.cat, rest)
                 elif stage == "stage3":
                     measurements = localize(model, case, bank[CONTROL], names, layer_choices()[cid])
                 else:
@@ -104,6 +108,9 @@ def execute(item: Row, path: Path, stats: Row) -> None:
                     stream.write(compact(dict(**common, **row)) + "\n")
                     stream.flush()
                     stats["rows"] += 1
+                    if stage == "rerun":
+                        # Do not rely on a finally block when a timeout interrupts native code.
+                        save(path, stats)
 
 
 def clean_log(text: str, credential: str = "") -> list[str]:

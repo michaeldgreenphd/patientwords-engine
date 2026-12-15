@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from . import CONTROL, COUNT, DATA, REQUEST, STAGES, Row, cases
+from .continuation import Remaining
 from .readout import compact
 from .records import read_csv
 from .rules import candidates, groups, promoted, supported
@@ -49,11 +50,16 @@ def missing_cases(stage: str) -> set[str]:
     return set(coverage["case_ids"]) - {r["case"] for r in read_csv(stage)}
 
 
-def rerun_item(ids: list[str]) -> Row:
-    """Only the next planned case may run. Never revisit a frame with saved results."""
+def rerun_item(ids: list[str], finish_from: str | None = None) -> Row:
+    """Never remeasure a saved test. Only unfinished B1 layers may precede the next case."""
     rows = read_csv(RERUN) if (DATA / f"{RERUN}.csv").exists() else []
     frames = {cid: sorted({int(r["frame"]) for r in rows if r["case"] == cid}) for cid in ORDER}
     next_id = next((cid for cid in ORDER if len(frames[cid]) < COUNT), None)
+    if finish_from is not None:
+        if ids != ["B1"] or next_id != CONTROL:
+            raise ValueError("Only the unfinished B1 layers may precede the final case")
+        remaining = Remaining.from_rows(rows, finish_from)
+        return dict(label="rerun-B1", ids=ids, dtype="bfloat16", skip=[], finish_from=remaining.source)
     if ids != [next_id] or next_id is None:
         raise ValueError("Expected the next unmeasured case in rerun order")
     return dict(label=f"rerun-{next_id}", ids=ids, dtype="bfloat16", skip=frames[next_id])
@@ -84,7 +90,7 @@ def work_items(config: Row) -> list[Row]:
     elif stage == "rerun":
         if type(config["minutes_before"]) is not int or config["minutes_before"] < 669:
             raise ValueError("Rerun budget must include the first run")
-        items = [rerun_item(ids)]
+        items = [rerun_item(ids, config.get("finish_from"))]
     elif stage in ("check", "park"):
         items = [dict(label=stage, ids=[], dtype="none")]
     else:
