@@ -6,6 +6,8 @@
 
 The [plan](wording_circuits_plan_20261214.md) and cases were fixed at [edba09f1](https://github.com/michaeldgreenphd/patientwords-engine/commit/edba09f151d7fb7f34e6ea5c2b631e059e493cb5) before any model run. GitHub Actions ran the model at revision `c5ebcd40d208330abc697524c919956e692655cf` on CPUs. No hosted attribution graph or transcoder supplied an observation.
 
+A frame is one invented wording with a slot for the term. A neutral edit changes one ordinary word in the reference. Activation patching copies an internal state from the reference prompt into the changed prompt. Recovery measures how much of the original gap closes. The control copies the same position from an unrelated sentence.
+
 ### Screen
 
 The [screen](wording_circuits_stage1_20261214.md) covered all 12 rewordings of 35 cases, including all 26 English cases and nine unchecked non-English cases, with I45 omitted. Of 25 eligible cases, 20 passed, but the negative control I20 also passed in nine frames with only two top-token changes, so the screen alone cannot show a specific shift in advice.
@@ -16,11 +18,11 @@ The [layer report and five figures](wording_circuits_stage2_20261214.md) cover D
 
 ### Heads
 
-No layer qualified for a head search, so no head removals, path tests or fresh rewordings ran on Gemma. There is no measured head effect to report.
+No layer qualified for a search of attention heads, the model components that read information from other positions. The [head report](wording_circuits_stage3_20261214.md) records that no head removals, path tests or fresh rewordings ran, so there is no measured head effect to report.
 
 ## How to read the screen
 
-Only B2 passed among the cases with named answer starts. Across frames, the median probability of a token beginning with ` doctor` was 0.690 without the barrier, 0.313 with the barrier and 0.681 after a neutral edit. The leading token changed once for the barrier and once for the neutral edit. B1 cleared the rule in five frames and D16 in six. The other screen positives came from a change across the whole next-token distribution.
+Only B2, the lack of a nearby doctor, passed among the cases with named answer starts. Across frames, the median probability of a token beginning with ` doctor` was 0.690 without the barrier, 0.313 with the barrier and 0.681 after a neutral edit. The leading token changed once for the barrier and once for the neutral edit. B1 cleared the rule in five frames and D16 in six. The other screen positives came from a change across the whole next-token distribution.
 
 Each of the four swaps tested by layer is marked as a partial match in meaning. D14 and D15 also share a clinical counterpart. The experiment cannot separate vocabulary, meaning and grammar in these pairs. The unrelated patch often widened the gap. A large change in either direction failed the control rule.
 
@@ -36,7 +38,7 @@ The layer workers repeated the unpatched predictions. The largest differences fr
 
 ## Choices I made
 
-- I used the GitHub connector to create Git objects and advance only the named branch. I read the current branch tip before each update and required the expected parent and a fast-forward. The failed shell prevented local checks and a literal local pull before the first branch update. The hosted collector runs the quick path before its own pushes and rebases before pushing.
+- Until the local shell became available at 02:41 UTC, I used the GitHub connector to create commits and advance only the named branch. I read the current branch tip before each update and required the expected parent and a fast-forward. I could not run the local quick path or a literal pull before those early updates. The hosted collector runs the quick path and rebases before pushing.
 - I grouped the two duplicate English pairs under I09 and I16. I retained both Portuguese entries with distinct frames and marked the non-English entries as screen only. The term record explains the equivalence and spelling limits.
 - I used the four listed starts together for D16 and the shared first start for B1 and B2. I24, I04 and I20 had no literal answer starts in the leads. I used the distribution rule for them and saved the top choices across all three wordings.
 - I kept signed recovery and required small absolute control effects. A large effect in the other direction cannot qualify as a quiet control. I kept late final-position copies distinct from evidence about where a difference first arose.
@@ -62,8 +64,9 @@ I counted each job from start through completion, rounded up to a whole minute. 
 | [Repeat screen including the cancelled worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49453158583) | 107 | 301 |
 | [Last English screen cases](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49460793863) | 28 | 329 |
 | [Layer tests and collection](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49462975958) | 337 | 666 |
+| [Offline head report and final status](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49480676749) | 3 | 669 |
 
-The workflow used 666 runner minutes through the layer tests.
+The workflow used 669 of 1,200 runner minutes. Stage 3 used no inference minutes. The [request](../../data/exploratory/wording_circuits/run_request.json) is now in offline mode.
 
 ## Software checks
 
@@ -77,6 +80,18 @@ The [checks on the first screen request](https://github.com/michaeldgreenphd/pat
 
 The first local full-suite attempts rejected temporary fixtures because the sandbox placed a Git marker in the temporary directory. Repeating `python -m pytest -q -ra` with an isolated temporary directory passed with 8,386 tests and 164 skips. The [hosted repeat screen checks](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49453163967) had 8,356 standalone passes and 194 skips, then 8,518 paired passes and 32 skips on site 58b5d299. The paired gates and 21 browser boundary checks passed.
 
+## Reproducing the checks
+
+From the engine root, `python -m scripts.wording_circuits.report --check` verifies the three reports and five figures against the recorded measurements. The check also validates the probability sums, leading token changes, gap arithmetic and recovery ratios. The offline command `python -m pytest -q -ra tests/test_wording_circuits_*.py tests/test_workflow_created_guard.py tests/test_model_pins.py` had 114 passes and three skips for workflows with no push trigger.
+
+I checked that the plan at edba09f1 remains the exact prefix of the current file and that the cases are byte-for-byte unchanged. I independently recomputed the ranking and both layer counts from the CSVs. The 288 first-screen rows and then the 384 rows after the first recovery request were unchanged in the combined file. At the last layer, the final-position copies recovered the full gap and the term copies had zero effect in every frame. This matches the fact that the final layer has no later block to carry a term change to the prediction position.
+
+With companion site `58b5d299e6589169de198347f957757ac1df636f`, the local checks of shared conventions, specialty mapping, claims, seals and provenance passed 70 tests. The frontend contract had no errors or warnings. Its existing notes covered unjoined rows and an unsent record. The claims matched their sources. The seal scan was clean. The six unrelated historical advice records marked stale by the contract check were left alone.
+
+The final local run of `python -m pytest -q -ra` passed 8,390 tests and skipped 164. The skips included 132 for the missing browser package and 22 for other optional dependencies. The remaining ten were study, fixture and workflow conditions. The [pull request checks](https://github.com/michaeldgreenphd/patientwords-engine/pull/212/checks) run browser tests on the hosted paired checkout. Local tests used no model weights.
+
+The [quick path](../../verify.md#quick-path) passed all 125 tests with the companion checkout. I also ran `python -m ruff check .`, `git diff --check`, `git diff --cached --check` and `git diff --check bf0a116a...HEAD`. The branch changes only the exploratory workflow, package, tests, data, reports and the two requested indexes.
+
 ## What I would run next
 
-On a larger base model I would repeat the fixed reference, changed and neutral comparisons on fresh frames, including I20. I would check the tokenizer again before any patch, use the same control thresholds and compare the depth as a fraction of the model's layers.
+On a larger base model I would first retest B2 with a token-matched filler and attention blocking, alongside B1, D16 and the I20 negative control. I would use fresh frames reviewed for equivalence and for whether the next token can identify a care choice. I would check the model's vocabulary for every named start before running, keep the same thresholds, compare depth as a fraction of the layers and require a passing unrelated control before testing heads.
