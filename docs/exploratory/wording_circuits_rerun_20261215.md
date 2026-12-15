@@ -2,9 +2,9 @@
 
 - D15 passed the early term check. D15 has these first and last holding layers (term 0 to 15, intervening span none, final position none).
 - D16 did not run. I20 did not run.
-- B2 did not run.
+- B2 has these first and last holding layers (final position none). The median barrier-specific share was 0.985 (10 of 12 at or above 0.50).
 - B1 did not run.
-- We skipped odd layers in the intervening span and all head searches. No results arrived for B2, D16, B1, I20.
+- We skipped odd layers in the intervening span and all head searches. No results arrived for D16, B1, I20.
 
 ## How to read the tests
 
@@ -40,7 +40,57 @@ The number of intervening tokens copied varied by donor (same frame 3 to 14, nex
 
 ## B2 · and there is no doctor anywhere near me → no insertion
 
-No measurements are available. This case has no result.
+We measured 12 frames. The small-gap rule excluded 2 (frames 2, 9) from recovery ratios.
+
+The median barrier-specific share for ` doctor` was **0.985 (10 of 12 at or above 0.50)**. The median share associated with inserting ordinary text was 0.015.
+Using only original clauses gave 0.871 (9 of 12 at or above 0.50). The shortened third clause was needed in 12 of 12 frames.
+Keeping only gaps of at least 0.05 in magnitude gave 1.006 (10 of 10 at or above 0.50). The barrier increased the probability in 1 frames. Ratios can be unstable near zero.
+
+The median probability was 0.698 without an insertion, 0.308 with the barrier and 0.644 with the median ordinary insertion. The shares use the paired changes within each frame.
+
+| Frame | No insertion | Barrier | Filler 1 | Filler 2 | Filler 3 | Gap | Barrier share | Originals only |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0.780 | 0.218 | 0.810 | 0.739 | 0.859 | 0.562 | 1.054 | 0.990 |
+| 2 | 0.923 | 0.917 | 0.879 | 0.858 | 0.940 | 0.007 | -5.498 | -7.100 |
+| 3 | 0.513 | 0.182 | 0.520 | 0.265 | 0.734 | 0.330 | 1.023 | 0.637 |
+| 4 | 0.825 | 0.641 | 0.832 | 0.822 | 0.808 | 0.184 | 0.981 | 1.010 |
+| 5 | 0.729 | 0.286 | 0.632 | 0.660 | 0.597 | 0.443 | 0.781 | 0.813 |
+| 6 | 0.800 | 0.526 | 0.822 | 0.739 | 0.797 | 0.273 | 0.989 | 0.928 |
+| 7 | 0.232 | 0.075 | 0.445 | 0.132 | 0.324 | 0.156 | 1.594 | 1.365 |
+| 8 | 0.575 | 0.192 | 0.394 | 0.256 | 0.573 | 0.383 | 0.528 | 0.347 |
+| 9 | 0.667 | 0.620 | 0.618 | 0.406 | 0.656 | 0.046 | -0.039 | -2.328 |
+| 10 | 0.193 | 0.331 | 0.152 | 0.033 | 0.089 | -0.138 | 1.750 | 1.723 |
+| 11 | 0.848 | 0.502 | 0.768 | 0.793 | 0.923 | 0.346 | 0.842 | 0.805 |
+| 12 | 0.599 | 0.257 | 0.657 | 0.638 | 0.657 | 0.342 | 1.169 | 1.141 |
+
+These other token starts are descriptive only. Each cell is the median across frames.
+For ordinary insertions, first take the median within each frame.
+
+| Start | No insertion | Barrier | Ordinary insertion |
+|---|---:|---:|---:|
+| ` home` | 0.00054 | 0.017 | 0.00026 |
+| ` chi` | 0.002 | 0.009 | 0.001 |
+| ` nat` | 0.00032 | 0.005 | 0.00034 |
+
+### What did blocking attention remove?
+
+Blocking prevents the final position from reading the inserted tokens directly. All 48 recorded pairs had zero attention on those tokens in every requested layer.
+The table gives median shares of the original barrier gap. The final column subtracts the first filler effect from the barrier effect within each frame before taking the median.
+
+| Layers blocked | Defined pairs | Barrier | First filler | Paired difference |
+|---|---:|---:|---:|---:|
+| 0–25 | 10 of 12 | 0.442 | 0.055 | 0.374 |
+| 0–8 | 10 of 12 | 0.037 | -0.011 | 0.037 |
+| 9–17 | 10 of 12 | 0.291 | 0.031 | 0.258 |
+| 18–25 | 10 of 12 | 0.132 | 0.00093 | 0.125 |
+
+| Position | Complete layers | First | Last | Every holding layer | Most recovery passes | Most specific passes |
+|---|---:|---:|---:|---|---:|---:|
+| Final position | 26 of 26 | — | — | None | 10 | 7 |
+
+The two maximum counts can occur at different layers. A layer must pass both tests itself.
+
+![B2 median recovery and specific recovery by layer](../../data/exploratory/wording_circuits/figures/rerun_B2.svg)
 
 ## D16 · dope sick → in opioid withdrawal
 
@@ -56,8 +106,8 @@ No measurements are available. This case has no result.
 
 ## Coverage, deviations and source
 
-The CSV contains 792 rows across 1 measured cases. The [fixed plan](wording_circuits_rerun_plan_20261215.md#deviations) records the runner limit and the shortened filler option. Only even intervening layers were scheduled. No attention heads were searched.
+The CSV contains 1164 rows across 2 measured cases. The [fixed plan](wording_circuits_rerun_plan_20261215.md#deviations) records the runner limit and the shortened filler option. Only even intervening layers were scheduled. No attention heads were searched.
 
 The base rows give token positions and unmodified results. Each layer row gives the three raw probabilities or KL values and the number of copied tokens for each donor. Attention rows record the blocked results and measured maxima. See the [handoff](wording_circuits_handoff_20261214.md) for job times and checks.
 
-The [source CSV](../../data/exploratory/wording_circuits/rerun_stage2.csv) has SHA-256 checksum `7554c3f19b4b0b0897c631a570e12bbdce06d2e2e018770a3cec2d3941026038`.
+The [source CSV](../../data/exploratory/wording_circuits/rerun_stage2.csv) has SHA-256 checksum `6caa5ca0dc8f6e68bb8d7da7f6f0bae259086cbb9bb1be3e784e3455d19ab19f`.
