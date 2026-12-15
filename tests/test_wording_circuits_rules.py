@@ -98,7 +98,7 @@ def test_head_limit_and_random_draws_are_reproducible_disjoint_and_layer_matched
 
 
 def test_every_random_draw_must_pass_and_the_negative_control_can_veto_a_claim() -> None:
-    rows = [dict(frame=i, draw=str(d), source="X", test="knockout", recovery=0.5 if d == 0 else 0.05)
+    rows = [dict(frame=i, draw=str(d), source="X", exploratory_test="knockout", recovery=0.5 if d == 0 else 0.05)
             for i in range(1, 13) for d in range(21)]
     assert knockout_passes(rows)
     assert not knockout_passes(rows[:-1])

@@ -34,7 +34,7 @@ def save(path: Path, record: Row) -> None:
 def followup(model: object, case: Case, stage: str, names: dict[str, list[str]], width: int) -> Iterator[Row]:
     """A follow-up can only reuse a frozen set from the earlier committed search."""
     cid = case["id"]
-    row = next(r for r in read_csv("stage3") if r["case"] == cid and r["test"] == "knockout" and r["draw"] == "0")
+    row = next(r for r in read_csv("stage3") if r["case"] == cid and r["exploratory_test"] == "knockout" and r["draw"] == "0")
     chosen = [(layer, head) for layer, head in json.loads(row["heads"])]
     if stage == "paths":
         yield from routes(model, case, names, chosen)
@@ -43,7 +43,7 @@ def followup(model: object, case: Case, stage: str, names: dict[str, list[str]],
     if len(fresh) != 6 or {r["carrier"] for r in fresh} & {r["carrier"] for r in case["rewordings"]}:
         raise ValueError("Expected six new frames")
     for result in test_sets(model, dict(case, rewordings=fresh), cid, names["head"], [chosen, *draws(chosen, width)]):
-        yield dict(result, test="fresh")
+        yield dict(result, exploratory_test="fresh")
 
 
 def execute(item: Row, path: Path, stats: Row) -> None:

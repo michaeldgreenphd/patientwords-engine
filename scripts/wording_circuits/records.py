@@ -19,7 +19,7 @@ FIELDS = {
                         "mass_ref mass_changed mass_neutral").split(),
     "stage2": COMMON + ("ref_mass changed_mass unrelated changed_span filler filler_gap filler_effect "
                         "site layer src dst ctrl remaining recovery control_remaining control").split(),
-    "stage3": COMMON + "source test draw seed heads remaining recovery".split(),
+    "stage3": COMMON + "source exploratory_test draw seed heads remaining recovery".split(),
 }
 
 
@@ -57,8 +57,8 @@ def validate(stage: str, rows: list[Row]) -> None:
                 or row["status"] != "exploratory" or row["model"] != name or row["dtype"] != "bfloat16"
                 or row["revision"] != pin or not row["run"] or len(row["commit"]) != 40):
             raise ValueError(f"Invalid provenance for {cid} frame {frame}")
-        key = (cid, frame, source, row.get("site"), row.get("layer"), row.get("test"),
-               row.get("draw"), row.get("heads") if row.get("test") == "rank" else None)
+        key = (cid, frame, source, row.get("site"), row.get("layer"), row.get("exploratory_test"),
+               row.get("draw"), row.get("heads") if row.get("exploratory_test") == "rank" else None)
         if key in seen:
             raise ValueError(f"Duplicate observation {key}")
         seen.add(key)

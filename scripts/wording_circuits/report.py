@@ -224,8 +224,8 @@ def head_tests(rows: list[Row]) -> list[str]:
         "The control uses the same sets on the negative-control prompts.",
     ]
     for cid, block in sorted(groups(rows).items()):
-        ranks = groups([r for r in block if r["test"] == "rank"], "heads")
-        sets = [r for r in block if r["test"] == "knockout" and int(r["draw"]) == 0]
+        ranks = groups([r for r in block if r["exploratory_test"] == "rank"], "heads")
+        sets = [r for r in block if r["exploratory_test"] == "knockout" and int(r["draw"]) == 0]
         lines.extend(["", f"## {cid}", "", f"The search tested {len(ranks)} individual heads.",
                       "The set passed the removal and random-control tests." if supported(block) else
                       "No set met all requirements for a head claim."])
@@ -237,7 +237,7 @@ def head_tests(rows: list[Row]) -> list[str]:
                       "| Source | Test | Frames | Dropped | Median effect | Passes | Quiet draws | Draws |",
                       "|---|---|---|---|---|---|---|---|"])
         for kind in ("knockout", "path", "fresh"):
-            for source, group in groups([r for r in block if r["test"] == kind], "source").items():
+            for source, group in groups([r for r in block if r["exploratory_test"] == kind], "source").items():
                 by_draw = groups(group, "draw")
                 named = by_draw.pop("0", [])
                 values = ratios(named)
@@ -246,7 +246,7 @@ def head_tests(rows: list[Row]) -> list[str]:
                 lines.append(f"| {source} | {kind} | {len(named)} | {len(named)-len(values)} | {middle(values)} | "
                              f"{sum(x >= 0.5 for x in values)} | {quiet} | {len(by_draw)} |")
         for kind in ("path", "fresh"):
-            subset = [r for r in block if r["test"] == kind]
+            subset = [r for r in block if r["exploratory_test"] == kind]
             if subset:
                 result = "passed" if knockout_passes(subset, 6 if kind == "fresh" else COUNT) else "did not pass"
                 lines.append(f"\nThe {kind} test {result}.")
@@ -259,11 +259,11 @@ def render(stage: str, rows: list[Row], coverage: Row, bank: dict[str, Case],
            digest: str, first: list[Row] | None = None) -> tuple[str, dict[str, str]]:
     """All counts and effects are computed here from rows, including missing and partial coverage."""
     frames = {(r["case"], r["frame"]) for r in rows if r.get("source", r["case"]) == r["case"]
-              and r.get("test") != "fresh"}
+              and r.get("exploratory_test") != "fresh"}
     measured = Counter(cid for cid, frame in frames)
     missing = sorted(set(coverage["case_ids"]) - set(measured))
     dropped = {(r["case"], r["frame"]) for r in rows if r.get("recovery") == ""
-               and r.get("source", r["case"]) == r["case"] and r.get("test") != "fresh"}
+               and r.get("source", r["case"]) == r["case"] and r.get("exploratory_test") != "fresh"}
     lines = [f"# {HEADINGS[stage]} (exploratory)", "",
              "This exploratory result concerns Gemma-2-2B in bfloat16 only. The",
              "[prompts](../../data/exploratory/wording_circuits/cases.json) are model-written, not clinician-reviewed.",

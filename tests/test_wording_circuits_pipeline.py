@@ -12,11 +12,13 @@ import pytest
 
 from scripts.activation_patch import resolve_model
 from scripts.wording_circuits import CONTROL, MODEL, Row, cases
+from scripts.wording_circuits.heads import localize
 from scripts.wording_circuits.hooks import copy_state, discover, residual
 from scripts.wording_circuits.measure import layer_case, screen_case
 from scripts.wording_circuits.records import read_csv, write_csv
 from scripts.wording_circuits.replay import replace
-from scripts.wording_circuits.rules import layer_results
+from scripts.wording_circuits.report import render
+from scripts.wording_circuits.rules import SEED, layer_results, supported
 from scripts.wording_circuits.smoke import verify
 
 
@@ -162,3 +164,50 @@ def test_post_block_replay_matches_the_full_patch_without_changing_the_baseline(
     assert np.array_equal(b[key], tb)
     with pytest.raises(ValueError, match="Mismatched"):
         replace(model, tb, b, 5, edit)
+
+
+class FakeHeadModel(FakeHookedModel):
+    """Only one head reads the abstract marker. The control lacks that marker."""
+
+    def vectors(self, tokens: Vector) -> Vector:
+        state = np.zeros((1, len(tokens[0]), 2, 1)).view(Vector)
+        state[0, -1, 0, 0] = 12 if ord("p") in tokens[0] else 0
+        return state
+
+    def run_with_cache(self, tokens: Vector, names_filter: list[str]) -> tuple[Vector, dict]:
+        state = self.vectors(tokens)
+        return self.logits(state), {key: state.clone() for key in names_filter}
+
+    def run_with_hooks(self, tokens: Vector, fwd_hooks: list, start_at_layer: int | None = None) -> Vector:
+        state = self.vectors(tokens)
+        for name, hook in fwd_hooks:
+            assert name == "blocks.4.attn.hook_z"
+            state = hook(state)
+        return self.logits(state)
+
+
+def test_head_selection_knockout_and_all_matched_draws_round_trip_on_a_fake(tmp_path: Path) -> None:
+    model = FakeHeadModel()
+    frames = [dict(carrier="{term} z", neutral="u z") for _ in range(12)]
+    target = dict(id="I04", clinical="p", patient="q", rewordings=frames)
+    control = dict(id=CONTROL, clinical="r", patient="s", rewordings=frames)
+    samples = list(localize(model, target, control, discover(model), [4]))
+    rows = roundtrip(tmp_path, "stage3", samples)
+    assert len(rows) == 12 * 2 + 24 * 21
+    assert all(r["seed"] == str(SEED) for r in rows)
+    assert supported(rows)
+    for row in rows:
+        if row["exploratory_test"] == "knockout":
+            assert row["heads"] == ("[[4,0]]" if row["draw"] == "0" else "[[4,1]]")
+            if row["source"] == CONTROL:
+                assert row["recovery"] == ""
+    report, _ = render("stage3", rows, dict(case_ids=["I04"], note="Synthetic test."), cases(), "abc")
+    assert "passed the removal" in report and "20 | 20" in report
+
+
+def test_an_unrun_head_search_has_a_labelled_header_and_no_invented_observations(tmp_path: Path) -> None:
+    assert roundtrip(tmp_path, "stage3", []) == []
+    header = (tmp_path / "stage3.csv").read_text(encoding="utf-8")
+    assert "exploratory" in header and len(header.splitlines()) == 1
+    report, _ = render("stage3", [], dict(case_ids=[], note="The search was skipped."), cases(), "abc")
+    assert "no measurements" in report and "The search was skipped." in report

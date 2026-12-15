@@ -40,7 +40,7 @@ def localize(model: Any, case: Case, control: Case, names: dict[str, list[str]],
                 row = scores(read, a, b, patched, reverse=False)
                 if row["recovery"] is not None:
                     values[head].append(row["recovery"])
-                yield dict(case=case["id"], source=case["id"], frame=frame, test="rank",
+                yield dict(case=case["id"], source=case["id"], frame=frame, exploratory_test="rank",
                            draw=None, seed=SEED, heads=compact([head]), **row)
         print(case["id"], "rank frame", frame, flush=True)
     chosen = choose_heads(values, width)
@@ -59,7 +59,7 @@ def test_sets(model: Any, source: Case, cid: str, sites: list[str], sets: list[l
         a, b = run(model, ta), run(model, tb)
         for draw, subset in enumerate(sets):
             knocked = run(model, ta, heads(sites, subset))
-            yield dict(case=cid, source=source["id"], frame=frame, test="knockout",
+            yield dict(case=cid, source=source["id"], frame=frame, exploratory_test="knockout",
                        draw=draw, seed=SEED, heads=compact(subset), **scores(read, a, b, knocked, reverse=True))
         print(cid, source["id"], "knockout frame", frame, flush=True)
 
@@ -90,5 +90,5 @@ def routes(model: Any, source: Case, names: dict[str, list[str]],
                 via[sites[layer]] = state[sites[layer]]
         for draw, subset in enumerate(sets):
             patched = run(model, tb, heads(sites, subset, via))
-            yield dict(case=source["id"], source=source["id"], frame=frame, test="path",
+            yield dict(case=source["id"], source=source["id"], frame=frame, exploratory_test="path",
                        draw=draw, seed=SEED, heads=compact(subset), **scores(read, a, b, patched, reverse=False))

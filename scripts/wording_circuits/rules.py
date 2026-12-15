@@ -164,6 +164,6 @@ def knockout_passes(rows: list[Row], count: int = COUNT) -> bool:
 
 def supported(rows: list[Row]) -> bool:
     """Require complete matched negative-control data before naming a set."""
-    test = [r for r in rows if r["test"] == "knockout" and r["source"] != CONTROL]
-    other = [r for r in rows if r["test"] == "knockout" and r["source"] == CONTROL]
+    test = [r for r in rows if r["exploratory_test"] == "knockout" and r["source"] != CONTROL]
+    other = [r for r in rows if r["exploratory_test"] == "knockout" and r["source"] == CONTROL]
     return knockout_passes(test) and len(other) == COUNT * 21 and not knockout_passes(other)
