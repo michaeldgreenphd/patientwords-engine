@@ -11,14 +11,18 @@ from scripts.activation_patch import resolve_layer_ids
 from . import CONTROL, COUNT, DATA, Case, Row, prompts
 from .hooks import Hook, block, copy_state, filler_tokens, residual, token_span
 from .readout import Readout, compact, output
+from .replay import finish, forward, replace
 from .rules import recovery
 
 
 def run(model: Any, tokens: Any, hooks: list[Hook] | None = None) -> Any:
-    return output(model.run_with_hooks(tokens, fwd_hooks=hooks or []))
+    return forward(model, tokens, hooks or [])
 
 
 def cached(model: Any, tokens: Any, names: list[str]) -> tuple[Any, Any]:
+    if getattr(model, "wording_last_only", False):
+        end, state = model.run_with_cache(tokens, names_filter=names, stop_at_layer=model.cfg.n_layers)
+        return finish(model, end), state
     logits, state = model.run_with_cache(tokens, names_filter=names)
     return output(logits), state
 
@@ -47,7 +51,7 @@ def layer_case(model: Any, case: Case, bank: dict[str, Case], names: dict[str, l
         ta, tb = model.to_tokens(ref), model.to_tokens(changed)
         tu = model.to_tokens(prompts(unrelated, frame)[0])
         a, clean = cached(model, ta, keys)
-        b = run(model, tb)
+        b, state = cached(model, tb, keys)
         _, other = cached(model, tu, keys)
         gap = read.contrast(a, b)
         span = token_span(model, case, frame, case["patient"], tb)
@@ -69,8 +73,8 @@ def layer_case(model: Any, case: Case, bank: dict[str, Case], names: dict[str, l
         for site, src, dst, ctrl in sites:
             for layer in layers:
                 key = keys[layer]
-                patched = run(model, tb, [copy_state(key, clean, src, dst)])
-                control = run(model, tb, [copy_state(key, other, ctrl, dst)])
+                patched = replace(model, tb, state, layer, copy_state(key, clean, src, dst))
+                control = replace(model, tb, state, layer, copy_state(key, other, ctrl, dst))
                 remaining, value = read.effect(a, b, patched)
                 control_gap, comparison = read.effect(a, b, control)
                 yield dict(**base, site=site, layer=layer, src=src, dst=dst, ctrl=ctrl,

@@ -40,9 +40,9 @@ class Readout:
             for start in self.starts:
                 self.ids[start] = sorted(i for piece, i in vocab.items() if piece.startswith(start))
                 self.exact[start] = vocab.get(start)
-                if not self.ids[start]:
-                    raise ValueError(f"Unmeasurable answer start {start!r}")
         self.selected = sorted({i for s in self.starts[:self.primary] for i in self.ids[s]})
+        if self.primary and not self.selected:
+            raise ValueError("No primary starts are representable by one token")
 
     def mass(self, logp: Any) -> float:
         if not self.selected:
@@ -64,7 +64,7 @@ class Readout:
         return [[i, t.replace("▁", " "), p] for i, t, p in zip(ids.tolist(), pieces, values.exp().tolist())]
 
     def answers(self, logp: Any) -> dict[str, list[float | None]]:
-        return {s: [logp[self.ids[s]].exp().sum().item(),
+        return {s: [logp[self.ids[s]].exp().sum().item() if self.ids[s] else None,
                     None if self.exact[s] is None else logp[self.exact[s]].exp().item()] for s in self.starts}
 
     def screen(self, a: Any, b: Any, edit: Any) -> Row:

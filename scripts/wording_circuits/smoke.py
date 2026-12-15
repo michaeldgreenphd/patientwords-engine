@@ -64,7 +64,9 @@ def audit_spans(model: Any, bank: dict[str, Case]) -> Row:
             continue
         if case.get("primary_count"):
             read = Readout(model, case)
-            audit[cid] = {s: [len(indices), read.exact[s]] for s, indices in read.ids.items()}
+            audit[cid] = {s: {"matching_tokens": len(indices), "exact": read.exact[s],
+                              "encoding": model.tokenizer(s, add_special_tokens=False)["input_ids"]}
+                          for s, indices in read.ids.items()}
         for frame in range(1, COUNT + 1):
             a, b, _ = prompts(case, frame)
             tokens = model.to_tokens(b)

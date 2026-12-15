@@ -15,7 +15,7 @@ from .rules import candidates, groups, promoted, supported
 
 LIMIT = 1200
 OVERHEAD = 5 + 15  # Limits on the setup and collection jobs.
-MAX_TIMEOUT = {"check": 5, "smoke": 30, "stage1": 65, "stage2": 150, "stage3": 100,
+MAX_TIMEOUT = {"check": 5, "smoke": 30, "stage1": 115, "stage2": 150, "stage3": 100,
                "paths": 100, "fresh": 100, "park": 5}
 RUN_STAGES = (*STAGES, "paths", "fresh")
 

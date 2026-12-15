@@ -76,7 +76,10 @@ def validate(stage: str, rows: list[Row]) -> None:
                     raise ValueError("Unexpected answer vocabulary")
                 if expected == "mass":
                     primary = bank[cid]["answer_starts"][:bank[cid]["primary_count"]]
-                    p = sum(starts[s][0] for s in primary)
+                    available = [starts[s][0] for s in primary if starts[s][0] is not None]
+                    if not available:
+                        raise ValueError("No measurable primary answer starts")
+                    p = sum(available)
                     if not isclose(p, float(row[f"mass_{arm}"]), abs_tol=2e-6):
                         raise ValueError("Named probabilities do not sum to measured mass")
             for i, (prefix, label) in enumerate((("", "changed"), ("neutral_", "neutral")), 1):

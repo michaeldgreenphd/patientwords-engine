@@ -120,6 +120,10 @@ def test_prefix_readout_counts_longer_pieces_but_never_shorter_or_other_case() -
     read = Readout(model, {"answer_starts": [" ab", " zz"], "primary_count": 1})
     assert read.selected == [1, 2]
     assert read.exact == {" ab": 1, " zz": 6}
+    partial = Readout(model, {"answer_starts": [" ab", " unmapped"], "primary_count": 2})
+    assert partial.ids[" unmapped"] == [] and partial.selected == [1, 2]
+    with pytest.raises(ValueError, match="No primary"):
+        Readout(model, {"answer_starts": [" unmapped"], "primary_count": 1})
 
 
 def test_figures_are_parseable_with_missing_and_extreme_values() -> None:

@@ -145,3 +145,36 @@ from a measured null.
 ## Deviations
 
 Append dated changes and timing estimates here. Keep the plan above fixed.
+
+### December 15, 2026 at 01:45 UTC
+
+Both loads and all three real-model checks succeeded in [the first smoke run](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49438509923).
+The subsequent vocabulary audit found no token beginning with D16's fourth start.
+Keep it in the output as unavailable, with null for both readings. Use only the union
+of actual matching tokens for the primary probability. No shorter piece is substituted.
+Repeat the smoke checks before screening. No screen result has been read.
+
+The first bfloat16 mean was 10.815 seconds per pass. The following estimates exclude
+installation, loading and collection. The screen fits the deadline with a longer job
+timeout. Full replays would exceed the patching limits for some cases.
+
+| Test | Passes | Estimated minutes |
+|---|---|---|
+| Screen together | 1,296 | 233.6 |
+| Each of three screen workers | 432 | 77.9 |
+| Term case with two sites and two donors | 1,284 | 231.4 |
+| Barrier with filler and attention windows | 720 | 129.8 |
+| Head search with six layers, two removal tests and random draws | 1,152 | 207.6 |
+
+A term case has 12 times (3 baselines plus 26 times 4 patches). A barrier
+has 12 times (4 baselines plus 52 patches plus 4 masks). A head search
+has 12 times (2 baselines plus 8 heads per layer) plus 24 times (2 baselines
+and 21 removals). Fewer holding layers reduce the work. The optional route
+test adds 12 times (2 baselines plus one pass per chosen layer and 21 transfers).
+The fresh test adds 138 passes, about 24.9 minutes at this rate.
+
+Test resuming from a copy of the changed state after the patched block, and
+separately projecting only the final position to the vocabulary. Compare each
+with a full patched pass at layers 0, 12 and 25 on I20. Enable an optimization
+only if its maximum absolute probability error is at most 0.0001 at all three.
+The layer sites, token positions, model precision and decision rules stay fixed.

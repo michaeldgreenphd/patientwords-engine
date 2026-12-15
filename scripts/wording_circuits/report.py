@@ -95,14 +95,18 @@ def screening(rows: list[Row], bank: dict[str, Case]) -> list[str]:
         for index, start in enumerate(bank[cid].get("answer_starts", [])):
             found = True
             usage = "primary" if index < bank[cid]["primary_count"] else "descriptive"
-            values = [middle([json.loads(r[f"starts_{arm}"])[start][0] for r in block])
-                      for arm in ("ref", "changed", "neutral")]
+            values = []
+            for arm in ("ref", "changed", "neutral"):
+                probs = [json.loads(r[f"starts_{arm}"])[start][0] for r in block]
+                if any(x is None for x in probs) and not all(x is None for x in probs):
+                    raise ValueError("Inconsistent vocabulary availability")
+                values.append("unavailable" if probs[0] is None else middle(probs))
             lines.append(f"| {cid} | `{start.strip()}` | {usage} | " + " | ".join(values) + " |")
     if not found:
         lines = lines[:lines.index("## Which answer starts moved?")]
     lines.extend(["", "Each top list stores the identifier, decoded piece and probability in rank order.",
                   "Each named start stores the summed probability and exact-piece probability, with null for",
-                  "a missing piece. The cross column uses reference, changed, then neutral order."])
+                  "a missing piece. Unavailable starts contribute no token to the sum. The cross column uses reference, changed, then neutral order."])
     return lines
 
 

@@ -19,6 +19,7 @@ from .heads import localize, routes, test_sets
 from .measure import layer_case, screen_case
 from .readout import compact
 from .records import read_csv
+from .replay import benchmark
 from .request import layer_choices, request, smoke_record, work_items
 from .rules import draws
 from .smoke import load, peak_kib, verify
@@ -68,11 +69,18 @@ def execute(item: Row, path: Path, stats: Row) -> None:
     with torch.inference_mode():
         if stage == "smoke":
             verify(model, bank, stats)
+            save(path, stats)
+            if dtype == "bfloat16":
+                stats["replay"] = benchmark(model, bank[CONTROL])
             return
         if dtype != "bfloat16":
             raise ValueError("Only bfloat16 measurements may be committed")
         smoke = smoke_record()
         names = smoke["hooks"]
+        replay = smoke.get("replay", {})
+        model.wording_resume = len(replay) == 3 and all(r["resume_error"] <= 1e-4 for r in replay.values())
+        model.wording_last_only = model.wording_resume and all(r["last_error"] <= 1e-4 for r in replay.values())
+        stats.update(resume=model.wording_resume, last_only=model.wording_last_only)
         if (smoke["revision"] != pinned or smoke["versions"] != stats["versions"]
                 or any(key not in model.hook_dict for keys in names.values() for key in keys)):
             raise ValueError("The model and smoke inventory disagree")

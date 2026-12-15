@@ -12,9 +12,10 @@ import pytest
 
 from scripts.activation_patch import resolve_model
 from scripts.wording_circuits import CONTROL, MODEL, Row, cases
-from scripts.wording_circuits.hooks import discover, residual
+from scripts.wording_circuits.hooks import copy_state, discover, residual
 from scripts.wording_circuits.measure import layer_case, screen_case
 from scripts.wording_circuits.records import read_csv, write_csv
+from scripts.wording_circuits.replay import replace
 from scripts.wording_circuits.rules import layer_results
 from scripts.wording_circuits.smoke import verify
 
@@ -86,7 +87,8 @@ class FakeHookedModel:
     def run_with_cache(self, tokens: Vector, names_filter: list[str]) -> tuple[Vector, dict]:
         return self.logits(tokens), {key: tokens.copy() for key in names_filter}
 
-    def run_with_hooks(self, tokens: Vector, fwd_hooks: list) -> Vector:
+    def run_with_hooks(self, tokens: Vector, fwd_hooks: list, start_at_layer: int | None = None) -> Vector:
+        self.last_start = start_at_layer
         state = tokens.clone()
         scores = np.zeros((1, 2, 1, len(tokens[0]))).view(Vector)
         for name, fn in fwd_hooks:
@@ -143,3 +145,20 @@ def test_two_position_grids_and_barrier_windows_round_trip_with_controls(
     assert all(r["filler"] for r in rows) == (cid == "B2")
     assert all(r["unrelated"] != cid for r in rows)
     assert residual(25).endswith("hook_resid_post")
+
+
+def test_post_block_replay_matches_the_full_patch_without_changing_the_baseline() -> None:
+    model = FakeHookedModel()
+    key = residual(4)
+    ta, tb = model.to_tokens("p q s"), model.to_tokens("ab cd")
+    _, a = model.run_with_cache(ta, [key])
+    _, b = model.run_with_cache(tb, [key])
+    edit = copy_state(key, a, 2, 1)
+    full = replace(model, tb, b, 4, edit)
+    assert model.last_start is None
+    model.wording_resume = True
+    short = replace(model, tb, b, 4, edit)
+    assert model.last_start == 5 and np.array_equal(full, short)
+    assert np.array_equal(b[key], tb)
+    with pytest.raises(ValueError, match="Mismatched"):
+        replace(model, tb, b, 5, edit)
