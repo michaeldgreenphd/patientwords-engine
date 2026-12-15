@@ -9,10 +9,10 @@ from xml.etree import ElementTree
 import pytest
 
 from scripts.wording_circuits import CONTROL, COUNT, Case, Row, cases
-from scripts.wording_circuits.figure import figure
+from scripts.wording_circuits.figure import figure, scale, ticks
 from scripts.wording_circuits.readout import Readout
 from scripts.wording_circuits.records import check_ratio
-from scripts.wording_circuits.report import common_winners, render
+from scripts.wording_circuits.report import common_winners, render, repeated_gaps
 from scripts.wording_circuits.rules import (choose_heads, draws, flagged, knockout_passes, layer_results,
                                            promoted, recovery, screen, supported)
 
@@ -140,6 +140,24 @@ def test_figures_are_parseable_with_missing_and_extreme_values() -> None:
     assert "-125%" in svg and "Unrelated" in svg and "Patch" in svg
 
 
+def test_the_plot_preserves_the_linear_center_and_shows_extreme_control_values() -> None:
+    assert all(scale(x) == x for x in (-1, -0.5, 0, 0.5, 1))
+    assert ticks([-69.3, 0.42, 1]) == [-100, -10, -1, -0.5, 0, 0.5, 1]
+    assert scale(-100) < scale(-69) < scale(-10) < scale(-1)
+    assert scale(-1) - scale(-10) == pytest.approx(scale(-10) - scale(-100))
+    assert scale(10) == -scale(-10)
+    assert ticks([0, 4])[-1] == 10
+
+
+def test_the_gap_comparison_uses_one_baseline_per_frame_and_detects_floor_crossings() -> None:
+    first = [dict(case="X", frame=1, gap=0.04), dict(case="X", frame=2, gap=0.25)]
+    layer = [dict(frame=1, gap=0.05, metric="KL"), dict(frame=2, gap=0.30, metric="KL")]
+    table = repeated_gaps(first, {"X": [*layer, layer[0]]})
+    assert table[-1] == "| X | nats | 0.145 | 0.175 | 0.050 | 1 |"
+    with pytest.raises(ValueError, match="layer baseline"):
+        repeated_gaps(first, {"X": [*layer, dict(layer[0], gap=0.06)]})
+
+
 def test_report_shows_a_partial_screen_and_both_neutral_comparisons() -> None:
     first, second = json.dumps([[2, " x", 0.4]]), json.dumps([[1, " y", 0.2]])
     rows = [dict(row, kl=0.4, neutral_kl=0.2, flip=1, neutral_flip=0,
@@ -147,7 +165,7 @@ def test_report_shows_a_partial_screen_and_both_neutral_comparisons() -> None:
     coverage = dict(case_ids=[CONTROL], partial=True, note="The run ended early.")
     report, plots = render("stage1", rows, coverage, cases(), "abc")
     assert not plots and "partial" in report and "8 case and rewording pairs" in report
-    assert "Edit KL" in report and "Edit changes" in report and "control" in report
+    assert "Edit gap" in report and "Edit changes" in report and "control" in report
     assert '| <code>" x"</code> (8) | <code>" y"</code> (8) | <code>" x"</code> (8) |' in report
     assert "The control also passed" not in report
     extra = [dict(rows[0], frame=i) for i in range(9, 13)]

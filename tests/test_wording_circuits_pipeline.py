@@ -127,6 +127,8 @@ def test_all_three_screen_readouts_round_trip_with_twenty_pieces_per_arm(tmp_pat
     assert model.calls == 108 and len(observations) == 36
     rows = roundtrip(tmp_path, "stage1", observations)
     assert {r["metric"] for r in rows} == {"mass", "KL"}
+    report, _ = render("stage1", rows, dict(case_ids=[CONTROL, "D16", "B1"], note="Synthetic test."), bank, "abc")
+    assert "Edit KL" in report and "| D16 | Combined | primary |" in report
     observations[0]["flip"] = 1 - observations[0]["flip"]
     with pytest.raises(ValueError, match="Inconsistent screen"):
         roundtrip(tmp_path, "stage1", observations)
@@ -147,6 +149,9 @@ def test_two_position_grids_and_barrier_windows_round_trip_with_controls(
     assert all(r["filler"] for r in rows) == (cid == "B2")
     assert all(r["unrelated"] != cid for r in rows)
     assert residual(25).endswith("hook_resid_post")
+    first = roundtrip(tmp_path, "stage1", list(screen_case(model, bank[cid])))
+    report, plots = render("stage2", rows, dict(case_ids=[cid], note="Synthetic test."), bank, "abc", first)
+    assert "Largest difference" in report and "Crossings" in report and set(plots) == {cid}
 
 
 def test_post_block_replay_matches_the_full_patch_without_changing_the_baseline() -> None:

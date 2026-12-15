@@ -13,8 +13,8 @@ from statistics import median
 from . import CONTROL, COUNT, DATA, DOCS, STAGES, Case, Row, cases, report_path
 from .figure import figure
 from .records import read_csv
-from .rules import (candidates, flagged, groups, knockout_passes, layer_results, promoted, ratios,
-                    screen, supported)
+from .rules import (MIN_GAP, VOTES, candidates, flagged, groups, knockout_passes, layer_results,
+                    promoted, ratios, screen, supported)
 
 HEADINGS = {
     "stage1": "Which wording changes exceed the neutral edit?",
@@ -24,7 +24,7 @@ HEADINGS = {
 INDEX = {
     "stage1": "The exploratory screen compares wording changes with neutral edits.",
     "stage2": "The exploratory layer tests compare each patch with controls.",
-    "stage3": "The exploratory head tests compare targeted and random removals.",
+    "stage3": "The exploratory head report records whether any layer qualified for testing.",
 }
 COVERAGE = DATA / "status/coverage.json"
 
@@ -71,6 +71,18 @@ def screening(rows: list[Row], bank: dict[str, Case]) -> list[str]:
         "No eligible case passed the screen.",
         "Rows marked screen only are not native-speaker checked.",
     ]
+    if eligible:
+        named = [cid for cid in eligible if blocks[cid][0]["metric"] == "mass"]
+        named_pass = [cid for cid in named if cid in above]
+        distribution = len(eligible) - len(named)
+        lines.extend([
+            "",
+            f"Of {len(named)} cases with a fixed answer start or set of starts, {len(named_pass)} passed"
+            + (f" ({', '.join(named_pass)})." if named_pass else "."),
+            f"Of {distribution} cases judged on the whole distribution, {len(above) - len(named_pass)} passed.",
+            "The first token can be a fragment, an article or punctuation. Even a large shift in its",
+            "probability does not tell us what a complete answer would recommend.",
+        ])
     if CONTROL in blocks:
         control = blocks[CONTROL]
         result = screen(control)
@@ -87,17 +99,19 @@ def screening(rows: list[Row], bank: dict[str, Case]) -> list[str]:
         "",
         "## How often did the change exceed a neutral edit?",
         "",
-        "A token is a word or part of one. A change in the top token alone does not pass the screen.",
+        "A change in the top token alone does not pass the screen.",
         "The reference uses the clinical term or omits the barrier. The changed prompt uses",
         "the patient term or adds the barrier. The neutral edit replaces an ordinary word in the reference.",
         "For named starts, the gap is the absolute change in their combined probability. For other",
         "cases it is Kullback–Leibler divergence (KL), the change across the full distribution in nats.",
-        "Every edit column compares the reference with its neutral version. Gaps and KL are medians.",
-        "Top changes and passes count frames. The direction names the side with higher probability",
-        "among qualifying frames. Cases marked partial or folk model may differ in meaning.",
+        "Every edit column compares the reference with its neutral version. Both gaps are medians.",
+        "The table marks probability gaps with P. All other gaps are KL. Top changes count frames.",
+        "Passes count frames that beat the neutral edit and cleared the size rule together.",
+        "Named starts also have to move in the same direction. The denominator is the number of frames.",
+        "Cases marked partial or folk model may differ in meaning.",
         "",
-        "| Case | Changed → reference | Meaning | Frames | Gap | Edit gap | KL | Edit KL | Top changes | Edit changes | Passes | Direction | Decision |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Case | Changed → reference | Meaning | Gap | Edit gap | Top changes | Edit changes | Passes | Decision |",
+        "|---|---|---|---|---|---|---|---|---|",
     ])
     for cid, block in sorted(blocks.items()):
         case = bank[cid]
@@ -111,14 +125,14 @@ def screening(rows: list[Row], bank: dict[str, Case]) -> list[str]:
         elif cid in selected:
             decision = "shortlist"
         elif result.passes:
-            decision = "above cap"
+            decision = "pass, outside shortlist"
         else:
             decision = "below rule"
         change = sum(int(r["flip"]) for r in block)
         neutral = sum(int(r["neutral_flip"]) for r in block)
-        lines.append(f"| {cid} | {pair(case)} | {case['equivalence']} | {len(block)} | {number(result.gap)} | "
-                     f"{number(result.neutral)} | {middle(ratios(block, 'kl'))} | {middle(ratios(block, 'neutral_kl'))} | "
-                     f"{change} | {neutral} | {result.votes} | {result.direction} | {decision} |")
+        unit = " P" if block[0]["metric"] == "mass" else ""
+        lines.append(f"| {cid} | {pair(case)} | {case['equivalence']} | {number(result.gap)}{unit} | "
+                     f"{number(result.neutral)}{unit} | {change} | {neutral} | {result.votes}/{len(block)} | {decision} |")
     lines.extend(["", "The table uses the thresholds in the [fixed plan](wording_circuits_plan_20261214.md).",
                   "A large KL need not indicate a change in the meaning of an answer. The shortlist",
                   "is a priority order. The layer report records which cases were actually tested.", "",
@@ -133,6 +147,15 @@ def screening(rows: list[Row], bank: dict[str, Case]) -> list[str]:
         lines.append(f"| {cid} | " + " | ".join(values) + " |")
     lines.extend(["",
                   "## Which answer starts moved?", "",
+                  "These cases use probability for selection. For comparison, the table also gives",
+                  "the median KL against each edit. The direction names the side with higher",
+                  "primary probability among the qualifying frames.", "",
+                  "| Case | Direction | KL | Edit KL |", "|---|---|---|---|"])
+    for cid, block in sorted(blocks.items()):
+        if block[0]["metric"] == "mass":
+            lines.append(f"| {cid} | {screen(block).direction} | {middle(ratios(block, 'kl'))} | "
+                         f"{middle(ratios(block, 'neutral_kl'))} |")
+    lines.extend(["",
                   "Each entry is the median probability of a token beginning with the specified text",
                   "after a leading space. A start can match several words with different meanings.",
                   "The combined row sums the available primary starts within each frame before taking the median.",
@@ -164,21 +187,76 @@ def screening(rows: list[Row], bank: dict[str, Case]) -> list[str]:
     return lines
 
 
+def repeated_gaps(first: list[Row], blocks: dict[str, list[Row]]) -> list[str]:
+    """Compare the two measured baselines without silently substituting one for the other."""
+    source = {(r["case"], int(r["frame"])): float(r["gap"]) for r in first}
+    lines = ["", "## Did the unpatched predictions agree across runs?", "",
+             "Each layer worker measured its own starting gap before copying any states.",
+             "The table compares that gap with the same frame in the",
+             "[screen CSV](../../data/exploratory/wording_circuits/stage1.csv).",
+             "It shows the median absolute gaps and the largest absolute difference between runs.",
+             "A crossing means the two runs disagreed about whether to drop that frame.",
+             "The cause of any differences is unknown. Each ratio uses its own run's gap.", "",
+             "| Case | Unit | Screen | Layer run | Largest difference | Crossings |",
+             "|---|---|---|---|---|---|"]
+    for cid, block in sorted(blocks.items()):
+        unique: dict[int, float] = {}
+        for row in block:
+            frame, gap = int(row["frame"]), float(row["gap"])
+            if unique.setdefault(frame, gap) != gap:
+                raise ValueError(f"Inconsistent layer baseline in {cid}, frame {frame}")
+        before = [source[cid, f] for f in unique]
+        current = list(unique.values())
+        changes = max(abs(a - b) for a, b in zip(before, current))
+        crossed = sum((abs(a) < MIN_GAP) != (abs(b) < MIN_GAP) for a, b in zip(before, current))
+        unit = "nats" if block[0]["metric"] == "KL" else "probability"
+        lines.append(f"| {cid} | {unit} | {middle(list(map(abs, before)))} | "
+                     f"{middle(list(map(abs, current)))} | {number(changes)} | {crossed} |")
+    return lines
+
+
 def layers(rows: list[Row], bank: dict[str, Case], first: list[Row]) -> tuple[list[str], dict[str, str]]:
     figures = {}
-    lines = [
-        "A patch copies a hidden state from the reference into the changed prompt. Recovery is the",
-        "fraction of the original gap that closes. The unrelated control uses the same site in a",
-        "different case. A blank ratio means the original gap was below the plan's floor.",
-        "A final-position copy late in the model can replace the answer directly. It cannot identify",
-        "the earliest cause. Counts use the full planned set even when a ratio drops.", "",
-    ]
+    blocks = groups(rows)
+    grids = {cid: layer_results(block, bank[cid]["kind"] == "insertion") for cid, block in blocks.items()}
     shortlist = candidates(first, rows, bank)
-    lines.append("The cases eligible for head tests are " + ", ".join(shortlist) + "." if shortlist else
-                 "No eligible case held under the layer rule.")
-    for cid, block in sorted(groups(rows).items()):
+    untested = [cid for cid in promoted(first, bank) if cid not in blocks]
+    lines = [
+        "**The cases eligible for head tests are " + ", ".join(shortlist) + ".**" if shortlist else
+        "**No eligible case passed the layer test with its controls.**",
+        "",
+        "A patch copies the model's running state after a layer from the reference into the changed",
+        "prompt. We tested the last token of the term and the last position of the prompt separately.",
+        "Recovery is the fraction of the original gap that closes. A negative value means that",
+        "the gap grew. For a distribution, the gap is Kullback–Leibler divergence (KL), a measure",
+        "of how much the next-token probabilities differ, in units called nats.",
+        "",
+        "The unrelated control copies the same position from a different case. A patch passes a",
+        "frame if it closes at least half the gap. A control is quiet if its absolute effect is less",
+        "than a tenth of the gap. The [plan](wording_circuits_plan_20261214.md) requires both counts",
+        "to reach at least three quarters of the planned frames at the same layer and position.",
+        "A blank ratio means the original gap was below the plan's floor.",
+        "A final-position copy late in the model can replace the answer directly. It cannot identify",
+        "the earliest cause.",
+    ]
+    tested = [cell for cid, grid in grids.items() if cid != CONTROL for cell in grid if cell["n"] == COUNT]
+    recovered = [cell for cell in tested if cell["votes"] >= VOTES]
+    if recovered:
+        lines.extend(["", f"Excluding {CONTROL}, {len(recovered)} of {len(tested)} complete comparisons of",
+                      "a case, position and layer met the recovery requirement.",
+                      "At those same positions and layers, the largest number of quiet control frames was "
+                      f"{max(c['low'] for c in recovered)} of {recovered[0]['n']}."])
+    if untested:
+        lines.append("The shortlisted cases without layer measurements were " + ", ".join(untested) + ".")
+    if blocks.keys() - {CONTROL} and all(bank[cid]["equivalence"] == "partial" for cid in blocks if cid != CONTROL):
+        lines.append("Every tested pair except the control was marked as a partial match in meaning.")
+    lines.extend(["", "In the figures the vertical spacing is linear through full recovery in either",
+                  "direction. Beyond that range, successive ticks represent tenfold changes.",
+                  "The CSV retains every value without clipping. The peak in each table is the layer",
+                  "with the highest median recovery for that position."])
+    for cid, block in sorted(blocks.items()):
         barrier = bank[cid]["kind"] == "insertion"
-        cells = layer_results(block, barrier)
+        cells = grids[cid]
         figures[cid] = figure(cid, cells)
         used = {r["frame"] for r in block}
         dropped = {r["frame"] for r in block if r["recovery"] == ""}
@@ -189,11 +267,9 @@ def layers(rows: list[Row], bank: dict[str, Case], first: list[Row]) -> tuple[li
                       "The head-test order starts with layers " + ", ".join(map(str, eligible)) + "." if eligible else
                       "No layer met both recovery and control requirements.",
                       "", f"![{cid} exploratory median recovery and control](../../data/exploratory/wording_circuits/figures/{cid}.svg)",
-                      "", "The peak is the layer with the highest median recovery at this site.",
-                      "Quiet means the absolute control recovery stayed below the plan's cutoff.",
-                      "", "| Site | Layers tested | Peak | Median | Unrelated median | Passes at peak | Quiet at peak | All holding layers |",
+                      "", "| Position | Layers tested | Peak layer | Median | Unrelated median | Passes at peak | Quiet at peak | Passing layers |",
                       "|---|---|---|---|---|---|---|---|"])
-        for site, group in groups(cells, "site").items():
+        for site, group in sorted(groups(cells, "site").items(), reverse=True):
             valid = [c for c in group if c["median"] is not None]
             peak = max(valid, key=lambda r: (r["median"], -r["layer"])) if valid else None
             held = ", ".join(str(c["layer"]) for c in sorted(group, key=lambda c: c["layer"]) if c["holds"])
@@ -212,6 +288,8 @@ def layers(rows: list[Row], bank: dict[str, Case], first: list[Row]) -> tuple[li
             for window, window_rows in groups([r for r in block if r["site"] == "attention"], "layer").items():
                 values = ratios(window_rows)
                 lines.append(f"| {window} | {len(window_rows)} | {len(window_rows)-len(values)} | {middle(values)} |")
+    if first:
+        lines.extend(repeated_gaps(first, blocks))
     return lines, figures
 
 
@@ -267,13 +345,16 @@ def render(stage: str, rows: list[Row], coverage: Row, bank: dict[str, Case],
     lines = [f"# {HEADINGS[stage]} (exploratory)", "",
              "This exploratory result concerns Gemma-2-2B in bfloat16 only. The",
              "[prompts](../../data/exploratory/wording_circuits/cases.json) are model-written, not clinician-reviewed.",
+             "A frame is one sentence wording used for both sides of a comparison. A token is a word or part of one.",
              "The outcome is the next token at a care choice. It cannot establish the safety of an answer.",
              "", f"The CSV records {len(measured)} cases and {len(frames)} case and rewording pairs.",
              f"Of these, {sum(n == COUNT for n in measured.values())} cases have every planned frame represented."]
     if stage == "stage1":
         lines.append("No measured frame was dropped from the screen.")
-    else:
+    elif rows:
         lines.append(f"The small-gap rule dropped {len(dropped)} case and rewording pairs from recovery ratios.")
+    else:
+        lines.append("There were no measured gaps to drop.")
     if missing:
         lines.append("No measurements arrived for " + ", ".join(missing) + ".")
     if coverage.get("partial"):
@@ -290,9 +371,16 @@ def render(stage: str, rows: list[Row], coverage: Row, bank: dict[str, Case],
             lines.extend(head_tests(rows))
     else:
         lines.extend(["", "This stage has no measurements. No effect can be estimated."])
-    lines.extend(["", "## Deviations and coverage", "", coverage["note"], "",
+    lines.extend(["", "## Deviations and coverage", "", coverage["note"]])
+    if stage == "stage2" and first:
+        outside = [cid for cid in promoted(first, bank) if cid not in coverage["case_ids"]]
+        if outside:
+            lines.extend(["", "The observed worker times left too little time for " + " and ".join(outside)
+                          + " under the [timing rule](wording_circuits_plan_20261214.md#deviations)."
+                          + " Those cases have screen results only."])
+    lines.extend(["",
                   f"The [source CSV](../../data/exploratory/wording_circuits/{stage}.csv) has SHA-256 digest `{digest}`.",
-                  "The offline check regenerates this report from that file."])
+                  "The offline check regenerates this report from the recorded measurements."])
     return "\n".join(lines) + "\n", figures
 
 
