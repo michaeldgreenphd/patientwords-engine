@@ -161,7 +161,9 @@ def test_branch_filter_job_guards_action_pins_and_budget() -> None:
     assert doc.get("on", doc.get(True)) == {"push": {
         "branches": ["astra/wording-circuits"], "paths": ["data/exploratory/wording_circuits/run_request.json"]}}
     assert doc["permissions"] == {"contents": "write"}
-    assert set(re.findall(r"secrets\.(\w+)", text)) == {"HF_TOKEN"}
+    # The quick path names a file ending in _secrets.py. Only a standalone context is a reference.
+    assert re.findall(r"\bsecrets\.(\w+)", text) == ["HF_TOKEN"]
+    assert not re.search(r"\bsecrets\s*\[", text)
     assert all("!github.event.created" in job["if"] for job in doc["jobs"].values())
     assert all(re.search("@[a-f0-9]{40}$", step["uses"]) for job in doc["jobs"].values()
                for step in job["steps"] if "uses" in step)

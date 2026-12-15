@@ -135,13 +135,15 @@ jobs:
         if: always()
         env:
           OUTPUT_DIR: ${{ runner.temp }}/received
-        run: python -m scripts.wording_circuits.collect
+        id: collect
+        run: python -m scripts.wording_circuits.collect 2>&1 | tee "$RUNNER_TEMP/collector.log"
 
       - name: Check the software, reports and whitespace before pushing
         if: always()
         id: verify
         run: |
           set -euo pipefail
+          exec > >(tee -a "$RUNNER_TEMP/collector.log") 2>&1
           python -m pip install --quiet -e '.[llm]' 'pytest>=9.1,<9.2' 'ruff>=0.16,<0.17' 'pyyaml>=6,<7'
           python -m pytest -q -ra \
             tests/test_agents_md_budget.py tests/test_agents_secrets.py \
@@ -154,16 +156,35 @@ jobs:
           git add -- data/exploratory/wording_circuits/ docs/README.md docs/exploratory/wording_circuits_*.md
           git diff --cached --check
 
-      - name: Commit to the one exploratory branch
-        if: ${{ always() && steps.verify.outcome == 'success' }}
+      - name: Commit verified outputs or only a failure status to the exploratory branch
+        if: always()
         env:
           BRANCH: ${{ github.ref_name }}
+          VERIFIED: ${{ steps.verify.outcome == 'success' && steps.collect.outcome == 'success' }}
         run: |
           set -euo pipefail
           test "$BRANCH" = astra/wording-circuits
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Record exploratory wording results and status for run $GITHUB_RUN_ID"
+          if [ "$VERIFIED" = true ]; then
+            git commit -m "Record exploratory wording results and status for run $GITHUB_RUN_ID"
+          else
+            file="data/exploratory/wording_circuits/status/$GITHUB_RUN_ID-collector.json"
+            python - "$file" <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          from scripts.wording_circuits.worker import clean_log
+          log = Path(os.environ["RUNNER_TEMP"]) / "collector.log"
+          tail = clean_log(log.read_text(errors="replace")) if log.exists() else []
+          dest = Path(sys.argv[1])
+          dest.parent.mkdir(exist_ok=True, parents=True)
+          dest.write_text(json.dumps(dict(status="exploratory", outcome="failure", last_lines=tail), indent=2) + "\n")
+          PY
+            git add -- "$file"
+            git diff --cached --check -- "$file"
+            git commit --only -m "Record exploratory collector failure for run $GITHUB_RUN_ID" -- "$file"
+            git config rebase.autoStash true
+          fi
           for i in 1 2 3 4 5; do
             if git pull --rebase origin "$BRANCH" && git push origin HEAD:"refs/heads/$BRANCH"; then
               exit 0
