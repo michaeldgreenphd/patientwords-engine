@@ -24,6 +24,8 @@ We measured 12 frames. The small-gap rule excluded 0 from recovery ratios.
 
 The median KL gap was 0.903 nats.
 
+Frame 3 had the smallest retained gap in magnitude (0.3144). At the term, that frame supplied one of exactly 9 recovery passes in layers 9, 10, 11, 12, 13.
+
 The method check required a holding term site in layers 0–8. There were 9 such layers with complete measurements.
 
 | Position | Complete layers | First | Last | Every holding layer | Most recovery passes | Most specific passes |
@@ -102,6 +104,8 @@ We measured 12 frames. The small-gap rule excluded 2 (frames 3, 5) from recovery
 
 The median summed probability was 0.160 in the reference and 0.002 after the swap. The median paired gap was 0.159.
 No token matched ` bup`. We used no substitute.
+
+Frame 10 had the smallest retained gap in magnitude (0.0507). At the term, that frame supplied one of exactly 9 recovery passes in layers 3, 5.
 
 | Position | Complete layers | First | Last | Every holding layer | Most recovery passes | Most specific passes |
 |---|---:|---:|---:|---|---:|---:|

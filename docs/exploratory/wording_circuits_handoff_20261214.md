@@ -148,6 +148,14 @@ case because it already showed a gap in the screen. No heads are being tested.
 - The original plot scale jumped from 100% to 1,000% for small overshoots.
   I kept the underlying values unchanged and used a shared linear scale across
   positions in each rerun plot when all medians are within ±200%.
+- One D16 frame changed sides of the gap floor. In frame 10, the probability
+  gap went from 0.0435 on the original screen to 0.0507 here. It counted among
+  exactly nine recovery passes at term layers 3 and 5. I kept the planned rule
+  and added the margin to the report so the sensitivity is visible.
+- The [first B1 worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49635741568/job/152868894543)
+  stopped during inference. GitHub had no worker log or artifact, and the
+  collector recorded zero new rows. I charged every job and requested the
+  missing case again without changing its design or replacing any observation.
 
 ### Rerun minutes
 
@@ -160,6 +168,7 @@ The next request reserves its worker timeout plus 20 minutes for setup and colle
 | [D15](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49567981488) | 1 | 121 | 2 | 124 | 793 | 407 |
 | [B2](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49595926087) | 1 | 51 | 1 | 53 | 846 | 354 |
 | [D16](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49608957787) | 1 | 124 | 1 | 126 | 972 | 228 |
+| [B1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49635741568) | 1 | 48 | 1 | 50 | 1022 | 178 |
 
 ### Rerun checks
 

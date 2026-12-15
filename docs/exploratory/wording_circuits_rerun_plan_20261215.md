@@ -166,3 +166,13 @@ the literal original list. The [fallback](../../data/exploratory/wording_circuit
 is fixed before measurement. Report the result using unmodified matches alone
 beside the three-clause result. If three valid matches still cannot be built,
 report the missing comparison. Never pad a sentence or count a duplicate.
+
+### December 15, 2026 at 20:58 UTC
+
+The first B1 worker stopped during inference and sent no artifact. The
+[collector record](../../data/exploratory/wording_circuits/status/49635741568-request.json)
+shows that no B1 rows were saved. The three earlier cases are unchanged. Repeat
+B1 alone with the same 120-minute worker limit. The earlier 119-minute worker
+implies 101.2 minutes for this design. The completed B2 worker took 51 minutes.
+The failed request cost 50 minutes, leaving 178. Reserve 140 including setup
+and collection, then use actual elapsed minutes to budget I20.

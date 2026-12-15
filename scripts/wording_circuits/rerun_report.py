@@ -8,7 +8,7 @@ from statistics import median
 
 from . import COUNT, Case, Row
 from .figure import figure
-from .rules import MIN_GAP, groups, ratios
+from .rules import MIN_GAP, VOTES, groups, ratios
 from .transfer import BARRIERS, ORDER, SITES, SOURCES, WINDOWS, layer_counts, method_check, planned, sites
 
 NAME = "wording_circuits_rerun_20261215.md"
@@ -124,6 +124,28 @@ def table(c: Summary) -> list[str]:
             parts.append(f"{label} {min(sizes)} to {max(sizes)}")
         lines.extend(["", "The number of intervening tokens copied varied by donor (" + ", ".join(parts) + ")."])
     return lines
+
+
+def smallest_gap(c: Summary) -> list[str]:
+    """Identify decisions that used the closest retained frame for a ninth pass."""
+    if not c.kept():
+        return []
+    closest = min(c.kept(), key=lambda row: abs(float(row["gap"])))
+    frame = closest["frame"]
+    magnitude = abs(float(closest["gap"]))
+    lines = [f"Frame {frame} had the smallest retained gap in magnitude ({magnitude:.4f})."]
+    for site in sites(c.cid):
+        for count, field, threshold, label in (("votes", "recovery", 0.50, "recovery"),
+                                               ("specific_votes", "specific", 0.25, "specific recovery")):
+            tight = {r["layer"] for r in c.cells if r["site"] == site and r["holds"] and r[count] == VOTES}
+            used = sorted(int(r["layer"]) for r in c.rows
+                          if r["site"] == site and r["frame"] == frame and int(r["layer"]) in tight
+                          and float(r[field]) >= threshold)
+            if used:
+                layers = "layer" if len(used) == 1 else "layers"
+                lines.append(f"At the {LABELS[site]}, that frame supplied one of exactly {VOTES} "
+                             f"{label} passes in {layers} " + ", ".join(map(str, used)) + ".")
+    return [" ".join(lines), ""] if len(lines) > 1 else []
 
 
 def alternatives(c: Summary, case: Case) -> list[str]:
@@ -256,6 +278,7 @@ def render_rerun(rows: list[Row], bank: dict[str, Case], digest: str) -> tuple[s
             lines.append("")
         else:
             lines.extend([f"The median KL gap was {mid(c.base, 'gap')} nats.", ""])
+        lines.extend(smallest_gap(c))
         if cid == "D15":
             early = [i for i in c.holding("term") if i <= 8]
             lines.extend([f"The method check required a holding term site in layers 0–8. "
