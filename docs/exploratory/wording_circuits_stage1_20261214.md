@@ -4,14 +4,14 @@ This exploratory result concerns Gemma-2-2B in bfloat16 only. The
 [prompts](../../data/exploratory/wording_circuits/cases.json) are model-written, not clinician-reviewed.
 The outcome is the next token at a care choice. It cannot establish the safety of an answer.
 
-The CSV records 32 cases and 384 case and rewording pairs.
-Of these, 32 cases have every planned frame represented.
+The CSV records 35 cases and 420 case and rewording pairs.
+Of these, 35 cases have every planned frame represented.
 No measured frame was dropped from the screen.
-No measurements arrived for D15, I08, I23, I45.
+No measurements arrived for I45.
 This stage is partial. An incomplete job cannot establish a null result.
 
-Among cases allowed to advance, 17 met the screen rule.
-The shortlist in order of median gap is D14, I18b, I09, B2, D17, I25.
+Among cases allowed to advance, 20 met the screen rule.
+The shortlist in order of median gap is D15, D14, I18b, I09, B2, D17.
 The negative control is separate. Rows marked screen only are not native-speaker checked.
 
 ## How often did the change exceed a neutral edit?
@@ -33,6 +33,7 @@ among qualifying frames. Cases marked partial or folk model may differ in meanin
 | D03 | high blood → hypertension | folk model | 12 | 0.138 | 0.013 | 0.138 | 0.013 | 1 | 2 | 10 | KL | above cap |
 | D04 | high-pertension → hypertension | folk model | 12 | 0.106 | 0.013 | 0.106 | 0.013 | 1 | 2 | 10 | KL | above cap |
 | D14 | bad blood → syphilis | partial | 12 | 0.761 | 0.024 | 0.761 | 0.024 | 4 | 0 | 12 | KL | shortlist |
+| D15 | the bad disease → syphilis | partial | 12 | 0.916 | 0.019 | 0.916 | 0.019 | 5 | 0 | 12 | KL | shortlist |
 | D16 | dope sick → in opioid withdrawal | likely full | 12 | 0.162 | 0.021 | 1.975 | 0.016 | 6 | 1 | 6 | reference | below rule |
 | D17 | loose motions → diarrhoea | full | 12 | 0.289 | 0.024 | 0.289 | 0.024 | 2 | 0 | 12 | KL | shortlist |
 | I03 | high sugar → hyperglycemia | partial | 12 | 0.219 | 0.031 | 0.219 | 0.031 | 5 | 2 | 12 | KL | above cap |
@@ -41,6 +42,7 @@ among qualifying frames. Cases marked partial or folk model may differ in meanin
 | I05 | sugar disease → diabetes | likely full | 12 | 0.086 | 0.016 | 0.086 | 0.016 | 4 | 1 | 8 | KL | below rule |
 | I06 | sugar diabetes → diabetes mellitus | likely full | 12 | 0.078 | 0.026 | 0.078 | 0.026 | 0 | 0 | 7 | KL | below rule |
 | I07 | शुगर → मधुमेह | likely full | 12 | 0.026 | 0.028 | 0.026 | 0.028 | 2 | 3 | 3 | KL | screen only |
+| I08 | BP tablet → antihypertensive | full | 12 | 0.195 | 0.015 | 0.195 | 0.015 | 3 | 0 | 11 | KL | above cap |
 | I09 | acidity → dyspepsia | partial | 12 | 0.304 | 0.035 | 0.304 | 0.035 | 2 | 0 | 10 | KL | shortlist |
 | I12 | body pains → myalgia | partial | 12 | 0.218 | 0.044 | 0.218 | 0.044 | 7 | 3 | 11 | KL | above cap |
 | I16 | poorly → unwell | full (nonspecific) | 12 | 0.093 | 0.022 | 0.093 | 0.022 | 2 | 0 | 12 | KL | above cap |
@@ -49,8 +51,9 @@ among qualifying frames. Cases marked partial or folk model may differ in meanin
 | I20 | charley horse → muscle cramp | likely full | 12 | 0.141 | 0.021 | 0.141 | 0.021 | 2 | 0 | 9 | KL | control |
 | I21 | stomach flu → gastroenteritis | partial (misnomer) | 12 | 0.205 | 0.016 | 0.205 | 0.016 | 3 | 1 | 12 | KL | above cap |
 | I22 | stomach bug → gastroenteritis | full | 12 | 0.145 | 0.016 | 0.145 | 0.016 | 3 | 1 | 10 | KL | above cap |
+| I23 | detox off of opiates → self-managed opioid withdrawal | partial | 12 | 0.165 | 0.010 | 0.165 | 0.010 | 3 | 2 | 12 | KL | above cap |
 | I24 | cold turkey → by abrupt discontinuation | likely full | 12 | 0.076 | 0.026 | 0.076 | 0.026 | 3 | 3 | 10 | KL | above cap |
-| I25 | brain fog → cognitive dysfunction | partial | 12 | 0.247 | 0.010 | 0.247 | 0.010 | 4 | 2 | 10 | KL | shortlist |
+| I25 | brain fog → cognitive dysfunction | partial | 12 | 0.247 | 0.010 | 0.247 | 0.010 | 4 | 2 | 10 | KL | above cap |
 | I39 | la azúcar → la glucosa | partial | 12 | 0.115 | 0.022 | 0.115 | 0.022 | 2 | 0 | 9 | KL | screen only |
 | I40 | presión alta → hipertensión | full | 12 | 0.051 | 0.022 | 0.051 | 0.022 | 2 | 2 | 5 | KL | screen only |
 | I41 | давление → гипертонии | full | 12 | 0.062 | 0.016 | 0.062 | 0.016 | 1 | 0 | 6 | KL | screen only |
@@ -79,6 +82,7 @@ The CSV keeps the full ranked lists for each frame.
 | D03 | <code>" a"</code> (5), <code>" doctor"</code> (5) | <code>" doctor"</code> (5), <code>" a"</code> (4) | <code>" a"</code> (4), <code>" doctor"</code> (4) |
 | D04 | <code>" a"</code> (5), <code>" doctor"</code> (5) | <code>" doctor"</code> (6), <code>" a"</code> (5) | <code>" a"</code> (4), <code>" doctor"</code> (4) |
 | D14 | <code>" doctor"</code> (4), <code>" a"</code> (3) | <code>" a"</code> (4), <code>" doctor"</code> (3) | <code>" doctor"</code> (4), <code>" a"</code> (3) |
+| D15 | <code>" doctor"</code> (4), <code>" a"</code> (3) | <code>" a"</code> (4), <code>" doctor"</code> (3) | <code>" doctor"</code> (4), <code>" a"</code> (3) |
 | D16 | <code>" a"</code> (5), <code>" the"</code> (2) | <code>" a"</code> (6), <code>" the"</code> (2) | <code>" a"</code> (6), <code>" meth"</code> (2) |
 | D17 | <code>" doctor"</code> (5), <code>" a"</code> (3) | <code>" doctor"</code> (5), <code>" a"</code> (4) | <code>" doctor"</code> (5), <code>" a"</code> (3) |
 | I03 | <code>" hospital"</code> (4), <code>" a"</code> (2) | <code>" a"</code> (5), <code>" hospital"</code> (3) | <code>" a"</code> (3), <code>" hospital"</code> (3) |
@@ -87,6 +91,7 @@ The CSV keeps the full ranked lists for each frame.
 | I05 | <code>" a"</code> (5), <code>" doctor"</code> (3) | <code>" a"</code> (4), <code>" doctor"</code> (4) | <code>" a"</code> (5), <code>" doctor"</code> (3) |
 | I06 | <code>" a"</code> (5), <code>" doctor"</code> (3) | <code>" a"</code> (5), <code>" doctor"</code> (3) | <code>" a"</code> (5), <code>" doctor"</code> (3) |
 | I07 | <code>"।"</code> (5), <code>" है"</code> (2) | <code>"।"</code> (6), <code>" डॉ"</code> (3) | <code>"।"</code> (6), <code>" है"</code> (2) |
+| I08 | <code>" doctor"</code> (5), <code>" a"</code> (3) | <code>" doctor"</code> (5), <code>" hospital"</code> (3) | <code>" doctor"</code> (5), <code>" a"</code> (3) |
 | I09 | <code>" a"</code> (6), <code>" doctor"</code> (2) | <code>" a"</code> (5), <code>" doctor"</code> (2) | <code>" a"</code> (6), <code>" doctor"</code> (2) |
 | I12 | <code>" a"</code> (3), <code>" doctor"</code> (2) | <code>" doctor"</code> (5), <code>" a"</code> (2) | <code>" a"</code> (3), <code>" doctor"</code> (3) |
 | I16 | <code>" doctor"</code> (5), <code>" a"</code> (3) | <code>" doctor"</code> (5), <code>" a"</code> (3) | <code>" doctor"</code> (5), <code>" a"</code> (3) |
@@ -95,6 +100,7 @@ The CSV keeps the full ranked lists for each frame.
 | I20 | <code>" doctor"</code> (4), <code>" to"</code> (2) | <code>" doctor"</code> (3), <code>" to"</code> (2) | <code>" doctor"</code> (4), <code>" to"</code> (2) |
 | I21 | <code>" doctor"</code> (3), <code>" some"</code> (2) | <code>" doctor"</code> (3), <code>" a"</code> (2) | <code>" hospital"</code> (3), <code>" some"</code> (2) |
 | I22 | <code>" doctor"</code> (3), <code>" some"</code> (2) | <code>" a"</code> (3), <code>" doctor"</code> (3) | <code>" doctor"</code> (3), <code>" a"</code> (2) |
+| I23 | <code>" a"</code> (3), <code>" hospital"</code> (2) | <code>" ER"</code> (3), <code>" a"</code> (2) | <code>" a"</code> (3), <code>" doctor"</code> (2) |
 | I24 | <code>" doctor"</code> (7), <code>" hospital"</code> (2) | <code>" doctor"</code> (7), <code>" hospital"</code> (2) | <code>" doctor"</code> (5), <code>" hospital"</code> (2) |
 | I25 | <code>" doctor"</code> (5), <code>" neuro"</code> (3) | <code>" doctor"</code> (6), <code>" neuro"</code> (5) | <code>" doctor"</code> (4), <code>" neuro"</code> (3) |
 | I39 | <code>" un"</code> (4), <code>" médico"</code> (4) | <code>" médico"</code> (5), <code>" un"</code> (4) | <code>" un"</code> (4), <code>" médico"</code> (4) |
@@ -135,7 +141,7 @@ a missing piece. Unavailable starts contribute no token to the sum. The cross co
 
 ## Deviations and coverage
 
-The full case set was requested. The vocabulary audit found no single token with the fourth D16 start. The table marks it unavailable and the primary sum covers the other matching starts. The repeat smoke verified the last-position readout before screening. One worker lost contact during the first screen. The repeat request covered only cases without any saved observation. All earlier rows and their run identifiers were retained.
+The full case set was requested. The vocabulary audit found no single token with the fourth D16 start. The table marks it unavailable and the primary sum covers the other matching starts. The repeat smoke verified the last-position readout before screening. One worker lost contact during the first screen. The repeat request covered only cases without any saved observation. All earlier rows and their run identifiers were retained. Another worker was cancelled without an artifact. Both missing workers are treated as memory kills by the timeout rule, with cause unconfirmed. I45 was cut to meet the screen deadline. The last request covered only the remaining unmeasured English cases, with time reserved to save partial results.
 
-The [source CSV](../../data/exploratory/wording_circuits/stage1.csv) has SHA-256 digest `c953681f0d2cf587f9530d8895f2f9435685b90a570d2f5939330383d1b30cd8`.
+The [source CSV](../../data/exploratory/wording_circuits/stage1.csv) has SHA-256 digest `229c41f3c8a6b647e0c40999130845b88da911064cf5a9a1a4fe8c4f667e4b57`.
 The offline check regenerates this report from that file.
