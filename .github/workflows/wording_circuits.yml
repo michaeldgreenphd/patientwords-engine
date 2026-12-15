@@ -89,7 +89,8 @@ jobs:
           OUTPUT_DIR: ${{ runner.temp }}/measurements
         run: |
           set -euo pipefail
-          python -u -m scripts.wording_circuits.worker run 2>&1 | tee -a "$RUNNER_TEMP/worker.log"
+          # Leave the runner's own housekeeping and heartbeat ahead of inference.
+          nice -n 5 python -u -m scripts.wording_circuits.worker run 2>&1 | tee -a "$RUNNER_TEMP/worker.log"
 
       - name: Record the outcome and the last 50 log lines on failure
         if: always()

@@ -38,6 +38,16 @@ def layer_choices() -> dict[str, list[int]]:
     return candidates(read_csv("stage1"), read_csv("stage2"), cases())
 
 
+def missing_cases(stage: str) -> set[str]:
+    """Allow recovery only for planned cases without a single committed observation."""
+    if stage not in ("stage1", "stage2"):
+        raise ValueError("Recovery is limited to the screen and layer tests")
+    coverage = json.loads((DATA / "status/coverage.json").read_text(encoding="utf-8"))[stage]
+    if not coverage["partial"]:
+        raise ValueError("Cannot retry a complete stage")
+    return set(coverage["case_ids"]) - {r["case"] for r in read_csv(stage)}
+
+
 def work_items(config: Row) -> list[Row]:
     """Build a bounded matrix. Only fixed identifiers, never shell arguments, come from JSON."""
     stage, ids, timeout = config["stage"], config["case_ids"], config["timeout"]
@@ -51,19 +61,24 @@ def work_items(config: Row) -> list[Row]:
         raise ValueError("Wrong case count")
     if type(config.get("windows", True)) is not bool:
         raise ValueError("Invalid window setting")
+    recover = config.get("fill_missing", False)
+    if type(recover) is not bool or (recover and not set(ids) <= missing_cases(stage)):
+        raise ValueError("Recovery cannot replace existing measurements or add unplanned cases")
     if stage == "smoke":
         items = [dict(label=d, ids=[], dtype=d) for d in ("bfloat16", "float32")]
     elif stage == "stage1":
-        if len(ids) < 3 or CONTROL not in ids:
+        if not recover and (len(ids) < 3 or CONTROL not in ids):
             raise ValueError("Expected three shards including the negative control")
-        items = [dict(label=f"screen-{i}", ids=ids[i::3], dtype="bfloat16") for i in range(3)]
+        items = [dict(label=f"screen-{i}", ids=ids[i::3], dtype="bfloat16") for i in range(min(3, len(ids)))]
     elif stage in ("check", "park"):
         items = [dict(label=stage, ids=[], dtype="none")]
     else:
         if stage == "stage2":
             permitted = promoted(read_csv("stage1"), cases())
-            if CONTROL not in ids or [cid for cid in ids if cid != CONTROL] != permitted[:len(ids)-1]:
+            if not recover and (CONTROL not in ids or [cid for cid in ids if cid != CONTROL] != permitted[:len(ids)-1]):
                 raise ValueError("Expected the strongest eligible cases plus the control")
+            if recover and set(ids) - {CONTROL} - set(permitted):
+                raise ValueError("Cannot recover an ineligible case")
         elif stage == "stage3":
             eligible = list(layer_choices())
             if ids != eligible[:len(ids)]:
@@ -86,7 +101,7 @@ def authorize(config: Row, now: datetime) -> None:
     stage = config["stage"]
     if stage in RUN_STAGES:
         smoke_record()
-    if stage in STAGES and (DATA / f"{stage}.csv").exists():
+    if stage in STAGES and (DATA / f"{stage}.csv").exists() and not config.get("fill_missing"):
         raise ValueError("Refusing to overwrite a landed stage")
     if stage not in ("check", "park"):
         stop = datetime(2026, 12, 15, 10, 15, tzinfo=timezone.utc)

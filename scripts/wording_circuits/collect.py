@@ -19,7 +19,7 @@ def enough(stage: str, rows: list[Row], config: Row) -> bool:
     if stage not in STAGES:
         return bool(rows)
     bank = cases()
-    counts = Counter((r["case"], r["frame"]) for r in rows)
+    counts = Counter((r["case"], int(r["frame"])) for r in rows)
     for cid in config["case_ids"]:
         for frame in range(1, COUNT + 1):
             n = counts[cid, frame]
@@ -33,6 +33,19 @@ def enough(stage: str, rows: list[Row], config: Row) -> bool:
             if stage == "stage3" and not n:
                 return False
     return True
+
+
+def combine_missing(stage: str, previous: list[Row], incoming: list[Row], coverage: Row,
+                    config: Row) -> tuple[list[Row], Row]:
+    """Keep original rows and their provenance. A retry cannot supersede an existing case."""
+    incoming_cases = {r["case"] for r in incoming}
+    if (not coverage["partial"] or incoming_cases & {r["case"] for r in previous}
+            or incoming_cases - set(coverage["case_ids"]) or incoming_cases - set(config["case_ids"])):
+        raise ValueError("Overlapping or unexpected recovery output")
+    rows = previous + incoming
+    rows.sort(key=lambda row: (row["case"], int(row["frame"])))
+    complete = enough(stage, rows, dict(config, case_ids=coverage["case_ids"]))
+    return rows, dict(coverage, partial=not complete, note=coverage["note"] + " " + config["note"])
 
 
 def main() -> None:
@@ -76,9 +89,12 @@ def main() -> None:
     if stage in RUN_STAGES:
         target = stage if stage in STAGES else "stage3"
         path = DATA / f"{target}.csv"
-        if stage in STAGES and path.exists():
+        if config.get("fill_missing"):
+            rows, state[stage] = combine_missing(stage, read_csv(stage), rows, state[stage], config)
+            state[stage]["partial"] |= partial
+        elif stage in STAGES and path.exists():
             raise ValueError("Refusing to overwrite a measured stage")
-        if stage != target:
+        elif stage != target:
             previous = read_csv(target)
             rows = previous + rows
             state[target]["note"] += " " + config["note"]
