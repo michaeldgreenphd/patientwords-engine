@@ -10,9 +10,14 @@ No measured frame was dropped from the screen.
 No measurements arrived for I45.
 This stage is partial. An incomplete job cannot establish a null result.
 
-Among cases allowed to advance, 20 met the screen rule.
+Of 25 complete cases allowed to advance, 20 met the screen rule.
 The shortlist in order of median gap is D15, D14, I18b, I09, B2, D17.
-The negative control is separate. Rows marked screen only are not native-speaker checked.
+Rows marked screen only are not native-speaker checked.
+
+The negative control I20 met the frame rule in 9 of 12 frames.
+The top token changed in 2 frames for the swap and 0 for the neutral edit.
+The control also passed the screen. This limits how specifically the rule identifies a change in care.
+It goes to the layer tests separately and cannot enter the shortlist.
 
 ## How often did the change exceed a neutral edit?
 

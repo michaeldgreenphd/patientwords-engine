@@ -14,11 +14,11 @@ The [repeat smoke](https://github.com/michaeldgreenphd/patientwords-engine/actio
 
 ## Screen
 
-The [screen](wording_circuits_stage1_20261214.md) has 384 complete comparisons across 32 cases after two requests. I requested the three remaining English cases and cut I45 to stay within the screen deadline.
+The [screen](wording_circuits_stage1_20261214.md) covered 420 comparisons in 35 cases, all 26 English cases and nine unchecked non-English cases, with only I45 missing. Of 25 eligible cases, 20 passed, but I20 also met the rule in nine frames and changed its top token in only two, so the screen alone cannot show a specific shift in care advice.
 
 ## Layers
 
-No layer has been patched yet. There is no layer result to interpret.
+I requested all layers for D15, D14, I18b, I09 and the control I20. The first set of jobs is pending.
 
 ## Heads
 
@@ -34,6 +34,8 @@ No attention head has been tested yet. No head claim is available.
 - Full replay would exceed the layer timeout at the first measured speed. I added a comparison of full and resumed passes at three layers. The code only enables reuse when its largest probability difference stays within 0.0001.
 - The [lost worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49443343372/job/152198134862) sent neither a status file nor any observations. GitHub reported lost communication at 02:48 UTC. I allowed a repeat only for planned cases with no saved rows. The collector rejects any overlap and keeps the first run identifier for each existing row.
 - The [second missing worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49453158583/job/152231485809) was cancelled at 04:08 UTC. Neither lost worker supplied a status within ten minutes of its timeout. Under the requested rule I treated them as memory kills. GitHub confirmed the first lost contact and the second was cancelled, without establishing the memory cause. I cut I45 first and reserved the last 90 seconds of later timeouts to upload any partial output.
+- I reserved the entire timeout for each worker, including I20. Only the four highest-ranked swaps fit in the first request alongside I20. B2 and D17 remain next in order if the measured times leave room.
+- I kept I20 as the negative control despite its screen result. A first token can be an article, punctuation or part of a word, and a change elsewhere in the distribution can leave it unchanged. D15 and D14 also share a clinical term and have limited equivalence, so their results need particular caution.
 
 ## Runner minutes
 
@@ -47,8 +49,9 @@ I counted each job from start through completion, rounded up to a whole minute. 
 | [Repeat smoke and numerical agreement](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49441072519) | 19 | 45 |
 | [First screen including the lost worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49443343372) | 149 | 194 |
 | [Repeat screen including the cancelled worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49453158583) | 107 | 301 |
+| [Last English screen cases](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49460793863) | 28 | 329 |
 
-The workflow used 301 runner minutes through the repeat screen.
+The workflow used 329 runner minutes through the screen.
 
 ## Software checks
 

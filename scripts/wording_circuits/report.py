@@ -63,12 +63,27 @@ def common_winners(rows: list[Row], arm: str) -> str:
 def screening(rows: list[Row], bank: dict[str, Case]) -> list[str]:
     selected = promoted(rows, bank)
     blocks = groups(rows)
-    above = [cid for cid, block in blocks.items() if bank[cid]["role"] == "screen" and screen(block).passes]
+    eligible = [cid for cid, block in blocks.items() if bank[cid]["role"] == "screen" and len(block) == COUNT]
+    above = [cid for cid in eligible if screen(blocks[cid]).passes]
     lines = [
-        f"Among cases allowed to advance, {len(above)} met the screen rule.",
+        f"Of {len(eligible)} complete cases allowed to advance, {len(above)} met the screen rule.",
         "The shortlist in order of median gap is " + ", ".join(selected) + "." if selected else
         "No eligible case passed the screen.",
-        "The negative control is separate. Rows marked screen only are not native-speaker checked.",
+        "Rows marked screen only are not native-speaker checked.",
+    ]
+    if CONTROL in blocks:
+        control = blocks[CONTROL]
+        result = screen(control)
+        lines.extend([
+            "",
+            f"The negative control {CONTROL} met the frame rule in {result.votes} of {len(control)} frames.",
+            f"The top token changed in {sum(int(r['flip']) for r in control)} frames for the swap and "
+            f"{sum(int(r['neutral_flip']) for r in control)} for the neutral edit.",
+            "The control also passed the screen. This limits how specifically the rule identifies a change in care."
+            if result.passes else "The control did not pass the complete screen rule.",
+            "It goes to the layer tests separately and cannot enter the shortlist.",
+        ])
+    lines.extend([
         "",
         "## How often did the change exceed a neutral edit?",
         "",
@@ -83,7 +98,7 @@ def screening(rows: list[Row], bank: dict[str, Case]) -> list[str]:
         "",
         "| Case | Changed → reference | Meaning | Frames | Gap | Edit gap | KL | Edit KL | Top changes | Edit changes | Passes | Direction | Decision |",
         "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
-    ]
+    ])
     for cid, block in sorted(blocks.items()):
         case = bank[cid]
         result = screen(block)

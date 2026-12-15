@@ -1,13 +1,15 @@
 {
   "status": "exploratory",
-  "stage": "stage1",
-  "fill_missing": true,
+  "stage": "stage2",
   "case_ids": [
     "D15",
-    "I08",
-    "I23"
+    "D14",
+    "I18b",
+    "I09",
+    "I20"
   ],
-  "minutes_before": 301,
-  "timeout": 16,
-  "note": "Another worker was cancelled without an artifact. Both missing workers are treated as memory kills by the timeout rule, with cause unconfirmed. I45 was cut to meet the screen deadline. The last request covered only the remaining unmeasured English cases, with time reserved to save partial results."
+  "minutes_before": 329,
+  "timeout": 150,
+  "windows": true,
+  "note": "The screen left too few runner minutes to reserve the full timeout for the entire shortlist at once. The first request took the highest-ranked eligible swaps and I20 in separate jobs. No barrier entered this request, so the filler and attention tests did not run in it. The smoke comparison verified resuming after the patched layer and scoring the final position only. Each job reserved time to save any partial observations."
 }

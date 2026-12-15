@@ -149,6 +149,10 @@ def test_report_shows_a_partial_screen_and_both_neutral_comparisons() -> None:
     assert not plots and "partial" in report and "8 case and rewording pairs" in report
     assert "Edit KL" in report and "Edit changes" in report and "control" in report
     assert '| <code>" x"</code> (8) | <code>" y"</code> (8) | <code>" x"</code> (8) |' in report
+    assert "The control also passed" not in report
+    extra = [dict(rows[0], frame=i) for i in range(9, 13)]
+    full, _ = render("stage1", rows + extra, dict(coverage, partial=False), cases(), "abc")
+    assert "The control also passed" in full and "No eligible case passed" in full
 
 
 def test_top_choice_summary_breaks_ties_by_identifier_and_keeps_table_cells_safe() -> None:

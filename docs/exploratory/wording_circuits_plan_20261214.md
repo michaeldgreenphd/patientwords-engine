@@ -223,3 +223,20 @@ each with all 12 frames, in the time left for the screen. Each job needs 36 pass
 about 2.0 to 6.5 minutes at the smoke speeds. Allow 16 minutes per worker and leave
 the last 90 seconds for saving results if a worker is too slow. Use that same
 upload allowance inside the original job limits for later tests.
+
+### December 15, 2026 at 04:25 UTC
+
+[The last screen workers](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49460793863)
+finished the English screen. Through this point 329 runner minutes were used.
+Reserving seven 150-minute layer jobs and 20 minutes for setup and collection would
+bring the total to 1,399. Six jobs would still reach 1,249. Start with the first
+four cases in screen order and I20, reserving 1,099 including earlier work.
+Each job covers both sites, all 26 layers, both donors and all 12 frames.
+
+Keep B2 and D17 next in that order. After the first jobs report their actual
+times, add whole cases only if the remaining budget covers their full timeouts
+and the work is forecast to finish by 07:45 UTC. Allow 20 minutes for setup
+and collection. Estimate the next term job from the slowest completed term job,
+and scale that time by the pass counts for B2 with an extra ten minutes for
+loading and masks. Use duration and capacity alone to make this choice.
+The rank order, controls and thresholds do not change.
