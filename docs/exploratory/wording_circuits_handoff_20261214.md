@@ -139,6 +139,15 @@ case because it already showed a gap in the screen. No heads are being tested.
   in one frame. No final layer held. Blocking all layers gave a median paired
   difference of 0.374 relative to the original gap. All 48 pairs had zero
   attention on the blocked tokens. B2 also used individual replays.
+- D16 passed at the term in layers 2–5. The intervening span and the final
+  position did not pass. Two gaps were below 0.05. As in the original screen,
+  one named start had no matching token. Its probability remains missing.
+  D16 used individual replays at the term. The intervening and final positions
+  used the faster method after all three sampled comparisons at each site agreed
+  exactly. These checks sampled one frame and do not establish agreement everywhere.
+- The original plot scale jumped from 100% to 1,000% for small overshoots.
+  I kept the underlying values unchanged and used a shared linear scale across
+  positions in each rerun plot when all medians are within ±200%.
 
 ### Rerun minutes
 
@@ -150,6 +159,7 @@ The next request reserves its worker timeout plus 20 minutes for setup and colle
 |---|---:|---:|---:|---:|---:|---:|
 | [D15](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49567981488) | 1 | 121 | 2 | 124 | 793 | 407 |
 | [B2](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49595926087) | 1 | 51 | 1 | 53 | 846 | 354 |
+| [D16](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49608957787) | 1 | 124 | 1 | 126 | 972 | 228 |
 
 ### Rerun checks
 

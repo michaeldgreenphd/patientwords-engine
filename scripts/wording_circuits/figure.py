@@ -23,6 +23,13 @@ def ticks(values: list[float]) -> list[float]:
             + [-1, -0.5, 0, 0.5, 1] + [10**i for i in range(1, positive + 1)])
 
 
+def rerun_ticks(values: list[float]) -> list[float]:
+    """Use one linear range for a case, with room for reversals and overshoots."""
+    lo, hi = min([-0.25, *values]), max([1.25, *values])
+    step = 0.25 if hi - lo <= 1.5 else 0.5
+    return [i * step for i in range(-ceil(-lo / step), ceil(hi / step) + 1)]
+
+
 def figure(cid: str, cells: list[Row], *, rerun: bool = False) -> str:
     """Show all finite medians, including reversals, and break lines across missing cells."""
     order = ("term", "middle", "final") if rerun else ("term", "final")
@@ -30,13 +37,18 @@ def figure(cid: str, cells: list[Row], *, rerun: bool = False) -> str:
     comparison = "specific recovery" if rerun else "unrelated control"
     series = (("median", "Same frame" if rerun else "Patch", "#006859"),
               ("specific", "Specific", "#a14221") if rerun else ("control", "Unrelated", "#a14221"))
+    values = [c[k] for c in cells for k, _, _ in series if c[k] is not None]
+    linear = rerun and all(abs(x) <= 2 for x in values)
+    axis_values = rerun_ticks(values) if linear else []
+    transform = float if linear else scale
+    note = ("All panels use the same linear scale." if linear else
+            "Outside the range from minus to plus one hundred percent, the vertical scale is logarithmic.")
     height = 104 + 300 * len(sites)
     ink = "#1e3037"
     axis = "#95a4a5"
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 {height}" width="840" height="{height}">',
              f"<title>{escape(cid)} · exploratory median recovery by layer and {comparison}</title>",
-             "<desc>Negative recovery widens the original gap. Outside the range from minus to plus "
-             "one hundred percent, the vertical scale is logarithmic.</desc>",
+             f"<desc>Negative recovery widens the original gap. {note}</desc>",
              '<rect width="100%" height="100%" fill="white"/>',
              f'<g font-family="Georgia,serif" fill="{ink}" font-size="18">']
 
@@ -60,11 +72,11 @@ def figure(cid: str, cells: list[Row], *, rerun: bool = False) -> str:
         if not vals:
             label(110, top + 85, "No ratios passed the gap floor.", size=22)
             continue
-        marks = ticks(vals)
-        lo, hi = scale(marks[0]), scale(marks[-1])
+        marks = axis_values or ticks(vals)
+        lo, hi = transform(marks[0]), transform(marks[-1])
 
         def xy(layer: int, value: float) -> tuple[float, float]:
-            return 113 + 21 * layer, bottom - (scale(value) - lo) * (bottom - top) / (hi - lo)
+            return 113 + 21 * layer, bottom - (transform(value) - lo) * (bottom - top) / (hi - lo)
 
         line(106, top, 106, bottom, axis)
         for value in marks:
@@ -110,6 +122,8 @@ def figure(cid: str, cells: list[Row], *, rerun: bool = False) -> str:
     note = ("A negative specific value favors the donor with the changed wording." if rerun
             else "Negative values mean the patch widened the gap.")
     label(20, height - 30, note, size=18)
-    label(20, height - 8, "Beyond ±100%, every tick marks a tenfold change.", size=18)
+    footer = ("Counts across frames determine which layers hold. The lines show medians." if linear
+              else "Beyond ±100%, every tick marks a tenfold change.")
+    label(20, height - 8, footer, size=18)
     parts.append("</g></svg>")
     return "\n".join(parts) + "\n"

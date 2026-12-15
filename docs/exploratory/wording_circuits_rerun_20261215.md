@@ -1,7 +1,7 @@
 # Which positions carry the wording change? (exploratory rerun)
 
-- D15 passed the early term check. The first and last holding layers for D15 were as follows (term 0 to 15, intervening span none, final position none).
-- The first and last holding layers for D16 were as follows (term 2 to 5, intervening span none, final position none). I20 did not run.
+- D15 passed the early term check. For D15, only the term (layers 0–15) met both rules.
+- For D16, only the term (layers 2–5) met both rules. I20 did not run.
 - No layer held at the final position for B2. The median barrier-specific share was 0.985 (10 of 12 at or above 0.50).
 - B1 did not run.
 - We skipped odd layers in the intervening span and all head searches. No results arrived for B1, I20.
@@ -10,13 +10,13 @@
 
 This exploratory comparison applies only to the base Gemma-2-2B model in bfloat16, a reduced precision format. The [sentences](../../data/exploratory/wording_circuits/cases.json) are model-written, not clinician-reviewed. A frame is one wording of a sentence. A token is a word or part of one. A change in the next token cannot establish the quality of care or predict a whole response.
 
-We copied the running state after one layer into the changed prompt. Recovery is the fraction of the original gap closed by copying from its own reference. Specific recovery compares two copies from the next frame, first its reference and then its changed wording. The last frame uses the first as its donor. The comparison holds the donor sentence fixed.
+After each layer we copied the running state at one site into the changed prompt. The term site is its last token. We copied the tokens strictly between it and the final position together, matching their distances from the term and leaving any unmatched tokens alone. Recovery is the fraction of the original gap closed by copying from its own reference. Specific recovery compares two copies from the next frame, first its reference and then its changed wording. The last frame uses the first as its donor. The comparison holds the donor sentence fixed.
 
 A position holds at a layer when at least 9 of 12 frames reach 0.50 recovery and at least 9 reach 0.25 specific recovery. The two counts can involve different frames. An absolute gap below 0.05 drops both ratios but leaves the denominator at 12. A dash marks an undefined or missing value. Ratios keep their signs and can exceed one. A final-position copy late in the model can directly replace the answer. It cannot locate where that answer was first computed.
 
 For named starts the gap is reference probability minus changed probability. For the other cases the gap is Kullback–Leibler divergence (KL), a measure of change in the whole distribution from the reference, expressed in natural logarithm units called nats.
 
-For barriers, subtract the barrier probability from the median of three equally long ordinary insertions and divide by the gap without the insertion. This descriptive share uses every nonzero gap. Its complement describes the change associated with inserting ordinary text. Both estimates depend on the chosen clauses. The attention tests use the same gap for both conditions and omit gaps below the recovery floor in magnitude.
+For barriers, subtract the barrier probability from the median of three equally long ordinary insertions. Divide by the probability without an insertion minus the barrier probability. This descriptive share uses every nonzero gap. Its complement describes the change associated with inserting ordinary text. Both estimates depend on the chosen clauses. A value above one means the median filler moved the probability past the no-insertion baseline. A negative value means it moved farther than the barrier in the same direction. The attention tests use the same gap for both conditions and omit gaps below the recovery floor in magnitude.
 
 ## D15 · the bad disease → syphilis
 
@@ -47,6 +47,8 @@ Using only original clauses gave 0.871 (9 of 12 at or above 0.50). The shortened
 Keeping only gaps of at least 0.05 in magnitude gave 1.006 (10 of 10 at or above 0.50). The barrier increased the probability in one frame. Ratios can be unstable near zero.
 
 The median probability was 0.698 without an insertion, 0.308 with the barrier and 0.644 with the median ordinary insertion. The shares use the paired changes within each frame.
+
+In table order, the fillers were `and I have a blue book with me`, `and there is a book on the table` and `and there is a small blue book here`. All three matched the inserted token span, total length and surrounding tokens.
 
 | Frame | No insertion | Barrier | Filler 1 | Filler 2 | Filler 3 | Gap | Barrier share | Originals only |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -83,6 +85,8 @@ The table gives median shares of the original barrier gap. The final column subt
 | 0–8 | 10 of 12 | 0.037 | -0.011 | 0.037 |
 | 9–17 | 10 of 12 | 0.291 | 0.031 | 0.258 |
 | 18–25 | 10 of 12 | 0.132 | 0.00093 | 0.125 |
+
+### Did copying the final position transfer the change?
 
 | Position | Complete layers | First | Last | Every holding layer | Most recovery passes | Most specific passes |
 |---|---:|---:|---:|---|---:|---:|

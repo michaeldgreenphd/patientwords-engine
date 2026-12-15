@@ -207,3 +207,15 @@ def test_collector_preserves_first_run_and_appends_a_second_case(tmp_path: Path,
     assert index.read_text().count(NAME) == 2
     assert len(read_csv(RERUN, tmp_path)) == 792 + 372
     assert not list(tmp_path.glob("stage*.csv"))
+
+
+def test_exploratory_linear_axis_preserves_overshoots_without_a_spurious_decade() -> None:
+    from scripts.wording_circuits.figure import figure, rerun_ticks
+
+    marks = rerun_ticks([-.01, 1.023])
+    assert marks == [-.25, 0, .25, .5, .75, 1, 1.25]
+    cell = dict(site="final", layer=0, median=1.023, specific=-.01)
+    drawing = figure("B2", [cell], rerun=True)
+    assert "125%" in drawing and "1,000%" not in drawing and "102%" in drawing
+    extreme = figure("B2", [dict(cell, specific=-21)], rerun=True)
+    assert "tenfold" in extreme and "-2100%" in extreme

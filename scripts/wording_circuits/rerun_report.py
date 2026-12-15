@@ -51,15 +51,6 @@ class Summary:
     def holding(self, site: str) -> list[int]:
         return sorted(c["layer"] for c in self.cells if c["site"] == site and c["holds"])
 
-    def bounds(self, site: str) -> str:
-        held = self.holding(site)
-        complete = sum(c["n"] == COUNT for c in self.cells if c["site"] == site)
-        if not complete:
-            return "untested" if not self.rows else "incomplete"
-        if not held:
-            return "none" if complete == len(SITES[site]) else "incomplete"
-        return f"{held[0]} to {held[-1]}" if len(held) > 1 else str(held[0])
-
     def overview(self) -> str:
         if not self.rows:
             return f"{self.cid} did not run."
@@ -67,8 +58,21 @@ class Summary:
             if self.cid in BARRIERS:
                 return f"No layer held at the final position for {self.cid}."
             return f"No layer held at any tested position for {self.cid}."
-        ends = ", ".join(f"{LABELS[s]} {self.bounds(s)}" for s in sites(self.cid))
-        return f"The first and last holding layers for {self.cid} were as follows ({ends})."
+        held = [s for s in sites(self.cid) if self.holding(s)]
+        if not held:
+            return f"{self.cid} has no holding layer in its completed tests."
+        qualifiers = []
+        for site in held:
+            layers = self.holding(site)
+            if len(layers) == 1:
+                bounds = f"layer {layers[0]}"
+            elif layers == list(range(layers[0], layers[-1] + 1)):
+                bounds = f"layers {layers[0]}–{layers[-1]}"
+            else:
+                bounds = "layers " + ", ".join(map(str, layers))
+            qualifiers.append(f"the {LABELS[site]} ({bounds})")
+        only = "only " if len(held) < len(sites(self.cid)) and not self.missing() else ""
+        return f"For {self.cid}, {only}" + " and ".join(qualifiers) + " met both rules."
 
 
 def share_summary(rows: list[Row], field: str = "barrier_share") -> str:
@@ -80,7 +84,7 @@ def share_summary(rows: list[Row], field: str = "barrier_share") -> str:
 
 def summary(cases: dict[str, Summary], passed: bool | None) -> list[str]:
     gate = {None: "The D15 method check is incomplete.", True: "D15 passed the early term check.",
-            False: "D15 failed the early term check. The rule failed its method check."}[passed]
+            False: "The rule failed the D15 early term check."}[passed]
     result = [gate + " " + cases["D15"].overview(), cases["D16"].overview() + " " + cases["I20"].overview()]
     for cid in BARRIERS:
         c = cases[cid]
@@ -148,6 +152,13 @@ def barrier(c: Summary, case: Case) -> list[str]:
     reversed_count = sum(float(r["gap"]) < 0 for r in c.base)
     reversals = "one frame" if reversed_count == 1 else f"{reversed_count} frames"
     shortened = sum(len(json.loads(r["matches"])) == 2 and len(json.loads(r["fillers"])) == 3 for r in c.base)
+    variants = {tuple(x["clause"].strip() for x in json.loads(r["fillers"])) for r in c.base}
+    identity = "The CSV identifies each filler and its positions in each frame."
+    if len(variants) == 1:
+        clauses = next(iter(variants))
+        if len(clauses) == 3:
+            identity = (f"In table order, the fillers were `{clauses[0]}`, `{clauses[1]}` and `{clauses[2]}`. "
+                        "All three matched the inserted token span, total length and surrounding tokens.")
     lines = [f"The median barrier-specific share for `{start}` was **{share_summary(c.base)}**. "
              f"The median share associated with inserting ordinary text was {mid(c.base, 'insertion_share')}.",
              f"Using only original clauses gave {share_summary(c.base, 'original_share')}. "
@@ -156,7 +167,7 @@ def barrier(c: Summary, case: Case) -> list[str]:
              f"The barrier increased the probability in {reversals}. Ratios can be unstable near zero.",
              "", f"The median probability was {mid(c.base, 'ref_mass')} without an insertion, "
              f"{mid(c.base, 'changed_mass')} with the barrier and {mid(c.base, 'filler_median')} "
-             "with the median ordinary insertion. The shares use the paired changes within each frame.",
+             "with the median ordinary insertion. The shares use the paired changes within each frame.", "", identity,
              "", "| Frame | No insertion | Barrier | Filler 1 | Filler 2 | Filler 3 | Gap | Barrier share | Originals only |",
              "|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for row in c.base:
@@ -193,7 +204,10 @@ def render_rerun(rows: list[Row], bank: dict[str, Case], digest: str) -> tuple[s
              "a reduced precision format. The [sentences](" + PATH + "/cases.json) are model-written, "
              "not clinician-reviewed. A frame is one wording of a sentence. A token is a word or part of one. "
              "A change in the next token cannot establish the quality of care or predict a whole response.",
-             "", "We copied the running state after one layer into the changed prompt. Recovery is the fraction "
+             "", "After each layer we copied the running state at one site into the changed prompt. The term site "
+             "is its last token. We copied the tokens strictly between it and the final position together, "
+             "matching their distances from the term and leaving any unmatched tokens alone. "
+             "Recovery is the fraction "
              "of the original gap closed by copying from its own reference. Specific recovery compares two "
              "copies from the next frame, first its reference and then its changed wording. The last frame "
              "uses the first as its donor. The comparison holds the donor sentence fixed.",
@@ -206,9 +220,12 @@ def render_rerun(rows: list[Row], bank: dict[str, Case], digest: str) -> tuple[s
              "cases the gap is Kullback–Leibler divergence (KL), a measure of change in the whole distribution "
              "from the reference, expressed in natural logarithm units called nats.",
              "", "For barriers, subtract the barrier probability from the median of three equally long ordinary "
-             "insertions and divide by the gap without the insertion. This descriptive share uses every nonzero "
+             "insertions. Divide by the probability without an insertion minus the barrier probability. "
+             "This descriptive share uses every nonzero "
              "gap. Its complement describes the change associated with inserting ordinary text. Both estimates "
-             "depend on the chosen clauses. The attention tests use the same gap for both conditions and omit "
+             "depend on the chosen clauses. A value above one means the median filler moved the probability "
+             "past the no-insertion baseline. A negative value means it moved farther than the barrier in the "
+             "same direction. The attention tests use the same gap for both conditions and omit "
              "gaps below the recovery floor in magnitude."]
     if passed is not True:
         lines.extend(["", "**The D15 check did not establish a usable rule.** The other tables give mechanical "
@@ -245,6 +262,8 @@ def render_rerun(rows: list[Row], bank: dict[str, Case], digest: str) -> tuple[s
                           f"There were {len(early)} such layers with complete measurements.", ""])
         if cid == "I20":
             lines.extend(["This is a comparison case. Its earlier screen already showed a gap.", ""])
+        if cid in BARRIERS:
+            lines.extend(["### Did copying the final position transfer the change?", ""])
         lines.extend(table(c))
         if c.cells:
             figures[f"rerun_{cid}"] = figure(cid, c.cells, rerun=True)
