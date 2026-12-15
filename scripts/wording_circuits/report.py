@@ -343,16 +343,19 @@ def render(stage: str, rows: list[Row], coverage: Row, bank: dict[str, Case],
     dropped = {(r["case"], r["frame"]) for r in rows if r.get("recovery") == ""
                and r.get("source", r["case"]) == r["case"] and r.get("exploratory_test") != "fresh"}
     lines = [f"# {HEADINGS[stage]} (exploratory)", "",
-             "This exploratory result concerns Gemma-2-2B in bfloat16 only. The",
+             "This exploratory test concerns only Gemma-2-2B in bfloat16, a reduced precision format. The",
              "[prompts](../../data/exploratory/wording_circuits/cases.json) are model-written, not clinician-reviewed.",
              "A frame is one sentence wording used for both sides of a comparison. A token is a word or part of one.",
              "The outcome is the next token at a care choice. It cannot establish the safety of an answer.",
-             "", f"The CSV records {len(measured)} cases and {len(frames)} case and rewording pairs.",
-             f"Of these, {sum(n == COUNT for n in measured.values())} cases have every planned frame represented."]
+             "", f"The CSV covers {len(measured)} cases and {len(frames)} rewordings in total."]
+    if measured and all(n == COUNT for n in measured.values()):
+        lines.append(f"Every measured case has {max(measured.values())} rewordings.")
+    elif measured:
+        lines.append(f"Of these cases, {sum(n == COUNT for n in measured.values())} have all planned rewordings.")
     if stage == "stage1":
         lines.append("No measured frame was dropped from the screen.")
     elif rows:
-        lines.append(f"The small-gap rule dropped {len(dropped)} case and rewording pairs from recovery ratios.")
+        lines.append(f"The small-gap rule excluded {len(dropped)} rewordings from recovery ratios.")
     else:
         lines.append("There were no measured gaps to drop.")
     if missing:
@@ -371,6 +374,8 @@ def render(stage: str, rows: list[Row], coverage: Row, bank: dict[str, Case],
             lines.extend(head_tests(rows))
     else:
         lines.extend(["", "This stage has no measurements. No effect can be estimated."])
+        if stage == "stage3":
+            lines.append("An attention head is a model component that reads information from other positions.")
     lines.extend(["", "## Deviations and coverage", "", coverage["note"]])
     if stage == "stage2" and first:
         outside = [cid for cid in promoted(first, bank) if cid not in coverage["case_ids"]]
@@ -379,7 +384,7 @@ def render(stage: str, rows: list[Row], coverage: Row, bank: dict[str, Case],
                           + " under the [timing rule](wording_circuits_plan_20261214.md#deviations)."
                           + " Those cases have screen results only."])
     lines.extend(["",
-                  f"The [source CSV](../../data/exploratory/wording_circuits/{stage}.csv) has SHA-256 digest `{digest}`.",
+                  f"The [source CSV](../../data/exploratory/wording_circuits/{stage}.csv) has SHA-256 checksum `{digest}`.",
                   "The offline check regenerates this report from the recorded measurements."])
     return "\n".join(lines) + "\n", figures
 

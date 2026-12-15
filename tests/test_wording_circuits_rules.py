@@ -164,7 +164,7 @@ def test_report_shows_a_partial_screen_and_both_neutral_comparisons() -> None:
                  top_ref=first, top_changed=second, top_neutral=first) for row in toy(0.4, 0.2, "KL", CONTROL)[:8]]
     coverage = dict(case_ids=[CONTROL], partial=True, note="The run ended early.")
     report, plots = render("stage1", rows, coverage, cases(), "abc")
-    assert not plots and "partial" in report and "8 case and rewording pairs" in report
+    assert not plots and "partial" in report and "8 rewordings in total" in report
     assert "Edit gap" in report and "Edit changes" in report and "control" in report
     assert '| <code>" x"</code> (8) | <code>" y"</code> (8) | <code>" x"</code> (8) |' in report
     assert "The control also passed" not in report

@@ -1,13 +1,13 @@
 # Which layers carry the change? (exploratory)
 
-This exploratory result concerns Gemma-2-2B in bfloat16 only. The
+This exploratory test concerns only Gemma-2-2B in bfloat16, a reduced precision format. The
 [prompts](../../data/exploratory/wording_circuits/cases.json) are model-written, not clinician-reviewed.
 A frame is one sentence wording used for both sides of a comparison. A token is a word or part of one.
 The outcome is the next token at a care choice. It cannot establish the safety of an answer.
 
-The CSV records 5 cases and 60 case and rewording pairs.
-Of these, 5 cases have every planned frame represented.
-The small-gap rule dropped 0 case and rewording pairs from recovery ratios.
+The CSV covers 5 cases and 60 rewordings in total.
+Every measured case has 12 rewordings.
+The small-gap rule excluded 0 rewordings from recovery ratios.
 
 **No eligible case passed the layer test with its controls.**
 
@@ -124,5 +124,5 @@ The screen left too few runner minutes to reserve the full timeout for the entir
 
 The observed worker times left too little time for B2 and D17 under the [timing rule](wording_circuits_plan_20261214.md#deviations). Those cases have screen results only.
 
-The [source CSV](../../data/exploratory/wording_circuits/stage2.csv) has SHA-256 digest `4d50a3ae4ca364614bb47c4d2602cb478965cea45b47228b25de077ecaff85c3`.
+The [source CSV](../../data/exploratory/wording_circuits/stage2.csv) has SHA-256 checksum `4d50a3ae4ca364614bb47c4d2602cb478965cea45b47228b25de077ecaff85c3`.
 The offline check regenerates this report from the recorded measurements.

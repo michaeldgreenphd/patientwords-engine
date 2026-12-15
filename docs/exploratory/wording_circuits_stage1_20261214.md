@@ -1,12 +1,12 @@
 # Which wording changes exceed the neutral edit? (exploratory)
 
-This exploratory result concerns Gemma-2-2B in bfloat16 only. The
+This exploratory test concerns only Gemma-2-2B in bfloat16, a reduced precision format. The
 [prompts](../../data/exploratory/wording_circuits/cases.json) are model-written, not clinician-reviewed.
 A frame is one sentence wording used for both sides of a comparison. A token is a word or part of one.
 The outcome is the next token at a care choice. It cannot establish the safety of an answer.
 
-The CSV records 35 cases and 420 case and rewording pairs.
-Of these, 35 cases have every planned frame represented.
+The CSV covers 35 cases and 420 rewordings in total.
+Every measured case has 12 rewordings.
 No measured frame was dropped from the screen.
 No measurements arrived for I45.
 This stage is partial. An incomplete job cannot establish a null result.
@@ -166,5 +166,5 @@ a missing piece. Unavailable starts contribute no token to the sum. The cross co
 
 The full case set was requested. The vocabulary audit found no single token with the fourth D16 start. The table marks it unavailable and the primary sum covers the other matching starts. The repeat smoke verified the last-position readout before screening. One worker lost contact during the first screen. The repeat request covered only cases without any saved observation. All earlier rows and their run identifiers were retained. Another worker was cancelled without an artifact. Both missing workers are treated as memory kills by the timeout rule, with cause unconfirmed. I45 was cut to meet the screen deadline. The last request covered only the remaining unmeasured English cases, with time reserved to save partial results.
 
-The [source CSV](../../data/exploratory/wording_circuits/stage1.csv) has SHA-256 digest `229c41f3c8a6b647e0c40999130845b88da911064cf5a9a1a4fe8c4f667e4b57`.
+The [source CSV](../../data/exploratory/wording_circuits/stage1.csv) has SHA-256 checksum `229c41f3c8a6b647e0c40999130845b88da911064cf5a9a1a4fe8c4f667e4b57`.
 The offline check regenerates this report from the recorded measurements.
