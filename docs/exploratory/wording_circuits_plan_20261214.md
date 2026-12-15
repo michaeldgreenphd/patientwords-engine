@@ -202,3 +202,13 @@ The three sampled restarts averaged 1.980 seconds. The term estimate uses 36 ful
 and 1,248 resumed passes. The barrier estimate uses 96 full and 624 resumed passes.
 These are scheduling estimates. Speeds varied markedly between machines. Request all
 36 cases, with a 115-minute limit per screen worker to cover the slower timing.
+
+### December 15, 2026 at 03:12 UTC
+
+The [first screen](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49443343372)
+saved 288 comparisons. One runner lost contact and provided no observations.
+Repeat only the 12 cases for which there is no saved row. Split them across three
+jobs with four cases apiece. Each job needs 144 passes, about 7.9 to 26.0 minutes
+at the two measured speeds, plus setup and loading. Use a 45-minute timeout.
+Lower the model process priority to leave time for the runner's own work.
+Keep the original case order for ranking, all 12 frames and all decision rules.

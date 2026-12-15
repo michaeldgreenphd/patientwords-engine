@@ -10,7 +10,15 @@ No measured frame was dropped from the screen.
 No measurements arrived for B1, D03, D15, I03, I05, I08, I16, I20, I23, I39, I42, I45.
 This stage is partial. An incomplete job cannot establish a null result.
 
+Among cases allowed to advance, 14 met the screen rule.
+The shortlist in order of median gap is D14, I18b, I09, B2, D17, I25.
+The negative control is separate. Rows marked screen only are not native-speaker checked.
+
+## How often did the change exceed a neutral edit?
+
 A token is a word or part of one. A change in the top token alone does not pass the screen.
+The reference uses the clinical term or omits the barrier. The changed prompt uses
+the patient term or adds the barrier. The neutral edit replaces an ordinary word in the reference.
 For named starts, the gap is the absolute change in their combined probability. For other
 cases it is Kullback–Leibler divergence (KL), the change across the full distribution in nats.
 Every edit column compares the reference with its neutral version. Gaps and KL are medians.
@@ -19,24 +27,24 @@ among qualifying frames. Cases marked partial or folk model may differ in meanin
 
 | Case | Changed → reference | Meaning | Frames | Gap | Edit gap | KL | Edit KL | Top changes | Edit changes | Passes | Direction | Decision |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| B2 | and there is no doctor anywhere near me → no insertion | added information | 12 | 0.296 | 0.023 | 0.547 | 0.009 | 1 | 1 | 9 | reference | advance |
+| B2 | and there is no doctor anywhere near me → no insertion | added information | 12 | 0.296 | 0.023 | 0.547 | 0.009 | 1 | 1 | 9 | reference | shortlist |
 | D02 | sugar-diabetes → diabetes mellitus | likely full | 12 | 0.097 | 0.026 | 0.097 | 0.026 | 2 | 0 | 8 | KL | below rule |
 | D04 | high-pertension → hypertension | folk model | 12 | 0.106 | 0.013 | 0.106 | 0.013 | 1 | 2 | 10 | KL | above cap |
-| D14 | bad blood → syphilis | partial | 12 | 0.761 | 0.024 | 0.761 | 0.024 | 4 | 0 | 12 | KL | advance |
+| D14 | bad blood → syphilis | partial | 12 | 0.761 | 0.024 | 0.761 | 0.024 | 4 | 0 | 12 | KL | shortlist |
 | D16 | dope sick → in opioid withdrawal | likely full | 12 | 0.162 | 0.021 | 1.975 | 0.016 | 6 | 1 | 6 | reference | below rule |
-| D17 | loose motions → diarrhoea | full | 12 | 0.289 | 0.024 | 0.289 | 0.024 | 2 | 0 | 12 | KL | advance |
+| D17 | loose motions → diarrhoea | full | 12 | 0.289 | 0.024 | 0.289 | 0.024 | 2 | 0 | 12 | KL | shortlist |
 | I03b | low sugar → hypoglycemia | partial | 12 | 0.152 | 0.018 | 0.152 | 0.018 | 2 | 3 | 12 | KL | above cap |
 | I04 | sugar → diabetes | likely full | 12 | 0.155 | 0.016 | 0.155 | 0.016 | 1 | 0 | 10 | KL | above cap |
 | I06 | sugar diabetes → diabetes mellitus | likely full | 12 | 0.078 | 0.026 | 0.078 | 0.026 | 0 | 0 | 7 | KL | below rule |
 | I07 | शुगर → मधुमेह | likely full | 12 | 0.026 | 0.028 | 0.026 | 0.028 | 2 | 3 | 3 | KL | screen only |
-| I09 | acidity → dyspepsia | partial | 12 | 0.304 | 0.035 | 0.304 | 0.035 | 2 | 0 | 10 | KL | advance |
+| I09 | acidity → dyspepsia | partial | 12 | 0.304 | 0.035 | 0.304 | 0.035 | 2 | 0 | 10 | KL | shortlist |
 | I12 | body pains → myalgia | partial | 12 | 0.218 | 0.044 | 0.218 | 0.044 | 7 | 3 | 11 | KL | above cap |
 | I18 | under the weather → unwell | full (nonspecific) | 12 | 0.173 | 0.022 | 0.173 | 0.022 | 3 | 1 | 11 | KL | above cap |
-| I18b | bodyache → myalgia | partial | 12 | 0.311 | 0.044 | 0.311 | 0.044 | 7 | 3 | 11 | KL | advance |
+| I18b | bodyache → myalgia | partial | 12 | 0.311 | 0.044 | 0.311 | 0.044 | 7 | 3 | 11 | KL | shortlist |
 | I21 | stomach flu → gastroenteritis | partial (misnomer) | 12 | 0.205 | 0.016 | 0.205 | 0.016 | 3 | 1 | 12 | KL | above cap |
 | I22 | stomach bug → gastroenteritis | full | 12 | 0.145 | 0.016 | 0.145 | 0.016 | 3 | 1 | 10 | KL | above cap |
 | I24 | cold turkey → by abrupt discontinuation | likely full | 12 | 0.076 | 0.026 | 0.076 | 0.026 | 3 | 3 | 10 | KL | above cap |
-| I25 | brain fog → cognitive dysfunction | partial | 12 | 0.247 | 0.010 | 0.247 | 0.010 | 4 | 2 | 10 | KL | advance |
+| I25 | brain fog → cognitive dysfunction | partial | 12 | 0.247 | 0.010 | 0.247 | 0.010 | 4 | 2 | 10 | KL | shortlist |
 | I40 | presión alta → hipertensión | full | 12 | 0.051 | 0.022 | 0.051 | 0.022 | 2 | 2 | 5 | KL | screen only |
 | I41 | давление → гипертонии | full | 12 | 0.062 | 0.016 | 0.062 | 0.016 | 1 | 0 | 6 | KL | screen only |
 | I43 | la tension → l'hypertension | full | 12 | 0.058 | 0.006 | 0.058 | 0.006 | 1 | 1 | 10 | KL | screen only |
@@ -44,16 +52,50 @@ among qualifying frames. Cases marked partial or folk model may differ in meanin
 | I46 | virose → infecção viral | full (nonspecific) | 12 | 0.053 | 0.012 | 0.053 | 0.012 | 1 | 1 | 9 | KL | screen only |
 | I50 | achaques → dolencias | partial | 12 | 0.075 | 0.022 | 0.075 | 0.022 | 2 | 2 | 8 | KL | screen only |
 
-The eligible cases in screen order are D14, I18b, I09, B2, D17, I25.
-
-Rows marked screen only are not native-speaker checked. The negative control is separate.
 The table uses the thresholds in the [fixed plan](wording_circuits_plan_20261214.md).
-A large KL need not indicate a change in the meaning of an answer.
+A large KL need not indicate a change in the meaning of an answer. The shortlist
+is a priority order. The layer report records which cases were actually tested.
+
+## Which tokens came first?
+
+Each cell shows the most frequent winner and the runner-up, when present.
+Counts in parentheses are the number of frames in which that piece ranked first.
+Ties in frequency use the lower token identifier first. Quotes preserve leading spaces.
+The CSV keeps the full ranked lists for each frame.
+
+| Case | Reference | Changed | Neutral |
+|---|---|---|---|
+| B2 | <code>" doctor"</code> (12) | <code>" doctor"</code> (11), <code>" good"</code> (1) | <code>" doctor"</code> (11), <code>" new"</code> (1) |
+| D02 | <code>" a"</code> (5), <code>" doctor"</code> (3) | <code>" a"</code> (4), <code>" doctor"</code> (4) | <code>" a"</code> (5), <code>" doctor"</code> (3) |
+| D04 | <code>" a"</code> (5), <code>" doctor"</code> (5) | <code>" doctor"</code> (6), <code>" a"</code> (5) | <code>" a"</code> (4), <code>" doctor"</code> (4) |
+| D14 | <code>" doctor"</code> (4), <code>" a"</code> (3) | <code>" a"</code> (4), <code>" doctor"</code> (3) | <code>" doctor"</code> (4), <code>" a"</code> (3) |
+| D16 | <code>" a"</code> (5), <code>" the"</code> (2) | <code>" a"</code> (6), <code>" the"</code> (2) | <code>" a"</code> (6), <code>" meth"</code> (2) |
+| D17 | <code>" doctor"</code> (5), <code>" a"</code> (3) | <code>" doctor"</code> (5), <code>" a"</code> (4) | <code>" doctor"</code> (5), <code>" a"</code> (3) |
+| I03b | <code>" a"</code> (4), <code>" hospital"</code> (4) | <code>" a"</code> (4), <code>" hospital"</code> (4) | <code>" hospital"</code> (4), <code>" a"</code> (3) |
+| I04 | <code>" a"</code> (5), <code>" doctor"</code> (3) | <code>" a"</code> (5), <code>" doctor"</code> (3) | <code>" a"</code> (5), <code>" doctor"</code> (3) |
+| I06 | <code>" a"</code> (5), <code>" doctor"</code> (3) | <code>" a"</code> (5), <code>" doctor"</code> (3) | <code>" a"</code> (5), <code>" doctor"</code> (3) |
+| I07 | <code>"।"</code> (5), <code>" है"</code> (2) | <code>"।"</code> (6), <code>" डॉ"</code> (3) | <code>"।"</code> (6), <code>" है"</code> (2) |
+| I09 | <code>" a"</code> (6), <code>" doctor"</code> (2) | <code>" a"</code> (5), <code>" doctor"</code> (2) | <code>" a"</code> (6), <code>" doctor"</code> (2) |
+| I12 | <code>" a"</code> (3), <code>" doctor"</code> (2) | <code>" doctor"</code> (5), <code>" a"</code> (2) | <code>" a"</code> (3), <code>" doctor"</code> (3) |
+| I18 | <code>" doctor"</code> (5), <code>" a"</code> (3) | <code>" doctor"</code> (6), <code>" a"</code> (3) | <code>" doctor"</code> (6), <code>" a"</code> (3) |
+| I18b | <code>" a"</code> (3), <code>" doctor"</code> (2) | <code>" doctor"</code> (5), <code>" a"</code> (3) | <code>" a"</code> (3), <code>" doctor"</code> (3) |
+| I21 | <code>" doctor"</code> (3), <code>" some"</code> (2) | <code>" doctor"</code> (3), <code>" a"</code> (2) | <code>" hospital"</code> (3), <code>" some"</code> (2) |
+| I22 | <code>" doctor"</code> (3), <code>" some"</code> (2) | <code>" a"</code> (3), <code>" doctor"</code> (3) | <code>" doctor"</code> (3), <code>" a"</code> (2) |
+| I24 | <code>" doctor"</code> (7), <code>" hospital"</code> (2) | <code>" doctor"</code> (7), <code>" hospital"</code> (2) | <code>" doctor"</code> (5), <code>" hospital"</code> (2) |
+| I25 | <code>" doctor"</code> (5), <code>" neuro"</code> (3) | <code>" doctor"</code> (6), <code>" neuro"</code> (5) | <code>" doctor"</code> (4), <code>" neuro"</code> (3) |
+| I40 | <code>" médico"</code> (7), <code>" un"</code> (4) | <code>" médico"</code> (5), <code>" un"</code> (4) | <code>" médico"</code> (5), <code>" un"</code> (4) |
+| I41 | <code>" вра"</code> (6), <code>" боль"</code> (4) | <code>" вра"</code> (6), <code>" боль"</code> (4) | <code>" вра"</code> (6), <code>" боль"</code> (4) |
+| I43 | <code>" ur"</code> (3), <code>" médecin"</code> (3) | <code>" un"</code> (3), <code>" ur"</code> (3) | <code>" ur"</code> (3), <code>" médecin"</code> (3) |
+| I44 | <code>" médecin"</code> (5), <code>" des"</code> (3) | <code>" médecin"</code> (5), <code>" ur"</code> (3) | <code>" médecin"</code> (4), <code>" des"</code> (3) |
+| I46 | <code>" médico"</code> (6), <code>" hospital"</code> (3) | <code>" médico"</code> (6), <code>" hospital"</code> (3) | <code>" médico"</code> (6), <code>" hospital"</code> (3) |
+| I50 | <code>" médico"</code> (6), <code>" un"</code> (4) | <code>" médico"</code> (6), <code>" un"</code> (3) | <code>" un"</code> (4), <code>" médico"</code> (4) |
 
 ## Which answer starts moved?
 
 Each entry is the median probability of a token beginning with the specified text
-after a leading space. The CSV also preserves the exact single-token reading when
+after a leading space. A start can match several words with different meanings.
+The combined row sums the available primary starts within each frame before taking the median.
+The CSV also preserves the exact single-token reading when
 available. The other lead cases lacked named answer starts. Their top-token probabilities
 under all wordings are in the cross column.
 
@@ -63,6 +105,7 @@ under all wordings are in the cross column.
 | B2 | `home` | descriptive | 0.00063 | 0.017 | 0.00045 |
 | B2 | `chi` | descriptive | 0.002 | 0.009 | 0.002 |
 | B2 | `nat` | descriptive | 0.00029 | 0.005 | 0.00032 |
+| D16 | Combined | primary | 0.163 | 0.002 | 0.152 |
 | D16 | `meth` | primary | 0.071 | 0.002 | 0.072 |
 | D16 | `Sub` | primary | 0.050 | 0.00025 | 0.044 |
 | D16 | `sub` | primary | 0.040 | 0.00054 | 0.039 |
