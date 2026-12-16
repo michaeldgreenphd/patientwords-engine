@@ -98,7 +98,8 @@ def paired(measurement: Row, ref: Row, original: Row | None) -> Row:
                 flip=int(bool(int(ref["in_group"])) and not int(measurement["in_group"])))
 
 
-def screen(model: Any, tokenizer: Any, prior: list[Row], stats: Row, *, native: bool = False) -> Iterator[Row]:
+def screen(model: Any, tokenizer: Any, prior: list[Row], stats: Row, *,
+           native: bool = False, reproduce_only: bool = False) -> Iterator[Row]:
     targets = baseline()
     spec = inputs()
     reads = spec["readout"]
@@ -112,7 +113,7 @@ def screen(model: Any, tokenizer: Any, prior: list[Row], stats: Row, *, native: 
         if not native and arm.startswith("N"):
             votes, n, passed = reproduction(list(seen.values()), targets)
             stats.update(matches=votes, n=n, reproduction=passed)
-            if passed is not True:
+            if passed is not True or reproduce_only:
                 print(f"Stopping at reproduction: {votes}/{n}", flush=True)
                 return
         prompt = prompts(entries[cid])[arm]

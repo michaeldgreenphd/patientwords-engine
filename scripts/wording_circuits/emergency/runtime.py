@@ -60,6 +60,9 @@ def work(config: Row) -> list[Row]:
     q1.baseline()
     ids = config["case_ids"]
     prior = existing(FILES[stage])
+    if "reproduce_only" in config and (config["reproduce_only"] is not True or stage != "screen"
+                                      or len(prior) >= len(q1.baseline())):
+        raise ValueError("The reproduction-only request must have missing reference rows")
     if stage != "screen":
         screen = existing("stage1")
         q1.validate(screen)
@@ -73,7 +76,10 @@ def work(config: Row) -> list[Row]:
 
 
 def measurements(stage: str, model: Any, tokenizer: Any, stats: Row) -> Iterator[Row]:
-    yield from q1.screen(model, tokenizer, existing(FILES[stage]), stats, native=stage == "replication")
+    from ..request import request
+
+    yield from q1.screen(model, tokenizer, existing(FILES[stage]), stats, native=stage == "replication",
+                         reproduce_only=request().get("reproduce_only", False))
 
 
 def execute(stage: str, path: Path, stats: Row) -> None:
