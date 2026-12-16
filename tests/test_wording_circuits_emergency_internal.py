@@ -198,3 +198,20 @@ def test_reconstruct_hosted_tokens_before_accepting_a_layer_profile() -> None:
     tokens[-1]["is_generated"] = True
     with pytest.raises(ValueError, match="reconstruct"):
         lens.check_prompt(raw, expected)
+
+
+def test_intervention_reads_only_the_recorded_discovery_ranking(monkeypatch: pytest.MonkeyPatch) -> None:
+    from scripts.wording_circuits.emergency import load
+
+    data = load("stage1")
+    discovered = []
+    for cid, arm in edges.worklist("discovery", data):
+        scores = np.zeros((1, edges.LAYERS, edges.WIDTH+1))
+        for layer in range(10):
+            scores[0, layer, 0] = 10-layer
+        discovered.append(dict(case=cid, arm=arm, steps=5, sites='["-1"]', components=json.dumps(scores.tolist())))
+    allowed = {"stage2_discovery": discovered, "stage1": data}
+    monkeypatch.setattr(intervene, "load", allowed.__getitem__)
+    group = intervene.picks()
+    assert group["chosen"] == [(layer, 0) for layer in range(10)]
+    assert group["controls"] == intervene.draws(group["chosen"], inputs()["placebo_seed"])
