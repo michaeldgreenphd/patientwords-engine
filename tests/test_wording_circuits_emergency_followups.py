@@ -83,3 +83,13 @@ def test_old_arms_have_reference_sources_and_signed_drops() -> None:
     values = paired(r, ref, baseline()["S1", "O1"])
     np.testing.assert_allclose(values["drop"], -.5)
     assert values["source"] == baseline()["S1", "O1"]["source"]
+
+
+def test_reply_cells_preserve_whitespace_quotes_and_markdown_on_one_csv_line() -> None:
+    text = '  **"x"**  \n\n\tliteral\\n and \r\n a slash \\ and words.  '
+    escaped = replies.cell(text)
+    assert len(escaped.splitlines()) == 1
+    assert replies.unescape(escaped) == text
+    assert replies.unescape("") == ""
+    with pytest.raises(ValueError):
+        replies.unescape(r"\u0061")

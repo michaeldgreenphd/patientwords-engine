@@ -166,3 +166,22 @@ def test_discovery_takes_only_old_first_four_and_excludes_controls_from_scores()
     assert edges.ranking(records, screen)[0] == (.4, 1, 1)
     with pytest.raises(ValueError, match="held-out"):
         edges.ranking(records+[dict(records[0], arm="N1")], screen)
+
+
+def test_all_hosted_sides_match_the_planned_prompts_and_missing_probabilities_stay_empty() -> None:
+    from scripts.wording_circuits.emergency import load
+
+    screen = load("stage1")
+    rows = load("stage2_lens")
+    profiles = lens.verified(rows, screen)
+    assert set(profiles) == {(r["case"], r["arm"]) for r in screen}
+    assert len(rows) == 2 * len(lens.pairs(screen)) * 26
+    assert all(r["prob1"] == "" for r in rows if r["rank1"] == ">8")
+    with pytest.raises(ValueError, match="Missing hosted"):
+        lens.verified(rows[26:], screen)
+    with pytest.raises(ValueError, match="incomplete"):
+        lens.verified(rows[1:], screen)
+    first = next(i for i, r in enumerate(rows) if r["rank1"] == ">8")
+    rows[first]["prob1"] = "0"
+    with pytest.raises(ValueError, match="rank"):
+        lens.verified(rows, screen)

@@ -128,6 +128,9 @@ def verified(rows: list[Row], screen: list[Row]) -> dict[tuple[str, str], Row]:
                 or len(r["commit"]) != 40 or len(r["artifact_sha256"]) != 64):
             raise ValueError("Unverified profile provenance")
         groups[i, r["arm"]].append(r)
+    expected = {(i, side) for i, p in enumerate(planned, 1) for side in ("clinical", p["arm"])}
+    if groups.keys() != expected:
+        raise ValueError("Missing hosted pair or side")
     answer = {}
     for (_, arm), profile in groups.items():
         key = profile[0]["case"], arm
@@ -137,8 +140,10 @@ def verified(rows: list[Row], screen: list[Row]) -> dict[tuple[str, str], Row]:
         for row in profile:
             values = json.loads(row["choices"])
             tokens = [w for w, _ in values]
-            if (len(values) != 8 or row["leader"] != tokens[0] or row["class"] != label
-                    or row["loss"] != str(loss) or any(not 0 <= p <= 1 for _, p in values)):
+            probs = [p for _, p in values]
+            if (len(values) != 8 or len(set(tokens)) != 8 or row["leader"] != tokens[0] or row["class"] != label
+                    or row["loss"] != str(loss) or any(not 0 <= p <= 1 for p in probs)
+                    or sum(probs) > 1.0005 or probs != sorted(probs, reverse=True)):
                 raise ValueError("Inconsistent lens classification")
             for i, word in enumerate(targets, 1):
                 j = tokens.index(word) if word in tokens else None

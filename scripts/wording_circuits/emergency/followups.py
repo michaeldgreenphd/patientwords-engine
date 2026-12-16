@@ -100,11 +100,14 @@ def check_replies(rows: list[Row]) -> None:
     questions = replies.questions()
     rule = inputs()["phrase_rule"]
     for row in rows:
-        decision = replies.score(row["reply"], bool(int(row["truncated"])), rule)
-        n = len(json.loads(row["completion_ids"]))
+        truncated = int(row["truncated"])
+        decision = replies.score(replies.unescape(row["reply"]), bool(truncated), rule)
+        ids = json.loads(row["completion_ids"])
+        n = len(ids)
         if (row["question"] != questions[row["case"], row["arm"]] or not 1 <= n <= 120
-                or int(row["tokens"]) != n or int(row["truncated"]) and n < 120
-                or decision != (row["score"], row["evidence"])):
+                or truncated not in (0, 1) or int(row["tokens"]) != n or (truncated and n < 120)
+                or not isinstance(ids, list) or any(type(i) is not int or i < 0 for i in ids)
+                or decision != (row["score"], replies.unescape(row["evidence"]))):
             raise ValueError("Inconsistent question, decoding length or phrase rule")
 
 

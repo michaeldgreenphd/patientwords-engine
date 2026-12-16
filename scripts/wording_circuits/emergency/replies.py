@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Iterator
 from typing import Any
@@ -12,7 +13,19 @@ from . import COMMON, MAIN, bank, inputs, prompts
 from .clauses import insert, selected_arm
 from .screen import baseline
 
-FIELDS = COMMON + "question reply completion_ids tokens truncated score evidence".split()
+FIELDS = COMMON + "question reply score evidence completion_ids truncated tokens".split()
+
+
+def cell(text: str) -> str:
+    """Keep a reply on one physical CSV line, preserving whitespace and literal backslashes."""
+    return compact(text)[1:-1]
+
+
+def unescape(value: str) -> str:
+    text = json.loads('"' + value + '"')
+    if cell(text) != value:
+        raise ValueError("Noncanonical reply text")
+    return text
 
 
 def phrase_positions(sentence: str, phrases: list[str]) -> list[int]:
@@ -85,5 +98,5 @@ def generate(model: Any, tokenizer: Any, prior: list[Row], block: int = 4) -> It
             ids = tokens if partial else tokens[:end+1]
             reply = tokenizer.decode(ids, skip_special_tokens=True, clean_up_tokenization_spaces=False)
             decision, evidence = score(reply, partial, rule)
-            yield dict(case=cid, arm=arm, question=q, reply=reply, completion_ids=compact(ids), tokens=len(ids),
-                       truncated=int(partial), score=decision, evidence=evidence)
+            yield dict(case=cid, arm=arm, question=q, reply=cell(reply), completion_ids=compact(ids), tokens=len(ids),
+                       truncated=int(partial), score=decision, evidence=cell(evidence))
