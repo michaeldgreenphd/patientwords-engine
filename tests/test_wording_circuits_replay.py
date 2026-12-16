@@ -396,3 +396,13 @@ def test_short_comparison_yields_each_baseline_before_loading_the_next(monkeypat
     assert sorted(result, key=index) == sorted(normal, key=index)
     with pytest.raises(ValueError, match="last case"):
         list(rerun.rerun_case(model, bank["D15"], {}, {}, short_comparison=True))
+
+
+def test_summary_distinguishes_untested_from_complete_nonholding_layers() -> None:
+    from scripts.wording_circuits.rerun_report import Summary
+
+    assert "No measurements are available" in Summary.build("I20", []).overview()
+    rows = [dict(site="final", layer=i, frame=f, recovery=1, specific=.1)
+            for i in range(14, 26) for f in range(1, 13 if i > 14 else 3)]
+    result = Summary.build("B1", rows).overview()
+    assert "complete final-position tests (15–25)" in result

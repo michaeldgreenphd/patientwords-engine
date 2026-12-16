@@ -1,5 +1,9 @@
 # Wording circuits handoff (exploratory)
 
+The [December 15 exploratory rerun](#december-15-2026-exploratory-rerun) found that the wording difference transferred at the term for D15 and D16. See that section for the new control, barrier comparisons, missing measurements and final runner total.
+
+## December 14 result under the original control
+
 **No tested layer passed both the recovery and control rules.** This exploratory test used the base model `google/gemma-2-2b` in bfloat16, a reduced precision format, on [model-written prompts](../../data/exploratory/wording_circuits/cases.json). The sentences are model-written, not clinician-reviewed. A token can be a word or part of one. Its probability cannot establish the quality or safety of care.
 
 ## What ran
@@ -98,135 +102,169 @@ On a larger base model I would first retest B2 with a token-matched filler and a
 
 ## December 15, 2026 exploratory rerun
 
-The [rerun plan](wording_circuits_rerun_plan_20261215.md) was fixed at
-[2e18fe9c](https://github.com/michaeldgreenphd/patientwords-engine/commit/2e18fe9c070ad287dbdaf888b4b5614074e4eda7) before the first new request.
-The [rerun report](wording_circuits_rerun_20261215.md) uses the
-[separate CSV](../../data/exploratory/wording_circuits/rerun_stage2.csv).
-The earlier handoff above describes the first run. All measurements here use
-the same base Gemma-2-2B in bfloat16 on the same model-written frames.
-The sentences have no clinical review. The original files remain unchanged.
+The [new plan](wording_circuits_rerun_plan_20261215.md) was committed at
+[2e18fe9c](https://github.com/michaeldgreenphd/patientwords-engine/commit/2e18fe9c070ad287dbdaf888b4b5614074e4eda7)
+before the first new model request. The [rerun report](wording_circuits_rerun_20261215.md)
+and [separate CSV](../../data/exploratory/wording_circuits/rerun_stage2.csv)
+use the frozen, model-written frames without clinical review. The original
+plan, three stage reports, three CSVs, figures and cases remain unchanged.
+All results concern the next token from the pinned base Gemma-2-2B in bfloat16.
 
-### What the new comparison tests
+### Which positions carried the change?
 
-Each changed prompt receives a copy from its own reference. Two further copies
-come from the next frame, once with the reference wording and once with the
-changed wording. Specific recovery measures the benefit of restoring the
-wording in that donor while keeping its sentence fixed. I20 is a comparison
-case because it already showed a gap in the screen. No heads are being tested.
+The first rule asked a copy from an unrelated sentence to have almost no
+effect. Here the two donors share a sentence. They differ only in the
+wording under test. Specific recovery measures how much the reference
+wording helps when both donors come from the next frame. The last frame
+uses the first. We count ordinary and specific recovery separately at the
+same layer. These comparisons reuse frames and do not establish clinical effects.
+
+- **D15 passed the method check.** The last term token held at layers 0–15,
+  including all nine early layers. Neither the intervening span nor the final
+  position held. At most seven frames passed specific recovery at a final layer.
+- **D16 held at the last term token at layers 2–5.** Neither other site held.
+  Two gaps were below 0.05. One answer start had no matching token, so its
+  probability remains missing. Frame 10 moved from a gap of 0.0435 in the
+  original screen to 0.0507 here. It contributed one of exactly nine recovery
+  passes at layers 3 and 5. A small change near the floor could change these counts.
+- No final-position layer held for B2. No complete B1 final-position test
+  held at layers 15–25. Layer 14 had two frames, and layers 0–13 had none.
+  The early B1 layers remain unresolved.
+- **I20 remains unmeasured in the rerun.** Its earlier screen showed a gap,
+  so it is a comparison case. Neither attempt returned a worker artifact.
+  We cannot infer whether it would have met either transfer threshold.
+
+### How much of the change was specific to the barrier?
+
+The share compares the barrier with the middle probability from three
+ordinary insertions in each frame. We take the median of the resulting
+frame shares. Each row below describes these particular fillers. It does
+not isolate meaning from every other way those clauses differ.
+
+| Case | Barrier share | Ordinary insertion share | Frames at or above half | Two originals alone | After applying the gap floor |
+|---|---:|---:|---:|---:|---:|
+| B2 | 0.985 | 0.015 | 10 of 12 | 0.871 (9 of 12) | 1.006 (10 of 10) |
+| B1 | 0.821 | 0.179 | 8 of 12 | 0.655 (7 of 12) | 0.604 (6 of 9) |
+
+Each barrier increased the named probability in one frame. The headline
+includes those reversals and small nonzero gaps. The gap floor removed
+two B2 frames and three B1 frames from recovery ratios. B1 is particularly
+sensitive to the choice of fillers and to small denominators.
+
+Blocking the final position from reading the inserted words left zero
+attention on them in all 48 pairs per barrier. With all layers blocked,
+the median paired difference in the fraction of the gap removed was
+0.374 for B2 and 0.178 for B1. Each difference subtracts the effect of
+blocking the first filler in that frame before taking the median. The
+[report](wording_circuits_rerun_20261215.md) gives every window and the
+descriptive B2 token starts.
 
 ### Deviations and choices
 
-- The slowest worker in the first run took 119 minutes. The estimated 990 minutes
-  for every layer exceeded the 531 available. I used even layers only for the
-  intervening span. I kept all layers at the term and final position.
-- I fixed the early check at layers 0–8 and left both thresholds and the denominator
-  unchanged. D15 passed at the term from layer 0 through 15. The intervening
-  span and the final position did not pass. At most seven frames passed specific
-  recovery at any one final layer.
-- I checked a faster way to reuse the part before the patch. D15 exceeded the
-  fixed 0.0001 error tolerance at every site, so all recorded D15 predictions
-  used individual copies with the verified first-run restart. The largest absolute
-  difference between the first screen and the new D15 baseline was 0.110 nats.
-  A nat is the unit of the distribution gap. No frame crossed the gap floor.
-  The cause of the difference is unknown. Each ratio uses its own worker's baseline.
-- The tokenizer found only clauses 4 and 5 matched B2 in all 12 frames. As fixed
-  before measurement, I added a shortened version of clause 8 as the third filler.
-  The median barrier-specific share was 0.985 with three fillers and 0.871 with
-  the two originals alone. The count reaching half was 10 of 12 and 9 of 12,
-  respectively. These are comparisons with these particular clauses.
-- I kept all nonzero gaps in the descriptive share. Two small gaps dropped from
-  the B2 layer and attention ratios. The barrier increased the named probability
-  in one frame. No final layer held. Blocking all layers gave a median paired
-  difference of 0.374 relative to the original gap. All 48 pairs had zero
-  attention on the blocked tokens. B2 also used individual replays.
-- D16 passed at the term in layers 2–5. The intervening span and the final
-  position did not pass. Two gaps were below 0.05. As in the original screen,
-  one named start had no matching token. Its probability remains missing.
-  D16 used individual replays at the term. The intervening and final positions
-  used the faster method after all three sampled comparisons at each site agreed
-  exactly. These checks sampled one frame and do not establish agreement everywhere.
-- The original plot scale jumped from 100% to 1,000% for small overshoots.
-  I kept the underlying values unchanged and used a shared linear scale across
-  positions in each rerun plot when all medians are within ±200%.
-- One D16 frame changed sides of the gap floor. In frame 10, the probability
-  gap went from 0.0435 on the original screen to 0.0507 here. It counted among
-  exactly nine recovery passes at term layers 3 and 5. I kept the planned rule
-  and added the margin to the report so the sensitivity is visible.
-- The [first B1 worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49635741568/job/152868894543)
-  stopped during inference. GitHub had no worker log or artifact, and the
-  collector recorded zero new rows. I charged every job and requested the
-  missing case again without changing its design or replacing any observation.
-- The [second B1 worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49645863346/job/152905147569)
-  also stopped during inference. Both collectors recorded zero B1 rows. Neither
-  worker reached the upload step. The second request used 49 minutes, leaving
-  129 in total. I limited the next B1 worker to 42 minutes and put the matched
-  insertions and paired attention tests first. The last two cases now finish
-  each layer across frames before moving on. This protects complete comparisons
-  if time runs out. The planned thresholds and donor pairs still apply.
-- Both lost workers have a GitHub annotation saying the runner lost contact.
-  For the first, the original ten-minute grace period after timeout has also
-  elapsed. Under the original convention that counts as a presumed memory
-  kill. GitHub did not identify the cause.
-- On the [short B1 run](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49656952096)
-  the worker exited with code 137 at the upload reserve. Its last saved counter
-  still read zero. The collector, uploaded records and CSV agree on all 194
-  rows. I checked the archive checksum and compared every field for each
-  measured case. I kept the original status intact. Later workers save the
-  counter after each row.
-- B1 had a median barrier-specific share of 0.821. Eight of 12 frames reached
-  half. The ordinary insertion share was 0.179. As in B2, only the two original
-  clauses matched. Those alone gave 0.655 with seven of 12 reaching half.
-  Applying the gap floor gave 0.604 with six of nine reaching half. All 48
-  mask pairs had zero attention on the blocked tokens. The median paired
-  difference for blocking all layers was 0.178.
-- No final layer from 15 through 25 held in the short run. Layer 14 had only
-  two frames. I reserved 20 worker minutes to fill the 178 missing cells only
-  if all 12 baselines match exactly. I kept all completed rows and required
-  each added row to record the repeated baseline and its own origin.
+- The first run's slowest layer job took 119 minutes. Scaling by the number
+  of predictions gave about 990 minutes for the full grid. I limited the
+  intervening span to even layers before measurement. I kept the 0.05 gap
+  floor, the denominator of 12, both thresholds and the next-frame pairing.
+  No attention heads were tested in the rerun.
+- The tokenizer found only clauses 4 and 5 matched the eight inserted tokens
+  in all 24 barrier frames. The third clause was a shortened version of clause
+  8, outside the original list. I fixed that fallback before measurement
+  and reported the two original clauses separately.
+- I checked faster calculations against individual replays on the first frame
+  at early, middle and late layers. D15 and B2 used individual replays.
+  D16 used them at the term. Reusing the unchanged prefix passed all three
+  sampled checks exactly at its two other sites and at the B1 final position.
+  This sampling does not establish agreement everywhere. The largest change
+  in a D15 baseline from its original screen was 0.110 nats, the unit of its
+  distribution gap. No D15 frame changed sides of the floor. Each recovery
+  uses the baseline measured by its own worker.
+- Two B1 workers lost contact before uploading. I shortened the next job,
+  put the insertion and attention comparisons first, then finished each
+  layer across frames. That worker exited with code 137 at the upload reserve.
+  Its initial status still said zero rows. The [collector](../../data/exploratory/wording_circuits/status/49656952096-request.json)
+  and uploaded observations accounted for all 194 B1 rows. I verified the
+  artifact checksum and matched every field to the CSV. I retained the
+  worker's original counter. Later workers save the count after each row.
 - The [continuation](../../data/exploratory/wording_circuits/status/49666159026-rerun-B1.json)
-  found different checksums for the saved and repeated B1 baselines. It did
-  not measure any further layers. The check establishes a mismatch but cannot
-  locate its cause or size. I kept the first worker's 194 rows intact.
-  Hollow points mark partial layers and cannot count toward a decision.
-- The original estimate for I20 with even intervening layers was 219.1 minutes.
-  After the continuation 78 minutes remained. I reserved 58 for I20 with
-  20 for the other two jobs. This final request also checks whether sharing
-  the last scoring operation across frames is accurate and faster.
-- The [I20 worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49669105589/job/152988319911)
-  lost contact before upload. The collector had no artifact and saved no rows.
-  I charged all 50 minutes and reserved eight worker minutes for one last
-  attempt, plus 20 for setup and collection. To maximize complete layers I
-  put the final position first, starting at the last block. This comparison
-  cannot locate the origin of a wording change.
+  could add only the 178 missing B1 rows. A checksum of the repeated
+  baselines differed, so it stopped without adding any. The check does not
+  identify the cause or size of that difference.
+- The first I20 worker lost contact. The retry was set to save each baseline
+  as it became available and to test final positions first.
+  I requested cancellation when it ran past its eight-minute timeout.
+  GitHub recorded a timeout and 13 elapsed worker minutes. No I20 rows
+  arrived. The collector returned the request to offline mode.
+- The original reporting convention treats a worker that misses its
+  timeout and ten-minute grace period without a worker status as a presumed
+  memory kill. That applies to the two lost B1 workers and both I20 workers.
+  GitHub reported lost communication on three and a timeout on the last.
+  It did not establish a memory cause. Their separate collector records
+  contain no measurements.
 
 ### Rerun minutes
 
-Each job is rounded up separately from its start to completion. The total includes
-the first 669 minutes and excludes pull request checks. The limit is 1,200 minutes.
-The next request reserves its worker timeout plus 20 minutes for setup and collection.
+I charged every job separately from start to finish, rounding each duration
+up to a minute. The table excludes pull request checks and starts after
+the first 669 minutes. Its last two columns include both runs.
 
-| Run | Setup | Worker | Collection | Used | Total | Left |
+| Request | Setup | Worker | Collection | Used | Total | Left |
 |---|---:|---:|---:|---:|---:|---:|
 | [D15](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49567981488) | 1 | 121 | 2 | 124 | 793 | 407 |
 | [B2](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49595926087) | 1 | 51 | 1 | 53 | 846 | 354 |
 | [D16](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49608957787) | 1 | 124 | 1 | 126 | 972 | 228 |
-| [B1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49635741568) | 1 | 48 | 1 | 50 | 1022 | 178 |
-| [B1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49645863346) | 1 | 47 | 1 | 49 | 1071 | 129 |
-| [B1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49656952096) | 1 | 41 | 1 | 43 | 1114 | 86 |
-| [B1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49666159026) | 1 | 5 | 2 | 8 | 1122 | 78 |
-| [I20](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49669105589) | 1 | 48 | 1 | 50 | 1172 | 28 |
+| [B1 lost contact](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49635741568) | 1 | 48 | 1 | 50 | 1022 | 178 |
+| [B1 lost contact again](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49645863346) | 1 | 47 | 1 | 49 | 1071 | 129 |
+| [B1 partial upload](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49656952096) | 1 | 41 | 1 | 43 | 1114 | 86 |
+| [B1 baseline check](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49666159026) | 1 | 5 | 2 | 8 | 1122 | 78 |
+| [I20 lost contact](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49669105589) | 1 | 48 | 1 | 50 | 1172 | 28 |
+| [I20 short retry](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49679299445) | 1 | 13 | 1 | 15 | 1187 | 13 |
+
+The rerun used **518 of 531** minutes. Both runs used **1,187 of 1,200**.
+The 13 remaining minutes cannot cover the full setup and collection
+reservation of 20. The [request](../../data/exploratory/wording_circuits/run_request.json)
+is offline. No paid lane ran.
 
 ### Rerun checks
 
-At [7d1dc195](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49567994669)
-the hosted standalone suite passed 8,376 tests and skipped 194. The paired job
-passed 8,538 and skipped 32 with site `9ae2db0b`. Its four gates and the browser
-boundary passed. The local suite with site `58b5d299` passed 8,536 tests and skipped
-34. Two browser checks needed an explicit browser path. The default temporary
-directory has a Git marker that made two preview tests reject their fixtures.
-With Chromium and an isolated temporary directory, both files passed all 88 tests.
-The local contract, claims and seal checks passed and all 23 pages loaded.
+With the collected results, `python -m pytest -q -ra` passed 8,572 tests
+and skipped 32 locally with Chromium and site `9ae2db0b`. The skips covered
+optional packages, historical inputs, workflow applicability and study-specific
+exclusions. The report and replay tests passed all 50 checks. I verified the
+seven-file quick path, `python -m ruff check .`, `git diff --check` and
+`python -m scripts.wording_circuits.report --check`.
 
-I separately recomputed the alignment, both recovery ratios, layer counts and
-the checksum from the CSV. The first run's plan, reports, cases and three CSVs
-match the original commit byte for byte.
+The separate paired tests passed all 70 checks. The site contract check
+reported no errors or warnings. It listed the same six stale advice records
+as the earlier run, outside this work. The claims matched their sources,
+the seal scan found no matches across 1,503 files and all 23 browser pages
+passed. I rechecked the rounded job durations for all 18 requests using
+the GitHub start and finish times.
+
+At [d837b8c8](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49669116042)
+the hosted standalone suite passed 8,408 tests and skipped 194. The paired
+suite passed 8,570 and skipped 32 with site `9ae2db0b`. The four paired
+checks passed. The seal scan found no matches and all 23 pages and all 21
+synthetic boundary checks passed.
+
+During setup, the earlier local suite at site `58b5d299` passed 8,536 and
+skipped 34. Two browser checks needed an explicit browser path. The default
+temporary directory had a Git marker that made two preview tests reject
+their fixtures. With Chromium and an isolated temporary directory, those
+two files passed all 88 tests.
+
+I matched all 2,150 CSV rows field for field to the downloaded GitHub
+artifacts after checking the archive hashes. I independently recomputed
+position overlaps, signed recovery, specific recovery, drops, votes,
+filler shares and paired attention differences. All four plots and the
+report are generated from the CSV. The original cases, plan, reports,
+figures and three tables match [82af8837](https://github.com/michaeldgreenphd/patientwords-engine/commit/82af8837429b614dae65d1ac40a20b147029a3ec) byte for byte.
+
+### What I would test next
+
+With a new budget I would first finish B1 and I20 on a consistent worker
+type, saving smaller groups of complete layers separately. On a larger base
+model I would repeat D15 as the method check and D16 as the transfer test.
+I would compare both barriers with a broader set of ordinary clauses matched
+for token count, using reviewed frames and recording whether small gaps change
+which layers pass. I would keep attention blocking separate from claims about
+individual heads.

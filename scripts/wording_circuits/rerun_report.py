@@ -53,7 +53,7 @@ class Summary:
 
     def overview(self) -> str:
         if not self.rows:
-            return f"{self.cid} did not run."
+            return f"No measurements are available for {self.cid}."
         if not self.missing() and not any(self.holding(s) for s in sites(self.cid)):
             if self.cid in BARRIERS:
                 return f"No layer held at the final position for {self.cid}."
@@ -62,6 +62,11 @@ class Summary:
         if not held:
             if not any(r["n"] == COUNT for r in self.cells):
                 return f"{self.cid} has no complete layer tests."
+            completed = sorted(r["layer"] for r in self.cells if r["n"] == COUNT and r["site"] == "final")
+            if (completed and completed == list(range(completed[0], completed[-1] + 1))
+                    and all(r["site"] == "final" for r in self.cells)):
+                span = f"{completed[0]}–{completed[-1]}" if len(completed) > 1 else str(completed[0])
+                return f"No {self.cid} layer held in the complete final-position tests ({span})."
             return f"{self.cid} has no holding layer in its completed tests."
         qualifiers = []
         for site in held:
@@ -92,13 +97,14 @@ def summary(cases: dict[str, Summary], passed: bool | None) -> list[str]:
         c = cases[cid]
         text = c.overview()
         if c.base:
-            text += f" The median barrier-specific share was {share_summary(c.base)}."
+            text += (f" The median barrier-specific share was {share_summary(c.base)}. "
+                     f"Ordinary insertions accounted for a median share of {mid(c.base, 'insertion_share')}.")
         result.append(text)
     missing = [cid for cid, c in cases.items() if not c.rows]
     partial = [cid for cid, c in cases.items() if c.rows and c.missing()]
     omissions = "We skipped odd layers in the intervening span and all head searches."
     if missing:
-        omissions += " No results arrived for " + ", ".join(missing) + "."
+        omissions += " We could not assess " + ", ".join(missing) + "."
     if partial:
         omissions += " Coverage is partial for " + ", ".join(partial) + "."
     if passed is not True:
@@ -269,7 +275,11 @@ def render_rerun(rows: list[Row], bank: dict[str, Case], digest: str) -> tuple[s
         pair = case["patient"].strip() + " → " + (case["clinical"] or "no insertion")
         lines.extend(["", f"## {cid} · {pair}", ""])
         if not c.rows:
-            lines.append("No measurements are available. This case has no result.")
+            lines.append("No measurements are available for a plot or a layer decision. Missing observations "
+                         "cannot establish a null.")
+            if cid == "I20":
+                lines.append("This was the comparison case. Its earlier screen already showed a gap. "
+                             "We have no new test of whether that difference transferred between frames.")
             continue
         if c.missing():
             lines.extend([f"This case is partial. The CSV lacks {c.missing()} planned rows. "

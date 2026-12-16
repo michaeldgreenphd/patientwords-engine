@@ -1,10 +1,10 @@
 # Which positions carry the wording change? (exploratory rerun)
 
 - D15 passed the early term check. For D15, only the term (layers 0–15) met both rules.
-- For D16, only the term (layers 2–5) met both rules. I20 did not run.
-- No layer held at the final position for B2. The median barrier-specific share was 0.985 (10 of 12 at or above 0.50).
-- B1 has no holding layer in its completed tests. The median barrier-specific share was 0.821 (8 of 12 at or above 0.50).
-- We skipped odd layers in the intervening span and all head searches. No results arrived for I20. Coverage is partial for B1.
+- For D16, only the term (layers 2–5) met both rules. No measurements are available for I20.
+- No layer held at the final position for B2. The median barrier-specific share was 0.985 (10 of 12 at or above 0.50). Ordinary insertions accounted for a median share of 0.015.
+- No B1 layer held in the complete final-position tests (15–25). The median barrier-specific share was 0.821 (8 of 12 at or above 0.50). Ordinary insertions accounted for a median share of 0.179.
+- We skipped odd layers in the intervening span and all head searches. We could not assess I20. Coverage is partial for B1.
 
 ## How to read the tests
 
@@ -178,7 +178,8 @@ Hollow points show medians for incomplete layers, using only the available frame
 
 ## I20 · charley horse → muscle cramp
 
-No measurements are available. This case has no result.
+No measurements are available for a plot or a layer decision. Missing observations cannot establish a null.
+This was the comparison case. Its earlier screen already showed a gap. We have no new test of whether that difference transferred between frames.
 
 ## Coverage, deviations and source
 
