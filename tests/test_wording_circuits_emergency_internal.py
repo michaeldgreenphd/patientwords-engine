@@ -259,3 +259,22 @@ def test_packing_reuses_only_an_exact_transpose_and_rejects_a_changed_weight() -
     assert w.T.is_contiguous()
     with pytest.raises(ValueError, match="values changed"):
         reuse_transpose(Weight(x, error=1))
+
+
+def test_only_final_vocabulary_row_needed_but_a_single_changed_score_keeps_full_map() -> None:
+    class Sample(np.ndarray):
+        def equal(self, other: np.ndarray) -> bool:
+            return bool(np.array_equal(self, other))
+
+    class Projection:
+        def forward(self, x: np.ndarray) -> Sample:
+            return (x @ np.arange(35).reshape(5, 7)).view(Sample)
+
+    layer = Projection()
+    hidden = np.arange(30).reshape(1, 6, 5)
+    full = layer.forward(hidden)
+    final = edges.last_read(layer, (hidden,), full)
+    assert final.shape == (1, 1, 7)
+    np.testing.assert_array_equal(final, full[:, -1:, :])
+    full[0, -1, 4] += 1
+    assert edges.last_read(layer, (hidden,), full) is full

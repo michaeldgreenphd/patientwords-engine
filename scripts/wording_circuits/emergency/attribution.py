@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+import time
 from collections import defaultdict
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack
@@ -104,6 +105,20 @@ def rms_direction(x: Any, direction: Any, weight: Any, eps: float) -> Any:
     return weight * (direction - x*(x*direction).mean(-1)[..., None]/scale2) / scale2**0.5
 
 
+def last_read(module: Any, args: tuple[Any], result: Any) -> Any:
+    """Avoid differentiating unused vocabulary rows. Compare every final score first.
+
+    Gemma applies the same independent linear map at each position after
+    the last normalization. The objective uses only the final row. Calling
+    forward directly avoids re-entering this temporary module hook.
+    """
+    trial = module.forward(args[0][:, -1:, :])
+    if trial.equal(result[:, -1:, :]):
+        return trial
+    print("Kept full readout for this path point", flush=True)
+    return result
+
+
 def gradients(model: Any, tokens: Any, path: tuple[Any, int, float], selected: list[int],
               metric: Callable[[Any], Any]) -> tuple[dict[int, Any], dict[int, Any], dict[str, Any]]:
     """Isolate each attention and MLP read from the identity path through a block.
@@ -152,8 +167,13 @@ def gradients(model: Any, tokens: Any, path: tuple[Any, int, float], selected: l
                 hooks.append((f"blocks.{i}.attn.hook_attn_scores", attenuate))
             hooks.extend((key, sender) for key in names(i))
         stack.callback(model.ln_final.register_forward_pre_hook(receiver(2*LAYERS)).remove)
+        stack.callback(model.unembed.register_forward_hook(last_read).remove)
+        start = time.perf_counter()
         logp = output(model.run_with_hooks(tokens, fwd_hooks=hooks))
+        backward = time.perf_counter()
         metric(logp).backward()
+        print("Time in seconds. Forward", round(backward-start, 2),
+              "backward", round(time.perf_counter()-backward, 2), flush=True)
     if (len(grads), len(mixed), len(writes)) != (2*LAYERS+1, LAYERS, 2*LAYERS):
         raise ValueError("Missing sender, receiver or attention normalization")
     return grads, mixed, writes
