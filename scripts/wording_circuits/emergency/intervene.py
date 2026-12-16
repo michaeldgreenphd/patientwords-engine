@@ -39,7 +39,7 @@ def draws(chosen: list[Unit], seed: int) -> list[list[Unit]]:
 
 
 def picks() -> Row:
-    selected = [(i, j) for _, i, j in ranking(load("discovery"), load("stage1"))[:10]]
+    selected = [(i, j) for _, i, j in ranking(load("stage2_discovery"), load("stage1"))[:10]]
     seed = inputs()["placebo_seed"]
     return dict(status="exploratory", seed=seed, chosen=selected, controls=draws(selected, seed))
 
