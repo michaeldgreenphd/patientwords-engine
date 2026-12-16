@@ -150,3 +150,25 @@ def test_reservations_require_complete_controls_correct_branch_and_first_attempt
     monkeypatch.setenv("GITHUB_REF_NAME", "main")
     with pytest.raises(ValueError):
         request.authorize(config, now)
+
+
+def test_second_model_uses_the_same_prompts_but_has_no_hosted_reference() -> None:
+    model = Fake()
+
+    class NativeTokenizer(Tokenizer):
+        def __call__(self, word: str, **kwargs: Any) -> Any:
+            if kwargs.get("return_tensors") == "pt":
+                return SimpleNamespace(input_ids=model.to_tokens(word))
+            return super().__call__(word, **kwargs)
+
+    def forward(tokens: np.ndarray) -> SimpleNamespace:
+        return SimpleNamespace(logits=model(tokens))
+
+    values = list(screen.screen(forward, NativeTokenizer(), [], {}, native=True))
+    assert model.seen == [r["prompt"] for r in values]
+    assert len(values) == 63
+    assert sum(bool(row["source"]) for row in values) == 39
+    assert not any(row[key] for row in values for key in ("hosted", "difference", "within"))
+    screen.validate(values, native=True)
+    with pytest.raises(ValueError, match="paired comparison"):
+        screen.validate([dict(values[0], within=1), *values[1:]], native=True)

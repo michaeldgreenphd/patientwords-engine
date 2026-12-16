@@ -86,14 +86,16 @@ def ordered() -> list[Key]:
     return sorted(keys, key=lambda key: key[1].startswith("N"))
 
 
-def paired(measurement: Row, ref: Row, original: Row | None) -> Row:
+def paired(measurement: Row, ref: Row, original: Row | None, *, native: bool = False) -> Row:
     mass = float(measurement["mass"])
     ids = json.loads(measurement["token_ids"])[:3]
     visible = sum(p for i, _, p in json.loads(measurement["top5"]) if i in ids)
+    # The archived reference is Gemma only. A second model shares the prompt ID but has no hosted target.
+    reference = None if native else original
     return dict(source=original["source"] if original else "",
-                hosted=original["visible_mass"] if original else "", visible5=visible,
-                difference=mass - float(original["visible_mass"]) if original else "",
-                within=int(within(mass, original["visible_mass"])) if original else "",
+                hosted=reference["visible_mass"] if reference else "", visible5=visible,
+                difference=mass - float(reference["visible_mass"]) if reference else "",
+                within=int(within(mass, reference["visible_mass"])) if reference else "",
                 drop=float(ref["mass"]) - mass,
                 flip=int(bool(int(ref["in_group"])) and not int(measurement["in_group"])))
 
@@ -119,7 +121,8 @@ def screen(model: Any, tokenizer: Any, prior: list[Row], stats: Row, *,
         prompt = prompts(entries[cid])[arm]
         raw = read(model, tokenizer, prompt, ids, reads["flag"], native=native)
         ref = raw if arm == "clinical" else seen[cid, "clinical"]
-        row = dict(case=cid, arm=arm, seed=spec["seed"], **raw, **paired(raw, ref, targets.get((cid, arm))))
+        compare = paired(raw, ref, targets.get((cid, arm)), native=native)
+        row = dict(case=cid, arm=arm, seed=spec["seed"], **raw, **compare)
         seen[cid, arm] = row
         yield row
 
@@ -158,7 +161,7 @@ def validate(rows: list[Row], *, native: bool = False) -> None:
         check_probabilities(row)
         if arm == "clinical":
             refs[cid] = row
-        expected = paired(row, refs[cid], targets.get((cid, arm)))
+        expected = paired(row, refs[cid], targets.get((cid, arm)), native=native)
         if any(str(row[key]) != str(value) for key, value in expected.items()):
             raise ValueError("Inconsistent paired comparison")
 
