@@ -185,3 +185,9 @@ def test_partial_screen_resumes_only_missing_rows_and_honors_gate(monkeypatch: p
     assert list(screen.screen(None, None, first+second, {})) == []
     with pytest.raises(ValueError, match="order"):
         screen.validate(first + second[1:])
+
+
+def test_csv_derived_report_and_figure_are_current() -> None:
+    from scripts.wording_circuits.emergency.report import build
+
+    build(check=True)
