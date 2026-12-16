@@ -400,3 +400,16 @@ of graph examples may enter the hosted graph test. Treat the graph as
 a separate approximation. Use the raw top-eight lens results and keep
 unreturned probabilities missing. All eight control prompts on each
 side also run in the optional replication and full-reply checks.
+
+### December 16, 2026, 06:58 UTC, before the first clause measurements
+
+The [first clause worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49737534838)
+stopped during token matching with no observations. P1 had fewer than
+three matches in its own list. For this historical check alone, try its
+own list first. If necessary, continue with unused filler strings in
+the original frozen inputs. Take the rerun list in order, followed by
+the lists for S1 through S8 and C1 through C8 in order. Skip duplicates
+and any borrowed filler already assigned to a case or control. Stop at
+the first three matches. Require the same token positions, lengths and
+flanks as before. This change adds no text and affects no threshold,
+main comparison, control or P2.

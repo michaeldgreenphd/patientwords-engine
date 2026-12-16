@@ -93,3 +93,30 @@ def test_reply_cells_preserve_whitespace_quotes_and_markdown_on_one_csv_line() -
     assert replies.unescape("") == ""
     with pytest.raises(ValueError):
         replies.unescape(r"\u0061")
+
+
+def test_first_positive_can_borrow_only_frozen_unused_fillers_when_own_list_has_no_match() -> None:
+    import re
+
+    from scripts.wording_circuits.emergency import MAIN, bank, clauses
+
+    class OneTokenPerWord(FakeTokenizer):
+        def tokenizer(self, text: str, **kwargs: Any) -> dict:
+            pieces = list(re.finditer(r"\w+|[^\s\w]", text))
+            return {"input_ids": [m[0] for m in pieces], "offset_mapping": [m.span() for m in pieces]}
+
+    model = OneTokenPerWord()
+    chosen = clauses.design(model, baseline())
+    assigned = {text for cid in MAIN for text in chosen[cid]["fillers"]}
+    pool = clauses.fallback(inputs(), assigned)
+    first, second = POSITIVES
+    entries = bank()
+    term = entries[first]["slot"][1]
+    template = chosen[first]["frames"]["clinical"]
+    assert not clauses.match_all(model, [template], term, entries[first]["fillers"])
+    assert assigned.isdisjoint(chosen[first]["fillers"])
+    assert chosen[first]["fillers"] == clauses.match_all(model, [template], term, pool)[:3]
+    assert set(chosen[second]["fillers"]).issubset(entries[second]["fillers"])
+    assert len(added.plan(model)) == 266
+    original = clauses.design(FakeTokenizer(), baseline())
+    assert set(original[first]["fillers"]).issubset(entries[first]["fillers"])

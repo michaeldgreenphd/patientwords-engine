@@ -10,7 +10,7 @@ from .. import Row
 from ..hooks import token_span
 from ..readout import compact
 from . import COMMON, MAIN, POSITIVES, bank, inputs, prompts
-from .clauses import CONDITIONS, design, effect, insert, selected_arm
+from .clauses import CONDITIONS, design, effect, fallback, insert, selected_arm
 from .screen import READS, baseline, check_probabilities, read, token_ids
 
 FILLERS = ("F1", "F2", "F3")
@@ -94,8 +94,10 @@ def check(rows: list[Row], *, before: bool = False) -> None:
             target = CONDITIONS[FILLERS.index(v)] if cid in MAIN else "belief"
             original = part[cid, arm, target]
             changed = json.loads(original["prompt_ids"])
-            if (clause not in c["fillers"] + (spec["originals"] if cid in MAIN else [])
-                    or row["matched"] != target or original["span"] != row["span"] or len(tokens) != len(changed)
+            options = c["fillers"] + (spec["originals"] if cid in MAIN else [])
+            if cid == POSITIVES[0]:
+                options.extend(fallback(spec, {text for (case_id, _), text in choices.items() if case_id in MAIN}))
+            if (clause not in options or row["matched"] != target or original["span"] != row["span"] or len(tokens) != len(changed)
                     or tokens[:span[0]] != changed[:span[0]] or tokens[span[-1]+1:] != changed[span[-1]+1:]
                     or tokens == changed or used.setdefault((c["kind"], clause), (cid, v)) != (cid, v)
                     or choices.setdefault((cid, v), clause) != clause):

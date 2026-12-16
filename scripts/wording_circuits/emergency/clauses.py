@@ -61,6 +61,15 @@ def selected_arm(case: Row, targets: dict[tuple[str, str], Row]) -> str:
     return min(keys, key=lambda arm: float(targets[case["id"], arm]["visible_mass"]))
 
 
+def fallback(spec: Row, assigned: set[str]) -> list[str]:
+    """Only P1 can use the fixed, unused main fillers after exhausting its own list."""
+    pool = [*spec["originals"]]
+    for c in spec["cases"]:
+        if c["id"] in MAIN:
+            pool.extend(c["fillers"])
+    return [text for text in dict.fromkeys(pool) if text not in assigned]
+
+
 def design(model: Any, targets: dict[tuple[str, str], Row]) -> dict[str, Row]:
     """Choose only from pre-measurement strings. Use one set for both wordings of a sentence."""
     spec, cases = inputs(), bank()
@@ -89,8 +98,14 @@ def design(model: Any, targets: dict[tuple[str, str], Row]) -> dict[str, Row]:
         before, term, after = c["slot"]
         template = before + "{term}" + after
         fills = match_all(model, [template], term, c["fillers"])[:3]
+        if cid == POSITIVES[0] and len(fills) < 3:
+            assigned = {f for main in MAIN for f in result[main]["fillers"]}
+            options = fallback(spec, assigned.union(c["fillers"]))
+            fills.extend(match_all(model, [template], term, options)[:3-len(fills)])
         if len(fills) != 3 or template.format(term=term) != c["old"][0]:
-            raise ValueError(f"Unmatched positive comparison {cid}")
+            size = len(token_span(model, {"rewordings": [{"carrier": template}]}, 1, term,
+                                  model.to_tokens(template.format(term=term))))
+            raise ValueError(f"Unmatched positive comparison {cid} ({len(fills)} matches at {size} tokens)")
         result[cid] = dict(frames={"clinical": template}, none={"clinical": c["clinical"]},
                            fillers=fills, clauses={"belief": term})
     return result
