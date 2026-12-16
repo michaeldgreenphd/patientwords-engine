@@ -100,14 +100,18 @@ def plot(rows: list[Row]) -> str:
     names = " + ".join(t.strip() for t in inputs()["readout"]["tokens"][:3])
     title = ("Does wording change the chance of an emergency word?" if fresh
              else "Emergency words in the selected examples")
+    if full:
+        lower = sum(median(data[cid, f"N{n}"] for n in range(1, 4)) < data[cid, "clinical"] for cid in CASES)
+        title = f"Emergency-word probability fell in {lower} of {len(CASES)} cases"
     description = ("Directly labeled clinical and everyday probabilities by sentence. "
                    "The second panel shows controls. S1 is printed below. "
                    + ("New versions are shown as filled circles." if full
                       else "New versions are incomplete." if fresh else "New versions were not measured."))
     text(32, 35, "EXPLORATORY    /    GEMMA-2-2B    /    BFLOAT16", 16, MUTED, bold=True, font="monospace")
     text(32, 81, title, 37, bold=True, font="serif")
-    text(32, 118, f"{names}. A positive drop means less probability than in the clinical wording.",
-         20)
+    comparison = ("Drops compare clinical wording with the median of three new versions."
+                  if full else "A positive drop means less probability than in the clinical wording.")
+    text(32, 118, f"{names}. {comparison}", 20)
     text(32, 154, "C   Clinical", 18, bold=True)
     text(232, 154, "O   Old versions selected on outcome", 18, OLD, bold=True)
     text(725, 154, "N   New versions" if full else "New versions incomplete" if fresh else "New versions unmeasured",

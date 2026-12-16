@@ -19,14 +19,15 @@ from ..smoke import load as load_base
 from ..smoke import peak_kib
 from ..worker import save
 from . import MAIN, ROOT, STUDY, existing, inputs, sync, table
+from . import followups
 from . import screen as q1
 
 BRANCH = "astra/emergency-wording-flip"
 DEADLINE = datetime(2026, 12, 17, 3, 16, tzinfo=timezone.utc)
 BUDGET = 600
-LIMITS = {"screen": 28, "replication": 35}
-MODELS = {"replication": "qwen3-4b"}
-FILES = {"screen": "stage1", "replication": "replication"}
+LIMITS = {"screen": 28, "replication": 35, **followups.LIMITS}
+MODELS = {"replication": "qwen3-4b", "replies": "gemma-2-2b-it"}
+FILES = {"screen": "stage1", "replication": "replication", **followups.FILES}
 
 
 def spent() -> int:
@@ -67,17 +68,20 @@ def work(config: Row) -> list[Row]:
         screen = existing("stage1")
         q1.validate(screen)
         q1.eligible(screen)
-    if ids != list(MAIN):
-        raise ValueError("Every case and control is required")
-    q1.validate(prior, native=stage == "replication")
-    if len(prior) == len(q1.ordered()) or (stage == "screen" and q1.reproduction(prior, q1.baseline())[-1] is False):
-        raise ValueError("The screen is already terminal")
+    required = followups.ids(stage) if stage in followups.FILES else list(MAIN)
+    if ids != required or not required:
+        raise ValueError("Every eligible case and control is required")
+    if validate(stage, prior):
+        raise ValueError("This stage is already terminal")
     return [dict(label=f"ew-{stage}", ids=ids, dtype="bfloat16")]
 
 
 def measurements(stage: str, model: Any, tokenizer: Any, stats: Row) -> Iterator[Row]:
     from ..request import request
 
+    if stage in followups.FILES:
+        yield from followups.measure(stage, model, tokenizer, stats, existing(FILES[stage]))
+        return
     yield from q1.screen(model, tokenizer, existing(FILES[stage]), stats, native=stage == "replication",
                          reproduce_only=request().get("reproduce_only", False))
 
@@ -110,7 +114,9 @@ def execute(stage: str, path: Path, stats: Row) -> None:
     common = {k: stats[k] for k in ("status", "run", "commit", "model", "revision", "dtype")}
     stop = int(os.environ["STOP_INFERENCE_AT"])
     start = time.perf_counter()
-    with path.with_suffix(".jsonl").open("x", encoding="utf-8") as stream, torch.inference_mode():
+    gradients = stage in followups.GRADIENTS
+    mode = torch.enable_grad() if gradients else torch.inference_mode()
+    with path.with_suffix(".jsonl").open("x", encoding="utf-8") as stream, mode:
         for row in measurements(stage, model, tokenizer, stats):
             stream.write(compact(dict(**common, **row)) + "\n")
             stream.flush()
@@ -118,7 +124,13 @@ def execute(stage: str, path: Path, stats: Row) -> None:
             stats["measurement_seconds"] = time.perf_counter() - start
             save(path, stats)
             print(row["case"], row["arm"], "saved", stats["rows"], flush=True)
-            if time.time() + 12 >= stop:
+            if stage == "replies" and stats["rows"] % 4:
+                # Decoding already finished this batch. Save every reply before checking the time.
+                continue
+            margin = 100 if gradients or stage == "replies" else 12
+            if stage == "intervention" and row["draw"] == 20:
+                margin = 280
+            if time.time() + margin >= stop:
                 stats["stopped_for_upload"] = True
                 break
 
@@ -128,6 +140,8 @@ def validate(stage: str, rows: list[Row]) -> bool:
     for r in rows:
         if (r["model"], r["revision"], r["dtype"], r["status"]) != (hf_id, pin, "bfloat16", "exploratory"):
             raise ValueError("Measurement provenance changed")
+    if stage in followups.FILES:
+        return followups.validate(stage, rows)
     q1.validate(rows, native=stage == "replication")
     return len(rows) == len(q1.ordered()) or (stage == "screen" and
                                              q1.reproduction(rows, q1.baseline())[-1] is False)
@@ -139,7 +153,7 @@ def finish(stats: Row, rows: list[Row]) -> None:
     combined = existing(FILES[stage]) + rows
     complete = validate(stage, combined)
     if rows:
-        sync(path, table(q1.FIELDS, combined), False)
+        sync(path, table(followups.FIELDS.get(stage, q1.FIELDS), combined), False)
     stats.update(rows=len(rows), cumulative=len(combined), partial=not complete)
     run = stats["run"]
     save(ROOT / "status" / f"{run}-request.json", stats)
