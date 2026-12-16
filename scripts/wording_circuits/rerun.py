@@ -10,11 +10,11 @@ from typing import Any
 from . import CONTROL, COUNT, DATA, Case, Row, prompts
 from .continuation import Remaining, fingerprint
 from .hooks import block, matching_fillers, residual, token_span
-from .intervene import KV, Arm, Trial, by_layer, predictions
+from .intervene import KV, Arm, Trial, by_layer, predictions, score_by_layer
 from .measure import cached, run
 from .readout import Readout, compact
 from .records import COMMON, FIELDS
-from .transfer import (BARRIERS, RERUN, WINDOWS, Layout, blocked_effects, donor, effects, shares, sites)
+from .transfer import (BARRIERS, RERUN, SITES, WINDOWS, Layout, blocked_effects, donor, effects, shares, sites)
 
 EMPTY = dict.fromkeys(FIELDS[RERUN][len(COMMON):])
 
@@ -133,10 +133,14 @@ def measure_frame(model: Any, case: Case, frame: int, own: tuple[Arm, Arm], othe
 def layer_first(model: Any, case: Case, names: dict[str, list[str]], read: Readout, checks: Row,
                 skip: set[int], concat: Callable[..., Any] | None, rest: Remaining | None, stats: Row) -> Iterator[Row]:
     """Measure the insertion controls first, then finish whole layers across all frames."""
-    pairs = {i: pair(model, case, i) for i in range(1, COUNT + 1)}
-    frames = [i for i in pairs if i not in skip]
+    pairs = {}
+    frames = []
     common = []
-    for i in frames:
+    for i in range(1, COUNT + 1):
+        pairs[i] = pair(model, case, i)
+        if i in skip:
+            continue
+        frames.append(i)
         fields, baseline = baseline_rows(case["id"], i, pairs[i], read)
         if rest:
             common.append(fields | baseline)
@@ -150,11 +154,21 @@ def layer_first(model: Any, case: Case, names: dict[str, list[str]], read: Reado
         if rest.digest != repeated:
             return
     order = ("final",) if case["id"] in BARRIERS else ("term", "final", "middle")
+    if stats.get("short_comparison"):
+        order = ("final", "term", "middle")
     for site in order:
         trials = [Trial.at(pairs[i][1], (pairs[i][0], *pairs[donor(i)]), site) for i in frames]
         start = time.perf_counter()
         layers = {layer for _, layer in rest.cells} if rest else None
-        for j, layer, values in by_layer(model, trials, read, checks, concat, layers):
+        if (stats.get("short_comparison") and concat is not None
+                and getattr(model, "wording_resume", False) and getattr(model, "wording_last_only", False)):
+            # With little time, spend the check on the last operation only.
+            checks[site] = dict(enabled=False, reason="Individual block replays")
+            steps = SITES[site][::-1] if site == "final" else SITES[site]
+            stream = score_by_layer(model, trials, read, checks, list(steps), concat)
+        else:
+            stream = by_layer(model, trials, read, checks, concat, layers)
+        for j, layer, values in stream:
             if not rest or (frames[j], layer) in rest.cells:
                 yield patch_row(common[j], trials[j], layer, values)
             if j == len(trials) - 1:
@@ -164,12 +178,16 @@ def layer_first(model: Any, case: Case, names: dict[str, list[str]], read: Reado
 
 def rerun_case(model: Any, case: Case, names: dict[str, list[str]], stats: Row,
                skip: set[int] | None = None, concat: Callable[..., Any] | None = None,
-               rest: Remaining | None = None) -> Iterator[Row]:
+               rest: Remaining | None = None, *, short_comparison: bool = False) -> Iterator[Row]:
     """Use rolling pairs for the initial cases and complete layers first for the last two."""
     read = Readout(model, case)
     checks: Row = {}
     stats["cross_frame_checks"] = checks
-    model.wording_prefix = bool(getattr(model, "wording_resume", False)
+    if short_comparison:
+        if case["id"] != CONTROL:
+            raise ValueError("Short comparison is only for the last case")
+        stats["short_comparison"] = True
+    model.wording_prefix = bool(not short_comparison and getattr(model, "wording_resume", False)
                                 and getattr(model, "wording_last_only", False)
                                 and not getattr(model.cfg, "use_qk_norm", False)
                                 and all(k in model.hook_dict for pair_keys in KV for k in pair_keys))

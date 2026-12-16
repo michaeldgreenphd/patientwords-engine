@@ -245,3 +245,20 @@ saves time. Compare all scores to separate scoring at three sampled layers
 and check the planned donor against a fully individual replay at each one.
 Require the same 0.0001 tolerance and a measured time saving. Preserve any
 partial coverage and return the request to offline mode during collection.
+
+### December 16, 2026 at 00:00 UTC
+
+The [I20 worker](../../data/exploratory/wording_circuits/status/49669105589-request.json)
+lost contact with the server. No artifact arrived. All three jobs together
+used 50 minutes, leaving 28. The estimate from the 119-minute reference
+remains 219.1 minutes for the 2,364 predictions. Make one bounded retry with
+eight worker minutes and the full 20-minute overhead allowance. No I20
+measurements have been seen or saved. Write each baseline as soon as the worker has measured both arms.
+
+With so little time, test the final position first, from layer 25 backwards,
+then the term and the even intervening layers only if time permits. A late
+copy leaves fewer blocks to run. Copying the final position at layer 25
+can simply replace the answer. Even a passing result there cannot identify
+where the model formed the difference. Run the blocks individually and
+check only whether the final scoring operation can be shared. Use the
+same accuracy requirement and upload reserve. Leave unmeasured cells open.

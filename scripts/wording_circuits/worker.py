@@ -99,7 +99,8 @@ def execute(item: Row, path: Path, stats: Row) -> None:
                 elif stage == "rerun":
                     rest = (Remaining.from_rows(read_csv(RERUN), item["finish_from"])
                             if "finish_from" in item else None)
-                    measurements = rerun_case(model, case, names, stats, set(item["skip"]), torch.cat, rest)
+                    measurements = rerun_case(model, case, names, stats, set(item["skip"]), torch.cat, rest,
+                                              short_comparison=cid == CONTROL and config["timeout"] <= 8)
                 elif stage == "stage3":
                     measurements = localize(model, case, bank[CONTROL], names, layer_choices()[cid])
                 else:
@@ -111,6 +112,10 @@ def execute(item: Row, path: Path, stats: Row) -> None:
                     if stage == "rerun":
                         # Do not rely on a finally block when a timeout interrupts native code.
                         save(path, stats)
+                        if ("STOP_INFERENCE_AT" in os.environ and
+                                time.time() + 6 >= int(os.environ["STOP_INFERENCE_AT"])):
+                            stats["stopped_for_upload"] = True
+                            return
 
 
 def clean_log(text: str, credential: str = "") -> list[str]:

@@ -360,3 +360,39 @@ def test_incomplete_layers_have_hollow_points_and_break_the_line() -> None:
     assert "2 of 12 frames" in drawing
     assert all(p.attrib["d"].count("M") == 2 and "L" not in p.attrib["d"]
                for p in root.findall('.//{*}path[@stroke-linejoin]'))
+
+
+def test_short_comparison_yields_each_baseline_before_loading_the_next(monkeypatch: pytest.MonkeyPatch) -> None:
+    from test_wording_circuits_pipeline import FakeHookedModel
+
+    from scripts.wording_circuits import CONTROL, COUNT, cases, rerun
+    from scripts.wording_circuits.transfer import planned
+
+    model = FakeHookedModel()
+    bank = cases()
+    normal = list(rerun.rerun_case(model, bank[CONTROL], {}, {}))
+    original = rerun.pair
+    loaded = []
+
+    def track(model: Any, case: Row, frame: int) -> Any:
+        loaded.append(frame)
+        return original(model, case, frame)
+
+    monkeypatch.setattr(rerun, "pair", track)
+    stats: Row = {}
+    stream = rerun.rerun_case(model, bank[CONTROL], {}, stats, short_comparison=True)
+    early = []
+    for i in range(1, COUNT + 1):
+        early.append(next(stream))
+        assert len(loaded) == i and early[-1]["frame"] == i
+    result = early + list(stream)
+    assert len(result) == COUNT * len(planned(CONTROL))
+    assert stats["short_comparison"]
+    assert [(r["site"], r["layer"]) for r in result[12:24]] == [("final", 25)] * 12
+
+    def index(row: Row) -> tuple[int, str, str]:
+        return row["frame"], row["site"], str(row["layer"])
+
+    assert sorted(result, key=index) == sorted(normal, key=index)
+    with pytest.raises(ValueError, match="last case"):
+        list(rerun.rerun_case(model, bank["D15"], {}, {}, short_comparison=True))

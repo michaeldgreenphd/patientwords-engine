@@ -192,6 +192,12 @@ case because it already showed a gap in the screen. No heads are being tested.
   After the continuation 78 minutes remained. I reserved 58 for I20 with
   20 for the other two jobs. This final request also checks whether sharing
   the last scoring operation across frames is accurate and faster.
+- The [I20 worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49669105589/job/152988319911)
+  lost contact before upload. The collector had no artifact and saved no rows.
+  I charged all 50 minutes and reserved eight worker minutes for one last
+  attempt, plus 20 for setup and collection. To maximize complete layers I
+  put the final position first, starting at the last block. This comparison
+  cannot locate the origin of a wording change.
 
 ### Rerun minutes
 
@@ -208,6 +214,7 @@ The next request reserves its worker timeout plus 20 minutes for setup and colle
 | [B1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49645863346) | 1 | 47 | 1 | 49 | 1071 | 129 |
 | [B1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49656952096) | 1 | 41 | 1 | 43 | 1114 | 86 |
 | [B1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49666159026) | 1 | 5 | 2 | 8 | 1122 | 78 |
+| [I20](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49669105589) | 1 | 48 | 1 | 50 | 1172 | 28 |
 
 ### Rerun checks
 
