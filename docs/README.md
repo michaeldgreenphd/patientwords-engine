@@ -150,6 +150,9 @@ guides*.
 
 | File | What it is |
 |---|---|
+| [`docs/exploratory/emergency_wording_plan_20261216.md`](exploratory/emergency_wording_plan_20261216.md) | The exploratory plan fixes the emergency wording examples, controls and tests before measurement. |
+| [`docs/exploratory/emergency_wording_20261216.md`](exploratory/emergency_wording_20261216.md) | The exploratory report compares emergency words, clause effects and full replies on invented sentences. |
+| [`docs/exploratory/emergency_wording_handoff_20261216.md`](exploratory/emergency_wording_handoff_20261216.md) | The exploratory handoff records the method check, deviations, runner costs and verification commands. |
 | [`docs/exploratory/wording_circuits_plan_20261214.md`](exploratory/wording_circuits_plan_20261214.md) | The exploratory plan fixes the wording comparisons and pass rules before measurement. |
 | [`docs/exploratory/wording_circuits_rerun_plan_20261215.md`](exploratory/wording_circuits_rerun_plan_20261215.md) | The exploratory rerun plan fixes how to compare donors and separate a barrier from the effect of adding a clause. |
 | [`docs/exploratory/wording_circuits_rerun_20261215.md`](exploratory/wording_circuits_rerun_20261215.md) | The exploratory rerun compares donors, equally long insertions and the effect of blocking attention. |

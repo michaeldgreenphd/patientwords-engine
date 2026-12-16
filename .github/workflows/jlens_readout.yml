@@ -66,6 +66,8 @@ concurrency:
 
 jobs:
   params:
+    # Bound the exploratory request without changing the default on other branches.
+    timeout-minutes: ${{ github.ref_name == 'astra/emergency-wording-flip' && 5 || 360 }}
     # A push that creates a ref carries created:true, and on a new ref every
     # trigger file counts as changed (2026-09-04: a merge branch fired all eight
     # lanes at once). Skip on creation; fires are pushes to existing branches.
@@ -143,7 +145,16 @@ jobs:
           EOF
 
   readout:
-    if: ${{ !github.event.created }}
+    # Parking this branch must not send an unrelated example. Only the fixed
+    # exploratory inputs can run here and the lane cannot commit its outputs.
+    if: >-
+      ${{ !github.event.created && (github.ref_name != 'astra/emergency-wording-flip' ||
+          (github.event_name == 'push' && github.run_attempt == '1' &&
+           needs.params.outputs.pairs_file == 'data/exploratory/emergency_wording/lens_pairs.json' &&
+           needs.params.outputs.models == '["gemma-2-2b"]' &&
+           needs.params.outputs.steer_spec == '' && needs.params.outputs.lens_type == 'JACOBIAN_LENS' &&
+           needs.params.outputs.topn == '8' && needs.params.outputs.save_raw == 'true' &&
+           needs.params.outputs.commit_outputs == 'false')) }}
     needs: params
     runs-on: ubuntu-latest
     # Hosted calls only: two POSTs per pair, ~seconds each plus retries.
@@ -189,10 +200,15 @@ jobs:
             STEM=$(basename "$PAIRS_FILE" .json)
             if [ "$LENS_TYPE" = "LOGIT_LENS" ]; then KIND="loglens"; else KIND="jlens"; fi
           fi
-          echo "OUT_DIR=trace_out/${STEM}__${KIND}_${MODEL}" >> "$GITHUB_ENV"
+          if [[ "$GITHUB_REF_NAME" == astra/emergency-wording-flip ]]; then
+            echo "OUT_DIR=data/exploratory/emergency_wording/lens" >> "$GITHUB_ENV"
+          else
+            echo "OUT_DIR=trace_out/${STEM}__${KIND}_${MODEL}" >> "$GITHUB_ENV"
+          fi
           echo "PART=$(printf 'part_%02d' $((OFFSET + 1)))" >> "$GITHUB_ENV"
 
       - name: Hosted lens readout
+        timeout-minutes: ${{ github.ref_name == 'astra/emergency-wording-flip' && 54 || 60 }}
         env:
           MODEL: ${{ matrix.model }}
           PAIRS_FILE: ${{ needs.params.outputs.pairs_file }}
@@ -214,6 +230,15 @@ jobs:
               --out "$OUT_DIR" --limit "$LIMIT" --offset "$OFFSET" --topn "$TOPN" \
               --lens-type "$LENS_TYPE" $EXTRA
           fi
+
+      - name: Preserve the exploratory readout and any completed prefix
+        if: ${{ always() && github.ref_name == 'astra/emergency-wording-flip' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: exploratory-ew-lens
+          path: data/exploratory/emergency_wording/lens/
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Commit outputs to the branch
         if: ${{ always() && needs.params.outputs.commit_outputs == 'true' }}
