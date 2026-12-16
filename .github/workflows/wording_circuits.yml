@@ -51,7 +51,11 @@ jobs:
       WORK_ITEM: ${{ toJSON(matrix) }}
       HF_HUB_DISABLE_PROGRESS_BARS: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
+      # Release conversion buffers promptly and bound concurrent weight downloads.
       MALLOC_ARENA_MAX: '2'
+      MALLOC_MMAP_THRESHOLD_: '131072'
+      MALLOC_TRIM_THRESHOLD_: '131072'
+      HF_XET_NUM_CONCURRENT_RANGE_GETS: '2'
       TOKENIZERS_PARALLELISM: 'false'
       OMP_NUM_THREADS: '4'
       MKL_NUM_THREADS: '4'
@@ -93,6 +97,20 @@ jobs:
           sudo swapon /mnt/tl-swapfile
           free -h
 
+          # Keep the model in a separate, temporary user scope so the runner can
+          # still upload results during the weight-conversion peak. This setup
+          # runs before the step with the download credential.
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          if [[ ! -S "$XDG_RUNTIME_DIR/bus" ]]; then
+            sudo systemctl start "user@$(id -u).service" || echo "No user manager."
+          fi
+          if systemd-run --user --quiet --scope -p MemoryHigh=11G -p MemoryMax=13G true; then
+            echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+            echo "EW_MEMORY_SCOPE=limited" >> "$GITHUB_ENV"
+          else
+            echo "EW_MEMORY_SCOPE=default" >> "$GITHUB_ENV"
+          fi
+
       - name: Run the pinned model
         if: matrix.dtype != 'none'
         env:
@@ -105,8 +123,12 @@ jobs:
             echo "Setup used the inference budget." | tee -a "$RUNNER_TEMP/worker.log"
             exit 1
           fi
+          scope=()
+          if [[ "$EW_MEMORY_SCOPE" == limited ]]; then
+            scope=(systemd-run --user --quiet --scope -p MemoryHigh=11G -p MemoryMax=13G)
+          fi
           # Leave the runner's own housekeeping and heartbeat ahead of inference.
-          timeout --signal=INT --kill-after=20s "${seconds_left}s" \
+          "${scope[@]}" timeout --signal=INT --kill-after=20s "${seconds_left}s" \
             nice -n 5 python -u -m scripts.wording_circuits.worker run 2>&1 | tee -a "$RUNNER_TEMP/worker.log"
 
       - name: Record the outcome and the last 50 log lines on failure

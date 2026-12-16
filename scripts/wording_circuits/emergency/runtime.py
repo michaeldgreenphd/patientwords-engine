@@ -88,6 +88,7 @@ def execute(stage: str, path: Path, stats: Row) -> None:
     name = MODELS.get(stage, MODEL)
     hf_id, pin = resolve_pinned_model(name)
     stats.update(model=hf_id, pinned=pin, dtype="bfloat16", python=platform.python_version(),
+                 memory_scope=os.environ.get("EW_MEMORY_SCOPE", "default"),
                  versions={p: importlib.metadata.version(p) for p in
                            ("torch", "transformers", "transformer-lens", "accelerate")})
     start = time.perf_counter()
