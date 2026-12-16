@@ -84,12 +84,23 @@ def extract(raw: Row, targets: list[str], final: str) -> list[Row]:
     return output
 
 
+def check_prompt(raw: Row, row: Row) -> None:
+    """Require the saved hosted token stream itself to match the unmodified CPU prompt."""
+    tokens = raw["tokens"]
+    n = int(row["length"])
+    if (not tokens or len(tokens) != n or raw["done"]["seq_len"] != n or raw["meta"]["prompt_len"] != n
+            or not raw["meta"]["prepend_bos"] or tokens[0]["token"] != "<bos>"
+            or tokens[-1]["position"] != n-1 or any(t["is_generated"] for t in tokens)
+            or "".join(t["token"] for t in tokens[1:]) != row["prompt"]):
+        raise ValueError("Hosted tokens do not reconstruct the CPU input")
+
+
 def process(path: Path, run: str, commit: str, sha: str) -> list[Row]:
     pair_file(True)
     if digest(path) != sha:
         raise ValueError("Unverified archive")
     screen = load("stage1")
-    leaders = {(r["case"], r["arm"]): r["leader"] for r in screen}
+    measured = {(r["case"], r["arm"]): r for r in screen}
     targets = inputs()["readout"]["tokens"]
     output = []
     entries = pairs(screen)
@@ -108,8 +119,9 @@ def process(path: Path, run: str, commit: str, sha: str) -> list[Row]:
                 raw = json.loads(gzip.decompress(archive.read(file)))
                 info = dict(status="exploratory", run=run, commit=commit, artifact_sha256=sha,
                             model=MODEL, case=entry["case"], arm=arm, pair=index)
-                final = leaders[entry["case"], arm]
-                output.extend(dict(**info, **row) for row in extract(raw, targets, final))
+                reference = measured[entry["case"], arm]
+                check_prompt(raw, reference)
+                output.extend(dict(**info, **row) for row in extract(raw, targets, reference["leader"]))
     return output
 
 

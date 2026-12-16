@@ -185,3 +185,16 @@ def test_all_hosted_sides_match_the_planned_prompts_and_missing_probabilities_st
     rows[first]["prob1"] = "0"
     with pytest.raises(ValueError, match="rank"):
         lens.verified(rows, screen)
+
+
+def test_reconstruct_hosted_tokens_before_accepting_a_layer_profile() -> None:
+    tokens = [dict(token=word, is_generated=False, position=i) for i, word in enumerate(("<bos>", "a", " b"))]
+    raw = dict(meta=dict(prepend_bos=True, prompt_len=3), done=dict(seq_len=3), tokens=tokens)
+    expected = dict(prompt="a b", length=3)
+    lens.check_prompt(raw, expected)
+    for wrong in (dict(expected, prompt="ab"), dict(expected, length=4)):
+        with pytest.raises(ValueError, match="reconstruct"):
+            lens.check_prompt(raw, wrong)
+    tokens[-1]["is_generated"] = True
+    with pytest.raises(ValueError, match="reconstruct"):
+        lens.check_prompt(raw, expected)
