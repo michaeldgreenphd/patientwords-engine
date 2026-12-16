@@ -113,8 +113,15 @@ def execute(stage: str, path: Path, stats: Row) -> None:
     print("Loaded in", stats["load_seconds"], "seconds", flush=True)
     common = {k: stats[k] for k in ("status", "run", "commit", "model", "revision", "dtype")}
     stop = int(os.environ["STOP_INFERENCE_AT"])
-    start = time.perf_counter()
     gradients = stage in followups.GRADIENTS
+    if gradients or stage in ("intervention", "clauses"):
+        from .storage import prepare
+
+        first = followups.planned(stage)[len(existing(FILES[stage]))]
+        stats["layout"] = prepare(model, stage, first)
+        stats["peak_kib"] = peak_kib()
+        save(path, stats)
+    start = time.perf_counter()
     mode = torch.enable_grad() if gradients else torch.inference_mode()
     with path.with_suffix(".jsonl").open("x", encoding="utf-8") as stream, mode:
         for row in measurements(stage, model, tokenizer, stats):
@@ -127,7 +134,9 @@ def execute(stage: str, path: Path, stats: Row) -> None:
             if stage == "replies" and stats["rows"] % 4:
                 # Decoding already finished this batch. Save every reply before checking the time.
                 continue
-            margin = 100 if gradients or stage == "replies" else 12
+            margin = 100 if stage == "replies" else 12
+            if gradients:
+                margin = max(100, 1.2 * stats["measurement_seconds"] / stats["rows"])
             if stage == "intervention" and row["draw"] == 20:
                 margin = 280
             if time.time() + margin >= stop:

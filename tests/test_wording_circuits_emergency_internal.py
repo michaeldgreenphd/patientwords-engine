@@ -215,3 +215,47 @@ def test_intervention_reads_only_the_recorded_discovery_ranking(monkeypatch: pyt
     group = intervene.picks()
     assert group["chosen"] == [(layer, 0) for layer in range(10)]
     assert group["controls"] == intervene.draws(group["chosen"], inputs()["placebo_seed"])
+
+
+def test_packing_reuses_only_an_exact_transpose_and_rejects_a_changed_weight() -> None:
+    from types import SimpleNamespace
+
+    from scripts.wording_circuits.emergency.storage import matrices, reuse_transpose
+
+    class Weight:
+        def __init__(self, array: np.ndarray, error: int = 0) -> None:
+            self.array, self.error, self.dtype = array, error, array.dtype
+
+        @property
+        def T(self) -> "Weight":
+            return Weight(self.array.T, self.error)
+
+        def is_contiguous(self) -> bool:
+            return self.array.flags.c_contiguous
+
+        def contiguous(self) -> "Weight":
+            return Weight(np.ascontiguousarray(self.array) + self.error)
+
+        def equal(self, other: "Weight") -> bool:
+            return np.array_equal(self.array, other.array)
+
+        def set_(self, other: "Weight") -> None:
+            self.array = other.array
+
+        def numel(self) -> int:
+            return self.array.size
+
+        def element_size(self) -> int:
+            return self.dtype.itemsize
+
+    mlp = SimpleNamespace(W_in="a", W_gate="b", W_out="c")
+    model = SimpleNamespace(unembed=SimpleNamespace(W_U="d"), blocks=[SimpleNamespace(mlp=mlp)])
+    assert list(matrices(model)) == ["d", "a", "b", "c"]
+    x = np.arange(12).reshape(3, 4)
+    w = Weight(x)
+    assert reuse_transpose(w) == x.nbytes
+    assert reuse_transpose(w) == 0
+    np.testing.assert_array_equal(x, w.array)
+    assert w.T.is_contiguous()
+    with pytest.raises(ValueError, match="values changed"):
+        reuse_transpose(Weight(x, error=1))
