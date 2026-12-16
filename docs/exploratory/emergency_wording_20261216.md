@@ -602,7 +602,7 @@ Run `python -m scripts.wording_circuits.emergency.report --check` from the engin
 | [cases.json](../../data/exploratory/emergency_wording/cases.json) | `3c41722711edd00ac03232428b2bf7b17132f4cfaf25f4f0d1dd77dd7c4c6ba0` |
 | [lens_pairs.json](../../data/exploratory/emergency_wording/lens_pairs.json) | `e8d26ddf8fff613bd20c4830e2f805d7c99b8022a2a7c7ac2b97ef8bc16fb4f8` |
 | [hosted.csv](../../data/exploratory/emergency_wording/hosted.csv) | `1dc4a1d9e5646a4a1e2a9414c524776038e6a667ec9607261ff5edd4aa898901` |
-| [jobs.csv](../../data/exploratory/emergency_wording/jobs.csv) | `144ae4043405441ac246ee6188fc8b1bb75090ea066849de014f2615b19aa79a` |
+| [jobs.csv](../../data/exploratory/emergency_wording/jobs.csv) | `9feae63eb12d7b06bd86b4b535f68281c71968d499ab0584d1386f2050732fdf` |
 | [replication.csv](../../data/exploratory/emergency_wording/replication.csv) | `b787267ed06a570c2569efb0bf7fcaa92a8d9287e73c4c03f6ff7dc393525044` |
 | [stage1.csv](../../data/exploratory/emergency_wording/stage1.csv) | `c2f6dae57b4540f4811e3d6dcfe7b7e39042df1ee44447834ce0b7d1a7d4abb6` |
 | [stage2_check.csv](../../data/exploratory/emergency_wording/stage2_check.csv) | `0cc578afdf387a0d9745db52f0ef887152affda5bacdafa5cb98ec968e27adaf` |

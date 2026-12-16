@@ -3,7 +3,9 @@
 This draft covers invented prompts only. The new versions are model-written,
 not clinician-reviewed. A word prediction cannot establish the quality or
 safety of care advice. This work changes no published number, membership,
-site file or existing measurement.
+site file or existing measurement. The runs cost $0. They used free
+CPU runners and the free hosted readout. I used no paid lane, GPU or
+new secret.
 
 See the [plan](emergency_wording_plan_20261216.md),
 [results](emergency_wording_20261216.md) and
@@ -24,11 +26,12 @@ before the first request in `b6b9bfaf7236002488bc2e9a645c8cc4f7c6a88d`.
 - **The mechanism remains open.** On eight sentences the free lens
   returned 10 everyday versions where an emergency word took the lead
   then lost it, 22 where it never led and seven where it held.
-  The D15 method check failed on all three highest scores. No held-out
+  None of the three highest scores passed the D15 method check. No held-out
   confirmation, control movement or graph evidence is available.
 - **Neither barrier added the predicted drop.** In everyday wording,
   cost and distance usually raised emergency mass. The belief produced
-  two hits per wording. Both historical belief pairs passed individually.
+  a drop of at least 0.05 with a share of at least half on two cases
+  per wording. Both historical belief pairs passed individually.
   No main clause passed, so I did not test clause mechanisms.
 - **The explicit phrase rate changed.** On the instruction-tuned
   model, seven clinical, six selected everyday and one new reply out
@@ -106,7 +109,7 @@ places.
   saving results. It returned all 24. I kept the unexpected leading token
   on S7 N1 and used the planned lower token identifier for the tie on S7 N3.
   S7 contributes to the repeat count for leaving the group, but fails the
-  more specific repeat count for switching to the fourth token.
+  more specific repeat count for switching to ` doctor`.
 - I replicated on [Qwen3-4B](../../data/exploratory/emergency_wording/status/49722680552-ew-replication.json)
   using the engine's pinned native loader. This model has a different
   vocabulary. Both runs used the bare prompts. The second-model estimate
@@ -148,12 +151,12 @@ places.
   saved frame two. Rearranging 4,492,099,584 bytes left every score
   identical. It did not materially shorten the frame, which took
   1,010.39 seconds. I retained the check to control memory use.
-- The next retry starts at frame three. I kept the original vocabulary
+- The next retry started at frame three. I kept the original vocabulary
   computation and timed the forward and backward passes separately.
   The objective has zero derivative at all earlier output positions.
   At each intermediate point I also projected the last position alone.
-  Only when every score exactly matches the full output may the code
-  differentiate that one row. Otherwise it uses the full map.
+  The code can take gradients on that one row only if every score
+  matches the full output exactly. Otherwise it uses the full map.
   The estimate was 23–40 minutes for the worker.
 - The [third D15 worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49735306985)
   returned all ten remaining frames in 123.68 seconds of measurement.
@@ -205,9 +208,9 @@ places.
   quotation marks and backslashes within the reply and evidence fields.
   The token identifiers preserve all 4,800 generated tokens. I kept the
   rule fixed. No clinician or judge model graded the replies.
-- The collector left the request parked. There is no remaining study
-  job to fire. The allocation is a ceiling. I did not spend the remaining
-  minutes on comparisons barred by the method check.
+- The collector parked the CPU request. The reply job brought the
+  total to 204 minutes. The final parameter check below added one.
+  I left the rest unused because the method failed calibration.
 
 ## How much runner time did it use?
 
@@ -237,10 +240,10 @@ See the [job table](../../data/exploratory/emergency_wording/jobs.csv) for UTC t
 | Lens | [Measurement](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49723321882/job/153171967533) | 3–15 | 60 | 3 | 95 | success | 47 pairs |
 | Park lens | [Parameters](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49723947905/job/153173919327) | 1–2 | 5 | 1 | 96 | success | setup |
 | D15 | [Setup](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49724068500/job/153174317500) | 1–2 | 5 | 1 | 97 | success | setup |
-| D15 | [Measurement](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49724068500/job/153174378134) | 17–39 | 40 | 39 | 136 | failure | 1 rows |
+| D15 | [Measurement](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49724068500/job/153174378134) | 17–39 | 40 | 39 | 136 | failure | 1 row |
 | D15 | [Collection](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49724068500/job/153191801287) | 1–2 | 15 | 1 | 137 | success | status |
 | D15 resume | [Setup](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49729809219/job/153192974431) | 1–2 | 5 | 1 | 138 | success | setup |
-| D15 resume | [Measurement](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49729809219/job/153193040695) | 24–40 | 40 | 24 | 162 | success | 1 rows |
+| D15 resume | [Measurement](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49729809219/job/153193040695) | 24–40 | 40 | 24 | 162 | success | 1 row |
 | D15 resume | [Collection](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49729809219/job/153203969682) | 1–2 | 15 | 2 | 164 | success | status |
 | D15 finish | [Setup](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49735306985/job/153210872300) | 1–2 | 5 | 1 | 165 | success | setup |
 | D15 finish | [Measurement](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49735306985/job/153210950609) | 23–40 | 40 | 9 | 174 | success | 10 rows |
@@ -254,8 +257,9 @@ See the [job table](../../data/exploratory/emergency_wording/jobs.csv) for UTC t
 | Replies | [Setup](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49741038449/job/153229531243) | 1–2 | 5 | 1 | 194 | success | setup |
 | Replies | [Measurement](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49741038449/job/153229590436) | 17–71 | 75 | 9 | 203 | success | 40 replies |
 | Replies | [Collection](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49741038449/job/153233770047) | 1–2 | 15 | 1 | 204 | success | status |
+| Label park | [Parameters](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49744180502/job/153239744888) | 1–2 | 5 | 1 | 205 | success | setup |
 
-The exploratory study used **204 of 600 runner minutes**, leaving 396.
+The exploratory study used **205 of 600 runner minutes**, leaving 395.
 
 ## What links the tables to the workers?
 
@@ -299,7 +303,6 @@ times, model and commit records, and regenerates tables and a labeled figure
 without loading a model. Offline tests also check filler alignment in context
 and the signed share formula, including small changes and reversals.
 
-
 The hosted lane supplied the Jacobian lens, a list of predicted tokens
 for each intermediate layer. I added its branch-only output directory,
 artifact upload, prompt reconstruction and checks for full layer coverage.
@@ -337,6 +340,20 @@ It committed no model output. The existing workflow now saves the
 archive on this study branch and skips the measurement on parking.
 Its trigger path is unchanged.
 
+The automatic parking timestamp left the trigger without the study label.
+I used the operator script again to keep the parked parameters with an
+exploratory identifier. Its `is_park_params` check accepted them. A
+transient Git index lock interrupted the first commit. Once it cleared,
+`python scripts/fire_trigger.py publish --dry-run` and then
+`python scripts/fire_trigger.py publish` published that same
+[parked request](https://github.com/michaeldgreenphd/patientwords-engine/commit/25c41351c08662556d0df51f14a4ed09dbb3fb9d) once.
+[Only the parameter check ran](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49744180502).
+It used one minute and the readout worker was skipped. After I resolved
+the entry, `python scripts/fire_trigger.py status` showed no active
+readout or graph requests. I verified the job identifiers, timestamps,
+outcomes and durations against all 14 GitHub push runs on this branch.
+There were 37 timed jobs and two skipped readout jobs.
+
 With the verified results archive saved as `lens.zip`, this local
 conversion command checks each source prompt against the actual token
 stream and compares the rebuilt table byte for byte.
@@ -366,10 +383,12 @@ python -m ruff check .
 git diff --check
 git diff --cached --check
 git diff --check ecf2eb82...HEAD
+python -m pytest -q -ra tests/test_wording_circuits_emergency*.py
 python -m pytest -q -ra tests/test_wording_circuits_*.py tests/test_workflow_created_guard.py tests/test_model_pins.py
 python -m pytest -q -ra tests/test_jlens_readout.py tests/test_jlens_steer_flush.py tests/test_fire_trigger.py tests/test_scenario_gen.py tests/test_patient_lexicon.py tests/test_translate_and_keywords.py tests/test_graph_client.py tests/test_targets_and_batch.py tests/test_target_exact_read.py tests/test_target_keep_node_metrics.py
 python -m scripts.wording_circuits.report --check
 python -m scripts.wording_circuits.emergency.sources --check
+python -m scripts.wording_circuits.emergency.report
 python -m scripts.wording_circuits.emergency.report --check
 PYTHONPATH=/tmp/ew-lint /tmp/ew-lint/bin/actionlint .github/workflows/wording_circuits.yml .github/workflows/jlens_readout.yml
 export PYTHONPATH="/tmp/wc-rerun-browser${PYTHONPATH:+:$PYTHONPATH}"
@@ -385,8 +404,49 @@ python -m pytest -q -ra
 ```
 
 
-The 125 quick tests and the 508 additional checks of the existing lanes,
-trigger script, phrase handling and graph code passed. The standalone
-and paired GitHub checks also passed on the [calibration commit](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49724075341).
-The paired job used the site commit above. The final pull request
-checks are recorded on the draft's checks tab.
+The quick path passed 125 tests. All 45 study tests passed. The wider
+wording, workflow and model revision checks passed 209 and skipped the
+three guard cases for workflows without push triggers. Another 508 tests
+of the existing lanes, trigger script, text handling and graph code
+passed. These sets overlap. Ruff, both workflow checks with actionlint
+1.7.12, the whitespace checks, source verification and both offline
+reports passed. I also checked the CSV digests independently and rendered
+the report through the last row of its decision table. The main text
+fit on two US letter pages with 11-point body text and 0.75-inch margins.
+
+The paired tests passed all 70 checks. The site contract reported zero
+errors and zero warnings. The six notices of stale vendor records were
+identical to the ones on the first request at `b6b9bfaf`. The existing
+claims all checked against their sources. The scan for 183 protected
+phrases found no violations in 1,506 files. A separate scan of the 33
+study data and document files found none. All 23 existing pages passed
+in local Chromium. I did not regenerate or publish any site data.
+
+I changed one line of report text and its generator while the first
+local suite was running. That process had already imported the previous
+generator. Its comparison of the report bytes failed, with 8,616 other
+tests passing and 32 skipped. The traceback still placed the file check
+on line 322, where the edited source now renders the text. I left the
+comparison intact. The report command and this test passed in a fresh
+process.
+
+```bash
+python -m pytest -q -ra tests/test_wording_circuits_emergency_analysis.py::test_csv_derived_report_and_figure_are_current
+```
+
+I then repeated the full suite with the changed files held fixed.
+It passed 8,617 tests and skipped 32 in 1,159.89 seconds. Optional
+packages were absent for 22, three depended on earlier site data,
+one expected an absent workflow, three were outside a study's scope
+and three checked workflows without push triggers. No study test
+skipped. Only this handoff changed after that run.
+
+On the [parked commit](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/49744187664)
+at `25c41351`, GitHub tested both forms against the base `ecf2eb82`.
+The standalone suite passed 8,455 and skipped 194. The paired suite
+passed 8,617 and skipped 32 against the site revision above. Both jobs
+passed, including the synthetic browser test in the paired job.
+
+The [draft's checks](https://github.com/michaeldgreenphd/patientwords-engine/pull/213/checks)
+show the standalone and paired GitHub results for the latest commit.
+These test the software. They do not assess the medical content.
