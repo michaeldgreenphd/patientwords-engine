@@ -71,7 +71,13 @@ def main() -> None:
     commit = os.environ["GITHUB_SHA"]
     stage = config["stage"]
     incoming = Path(os.environ["OUTPUT_DIR"])
-    folder = DATA / "status"
+    study = "study" in config
+    root = DATA
+    if study:
+        from .emergency import ROOT
+
+        root = ROOT
+    folder = root / "status"
     folder.mkdir(parents=True, exist_ok=True)
     stats = dict(config, run=run, commit=commit, missing=[], failed=[])
     rows = []
@@ -90,7 +96,7 @@ def main() -> None:
             stats["failed"].append(label)
         shard = path.with_suffix(".jsonl")
         if shard.exists():
-            if stage not in RUN_STAGES:
+            if not study and stage not in RUN_STAGES:
                 raise ValueError("Unexpected measurements")
             with shard.open(encoding="utf-8") as stream:
                 for line in stream:
@@ -98,6 +104,11 @@ def main() -> None:
                     if row["run"] != run or row["commit"] != commit or row["case"] not in item["ids"]:
                         raise ValueError("Mismatched measurement")
                     rows.append(row)
+    if study:
+        from .emergency.runtime import finish
+
+        finish(stats, rows)
+        return
     stats["rows"] = len(rows)
     if stage == "rerun":
         path = DATA / f"{RERUN}.csv"

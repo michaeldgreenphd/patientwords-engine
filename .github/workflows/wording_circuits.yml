@@ -2,7 +2,7 @@ name: Wording circuits (exploratory)
 
 on:
   push:
-    branches: [astra/wording-circuits]
+    branches: [astra/emergency-wording-flip]
     paths: [data/exploratory/wording_circuits/run_request.json]
 
 permissions:
@@ -31,6 +31,7 @@ jobs:
           sparse-checkout: |
             scripts
             data/exploratory/wording_circuits
+            data/exploratory/emergency_wording
       - name: Check the budget, inputs and previous results
         id: read
         run: |
@@ -50,6 +51,7 @@ jobs:
       WORK_ITEM: ${{ toJSON(matrix) }}
       HF_HUB_DISABLE_PROGRESS_BARS: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
+      MALLOC_ARENA_MAX: '2'
       TOKENIZERS_PARALLELISM: 'false'
       OMP_NUM_THREADS: '4'
       MKL_NUM_THREADS: '4'
@@ -68,6 +70,7 @@ jobs:
           sparse-checkout: |
             scripts
             data/exploratory/wording_circuits
+            data/exploratory/emergency_wording
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.11'
@@ -168,7 +171,8 @@ jobs:
           python -m ruff check .
           python -m scripts.wording_circuits.report --check
           git diff --check
-          git add -- data/exploratory/wording_circuits/ docs/README.md docs/exploratory/wording_circuits_*.md
+          python -m scripts.wording_circuits.emergency.sources --check
+          git add -- data/exploratory/wording_circuits/run_request.json data/exploratory/emergency_wording/
           git diff --cached --check
 
       - name: Commit verified outputs or only a failure status to the exploratory branch
@@ -178,13 +182,13 @@ jobs:
           VERIFIED: ${{ steps.verify.outcome == 'success' && steps.collect.outcome == 'success' }}
         run: |
           set -euo pipefail
-          test "$BRANCH" = astra/wording-circuits
+          test "$BRANCH" = astra/emergency-wording-flip
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ "$VERIFIED" = true ]; then
             git commit -m "Record exploratory wording results and status for run $GITHUB_RUN_ID"
           else
-            file="data/exploratory/wording_circuits/status/$GITHUB_RUN_ID-collector.json"
+            file="data/exploratory/emergency_wording/status/$GITHUB_RUN_ID-collector.json"
             python - "$file" <<'PY'
           import json, os, sys
           from pathlib import Path

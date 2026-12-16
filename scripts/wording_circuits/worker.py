@@ -53,6 +53,11 @@ def execute(item: Row, path: Path, stats: Row) -> None:
     import torch
 
     config = request()
+    if "study" in config:
+        from .emergency.runtime import execute as measure_study
+
+        measure_study(config["stage"], path, stats)
+        return
     bank = cases()
     stage, dtype = config["stage"], item["dtype"]
     hf_id, pinned = resolve_model(MODEL)

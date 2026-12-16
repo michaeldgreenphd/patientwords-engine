@@ -67,6 +67,10 @@ def rerun_item(ids: list[str], finish_from: str | None = None) -> Row:
 
 def work_items(config: Row) -> list[Row]:
     """Build a bounded matrix. Only fixed identifiers, never shell arguments, come from JSON."""
+    if "study" in config:
+        from .emergency.runtime import work
+
+        return work(config)
     stage, ids, timeout = config["stage"], config["case_ids"], config["timeout"]
     if config["status"] != "exploratory" or stage not in MAX_TIMEOUT:
         raise ValueError("Unknown request")
@@ -117,6 +121,11 @@ def work_items(config: Row) -> list[Row]:
 
 def authorize(config: Row, now: datetime) -> None:
     """Fail closed on repeats and on measurements outside the requested window."""
+    if "study" in config:
+        from .emergency.runtime import authorize as check_branch
+
+        check_branch(config, now)
+        return
     if os.environ.get("GITHUB_RUN_ATTEMPT") != "1" or os.environ.get("GITHUB_REF_NAME") != "astra/wording-circuits":
         raise ValueError("Expected a first attempt on the exploratory branch")
     stage = config["stage"]
