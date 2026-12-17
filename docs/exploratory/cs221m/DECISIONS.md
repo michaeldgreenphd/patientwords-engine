@@ -173,3 +173,7 @@ This cross-method subset is descriptive. I inspected it after the instruction an
 The progress note on replies used “cases” for situations. I made the units explicit. Four situations lost matches on balance. Five individual everyday versions lost a match. The underlying counts in [Lesson 3](lesson_03_behavior.md) did not change.
 
 I kept the training choice at layer 17. The unmodified probability sums from the exchange worker rarely match the earlier sums exactly, even when the leader agrees. Every comparison uses the two original readings within that experiment. I retained exact ties and the planned lower-identifier rule. The last-layer check and the rule that imitates the donor’s answer limit what the earlier layers can tell us.
+
+### After the direction comparison
+
+The full-strength direction missed its primary count. I report the stronger result as a secondary observation. I kept the original scale and the same warning rule for controls. Several control leaders changed within the group, which an exit count would miss. The zero-strength check compares two passes in the same worker. Earlier workers provide a separate reproducibility check. Agreement in the first comparison does not imply exact agreement in the second.
