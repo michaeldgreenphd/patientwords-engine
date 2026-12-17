@@ -86,6 +86,18 @@ def job_table() -> str:
     return "\n".join(lines)
 
 
+def validate_record(request: Row, worker: Row, archive: Row, rows: list[Row]) -> None:
+    """Match the saved job, run, revision and denominators without reading a remote file."""
+    records = [request, worker, archive]
+    if (not rows or any(r["status"] != "exploratory" or r["run"] != rows[0]["run"]
+                        or r["stage"] != request["stage"] or r["rows"] != len(rows) for r in records)
+            or request["commit"] != worker["commit"]
+            or any(r["commit"] != request["commit"] or r["run"] != request["run"] for r in rows)
+            or not re.fullmatch("sha256:[0-9a-f]{64}", archive["digest"])
+            or type(archive["artifact"]) is not int or archive["artifact"] <= 0):
+        raise ValueError("Unmatched row, worker or artifact")
+
+
 def check_index() -> None:
     """Offline checks cover the ledger and collection. The zip comparison is separate."""
     if runtime.spent() > runtime.BUDGET:
@@ -106,24 +118,48 @@ def check_index() -> None:
             continue
         runtime.validate(stage, rows)
         runtime.prerequisite(stage)
-        for run in {r["run"] for r in rows}:
-            index = json.loads((ROOT / f"status/{run}-archive.json").read_bytes())
-            if (workers[run]["stage"] != stage or index["status"] != "exploratory" or index["stage"] != stage
-                    or index["run"] != run or not re.fullmatch("sha256:[0-9a-f]{64}", index["digest"])
-                    or index["rows"] != sum(r["run"] == run for r in rows)):
-                raise ValueError("Unmatched row, worker or artifact")
+        for run, block in groups(rows, "run").items():
+            if workers[run]["stage"] != stage:
+                raise ValueError("Unexpected stage in ledger")
+            request, worker, archive = (json.loads((status / f"{run}-{suffix}.json").read_bytes())
+                                        for suffix in ("request", f"cs-{stage}", "archive"))
+            if request["stage"] != stage:
+                raise ValueError("Unexpected stage in request")
+            validate_record(request, worker, archive, block)
+
+
+def verify_all(folder: Path) -> int:
+    """Read original Actions archives named cs221m-<artifact id>.zip in a local directory."""
+    check_index()
+    total = 0
+    for path in sorted((ROOT / "status").glob("*-archive.json")):
+        record = json.loads(path.read_bytes())
+        archive = folder / f"cs221m-{record['artifact']}.zip"
+        found = verify(archive, record["run"], record["digest"], record["stage"])
+        if record["rows"] != found:
+            raise ValueError("Archive index row count mismatch")
+        total += found
+        print(f"exploratory {record['run']} · sha256, worker status and {found} rows matched")
+    if not total or total != sum(len(runtime.existing(stage)) for stage in runtime.STAGES):
+        raise ValueError("Archive set does not account for all measurements")
+    return total
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", action="store_true")
+    parser.add_argument("--archives", type=Path, help=verify_all.__doc__)
     parser.add_argument("--zip", type=Path)
     parser.add_argument("--run")
     parser.add_argument("--stage", choices=runtime.STAGES)
     parser.add_argument("--digest")
     args = parser.parse_args()
     archive = (args.zip, args.run, args.digest, args.stage)
-    if args.jobs and not any(archive):
+    if args.archives:
+        if args.jobs or any(archive):
+            parser.error("Use --archives alone")
+        print("exploratory measurement rows verified:", verify_all(args.archives))
+    elif args.jobs and not any(archive):
         check_index()
         print(job_table())
     elif any(archive):

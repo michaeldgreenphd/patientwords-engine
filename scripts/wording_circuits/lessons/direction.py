@@ -35,6 +35,16 @@ def votes(rows: list[Row]) -> dict[str, int]:
                 omitted=sum(r["recovery"] in (None, "") for r in rows))
 
 
+def term_table(rows: list[Row]) -> str:
+    """Show both controls on the original scale and keep omitted frames visible."""
+    lines = []
+    for r in rows:
+        values = ["omitted" if r[k] in ("", None) else f"{float(r[k]):.3f}"
+                  for k in ("gap", "remaining", "random_remaining", "recovery", "advantage")]
+        lines.append(f"| {r['case']} | {r['arm']} | " + " | ".join(values) + " |")
+    return "\n".join(lines)
+
+
 def calibration() -> dict[str, str]:
     rows = enabled("steer_check")
     result = common()
@@ -42,7 +52,12 @@ def calibration() -> dict[str, str]:
         result[cid + "_sample"] = str(len(sample))
         for k, v in votes(sample).items():
             result[cid + "_" + k] = str(v)
-    return dict(result, calibration_status="passed" if steer.passes(rows) else "failed",
+    sample = next(row for row in rows if row["case"] == "D15")
+    for key in ("gap", "remaining", "random_remaining", "recovery", "advantage"):
+        value = sample[key]
+        result["term_" + key] = f"{float(value):.3f}" if value not in ("", None) else "omitted"
+    return dict(result, calibration_table=term_table(rows), term_arm=sample["arm"], term_layer=sample["layer"],
+                calibration_status="passed" if steer.passes(rows) else "failed",
                 calibration_error=f"{max(float(r['self_error']) for r in rows):g}",
                 calibration_seed=rows[0]["seed"], calibration_size=str(len(rows)))
 
@@ -68,6 +83,15 @@ def compare_baselines(rows: list[Row], grid: list[Row]) -> dict[str, str]:
                 copy_mass=ratio(float(base[k]["base_mass"]) == previous[k][1] for k in base),
                 copy_max=f"{max(abs(float(base[k]['base_mass'])-previous[k][1]) for k in base):.6g}",
                 prior_max=f"{max(abs(float(base[k]['base_mass'])-float(prior[k]['mass'])) for k in base):.6g}")
+
+
+def warning_ids(rows: list[Row], mark: str) -> str:
+    """Name each affected prompt once, even if both warning signs occur."""
+    return historical.ids([
+        f"{r['case']} {r['arm']}" for r in rows
+        if (float(r[f"{mark}_mass"]) - float(r["base_mass"]) <= -0.05
+            or int(r[f"{mark}_in_group"]) < int(r["base_in_group"]))
+    ])
 
 
 def word(row: Row, mark: str) -> str:
@@ -110,6 +134,7 @@ def summarize() -> dict[str, str]:
                 name = role.replace(" ", "_")
                 for m, stats in (("add", a), ("random", b)):
                     result.update({name + "_" + m + "_" + k: str(v) for k, v in stats.items()})
+                    result[name + "_" + m + "_warning_ids"] = warning_ids(block, m)
             if role == "everyday":
                 v = votes(block)
                 rules.append(f"| {strength} | {v['recovery']}/{len(block)} | {v['advantage']}/{len(block)} | "

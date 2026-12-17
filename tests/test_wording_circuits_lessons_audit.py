@@ -34,3 +34,17 @@ def test_budget_at_each_request_uses_prior_charges_and_full_next_limit() -> None
     jobs[-2]["requested"] = 570
     with pytest.raises(ValueError, match="exceeded"):
         audit.reservations(jobs)
+
+
+def test_archive_index_checks_every_commit_and_both_status_counts() -> None:
+    status = dict(status="exploratory", run="1", stage="probe", rows=2)
+    worker = dict(status, commit="x"*40)
+    archive = dict(status, digest="sha256:" + "0"*64, artifact=3)
+    rows = [dict(run="1", commit="x"*40), dict(run="1", commit="x"*40)]
+    audit.validate_record(worker.copy(), worker, archive, rows)
+    with pytest.raises(ValueError, match="Unmatched"):
+        audit.validate_record(dict(worker, rows=3), worker, archive, rows)
+    with pytest.raises(ValueError, match="Unmatched"):
+        audit.validate_record(worker, dict(worker, stage="y"), archive, rows)
+    with pytest.raises(ValueError, match="Unmatched"):
+        audit.validate_record(worker, worker, archive, [rows[0], dict(rows[1], commit="y"*40)])

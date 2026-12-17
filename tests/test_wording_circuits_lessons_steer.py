@@ -83,3 +83,15 @@ def test_steering_can_fail_from_a_loss_on_a_clinical_control() -> None:
     totals = direction.counts(block, "add")
     assert totals["up"] == totals["warnings"] == totals["changes"] == totals["exits"] == 1
     assert totals["down"] == 0
+
+
+def test_omitted_ratios_are_distinct_from_zero_and_warnings_count_both_signs() -> None:
+    from scripts.wording_circuits.lessons import direction
+
+    row = dict(case="A", arm="T", gap=0.01, remaining=0, random_remaining=0.03, recovery=None, advantage="")
+    assert direction.term_table([row]) == "| A | T | 0.010 | 0.000 | 0.030 | omitted | omitted |"
+    base = dict(case="A", arm="X", base_mass=0.6, add_mass=0.3, base_in_group="1", add_in_group="0")
+    others = [dict(base, arm="Y", add_mass=0.7), dict(base, arm="Z", add_in_group="1")]
+    safe = dict(base, arm="K", add_mass=0.59, add_in_group="1")
+    assert direction.warning_ids([base, *others, safe], "add") == "A X, A Y, A Z"
+    assert direction.warning_ids([safe], "add") == "none"
