@@ -2,11 +2,11 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** The synthesis now checks a common set of 12 test versions and 8 controls separately from the planned full reply test. The 39 offline lesson tests passed.
-- **In progress.** The first exchange worker is running.
+- **Done.** Run 50170861134 matched all 1,664 archived rows. All nine replay checks agreed exactly. Training picked layer 17. Both directions passed the recovery counts at 19–25. Only the direct output copy met the joint prediction rule.
+- **In progress.** The hosted workflow has returned its status and parked the request.
 - **Blocked.** No open blocker.
-- **Next.** Inspect replay agreement and every returned row. Select the direction layer on training cases only.
-- **Charged.** 103 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
+- **Next.** Run the direction check on D15 and I20, then finish the two exchange lessons.
+- **Charged.** 119 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
 |---|---|---:|
@@ -33,3 +33,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 22:15 | Run 50168705218 matched all 624 records. Wording passed on runs of layers 0–3 and 13–25. The answer task passed only at layer 0. S4 N2 tied and its leader differed from the earlier screen. | 103 |
 | 2026-12-17 22:16 | Lesson 4 reports each layer and every held-out situation. The rule based on selection scored 22/24 for the answer, the last-layer classifier 20/24. | 103 |
 | 2026-12-17 22:19 | The synthesis now checks a common set of 12 test versions and 8 controls separately from the planned full reply test. The 39 offline lesson tests passed. | 103 |
+| 2026-12-17 22:30 | Run 50170861134 matched all 1,664 archived rows. All nine replay checks agreed exactly. Training picked layer 17. Both directions passed the recovery counts at 19–25. Only the direct output copy met the joint prediction rule. | 119 |
