@@ -2,11 +2,11 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** The audit now rebuilds job reservations and charges. The first archive and all three completed jobs agree with GitHub. The reply scorer checks each case under both instructions.
-- **In progress.** The instruction model is generating full replies.
+- **Done.** Run 50151424454 returned 96 complete replies. The archive matched every field. Everyday matches fell from 9 to 6 of 24. Two cases gained and four lost. The restatement missed Plan A.
+- **In progress.** The hosted workflow has returned its status and parked the request.
 - **Blocked.** No open blocker.
-- **Next.** Compare the archived messages and charge the completed request. Start the base method check after the ledger is current.
-- **Charged.** 5 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
+- **Next.** Run the base checkpoint on D15 and I20 and write the behavior lesson.
+- **Charged.** 62 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
 |---|---|---:|
@@ -25,3 +25,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 20:59 | The probe summaries and the nine replay comparisons passed offline checks with the other lesson tests. | 5 |
 | 2026-12-17 21:04 | The copy and steering summaries passed the offline checks. The quick suite passed 125 tests. The wider selection passed 242 with three no-push guard skips. The prior studies still match their input hashes. | 5 |
 | 2026-12-17 21:08 | The audit now rebuilds job reservations and charges. The first archive and all three completed jobs agree with GitHub. The reply scorer checks each case under both instructions. | 5 |
+| 2026-12-17 21:35 | Run 50151424454 returned 96 complete replies. The archive matched every field. Everyday matches fell from 9 to 6 of 24. Two cases gained and four lost. The restatement missed Plan A. | 62 |
