@@ -2,7 +2,7 @@ name: Wording circuits (exploratory)
 
 on:
   push:
-    branches: [astra/emergency-wording-flip]
+    branches: [astra/cs221m-lessons]
     paths: [data/exploratory/wording_circuits/run_request.json]
 
 permissions:
@@ -204,7 +204,7 @@ jobs:
           VERIFIED: ${{ steps.verify.outcome == 'success' && steps.collect.outcome == 'success' }}
         run: |
           set -euo pipefail
-          test "$BRANCH" = astra/emergency-wording-flip
+          test "$BRANCH" = astra/cs221m-lessons
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ "$VERIFIED" = true ]; then
