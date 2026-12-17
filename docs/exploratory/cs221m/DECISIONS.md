@@ -157,3 +157,7 @@ I added a descriptive comparison before any base study measurements. A rule coul
 ### After checking the classifier on the terms
 
 The median shuffled score hid an important failure of discrimination. Some shuffled training labels still separated the repeated term endings perfectly. Others reversed them. I added counts of perfect and completely wrong draws using the existing predictions, plus a count of draws that reached the final-layer study score. This is a descriptive check after viewing the calibration results. I keep the planned median rule and do not present it as a significance test. The term comparison checks the classifier implementation. It is weak evidence about generalization.
+
+### After the sentence probe
+
+The leading word on S4 N2 differed from the earlier CPU comparison. This run tied two tokens exactly. I retained the planned lower-identifier rule, scored against this run’s answer and left the earlier table unchanged. The older results show instability at this example. They do not identify its cause. The specific mismatch and the largest absolute change are in [Lesson 4](lesson_04_probes.md).

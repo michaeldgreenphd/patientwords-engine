@@ -8,9 +8,10 @@ from string import Template
 
 from .. import Row
 from ..emergency import sync
-from . import PAGES, ROOT, behavior, causal, figures, freeze, historical, load
+from . import PAGES, ROOT, decoding, behavior, causal, figures, freeze, historical, load
 
 BUILDERS = {
+    "classify": decoding.summarize,
     "behavior": behavior.replies,
     "causal": causal.barriers,
     "automation": historical.automation,
@@ -71,6 +72,8 @@ def build(check: bool) -> None:
     if "03" in entries:
         pairs = behavior.pair_rows(load("restate"))
         sync(ROOT / "figures/replies.svg", figures.reply_counts(pairs), check)
+    if "04" in entries:
+        sync(ROOT / "figures/probes.svg", figures.predictions(load("probe")), check)
     for index, lesson in entries.items():
         path = PAGES / f"lesson_{index}_{lesson['short']}.md"
         details = BUILDERS[lesson["method"]]()

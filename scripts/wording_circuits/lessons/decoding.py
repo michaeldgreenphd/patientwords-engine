@@ -99,6 +99,17 @@ def summarize() -> dict[str, str]:
                   train_positive=str(sum(int(r["in_group"]) for r in train)),
                   actual_repeats=ratio(r["leader"] == old[r["case"], r["arm"]]["leader"] for r in joint),
                   sums_repeat=ratio(float(r["mass"]) == float(old[r["case"], r["arm"]]["mass"]) for r in joint))
+    mismatch = [r for r in joint if r["leader"] != old[r["case"], r["arm"]]["leader"]]
+    a = example["S4", "N2"]
+    b = old["S4", "N2"]
+    starts = json.loads(a["starts"])
+    result.update(max_difference=f"{max(abs(float(t['mass']) - float(old[t['case'],t['arm']]['mass'])) for t in joint):.4f}",
+                  differing=historical.ids([t["case"] + " " + t["arm"] for t in mismatch]),
+                  tied_first=f"{starts[2]:.4f}", tied_second=f"{starts[3]:.4f}",
+                  old_first=f"{float(b['p3']):.4f}", old_second=f"{float(b['p4']):.4f}",
+                  new_word=historical.top(a["leader"]), earlier_word=historical.top(b["leader"]),
+                  wording_misses=historical.ids([r["case"] + " " + r["arm"] for r in rows if not match(r, "wording")]),
+                  answer_misses=historical.ids([r["case"] + " " + r["arm"] for r in rows if not match(r, "output")]))
     for arm in ("clinical", "N1"):
         row = example["S2", arm]
         result[arm + "_word"] = historical.top(row["leader"])

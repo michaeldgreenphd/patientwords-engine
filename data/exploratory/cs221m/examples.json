@@ -222,6 +222,58 @@
         "medical attention immediately"
       ]
     },
+    "04": {
+      "status": "exploratory",
+      "title": "Can we read the wording and the answer from the same state?",
+      "short": "probes",
+      "lecture": "Probes for decoding activations",
+      "page": "week/2/materials",
+      "method": "classify",
+      "example": "S2 N1",
+      "sections": [
+        [
+          "The old layer readout could miss a word outside its short list. A probe is a classifier trained to predict a label from information inside a model. A linear probe draws a straight boundary between two groups. We can ask what the classifier reads and whether it works on new sentences. Even a perfect prediction cannot show that the model used that information to choose its answer."
+        ],
+        [
+          "Base Gemma read $clinical_len tokens in the clinical description and $N1_len in N1. A rule based on length must give them the same label. Their leading words differed, $clinical_word on the clinical wording and $N1_word on N1.",
+          "At layer $end the wording probe put the first state on the $clinical_wording side and the second on the $N1_wording side. The answer probe put them $clinical_output and $N1_output the emergency group respectively. Both guesses were right on both prompts. The test is whether this repeats across situations."
+        ],
+        [
+          "### What did we train?",
+          "At the last prompt position I read the residual stream, the running state updated by each block. For every layer and task, I averaged the training states separately for the two labels. The nearer average predicts the label. This gives a straight boundary without adjusting it on the test examples. The model’s own weights stayed fixed.",
+          "The wording task predicts clinical or everyday. The answer task predicts whether the most probable next token belongs to the emergency group, the starts `ER`, `emergency` and `hospital`. The control task gives an arbitrary label to each situation, balanced within each group. It keeps that label on all versions. It tests whether a meaningless assignment also happens to look predictable.",
+          "The split used seed $seed. Training used $case_train and $control_train. Testing used $case_test and $control_test. Training had $train prompts. I held out the other $test prompts, using them only for testing. Every version stayed with its situation. The group led on $train_positive training and $test_positive test prompts. The model tied for first on $test_ties test prompts. I used the lower token identifier in a tie.",
+          "### How hard is each question?",
+          "Ordinary accuracy counts correct guesses. Balanced accuracy gives each true label half the weight. For example, a classifier always predicting the common label earns half even if that label occurs more often.",
+          "For each task, I also fit a classifier using prompt length alone. I reshuffled the training labels $shuffles times with the same class counts, predicted on unchanged test prompts and took the median balanced accuracy. A layer must reach $min_ba and beat **each** of the shuffled median, length alone and the arbitrary task by at least $ba_margin. A consistent result requires $min_run neighboring layers. No version counts as a separate new situation."
+        ],
+        [
+          "**Wording passed the consistency test. The answer group did not.** Wording cleared the comparisons at $wording_n layers. Runs of at least $min_run were $wording_runs. The answer probe passed at $output_n layers, only at layer $output_good.",
+          "At the last layer, the wording classifier got $wording_last right. Its balanced accuracy of $wording_balanced exceeded the length baseline of $wording_length. The answer classifier got $output_last right. Its balanced accuracy of $output_balanced was close to the length baseline of $output_length. Only $wording_at_least/$shuffles shuffled wording fits reached the actual score, against $output_at_least/$shuffles for the answer. These counts describe these draws. The same cases recur across every layer.",
+          "![Balanced accuracy by layer with the comparison task](../../../data/exploratory/cs221m/figures/probes.svg)",
+          "Each task column gives the correct count, balanced accuracy, median with shuffled labels, length score and whether the layer passed. The final column is the arbitrary task’s balanced accuracy. I kept failing layers in the table.",
+          "| Layer | Wording | Answer | Arbitrary |\n|---|---|---|---:|\n$curve",
+          "### Where the final layer made mistakes",
+          "Read the words in the order clinical, then N1 through N3 for cases or O1 for controls. The group column counts actual in-group leaders. The three columns at right count correct guesses.",
+          "| Sentence | Actual leading words | Group | Wording | Answer | Arbitrary |\n|---|---|---:|---:|---:|---:|\n$final_table",
+          "The final wording probe got $wording1 clinical and $wording0 everyday prompts right. The answer probe got $output1 in-group and $output0 out-of-group prompts right. On controls the two probes got $controls_wording and $controls_output right. All versions were correct on $selected_wording_all and $selected_output_all selected test situations respectively.",
+          "The original word comparison repeated exits on $g_repeated/$g_case_n Gemma and $q_repeated/$q_case_n Qwen situations, with $g_control_flips/$g_control_n and $q_control_flips/$q_control_n control exits. No matching Qwen probe ran. The unmodified Gemma reads here repeated $actual_repeats old leaders and $sums_repeat exact group sums.",
+          "The final wording error was $wording_misses. The answer errors were $answer_misses. Every control had a group leader, and the classifier predicted that for all of them. Those answers tell us nothing about recognizing an out-of-group control.",
+          "### What changed without an intervention?",
+          "The largest absolute difference from the earlier group sum was $max_difference. On $differing, $new_word and $earlier_word reached $tied_first and $tied_second, an exact tie before rounding. The previous values were $old_first and $old_second. The tie rule changed the recorded leader from $earlier_word to $new_word. [Lesson 2](lesson_02_language_models.md) shows the original near-tie. I kept each run’s own label."
+        ],
+        [
+          "A tempting use is to flag a prompt when the classifier predicts an answer outside the group. A simple shortcut guesses that every control and every clinical prompt stays in the group and every selected everyday prompt leaves. That rule scored $shortcut, or $shortcut_ba balanced accuracy, missing only $shortcut_errors. It outscored the final answer probe without looking inside Gemma. It relies on how we picked the examples.",
+          "The probe observed the state. It changed no control or case answer, and nobody used it to triage a message. The errors on S5 show why a label that often works here can still miss a whole situation’s everyday versions. To test whether the model actually needs the wording information, we would have to change it while preserving other information and compare the results with a random change."
+        ],
+        [
+          "First I checked the copying method on the last term token after layer $D15_layer. Recovery is the fraction of the original difference in predictions closed by a copy from the clinical wording. Specific recovery compares two copies from a different frame, one from each wording. It measures the advantage of the clinical copy as a fraction of the original gap. D15 reached $D15_recover for recovery and $D15_specific for specific recovery. I20 reached $I20_recover and $I20_specific. Copying a state back into itself gave maximum probability errors of $D15_error and $I20_error. The earlier comparison required $needed frames reaching $ratio_gate ordinary and $specific_gate specific recovery, with a $ratio_floor floor on the original difference.",
+          "At that same site I also tested a classifier trained on other frames of each fixed term pair. It got $D15_acc D15 and $I20_acc I20 wordings right over $D15_frames held-out frames per pair. The shuffled medians were $D15_shuffled and $I20_shuffled. A length-only classifier scored $D15_length and $I20_length. D15 cleared the method check of $needed correct with a $ba_margin lead over the shuffled median.",
+          "A shuffled classifier was also perfect in $D15_perfect/$shuffles D15 draws and $I20_perfect/$shuffles I20 draws. It was completely wrong in $D15_zero and $I20_zero. The same term repeats in every frame. Even random assignments can favor one term over the other, with either sign. I examined these extremes after seeing the medians. The method check tests the implementation. It supplies little evidence of transfer to new terms."
+        ]
+      ],
+      "sources": "[Base check](../../../data/exploratory/cs221m/base_check.csv) gives `case`, `arm`, `layer`, `gap`, `same`, `clean`, `corrupt`, `recovery`, `specific` and `self_error`. The context keys are `ratio_floor`, `ratio_gate`, `specific_gate` and `needed`. [Term classifier](../../../data/exploratory/cs221m/probe_check.csv) and [study classifiers](../../../data/exploratory/cs221m/probe.csv) give `case`, `arm`, `position`, `length`, `layer`, `wording`, `in_group`, `leader`, `tie`, `mass` and `arbitrary`. `training` contains the training labels on the first row of each fit. Each task in `results` contains `score`, `length` and one prediction per draw in `shuffled`. [Scoring](../../../scripts/wording_circuits/lessons/linear.py) and [summary](../../../scripts/wording_circuits/lessons/decoding.py) give the calculations. Context keys are `shuffles`, `min_ba`, `ba_margin` and `min_run`. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan. The tie uses `starts` from the study and `p3` and `p4` from the earlier Gemma screen."
+    },
     "05": {
       "status": "exploratory",
       "title": "Which change could have caused the result?",

@@ -17,3 +17,5 @@ Read [Lesson 9 on the choice of comparisons](lesson_09_counterfactuals.md) first
 [Lesson 5](lesson_05_causes.md) marks the measured, failed and untested links in the proposed explanation.
 
 [Lesson 3](lesson_03_behavior.md) contrasts the clinical and everyday texts, then tests what a restatement request does to complete replies.
+
+[Lesson 4](lesson_04_probes.md) compares the wording and answer classifiers with length, shuffled labels, an arbitrary task and a selection rule.
