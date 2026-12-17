@@ -2,10 +2,10 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** Lesson 4 reports each layer and every held-out situation. The rule based on selection scored 22/24 for the answer, the last-layer classifier 20/24.
-- **In progress.** The hosted exchange grid is running.
+- **Done.** The synthesis now checks a common set of 12 test versions and 8 controls separately from the planned full reply test. The 39 offline lesson tests passed.
+- **In progress.** The first exchange worker is running.
 - **Blocked.** No open blocker.
-- **Next.** Verify each copied state’s three predictions and the training-only choice of layer.
+- **Next.** Inspect replay agreement and every returned row. Select the direction layer on training cases only.
 - **Charged.** 103 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
@@ -32,3 +32,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 22:05 | A follow-up check found perfect predictions on 40/100 D15 and 44/100 I20 shuffled assignments. The fixed median rule remains unchanged. | 92 |
 | 2026-12-17 22:15 | Run 50168705218 matched all 624 records. Wording passed on runs of layers 0–3 and 13–25. The answer task passed only at layer 0. S4 N2 tied and its leader differed from the earlier screen. | 103 |
 | 2026-12-17 22:16 | Lesson 4 reports each layer and every held-out situation. The rule based on selection scored 22/24 for the answer, the last-layer classifier 20/24. | 103 |
+| 2026-12-17 22:19 | The synthesis now checks a common set of 12 test versions and 8 controls separately from the planned full reply test. The 39 offline lesson tests passed. | 103 |

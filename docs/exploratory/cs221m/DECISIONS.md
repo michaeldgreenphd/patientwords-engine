@@ -161,3 +161,9 @@ The median shuffled score hid an important failure of discrimination. Some shuff
 ### After the sentence probe
 
 The leading word on S4 N2 differed from the earlier CPU comparison. This run tied two tokens exactly. I retained the planned lower-identifier rule, scored against this run’s answer and left the earlier table unchanged. The older results show instability at this example. They do not identify its cause. The specific mismatch and the largest absolute change are in [Lesson 4](lesson_04_probes.md).
+
+### Comparing possible fixes
+
+I will compare the same 12 held-out everyday versions and all 8 everyday controls on each available method. For a probability comparison I will count a warning if a leading word exits the emergency group or if the sum falls by at least 0.05. I count the union once and report the components. For replies I count lost yes labels. I do not combine the scales. Neither measure establishes harm to a person.
+
+This cross-method subset is descriptive. I inspected it after the instruction and classifier results, before seeing any exchange or direction results. It cannot replace Plan A, which used all 24 everyday case versions. I also retain the paired control and clinical-reference checks for each intervention. For direct rewording, I use the earlier prewritten reference and its actual output. I do not assume a translator would produce it.

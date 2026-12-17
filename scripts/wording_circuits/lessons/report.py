@@ -8,7 +8,7 @@ from string import Template
 
 from .. import Row
 from ..emergency import sync
-from . import PAGES, ROOT, decoding, behavior, causal, figures, freeze, historical, load
+from . import PAGES, ROOT, decoding, behavior, causal, figures, freeze, historical, load, synthesis
 
 BUILDERS = {
     "classify": decoding.summarize,
@@ -64,9 +64,11 @@ def render(index: str, lesson: Row, values: dict[str, str]) -> str:
 
 def build(check: bool) -> None:
     freeze.verify()
-    entries = json.loads((ROOT / "examples.json").read_text(encoding="utf-8"))["lessons"]
+    examples = json.loads((ROOT / "examples.json").read_text(encoding="utf-8"))
+    entries = examples["lessons"]
     refs = references()
     pages = set()
+    summary = dict(refs)
     sync(ROOT / "figures/last_words.svg", figures.last_words(), check)
     sync(ROOT / "figures/blocked.svg", figures.blocked(), check)
     if "03" in entries:
@@ -79,10 +81,16 @@ def build(check: bool) -> None:
         details = BUILDERS[lesson["method"]]()
         if refs.keys() & details.keys():
             raise ValueError("A result cannot replace a reference value")
+        summary.update({f"l{index}_{k}": v for k, v in details.items()})
         sync(path, render(index, lesson, refs | details), check)
         pages.add(path)
     if set(PAGES.glob("lesson_*.md")) != pages:
         raise ValueError("Untracked lesson")
+    if "index" in examples:
+        if set(entries) != {f"{i:02}" for i in range(1, 13)}:
+            raise ValueError("Incomplete course")
+        text = Template("\n\n".join(examples["index"])).substitute(summary | synthesis.compare())
+        sync(PAGES / "README.md", text.rstrip() + "\n", check)
 
 
 if __name__ == "__main__":
