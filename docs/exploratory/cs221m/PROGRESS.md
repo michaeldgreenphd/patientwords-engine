@@ -2,10 +2,10 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** Run 50175952703 matched every field of 96 rows. The primary direction closed half the gap on 6/12 versions and beat the random comparison on 12/12. The strongest secondary setting reached both counts. All 32 zero-strength distributions matched exactly.
-- **In progress.** The hosted workflow has returned its status and parked the request.
+- **Done.** Lesson 6 shows all three strengths, every leader and the random comparison. The full-strength addition changed 4/8 everyday control leaders within the group. The stable local suite passed 8,660 tests with 32 skips at cd2ec460.
+- **In progress.** The hosted dictionary check is running on D15 and I20.
 - **Blocked.** No open blocker.
-- **Next.** Check the public dictionary on D15 and I20 before testing any study prompt.
+- **Next.** Read the dictionary status and archive before deciding whether its fit can be tested on study prompts.
 - **Charged.** 159 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
@@ -40,3 +40,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 22:44 | Run 50173554827 matched all 12 archived rows. The D15 direction met both thresholds in 6/6 held-out frames. On I20 the counts were 0/6 and 2/6. Zero strength reproduced all probabilities. | 134 |
 | 2026-12-17 22:50 | Lesson 5 now draws the proposed and observed routes separately. The reply figure shows S2 N2 and C6 O1. An independent recount matched the reply totals, layer passes and training choice. | 134 |
 | 2026-12-17 23:10 | Run 50175952703 matched every field of 96 rows. The primary direction closed half the gap on 6/12 versions and beat the random comparison on 12/12. The strongest secondary setting reached both counts. All 32 zero-strength distributions matched exactly. | 159 |
+| 2026-12-17 23:11 | Lesson 6 shows all three strengths, every leader and the random comparison. The full-strength addition changed 4/8 everyday control leaders within the group. The stable local suite passed 8,660 tests with 32 skips at cd2ec460. | 159 |

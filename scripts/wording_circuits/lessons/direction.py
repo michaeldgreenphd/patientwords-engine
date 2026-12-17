@@ -74,7 +74,9 @@ def compare_baselines(rows: list[Row], grid: list[Row]) -> dict[str, str]:
     def exact(k: tuple[str, str]) -> bool:
         return json.loads(base[k]["base_starts"]) == [float(prior[k][f"p{i}"]) for i in range(1, 5)]
 
-    return dict(zero_error=f"{max(float(r['self_error']) for r in rows):g}",
+    mismatched = [cid + " " + arm for (cid, arm), r in base.items()
+                  if r["base_leader"] != prior[cid, arm]["leader"]]
+    return dict(prior_mismatches=historical.ids(mismatched), zero_error=f"{max(float(r['self_error']) for r in rows):g}",
                 zero_equal=ratio(float(r["self_error"]) == 0 for r in rows),
                 prior_leaders=ratio(base[k]["base_leader"] == prior[k]["leader"] for k in base),
                 prior_starts=ratio(exact(k) for k in base),
@@ -107,6 +109,34 @@ def passed(rows: list[Row]) -> bool:
             and counts(others, "add")["warnings"] == 0)
 
 
+def by_situation(rows: list[Row]) -> str:
+    """Show clustering of successes at the primary strength, including partial situations."""
+    seen = []
+    for cid, block in groups([r for r in rows if part(r) == "everyday"]).items():
+        tallies = votes(block)
+        fitted = counts(block, "add")
+        random = counts(block, "random")
+        n = len(block)
+        seen.append(f"| {cid} | {tallies['recovery']}/{n} | {tallies['advantage']}/{n} | "
+                    f"{fitted['entries']} / {random['entries']} | {fitted['exits']} / {random['exits']} |")
+    return "\n".join(seen)
+
+
+def secondary(rows: list[Row], order: list[tuple[str, str]]) -> dict[str, str]:
+    """Keep leaders and sums for the two secondary strengths available beside the main table."""
+    weaker, stronger = (index([r for r in rows if r["strength"] == setting])
+                        for setting in (steer.STRENGTHS[0], steer.STRENGTHS[-1]))
+    lines = []
+    for key in order:
+        cells = [word(values[key], label) for values in (weaker, stronger) for label in ("add", "random")]
+        lines.append(f"| {key[0]} {key[1]} | " + " | ".join(cells) + " |")
+    high = [r for r in stronger.values() if part(r) == "everyday"]
+    return dict(secondary_words="\n".join(lines), weaker=next(iter(weaker.values()))["strength"],
+                stronger=high[0]["strength"], high_recovered=str(votes(high)["recovery"]),
+                high_advantage=str(votes(high)["advantage"]), high_entered=str(counts(high, "add")["entries"]),
+                high_status="met" if passed(list(stronger.values())) else "missed")
+
+
 def summarize() -> dict[str, str]:
     result = calibration()
     detail = enabled("steer")
@@ -115,6 +145,8 @@ def summarize() -> dict[str, str]:
     primary = [r for r in detail if r["strength"] == "1"]
     result.update(compare_baselines(primary, grid))
     case = index(primary)
+    result.update(secondary(detail, list(case)))
+    result["situations"] = by_situation(primary)
     sample = case["S2", "N1"]
     for mark in steer.READS:
         result[mark + "_reading"] = word(sample, mark)

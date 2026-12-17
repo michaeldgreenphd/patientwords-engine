@@ -95,3 +95,12 @@ def test_omitted_ratios_are_distinct_from_zero_and_warnings_count_both_signs() -
     safe = dict(base, arm="K", add_mass=0.59, add_in_group="1")
     assert direction.warning_ids([base, *others, safe], "add") == "A X, A Y, A Z"
     assert direction.warning_ids([safe], "add") == "none"
+
+
+def test_two_changes_of_leader_need_not_mean_two_recovered_gaps() -> None:
+    from scripts.wording_circuits.lessons import direction
+
+    rows = [dict(case="S2", arm=arm, recovery=0.4, advantage=0.3, base_mass=0.3, add_mass=0.5, random_mass=0.32,
+                 base_leader="X", add_leader="Y", random_leader="X", base_in_group=0, add_in_group=1,
+                 random_in_group=0, add_tie=0, random_tie=0) for arm in ("N1", "N2")]
+    assert direction.by_situation(rows) == "| S2 | 0/2 | 2/2 | 2 / 0 | 0 / 0 |"

@@ -315,6 +315,66 @@
       ],
       "sources": "[Rerun](../../../data/exploratory/wording_circuits/rerun_stage2.csv) gives `case`, `frame`, `site`, `layer`, `gap`, `ref_mass`, `changed_mass`, `ref_starts`, `ref_length`, `changed_length`, `masked_starts`, `matches`, `fillers`, `filler_median`, `barrier_share`, `original_share`, `mask_max`, `filler_mask_max`, `removed`, `filler_removed`, `difference`, `recovery` and `specific`. [Clause test](../../../data/exploratory/emergency_wording/stage3.csv) gives `case`, `arm`, `variant`, `mass`, `drop`, `flagged`, `token_count` and `matched`. [Paired calculation](../../../scripts/wording_circuits/emergency/added.py) uses the median of the fillers. The context keys are `clause_floor` and `share_cut`. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan. The context table gives `ratio_gate` and `ratio_floor`."
     },
+    "06": {
+      "status": "exploratory",
+      "title": "Can one learned change work across situations?",
+      "short": "steering",
+      "lecture": "Interventions for steering activations",
+      "page": "week/3/materials",
+      "method": "steering",
+      "example": "S2 N1",
+      "sections": [
+        [
+          "An [earlier steering test](../../experiments/steering_100_analysis.md) specified the desired answer and lacked a random comparison. Steering changes a model’s running state while it reads a prompt. A direction is a list of numbers to add to that state. The list can average the differences between many pairs. A fair test uses new inputs, a random direction of the same length and a check for changes to answers we wanted to keep."
+        ],
+        [
+          "On the ordinary wording in base Gemma the reading was $base_reading. The word is the most likely continuation. The number is the total probability of the first pieces of `ER`, `emergency` and `hospital`. It can rise even when a word outside this group stays in front.",
+          "The clinical version gave the group $example_clinical_mass. Using the unrounded probabilities gives a gap of $example_gap. Adding the learned direction at full strength after layer $layer gave $add_reading. The random direction gave $random_reading. The lengths of the two changes before the model rounded them were $example_norm and $example_random_norm.",
+          "The fitted change recovered $example_recovery of the clinical gap. The difference between fitted and random recoveries was $example_advantage. The clinical version of S2 supplies the comparison here. It played no part in learning the direction."
+        ],
+        [
+          "### Can an average difference carry the known term effect?",
+          "I started with a check at the final token of the term, after layer $term_layer in base Gemma. I fitted the average clinical minus everyday difference on the training frames of D15. I kept that difference fixed for its other $D15_sample frames and the corresponding frames of the comparison term I20. I used one random direction of equal length with seed $calibration_seed. Adding zero gave a maximum probability change of $calibration_error.",
+          "Here the gap compares all next words. It is the average log ratio of clinical to everyday probabilities weighted by the clinical probabilities, called Kullback–Leibler divergence. Smaller means closer to the clinical distribution. “Fitted” and “random” give the gap left after the addition. Recovery divides the gap closed by the original gap. Advantage subtracts the random recovery. I omit the ratios when the initial gap is below $ratio_floor and keep the frame in the denominator.",
+          "| Term | Frame | Initial gap | Fitted | Random | Recovery | Advantage |\n|---|---|---:|---:|---:|---:|---:|\n$calibration_table",
+          "D15 needed $calibration_required/$D15_sample recoveries of at least $ratio_gate and $calibration_required/$D15_sample advantages of at least $specific_gate. It $calibration_status with $D15_recovery/$D15_sample and $D15_advantage/$D15_sample. I20 had $I20_recovery/$I20_sample and $I20_advantage/$I20_sample. The omitted counts were $D15_omitted and $I20_omitted respectively. The same term recurs across frames, so a success here could reflect that one term pair.",
+          "The fitted addition made every I20 prediction **farther** from its reference. An advantage over random on some frames only means that random did worse. Before learning this direction I checked direct copying. The [ordinary and paired recoveries](lesson_07_mediation.md) at the term reached $D15_recover and $D15_specific on D15, against $I20_recover and $I20_specific on I20.",
+          "### Can the same idea work across different situations?",
+          "[Lesson 7](lesson_07_mediation.md) used a new clinical donor for every situation. Here I learn one change and reuse it. The training cases were $case_train. Layer $layer $selection. At the last position of each training sentence I subtracted the average state on its everyday versions from its clinical state. Then I averaged the differences, giving each situation one vote.",
+          "I added this one direction to the original states for $case_test, their clinical references, and both versions of the controls. I tested half, full and one and a half times the direction and did the same with a random direction. None of these prompts contributed to the fit. I read the leader over all next tokens and the probability sum for the same group.",
+          "Here the starting gap is the clinical minus everyday **group probability** in this run. Recovery divides the change after steering by that gap. Advantage subtracts the random direction’s recovery. The same $ratio_floor minimum absolute gap applies. Unlike the whole-distribution check, either sign is possible. Moving away from the reference gives negative recovery."
+        ],
+        [
+          "### Held-out versions",
+          "I fixed full strength as the primary test. At each strength $needed versions must recover at least $ratio_gate and $needed must beat the random direction by at least $specific_gate of the gap. No control or clinical reference may leave the group or lose $change_cut or more in group probability. Each triple counts versions where the probability rose / stayed equal / fell. “Omitted” concerns the two ratios only.",
+          "| Strength | Recovery | Advantage | Omitted | Fitted changes | Random changes | Passed |\n|---|---|---|---:|---|---|---|\n$criteria",
+          "### Did the same situations account for the gains?",
+          "At full strength all versions rose on $units held-out situations. The first two columns count versions passing each threshold. The last two show group entries and exits under the fitted / random directions. S2 illustrates how a leader can change when the added probability still closes less than half the gap. S3 illustrates the opposite.",
+          "| Situation | Recovery | Advantage | Entries | Exits |\n|---|---:|---:|---|---|\n$situations",
+          "### What else changed?",
+          "The table gives the original median probability, then results for the fitted / random changes. A word change includes a switch within the group. An entry or exit refers to the group of the leading word. A large rise or fall is at least $change_cut. “Reference” means the clinical text. “Control” alone means the everyday version of a control.",
+          "| Strength | Group | Prompts | Before | Median after | Word changes | Entries | Exits | Large rises | Large falls |\n|---|---|---:|---:|---|---|---|---|---|---|\n$changes",
+          "![Everyday answers before and after the fitted and random changes](../../../data/exploratory/cs221m/figures/steering.svg)",
+          "### Every answer at full strength",
+          "Each cell gives the leading word and the combined probability of the group. The probability can move without a change of leader. For exact ties I take the lower token identifier.",
+          "| Prompt | Original | Fitted | Random |\n|---|---|---|---|\n$words",
+          "<details>\n<summary>See the same prompts at the two secondary strengths.</summary>",
+          "| Prompt | Fitted $weaker | Random $weaker | Fitted $stronger | Random $stronger |\n|---|---|---|---|---|\n$secondary_words",
+          "</details>",
+          "In the earlier comparison, a group member lost the lead in most new versions of $g_repeated/$g_case_n Gemma and $q_repeated/$q_case_n Qwen situations, with $g_control_flips/$g_control_n and $q_control_flips/$q_control_n control exits. Qwen’s group probability rose on $q_case_rises. Only Gemma has these steering tests."
+        ],
+        [
+          "**The primary intervention $main its rule.** It beat random recovery by the required amount on $main_advantage/$everyday_add_n versions but closed half the gap on only $main_recovery/$everyday_add_n. It brought $everyday_add_entries leaders into the group, with $everyday_add_exits exits. The random direction brought $everyday_random_entries in and sent $everyday_random_exits out. Its exit was $everyday_random_warning_ids, a tie before the change.",
+          "The fitted direction also changed $control_add_changes/$control_add_n everyday control leaders, $control_reference_add_changes/$control_reference_add_n clinical control leaders and $reference_add_changes/$reference_add_n held-out clinical case leaders. None left the group or lost as much as $change_cut. Yet $control_add_up everyday controls and $control_reference_add_up clinical controls gained at least that much. A change that raises the probability broadly may be undesirable for less urgent situations. The controls were chosen for an existing group answer.",
+          "At strength $stronger the intervention $high_status both counts ($high_recovered/$everyday_add_n, $high_advantage/$everyday_add_n) and the control condition. It moved $high_entered leaders into the group. This is a secondary result. It cannot rescue the full-strength test. A follow-up would fix the strength before collecting fresh sentences and test whether the effect survives different training cases and random directions."
+        ],
+        [
+          "Adding zero reproduced the original distribution exactly on $zero_equal prompts, with maximum absolute error $zero_error. The separate historical screen agreed exactly on $prior_leaders leaders, $prior_starts sets of word probabilities and $prior_mass sums. The changed leader on $prior_mismatches was an exact tie here. The largest absolute sum difference was $prior_max. The copy experiment agreed on $copy_leaders leaders and $copy_mass sums, with maximum difference $copy_max. I use only changes measured against the baseline in this same experiment.",
+          "There was one random direction. We do not know how often another direction, training split or set of situations would give this result. A change learned from vocabulary could also reflect length or symptoms. These measurements end at a single word. They cannot tell us what the model would recommend in a reply."
+        ]
+      ],
+      "sources": "[Term directions](../../../data/exploratory/cs221m/steer_check.csv) give `case`, `arm` (frame), `layer`, `gap`, `remaining`, `random_remaining`, `recovery`, `advantage`, `seed` and `self_error`. Context keys `calibration_required` and `change_cut` give the term and warning thresholds. [Sentence directions](../../../data/exploratory/cs221m/steer.csv) give `case`, `arm`, `layer`, `strength`, `norm`, `random_norm`, `seed`, `self_error`, `clinical_mass`, `gap`, `recovery` and `advantage`. Fields with prefixes `base_`, `add_` and `random_` give `mass`, `starts`, `leader`, `in_group` and `tie`. [Base check](../../../data/exploratory/cs221m/base_check.csv) gives `case`, `arm`, `layer`, `gap`, `same`, `clean`, `corrupt`, `recovery`, `specific` and `self_error`. The context keys are `ratio_floor`, `ratio_gate`, `specific_gate` and `needed`. [State exchanges](../../../data/exploratory/cs221m/exchange.csv) give `case`, `arm`, `layer`, `direction`, `donor`, `mode`, `dst`, `src_same`, `source`, `target`, `same`, `clean` and `corrupt`. The last five also have `_leader`, `_group` and `_tie` fields. `gap`, `recovery`, `specific` and `predicted` give the contrasts and the proposed answer. [The selection code](../../../scripts/wording_circuits/lessons/exchange.py) reads the forward training counts only. Context keys include `upper_fit_layer`, `control_pass` and `change_cut`. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan."
+    },
     "07": {
       "status": "exploratory",
       "title": "Where does copying a state carry the wording difference?",
