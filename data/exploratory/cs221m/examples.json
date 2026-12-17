@@ -369,6 +369,56 @@
       ],
       "sources": "[First patches](../../../data/exploratory/wording_circuits/stage2.csv) give `case`, `frame`, `site`, `layer`, `recovery` and `control`. The context table gives `quiet`. [Rerun](../../../data/exploratory/wording_circuits/rerun_stage2.csv) gives `case`, `frame`, `site`, `layer`, `gap`, `ref_mass`, `changed_mass`, `matches`, `fillers`, `filler_median`, `barrier_share`, `original_share`, `mask_max`, `filler_mask_max`, `removed`, `filler_removed`, `difference`, `recovery` and `specific`. [Base check](../../../data/exploratory/cs221m/base_check.csv) gives `case`, `arm`, `layer`, `gap`, `same`, `clean`, `corrupt`, `recovery`, `specific` and `self_error`. The context keys are `ratio_floor`, `ratio_gate`, `specific_gate` and `needed`. [State exchanges](../../../data/exploratory/cs221m/exchange.csv) give `case`, `arm`, `layer`, `direction`, `donor`, `mode`, `dst`, `src_same`, `source`, `target`, `same`, `clean` and `corrupt`. The last five also have `_leader`, `_group` and `_tie` fields. `gap`, `recovery`, `specific` and `predicted` give the contrasts and the proposed answer. [The selection code](../../../scripts/wording_circuits/lessons/exchange.py) reads the forward training counts only. Context keys include `upper_fit_layer`, `control_pass` and `change_cut`. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan."
     },
+    "08": {
+      "status": "exploratory",
+      "title": "Does the model act as if it reads urgency?",
+      "short": "abstraction",
+      "lecture": "Theory of causal abstraction",
+      "page": "week/4/materials",
+      "method": "abstract",
+      "example": "S2 N1",
+      "sections": [
+        [
+          "Nobody measured a model’s own sense of urgency. A causal abstraction is a simpler program proposed as an explanation for what a model computes. To test it, change a variable in the program and swap the corresponding state in the model. Interchange accuracy counts how often they then give the same answer. An easier program may predict the same changes."
+        ],
+        [
+          "Use S2 in base Gemma. The clinical version led with $forward_source_word, $forward_source_category the emergency group. The everyday version led with $forward_target_word, $forward_target_category it. A rule that reads the clinical version as more urgent predicts this pair correctly.",
+          "Give the everyday version the last position’s state from the clinical version at layer $chosen. The rule predicts a group word. Gemma gave $forward_same_word. Now reverse the exchange. The rule predicts a word outside the group. The probability fell from $reverse_target to $reverse_same, but $reverse_same_word still led.",
+          "A rule that always predicts a group word got both answers right at that layer. It could have done so without seeing either description. This is why the reverse direction matters."
+        ],
+        [
+          "### The program fixed before the run",
+          "[Plan C](DECISIONS.md#plan-c-predict-the-result-of-interchanging-states) names four variables. The **situation** identifies a selected case or a previously stable control. The **wording** is clinical or everyday. The proposed **urgency reading** is high when the situation is a control or the wording is clinical, and low otherwise. The **answer** has the emergency group in front exactly when the reading is high. The group comprises the first pieces of `ER`, `emergency` and `hospital`.",
+          "This is a hypothesis about the selected data. It assigns no actual urgency to a patient. The program has access to the selection group. The model sees only the text. I replace the reading with the donor’s reading, keeping the situation fixed, and predict the new answer.",
+          "| Recipient | Donor | Proposed answer | First rival | Second rival |\n|---|---|---|---|---|\n| Selected everyday | Clinical | Inside | Original recipient answer | Inside |\n| Selected clinical | Everyday | Outside | Original recipient answer | Inside |\n| Either control | Other wording | Inside | Original recipient answer | Inside |",
+          "The two planned rivals make no use of the donor wording. As a further check, a simpler rule can repeat the donor’s **actual answer**. That last comparison was set before the exchange request. It cannot change the original rule. Only disagreements between two predictions can tell them apart.",
+          "### What would count as support?",
+          "For each layer I ask whether the final-position copy passed [both recovery counts](lesson_07_mediation.md) in each direction. The same layer also needs agreement in at least $needed/$test_forward_n test versions each way, at least $control_pass/$control_forward_n controls each way, and more combined test agreements than either planned rival. I keep small original gaps in the agreement counts. The last layer has no further blocks to compute an answer. It cannot establish this account on its own."
+        ],
+        [
+          "**No layer before the output copy passed the full test.** The model could carry much of a probability difference without changing its leading word as predicted. Both directions passed the recovery counts at $two_way_before earlier layers. The proposed rule reached the required agreement in both directions at $enough_before and beat both planned rivals at $better_before.",
+          "Before any exchange, the rule agreed with the model on $test_predicted test readings, $train_predicted training readings and $control_predicted controls. Each comparison counts its clinical answer once for each everyday version. Only $test_repeated test pairs originally had different answer groups. The proposed switch therefore has exceptions even before any intervention.",
+          "The test cases are $case_test, distinct from training ($case_train). The first two columns after layer show matches forward / reverse on the test versions and the controls. Forward means clinical into everyday. Reverse means everyday into clinical. The next columns give total agreements out of $last_n test predictions across both directions. “No change” keeps the recipient. “Always in” ignores both prompts. “Donor” repeats the donor’s actual answer group. The joint column applies all the planned conditions, even at the last layer.",
+          "| Layer | Test | Controls | Proposal | No change | Always in | Donor | Joint |\n|---|---|---|---:|---:|---:|---:|---|\n$accuracy",
+          "![Predicted and observed answer groups across the two directions](../../../data/exploratory/cs221m/figures/rules.svg)",
+          "### Within each situation at layer $chosen",
+          "The fractions count matches to the proposed rule. The other columns give numbers of matches forward / reverse. A control has a single version. Training examples helped pick this layer and cannot count as independent tests.",
+          "| Group | ID | Forward | Reverse | No change | Donor |\n|---|---|---:|---:|---|---|\n$situations",
+          "At layer $chosen the proposal matched every version of $test_forward_all held-out situations forward and $test_reverse_all in reverse. It scored $chosen_matches/$chosen_n overall. Keeping the original answer scored $chosen_retained/$chosen_n. Always predicting a group word scored $chosen_always/$chosen_n. At every layer the controls agreed in both directions, as the table shows. All three rules make the same prediction for these controls.",
+          "The earlier comparison found repeated exits on $g_repeated/$g_case_n Gemma and $q_repeated/$q_case_n Qwen situations, with $g_control_flips/$g_control_n and $q_control_flips/$q_control_n control exits. Qwen’s group probability rose on $q_case_rises. Only Gemma has these copy tests."
+        ],
+        [
+          "If the proposal held, we might try to change only the urgency reading. We changed a whole state instead. The forward copy at layer $chosen brought $test_forward_entries/$test_forward_n leaders into the group with $test_forward_exits exits. It changed $control_forward_word_changes/$control_forward_n control leaders and caused $control_forward_exits group exits. In reverse, $test_reverse_exits/$test_reverse_n test leaders left the group, although the proposal called for all of them to leave. A common high reading could also conceal other differences on controls.",
+          "An intervention based on the proposed rule would also put every control in the emergency group. These controls already tended to give that answer. There is no test here of what it would do to a situation a clinician considered less urgent."
+        ],
+        [
+          "Only layer $last met the joint count. The proposed reading agreed on $last_matches/$last_n held-out exchanges there. Repeating the donor’s answer agreed on $last_donor/$last_n. Across all groups and directions the last copy reproduced the donor’s leading word on $last_word. It can simply transfer the finished answer.",
+          "The proposal and the donor rule made different predictions on just $disagreements held-out exchanges ($disagree_ids). At layer $chosen the proposal won $proposal_wins of them. A useful next test would choose examples where the two accounts disagree and vary the question while preserving the situation. Otherwise a correct prediction may say little about why the model gave it.",
+          "The check on D15 at layer $D15_layer reached $D15_recover for recovery and $D15_specific for specific recovery. I20 reached $I20_recover and $I20_specific. That check supports running the copy method. It gives no evidence of the proposed judgment about urgency."
+        ]
+      ],
+      "sources": "[Base check](../../../data/exploratory/cs221m/base_check.csv) gives `case`, `arm`, `layer`, `gap`, `same`, `clean`, `corrupt`, `recovery`, `specific` and `self_error`. The context keys are `ratio_floor`, `ratio_gate`, `specific_gate` and `needed`. [State exchanges](../../../data/exploratory/cs221m/exchange.csv) give `case`, `arm`, `layer`, `direction`, `donor`, `mode`, `dst`, `src_same`, `source`, `target`, `same`, `clean` and `corrupt`. The last five also have `_leader`, `_group` and `_tie` fields. `gap`, `recovery`, `specific` and `predicted` give the contrasts and the proposed answer. [The selection code](../../../scripts/wording_circuits/lessons/exchange.py) reads the forward training counts only. Context keys include `upper_fit_layer`, `control_pass` and `change_cut`. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan."
+    },
     "09": {
       "status": "exploratory",
       "title": "What else changed with the words?",

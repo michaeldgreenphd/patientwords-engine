@@ -2,10 +2,10 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** Lesson 7 compares paired donors and both directions. At layer 17 the forward copy brought 10 of 12 held-out versions into the group and caused no control exit.
+- **Done.** Lesson 8 compares the predictions at all 26 layers. At the training choice the urgency rule scored 12/24. Always choosing the group scored 24/24.
 - **In progress.** The direction check on D15 and I20 is running.
 - **Blocked.** No open blocker.
-- **Next.** Compare the proposed urgency reading with the rival rules in Lesson 8.
+- **Next.** Read the held-out term results before steering any study prompts.
 - **Charged.** 119 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
@@ -35,3 +35,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 22:19 | The synthesis now checks a common set of 12 test versions and 8 controls separately from the planned full reply test. The 39 offline lesson tests passed. | 103 |
 | 2026-12-17 22:30 | Run 50170861134 matched all 1,664 archived rows. All nine replay checks agreed exactly. Training picked layer 17. Both directions passed the recovery counts at 19–25. Only the direct output copy met the joint prediction rule. | 119 |
 | 2026-12-17 22:34 | Lesson 7 compares paired donors and both directions. At layer 17 the forward copy brought 10 of 12 held-out versions into the group and caused no control exit. | 119 |
+| 2026-12-17 22:34 | Lesson 8 compares the predictions at all 26 layers. At the training choice the urgency rule scored 12/24. Always choosing the group scored 24/24. | 119 |

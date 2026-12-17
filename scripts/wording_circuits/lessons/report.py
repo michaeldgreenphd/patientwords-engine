@@ -11,6 +11,7 @@ from ..emergency import sync
 from . import PAGES, ROOT, mediation, decoding, behavior, causal, figures, freeze, historical, load, synthesis
 
 BUILDERS = {
+    "abstract": mediation.study,
     "mediation": mediation.combined,
     "classify": decoding.summarize,
     "behavior": behavior.replies,
@@ -79,6 +80,8 @@ def build(check: bool) -> None:
         sync(ROOT / "figures/probes.svg", figures.predictions(load("probe")), check)
     if "07" in entries:
         sync(ROOT / "figures/transfer.svg", figures.exchanges(load("exchange"), False), check)
+    if "08" in entries:
+        sync(ROOT / "figures/rules.svg", figures.exchanges(load("exchange"), True), check)
     for index, lesson in entries.items():
         path = PAGES / f"lesson_{index}_{lesson['short']}.md"
         details = BUILDERS[lesson["method"]]()

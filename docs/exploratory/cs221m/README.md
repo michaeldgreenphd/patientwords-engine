@@ -21,3 +21,5 @@ Read [Lesson 9 on the choice of comparisons](lesson_09_counterfactuals.md) first
 [Lesson 4](lesson_04_probes.md) compares the wording and answer classifiers with length, shuffled labels, an arbitrary task and a selection rule.
 
 [Lesson 7](lesson_07_mediation.md) tests both directions of a state exchange, including other donors and controls.
+
+[Lesson 8](lesson_08_abstraction.md) tests an explanation based on urgency against simpler rules for choosing a word.
