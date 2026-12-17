@@ -2,10 +2,10 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** The exchange tests passed offline. Plans D and E fixed the training direction, sham controls and public dictionary checks.
-- **In progress.** The reply job is running. All later stages still need hosted method checks.
-- **Blocked.** No feature can be named unless the dictionary check and fit both pass.
-- **Next.** Collect complete replies, then run the base model check.
+- **Done.** The steering and reconstruction code passed 25 lesson tests on fixed examples and fake models.
+- **In progress.** The complete-reply job is generating. No steering or dictionary measurement has run.
+- **Blocked.** Later studies require successful method checks.
+- **Next.** Check the returned replies against their archive and score each transition.
 - **Charged.** 5 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
@@ -18,3 +18,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 20:33 | Lesson 2 compares the last layers with the output and shows the close calls on S4 and C4. | 5 |
 | 2026-12-17 20:39 | Plans B and C fixed the split, comparison tasks, copying rules, two rival predictions and training-only layer selection. The probe tests passed offline. | 5 |
 | 2026-12-17 20:44 | The exchange tests passed offline. Plans D and E fixed the training direction, sham controls and public dictionary checks. | 5 |
+| 2026-12-17 20:48 | The steering and reconstruction code passed 25 lesson tests on fixed examples and fake models. | 5 |

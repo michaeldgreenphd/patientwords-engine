@@ -22,7 +22,7 @@ from ..request import OVERHEAD
 from ..smoke import load as load_base
 from ..smoke import peak_kib
 from ..worker import save
-from . import ROOT, STUDY, calibration, dialogue, exchange, inputs, load, probes
+from . import ROOT, STUDY, calibration, dialogue, dictionary, exchange, inputs, load, probes, scope, steer
 
 BRANCH = "astra/cs221m-lessons"
 BUDGET = 600
@@ -41,6 +41,10 @@ class Stage:
 
 PAIR = ("case", "arm")
 STAGES = {
+    "scope_check": Stage(65, scope.CHECK, PAIR, calibration.ordered, scope.check_calibration),
+    "scope_fit": Stage(50, scope.FIELDS, PAIR, scope.ordered, scope.validate),
+    "steer_check": Stage(40, steer.CHECK, PAIR, steer.check_order, steer.validate_check),
+    "steer": Stage(100, steer.FIELDS, steer.KEYS, steer.ordered, steer.validate),
     "exchange": Stage(150, exchange.FIELDS, exchange.KEYS, exchange.planned, exchange.validate),
     "base_check": Stage(55, calibration.FIELDS, PAIR, calibration.ordered, calibration.check),
     "probe_check": Stage(35, probes.FIELDS, probes.KEYS, lambda: probes.ordered(True), probes.validate),
@@ -90,6 +94,12 @@ def validate(stage: str, rows: list[Row]) -> bool:
     if len(expected) != len(set(expected)) or actual != expected[:len(actual)]:
         raise ValueError("Measurements must follow the fixed order without duplicates")
     spec.check(rows)
+    if stage == "scope_fit" and rows:
+        scope.metadata(existing("scope_check") + rows)
+    if stage == "steer" and rows:
+        layer, _ = exchange.choose(existing("exchange"))
+        if any(int(r["layer"]) != layer for r in rows):
+            raise ValueError("Direction at an unplanned layer")
     return len(rows) == len(expected)
 
 
@@ -98,6 +108,18 @@ def prerequisite(stage: str) -> None:
         prior = existing("base_check")
         if not validate("base_check", prior) or not calibration.passes(prior):
             raise ValueError("The base model must recover D15 first")
+    if stage == "scope_fit":
+        prior = existing("scope_check")
+        if not validate("scope_check", prior) or not calibration.passes(prior, dictionary.LAYER):
+            raise ValueError("Rebuilt donors must pass on D15")
+    if stage in ("steer_check", "steer"):
+        grid = existing("exchange")
+        validate("exchange", grid)
+        exchange.choose(grid)
+    if stage == "steer":
+        prior = existing("steer_check")
+        if not validate("steer_check", prior) or not steer.passes(prior):
+            raise ValueError("The fitted direction must recover held-out D15 examples")
     if stage == "probe":
         prior = existing("probe_check")
         if not validate("probe_check", prior) or not probes.passes(prior):
@@ -136,6 +158,16 @@ def measurements(stage: str, model: Any, tokenizer: Any, stats: Row) -> Iterator
         yield from calibration.measure(model, tokenizer, remaining, stage == "it_check")
     elif stage in ("probe_check", "probe"):
         yield from probes.measure(model, tokenizer, remaining, existing(stage), stage == "probe_check")
+    elif stage in ("scope_check", "scope_fit"):
+        book = dictionary.fetch(existing("scope_check"), stats)
+        if stage == "scope_check":
+            yield from scope.calibrate(model, tokenizer, remaining, book)
+        else:
+            yield from scope.measure(model, tokenizer, remaining, existing(stage), book)
+    elif stage == "steer_check":
+        yield from steer.check_method(model, tokenizer, remaining, existing(stage))
+    elif stage == "steer":
+        yield from steer.measure(model, tokenizer, remaining, existing(stage), existing("exchange"))
     elif stage == "exchange":
         yield from exchange.measure(model, tokenizer, remaining, existing(stage), stats)
     elif stage == "restate":

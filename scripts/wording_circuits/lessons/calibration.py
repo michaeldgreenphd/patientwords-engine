@@ -105,11 +105,11 @@ def measure(model: Any, tokenizer: Any, remaining: list[tuple[str, str]], native
                        donor=donor(f), gap=gap, self_error=error, **values, **effects("KL", gap, None, **values))
 
 
-def check(rows: list[Row]) -> None:
+def check(rows: list[Row], layer: int = 0) -> None:
     for row in rows:
         gap = float(row["gap"])
         values = {k: float(row[k]) for k in ("same", "clean", "corrupt")}
-        if (int(row["layer"]) != 0 or int(row["donor"]) != donor(int(row["arm"]))
+        if (int(row["layer"]) != layer or int(row["donor"]) != donor(int(row["arm"]))
                 or row["same_pos"] != row["ref_pos"]
                 or any(int(row[k]) < 0 for k in FIELDS[1:6])
                 or not all(0 <= v < math.inf for v in (gap, *values.values(), float(row["self_error"])))):
@@ -121,8 +121,8 @@ def check(rows: list[Row]) -> None:
             raise ValueError("Invalid recovery calculation")
 
 
-def passes(rows: list[Row]) -> bool:
-    check(rows)
+def passes(rows: list[Row], layer: int = 0) -> bool:
+    check(rows, layer)
     if [(r["case"], str(r["arm"])) for r in rows] != ordered():
         return False
     sample = [r for r in rows if r["case"] == CASES[0]]
