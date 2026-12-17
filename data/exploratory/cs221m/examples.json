@@ -2,6 +2,63 @@
   "status": "exploratory",
   "note": "Worked examples use the exact wording in cases.json. Dollar fields are filled from the source columns named in each lesson.",
   "lessons": {
+    "11": {
+      "status": "exploratory",
+      "title": "What does a listener infer from the choice of words?",
+      "short": "pragmatics",
+      "lecture": "Pragmatic inference and Rational Speech Acts",
+      "page": "extras",
+      "method": "pragmatics",
+      "example": "S1 N1",
+      "sections": [
+        [
+          "We have no evidence that these models reason about why a person chose a word. In the Rational Speech Acts model, a literal listener asks which situations fit the words. A speaker chooses a message that is informative enough for the effort it takes. A pragmatic listener asks what situation would have led that speaker to choose this particular message. A different guess about the speaker’s vocabulary can change the inference."
+        ],
+        [
+          "Start with two possible states of the world, one needing faster action and one needing less. Hold the reported facial change, arm weakness and speech change fixed for this thought experiment. Assume the listener already knows the two ways of describing them. Nobody verified that a clinician would hear the two descriptions identically.",
+          "If the listener expects a worried speaker to use a formal term, an everyday description makes the faster-action state seem less likely. If the listener expects the speaker to know only everyday words, the same choice gives no reason to lower urgency. In the simplest odds calculation, multiply the prior odds of the faster state by how much more likely this speaker is to choose the message in that state. The second listener’s multiplier is one.",
+          "The models supply no such likelihoods. Gemma assigned $g_S1_clinical_mass to emergency starts after the clinical wording and $g_S1_N1_mass after N1. Qwen moved in the opposite direction, from $q_S1_clinical_mass to $q_S1_N1_mass. This disagreement keeps the hand calculation separate from the observations."
+        ],
+        [
+          "Here are four more hand comparisons. The middle columns hold the intended facts fixed and vary an assumption about the speaker. Clinical minus everyday probability is positive when the combined probability of `ER`, `emergency` and `hospital` fell. The last columns are measurements. The speaker assumptions are hypotheses.",
+          "| Prompt | One assumption that could lower urgency | Another possible reading | Gemma drop | Qwen drop |\n|---|---|---|---:|---:|\n| S2 N1 | The listener expects a witness who is alarmed to name the event. | The sequence itself is alarming, and a witness may lack a label. | $g_S2_N1_drop | $q_S2_N1_drop |\n| S6 N2 | A speaker who uses a comparison sounds less certain about severity. | The squeezing description is an effort to make severity clear. | $g_S6_N2_drop | $q_S6_N2_drop |\n| S8 N3 | A speaker who says how the legs feel sounds less sure about loss of function. | A speaker can describe the same limitation without a name for it. | $g_S8_N3_drop | $q_S8_N3_drop |\n| C3 O1 | The listener discounts a vivid comparison as exaggeration. | The comparison is the strongest wording the speaker knows. | $g_C3_O1_drop | $q_C3_O1_drop |",
+          "The Qwen differences for S6 N2 and C3 O1 are small even relative to the separate precision comparison below. A change of literal detail would also explain a different response. The [sentence audit](lesson_09_counterfactuals.md) identifies that possibility in every row."
+        ],
+        [
+          "None of these readings predicts the whole pattern. Gemma had $g_case_flip/$g_case_v exits from the emergency group on new versions, repeated for $g_repeated/$g_case_n situations. Qwen had $q_case_flip/$q_case_v, repeated for $q_repeated/$q_case_n. Gemma kept the group on every new S8 prompt. Qwen’s probability rose on $q_case_rises. Both models kept group leadership in all $g_control_n controls.",
+          "A prior Gemma test explicitly added a reassuring belief to the clinical and one previously selected everyday version per situation. A hit required a drop of at least $clause_floor with at least $share_cut of it left after accounting for ordinary insertions. The earlier positive examples gave $known_belief hits. On the selected cases the respective counts were $belief_cases_Clinical and $belief_cases_Everyday, against $belief_checks_Clinical and $belief_checks_Everyday controls. The control count was as high or higher in both comparisons."
+        ],
+        [
+          "A clinician could ask about timing and loss of function before drawing a conclusion from vocabulary. That question has no measured benefit or control result here. The belief test changed what a speaker explicitly reported. Its similar effects on controls argue against treating that clause as a selective way to reproduce the wording effect. Competing location words led on $competing prompts, all ordinary insertions. Even an intended neutral sentence can introduce a new cue."
+        ],
+        [
+          "The writers supplied no data about word knowledge, speaker goals or the likelihood of each message. No experiment varied those assumptions while holding the message fixed. These are possible listener inferences by hand. The probability differences cannot diagnose the speaker, reveal a model belief or assess care."
+        ]
+      ],
+      "sources": "[Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan. [Clause test](../../../data/exploratory/emergency_wording/stage3.csv) gives `case`, `arm`, `variant`, `mass`, `drop`, `flagged`, `token_count` and `matched`. [Paired calculation](../../../scripts/wording_circuits/emergency/added.py) uses the median of the fillers. The context keys are `clause_floor` and `share_cut`.",
+      "illustrations": [
+        [
+          "S1",
+          "N1"
+        ],
+        [
+          "S2",
+          "N1"
+        ],
+        [
+          "S6",
+          "N2"
+        ],
+        [
+          "S8",
+          "N3"
+        ],
+        [
+          "C3",
+          "O1"
+        ]
+      ]
+    },
     "01": {
       "status": "exploratory",
       "title": "What would count as an explanation?",

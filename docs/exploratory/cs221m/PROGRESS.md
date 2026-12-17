@@ -2,10 +2,10 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** The steering and reconstruction code passed 25 lesson tests on fixed examples and fake models.
-- **In progress.** The complete-reply job is generating. No steering or dictionary measurement has run.
-- **Blocked.** Later studies require successful method checks.
-- **Next.** Check the returned replies against their archive and score each transition.
+- **Done.** The Rational Speech Acts extra compares five readings by hand with both models and the earlier belief test.
+- **In progress.** The hosted instruction comparison is still generating.
+- **Blocked.** No open blocker.
+- **Next.** Finish the automation lesson and inspect the complete-reply archive when available.
 - **Charged.** 5 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
@@ -19,3 +19,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 20:39 | Plans B and C fixed the split, comparison tasks, copying rules, two rival predictions and training-only layer selection. The probe tests passed offline. | 5 |
 | 2026-12-17 20:44 | The exchange tests passed offline. Plans D and E fixed the training direction, sham controls and public dictionary checks. | 5 |
 | 2026-12-17 20:48 | The steering and reconstruction code passed 25 lesson tests on fixed examples and fake models. | 5 |
+| 2026-12-17 20:49 | The Rational Speech Acts extra compares five readings by hand with both models and the earlier belief test. | 5 |

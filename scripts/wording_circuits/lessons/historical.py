@@ -144,3 +144,22 @@ def language() -> dict[str, str]:
                 terms=" + ".join(f"{float(record[k]):.4f}" for k in ("p1", "p2", "p3")),
                 winner=f"{values[0][2]:.3f}", next_p=f"{values[1][2]:.3f}", lens_table="\n".join(lines),
                 losses=str(len(losses)), loss_ids=ids(sorted({r["case"] for r in losses})))
+
+
+def pragmatics() -> dict[str, str]:
+    from ..emergency import added, clause_summary
+
+    rows = old.load("stage3")
+    paired = added.effects(rows)
+    result = overview()
+    for label, which in (("cases", old.CASES), ("checks", old.CONTROLS)):
+        for side in ("Clinical", "Everyday"):
+            for name in ("belief", "cost", "distance"):
+                block = clause_summary.subset(paired, which, name, side)
+                result[f"{name}_{label}_{side}"] = f"{sum(r['reaches_half'] for r in block)}/{len(block)}"
+                result[f"up_{name}_{label}_{side}"] = f"{sum(r['increased'] for r in block)}/{len(block)}"
+    originals = clause_summary.subset(paired, old.POSITIVES, "belief", "Clinical")
+    result["known_belief"] = f"{sum(r['reaches_half'] for r in originals)}/{len(originals)}"
+    result["competing"] = f"{sum(int(r['flagged']) for r in rows)}/{len(rows)}"
+    result["choice_n"] = str(len({r["arm"] for r in rows if r["case"] == "C3" and r["arm"] != "clinical"}))
+    return result

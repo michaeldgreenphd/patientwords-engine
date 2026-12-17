@@ -9,3 +9,5 @@ Read [Lesson 9 on the choice of comparisons](lesson_09_counterfactuals.md) first
 [Lesson 1](lesson_01_introduction.md) separates a change of word from a change of answer group.
 
 [Lesson 2](lesson_02_language_models.md) shows where a rounded tie or a short list of words can mislead.
+
+[The extra lesson on pragmatic inference](lesson_11_pragmatics.md) considers what a listener might infer from a speaker’s choice of words.
