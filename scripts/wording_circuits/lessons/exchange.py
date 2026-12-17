@@ -101,6 +101,26 @@ def validate(rows: list[Row]) -> None:
                 raise ValueError("Wrong exchange recovery")
 
 
+def crosscheck(model: Any, trial: Trial, ids: list[int], notes: Row, mode: str) -> bool:
+    """The original comparison covers a diagonal. Check every donor at each fixed layer."""
+    layers = [0, 12, 25]
+    checks: list[Row] = []
+    notes[mode + "_grid"] = checks
+    try:
+        for layer, batch in predictions(model, trial, layers, mode):
+            for j, label in enumerate(DETAILS[2:]):
+                expected = trial.individual(model, layer, j).exp()
+                actual = batch[j].exp()
+                error = (actual - expected).abs().max().item()
+                change = abs(sum(actual[ids[:3]].tolist()) - sum(expected[ids[:3]].tolist()))
+                checks.append(dict(layer=layer, donor=label, probability_error=error, readout_error=change))
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, AssertionError) as error:
+        notes[mode + "_failure"] = type(error).__name__
+        return False
+    return ([(c["layer"], c["donor"]) for c in checks] == [(i, d) for i in layers for d in DETAILS[2:]]
+            and all(c["probability_error"] <= 1e-4 and c["readout_error"] <= 1e-4 for c in checks))
+
+
 def speed_check(model: Any, trial: Trial, ids: list[int], notes: Row) -> str:
     """Compare each proposed shortcut with a full, single, unbatched intervention."""
     import torch
@@ -108,14 +128,14 @@ def speed_check(model: Any, trial: Trial, ids: list[int], notes: Row) -> str:
     read = Readout(model, {})
     read.selected = ids[:3]
     ref = trial.sources[0].logp
-    if prefix_check(model, trial, read, ref, notes):
+    if prefix_check(model, trial, read, ref, notes) and crosscheck(model, trial, ids, notes, "prefix"):
         return "prefix"
     try:
         result = compare(model, trial, read, ref, torch.cat)
     except (AttributeError, RuntimeError, ValueError, TypeError, AssertionError) as exc:
         result = dict(enabled=False, reason=type(exc).__name__)
     notes["whole"] = result
-    return "whole" if result["enabled"] else "individual"
+    return "whole" if result["enabled"] and crosscheck(model, trial, ids, notes, "whole") else "individual"
 
 
 def predictions(model: Any, trial: Trial, layers: list[int], mode: str) -> Iterator[tuple[int, Any]]:

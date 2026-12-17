@@ -69,3 +69,32 @@ def test_fake_hooked_model_reads_every_layer_at_one_forward() -> None:
             return SimpleNamespace(float=lambda: 4)
 
     assert states.capture(FakeHookedModel(), 7) == (4, [residual(i) for i in range(26)])
+
+
+def test_layer_runs_stop_at_gaps_and_the_shortcut_counts_controls() -> None:
+    from scripts.wording_circuits.lessons import comparisons, decoding
+
+    assert comparisons.span([6, 2, 1, 7, 8, 7, 10, 11, 12], 3) == "6–8, 10–12"
+    assert comparisons.span([2, 4, 5], 3) == "none"
+    assert comparisons.span([]) == "none"
+    rows = [dict(case=case, arm=arm, in_group=value) for case, arm, value in [
+        ("S2", "clinical", 1), ("S2", "N1", 0), ("S2", "N2", 1), ("C1", "O1", 1)]]
+    assert decoding.shortcut(rows) == dict(shortcut="3/4", shortcut_ba="0.833", shortcut_errors="S2 N2")
+
+
+def test_balanced_accuracy_must_beat_the_control_at_the_same_layer() -> None:
+    import json
+
+    from scripts.wording_circuits.lessons.decoding import curve
+
+    sample = []
+    for layer in (0, 1):
+        for y in (0, 1):
+            score = 1 if y else -1
+            scores = {task: dict(length=1, score=1 if layer and task == "arbitrary" else score, shuffled="1"*100)
+                      for task in linear.TASKS}
+            sample.append(dict(layer=layer, results=json.dumps(scores), wording=y, arbitrary=y, in_group=y))
+    stats = curve(sample)
+    for task in linear.TASKS[:2]:
+        assert not stats[0][task]["meets"] and stats[1][task]["meets"]
+        assert stats[1][task]["correct"] == 2

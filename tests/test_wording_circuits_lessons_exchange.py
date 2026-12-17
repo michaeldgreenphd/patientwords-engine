@@ -74,3 +74,40 @@ def test_test_and_reverse_results_cannot_choose_a_layer() -> None:
     assert exchange.choose(rows) == (7, True)
     with pytest.raises(ValueError, match="Incomplete"):
         exchange.choose([r for r in rows if r["layer"] != "1"])
+
+
+def test_speed_check_rejects_one_bad_donor_away_from_diagonal(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Vector:
+        def __init__(self, value: float = 0.2):
+            self.value = value
+
+        def __sub__(self, other: Any) -> Any:
+            return Vector(abs(self.value - other.value))
+
+        def exp(self) -> Any:
+            return self
+
+        abs = max = exp
+
+        def item(self) -> float:
+            return self.value
+
+        def __getitem__(self, ids: list[int]) -> Any:
+            assert ids == [0, 2, 3]
+            return self
+
+        def tolist(self) -> list[float]:
+            return [self.value] * 3
+
+    class FakeTrial:
+        def individual(self, model: Any, layer: int, j: int) -> Vector:
+            return Vector()
+
+    batch = {i: [Vector() for j in range(3)] for i in (0, 12, 25)}
+    monkeypatch.setattr(exchange, "predictions", lambda *args: batch.items())
+    notes: Row = {}
+    assert exchange.crosscheck(None, FakeTrial(), [0, 2, 3, 4], notes, "whole")
+    assert len(notes["whole_grid"]) == 9
+    # The per-side maximum still passes. The sum over the group fails.
+    batch[0][2] = Vector(0.20006)
+    assert not exchange.crosscheck(None, FakeTrial(), [0, 2, 3, 4], notes, "whole")

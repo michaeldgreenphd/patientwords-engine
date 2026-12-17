@@ -2,10 +2,10 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** Lesson 5 compares direct attention to words about access with attention to equally long additions.
-- **In progress.** The hosted reply comparison is running.
+- **Done.** The probe summaries and the nine replay comparisons passed offline checks with the other lesson tests.
+- **In progress.** The full replies are still running.
 - **Blocked.** No open blocker.
-- **Next.** Check reply endings, the phrase rule and changes in both control versions.
+- **Next.** Check and archive the replies, then start the base model check.
 - **Charged.** 5 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
@@ -22,3 +22,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 20:49 | The Rational Speech Acts extra compares five readings by hand with both models and the earlier belief test. | 5 |
 | 2026-12-17 20:50 | Lesson 10 reproduces the failed automatic ranking and contrasts it with copies at the term. | 5 |
 | 2026-12-17 20:57 | Lesson 5 compares direct attention to words about access with attention to equally long additions. | 5 |
+| 2026-12-17 20:59 | The probe summaries and the nine replay comparisons passed offline checks with the other lesson tests. | 5 |

@@ -135,3 +135,11 @@ Estimate about 144 passes and 10–50 minutes for the check with a 65-minute wor
 ### Implementation checks before Plans D and E
 
 The dictionary check also copies each original term state back into itself. This adds 24 passes to the 144 estimated in Plan E and requires the same 0.0001 tolerance as the base check. The worker limit stays 65 minutes. The dictionary code computes the variation around the mean using squared distances between prompts, so the fit can be checked without storing a table of hidden coordinates. It rejects a change in training states on resume. The steering code uses the ordinary forward pass and a separate pass at zero strength on each target.
+
+### Reporting decisions before the base requests
+
+The original speed comparison checks one donor at each of three layers. I kept that first comparison and added all nine combinations before admitting either faster method. A failure sends the worker to the next method. I count elapsed time even when a test fails. The unmodified read for copying uses the exponential of log probabilities. The probe and direction studies use probabilities directly. Both read the scores in float32. I will compare the readings without rounding.
+
+For the classifier example I chose S2 N1 again because the two Gemma prompt lengths agree. I will show the last layer, the entire sequence of scores and a rule that uses the selection groups alone. I will show both the successes at individual layers and the runs of consecutive layers. I will not pick a best layer after scoring the held-out labels.
+
+For the copying and steering lessons I will use the same held-out illustration and the layer chosen on training data. For interchanges I will also show the final layer. I count a lost group leader as a warning about the intervention even if the total probability rises. No such change establishes harm to a patient.

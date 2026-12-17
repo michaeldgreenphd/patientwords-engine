@@ -127,3 +127,55 @@ def blocked() -> str:
               for cid, v in groups(next(iter(labels.values()))).items()]
     f.text(25, 497, "Usable frames in each window · " + " and ".join(totals) + ". The windows can interact.", 21, MUTED)
     return f.svg()
+
+
+def trace(f: Figure, layers: list[int], values: list[float], base: int, label: str, color: str,
+          marks: list[bool] | None = None, scale: int = 110, denominator: int = 1) -> None:
+    """One directly named series. Keep every panel on the same zero-to-full scale."""
+    f.text(25, base - scale/2 + 9, label, 24, color, bold=True)
+    f.text(226, base-scale+7, str(denominator), 18, MUTED, "end", mono=True)
+    f.text(226, base+6, "0", 18, MUTED, "end", mono=True)
+    f.line(241, base-scale, 241, base)
+    previous = None
+    for j, (layer, value) in enumerate(zip(layers, values, strict=True)):
+        x = 258 + 665 * (layer - layers[0]) / (layers[-1] - layers[0])
+        y = base - scale*value/denominator
+        if previous is not None:
+            f.line(*previous, x, y, color, 2)
+        f.point(x, y, color, 5, hollow=marks is not None and not marks[j])
+        previous = x, y
+    text = str(int(values[-1])) if denominator > 1 else f"{values[-1]:.3f}"
+    f.text(1045, base - scale/2 + 9, text, 23, color, "end", True, True)
+
+
+def axis(f: Figure, layers: list[int], y: int) -> None:
+    f.text(25, y, "Layer", 22, MUTED)
+    for v in layers:
+        if v % 5 == 0 or v in (layers[0], layers[-1]):
+            x = 258 + 665 * (v - layers[0]) / (layers[-1] - layers[0])
+            f.text(x, y, str(v), 21, MUTED, "middle", mono=True)
+
+
+def predictions(rows: list) -> str:
+    from . import decoding
+
+    stats = decoding.curve(rows)
+    layers = sorted(stats)
+    sample = [r for r in rows if int(r["layer"]) == layers[-1]]
+    cases = ", ".join(dict.fromkeys(r["case"] for r in sample))
+    words = [r["leader"].strip() for r in sample if r["case"] == "S2" and r["arm"] in ("clinical", "N1")]
+    f = Figure("What can a classifier read at the last position?",
+               "Balanced accuracy, from zero to one, on test sentences. Filled circles in the first two rows "
+               "meet all comparisons. The bottom row uses an arbitrary label for each sentence.", 636)
+    f.text(25, 87, f"Gemma · {len(sample)} prompts from {cases}", 23, MUTED)
+    f.text(25, 123, "Balanced accuracy · Filled points on the first two lines pass every comparison.", 22)
+    f.text(1045, 123, "Final", 20, MUTED, "end", mono=True)
+    for j, (task, label, color) in enumerate((("wording", "Wording", NEW), ("output", "Answer", INK),
+                                              ("arbitrary", "Arbitrary", OLD))):
+        values = [stats[i][task]["balanced"] for i in layers]
+        marks = [stats[i][task].get("meets", False) for i in layers]
+        trace(f, layers, values, 266 + j*137, label, color, marks, scale=103)
+    axis(f, layers, 578)
+    f.text(25, 617, f"S2 · The leading word changed from ‘{words[0]}’ to ‘{words[1]}’ on N1. "
+           "Only the answer task uses that word.", 21, MUTED)
+    return f.svg()
