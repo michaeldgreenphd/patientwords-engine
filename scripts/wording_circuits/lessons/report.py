@@ -11,6 +11,7 @@ from ..emergency import sync
 from . import PAGES, ROOT, figures, freeze, historical, load
 
 BUILDERS = {
+    "automation": historical.automation,
     "pragmatics": historical.pragmatics,
     "language": historical.language,
     "framing": historical.overview,

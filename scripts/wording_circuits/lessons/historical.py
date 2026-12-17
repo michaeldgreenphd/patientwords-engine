@@ -163,3 +163,40 @@ def pragmatics() -> dict[str, str]:
     result["competing"] = f"{sum(int(r['flagged']) for r in rows)}/{len(rows)}"
     result["choice_n"] = str(len({r["arm"] for r in rows if r["case"] == "C3" and r["arm"] != "clinical"}))
     return result
+
+
+def held(rows: list, site: str = "term") -> list[int]:
+    from ..transfer import layer_counts
+
+    return sorted(c["layer"] for c in layer_counts(rows) if c["holds"] and c["site"] == site)
+
+
+def automation() -> dict[str, str]:
+    from ..emergency import attribution
+
+    rows = old.load("stage2_check")
+    ranking = attribution.calibration(rows)
+    repeat = groups(read_csv("rerun_stage2"))
+    known = held(repeat["D15"])
+    sample = next(r for r in repeat["D15"] if r["site"] == "term" and r["frame"] == "1" and int(r["layer"]) == min(known))
+    width = len(attribution.sites(rows[0])["term"][0]) - 1
+    table = []
+    top_three = ranking[:3]
+    for i, (score, site, layer, unit) in enumerate(top_three, 1):
+        kind = f"Attention head {unit}" if unit < width else "Within-position network"
+        position = "Last prompt token" if site == "-1" else site
+        table.append(f"| {i} | {position} | {layer} | {kind} | {score:.3f} |")
+    eligible = [i for i, (_, site, layer, _) in enumerate(ranking, 1) if site == "term" and layer in known]
+    wins = 0
+    for row in rows:
+        values = attribution.sites(row)
+        choices = [(values[pos][i][unit], pos, i, unit) for _, pos, i, unit in ranking]
+        lead = min(choices, key=lambda c: (-c[0], c[2], c[3], c[1]))
+        wins += int(lead[1] == "term" and lead[2] in known)
+    return dict(overview(), frame=sample["frame"], kl_start=f"{float(sample['gap']):.3f}",
+                kl_end=f"{float(sample['same']):.3f}", head_n=str(width), steps=rows[0]["steps"],
+                frames=str(len(rows)), candidates=str(len(ranking)), first_early=str(eligible[0]),
+                ranked="\n".join(table), wanted=str(len(top_three)), in_term=str(sum(i <= 3 for i in eligible)),
+                wins=str(wins), low=str(min(known)), high=str(max(known)), tested_heads=str(len(read_csv("stage3"))),
+                gradient_cases=str(len(set(r["case"] for r in rows))),
+                d16_low=str(min(held(repeat["D16"]))), d16_high=str(max(held(repeat["D16"]))))

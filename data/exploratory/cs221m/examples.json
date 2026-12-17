@@ -2,6 +2,41 @@
   "status": "exploratory",
   "note": "Worked examples use the exact wording in cases.json. Dollar fields are filled from the source columns named in each lesson.",
   "lessons": {
+    "10": {
+      "status": "exploratory",
+      "title": "Can a search find a mechanism we already know?",
+      "short": "automation",
+      "lecture": "Automated causal interpretability",
+      "page": "week/5/materials",
+      "method": "automation",
+      "example": "D15",
+      "sections": [
+        [
+          "The earlier automatic search failed its own check. An automated search proposes which parts of a model might perform a named step. It may learn which coordinates to keep, or rotate the coordinates so that the information of interest lies in a smaller set. The test asks whether changing those coordinates changes the intended answer while leaving unrelated facts intact. A good score on the first question can coexist with damage on the second."
+        ],
+        [
+          "D15 trades an ambiguous everyday label for a specific diagnosis. The known effect is a difference in predictions, with a real risk that the meaning also changed. On frame $frame the difference across the whole next-token distribution measured $kl_start in natural logarithm units. Copying the last clinical term token’s running state into the everyday version at layer $low reduced it to $kl_end. Here the difference is Kullback–Leibler divergence, the average log probability ratio weighted by the clinical prediction.",
+          "If a ranking identifies where that difference is carried, the earlier plan expected its leading candidates at the term. A score that mostly responds near the final answer could be useful for another question. It fails this one."
+        ],
+        [
+          "The earlier package estimated the influence of a component by combining its change between prompts with the sensitivity of later parts to that change. An attention head reads information across positions. A small network in each block transforms information at one position. The search considered $head_n heads and the within-position network at each eligible layer and position. It averaged sensitivities at $steps intermediate points between the two inputs.",
+          "The method is called edge attribution patching with integrated gradients. An edge here is a connection carrying an internal value. The calculation estimates effects along a path between inputs. It does not actually substitute each candidate and observe what happens. The scores below are signed estimates, outside the probability scale.",
+          "| Rank | Position | Layer | Component | Mean score |\n|---|---|---:|---|---:|\n$ranked"
+        ],
+        [
+          "Across $frames frames of $gradient_cases term pair the signed ranking covered $candidates eligible sites. Of the first $wanted, $in_term were at the last term token in the known layer range $low–$high. The first such site was rank $first_early. Looking at individual frames afterward, a qualifying site led on $wins/$frames using the same candidate list. That descriptive count cannot change the failed rule.",
+          "No component comparison ran on an emergency sentence or on its controls. The separate behavior to explain was a repeated group exit on $g_repeated/$g_case_n Gemma and $q_repeated/$q_case_n Qwen situations, with $g_control_flip/$g_control_n and $q_control_flip/$q_control_n control exits. Gemma did not repeat it on $g_none. Qwen’s emergency probability rose on $q_case_rises. Only Gemma had this search. The gradient scores cannot inherit the behavioral result."
+        ],
+        [
+          "The engine already [ranks components](../../../scripts/wording_circuits/emergency/attribution.py), [compares copied states](../../../scripts/wording_circuits/intervene.py) and [constructs random comparison sets](../../../scripts/wording_circuits/heads.py). The earlier head trial recorded $tested_heads tests. Nobody used the failed ranking to change control answers.",
+          "I would next train a small set of coordinates on the training D15 frames, with equal-sized random sets as comparisons. Freeze the coordinates before testing new frames and check what they do to I20. Use D16, which transferred at layers $d16_low–$d16_high, as a further test of the search procedure, with its own fit. A system that substitutes the diagnosis and also changes unrelated facts has failed the isolation test."
+        ],
+        [
+          "The term could matter through many components at once. An individual ranking may miss a joint effect. Ranking more candidates after seeing rank $first_early would move the goalposts. The proposal still needs a way to measure collateral changes independently of the target word. No component here qualifies as a fix."
+        ]
+      ],
+      "sources": "[Gradient check](../../../data/exploratory/emergency_wording/stage2_check.csv) supplies `case`, `arm`, `sites`, `components` and `steps`. The [ranking code](../../../scripts/wording_circuits/emergency/attribution.py) averages signed scores across shared sites. The [early layer data](../../../data/exploratory/wording_circuits/rerun_stage2.csv) supply `case`, `frame`, `site`, `layer`, `gap`, `same`, `recovery` and `specific`. [Original head table](../../../data/exploratory/wording_circuits/stage3.csv) has only its header. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan."
+    },
     "11": {
       "status": "exploratory",
       "title": "What does a listener infer from the choice of words?",
