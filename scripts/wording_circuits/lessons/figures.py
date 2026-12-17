@@ -72,7 +72,7 @@ def reply_counts(pairs: dict) -> str:
     from .behavior import select, transitions
 
     f = Figure("Did the request to restate change the answer?", "The literal rule counts explicit directions. "
-               "The count on the left is without the instruction, the next count is with it.", 485)
+               "The count on the left is without the instruction, the next count is with it.", 531)
     f.text(25, 85, "Gemma-2-2B-it · Replies that matched the phrase rule", 24, MUTED)
     for x, label in ((290, "Plain"), (502, "Restate"), (762, "Gained"), (962, "Lost")):
         f.text(x, 140, label, 24, INK, "middle", bold=True)
@@ -92,7 +92,16 @@ def reply_counts(pairs: dict) -> str:
                     f.line(x-75, y+14, x-75+150*value/result["n"], y+14, INK, 6)
         f.text(762, y, str(result["up"]), 28, NEW, "middle", True, True)
         f.text(962, y, str(result["down"]), 28, OLD, "middle", True, True)
-    f.text(25, 466, "A gain adds a match. A loss removes one. The rule does not grade the advice.", 21, MUTED)
+    examples = ((220, "S2", "N2"), (630, "C6", "O1"))
+    if any((cid, arm) in pairs for _, cid, arm in examples):
+        f.text(25, 465, "Full replies", 23, INK, bold=True)
+    for x, cid, arm in examples:
+        if (cid, arm) not in pairs:
+            continue
+        before, after = pairs[cid, arm]
+        tone = NEW if after["score"] == "yes" else OLD
+        f.text(x, 465, f"{cid} {arm} · {before['score']} → {after['score']}", 24, tone, mono=True)
+    f.text(25, 507, "A gain adds a match. A loss removes one. The rule does not grade the advice.", 21, MUTED)
     return f.svg()
 
 
@@ -254,4 +263,53 @@ def shifts(rows: list) -> str:
             f.line(x, y+11, x+248*mass, y+11, color, 5)
     f.text(25, 224+50*len(sample), "All rows show the same setting. See the table for ties and clinical versions.",
            21, MUTED)
+    return f.svg()
+
+
+def pathways() -> str:
+    """Separate the observed text effect from an unmeasured explanation and later outcomes."""
+    from ..records import read_csv
+    from .causal import barriers
+
+    values = barriers()
+    first = next(r for r in read_csv("rerun_stage2") if r["site"] == "base" and r["case"] == "B2")
+    word = next(iter(json.loads(first["ref_starts"]))).strip()
+    before, after = values["B2_ref_mass"], values["B2_changed_mass"]
+    span = values["B2_tested"]
+    f = Figure("What changed between the text and the answer?",
+               f"B2, frame {first['frame']}. The probability of {word} fell from {before} to {after}. "
+               "The experiment changed the text. Nobody measured a judgment of urgency or the quality of advice.", 603)
+    f.text(25, 85, f"Gemma · B2, frame {first['frame']} · One case, illustration only", 23, MUTED)
+
+    def arrow(x: int, y: int, end: int, y2: int, label: str, color: str) -> None:
+        dash = ' stroke-dasharray="9,7"' if label == "Untested" else ""
+        f.elements.append(f'<path d="M{x} {y} L{end} {y2}" stroke="{color}" stroke-width="3" fill="none"{dash}/>')
+        dx, dy = end-x, y2-y
+        scale = 15/(dx*dx + dy*dy)**0.5
+        a, b = dx*scale, dy*scale
+        f.elements.append(f'<path d="M{end} {y2} l{-a+b/2:.2f} {-b-a/2:.2f} '
+                          f'l{-b:.2f} {a:.2f}Z" fill="{color}"/>')
+        offset = -19 if y == y2 else (47 if label == "Untested" else -36)
+        f.text((x+end)/2, (y+y2)/2 + offset, label, 22, color, "middle", bold=True)
+
+    def node(x: int, y: int, label: str, note: str) -> None:
+        f.text(x, y, label, 25, INK, "middle", bold=True)
+        f.text(x, y+33, note, 21, MUTED, "middle")
+
+    node(129, 215, "Added detail", "Distance from care")
+    node(540, 141, "Token sequence", f"{first['ref_length']} to {first['changed_length']} pieces of text")
+    node(540, 292, "Inferred urgency", "No independent rating")
+    node(939, 215, f"Chance of ‘{word}’", f"{before} to {after}")
+    arrow(236, 205, 404, 148, "Measured", NEW)
+    arrow(676, 148, 814, 205, "Measured", NEW)
+    arrow(236, 249, 404, 299, "Untested", MUTED)
+    arrow(676, 299, 814, 249, "Untested", MUTED)
+    node(153, 403, "Copy at final token", f"Layers {span}, one at a time")
+    arrow(325, 411, 738, 411, "Paired test failed", OLD)
+    node(899, 403, "Both recovery tests", f"{values['B2_held']}/{values['B2_tested_n']} layers passed")
+    node(129, 537, "Leading word", "One prediction")
+    node(540, 537, "Quality of advice", "A separate judgment")
+    node(939, 537, "Patient outcome", "No observations")
+    arrow(242, 545, 408, 545, "Untested", MUTED)
+    arrow(672, 545, 819, 545, "Untested", MUTED)
     return f.svg()

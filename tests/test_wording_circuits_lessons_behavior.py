@@ -48,3 +48,11 @@ def test_later_text_search_describes_losses_and_never_rescores() -> None:
     assert result["control_explicit"] == "0/1"
     assert behavior.transitions(pairs)["down"] == 2
     assert reply["score"] == "no"
+
+
+def test_reply_figure_only_labels_examples_present_in_its_input() -> None:
+    partial = {("C6", "O1"): (dict(score="yes"), dict(score="unclear"))}
+    diagram = figures.reply_counts(partial)
+    assert "C6 O1 · yes → unclear" in diagram
+    assert "S2 N2" not in diagram
+    assert "Full replies" not in figures.reply_counts({})

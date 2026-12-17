@@ -18,6 +18,10 @@ The original drop was 0.562. Subtracting the barrier probability from the ordina
 
 Each line is a proposed arrow. “Measured” gives the intervention or observation. “Failed” means a planned check did not pass. “Untested” means we lack an independent measure or did not run the test.
 
+![The B2 text and prediction changed. The proposed urgency reading and the effect on care remain untested.](../../../data/exploratory/cs221m/figures/pathways.svg)
+
+The upper route shows what we changed and what we read back. It does not say the extra tokens alone caused the drop. The lower route through a judgment of urgency could give the same result. The middle line asks a separate question about copying the model’s state at the last prompt position. That test required the copy to close the gap and to beat a paired comparison from another frame, as [Lesson 7](lesson_07_mediation.md) explains.
+
 | From → to | Status | What the arrow can support |
 |---|---|---|
 | Intended situation → unchanged clinical meaning | Untested | No clinician reviewed the pairings. |
@@ -72,6 +76,6 @@ A final-state copy passed on 0/26 complete B2 layers and 0/11 complete B1 layers
 
 ## Sources
 
-[Rerun](../../../data/exploratory/wording_circuits/rerun_stage2.csv) gives `case`, `frame`, `site`, `layer`, `gap`, `ref_mass`, `changed_mass`, `matches`, `fillers`, `filler_median`, `barrier_share`, `original_share`, `mask_max`, `filler_mask_max`, `removed`, `filler_removed`, `difference`, `recovery` and `specific`. [Clause test](../../../data/exploratory/emergency_wording/stage3.csv) gives `case`, `arm`, `variant`, `mass`, `drop`, `flagged`, `token_count` and `matched`. [Paired calculation](../../../scripts/wording_circuits/emergency/added.py) uses the median of the fillers. The context keys are `clause_floor` and `share_cut`. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan. The context table gives `ratio_gate` and `ratio_floor`.
+[Rerun](../../../data/exploratory/wording_circuits/rerun_stage2.csv) gives `case`, `frame`, `site`, `layer`, `gap`, `ref_mass`, `changed_mass`, `ref_starts`, `ref_length`, `changed_length`, `masked_starts`, `matches`, `fillers`, `filler_median`, `barrier_share`, `original_share`, `mask_max`, `filler_mask_max`, `removed`, `filler_removed`, `difference`, `recovery` and `specific`. [Clause test](../../../data/exploratory/emergency_wording/stage3.csv) gives `case`, `arm`, `variant`, `mass`, `drop`, `flagged`, `token_count` and `matched`. [Paired calculation](../../../scripts/wording_circuits/emergency/added.py) uses the median of the fillers. The context keys are `clause_floor` and `share_cut`. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan. The context table gives `ratio_gate` and `ratio_floor`.
 
 [Context](../../../data/exploratory/cs221m/references.csv) gives `value`, `source` and `locator` for the precision and neutral-clause comparisons. [Roster](../../../data/exploratory/cs221m/roster.csv) gives `case`, `arm`, `role`, `split` and `seed`. [Worked examples](../../../data/exploratory/cs221m/examples.json) supply the prose and field names.

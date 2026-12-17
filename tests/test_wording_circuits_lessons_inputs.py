@@ -45,3 +45,18 @@ def test_missing_context_record_fails_closed(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(report, "load", lambda _: [dict(status="exploratory", locator="")])
     with pytest.raises(ValueError, match="Untraceable"):
         report.references()
+
+
+def test_charts_have_readable_labels_and_the_causal_diagram_separates_missing_links() -> None:
+    import xml.etree.ElementTree as ET
+
+    charts = {}
+    for path in (ROOT / "figures").glob("*.svg"):
+        root = ET.parse(path).getroot()
+        names = {node.attrib.get("id") for node in root}
+        assert set(root.attrib["aria-labelledby"].split()) == {"title", "desc"} <= names
+        labels = root.findall("{*}text")
+        assert all(int(t.attrib["font-size"]) >= 18 for t in labels)
+        charts[path.stem] = {t.text for t in labels}
+        assert "exploratory" in charts[path.stem]
+    assert {"Measured", "Untested", "Paired test failed"} <= charts["pathways"]

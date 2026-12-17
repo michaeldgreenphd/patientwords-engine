@@ -2,10 +2,10 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** Run 50173554827 matched all 12 archived rows. The D15 direction met both thresholds in 6/6 held-out frames. On I20 the counts were 0/6 and 2/6. Zero strength reproduced all probabilities.
-- **In progress.** The hosted workflow has returned its status and parked the request.
+- **Done.** Lesson 5 now draws the proposed and observed routes separately. The reply figure shows S2 N2 and C6 O1. An independent recount matched the reply totals, layer passes and training choice.
+- **In progress.** The hosted steering study is testing held-out prompts and controls.
 - **Blocked.** No open blocker.
-- **Next.** Add the direction fitted only on training cases at layer 17 and compare with the random direction.
+- **Next.** Compare the direction with the random change at all three strengths, then test the public dictionary.
 - **Charged.** 134 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
@@ -38,3 +38,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 22:34 | Lesson 8 compares the predictions at all 26 layers. At the training choice the urgency rule scored 12/24. Always choosing the group scored 24/24. | 119 |
 | 2026-12-17 22:38 | The archive command checked all 2,456 measurements together. The offline tests also distinguish an omitted recovery ratio from zero and count a warning only once per prompt. | 119 |
 | 2026-12-17 22:44 | Run 50173554827 matched all 12 archived rows. The D15 direction met both thresholds in 6/6 held-out frames. On I20 the counts were 0/6 and 2/6. Zero strength reproduced all probabilities. | 134 |
+| 2026-12-17 22:50 | Lesson 5 now draws the proposed and observed routes separately. The reply figure shows S2 N2 and C6 O1. An independent recount matched the reply totals, layer passes and training choice. | 134 |

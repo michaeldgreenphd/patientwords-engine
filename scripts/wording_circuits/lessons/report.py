@@ -73,6 +73,7 @@ def build(check: bool) -> None:
     summary = dict(refs)
     sync(ROOT / "figures/last_words.svg", figures.last_words(), check)
     sync(ROOT / "figures/blocked.svg", figures.blocked(), check)
+    sync(ROOT / "figures/pathways.svg", figures.pathways(), check)
     if "03" in entries:
         pairs = behavior.pair_rows(load("restate"))
         sync(ROOT / "figures/replies.svg", figures.reply_counts(pairs), check)
