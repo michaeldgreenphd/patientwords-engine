@@ -22,7 +22,7 @@ from ..request import OVERHEAD
 from ..smoke import load as load_base
 from ..smoke import peak_kib
 from ..worker import save
-from . import ROOT, STUDY, calibration, dialogue, inputs, load
+from . import ROOT, STUDY, calibration, dialogue, inputs, load, probes
 
 BRANCH = "astra/cs221m-lessons"
 BUDGET = 600
@@ -41,6 +41,9 @@ class Stage:
 
 PAIR = ("case", "arm")
 STAGES = {
+    "base_check": Stage(55, calibration.FIELDS, PAIR, calibration.ordered, calibration.check),
+    "probe_check": Stage(35, probes.FIELDS, probes.KEYS, lambda: probes.ordered(True), probes.validate),
+    "probe": Stage(35, probes.FIELDS, probes.KEYS, lambda: probes.ordered(False), probes.validate),
     "it_check": Stage(40, calibration.FIELDS, PAIR, calibration.ordered, calibration.check, CHAT),
     "restate": Stage(110, dialogue.FIELDS, (*PAIR, "instruction"), lambda: list(dialogue.questions()),
                      dialogue.check, CHAT),
@@ -90,6 +93,14 @@ def validate(stage: str, rows: list[Row]) -> bool:
 
 
 def prerequisite(stage: str) -> None:
+    if STAGES[stage].model == MODEL and stage != "base_check":
+        prior = existing("base_check")
+        if not validate("base_check", prior) or not calibration.passes(prior):
+            raise ValueError("The base model must recover D15 first")
+    if stage == "probe":
+        prior = existing("probe_check")
+        if not validate("probe_check", prior) or not probes.passes(prior):
+            raise ValueError("The probe must pass on held-out D15 frames")
     if stage == "restate":
         prior = existing("it_check")
         if not validate("it_check", prior) or not calibration.passes(prior):
@@ -120,8 +131,10 @@ def work(config: Row) -> list[Row]:
 
 def measurements(stage: str, model: Any, tokenizer: Any, stats: Row) -> Iterator[Row]:
     remaining = STAGES[stage].ordered()[len(existing(stage)):]
-    if stage == "it_check":
-        yield from calibration.measure(model, tokenizer, remaining, True)
+    if stage in ("it_check", "base_check"):
+        yield from calibration.measure(model, tokenizer, remaining, stage == "it_check")
+    elif stage in ("probe_check", "probe"):
+        yield from probes.measure(model, tokenizer, remaining, existing(stage), stage == "probe_check")
     elif stage == "restate":
         yield from dialogue.measure(model, tokenizer, remaining)
     else:
