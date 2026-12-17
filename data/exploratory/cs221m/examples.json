@@ -37,6 +37,42 @@
       ],
       "sources": "[Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan."
     },
+    "02": {
+      "status": "exploratory",
+      "title": "What does a next-token probability tell us?",
+      "short": "language_models",
+      "lecture": "Review of language models",
+      "page": "week/1/materials",
+      "method": "language",
+      "example": "S4 N2",
+      "sections": [
+        [
+          "We do not know how the model would finish an answer from the first word alone. A language model scores possible next tokens, pieces of text that can include the space before a word. Each layer updates a running state by reading earlier positions and transforming what it finds. At the end a function called softmax converts the scores to probabilities that add to one across the vocabulary. The token with the highest probability leads."
+        ],
+        [
+          "The clinical version led with $g_S4_clinical. On N2, $first_token led at $winner and $second_token followed at $next_p. Their gap was $gap. Changing the first word is easy to overinterpret when two choices are so close.",
+          "Add the unrounded probabilities of the exact first pieces of `ER`, `emergency` and `hospital`, each including the leading space. In that order the rounded terms are $terms, giving about $g_S4_N2_mass in total. Using only the visible top $width would give $truncated_mass. The group together outweighs $first_token although no single member wins."
+        ],
+        [
+          "The earlier study used a Jacobian lens, an estimate of which words a layer favors based on how later computations respond to small changes. It read the last prompt position after each block. That estimate came from a hosted service. The final prediction came from a separate CPU run.",
+          "On this version the lens listed $lens_first first and $lens_second second at layer $last. Both display $display_tie. The final prediction reversed their order. Calling that a clear loss *inside* the model would put too much weight on a rounded tie and on agreement between two different readouts.",
+          "![Words leading on a selected case and a control](../../../data/exploratory/cs221m/figures/last_words.svg)"
+        ],
+        [
+          "“Lost” means the group led at some layer but ended outside first place on the CPU. “Never” means it led at no measured layer and finished outside. “Held” counts any in-group final leader, even if the group did not lead throughout. The new row is part of the first row.",
+          "| Everyday versions | Sentences | Versions | Lost | Never | Held |\n|---|---:|---:|---:|---:|---:|\n$lens_table",
+          "Of the losses, $losses were assigned to layer $last, all from $loss_ids. The last lens leader disagreed with the CPU on $mismatches. The control disagreement stayed within the group. Only the first $lens_n words per layer are visible. An absent word has unknown rank beyond that list and unknown probability.",
+          "Using new versions, Gemma repeated group exits in $g_repeated/$g_case_n sentences and Qwen in $q_repeated/$q_case_n. Both had $g_control_flip/$g_control_n control exits. Qwen’s group probability rose on $q_case_rises. The group stayed first throughout the new Gemma versions of $g_none. There is no matching Qwen layer table here."
+        ],
+        [
+          "A better measurement reads the full distribution, keeps ties visible and separates the group sum from the winning word. The CPU sum agreed with the original hosted list within $precision_cut on $cases case prompts and $controls controls. Using the full sum cannot restore words the service omitted. The repair is to the measurement. It never changed the model’s answer on a control or a case."
+        ],
+        [
+          "No intervention tested whether the last estimated loss caused the group exit. A model can mention the same destination later in the sentence. This measure misses alternative starts, negation, timing and qualifications. A small margin cannot establish a change in quality of care."
+        ]
+      ],
+      "sources": "[Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan. The same Gemma table gives `within`, `hosted`, `visible5` and `top5`. The tolerance is `precision_cut`. [Layer table](../../../data/exploratory/emergency_wording/stage2_lens.csv) gives `pair`, `case`, `arm`, `layer`, `choices`, `leader`, `cpu_leader`, `class` and `loss`. The figure uses `choices` and the CPU `top5`."
+    },
     "09": {
       "status": "exploratory",
       "title": "What else changed with the words?",

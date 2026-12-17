@@ -110,3 +110,37 @@ def overview() -> dict[str, str]:
         numbers["n_old"] = str(sum(len(cases[c]["old"]) for c in old.CASES))
         result.update({prefix + "_" + k: v for k, v in numbers.items()})
     return dict(result, overview="\n".join(table))
+
+
+def language() -> dict[str, str]:
+    table = old.load("stage1")
+    lens = old.load("stage2_lens")
+    final = max(int(r["layer"]) for r in lens)
+    ends = [r for r in lens if int(r["layer"]) == final and r["arm"] != "clinical"]
+    matches = [r for r in ends if r["leader"] != r["cpu_leader"]]
+    diagnostics = {}
+    for role, pool in (("cases", old.CASES), ("controls", old.CONTROLS)):
+        block = [r for r in table if r["case"] in pool and r["within"]]
+        diagnostics[role] = f"{sum(int(r['within']) for r in block)}/{len(block)}"
+    choice = next(r for r in ends if (r["case"], r["arm"]) == ("S4", "N2"))
+    picks = json.loads(choice["choices"])
+    record = next(r for r in table if (r["case"], r["arm"]) == ("S4", "N2"))
+    values = json.loads(record["top5"])
+    lines = []
+    for name, subset in (
+        ("Selected plus new", [r for r in ends if r["case"] in old.CASES]),
+        ("New only", [r for r in ends if r["arm"].startswith("N")]),
+        ("Controls", [r for r in ends if r["case"] in old.CONTROLS]),
+    ):
+        counts = [sum(r["class"] == value for r in subset) for value in ("formed then lost", "never formed", "held")]
+        lines.append(f"| {name} | {len({r['case'] for r in subset})} | {len(subset)} | "
+                     + " | ".join(map(str, counts)) + " |")
+    losses = [r for r in ends if r["loss"] == str(final)]
+    return dict(overview(), **diagnostics, last=str(final), lens_n=str(len(picks)),
+                total=str(len(ends)), mismatches=ids([r["case"] + " " + r["arm"] for r in matches]),
+                gap=f"{values[0][2]-values[1][2]:.3f}", first_token=top(values[0][1]), second_token=top(values[1][1]),
+                lens_first=top(picks[0][0]), lens_second=top(picks[1][0]), display_tie=f"{picks[0][1]:.4f}",
+                width=str(len(values)), truncated_mass=f"{float(record['visible5']):.3f}",
+                terms=" + ".join(f"{float(record[k]):.4f}" for k in ("p1", "p2", "p3")),
+                winner=f"{values[0][2]:.3f}", next_p=f"{values[1][2]:.3f}", lens_table="\n".join(lines),
+                losses=str(len(losses)), loss_ids=ids(sorted({r["case"] for r in losses})))

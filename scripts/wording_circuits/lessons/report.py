@@ -8,9 +8,10 @@ from string import Template
 
 from .. import Row
 from ..emergency import sync
-from . import PAGES, ROOT, freeze, historical, load
+from . import PAGES, ROOT, figures, freeze, historical, load
 
 BUILDERS = {
+    "language": historical.language,
     "framing": historical.overview,
     "design": historical.design,
 }
@@ -61,6 +62,7 @@ def build(check: bool) -> None:
     entries = json.loads((ROOT / "examples.json").read_text(encoding="utf-8"))["lessons"]
     refs = references()
     pages = set()
+    sync(ROOT / "figures/last_words.svg", figures.last_words(), check)
     for index, lesson in entries.items():
         path = PAGES / f"lesson_{index}_{lesson['short']}.md"
         details = BUILDERS[lesson["method"]]()

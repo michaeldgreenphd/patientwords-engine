@@ -2,10 +2,10 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** Run 50150445470 passed the instruction-model check. The archive matched all 24 rows. D15 met both counts in every frame. I20 did not meet either count.
-- **In progress.** Lesson 2 examines ties at the last layers.
+- **Done.** Lesson 2 compares the last layers with the output and shows the close calls on S4 and C4.
+- **In progress.** Plan A passed its checks. The long reply test is next.
 - **Blocked.** No open blocker.
-- **Next.** Start complete replies under Plan A.
+- **Next.** Request both instructions on all 48 messages.
 - **Charged.** 5 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
@@ -15,3 +15,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 20:28 | Plan A fixed the method check, the reply comparison and the criteria for a gain. | 0 |
 | 2026-12-17 20:31 | Lesson 1 separates changes of word, group and probability. The archive comparison checks hashes before reading rows. | 0 |
 | 2026-12-17 20:33 | Run 50150445470 passed the instruction-model check. The archive matched all 24 rows. D15 met both counts in every frame. I20 did not meet either count. | 5 |
+| 2026-12-17 20:33 | Lesson 2 compares the last layers with the output and shows the close calls on S4 and C4. | 5 |
