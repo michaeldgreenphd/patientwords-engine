@@ -2,10 +2,10 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** Plans B and C fixed the split, comparison tasks, copying rules, two rival predictions and training-only layer selection. The probe tests passed offline.
-- **In progress.** [Plan A replies](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50151424454) are generating. The active request reserves up to 130 minutes including collection.
-- **Blocked.** Base measurements wait for their separate D15 check.
-- **Next.** Verify the replies and run the base check.
+- **Done.** The exchange tests passed offline. Plans D and E fixed the training direction, sham controls and public dictionary checks.
+- **In progress.** The reply job is running. All later stages still need hosted method checks.
+- **Blocked.** No feature can be named unless the dictionary check and fit both pass.
+- **Next.** Collect complete replies, then run the base model check.
 - **Charged.** 5 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
@@ -17,3 +17,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 20:33 | Run 50150445470 passed the instruction-model check. The archive matched all 24 rows. D15 met both counts in every frame. I20 did not meet either count. | 5 |
 | 2026-12-17 20:33 | Lesson 2 compares the last layers with the output and shows the close calls on S4 and C4. | 5 |
 | 2026-12-17 20:39 | Plans B and C fixed the split, comparison tasks, copying rules, two rival predictions and training-only layer selection. The probe tests passed offline. | 5 |
+| 2026-12-17 20:44 | The exchange tests passed offline. Plans D and E fixed the training direction, sham controls and public dictionary checks. | 5 |

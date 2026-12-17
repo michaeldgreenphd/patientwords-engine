@@ -1,0 +1,76 @@
+"""Exploratory checks of both swap directions, donor assignment and the training-only choice."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+
+from scripts.wording_circuits import Row
+from scripts.wording_circuits.intervene import Arm, Trial
+from scripts.wording_circuits.lessons import exchange, groups, split
+from scripts.wording_circuits.transfer import Layout, effects
+
+
+def test_donors_change_sentence_but_preserve_version_group_and_split() -> None:
+    data = groups()
+    mapping = exchange.donors()
+    assert set(mapping) == set(mapping.values()) == data.keys()
+    for key, other in mapping.items():
+        assert other != key
+        assert all(data[key][name] == data[other][name] for name in ("split", "role"))
+    grid = exchange.planned()
+    assert len(set(grid)) == len(grid) == 2 * (24 + 8) * 26
+    for cid, arm, direction, _ in grid:
+        a, b, c, d = exchange.assignments(cid, arm, direction, mapping[cid])
+        assert a[1] == c[1] and b[1] == d[1]
+        assert (a[1] == "clinical") == (direction == "forward")
+        assert {a[1], b[1]} == {"clinical", arm}
+
+
+def test_direct_and_paired_gaps_have_the_right_sign_and_floor() -> None:
+    def row(reference: float, target: float, same: float, clean: float, corrupt: float) -> Row:
+        vals = dict(source=reference, target=target, same=same, clean=clean, corrupt=corrupt)
+        base: dict[str, Any] = dict(case="S2", arm="N1", mode="whole", layer=1, donor=exchange.donors()["S2"],
+                                    direction="reverse", predicted=0, dst=1, src_same=4, src_clean=2, src_corrupt=5)
+        for k in vals:
+            base.update({k + "_group": 1, k + "_tie": 0, k + "_leader": "A"})
+        gap = reference - target
+        return dict(base, gap=gap, **vals, **effects("mass", gap, target, same, clean, corrupt))
+
+    full = row(0.25, 0.75, 0.5, 0.25, 0.5)
+    small = row(0.48, 0.50, 0.1, 0.3, 0.1)
+    exchange.validate([full])
+    exchange.validate([small])
+    assert full["recovery"] == full["specific"] == 0.5
+    assert small["recovery"] is small["specific"] is None
+    assert exchange.counts([full, small])["dropped"] == 1
+    with pytest.raises(ValueError, match="recovery"):
+        exchange.validate([dict(full, specific=-0.5)])
+    with pytest.raises(ValueError, match="readout"):
+        exchange.validate([full, small])
+
+
+def test_final_state_copy_aligns_different_lengths() -> None:
+    def arm(n: int) -> Arm:
+        return Arm(None, Layout(n, ()), None, {})
+
+    trial = Trial.at(arm(10), (arm(3), arm(4), arm(6)), "final")
+    assert trial.positions == dict(dst=9, src_same=2, src_clean=3, src_corrupt=5, n_same=1, n_clean=1, n_corrupt=1)
+
+
+def test_test_and_reverse_results_cannot_choose_a_layer() -> None:
+    training = set(split("train"))
+    rows = []
+    for cid, arm, direction, layer in exchange.planned():
+        train = direction == "forward" and cid in training
+        passes = not train or (int(layer) >= 5 and arm != "N2")
+        rows.append(dict(case=cid, direction=direction, layer=layer,
+                         recovery=int(passes), specific=int(passes), target_group=0, same_group=0, predicted=1))
+    assert exchange.choose(rows) == (5, False)
+    for row in rows:
+        if row["layer"] in {"7", "9"}:
+            row.update(recovery=1, specific=1)
+    assert exchange.choose(rows) == (7, True)
+    with pytest.raises(ValueError, match="Incomplete"):
+        exchange.choose([r for r in rows if r["layer"] != "1"])

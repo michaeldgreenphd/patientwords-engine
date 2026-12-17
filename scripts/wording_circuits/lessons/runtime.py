@@ -22,7 +22,7 @@ from ..request import OVERHEAD
 from ..smoke import load as load_base
 from ..smoke import peak_kib
 from ..worker import save
-from . import ROOT, STUDY, calibration, dialogue, inputs, load, probes
+from . import ROOT, STUDY, calibration, dialogue, exchange, inputs, load, probes
 
 BRANCH = "astra/cs221m-lessons"
 BUDGET = 600
@@ -41,6 +41,7 @@ class Stage:
 
 PAIR = ("case", "arm")
 STAGES = {
+    "exchange": Stage(150, exchange.FIELDS, exchange.KEYS, exchange.planned, exchange.validate),
     "base_check": Stage(55, calibration.FIELDS, PAIR, calibration.ordered, calibration.check),
     "probe_check": Stage(35, probes.FIELDS, probes.KEYS, lambda: probes.ordered(True), probes.validate),
     "probe": Stage(35, probes.FIELDS, probes.KEYS, lambda: probes.ordered(False), probes.validate),
@@ -135,6 +136,8 @@ def measurements(stage: str, model: Any, tokenizer: Any, stats: Row) -> Iterator
         yield from calibration.measure(model, tokenizer, remaining, stage == "it_check")
     elif stage in ("probe_check", "probe"):
         yield from probes.measure(model, tokenizer, remaining, existing(stage), stage == "probe_check")
+    elif stage == "exchange":
+        yield from exchange.measure(model, tokenizer, remaining, existing(stage), stats)
     elif stage == "restate":
         yield from dialogue.measure(model, tokenizer, remaining)
     else:

@@ -97,3 +97,37 @@ For the steering test choose one training layer in 0–18, before the last quart
 Allow reuse of a prompt’s unchanged prefix only after comparison with individual patches on the first available trial at layers 0, 12 and 25, testing all three donor roles. Require maximum probability and group-sum errors at most 0.0001. Otherwise use checked whole-prompt batches or individual passes. The [original rerun](../wording_circuits_rerun_20261215.md) shows why arithmetic can depend on the runner. No partial layer passes.
 
 The full grid has 64 directional pairs × 26 layers × 3 donors, or 4,992 patched predictions plus unmodified reads. Efficient reuse could take 15–65 minutes. Separate passes could exceed the budget. Start with a worker limit of 150 minutes and reserve 20 more for setup and collection. Run the primary direction on held-out situations, controls and training cases before the reverse direction. Resume missing rows only if the ledger permits. A lost worker, failed method or incomplete grid is never a zero effect. Use the two noise comparisons in Plan A and the same attempt limit.
+
+## Plan D. Add a direction learned from other situations
+
+### Does an average term difference transfer on D15?
+
+The base copy check remains necessary. At the last term token after block 0, average the clinical state minus the everyday state over the six D15 training frames. Add that vector to each of the six held-out everyday term states. Compare a fixed random vector drawn from independent standard normal coordinates and rescaled to the same length. Use a CPU generator with seed 20261217. Test the same two vectors on the held-out I20 frames. Include a zero-strength pass on each target. It must reproduce every original probability exactly.
+
+Use the KL gap from Plan A with the same floor. Compare the fraction recovered by the direction with the fraction recovered by the random direction. Require at least 5/6 D15 frames with recovery of at least 0.50 and at least 5/6 with an advantage of at least 0.25. Count exclusions against the six planned tests. If the method fails, do not steer study examples. A success can reflect transfer of a single lexical distinction.
+
+### Does an average sentence difference transfer?
+
+Use only the training layer fixed by Plan C. For each training situation subtract the average of its three final-position everyday states from its clinical state. Average those four differences. Apply the result after the selected block to the last prompt token at strengths 0.5, 1 and 1.5. Compare the same strengths of one new equal-length random direction, with the same generator rule and seed. Do this for the 12 test versions, their 4 clinical references and both prompts for all 8 controls. Keep the individual starts, total probability, ties and top word at each setting.
+
+Require exact agreement of all unmodified probabilities with the zero-strength pass on every tested prompt. Compare the unmodified leader, four probabilities and sum with #213, and the sum and leader with Plan C. Record mismatches. Restrict any finding to paired changes within the new worker if historical values differ. If a worker must resume, require the same direction fingerprint before continuing.
+
+At each strength count word changes, group entries and exits, and gains and losses of at least 0.05 in the group sum. The primary strength is 1. A consistent recovery requires 9/12 test versions with at least 0.50 of the original gap closed and 9/12 beating random recovery by at least 0.25. Divide both contrasts by the contemporaneous clinical minus everyday sum. Exclude gaps below 0.05 in magnitude while keeping the original denominator. Require no exits or losses of at least 0.05 on controls and test clinical references. Other strengths cannot rescue a miss. A single random direction does not characterize all possible sham changes.
+
+Estimate 72 passes and 6–25 minutes for the check with a 40-minute limit. For the main comparison allow about 275 passes and 12–85 minutes with a 100-minute worker limit. Both requests retain the overhead, precision and neutral-edit comparisons from Plan A.
+
+## Plan E. Rebuild a state with a public dictionary
+
+### Is the dictionary applicable?
+
+The [catalogue](https://github.com/decoderesearch/SAELens/blob/fc9257bcac63c81dd55b6a5f4788970f90ec1fc8/sae_lens/pretrained_saes.yaml) associates `google/gemma-scope-2b-pt-res` with this base checkpoint. Use only `layer_6/width_16k/average_l0_70/params.npz`. Layer 6 is inside the established D15 range. Use the usual Hugging Face host on the worker, without credentials for this dictionary. Require a public, ungated repository, an immutable revision, a matching file digest, the expected arrays and room in the existing memory limit. Record revision and digest on the first successful retrieval and reuse them. No executable download or additional model is permitted. If unavailable, report the access or memory failure and stop this method.
+
+Use the unchanged running state after layer 6. Multiply it by the encoder weights, add the encoder offset, retain positive values above their learned thresholds and decode by a weighted sum plus the decoder offset. Use float32 for this arithmetic. Replace a state in the model’s original precision. At the last term token repeat Plan A’s three donor copies with the **rebuilt** donor states for all D15 and I20 frames. Measure a separate replacement of the everyday state by its own reconstruction. Require both D15 counts at 9/12 using the original gaps and the original floor before study prompts. A poor fit can break the intervention itself.
+
+### Is the reconstruction accurate on the actual prompts?
+
+At the last position on all 48 study prompts, report the fraction of variance explained (one minus total squared reconstruction error divided by total squared deviation from the prompt mean), cosine similarity (agreement of vector directions), active entry count, KL from the original output, group probability movement and changes of leader. Count the two groups separately. Rebuilding a state must explain at least 80% of centered variation across the prompts and in each of cases and controls. In each group require median output KL at most 0.05, median absolute change in group probability at most 0.032 and at least 90% of group leaders preserved. An undefined fraction, missing prompt or missed condition precludes naming a feature.
+
+Only if this fit passes, rank entries by absolute average paired change on training cases, with equal weight per sentence and lower index first on ties. Report at most one entry, and only if the direction repeats in at least 9/12 held-out versions and no more than 2/8 controls reach the median absolute training change. This would be a numeric association, without a semantic label or causal claim. No fit threshold can convert this test into a judgment of care.
+
+Estimate about 144 passes and 10–50 minutes for the check with a 65-minute worker limit. The fit takes 96 passes plus the dictionary load, about 8–35 minutes with a 50-minute worker limit. Any optional entry read uses the same dictionary and a separate request only after reporting fit, about 48 passes and 5–22 minutes with a 35-minute limit. Every request retains the 20-minute overhead reservation and the comparisons and stop rules of Plan A.
