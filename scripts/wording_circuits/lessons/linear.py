@@ -69,8 +69,10 @@ def metrics(truth: list[int], scores: list[float], lengths: list[float], draws: 
 
     guesses = [int(v > 0) for v in scores]
     null = [accuracy([int(draw[j]) for draw in draws]) for j in range(DRAWS)]
+    observed = accuracy(guesses)
     return dict(correct=sum(a == b for a, b in zip(truth, guesses, strict=True)),
-                balanced=accuracy(guesses), length=accuracy([int(v > 0) for v in lengths]),
+                at_least=sum(v >= observed for v in null), zero=null.count(0.0), perfect=null.count(1.0),
+                balanced=observed, length=accuracy([int(v > 0) for v in lengths]),
                 shuffled=median(null), shuffled_high=sorted(null)[math.ceil(0.95 * DRAWS) - 1])
 
 

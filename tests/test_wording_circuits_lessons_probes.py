@@ -98,3 +98,11 @@ def test_balanced_accuracy_must_beat_the_control_at_the_same_layer() -> None:
     for task in linear.TASKS[:2]:
         assert not stats[0][task]["meets"] and stats[1][task]["meets"]
         assert stats[1][task]["correct"] == 2
+
+
+def test_median_can_hide_many_perfect_label_shuffles() -> None:
+    # A draw predicting both labels backwards alternates with a perfect one.
+    scores = linear.metrics([0, 1], [-1, 1], [-1, -1], ["01"*50, "10"*50])
+    assert scores["shuffled"] == 0.5
+    assert scores["at_least"] == scores["zero"] == scores["perfect"] == 50
+    assert scores["balanced"] == scores["shuffled_high"] == 1

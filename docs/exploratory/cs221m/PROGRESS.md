@@ -2,10 +2,10 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** Run 50166761437 matched all 24 archived rows. Both D15 and I20 scored 12/12. The shuffled medians were 0.542 and 0.250. D15 passed the method check.
-- **In progress.** The hosted workflow has returned its status and parked the request.
+- **Done.** A follow-up check found perfect predictions on 40/100 D15 and 44/100 I20 shuffled assignments. The fixed median rule remains unchanged.
+- **In progress.** The probe study is running on the frozen split.
 - **Blocked.** No open blocker.
-- **Next.** Read final-position states for the sentence split and test the three classification tasks.
+- **Next.** Verify the archived predictions, start the exchange test and finish Lesson 4.
 - **Charged.** 92 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
@@ -29,3 +29,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 21:36 | Lesson 3 counts gains and losses by wording and instruction on all 96 full replies. A separate text search shows why a lost match need not imply delay. | 62 |
 | 2026-12-17 21:53 | Run 50163280413 matched its 24-row archive. The D15 term copy met both tests on 12/12. The I20 counts were 4/12 and 8/12. Both self-copy errors were zero. | 82 |
 | 2026-12-17 22:04 | Run 50166761437 matched all 24 archived rows. Both D15 and I20 scored 12/12. The shuffled medians were 0.542 and 0.250. D15 passed the method check. | 92 |
+| 2026-12-17 22:05 | A follow-up check found perfect predictions on 40/100 D15 and 44/100 I20 shuffled assignments. The fixed median rule remains unchanged. | 92 |

@@ -38,6 +38,8 @@ def term_check() -> dict[str, str]:
     results = {}
     for case, sample in groups(enabled("probe_check")).items():
         scores = probes.summarize(sample, "wording")
+        for key in ("at_least", "zero", "perfect"):
+            results[case + "_" + key] = str(scores[key])
         results[case + "_acc"] = f"{scores['correct']}/{len(sample)}"
         for key in ("balanced", "shuffled", "length"):
             results[case + "_" + key] = f"{scores[key]:.3f}"
@@ -115,6 +117,7 @@ def summarize() -> dict[str, str]:
         result[task + "_runs"] = span(good, 3)
         result[task + "_n"] = f"{len(good)}/{len(curve_data)}"
         last = curve_data[end][task]
+        result[task + "_at_least"] = str(last["at_least"])
         result[task + "_last"] = f"{last['correct']}/{n}"
         for name in ("balanced", "shuffled", "length", "shuffled_high"):
             result[task + "_" + name] = f"{last[name]:.3f}"
