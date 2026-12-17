@@ -2,10 +2,10 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** Run 50170861134 matched all 1,664 archived rows. All nine replay checks agreed exactly. Training picked layer 17. Both directions passed the recovery counts at 19–25. Only the direct output copy met the joint prediction rule.
-- **In progress.** The hosted workflow has returned its status and parked the request.
+- **Done.** Lesson 7 compares paired donors and both directions. At layer 17 the forward copy brought 10 of 12 held-out versions into the group and caused no control exit.
+- **In progress.** The direction check on D15 and I20 is running.
 - **Blocked.** No open blocker.
-- **Next.** Run the direction check on D15 and I20, then finish the two exchange lessons.
+- **Next.** Compare the proposed urgency reading with the rival rules in Lesson 8.
 - **Charged.** 119 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
@@ -25,7 +25,7 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 20:59 | The probe summaries and the nine replay comparisons passed offline checks with the other lesson tests. | 5 |
 | 2026-12-17 21:04 | The copy and steering summaries passed the offline checks. The quick suite passed 125 tests. The wider selection passed 242 with three no-push guard skips. The prior studies still match their input hashes. | 5 |
 | 2026-12-17 21:08 | The audit now rebuilds job reservations and charges. The first archive and all three completed jobs agree with GitHub. The reply scorer checks each case under both instructions. | 5 |
-| 2026-12-17 21:35 | Run 50151424454 returned 96 complete replies. The archive matched every field. Everyday matches fell from 9 to 6 of 24. Two cases gained and four lost. The restatement missed Plan A. | 62 |
+| 2026-12-17 21:35 | Run 50151424454 returned 96 complete replies. The archive matched every field. Everyday matches fell from 9 to 6 of 24. Two versions gained and five lost. Across situations two gained on balance and four lost. The restatement missed Plan A. | 62 |
 | 2026-12-17 21:36 | Lesson 3 counts gains and losses by wording and instruction on all 96 full replies. A separate text search shows why a lost match need not imply delay. | 62 |
 | 2026-12-17 21:53 | Run 50163280413 matched its 24-row archive. The D15 term copy met both tests on 12/12. The I20 counts were 4/12 and 8/12. Both self-copy errors were zero. | 82 |
 | 2026-12-17 22:04 | Run 50166761437 matched all 24 archived rows. Both D15 and I20 scored 12/12. The shuffled medians were 0.542 and 0.250. D15 passed the method check. | 92 |
@@ -34,3 +34,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 22:16 | Lesson 4 reports each layer and every held-out situation. The rule based on selection scored 22/24 for the answer, the last-layer classifier 20/24. | 103 |
 | 2026-12-17 22:19 | The synthesis now checks a common set of 12 test versions and 8 controls separately from the planned full reply test. The 39 offline lesson tests passed. | 103 |
 | 2026-12-17 22:30 | Run 50170861134 matched all 1,664 archived rows. All nine replay checks agreed exactly. Training picked layer 17. Both directions passed the recovery counts at 19–25. Only the direct output copy met the joint prediction rule. | 119 |
+| 2026-12-17 22:34 | Lesson 7 compares paired donors and both directions. At layer 17 the forward copy brought 10 of 12 held-out versions into the group and caused no control exit. | 119 |

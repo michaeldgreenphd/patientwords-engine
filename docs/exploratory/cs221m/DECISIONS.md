@@ -167,3 +167,9 @@ The leading word on S4 N2 differed from the earlier CPU comparison. This run tie
 I will compare the same 12 held-out everyday versions and all 8 everyday controls on each available method. For a probability comparison I will count a warning if a leading word exits the emergency group or if the sum falls by at least 0.05. I count the union once and report the components. For replies I count lost yes labels. I do not combine the scales. Neither measure establishes harm to a person.
 
 This cross-method subset is descriptive. I inspected it after the instruction and classifier results, before seeing any exchange or direction results. It cannot replace Plan A, which used all 24 everyday case versions. I also retain the paired control and clinical-reference checks for each intervention. For direct rewording, I use the earlier prewritten reference and its actual output. I do not assume a translator would produce it.
+
+### After the state exchanges
+
+The progress note on replies used “cases” for situations. I made the units explicit. Four situations lost matches on balance. Five individual everyday versions lost a match. The underlying counts in [Lesson 3](lesson_03_behavior.md) did not change.
+
+I kept the training choice at layer 17. The unmodified probability sums from the exchange worker rarely match the earlier sums exactly, even when the leader agrees. Every comparison uses the two original readings within that experiment. I retained exact ties and the planned lower-identifier rule. The last-layer check and the rule that imitates the donor’s answer limit what the earlier layers can tell us.
