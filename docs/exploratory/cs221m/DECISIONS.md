@@ -147,3 +147,9 @@ For the copying and steering lessons I will use the same held-out illustration a
 ### A check on the interpretation of agreement
 
 I added a descriptive comparison before any base study measurements. A rule could simply repeat the donor’s actual answer group, even if the proposed urgency judgment never existed. I will count the trials on which those predictions disagree. The two rivals in Plan C still determine its pass rule. I will show all control changes, including changes when the two original probabilities were too close for the recovery ratio.
+
+### After opening the reply archive
+
+- I kept the phrase rule unchanged. When inspecting C6 and the other losses I noticed that the answers could still call for immediate attention. I then searched the replies that lost a match for two literal orders of those words. [The worked example](../../../data/exploratory/cs221m/examples.json) records the strings. This is an exploratory description chosen after seeing the text. It changes no scores or pass criteria. It cannot show whether the advice was adequate.
+- I also compared the saved token identifiers for the plain questions common to the two studies. I kept the old scores separate. Matching prefixes can show the effect of seeing later text. Differing prefixes do not allow that inference. The new batches group instructions together and can differ in padding from the old batches.
+- The two yes gains, five yes losses and situation counts use the original Plan A rule. The additional paired wording table repeats a clinical reply once per everyday version to compare like with like. The clinical column in the instruction table counts each reply only once.

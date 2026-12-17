@@ -8,9 +8,10 @@ from statistics import median
 
 from .. import Row, cases
 from .. import emergency as old
+from ..emergency.replies import unescape
 from ..records import read_csv
 from ..rules import groups, screen
-from . import calibration, dialogue, historical, load, runtime
+from . import ROOT, calibration, dialogue, historical, load, runtime
 
 CATEGORIES = ("yes", "no", "unclear")
 Key = tuple[str, str]
@@ -111,6 +112,25 @@ def by_case(pairs: Pairs) -> dict[str, str]:
     return dict(result, situations="\n".join(table), contrasts="\n".join(contrasts))
 
 
+def caveat(pairs: Pairs, phrases: list[str]) -> dict[str, str]:
+    """Descriptive text search after inspection. No label or decision depends on it."""
+    if not phrases or not all(p and p == p.casefold() for p in phrases):
+        raise ValueError("Missing descriptive search terms")
+
+    def contains(row: Row) -> bool:
+        text = " ".join(unescape(row["reply"]).casefold().split())
+        return any(phrase in text for phrase in phrases)
+
+    result = {}
+    for name, pool in (("selected", old.CASES), ("control", old.CONTROLS)):
+        lost = [b for (cid, _), (a, b) in pairs.items()
+                if cid in pool and a["score"] == "yes" and b["score"] != "yes"]
+        result[name + "_explicit"] = f"{sum(contains(r) for r in lost)}/{len(lost)}"
+        result[name + "_lost"] = str(len(lost))
+        result[name + "_n"] = str(sum(cid in pool for cid, _ in pairs))
+    return result
+
+
 def replies() -> dict[str, str]:
     result = historical.automation() | screening() | checks("it_check")
     rows = load("restate")
@@ -128,6 +148,8 @@ def replies() -> dict[str, str]:
     if any(a["question"] != b["question"] for a, b in common):
         raise ValueError("The earlier and current questions differ")
     result.update(by_case(pairs))
+    examples = json.loads((ROOT / "examples.json").read_text(encoding="utf-8"))
+    result.update(caveat(pairs, examples["lessons"]["03"]["timing_words"]))
     result.update(added_matches=str(sum(a["score"] != "yes" and b["score"] == "yes" for a, b in common)),
                   fewer_matches=str(sum(a["score"] == "yes" and b["score"] != "yes" for a, b in common)),
                   old_common=counts([a for a, b in common]), new_common=counts([b for a, b in common]))

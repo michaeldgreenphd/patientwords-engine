@@ -11,6 +11,7 @@ from ..emergency import sync
 from . import PAGES, ROOT, behavior, causal, figures, freeze, historical, load
 
 BUILDERS = {
+    "behavior": behavior.replies,
     "causal": causal.barriers,
     "automation": historical.automation,
     "pragmatics": historical.pragmatics,

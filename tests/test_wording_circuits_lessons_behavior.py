@@ -36,3 +36,15 @@ def test_clinical_to_changed_comparison_reuses_a_reference_only_within_its_case(
     assert scores["Selected_Plain_down"] == "1" and scores["Selected_Restate_up"] == "2"
     assert scores["Controls_Plain_up"] == scores["Controls_Restate_down"] == "1"
     assert "S2" not in scores["situations"]
+
+
+def test_later_text_search_describes_losses_and_never_rescores() -> None:
+    old = dict(score="yes")
+    reply = dict(score="no", reply="A   B")
+    pairs = {("S1", "N2"): (old, reply), ("C6", "O1"): (old, dict(score="unclear", reply="b a")),
+             ("S2", "N3"): (reply, old)}
+    result = behavior.caveat(pairs, ["a b"])
+    assert result["selected_explicit"] == "1/1"
+    assert result["control_explicit"] == "0/1"
+    assert behavior.transitions(pairs)["down"] == 2
+    assert reply["score"] == "no"
