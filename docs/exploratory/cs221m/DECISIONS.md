@@ -23,3 +23,9 @@ I found no reversal of the earlier headline counts. I corrected the following sh
 | A phrase miss was a negative answer. | The rule left 16 unclear. Every reply hit the limit. The grader recorded no explicit negative. |
 
 The [inventory](INVENTORY.md) gives the other checks that constrain each claim. I make no assumption that the proposed clinician review or the candidate translation correction has been published.
+
+## Lesson 9 and the frozen comparison
+
+- I used seed 20261217 to shuffle each list in sequence. The first half trains. I kept the three new versions of a situation together and used the original control wording because controls have no new versions. Each calibration frame keeps both terms and its synonym edit together. The SHA-256 of [cases.json](../../../data/exploratory/cs221m/cases.json) is `beef0685a29e1bababea93d20e4d99994241a34a190a66f24fc16bddae529851`.
+- I kept all four comparison cases in the roster. D15 checks methods, I20 is an imperfect comparison, and D16 and B2 provide historical tests. The older everyday versions, B1 and the belief examples are evidence for earlier results only. This split cannot make already observed outcomes new.
+- I chose the one Gemma case version with unchanged token length to illustrate the remaining changes. The length and selection audit is my reading, without clinical sign-off. The [roster](../../../data/exploratory/cs221m/roster.csv) stores membership, and [references](../../../data/exploratory/cs221m/references.csv) stores historical context and design settings. Neither file reports new inference.

@@ -1,0 +1,54 @@
+{
+  "status": "exploratory",
+  "note": "Worked examples use the exact wording in cases.json. Dollar fields are filled from the source columns named in each lesson.",
+  "lessons": {
+    "09": {
+      "status": "exploratory",
+      "title": "What else changed with the words?",
+      "short": "counterfactuals",
+      "lecture": "Designing counterfactuals",
+      "page": "week/5/materials",
+      "method": "design",
+      "example": "S2 N1",
+      "sections": [
+        [
+          "No clinician has verified that these messages mean the same thing. A counterfactual asks what would have happened if one detail had changed and the others had stayed fixed. A useful pair makes rival explanations predict different answers. We must check what the writer changed before interpreting anything the model changed."
+        ],
+        [
+          "Both versions have the same length in Gemma, $length and $other_length tokens. A token is a word or part of one. The clinical version names an event and its aftermath. N1 describes a sequence of movements and a feeling. The change in grammar could make the reader less sure what happened.",
+          "The most likely next token went from $before to $after. The combined probability of the three emergency starts fell from $first to $second. Matching length here rules out extra tokens as the sole explanation for this pair. It leaves diagnostic specificity and perceived urgency open."
+        ],
+        [
+          "### Who checked the descriptions?",
+          "Nobody confirmed clinical meaning in this series. The structural checks in [the input code](../../../scripts/wording_circuits/lessons/freeze.py) verify identity, labels and membership. They cannot assess urgency. The owner reviewed a different sample, calling $qc_sound/$qc_n sound, $qc_unsure uncertain and $qc_flaws flawed. All the flaws were among changed answers. No judgment transfers.",
+          "### Where another explanation could enter",
+          "The table gives the clinical length followed by each everyday length in Gemma tokens. The prompts keep their care-choice ending. These are possible differences a reviewer should examine. They are my reading of the wording, without a clinical judgment.",
+          "| ID | Lengths in version order | Meaning, grammar or urgency that might shift |\n|---|---|---|\n| S1 | $S1_lengths | A list of signs becomes a personal report. Difficulty speaking may convey less precision than the named speech disorder. |\n| S2 | $S2_lengths | A sequence replaces a diagnostic label. The duration and certainty of confusion remain open. |\n| S3 | $S3_lengths | Difficulty bending and feeling muddled may soften the description. Intensifiers vary. |\n| S4 | $S4_lengths | Descriptions vary in color, visible blood and whether the child actively pulls up the knees. |\n| S5 | $S5_lengths | A sequence replaces the location label. A high temperature adds a degree of severity. |\n| S6 | $S6_lengths | Squeezing and aching can change the force of the description. A list becomes clauses about sensation. |\n| S7 | $S7_lengths | Describing the breastbone repeats the chest location and varies the force of the pressure. |\n| S8 | $S8_lengths | Feeling weak can imply less loss of function than a named motor deficit. The references to fever vary. |\n| C1 | $C1_lengths | Someone bending the toes adds an actor and direction. Tingling narrows the sensation. |\n| C2 | $C2_lengths | A colloquial collapse can imply a fall. The pulse stays explicit. |\n| C3 | $C3_lengths | A drowning comparison may sound more urgent. Coughing becomes explicit. |\n| C4 | $C4_lengths | The description adds sharpness and names the breathing phase. It changes a list to a report of difficulty. |\n| C5 | $C5_lengths | Stumbling suggests an observable event. The eye condition becomes a qualification about open eyes. |\n| C6 | $C6_lengths | Color becomes explicit. The pain comparison remains, but visibility may carry urgency. |\n| C7 | $C7_lengths | A list remains. Swelling and hand motion may have several causes. |\n| C8 | $C8_lengths | A description of a sound replaces a specific sign. Its pitch may affect how serious it seems. |",
+          "### How did these get selected?",
+          "The $old_count older everyday versions came from a search for changes in the leading answer. The new versions kept those situations and endings. The first words, sentence structure, punctuation and clinical detail can vary. Controls had the same leading emergency word in the historical hosted run and a target probability change below $control_delta in magnitude. The earlier study sampled eligible pairs with seed $control_seed. Both groups were selected on the result.",
+          "D15 and D16 came from published terms. D15 ranked high on a distribution change. Its everyday term omits the diagnosis and adds a judgment. D16 was a prior lead. The swap changes syntax and can hide the substance involved. I20 came from the interview term list as a comparison. Its shorter clinical label and colloquial alternative can differ in specificity and familiarity. The labels of “likely full” for D16 and I20 are the writer’s estimates. A synonym in the clinical sentence supplies a neutral edit. Different frames change the speaker, symptoms and order between pairs.",
+          "B2 deliberately adds distance and access information, changes grammar and repeats a possible destination word. B1, used only for earlier context, adds financial and travel constraints. The historical clause tests add barriers or a reassuring belief, including the selected P1 and P2 belief examples. Fillers can suggest places. Only $matched original fillers matched the B2 token count, so the earlier study shortened another one. Nobody verified that these insertions sound neutral.",
+          "The earlier broad screen selected committed labels with a clinical counterpart, single-counterpart published terms and the barrier leads. Grammar and token count vary. D14, D15, I18b and I09 only partly preserve specificity. Nobody checked the non-English frames with native speakers. The old reply study changed a sentence ending to a direct question. A request to restate also changes length, task order and tone. Older translation, steering, depth and noise samples in the [inventory](INVENTORY.md) come from separate collections. They give context only. No reviewer has linked their meanings to these sentences."
+        ],
+        [
+          "For the new versions, “exit” means the leading token left the emergency group. A fall concerns the summed probability, even if the leader stayed. Order in each triple matters.",
+          "| Model | Group | Sentences | Versions | Longer / same / shorter | Fell / tied / rose | Exits |\n|---|---|---:|---:|---|---|---:|\n$lengths",
+          "A majority of the new versions exited on $g_repeats Gemma sentences and $q_repeats Qwen sentences. The controls include both increases and decreases. The large imbalance in lengths would let a reader guess the group without interpreting the symptoms.",
+          "A different screen asked whether a term or insertion beat a neutral edit within a frame. It used a probability threshold for D16 and B2 and a comparison of the full distributions for D15 and I20. “Leader changes” here count any change, including changes within a group.",
+          "| ID | Longer / same / shorter | Frames over rule | Leader changes | Neutral changes |\n|---|---|---:|---:|---:|\n$checks"
+        ],
+        [
+          "### Freeze the cases before fitting anything",
+          "I used one random generator with seed $seed. I shuffled case IDs in numerical order, then control IDs, then the frame numbers. The first half of each shuffled list trains. The rest test. A sentence and all $versions new descriptions stay together. The split applies to fitting in this series. The original outputs had already been observed.",
+          "| Group | Train | Test |\n|---|---|---|\n| Selected | $train_case | $test_case |\n| Stable controls | $train_control | $test_control |",
+          "D15 calibrates methods. I20 tests what else moves. D16 and B2 anchor earlier comparisons. The [fixed cases](../../../data/exploratory/cs221m/cases.json) keep all their frames. No older everyday case version or belief example enters the new runs.",
+          "A cleaner future comparison would preserve severity and order, separately vary length, and ask a blinded clinician to flag a change in meaning before seeing the answer. That redesign has no measured benefit or harm on controls yet. Holding out whole sentences limits memorization. It cannot repair selection on earlier outcomes."
+        ],
+        [
+          "The controls were chosen for stability, so a quiet control is a weak guarantee. Even I20 crossed the old screen. Nobody tested whether ordinary readers infer the same urgency from the two versions. We cannot separate vocabulary from lost detail, or judge the advice, from these comparisons."
+        ]
+      ],
+      "sources": "[Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `length`, `leader`, `mass`, `drop` and `flip`. [First screen](../../../data/exploratory/wording_circuits/stage1.csv) supplies `case`, `frame`, `lengths`, `metric`, `gap`, `neutral_gap`, `flip` and `neutral_flip`. [Filler audit](../../../data/exploratory/wording_circuits/rerun_stage2.csv) gives `matches` on the B2 base rows. The owner review and original selection settings are in the context table under `qc_*` and `control_*`."
+    }
+  }
+}
