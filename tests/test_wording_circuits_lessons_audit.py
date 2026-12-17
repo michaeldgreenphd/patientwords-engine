@@ -1,0 +1,24 @@
+"""Offline exploratory tests of the archive comparison and hash-first requirement."""
+
+from pathlib import Path
+
+import pytest
+
+from scripts.wording_circuits.lessons import audit
+
+
+def test_compare_rejects_missing_extra_reordered_or_reformatted_fields() -> None:
+    saved = [dict(item="1", value="0.1"), dict(item="2", value="")]
+    original = [dict(item=1, value=0.1), dict(item=2, value=None)]
+    audit.compare(saved, original)
+    for wrong in (original[:-1], original[::-1], [dict(item=1, value="0.10"), original[1]],
+                  [dict(original[0], extra=1), original[1]]):
+        with pytest.raises(ValueError):
+            audit.compare(saved, wrong)
+
+
+def test_hash_checked_before_zip_is_opened(tmp_path: Path) -> None:
+    archive = tmp_path / "example.zip"
+    archive.write_bytes(b"exploratory")
+    with pytest.raises(ValueError, match="hash"):
+        audit.verify(archive, "1", "sha256:" + "0" * 64, "it_check")

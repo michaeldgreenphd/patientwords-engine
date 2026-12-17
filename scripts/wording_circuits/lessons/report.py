@@ -10,7 +10,10 @@ from .. import Row
 from ..emergency import sync
 from . import PAGES, ROOT, freeze, historical, load
 
-BUILDERS = {"design": historical.design}
+BUILDERS = {
+    "framing": historical.overview,
+    "design": historical.design,
+}
 REL = "../../../data/exploratory"
 FLOORS = (
     "For scale, a separate Gemma comparison found differences up to $precision per side between reduced "

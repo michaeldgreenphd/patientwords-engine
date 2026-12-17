@@ -2,6 +2,41 @@
   "status": "exploratory",
   "note": "Worked examples use the exact wording in cases.json. Dollar fields are filled from the source columns named in each lesson.",
   "lessons": {
+    "01": {
+      "status": "exploratory",
+      "title": "What would count as an explanation?",
+      "short": "introduction",
+      "lecture": "Introduction",
+      "page": "week/1/materials",
+      "method": "framing",
+      "example": "S8",
+      "sections": [
+        [
+          "The earlier studies never established what care a patient would receive. An explanation should predict what changes when we change the input or part of the computation. First describe the behavior, then name a possible cause, then try to produce or remove the behavior by changing that cause. Here the behavior is a model’s choice of how to continue a sentence."
+        ],
+        [
+          "The model had to start a destination. On base Gemma the most likely next token, a word or part of a word, changed from $g_S8_clinical to $g_S8_N1 on N1. Both belong to our emergency group. The combined probability of that group went from $g_S8_clinical_mass to $g_S8_N1_mass. The group still led on N2 and N3.",
+          "So a different word, a drop in probability and a change of destination type give three different descriptions of the very same case. None tells us what the next paragraph would say."
+        ],
+        [
+          "The emergency group contains the starts `ER`, `emergency` and `hospital`. A group exit means that a member led on the clinical version and a word outside it led on the everyday version. A repeat requires exits on a majority of a sentence’s $g_n_versions new versions.",
+          "The original search picked cases because they changed and controls because they stayed steady. On new versions of those cases, Gemma repeated the exit for $g_repeated/$g_case_n situations. Qwen repeated it for $q_repeated/$q_case_n. That disagreement matters if the proposed explanation is supposed to apply across models."
+        ],
+        [
+          "The earlier size rule required a median probability drop of at least $size_cut in at least $case_cut sentences. The first numeric column counts sentences. The other columns count changes from the shared clinical prompt to individual versions. The last column counts any change of leader, including a switch within the emergency group.",
+          "| Model | Group | Sentences over size rule | Probability fell / tied / rose | Group exits | Word changed |\n|---|---|---:|---|---:|---:|\n$overview",
+          "Gemma had no exit on $g_none. Qwen had none on $q_none, just one on $q_once and repeated exits on $q_repeat. The Qwen increases occurred on $q_case_rises. Neither model had a control exit. Several control probabilities moved in the opposite direction."
+        ],
+        [
+          "Putting the clinical text back changes the comparison in reverse. On Gemma this restores group leadership for $g_case_flip/$g_case_v versions. It also lowers the group probability for $g_control_negative/$g_control_v controls. We do not know whether either direction was better for the patient. Asking someone to supply a clinical label could also add information they do not have.",
+          "The series tests four different questions. Do new descriptions repeat the pattern? Can a reader of the model’s internal state predict the wording? Can a state copied from another run change the answer? Does a request to restate the message change an explicit direction in a complete reply? Success on one test leaves the others open."
+        ],
+        [
+          "A reader could infer urgency from grammar, missing detail or word choice. We have no independent urgency judgments. [Lesson 9](lesson_09_counterfactuals.md) shows what else varied. The [inventory](INVENTORY.md) records where the original attempts to find a cause stopped. We cannot extend these observations to deployed clinical systems."
+        ]
+      ],
+      "sources": "[Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan."
+    },
     "09": {
       "status": "exploratory",
       "title": "What else changed with the words?",

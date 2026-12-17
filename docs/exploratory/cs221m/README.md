@@ -5,3 +5,5 @@ This series applies [Stanford CS 221M](https://cs221m.github.io/) to model-writt
 Start with the [course map](COURSE_MAP.md) and the [evidence inventory](INVENTORY.md). The [progress record](PROGRESS.md) distinguishes completed work from planned tests. The [decision record](DECISIONS.md) explains changes in interpretation.
 
 Read [Lesson 9 on the choice of comparisons](lesson_09_counterfactuals.md) first. To reproduce the lesson text from the saved tables run `python -m scripts.wording_circuits.lessons.report --check`.
+
+[Lesson 1](lesson_01_introduction.md) separates a change of word from a change of answer group.

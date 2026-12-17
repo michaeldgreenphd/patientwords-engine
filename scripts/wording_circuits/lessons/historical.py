@@ -69,3 +69,44 @@ def design() -> dict[str, str]:
     result["matched"] = str(len(matches[0]))
     result["versions"] = str(len({r["arm"] for r in roster if r["role"] == "case" and r["arm"] != "clinical"}))
     return result
+
+
+def overview() -> dict[str, str]:
+    from ..emergency.summary import comparisons, units
+
+    result = {}
+    table = []
+    for prefix, fname, model in (("g", "stage1", "Gemma"), ("q", "replication", "Qwen")):
+        data = old.load(fname)
+        stats = comparisons(data)
+        cases = units(data)
+        numbers = {k: str(v) for k, v in stats.items() if isinstance(v, int)}
+        numbers.update({k: f"{v:.3f}" for k, v in stats.items() if isinstance(v, float)})
+        for role, keys, attr in (("case", old.CASES, "new"), ("control", old.CONTROLS, "old")):
+            versions = [r for cid in keys for r in cases[cid][attr]]
+            ref = {r["case"]: r for r in data if r["arm"] == "clinical"}
+            changes = [float(r["drop"]) for r in versions]
+            changed = sum(r["leader"] != ref[r["case"]]["leader"] for r in versions)
+            total = len(keys)
+            exits = sum(int(r["flip"]) for r in versions)
+            big = stats["support" if role == "case" else "control_support"]
+            table.append(f"| {model} | {role} | {big}/{total} | {triad(changes)} | "
+                         f"{exits}/{len(versions)} | {changed}/{len(versions)} |")
+            numbers.update({role + "_n": str(total), role + "_v": str(len(versions)),
+                            role + "_flip": str(exits), role + "_stayed": str(len(versions) - exits),
+                            role + "_same": str(len(versions) - changed),
+                            role + "_rises": ids([r["case"] + " " + r["arm"] for r in versions if float(r["drop"]) < 0]),
+                            role + "_negative": str(sum(v < 0 for v in changes)),
+                            role + "_positive": str(sum(v > 0 for v in changes))})
+        for label, condition in (("repeat", lambda n: n >= 2), ("none", lambda n: n == 0),
+                                 ("once", lambda n: n == 1)):
+            numbers[label] = ids([cid for cid in old.CASES if condition(cases[cid]["flips"])])
+        for r in data:
+            key = r["case"] + "_" + r["arm"]
+            numbers[key] = top(r["leader"])
+            numbers[key + "_mass"] = f"{float(r['mass']):.3f}"
+            numbers[key + "_drop"] = f"{float(r['drop']):.3f}"
+        numbers["n_versions"] = str(len(cases["S8"]["new"]))
+        numbers["n_old"] = str(sum(len(cases[c]["old"]) for c in old.CASES))
+        result.update({prefix + "_" + k: v for k, v in numbers.items()})
+    return dict(result, overview="\n".join(table))
