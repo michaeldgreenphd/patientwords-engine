@@ -54,7 +54,10 @@ def execute(item: Row, path: Path, stats: Row) -> None:
 
     config = request()
     if "study" in config:
-        from .emergency.runtime import execute as measure_study
+        if config["study"] == "cs221m":
+            from .lessons.runtime import execute as measure_study
+        else:
+            from .emergency.runtime import execute as measure_study
 
         measure_study(config["stage"], path, stats)
         return
