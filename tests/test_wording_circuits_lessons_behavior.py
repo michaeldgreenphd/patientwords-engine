@@ -23,3 +23,16 @@ def test_partial_replies_cannot_supply_a_comparison() -> None:
     assert behavior.pair_rows([item]) == {}
     with pytest.raises(ValueError, match="Duplicate"):
         behavior.pair_rows([item, item])
+
+
+def test_clinical_to_changed_comparison_reuses_a_reference_only_within_its_case() -> None:
+    def pair(a: str, b: str) -> tuple[dict, dict]:
+        return dict(score=a), dict(score=b)
+
+    data = {("S4", "clinical"): pair("yes", "unclear"), ("S4", "N1"): pair("yes", "yes"),
+            ("S4", "N2"): pair("unclear", "yes"), ("S2", "N1"): pair("yes", "yes"),
+            ("C3", "clinical"): pair("unclear", "yes"), ("C3", "O1"): pair("yes", "no")}
+    scores = behavior.by_case(data)
+    assert scores["Selected_Plain_down"] == "1" and scores["Selected_Restate_up"] == "2"
+    assert scores["Controls_Plain_up"] == scores["Controls_Restate_down"] == "1"
+    assert "S2" not in scores["situations"]

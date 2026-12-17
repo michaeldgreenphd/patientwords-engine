@@ -10,6 +10,7 @@ import zipfile
 from pathlib import Path
 
 from .. import Row
+from ..rules import groups
 from . import ROOT, load, runtime
 
 
@@ -49,12 +50,56 @@ def verify(path: Path, run: str, digest: str, stage: str) -> int:
     return len(source)
 
 
+def reservations(jobs: list[Row]) -> dict[str, int]:
+    """Reconstruct the budget before each request, using full limits for admission only."""
+    result = {}
+    charged = 0
+    for run, history in groups(jobs, "run").items():
+        stages = {j["stage"] for j in history}
+        roles = {j["role"]: j for j in history}
+        if (len(stages) != 1 or not stages <= runtime.STAGES.keys() or len(roles) != len(history)
+                or "plan" not in roles or roles.keys() - {"plan", "collect", "worker"}):
+            raise ValueError("Ambiguous setup, worker or collector")
+        limit = sum(int(j["requested"]) for j in history)
+        if charged + limit > runtime.BUDGET:
+            raise ValueError("Request exceeded available runner minutes")
+        result[run] = charged
+        charged += sum(int(j["used"]) for j in history)
+    return result
+
+
+def job_table() -> str:
+    """Print the handoff table from the same jobs used to authorize work."""
+    jobs = load("jobs")
+    reservations(jobs)
+    lines = [
+        "| Stage | Run | Job | Role | Estimate | Limit | Used | Total | Result |",
+        "|---|---|---|---|---:|---:|---:|---:|---|",
+    ]
+    total = 0
+    for j in jobs:
+        total += int(j["used"])
+        url = "https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/" + j["run"]
+        lines.append(f"| `{j['stage']}` | [{j['run']}]({url}) | [{j['job']}]({url}/job/{j['job']}) | "
+                     f"{j['role']} | {j['estimate']} | {j['requested']} | {j['used']} | {total} | "
+                     f"{j['outcome']}, {j['data']} |")
+    return "\n".join(lines)
+
+
 def check_index() -> None:
     """Offline checks cover the ledger and collection. The zip comparison is separate."""
     if runtime.spent() > runtime.BUDGET:
         raise ValueError("Runner budget exceeded")
     jobs = load("jobs")
+    before = reservations(jobs)
     workers = {j["run"]: j for j in jobs if j["role"] == "worker"}
+    status = ROOT / "status"
+    for path in status.glob("*-request.json"):
+        record = json.loads(path.read_bytes())
+        run = record["run"]
+        if (record["minutes_before"] != before[run] or record["stage"] != workers[run]["stage"]
+                or record["timeout"] != int(workers[run]["requested"])):
+            raise ValueError("Job and budget history differs from request")
     for stage in runtime.STAGES:
         rows = runtime.existing(stage)
         if not rows:
@@ -71,13 +116,18 @@ def check_index() -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--jobs", action="store_true")
     parser.add_argument("--zip", type=Path)
     parser.add_argument("--run")
     parser.add_argument("--stage", choices=runtime.STAGES)
     parser.add_argument("--digest")
     args = parser.parse_args()
-    if any(vars(args).values()):
-        if not all(vars(args).values()):
+    archive = (args.zip, args.run, args.digest, args.stage)
+    if args.jobs and not any(archive):
+        check_index()
+        print(job_table())
+    elif any(archive):
+        if not all(archive) or args.jobs:
             parser.error("Provide --zip, --run, --stage and --digest together")
         n = verify(args.zip, args.run, args.digest, args.stage)
         print(f"exploratory {args.run} · sha256, worker status and {n} rows matched")

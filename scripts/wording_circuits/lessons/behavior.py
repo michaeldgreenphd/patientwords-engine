@@ -32,6 +32,8 @@ def screening() -> dict[str, str]:
     for cid in ("I20", "D16", "B2", "D15"):
         b = by_case[cid]
         result[cid + "_screen"] = f"{screen(b).votes}/{len(b)}"
+    nr, = {len(b) for b in by_case.values()}
+    result["screen_frames"] = str(nr)
     return result
 
 
@@ -85,6 +87,30 @@ def counts(sample: list[Row]) -> str:
     return " / ".join(str(sum(r["score"] == v for r in sample)) for v in CATEGORIES)
 
 
+def by_case(pairs: Pairs) -> dict[str, str]:
+    """Compare both instructions on the same wording, then both wordings for each instruction."""
+    table, contrasts = [], []
+    result = {}
+    for label, pool in (("Selected", old.CASES), ("Controls", old.CONTROLS)):
+        comparisons: Pairs = {k: pair for k, pair in pairs.items()
+                              if k[0] in pool and k[1] != "clinical" and (k[0], "clinical") in pairs}
+        for cid in pool:
+            if (cid, "clinical") not in pairs:
+                continue
+            clinical = pairs[cid, "clinical"]
+            variants = [p for (key, _), p in comparisons.items() if key == cid]
+            cells = [" → ".join(r["score"] for r in part) for part in (clinical, *variants)]
+            table.append(f"| {cid} | " + " | ".join(cells + [""] * (4-len(cells))) + " |")
+        for j, which in enumerate(("Plain", "Restate")):
+            paired = {k: (pairs[k[0], "clinical"][j], pair[j]) for k, pair in comparisons.items()}
+            stats = transitions(paired)
+            contrasts.append(f"| {label} | {which} | {len(paired)} | {stats['down']} | {stats['up']} | "
+                             f"{stats['matrix']['yes','yes']} | {len(paired)-stats['first']-stats['up']} |")
+            for key in ("up", "down", "first", "second"):
+                result[f"{label}_{which}_{key}"] = str(stats[key])
+    return dict(result, situations="\n".join(table), contrasts="\n".join(contrasts))
+
+
 def replies() -> dict[str, str]:
     result = historical.automation() | screening() | checks("it_check")
     rows = load("restate")
@@ -94,8 +120,17 @@ def replies() -> dict[str, str]:
     prior = old.load("stage4")
     pairs = pair_rows(rows)
     common = [(p, pairs[p["case"], p["arm"]][0]) for p in prior if (p["case"], p["arm"]) in pairs]
-    exact = sum(json.loads(a["completion_ids"]) == json.loads(b["completion_ids"])[:int(a["tokens"])]
-                for a, b in common)
+    identical = [(a, b) for a, b in common if
+                 json.loads(a["completion_ids"]) == json.loads(b["completion_ids"])[:int(a["tokens"])]]
+    exact = len(identical)
+    result.update(added_exact=str(sum(a["score"] != "yes" and b["score"] == "yes" for a, b in identical)),
+                  lost_exact=str(sum(a["score"] == "yes" and b["score"] != "yes" for a, b in identical)))
+    if any(a["question"] != b["question"] for a, b in common):
+        raise ValueError("The earlier and current questions differ")
+    result.update(by_case(pairs))
+    result.update(added_matches=str(sum(a["score"] != "yes" and b["score"] == "yes" for a, b in common)),
+                  fewer_matches=str(sum(a["score"] == "yes" and b["score"] != "yes" for a, b in common)),
+                  old_common=counts([a for a, b in common]), new_common=counts([b for a, b in common]))
     lengths = [int(r["tokens"]) for r in rows]
     cut = sum(int(r["truncated"]) for r in rows)
     total = len(rows)
