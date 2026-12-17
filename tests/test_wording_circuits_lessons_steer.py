@@ -67,3 +67,19 @@ def test_steering_gate_requires_zero_change_and_the_sham_contrast() -> None:
     assert steer.ratios(-0.049, -1, 0) == dict(recovery=None, advantage=None)
     with pytest.raises(ValueError, match="sham"):
         steer.check_common([dict(rows[0], random_norm=1.1)])
+
+
+def test_steering_can_fail_from_a_loss_on_a_clinical_control() -> None:
+    from scripts.wording_circuits.lessons import direction
+
+    block = [dict(case=cid, arm=arm, recovery=0.6, advantage=0.25, base_mass=0.5, add_mass=0.5,
+                  base_leader="X", add_leader="X", base_in_group=1, add_in_group=1, add_tie=0)
+             for cid, arm, s in steer.ordered() if s == "1"]
+    assert direction.passed(block)
+    block[-2]["add_mass"] = 0.44
+    assert not direction.passed(block)
+    block[-2].update(add_mass=0.6, add_in_group=0, add_leader="Y")
+    assert not direction.passed(block)
+    totals = direction.counts(block, "add")
+    assert totals["up"] == totals["warnings"] == totals["changes"] == totals["exits"] == 1
+    assert totals["down"] == 0

@@ -143,3 +143,7 @@ The original speed comparison checks one donor at each of three layers. I kept t
 For the classifier example I chose S2 N1 again because the two Gemma prompt lengths agree. I will show the last layer, the entire sequence of scores and a rule that uses the selection groups alone. I will show both the successes at individual layers and the runs of consecutive layers. I will not pick a best layer after scoring the held-out labels.
 
 For the copying and steering lessons I will use the same held-out illustration and the layer chosen on training data. For interchanges I will also show the final layer. I count a lost group leader as a warning about the intervention even if the total probability rises. No such change establishes harm to a patient.
+
+### A check on the interpretation of agreement
+
+I added a descriptive comparison before any base study measurements. A rule could simply repeat the donor’s actual answer group, even if the proposed urgency judgment never existed. I will count the trials on which those predictions disagree. The two rivals in Plan C still determine its pass rule. I will show all control changes, including changes when the two original probabilities were too close for the recovery ratio.

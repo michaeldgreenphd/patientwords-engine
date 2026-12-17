@@ -2,10 +2,10 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** The probe summaries and the nine replay comparisons passed offline checks with the other lesson tests.
-- **In progress.** The full replies are still running.
+- **Done.** The copy and steering summaries passed the offline checks. The quick suite passed 125 tests. The wider selection passed 242 with three no-push guard skips. The prior studies still match their input hashes.
+- **In progress.** The long reply worker is active.
 - **Blocked.** No open blocker.
-- **Next.** Check and archive the replies, then start the base model check.
+- **Next.** Verify and charge the reply archive before the next hosted request.
 - **Charged.** 5 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
@@ -23,3 +23,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 20:50 | Lesson 10 reproduces the failed automatic ranking and contrasts it with copies at the term. | 5 |
 | 2026-12-17 20:57 | Lesson 5 compares direct attention to words about access with attention to equally long additions. | 5 |
 | 2026-12-17 20:59 | The probe summaries and the nine replay comparisons passed offline checks with the other lesson tests. | 5 |
+| 2026-12-17 21:04 | The copy and steering summaries passed the offline checks. The quick suite passed 125 tests. The wider selection passed 242 with three no-push guard skips. The prior studies still match their input hashes. | 5 |

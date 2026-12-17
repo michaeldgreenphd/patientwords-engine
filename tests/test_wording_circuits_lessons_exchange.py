@@ -111,3 +111,24 @@ def test_speed_check_rejects_one_bad_donor_away_from_diagonal(monkeypatch: pytes
     # The per-side maximum still passes. The sum over the group fails.
     batch[0][2] = Vector(0.20006)
     assert not exchange.crosscheck(None, FakeTrial(), [0, 2, 3, 4], notes, "whole")
+
+
+def test_joint_interchange_needs_both_directions_controls_and_a_strict_win() -> None:
+    from scripts.wording_circuits.lessons.mediation import decide
+
+    trial = dict(n=12, matches=9, retained=6, always=8, donor=12, qualifies=True)
+    control = dict(n=8, matches=7)
+    assert decide([trial, trial], [control, control])["joint"]
+    for change in (dict(qualifies=False), dict(matches=8), dict(retained=12), dict(always=10), dict(n=11)):
+        assert not decide([trial, trial | change], [control, control])["joint"]
+    assert not decide([trial, trial], [control, dict(n=8, matches=6)])["joint"]
+
+
+def test_dropped_ratios_do_not_erase_reversed_control_answers() -> None:
+    from scripts.wording_circuits.lessons.mediation import score
+
+    trial = dict(recovery="", specific="", same_group=0, target_group=1, source_group=1,
+                 same_leader="A", target_leader="B", predicted=1, target=0.8, same=0.7)
+    result = score([trial])
+    assert result["exits"] == result["falls"] == result["dropped"] == result["word_changes"] == 1
+    assert result["matches"] == result["donor"] == result["specific"] == 0

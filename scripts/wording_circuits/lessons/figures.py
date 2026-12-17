@@ -179,3 +179,79 @@ def predictions(rows: list) -> str:
     f.text(25, 617, f"S2 · The leading word changed from ‘{words[0]}’ to ‘{words[1]}’ on N1. "
            "Only the answer task uses that word.", 21, MUTED)
     return f.svg()
+
+
+def exchanges(rows: list, rules: bool) -> str:
+    """Keep the last-layer direct copy visible and separate from the earlier tests."""
+    from . import exchange, mediation, split
+
+    stats = mediation.grid(rows)
+    layers = sorted(stats)
+    chosen, _ = exchange.choose(rows)
+    example = mediation.showcase(rows, chosen)
+    source, target, copy = (example["forward_" + name + "_word"].strip("`") for name in ("source", "target", "same"))
+    n = stats[chosen]["test"][0]["n"]
+    if rules:
+        title = "Which rule predicts the answer after a copy?"
+        description = ("Count of matching group predictions in both directions. The final row uses the "
+                       "actual donor answer. The proposed program needs to beat the two earlier rivals.")
+        lines = [("Proposal", "matches", INK), ("No change", "retained", OLD),
+                 ("Always in", "always", OLD), ("Donor answer", "donor", NEW)]
+        series = [(label, color, [stats[i]["gate"][key] for i in layers]) for label, key, color in lines]
+        top = n * 2
+        detail = f"{n} pairs each way · Agreements on answer group out of {top}"
+    else:
+        title = "How often does a single copy close the gap?"
+        description = ("Forward uses the clinical source. Reverse uses the everyday source. Each count uses "
+                       "all planned versions, including small gaps. Solid dots reach the required count.")
+        series = [(label, color, [stats[i]["test"][direction][metric] for i in layers]) for
+                  label, direction, metric, color in (("Forward", 0, "recovered", INK),
+                                                      ("Paired", 0, "specific", NEW),
+                                                      ("Reverse", 1, "recovered", INK),
+                                                      ("Paired", 1, "specific", NEW))]
+        top = n
+        detail = "Counts out of " + str(top) + " · Solid dots reach the required count for that row"
+    f = Figure(title, description, 722)
+    f.text(25, 85, "Gemma · " + ", ".join(split("test")) + " · " + detail, 21, MUTED)
+    f.text(25, 123, "Each layer is a separate test. The last layer copies a finished answer.", 22)
+    f.text(1045, 123, "Final", 20, MUTED, "end", mono=True)
+    for j, (label, color, values) in enumerate(series):
+        marks = None if rules else [v >= 9 for v in values]
+        trace(f, layers, values, 248 + j*121, label, color, marks, scale=90, denominator=top)
+    axis(f, layers, 657)
+    f.text(25, 701, f"S2 N1 · Layer {chosen} · Clinical donor ‘{source}’ · Everyday recipient ‘{target}’ "
+           f"· After copy ‘{copy}’", 21, MUTED)
+    return f.svg()
+
+
+def shifts(rows: list) -> str:
+    """Each bar uses the full probability scale and gives the actual leading token."""
+    from ..emergency import CONTROLS
+
+    sample = [r for r in rows if r["strength"] == "1" and r["arm"] != "clinical"]
+    layer = sample[0]["layer"]
+    f = Figure(f"Layer {layer} · What changes at strength one?",
+               "Everyday versions and stable controls. Each bar is the probability of the group. "
+               "The displayed token led over the entire vocabulary.", 246 + 50 * len(sample))
+    f.text(25, 87, "Gemma · Leading word and combined group probability, on a scale from zero to one", 22, MUTED)
+    columns = ((168, "base", "Unchanged", INK), (478, "add", "Fitted direction", NEW),
+               (788, "random", "Random direction", OLD))
+    for x, _, label, color in columns:
+        f.text(x, 134, label, 24, color, bold=True)
+    offset = 0
+    for j, r in enumerate(sample):
+        if r["case"] in CONTROLS and not offset:
+            offset = 44
+            f.text(25, 174+j*50, "Stable controls", 23, MUTED, bold=True)
+        y = 180+j*50+offset
+        f.text(25, y, f"{r['case']} {r['arm']}", 22, mono=True)
+        for x, name, _, color in columns:
+            word = r[f"{name}_leader"].strip()
+            mass = float(r[f"{name}_mass"])
+            f.text(x, y, word, 22, color, mono=True)
+            f.text(x+248, y, f"{mass:.3f}", 22, color, "end", mono=True)
+            f.line(x, y+11, x+248, y+11)
+            f.line(x, y+11, x+248*mass, y+11, color, 5)
+    f.text(25, 224+50*len(sample), "All rows show the same setting. See the table for ties and clinical versions.",
+           21, MUTED)
+    return f.svg()
