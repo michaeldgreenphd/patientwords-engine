@@ -2,11 +2,11 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** Lesson 3 counts gains and losses by wording and instruction on all 96 full replies. A separate text search shows why a lost match need not imply delay.
-- **In progress.** The base checkpoint is running the D15 and I20 copy check.
+- **Done.** Run 50163280413 matched its 24-row archive. The D15 term copy met both tests on 12/12. The I20 counts were 4/12 and 8/12. Both self-copy errors were zero.
+- **In progress.** The hosted workflow has returned its status and parked the request.
 - **Blocked.** No open blocker.
-- **Next.** Verify the base calibration, then check the probe on unseen D15 frames.
-- **Charged.** 62 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
+- **Next.** Check whether the classifier separates both wordings on held-out term frames.
+- **Charged.** 82 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
 |---|---|---:|
@@ -27,3 +27,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 21:08 | The audit now rebuilds job reservations and charges. The first archive and all three completed jobs agree with GitHub. The reply scorer checks each case under both instructions. | 5 |
 | 2026-12-17 21:35 | Run 50151424454 returned 96 complete replies. The archive matched every field. Everyday matches fell from 9 to 6 of 24. Two cases gained and four lost. The restatement missed Plan A. | 62 |
 | 2026-12-17 21:36 | Lesson 3 counts gains and losses by wording and instruction on all 96 full replies. A separate text search shows why a lost match need not imply delay. | 62 |
+| 2026-12-17 21:53 | Run 50163280413 matched its 24-row archive. The D15 term copy met both tests on 12/12. The I20 counts were 4/12 and 8/12. Both self-copy errors were zero. | 82 |
