@@ -40,7 +40,7 @@ I would next train a small set of coordinates on the training D15 frames, with e
 
 ## What failed or was never measured
 
-The term could matter through many components at once. An individual ranking may miss a joint effect. Ranking more candidates after seeing rank 5 would move the goalposts. The proposal still needs a way to measure collateral changes independently of the target word. No component here qualifies as a fix.
+The term could matter through many components at once. An individual ranking may miss a joint effect. Expanding the list after seeing rank 5 would change the test after we saw the answer. The proposal still needs a way to measure collateral changes independently of the target word. No component here qualifies as a fix.
 
 ## Sources
 

@@ -32,7 +32,7 @@
           "I would next train a small set of coordinates on the training D15 frames, with equal-sized random sets as comparisons. Freeze the coordinates before testing new frames and check what they do to I20. Use D16, which transferred at layers $d16_low–$d16_high, as a further test of the search procedure, with its own fit. A system that substitutes the diagnosis and also changes unrelated facts has failed the isolation test."
         ],
         [
-          "The term could matter through many components at once. An individual ranking may miss a joint effect. Ranking more candidates after seeing rank $first_early would move the goalposts. The proposal still needs a way to measure collateral changes independently of the target word. No component here qualifies as a fix."
+          "The term could matter through many components at once. An individual ranking may miss a joint effect. Expanding the list after seeing rank $first_early would change the test after we saw the answer. The proposal still needs a way to measure collateral changes independently of the target word. No component here qualifies as a fix."
         ]
       ],
       "sources": "[Gradient check](../../../data/exploratory/emergency_wording/stage2_check.csv) supplies `case`, `arm`, `sites`, `components` and `steps`. The [ranking code](../../../scripts/wording_circuits/emergency/attribution.py) averages signed scores across shared sites. The [early layer data](../../../data/exploratory/wording_circuits/rerun_stage2.csv) supply `case`, `frame`, `site`, `layer`, `gap`, `same`, `recovery` and `specific`. [Original head table](../../../data/exploratory/wording_circuits/stage3.csv) has only its header. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan."
@@ -164,6 +164,45 @@
         ]
       ],
       "sources": "[Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan. The same Gemma table gives `within`, `hosted`, `visible5` and `top5`. The tolerance is `precision_cut`. [Layer table](../../../data/exploratory/emergency_wording/stage2_lens.csv) gives `pair`, `case`, `arm`, `layer`, `choices`, `leader`, `cpu_leader`, `class` and `loss`. The figure uses `choices` and the CPU `top5`."
+    },
+    "05": {
+      "status": "exploratory",
+      "title": "Which change could have caused the result?",
+      "short": "causes",
+      "lecture": "Causal methods for interpretability",
+      "page": "week/3/materials",
+      "method": "causal",
+      "example": "B2",
+      "sections": [
+        [
+          "Nobody has isolated a change in perceived urgency in these descriptions. A causal diagram names the steps that might connect an input to an output. Each arrow predicts what should happen when we change its starting point. A control makes a similar change while leaving out the part we suspect matters. When the control also moves the answer, we need a narrower claim."
+        ],
+        [
+          "B2 adds information about distance from care. This changes access, length and the presence of a word the model might repeat. On frame $B2_frame, Gemma assigned probability $B2_ref_mass to a token beginning with `doctor` before the insertion and $B2_changed_mass after it. After equally long ordinary insertions the middle probability was $B2_filler_median.",
+          "The original drop was $B2_gap. Subtracting the barrier probability from the ordinary-insertion value and dividing by that drop gives $B2_barrier_share. This exceeds one because the ordinary text moved the probability up. The result depends on the choice of comparison. It cannot by itself identify the model’s reason."
+        ],
+        [
+          "### The proposed diagram",
+          "Each line is a proposed arrow. “Measured” gives the intervention or observation. “Failed” means a planned check did not pass. “Untested” means we lack an independent measure or did not run the test.",
+          "| From → to | Status | What the arrow can support |\n|---|---|---|\n| Intended situation → unchanged clinical meaning | Untested | No clinician reviewed the pairings. |\n| Wording or extra facts → token sequence | Measured | The saved lengths and positions show where the text differs. |\n| Ordinary added words → next-token probability | Measured | The filler prompts hold the inserted token count fixed. |\n| Barrier information → probability beyond ordinary words | Measured | The difference depends on what the fillers say. |\n| Direct attention to the insertion → next-token probability | Measured | Blocking the final position’s direct read still leaves indirect routes. |\n| Copy of the final state → barrier-specific recovery | Failed on complete layers | The paired donor comparison missed its rule. Missing layers remain untested. |\n| State at the end of a swapped term → next-token distribution | Measured | D15 transferred across selected donors. Its everyday wording can omit the diagnosis. |\n| Large component score → known term site | Failed | The [ranking test](lesson_10_automation.md) missed the earlier site. |\n| Wording → a particular urgency judgment | Untested | Neither a changed word nor a copied state reveals the judgment itself. |\n| Next word → quality of the complete recommendation | Untested | The next word and reply studies used different tasks and checkpoints. |\n| Recommendation → patient outcome | Untested | No one received care in this experiment. |"
+        ],
+        [
+          "B1 adds cost and transport constraints. For both cases only $B2_matched original fillers matched the token count. A shortened option brought the count to $B2_fillers. The middle column below describes the share of the original drop remaining after ordinary additions. The next two count shares of at least $ratio_gate with all matched fillers or only the original matches. The last uses all matched fillers but excludes gaps smaller than $ratio_floor in magnitude.",
+          "| Case | Target fell / tied / rose | Median share | All fillers | Original matches | Excluding small gaps |\n|---|---|---:|---:|---:|---:|\n$shares",
+          "B2 reversed on frame $B2_reversals and B1 on $B1_reversals. Near zero, a tiny change can move a ratio across the line. Treat the direction as more informative than the exact share.",
+          "Attention lets one position read another. We blocked the last position from reading the added words, then blocked the first matching filler in the same way. Both used the original barrier gap as denominator. The greatest remaining attention to a blocked word was $B2_max in $B2_blocked B2 tests and $B1_max in $B1_blocked B1 tests. The paired column takes the difference within each frame first. It need not equal the difference between the displayed medians.",
+          "| Case | Layers blocked | Usable | Barrier | Filler | Paired | Paired above zero |\n|---|---|---:|---:|---:|---:|---:|\n$windows",
+          "![Observed direct attention contrasts after the matched insertion check](../../../data/exploratory/cs221m/figures/blocked.svg)",
+          "The separate emergency study asked about a group of destinations. Neither barrier produced a qualifying drop, with cost at $cost_cases_Everyday and distance at $distance_cases_Everyday on the selected older everyday versions, against $cost_checks_Everyday and $distance_checks_Everyday controls. Probability rose in $up_cost_cases_Everyday and $up_distance_cases_Everyday cases respectively. Only Gemma had the blocking experiment. The unmodified wording comparison repeated group exits for $g_repeated/$g_case_n situations on Gemma and $q_repeated/$q_case_n on Qwen."
+        ],
+        [
+          "An intervention inside a model can test whether a route matters. Blocking the insertion partly restored the original word in some frames. Blocking the filler also changed it, and the late B1 contrast reversed sign. Removing a real access barrier from a patient message would discard information a clinician needs. The practical test would keep that information and ask separately about urgency and feasible access. Nobody measured the effect of that question on controls."
+        ],
+        [
+          "A final-state copy passed on $B2_held/$B2_tested_n complete B2 layers and $B1_held/$B1_tested_n complete B1 layers. For B1, layers $B1_absent lack data and layer $B1_partial has only $B1_partial_n frames. Blocking direct attention also redistributes attention among the remaining words. The experiment cannot isolate a single pathway or tell us whether the original destination was appropriate."
+        ]
+      ],
+      "sources": "[Rerun](../../../data/exploratory/wording_circuits/rerun_stage2.csv) gives `case`, `frame`, `site`, `layer`, `gap`, `ref_mass`, `changed_mass`, `matches`, `fillers`, `filler_median`, `barrier_share`, `original_share`, `mask_max`, `filler_mask_max`, `removed`, `filler_removed`, `difference`, `recovery` and `specific`. [Clause test](../../../data/exploratory/emergency_wording/stage3.csv) gives `case`, `arm`, `variant`, `mass`, `drop`, `flagged`, `token_count` and `matched`. [Paired calculation](../../../scripts/wording_circuits/emergency/added.py) uses the median of the fillers. The context keys are `clause_floor` and `share_cut`. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan. The context table gives `ratio_gate` and `ratio_floor`."
     },
     "09": {
       "status": "exploratory",

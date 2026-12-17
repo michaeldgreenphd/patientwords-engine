@@ -13,3 +13,5 @@ Read [Lesson 9 on the choice of comparisons](lesson_09_counterfactuals.md) first
 [The extra lesson on pragmatic inference](lesson_11_pragmatics.md) considers what a listener might infer from a speaker’s choice of words.
 
 [Lesson 10](lesson_10_automation.md) asks how an automatic search fares against a known term effect.
+
+[Lesson 5](lesson_05_causes.md) marks the measured, failed and untested links in the proposed explanation.

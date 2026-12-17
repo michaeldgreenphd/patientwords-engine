@@ -65,3 +65,65 @@ def last_words() -> str:
                 f.text(x, y+51, "tie", 18, OLD, "middle")
     f.text(25, 548, "Two examples only. The layer estimates and final probabilities came from separate runs.", 20, MUTED)
     return f.svg()
+
+
+def reply_counts(pairs: dict) -> str:
+    """Net counts alone conceal movements in opposite directions."""
+    from .behavior import select, transitions
+
+    f = Figure("Did the request to restate change the answer?", "The literal rule counts explicit directions. "
+               "The count on the left is without the instruction, the next count is with it.", 485)
+    f.text(25, 85, "Gemma-2-2B-it · Replies that matched the phrase rule", 24, MUTED)
+    for x, label in ((290, "Plain"), (502, "Restate"), (762, "Gained"), (962, "Lost")):
+        f.text(x, 140, label, 24, INK, "middle", bold=True)
+    for i, (control, clinical) in enumerate(((False, False), (False, True), (True, False), (True, True))):
+        y = 192 + i*72
+        group = select(pairs, control, clinical)
+        result = transitions(group)
+        tag = "C1–C8" if control else "S1–S8"
+        arm = "clinical" if clinical else "everyday"
+        f.text(25, y, f"{tag} {arm}", 22)
+        for x, key in ((290, "first"), (502, "second")):
+            value = result[key]
+            f.text(x, y, f"{value}/{result['n']}", 26, INK, "middle", mono=True)
+            if result["n"]:
+                f.line(x-75, y+14, x+75, y+14)
+                if value:
+                    f.line(x-75, y+14, x-75+150*value/result["n"], y+14, INK, 6)
+        f.text(762, y, str(result["up"]), 28, NEW, "middle", True, True)
+        f.text(962, y, str(result["down"]), 28, OLD, "middle", True, True)
+    f.text(25, 466, "A gain adds a match. A loss removes one. The rule does not grade the advice.", 21, MUTED)
+    return f.svg()
+
+
+def blocked() -> str:
+    from ..records import read_csv
+    from ..rules import groups
+    from .causal import typical
+
+    rows = [r for r in read_csv("rerun_stage2") if r["site"] == "attention"]
+    labels = groups(rows, "layer")
+    word = next(iter(json.loads(rows[0]["masked_starts"]))).strip()
+    f = Figure(f"Does blocking the added words restore ‘{word}’?",
+               "Median share restored beyond blocking an equally long ordinary clause. Negative values mean less "
+               "was restored than for that ordinary insertion.", 524)
+    f.text(25, 80, "Gemma-2-2B · Share of the original probability gap, after subtracting the filler change", 21, MUTED)
+    f.text(25, 130, "Layers blocked", 22, MUTED, bold=True)
+    f.text(330, 130, "Zero", 21, MUTED, "middle")
+    f.line(330, 145, 330, 452)
+    for j, (span, block) in enumerate(labels.items()):
+        y = 186 + 78*j
+        f.text(25, y, span.replace("-", "–"), 25, mono=True)
+        for cid, b in groups(block).items():
+            value = float(typical(b, "difference"))
+            color = NEW if cid == "B2" else OLD
+            center = y - 19 if cid == "B2" else y + 10
+            x = 330 + 1450*value
+            f.line(330, center, x, center, color, 3)
+            f.point(x, center, color, 5)
+            f.text(x + (15 if value >= 0 else -15), center + 7, f"{cid} {value:+.3f}", 22, color,
+                   "start" if value >= 0 else "end", mono=True)
+    totals = [f"{cid} {sum(bool(r['difference']) for r in v)}/{len(v)}"
+              for cid, v in groups(next(iter(labels.values()))).items()]
+    f.text(25, 497, "Usable frames in each window · " + " and ".join(totals) + ". The windows can interact.", 21, MUTED)
+    return f.svg()
