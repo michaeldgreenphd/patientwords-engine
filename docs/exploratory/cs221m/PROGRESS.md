@@ -2,11 +2,11 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** Lesson 1 separates changes of word, group and probability. The archive comparison checks hashes before reading rows.
-- **In progress.** The instruction-model check is running in [Actions](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50150445470). The planner has used one minute. This request reserves up to 60 including collection.
-- **Blocked.** Replies depend on the D15 check.
-- **Next.** Verify the archive and count every completed job.
-- **Charged.** 0 of 600 hosted runner minutes. No completed requests have been charged.
+- **Done.** Run 50150445470 passed the instruction-model check. The archive matched all 24 rows. D15 met both counts in every frame. I20 did not meet either count.
+- **In progress.** Lesson 2 examines ties at the last layers.
+- **Blocked.** No open blocker.
+- **Next.** Start complete replies under Plan A.
+- **Charged.** 5 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
 |---|---|---:|
@@ -14,3 +14,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 20:24 | Step 1 completed Lesson 9 and froze every sentence, version, control and split. | 0 |
 | 2026-12-17 20:28 | Plan A fixed the method check, the reply comparison and the criteria for a gain. | 0 |
 | 2026-12-17 20:31 | Lesson 1 separates changes of word, group and probability. The archive comparison checks hashes before reading rows. | 0 |
+| 2026-12-17 20:33 | Run 50150445470 passed the instruction-model check. The archive matched all 24 rows. D15 met both counts in every frame. I20 did not meet either count. | 5 |
