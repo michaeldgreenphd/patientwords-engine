@@ -54,6 +54,9 @@ def barriers() -> dict[str, str]:
         for window, pairs in groups(masked, "layer").items():
             valid = [r for r in pairs if r["difference"]]
             positive = sum(float(r["difference"]) > 0 for r in valid)
+            if window == "0-25":
+                result[f"{cid}_positive"] = f"{positive}/{len(valid)}"
+                result[f"{cid}_filler"] = typical(valid, "filler_removed")
             windows.append(f"| {cid} | {window.replace('-', '–')} | {len(valid)}/{len(pairs)} | "
                            f"{typical(valid, 'removed')} | {typical(valid, 'filler_removed')} | "
                            f"{typical(valid, 'difference')} | {positive}/{len(valid)} |")

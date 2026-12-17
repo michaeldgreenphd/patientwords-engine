@@ -2,11 +2,11 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** The archive command checked all 2,456 measurements together. The offline tests also distinguish an omitted recovery ratio from zero and count a warning only once per prompt.
-- **In progress.** The D15 direction check is still running. An interim full suite used code from before the new lesson. A fresh process passed the report test.
+- **Done.** Run 50173554827 matched all 12 archived rows. The D15 direction met both thresholds in 6/6 held-out frames. On I20 the counts were 0/6 and 2/6. Zero strength reproduced all probabilities.
+- **In progress.** The hosted workflow has returned its status and parked the request.
 - **Blocked.** No open blocker.
-- **Next.** Read the direction check and run the full suite again with the files held steady.
-- **Charged.** 119 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
+- **Next.** Add the direction fitted only on training cases at layer 17 and compare with the random direction.
+- **Charged.** 134 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
 |---|---|---:|
@@ -37,3 +37,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 22:34 | Lesson 7 compares paired donors and both directions. At layer 17 the forward copy brought 10 of 12 held-out versions into the group and caused no control exit. | 119 |
 | 2026-12-17 22:34 | Lesson 8 compares the predictions at all 26 layers. At the training choice the urgency rule scored 12/24. Always choosing the group scored 24/24. | 119 |
 | 2026-12-17 22:38 | The archive command checked all 2,456 measurements together. The offline tests also distinguish an omitted recovery ratio from zero and count a warning only once per prompt. | 119 |
+| 2026-12-17 22:44 | Run 50173554827 matched all 12 archived rows. The D15 direction met both thresholds in 6/6 held-out frames. On I20 the counts were 0/6 and 2/6. Zero strength reproduced all probabilities. | 134 |

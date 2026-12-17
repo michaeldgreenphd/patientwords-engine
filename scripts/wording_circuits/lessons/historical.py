@@ -37,6 +37,7 @@ def design() -> dict[str, str]:
             paired = [(lookup[r["case"], "clinical"], lookup[r["case"], r["arm"]]) for r in pool
                       if r["arm"] != "clinical"]
             changes = [int(b["length"]) - int(a["length"]) for a, b in paired]
+            result[f"{model}_{which}_longer"] = f"{sum(c > 0 for c in changes)}/{len(changes)}"
             labels = [b for _, b in paired]
             by_id = groups(labels)
             longer = [float(r["drop"]) for r in labels]
@@ -133,6 +134,8 @@ def language() -> dict[str, str]:
         ("Controls", [r for r in ends if r["case"] in old.CONTROLS]),
     ):
         counts = [sum(r["class"] == value for r in subset) for value in ("formed then lost", "never formed", "held")]
+        for key, count in zip(("lost", "never", "held"), counts, strict=True):
+            diagnostics[name.split()[0] + "_" + key] = f"{count}/{len(subset)}"
         lines.append(f"| {name} | {len({r['case'] for r in subset})} | {len(subset)} | "
                      + " | ".join(map(str, counts)) + " |")
     losses = [r for r in ends if r["loss"] == str(final)]
