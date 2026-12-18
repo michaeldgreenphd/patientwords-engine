@@ -41,6 +41,20 @@ def forecast(timing: Row, n: int) -> int:
     return math.ceil((setup + 90 + 1.2 * work) / 60)
 
 
+def estimated_timing(worker: Row) -> Row:
+    """The timed four finished. Only the subsequent wide speed measurement timed out."""
+    if "timing" in worker:
+        return worker["timing"]
+    batch, = worker["batches"]
+    if batch["size"] != 4 or batch["calls"] <= 1 or not 0 < batch["prefill"] < batch["seconds"]:
+        raise ValueError("Incomplete four-reply timing")
+    # Cost the wide prefill at six times the four-row forward. Assume the same time
+    # per cached step as four rows. Neither proxy is a measured 24-row throughput.
+    return dict(four=batch["seconds"], setup=worker["before_generation"], width=WIDTH,
+                prefill=batch["prefill"] * (WIDTH // batch["size"]),
+                step=(batch["seconds"] - batch["prefill"]) / (batch["calls"] - 1))
+
+
 def seeds(timing: Row, limit: int) -> list[int]:
     return list(SEEDS[:1 if forecast(timing, 240) > limit else 3])
 
@@ -88,7 +102,7 @@ def check_rows(stage: str, rows: list[Row], worker: Row) -> None:
             or any(not math.isclose(v["norm"], norm, rel_tol=1e-6) for v in vectors.values())):
         raise ValueError("Wrong direction or rule")
     if stage == "timing":
-        forecast(worker["timing"], 240)
+        forecast(estimated_timing(worker), 240)
     batches = worker["batches"]
     if len(batches) != math.ceil(len(rows) / WIDTH):
         raise ValueError("Missing generation check")

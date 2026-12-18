@@ -15,12 +15,13 @@ from .. import Row
 from ..emergency import COMMON
 from ..followups import CASES, SEEDS
 from ..followups import runtime as prior
-from ..lessons import FROZEN, steer
+from ..lessons import FROZEN, read_rows, steer
 from ..lessons.runtime import CHAT, run_hosted
 from ..request import OVERHEAD, request
 from . import ROOT, existing, generate, record, replies, rule
 
 BRANCH = "astra/cs221m-bridge"
+TIMED = "50316352451"  # Unscored timing only. All four replies preceded the throughput timeout.
 BUDGET = 151
 LIMITS = {"timing": 20, "replies": 100}
 FIELDS = prior.FIELDS + replies.FIELDS
@@ -47,15 +48,22 @@ def authorize(config: Row, now: datetime) -> None:
         raise ValueError("Only the first attempt on the exploratory bridge branch is allowed")
 
 
+def timing_rows() -> list[Row]:
+    path = ROOT / "status" / f"{TIMED}-partial.csv"
+    if path.exists():
+        return read_rows(path)
+    return existing("timing")
+
+
 def timing() -> Row:
-    rows = existing("timing")
+    rows = timing_rows()
     if not rows:
         raise ValueError("Missing timing run")
     worker = record(rows[0]["run"], "cs-timing")
     validate("timing", rows, worker)
     if not worker["method_passed"]:
         raise ValueError("The term check failed")
-    return worker["timing"]
+    return replies.estimated_timing(worker)
 
 
 def work(config: Row) -> list[Row]:
@@ -64,7 +72,7 @@ def work(config: Row) -> list[Row]:
             or config["case_ids"] != list(CASES) or type(used) is not int or used != spent()
             or type(minutes) is not int or minutes < 1 or minutes != limit(stage, used)):
         raise ValueError("Unexpected request, split or budget")
-    if (ROOT / f"{stage}.csv").exists():
+    if (ROOT / f"{stage}.csv").exists() or (stage == "timing" and timing_rows()):
         raise ValueError("Cannot replace a completed worker")
     failed = 0
     for j in existing("jobs"):
@@ -106,10 +114,11 @@ def execute(stage: str, path: Path, stats: Row) -> None:
 
 def validate(stage: str, rows: list[Row], worker: Row) -> None:
     model, pin = resolve_pinned_model(CHAT)
+    timing_only = stage == "timing" and worker["run"] == TIMED and len(rows) == 16
     if (stage not in LIMITS or not rows or worker["status"] != "exploratory" or worker["stage"] != stage
             or worker["rows"] != len(rows) or worker["revision"] != pin or worker["pinned"] != pin
             or worker["model"] != model or worker["dtype"] != "bfloat16" or worker["inputs_sha256"] != FROZEN
-            or worker["outcome"] != "success" or worker.get("stopped_for_upload")
+            or worker["outcome"] != ("failure" if timing_only else "success") or worker.get("stopped_for_upload")
             or not str(worker["run"]).isdigit() or not re.fullmatch("[0-9a-f]{40}", worker["commit"])
             or any(set(r) != set(FIELDS) or any(r[k] != worker[k] for k in COMMON[:6]) for r in rows)):
         raise ValueError("Unmatched observations or worker")

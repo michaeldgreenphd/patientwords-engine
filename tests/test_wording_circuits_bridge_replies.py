@@ -73,6 +73,17 @@ def test_exact_frozen_order_and_time_cut_only_the_last_two_random_directions() -
         replies.order("replies", list(SEEDS[:2]))
 
 
+def test_four_timed_replies_survive_the_following_throughput_timeout() -> None:
+    measured = dict(batches=[dict(size=4, prefill=12, seconds=382, calls=371)], before_generation=311)
+    t = replies.estimated_timing(measured)
+    assert t["prefill"] == 72 and t["step"] == 1
+    assert replies.forecast(t, 144) < 100 < replies.forecast(t, 240)
+    assert replies.seeds(t, 100) == [SEEDS[0]]
+    for change in (dict(size=3), dict(calls=1), dict(seconds=12)):
+        with pytest.raises(ValueError):
+            replies.estimated_timing(dict(measured, batches=[{**measured["batches"][0], **change}]))
+
+
 def test_charge_both_overheads_and_forbid_repeating_a_request(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert runtime.prior.spent() == 99
     monkeypatch.setattr(runtime, "ROOT", tmp_path / "cs221m_bridge")

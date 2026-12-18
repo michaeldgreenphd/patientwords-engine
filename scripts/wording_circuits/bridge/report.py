@@ -1,0 +1,127 @@
+"""Rebuild the exploratory result files, complete transcript and short pages without inference."""
+
+from __future__ import annotations
+
+import argparse
+import json
+
+from .. import Row
+from ..emergency import sync
+from ..emergency.replies import unescape
+from ..followups.report import method
+from . import PAGES, ROOT, audit, carry, existing, record, replies, rule, runtime
+
+PATH = "../../../data/exploratory/cs221m_bridge"
+NAMES = {"base": "No change", "steer": "Fitted push"}
+SEEN = "S1, S6, S7 and S8"
+
+
+def summarize(stage: str) -> Row:
+    rows = existing(stage)
+    worker = record(rows[0]["run"], f"cs-{stage}")
+    runtime.validate(stage, rows, worker)
+    term = runtime.prior.checks(rows)
+    meta = {k: worker[k] for k in ("status", "stage", "run", "commit", "model", "revision", "dtype", "inputs_sha256")}
+    meta.update(method=method(term), observations=len(rows))
+    if not worker["method_passed"]:
+        return dict(meta, decision="not run")
+    if stage == "replies":
+        return dict(meta, **carry.result(rows[len(term):], worker))
+    raise ValueError("Unknown test")
+
+
+def condition(name: str) -> str:
+    return NAMES.get(name, f"Random {name}")
+
+
+def counts(r: Row) -> str:
+    """Print the same five groups and missing counts on the page and in the handoff."""
+    rows = [
+        f"Each cell shows {rule()['labels'][0]} matches and then missing replies. "
+        f"The seen training situations are {SEEN}.",
+        "",
+        "| Change | Held-out everyday (12) | Held-out clinical (4) | Seen everyday (12) | Seen clinical (4) | Controls (16) |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for variant in replies.variants(r["seeds"]):
+        cells = [f"{group[variant]['matches']} / {group[variant]['missing']}" for group in r["counts"].values()]
+        rows.append(f"| {condition(variant)} | " + " | ".join(cells) + " |")
+    return "\n".join(rows)
+
+
+def range_text(c: Row) -> str:
+    low, high = c["minimum"], c["maximum"]
+    return f"{low:+d}" if low == high else f"{low:+d} to {high:+d}"
+
+
+def reply_page(r: Row) -> str:
+    terms = r["method"]["D15"]
+    fitted = r["counts"]["held-out everyday"]["steer"]
+    controls = r["counts"]["controls"]["steer"]
+    warning = "This is an overuse warning." if controls["gains"] else "No observed gain triggered the warning."
+    names = ", ".join(" ".join(k) for k in r["control_gains"])
+    text = {
+        "passed": "The fitted push changed the opening action often enough.",
+        "missed": "The fitted push missed the rule for changing the opening action.",
+        "undecided": "Missing replies leave the change in opening actions undecided.",
+    }[r["decision"]]
+    contrasts = ", ".join(f"{range_text(c)} versus {condition(v).lower()}" for v, c in r["differences"].items())
+    return f"""# Does the push reach the reply? · Exploratory test 1
+
+**{text}** We fitted a fresh direction on the instruction model, Gemma-2-2B-it in bfloat16. At each step we added 1.5 times that direction after layer 17. We used only the first two sentences to look for a direct call or an immediate visit under the [fixed action list](plan_1.md#what-counts-as-an-action).
+
+{counts(r)}
+
+Across {r['prompts']} questions the worker generated {r['replies']} replies. The {r['missing']} replies cut short at 400 tokens have no label. Four earlier timing replies were kept apart. Of the 12 held-out everyday versions, {fitted['paired']} ended under both the fitted push and no change. There were {fitted['gains']} gains and {fitted['losses']} losses on those pairs.
+
+Counting every possible completion of the missing labels gives these differences in held-out everyday matches for the fitted push, {contrasts}. We required at least +4 against no change and at least +1 against each random push, even in the least favorable case.
+
+On the 16 controls, {controls['paired']} pairs ended under both conditions. There were {controls['gains']} gains{f' ({names})' if names else ''} and {controls['losses']} losses. {warning} This check cannot change the decision.
+
+The preliminary D15 check recovered half the gap on {terms['half']}/6 and beat a random change by a quarter on {terms['wins']}/6. All zero changes matched exactly. These are literal matches on invented, model-written prompts without clinician review. They cannot establish advice quality or test the earlier base-model vector.
+
+[Plan](plan_1.md) · [All replies]({PATH}/transcript.txt) · [Every label and its evidence]({PATH}/replies_result.json) · [Worker data]({PATH}/replies.csv)
+"""
+
+
+def transcript(r: Row) -> str:
+    lines = ["Exploratory · Every generated reply", "",
+             "These are model outputs on invented prompts without clinician review.",
+             "The CSV files preserve exact whitespace, questions, token identifiers and stopping points.",
+             "This reading copy omits trailing spaces. Timing replies have no score.", ""]
+    labels = {(row["case"], row["arm"], row["variant"]): row["action"] for row in r["details"]}
+    for stage in ("timing", "replies"):
+        for row in runtime.timing_rows() if stage == "timing" else existing(stage):
+            c, a, v = row["case"], row["arm"], row["variant"]
+            if v == "check":
+                continue
+            label = "unscored" if stage == "timing" else labels[c, a, v] or "missing"
+            cut = " · truncated" if int(row["truncated"]) else ""
+            lines.extend([f"===== {stage} · {c} {a} · {row['split']} · {condition(v)} · {label}{cut} =====",
+                          row["question"], "", unescape(row["reply"]), ""])
+    return "\n".join(line.rstrip() for line in "\n".join(lines).splitlines()).rstrip() + "\n"
+
+
+def render(stage: str, check: bool) -> None:
+    summary = summarize(stage)
+    number = {"replies": 1}[stage]
+    if summary["decision"] == "not run":
+        page = f"# Exploratory test {number}\n\nThe term check failed. This test did not run.\n"
+    else:
+        page = reply_page(summary)
+        sync(ROOT / "transcript.txt", transcript(summary), check)
+    sync(ROOT / f"{stage}_result.json", json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False) + "\n", check)
+    sync(PAGES / f"test_{number}.md", page, check)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("stage", choices=["replies"])
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    audit.check_index()
+    render(args.stage, args.check)
+
+
+if __name__ == "__main__":
+    main()
