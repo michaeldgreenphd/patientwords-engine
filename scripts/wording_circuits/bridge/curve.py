@@ -29,7 +29,7 @@ def plot(result: Row) -> str:
 
     body = [text(18, 57, f"The thin lines follow {len(values)} pairs that share four clinical references.", GRAY, 17),
             line(72, y(0), 630), line(72, y(.5), 630, RUST, 1),
-            text(64, y(0)+6, "0%", GRAY, 16, "end"), text(64, y(.5)+6, "50%", RUST, 16, "end")]
+            text(641, y(.5)+6, "Half the gap", RUST), text(64, y(0)+6, "0%", GRAY, 16, "end"), text(64, y(.5)+6, "50%", RUST, 16, "end")]
     if low < 0:
         body.append(text(64, y(low)+6, f"−{-100*low:.0f}%", GRAY, 16, "end"))
     if high > .6:

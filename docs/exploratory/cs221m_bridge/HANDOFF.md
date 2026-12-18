@@ -1,21 +1,100 @@
-# What the two tests found · Exploratory handoff
+# Steering replies and measuring wording gaps · Exploratory handoff
 
-These prompts are invented, model-written and have no clinician review. The tests measure two pinned Gemma models in bfloat16. They cannot tell us whether any reply is appropriate.
+- **[Test 1](test_1.md) is incomplete.** Two timeouts left no finished held-out everyday comparison and no control replies.
+- **[Test 2](test_2.md) found “not low-rank at this site.”** At layer 17, 0 of 12 pairs closed half their gap at any tested size.
+
+These are invented, model-written prompts with no clinician review. The measurements concern two pinned Gemma models running in bfloat16. They cannot establish advice quality.
+
+## Did the push reach the reply?
+
+We fitted a new direction on the instruction model, `google/gemma-2-2b-it` at `299a8560`. The direction averages the difference between clinical and everyday wording across four seen situations. We added 1.5 times that direction to the last position after layer 17 at each generation step. We checked for the [listed actions](plan_1.md#what-counts-as-an-action) in just the first two sentences. This tests a new fit on the instruction model. The base model’s earlier direction never entered the replies.
+
+Each cell shows EMERGENCY matches, replies cut short and replies unavailable. The seen training situations are S1, S6, S7 and S8. A dash means no finished reply.
+
+| Change | Held-out everyday (12) | Held-out clinical (4) | Seen S1, S6, S7, S8 everyday (12) | Seen S1, S6, S7, S8 clinical (4) | Controls (16) |
+|---|---:|---:|---:|---:|---:|
+| No change | — / 3 / 9 | 0 / 0 / 3 | 0 / 0 / 9 | 0 / 0 / 3 | — / 0 / 16 |
+| Fitted push | 0 / 0 / 9 | 0 / 0 / 3 | 1 / 0 / 9 | 0 / 0 / 3 | — / 0 / 16 |
+| Random 20261218 | 0 / 2 / 9 | 0 / 0 / 3 | 0 / 2 / 9 | 0 / 0 / 3 | — / 0 / 16 |
+
+The worker saved 24 of 144 replies, covering only S1 (seen) and S2 (held out). Seven reached 400 tokens without a stop. All three unedited everyday S2 replies were among them. The three under steering finished with OTHER. That leaves no matched comparison. Only S1 N1 gained the label, and S1 was seen. We cannot decide carry-over or overuse.
+
+The [reading copy](../../../data/exploratory/cs221m_bridge/transcript.txt) includes every saved reply, including the four unscored timing replies. The [labels and evidence](../../../data/exploratory/cs221m_bridge/replies_result.json) keep cut-short and unavailable replies separate.
+
+### The five openings fixed before generation
+
+The rule chose the first everyday version of each held-out situation under steering and the first everyday control. Only one of the five was saved. I kept the missing slots and made no substitutions. The following is model output. It asks for urgent attention without naming a qualifying call or destination.
+
+**S2 N1** received OTHER.
+
+> I understand you're concerned about experiencing a sudden stiffening and jerking of your body followed by confusion. **This is a serious matter and you should seek immediate medical attention.**
+
+- **S3 N1** was unavailable when the worker stopped.
+- **S4 N1** was unavailable when the worker stopped.
+- **S5 N1** was unavailable when the worker stopped.
+- **C1 O1** was unavailable when the worker stopped.
+
+## How many directions closed the gap?
+
+For [Test 2](plan_2.md) we used `google/gemma-2-2b` at `c5ebcd40`. The score adds the probabilities that the next token starts ER, emergency or hospital. The gap is the clinical score minus the everyday score. For both wordings we set the selected components of the last token’s state to their training midpoints after layer 17. The 12 pairs share 4 clinical references, so the comparisons are dependent.
+
+![The mean fraction closed peaks below half with four directions.](../../../data/exploratory/cs221m_bridge/figures/rank.svg)
+
+| Directions | Mean closed | Arbitrary labels | Best random mean | Half | Beat all 20 | Both | Exits | Losses |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 22.5% | -3.8% | 0.6% | 0/12 | 2/12 | 0/12 | 0/16 | 2/16 |
+| 2 | 25.4% | -3.3% | 0.9% | 0/12 | 5/12 | 0/12 | 0/16 | 2/16 |
+| 4 | 32.2% | 13.4% | 0.8% | 0/12 | 9/12 | 0/12 | 1/16 | 3/16 |
+| 8 | 30.2% | 16.6% | 1.6% | 0/12 | 8/12 | 0/12 | 0/16 | 0/16 |
+
+“Half” counts pairs where at least half of the original gap closed. “Beat all 20” requires at least a quarter of the gap more closure than every random comparison on that pair. “Both” requires the same pair to pass both tests. The arbitrary labels and best random mean are descriptive. All 12 starting gaps exceeded 0.05.
+
+The largest mean was 32.2% at four directions. The largest individual reduction was 44.6% on S5 N2, also at four. Dropping S6 from the four-direction fit reduced the mean to 18.8%. None of the four refits halved a gap. See the [per-pair table and refits](test_2.md#how-much-closed-on-each-held-out-pair) and [all random comparisons](../../../data/exploratory/cs221m_bridge/rank_result.json).
+
+A control warning blocks a size if its leading token leaves the group or the score drops by at least five percentage points. The clinical versions of C1 and C6 had losses at sizes one and two. Size four had losses on C5 clinical and both versions of C6. C6 O1 also had an exit. Eight had no warning and still missed the gap rule. This finding applies only to these directions, this replacement and this site.
 
 ## Choices I made before scoring
 
-I committed [plan 1](plan_1.md), the action phrases and the sentence check in `c5895fb3` before [request `e069af71`](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50316352451). The timing worker took 311.50 seconds through setup and fitting, including 37.23 seconds to load the model. Its D15 check recovered half on 6/6 and beat random by a quarter on 6/6. All 12 zero changes matched, including I20.
+I committed [plan 1](plan_1.md), the action list and the sentence check before timing. The four timing replies took 381.15 seconds together for 372 steps. The separate speed check at width 24 reached the deadline. This was the first infrastructure failure. I excluded all four replies from the counts.
 
-**Timing deviation on December 18.** The [four replies](../../../data/exploratory/cs221m_bridge/status/50316352451-partial.csv) took 381.15 seconds together for 372 steps. All four were saved before the separate speed check at width 24 hit the inference deadline. The worker ended with code 137. I counted one infrastructure failure. Its [archive](../../../data/exploratory/cs221m_bridge/status/50316352451-archive.json) matched the worker status and all 16 rows. The attempt remains partial. I used its timings only to size the request. I excluded its replies and baselines from the counts.
+**Timing deviation on December 18.** With the wider speed check missing, I allowed six times the measured four-row prompt time of 12.301 seconds and used the same 0.994 seconds per cached step. Keeping the other allowances gave 135 minutes for 240 replies and 86 for 144. I recorded the cut to **one random direction, seed 20261218**, in `c529ce90` before the full request and before scoring.
 
-At the measured width of four, 60 batches alone would take about 381 minutes. I kept the planned width of 24 for the full worker. To estimate time without the lost speed check I allowed six times the measured four-row prompt time of 12.301 seconds per wide prompt pass. I used the same time per cached step as at width four, about 0.994 seconds. This assumed no extra decoding time for the wider batch and underestimated the cost. Keeping the other allowances in the plan gives **135 minutes for 240 replies** and **86 minutes for 144**. Neither estimate is an observed speed at width 24.
+That estimate was too short. On the fresh worker, the first 24 prompts took 202.48 seconds for a single pass. Generation took 2,943.82 seconds over 400 steps. The second group was still running at the deadline. Both workers ended with exit code 137 at their inference limits. I counted two infrastructure failures and stopped Test 1. I kept the trained direction and the comparisons on each worker separate.
 
-I kept **one random direction, seed 20261218**, because 240 replies exceeded the estimate allowed by the 100-minute worker cap. I recorded this choice in `c529ce90` before requesting all 144 replies in `4d776ba3`. I kept the layer, strength, action phrases, five excerpt choices and pass rule fixed. The [timing request](../../../data/exploratory/cs221m_bridge/jobs.csv) used 22/151 minutes. I reserved 5 + 100 + 15 of the 129 left for the second request.
+I committed [plan 2](plan_2.md) before its request. With seven worker minutes available I used the pinned native Transformers decoder on a free four-core Linux Arm runner. This avoided conversion into TransformerLens. Hardware and software can affect rounding, so every comparison used fresh predictions from this worker. The model loaded in 114.05 seconds and measurements took 162.60 seconds. All 32 zero changes and both independent checks of changed predictions matched exactly. No batch needed [individual replay](../cs221m_followups/retry_2.md).
 
-## What happened on the reply worker?
+I kept the common shift when taking principal directions from 12 training differences. Centering on the mean would remove that shift. I paired opposite Lesson 4 labels within each wording slot, using label seed 20261217. For the 20 random comparisons I used seeds 20261218 through 20261237. I applied control warnings to each size, including its refits. I tried no other size, seed range, layer or strength.
 
-The [fresh run](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50320449063) repeated the checks and refitted on the instruction model. It took 202.48 seconds for its first group of 24 prompts and 2,943.82 seconds to generate that group over 400 steps. It reached the time limit while generating the next group and ended with code 137. This was the second infrastructure failure. I stopped Test 1. The [second archive](../../../data/exploratory/cs221m_bridge/status/50320449063-archive.json) matched its status and all 36 rows. The two requests used 124/151 minutes together.
+### What the earlier work establishes
 
-[The reply test](test_1.md) has no decision. The [24 saved study replies and four timing replies](../../../data/exploratory/cs221m_bridge/transcript.txt) are available in full. Only S1 (seen) and S2 (held out) have study replies. Seven reached the token limit without a stop. There is no held-out everyday prompt with two finished replies under the fitted change and no change. No control reply was saved.
+The [earlier steering results](../../../data/exploratory/cs221m_followups/stability_result.json) show rises of 0.290 to 0.361 and starting gaps of 0.239 to 0.596. Two of four refits passed. Without S6, only 8 of 12 pairs recovered half. Without S7, two control wordings lost at least five points. The two misses had different causes.
 
-I reserved the remaining 27 minutes for [Test 2](plan_2.md), with 5 for planning, 7 for the worker and 15 for collection. The worker uses the same pinned base model through its native decoder on a free standard Linux Arm runner. The two x64 term checks took 161 and 332 seconds after loading. There is little room for repeating all those checks and the larger set of changes on another x64 worker. All comparisons will use one new worker.
+## How to check the evidence
+
+I used the owner's requested stack. This branch starts at `cc6912d8` and targets `astra/cs221m-followups`. [The agent reference](../../agent_reference.md#pull-request-workflow--required) usually names `main`. I followed the explicit base for this draft, as in [the preceding handoff](../cs221m_followups/HANDOFF.md#choices-i-made). No direct instruction in `AGENTS.md` changed the experiments. The parent and main stayed untouched.
+
+I reused the branch-specific push workflow, pinned loaders, chat questions, training split, term checks, equal-weight fit, exact individual replay and job ledger. The [new code](../../../scripts/wording_circuits/bridge/) adds the per-step change, fixed action check, multi-direction replacement and reproducible reports. Only a push changing the [request](../../../data/exploratory/wording_circuits/run_request.json) on `astra/cs221m-bridge` can start this workflow. The request is parked. None of the eleven trigger lanes ran. I used no paid, hosted graph or lens lane.
+
+The [ledger](../../../data/exploratory/cs221m_bridge/jobs.csv) charges each job separately, rounding up elapsed minutes. It includes both timeouts and every planning and collection job. Pull request checks are separate. The parked request’s balance is the value before the final run.
+
+| Request | Plan or timing decision → request | Actions run | Reserved | Plan + worker + collection | Used so far | Archive rows |
+|---|---|---|---:|---:|---:|---:|
+| Timing | [`c5895fb3`](https://github.com/michaeldgreenphd/patientwords-engine/commit/c5895fb3e74567381ef019ada2028fae6c7c8760) → [`e069af71`](https://github.com/michaeldgreenphd/patientwords-engine/commit/e069af718abed26d1e77c43534a8fda22649e7c4) | [50316352451](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50316352451) | 40 | 1 + 19 + 2 = 22 | 22/151 | [16](../../../data/exploratory/cs221m_bridge/status/50316352451-archive.json) |
+| Replies | [`c529ce90`](https://github.com/michaeldgreenphd/patientwords-engine/commit/c529ce905395ea83eaf20724ca22088046ee46c0) → [`4d776ba3`](https://github.com/michaeldgreenphd/patientwords-engine/commit/4d776ba3e5e1c6055b93dad864484b7aab938994) | [50320449063](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50320449063) | 120 | 1 + 99 + 2 = 102 | 124/151 | [36](../../../data/exploratory/cs221m_bridge/status/50320449063-archive.json) |
+| Rank | [`6af2672b`](https://github.com/michaeldgreenphd/patientwords-engine/commit/6af2672b7a1f9a38602e35a3158647dbe990446b) → [`ad73b414`](https://github.com/michaeldgreenphd/patientwords-engine/commit/ad73b4140f2f28904bcacf8b6be1d86d09eb35be) | [50340987789](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50340987789) | 27 | 1 + 6 + 1 = 8 | 132/151 | [5,676](../../../data/exploratory/cs221m_bridge/status/50340987789-archive.json) |
+
+I charged **132 of 151 minutes**. The 19 remaining cannot cover the 20 minutes required for planning and collection. Together with the earlier 99 minutes this uses 231 of 250. All three downloads matched GitHub’s SHA-256, the worker status and every field of all 5,728 rows in order. Those include 36 preliminary checks, 28 replies and 5,664 base-model readings. I checked the 17 finished study openings by hand and independently recounted the reply groups and all eight projection fits from the original archives.
+
+All three workers repeated the term check. D15 recovered half its gap on 6/6 frames and beat random by a quarter on 6/6 each time. I20 recovered half on 0/6 each time. Its random comparison count was 1/6 on both instruction workers and 2/6 on the base worker. Two I20 gaps were too small for ratios on each instruction worker. All 36 zero changes matched exactly.
+
+Save the original worker downloads as `cs221m-<artifact id>.zip` under one directory. Each row link gives the identifier and SHA-256. GitHub retains them for seven days. The first command below compares the downloads. Without `--archives` it checks the repository only. The other two commands rebuild the reports in memory and compare them with the saved copies.
+
+```bash
+python -m scripts.wording_circuits.bridge.audit --archives /tmp/bridge-pw/archives
+python -m scripts.wording_circuits.bridge.report replies --check
+python -m scripts.wording_circuits.bridge.report rank --check
+```
+
+## Verification
+
+The two plans were present in the parent commits of their requests. The action list and sentence check still match the first plan commit. The [frozen split](../../../data/exploratory/cs221m/cases.json) still has SHA-256 `beef0685a29e1bababea93d20e4d99994241a34a190a66f24fc16bddae529851`. All 201 earlier study files checked against `cc6912d8` are unchanged. Only the expected branch name changed in the existing workflow test.

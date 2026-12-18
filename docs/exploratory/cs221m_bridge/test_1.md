@@ -12,9 +12,9 @@ Each cell shows EMERGENCY matches, replies cut short and replies unavailable. Th
 | Fitted push | 0 / 0 / 9 | 0 / 0 / 3 | 1 / 0 / 9 | 0 / 0 / 3 | — / 0 / 16 |
 | Random 20261218 | 0 / 2 / 9 | 0 / 0 / 3 | 0 / 2 / 9 | 0 / 0 / 3 | — / 0 / 16 |
 
-We have 8 of 48 questions, covering S1 (seen) and S2 (held out). Of the 24 saved replies, 7 reached 400 tokens without ending and have no label. Another 120 requested replies were unavailable.
+We have 8 of 48 questions, covering S1 (seen), S2 (held-out). Of the 24 saved replies, 7 reached 400 tokens without ending and have no label. Another 120 requested replies were unavailable.
 
-No held-out everyday version finished under both the fitted push and no change. The rule requires four more matches than no change and more than each random direction on those 12 versions. In S1, the only seen situation with replies, 1 of 3 paired everyday versions gained the label. That observation cannot count toward the held-out test.
+No held-out everyday version finished under both the fitted push and no change. The rule requires four more matches than no change and more than each random direction on those 12 versions. Among the seen everyday versions, 1 of 3 finished pairs gained the label. Seen versions cannot count toward the held-out test.
 
 No control wording had two finished replies. We cannot assess overuse.
 

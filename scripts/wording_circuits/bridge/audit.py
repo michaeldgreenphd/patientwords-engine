@@ -34,8 +34,8 @@ def verify(path: Path, run: str, digest: str, stage: str) -> int:
         raise ValueError("Unmatched archive, status or request")
     saved = rows_for(req)
     original.compare(saved, raw)
-    if not req["partial"] or run == runtime.TIMED:
-        runtime.validate(stage, saved, worker)
+    if not req["partial"] or run == runtime.TIMED or (stage == "replies" and worker.get("batches")):
+        runtime.validate(stage, saved, worker, partial=stage == "replies" and req["partial"])
     return len(raw)
 
 
@@ -59,23 +59,25 @@ def check_index() -> list[Row]:
         if (req["study"] != ROOT.name or req["case_ids"] != list(CASES)
                 or req["minutes_before"] != before[run] or req["timeout"] != runtime.limit(stage, before[run])
                 or worker["outcome"] != job["outcome"] or worker["commit"] != req["commit"]
+                or worker.get("timeout") != req["timeout"]
+                or req["partial"] != bool(req["missing"] or req["failed"] or worker.get("stopped_for_upload"))
+                or (worker.get("method_passed") and worker.get("seeds") != req["seeds"])
                 or worker["item"] != dict(label=f"cs-{stage}", ids=list(CASES), dtype="bfloat16")
                 or any(x["status"] != "exploratory" or x["run"] != run or x["stage"] != stage
                        or x["rows"] != len(rows) for x in (req, worker, receipt))
                 or any(r["run"] != run or r["commit"] != req["commit"] for r in rows)
                 or stage in complete or (stage == "replies" and not clock)):
             raise ValueError("Run, request, ledger or measurement mismatch")
-        if stage == "timing" and (run == runtime.TIMED or not req["partial"]):
-            runtime.validate(stage, rows, worker)
-            clock = worker["method_passed"]
+        if rows or not req["partial"]:
+            original.validate_record(req, worker, receipt, rows)
+        if not req["partial"] or run == runtime.TIMED or (stage == "replies" and worker.get("batches")):
+            runtime.validate(stage, rows, worker, partial=stage == "replies" and req["partial"])
+            if stage == "timing":
+                clock = worker["method_passed"]
         if req["partial"]:
             if rows:
                 expected.add(f"{run}-partial.csv")
         else:
-            original.validate_record(req, worker, receipt, rows)
-            runtime.validate(stage, rows, worker)
-            if worker["method_passed"] and worker["seeds"] != req["seeds"]:
-                raise ValueError("Unrequested comparison")
             complete.add(stage)
         receipts.append(receipt)
     if (not receipts or len({x["artifact"] for x in receipts}) != len(receipts)

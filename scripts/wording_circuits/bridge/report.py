@@ -35,6 +35,7 @@ def summarize(stage: str) -> Row:
         return dict(meta, **carry.result(rows[len(term):], worker, partial=partial))
     if stage == "rank":
         return dict(meta, **rank_score.result(rows[len(term):]), discarded=worker["discarded"], backend=worker["backend"],
+                    architecture=worker["architecture"], threads=worker["threads"], checks=worker["checks"],
                     labels=worker["labels"], label_seed=worker["label_seed"])
     raise ValueError("Unknown test")
 
@@ -72,6 +73,9 @@ def partial_page(r: Row, fitted: Row, controls: Row, warning: str, names: str) -
     terms = r["method"]["D15"]
     amount = r["replies"] + r["unavailable"]
     seen = r["counts"]["seen everyday"]["steer"]
+    cases = ", ".join(dict.fromkeys(f"{x['case']} ({x['split']})" for x in r["details"]))
+    on_seen = (f"Among the seen everyday versions, {seen['gains']} of {seen['paired']} finished pairs gained "
+               "the label." if seen["paired"] else "No seen everyday version had two finished replies.")
     if fitted["paired"]:
         pairs = (f"On the 12 held-out everyday versions, {fitted['paired']} ended under both the fitted push "
                  f"and no change. Of these, {fitted['gains']} gained the label and {fitted['losses']} lost it.")
@@ -91,9 +95,9 @@ We fitted a new direction on the instruction model Gemma-2-2B-it in bfloat16. We
 
 {counts(r)}
 
-We have {r['saved_prompts']} of {r['prompts']} questions, covering S1 (seen) and S2 (held out). Of the {r['replies']} saved replies, {r['missing']} reached 400 tokens without ending and have no label. Another {r['unavailable']} requested replies were unavailable.
+We have {r['saved_prompts']} of {r['prompts']} questions, covering {cases}. Of the {r['replies']} saved replies, {r['missing']} reached 400 tokens without ending and have no label. Another {r['unavailable']} requested replies were unavailable.
 
-{pairs} The rule requires four more matches than no change and more than each random direction on those 12 versions. In S1, the only seen situation with replies, {seen['gains']} of {seen['paired']} paired everyday versions gained the label. That observation cannot count toward the held-out test.
+{pairs} The rule requires four more matches than no change and more than each random direction on those 12 versions. {on_seen} Seen versions cannot count toward the held-out test.
 
 {check}
 
@@ -168,6 +172,14 @@ def curve(r: Row) -> str:
     return "\n".join(rows)
 
 
+def refit_table(r: Row) -> str:
+    rows = ["| Seen situation left out | Mean closed | Both | Controls with warnings |", "|---|---:|---:|---:|"]
+    for x in r["refits"]:
+        omitted = x["fit"].removeprefix("omit-")
+        rows.append(f"| {omitted} | {percent(x['mean_closed'])} | {x['joint']}/12 | {len(x['warnings'])}/16 |")
+    return "\n".join(rows)
+
+
 def rank_page(r: Row) -> str:
     conclusion = ("not low-rank at this site" if r["selected"] is None
                   else f"the smallest qualifying set used {r['selected']} directions")
@@ -176,25 +188,39 @@ def rank_page(r: Row) -> str:
         first = observations[0]
         cells = [percent(x["closed"]) for x in observations]
         table.append(f"| {first['case']} {first['arm']} | " + " | ".join(cells) + " |")
-    refits = ", ".join(f"{x['fit'].removeprefix('omit-')} ({percent(x['mean_closed'])}, {x['joint']}/12, "
-                       f"{len(x['warnings'])}/16)" for x in r["refits"])
+    best = max(r["curve"], key=lambda x: x["mean_closed"] if x["mean_closed"] is not None else float("-inf"))
+    half = max(x["half"] for x in r["curve"])
+    threshold = (f"At most {half}/12 pairs closed half their gap at a single size." if half
+                 else "No pair closed half its gap at any tested size.")
+    blocked = ", ".join(str(k) for k in r["blocked"]) or "none"
+    dropped = r["curve"][0]["omitted"]
+    ratios = (f"We omitted {dropped}/12 ratios for initial gaps below 0.05." if dropped
+              else "All 12 starting gaps reached 0.05, so all ratios count.")
+    replays = len(r["discarded"])
+    checked = f"The worker discarded and replayed {replays} batches." if replays else "No batch needed replay."
     return f"""# How many wording directions close the gap? · Exploratory test 2
 
-**Decision — {conclusion}.** This applies to the tested sizes, edit and position on base Gemma-2-2B in bfloat16. We measured the probability of the next token starting {pieces()}. The gap is the clinical probability minus the everyday probability.
+**Decision — {conclusion}.** The largest mean reduction was {percent(best['mean_closed'])} with {best['k']} directions. {threshold} The rule required 9/12.
 
-At the last token after layer 17 we set both wordings to the training midpoint along the chosen directions. The fraction closed is the decrease in the gap divided by its starting value. A reversal can exceed 100%. The 12 pairs share four clinical references. They are dependent.
+We measured the chance that the base Gemma-2-2B model in bfloat16 would start {pieces()} on its next token. The gap is the clinical probability minus the everyday probability. At the last position after layer 17 we set both wordings to the training midpoint along the selected directions. The fraction closed is the drop in the gap divided by its original size. The 12 pairs share four clinical references and are dependent.
+
+![Pair and mean gap reductions compared with half the gap]({PATH}/figures/rank.svg)
 
 {curve(r)}
 
-At least 9/12 pairs must each close half the gap and beat every random comparison by at least 25 percentage points of the starting gap. The best random mean is descriptive. The test compares all 20 on each pair. A leading token leaving the group or a fall of at least five probability points on any control blocks that size. This includes the four refits.
+“Both” counts pairs that closed half their gap and beat every random comparison by at least a quarter of the original gap. We compared all 20 on each pair. The best random mean and the mean for [arbitrary labels](plan_2.md#which-directions-will-change) are descriptive.
 
-## How much closed on each pair?
+An exit means the leading token left the group. A loss means the group probability fell by at least five percentage points. Either on a control blocks that size, including in a refit. The sizes blocked here were {blocked}.
+
+## How much closed on each held-out pair?
 
 {chr(10).join(table)}
 
-We omitted {r['curve'][0]['omitted']}/12 ratios for starting gaps below 0.05. With four directions we also left out each training situation in turn. The following values give the mean closed, pairs meeting both thresholds and control wordings with warnings after omitting {refits}.
+{ratios} We also repeated the four-direction test after leaving out each seen training situation.
 
-D15 recovered half on {r['method']['D15']['half']}/6 and beat random by a quarter on {r['method']['D15']['wins']}/6. The worker discarded and replayed {len(r['discarded'])} batches. Every accepted zero change matched exactly. These invented, model-written prompts had no clinician review. A next-token change cannot establish advice quality.
+{refit_table(r)}
+
+D15 recovered half on {r['method']['D15']['half']}/6 and beat random by a quarter on {r['method']['D15']['wins']}/6. Every zero change matched exactly. {checked} These invented, model-written prompts had no clinician review. The decision covers only this edit, site and four sizes. It cannot establish advice quality.
 
 [Plan](plan_2.md) · [All fits and per-pair results]({PATH}/rank_result.json) · [Worker data]({PATH}/rank.csv)
 """
