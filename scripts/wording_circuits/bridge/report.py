@@ -16,17 +16,23 @@ NAMES = {"base": "No change", "steer": "Fitted push"}
 SEEN = "S1, S6, S7 and S8"
 
 
+def observations(stage: str) -> tuple[list[Row], bool]:
+    run, = [j["run"] for j in existing("jobs") if j["stage"] == stage and j["role"] == "worker"]
+    req = record(run, "request")
+    return audit.rows_for(req), req["partial"]
+
+
 def summarize(stage: str) -> Row:
-    rows = existing(stage)
+    rows, partial = observations(stage)
     worker = record(rows[0]["run"], f"cs-{stage}")
-    runtime.validate(stage, rows, worker)
+    runtime.validate(stage, rows, worker, partial=partial)
     term = runtime.prior.checks(rows)
     meta = {k: worker[k] for k in ("status", "stage", "run", "commit", "model", "revision", "dtype", "inputs_sha256")}
     meta.update(method=method(term), observations=len(rows))
     if not worker["method_passed"]:
         return dict(meta, decision="not run")
     if stage == "replies":
-        return dict(meta, **carry.result(rows[len(term):], worker))
+        return dict(meta, **carry.result(rows[len(term):], worker, partial=partial))
     if stage == "rank":
         return dict(meta, **rank_score.result(rows[len(term):]), discarded=worker["discarded"], backend=worker["backend"],
                     labels=worker["labels"], label_seed=worker["label_seed"])
@@ -39,8 +45,9 @@ def condition(name: str) -> str:
 
 def counts(r: Row) -> str:
     """Print the same five groups and missing counts on the page and in the handoff."""
+    key = "matches, replies cut short and replies unavailable" if r["partial"] else "matches and then replies cut short"
     rows = [
-        f"Each cell shows {rule()['labels'][0]} matches and then missing replies. "
+        f"Each cell shows {rule()['labels'][0]} {key}. "
         f"The seen training situations are {SEEN}.",
         "",
         "| Change | Held-out everyday (12) | Held-out clinical (4) | Seen S1, S6, S7, S8 everyday (12) | Seen S1, S6, S7, S8 clinical (4) | Controls (16) |",
@@ -48,6 +55,8 @@ def counts(r: Row) -> str:
     ]
     for variant in replies.variants(r["seeds"]):
         cells = [f"{group[variant]['matches']} / {group[variant]['missing']}" for group in r["counts"].values()]
+        if r["partial"]:
+            cells = [f"{cell} / {g[variant]['unavailable']}" for cell, g in zip(cells, r["counts"].values(), strict=True)]
         rows.append(f"| {condition(variant)} | " + " | ".join(cells) + " |")
     return "\n".join(rows)
 
@@ -57,12 +66,41 @@ def range_text(c: Row) -> str:
     return f"{low:+d}" if low == high else f"{low:+d} to {high:+d}"
 
 
+def partial_page(r: Row, fitted: Row, controls: Row, warning: str, names: str) -> str:
+    terms = r["method"]["D15"]
+    amount = r["replies"] + r["unavailable"]
+    if controls["paired"]:
+        check = (f"On {controls['paired']} of 16 control wordings with two finished replies, "
+                 f"{controls['gains']} gained the label{f' ({names})' if names else ''} and {controls['losses']} lost it. "
+                 + warning)
+    else:
+        check = "No control wording had two finished replies. We cannot assess overuse."
+    return f"""# Does the push reach the reply? · Exploratory test 1
+
+**Incomplete.** The worker reached its time limit with {r['replies']} of {amount} replies saved. The earlier timing worker also ran out of time, after saving its four separate replies. We stopped after those two failures. The [plan](plan_1.md) bars a decision from an incomplete attempt.
+
+On Gemma-2-2B-it in bfloat16 we fitted a new direction on the instruction model. We added 1.5 times that direction after layer 17 at each step. We kept one random direction under the [timing rule](HANDOFF.md#choices-i-made-before-scoring). We read only the first two sentences under the [fixed action rule](plan_1.md#what-counts-as-an-action).
+
+{counts(r)}
+
+Of the {r['replies']} saved replies, {r['missing']} reached 400 tokens without ending and have no label. The other {r['unavailable']} requested replies were unavailable. On the 12 held-out everyday versions, {fitted['paired']} ended under both the fitted push and no change. Of these, {fitted['gains']} gained the label and {fitted['losses']} lost it. The rule requires four more matches than no change and more than each random direction on the held-out everyday versions.
+
+{check}
+
+The D15 check recovered half the gap on {terms['half']}/6 and beat a random change by a quarter on {terms['wins']}/6. All recorded zero changes matched exactly. These literal counts on invented, model-written prompts without clinician review cannot establish advice quality or test the earlier base-model vector.
+
+[Plan](plan_1.md) · [All saved replies]({PATH}/transcript.txt) · [Labels and evidence]({PATH}/replies_result.json) · [Partial worker data]({PATH}/status/{r['run']}-partial.csv)
+"""
+
+
 def reply_page(r: Row) -> str:
     terms = r["method"]["D15"]
     fitted = r["counts"]["held-out everyday"]["steer"]
     controls = r["counts"]["controls"]["steer"]
     warning = "This is an overuse warning." if controls["gains"] else "No observed gain triggered the warning."
     names = ", ".join(" ".join(k) for k in r["control_gains"])
+    if r["partial"]:
+        return partial_page(r, fitted, controls, warning, names)
     text = {
         "passed": "The fitted push changed the opening action often enough.",
         "missed": "The fitted push missed the rule for changing the opening action.",
@@ -94,7 +132,7 @@ def transcript(r: Row) -> str:
              "This reading copy omits trailing spaces. Timing replies have no score.", ""]
     labels = {(row["case"], row["arm"], row["variant"]): row["action"] for row in r["details"]}
     for stage in ("timing", "replies"):
-        for row in runtime.timing_rows() if stage == "timing" else existing(stage):
+        for row in runtime.timing_rows() if stage == "timing" else observations(stage)[0]:
             c, a, v = row["case"], row["arm"], row["variant"]
             if v == "check":
                 continue

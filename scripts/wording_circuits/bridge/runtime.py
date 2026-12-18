@@ -142,13 +142,16 @@ def execute(stage: str, path: Path, stats: Row) -> None:
         run_hosted(stage, path, stats, CHAT, measurements)
 
 
-def validate(stage: str, rows: list[Row], worker: Row) -> None:
+def validate(stage: str, rows: list[Row], worker: Row, *, partial: bool = False) -> None:
     model, pin = resolve_pinned_model(MODEL if stage == "rank" else CHAT)
+    if partial and (stage != "replies" or not record(worker["run"], "request")["partial"]):
+        raise ValueError("Unrecognized partial worker")
     timing_only = stage == "timing" and worker["run"] == TIMED and len(rows) == 16
     if (stage not in LIMITS or not rows or worker["status"] != "exploratory" or worker["stage"] != stage
             or worker["rows"] != len(rows) or worker["revision"] != pin or worker["pinned"] != pin
             or worker["model"] != model or worker["dtype"] != "bfloat16" or worker["inputs_sha256"] != FROZEN
-            or worker["outcome"] != ("failure" if timing_only else "success") or worker.get("stopped_for_upload")
+            or worker["outcome"] != ("failure" if timing_only or partial else "success")
+            or worker.get("stopped_for_upload")
             or not str(worker["run"]).isdigit() or not re.fullmatch("[0-9a-f]{40}", worker["commit"])
             or any(set(r) != set(fields(stage)) or any(r[k] != worker[k] for k in COMMON[:6]) for r in rows)):
         raise ValueError("Unmatched observations or worker")
@@ -167,7 +170,7 @@ def validate(stage: str, rows: list[Row], worker: Row) -> None:
     elif allowed:
         if stage == "replies" and worker["seeds"] != replies.seeds(timing(), worker["timeout"]):
             raise ValueError("Unplanned random directions")
-        replies.check_rows(stage, body, worker)
+        replies.check_rows(stage, body, worker, partial=partial)
 
 
 def finish(stats: Row, rows: list[Row]) -> None:

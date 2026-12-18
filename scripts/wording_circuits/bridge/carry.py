@@ -1,4 +1,4 @@
-"""Score only the full exploratory reply worker, treating unfinished turns as missing."""
+"""Describe the exploratory replies. Only a complete worker can give a decision."""
 
 from __future__ import annotations
 
@@ -46,10 +46,10 @@ def compare(held: dict[str, Row]) -> Row:
     return dict(decision=outcome, differences=contrasts)
 
 
-def result(rows: list[Row], worker: Row) -> Row:
+def result(rows: list[Row], worker: Row, *, partial: bool = False) -> Row:
     spec = rule()
     draws = worker["seeds"]
-    replies.check_rows("replies", rows, worker)
+    replies.check_rows("replies", rows, worker, partial=partial)
     labels = {}
     details = []
     opening = {}
@@ -66,12 +66,23 @@ def result(rows: list[Row], worker: Row) -> Row:
                                  sentences=actions.first_two(text, spec))
     if {k for keys in GROUPS.values() for k in keys} != replies.questions().keys():
         raise ValueError("The five groups must cover the frozen questions")
-    comparison = {group: {v: count(labels, keys, v, spec["labels"][0]) for v in replies.variants(draws)}
-                  for group, keys in GROUPS.items()}
-    warning = [[c, a] for c, a in BOTH if labels[c, a, "base"] == spec["labels"][1]
-               and labels[c, a, "steer"] == spec["labels"][0]]
+    comparison: Row = {}
+    for group, keys in GROUPS.items():
+        comparison[group] = {}
+        for name in replies.variants(draws):
+            available = tuple((c, a) for c, a in keys if (c, a, name) in labels)
+            stats = count(labels, available, name, spec["labels"][0])
+            if partial:
+                stats["unavailable"] = len(keys) - len(available)
+            comparison[group][name] = stats
+    warning = [[c, a] for c, a in BOTH if labels.get((c, a, "base")) == spec["labels"][1]
+               and labels.get((c, a, "steer")) == spec["labels"][0]]
+    if partial:
+        result = dict(decision="incomplete", unavailable=len(replies.order("replies", draws)) - len(details))
+    else:
+        result = compare(comparison["held-out everyday"])
     return dict(layer=LAYER, strength=worker["strength"], action_sha256=RULE, seeds=draws,
                 training_seen=list(TRAIN), prompts=len(replies.questions()), replies=len(details),
                 missing=sum(r["truncated"] for r in details), counts=comparison, control_gains=warning,
-                excerpts=[opening[k] for k in EXCERPTS], details=details,
-                **compare(comparison["held-out everyday"]))
+                excerpts=[opening.get((c, a), dict(case=c, arm=a, unavailable=True)) for c, a in EXCERPTS],
+                details=details, partial=partial, **result)

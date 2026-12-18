@@ -81,3 +81,21 @@ def test_no_silent_loss_changed_text_seed_or_hook_count() -> None:
             carry.result(rows, wrong)
     with pytest.raises(ValueError):
         carry.result(rows, dict(worker, seeds=[20261219]))
+
+
+def test_complete_prefix_of_batches_has_descriptive_counts_only() -> None:
+    rows, worker = sample()
+    piece = rows[:120]
+    status = dict(worker, batches=worker["batches"][:5])
+    r = carry.result(piece, status, partial=True)
+    assert r["decision"] == "incomplete" and "differences" not in r
+    assert r["unavailable"] == 120 and r["missing"] == 0
+    assert r["counts"]["controls"]["steer"]["unavailable"] == 16
+    assert r["counts"]["held-out everyday"]["steer"]["paired"] == 12
+    assert r["excerpts"][-1] == dict(case="C1", arm="O1", unavailable=True)
+    assert len(r["excerpts"]) == 5 and "unavailable" in report.counts(r)
+    with pytest.raises(ValueError):
+        carry.result(piece, status)
+    for wrong in [piece[:-1], piece[24:] + piece[:24], rows, []]:
+        with pytest.raises(ValueError):
+            carry.result(wrong, status, partial=True)

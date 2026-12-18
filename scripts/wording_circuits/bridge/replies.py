@@ -89,9 +89,13 @@ def decode(response: list[int], endings: list[int], tokenizer: Any) -> Row:
                 stopped="" if end is None else ids[-1], truncated=int(end is None))
 
 
-def check_rows(stage: str, rows: list[Row], worker: Row) -> None:
+def check_rows(stage: str, rows: list[Row], worker: Row, *, partial: bool = False) -> None:
     draws = worker["seeds"]
     expected = order(stage, draws)
+    if partial:
+        if stage != "replies" or not 0 < len(rows) < len(expected) or len(rows) % WIDTH:
+            raise ValueError("Only complete batches of an unfinished worker can be described")
+        expected = expected[:len(rows)]
     if [(r["case"], r["arm"], r["variant"]) for r in rows] != expected:
         raise ValueError("Missing, repeated or out-of-order reply")
     vectors = worker["vectors"]
