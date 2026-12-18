@@ -96,10 +96,12 @@ def check_method(model: Any, tokenizer: Any, pending: list[tuple[str, str]], pri
 
 
 def fit(model: Any, layer: int, data: dict[str, Row]) -> Any:
-    """Each training situation has equal weight, regardless of the number of versions."""
-    import torch
+    return direction(training_states(model, layer, data))
 
-    diffs = []
+
+def training_states(model: Any, layer: int, data: dict[str, Row]) -> dict[str, Row]:
+    """Capture training states once for the original fit or its exploratory refits."""
+    result = {}
     for cid, group in data.items():
         if group["split"] != "train" or cid not in CASES:
             continue
@@ -108,8 +110,18 @@ def fit(model: Any, layer: int, data: dict[str, Row]) -> Any:
             _, cache = model.run_with_cache(model.to_tokens(prompt), names_filter=[residual(layer)],
                                             stop_at_layer=layer+1)
             vectors[arm] = cache[residual(layer)][0, -1].float()
-        ref = vectors.pop("clinical")
-        diffs.append(ref - torch.stack(list(vectors.values())).mean(0))
+        result[cid] = vectors
+    return result
+
+
+def direction(training: dict[str, Row]) -> Any:
+    """Each training situation has equal weight, regardless of the number of versions."""
+    import torch
+
+    diffs = []
+    for vectors in training.values():
+        others = [v for k, v in vectors.items() if k != "clinical"]
+        diffs.append(vectors["clinical"] - torch.stack(others).mean(0))
     return torch.stack(diffs).mean(0)
 
 

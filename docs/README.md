@@ -150,6 +150,14 @@ guides*.
 
 | File | What it is |
 |---|---|
+| [`docs/exploratory/cs221m_followups/plan_1.md`](exploratory/cs221m_followups/plan_1.md) | The first exploratory follow-up fixes the steering comparison and the checks shared by all three requests. |
+| [`docs/exploratory/cs221m_followups/test_1.md`](exploratory/cs221m_followups/test_1.md) | The first exploratory follow-up checks the full steering fit and four refits against 20 random directions. |
+| [`docs/exploratory/cs221m_followups/plan_2.md`](exploratory/cs221m_followups/plan_2.md) | The second exploratory follow-up fixes how to remove the component along each direction and score the gap. |
+| [`docs/exploratory/cs221m_followups/retry_2.md`](exploratory/cs221m_followups/retry_2.md) | The exploratory retry plan keeps exact equality and discards an inexact batch before individual measurements. |
+| [`docs/exploratory/cs221m_followups/test_2.md`](exploratory/cs221m_followups/test_2.md) | The second exploratory follow-up separates the clinical fall from the everyday rise when the model uses the same midpoint. |
+| [`docs/exploratory/cs221m_followups/plan_3.md`](exploratory/cs221m_followups/plan_3.md) | The third exploratory follow-up fixes the later dictionary release, the copy test and the rule for comparing state differences. |
+| [`docs/exploratory/cs221m_followups/test_3.md`](exploratory/cs221m_followups/test_3.md) | The third exploratory follow-up checks whether a layer 20 dictionary carries the effect and preserves the difference. |
+| [`docs/exploratory/cs221m_followups/HANDOFF.md`](exploratory/cs221m_followups/HANDOFF.md) | The exploratory handoff gives all three decisions, the excluded attempt, the runner budget and the archive audit. |
 | [`docs/exploratory/cs221m/README.md`](exploratory/cs221m/README.md) | The exploratory CS 221M lessons test how wording affects model answers and what attempted fixes change on controls. |
 | [`docs/exploratory/emergency_wording_plan_20261216.md`](exploratory/emergency_wording_plan_20261216.md) | The exploratory plan fixes the emergency wording examples, controls and tests before measurement. |
 | [`docs/exploratory/emergency_wording_20261216.md`](exploratory/emergency_wording_20261216.md) | The exploratory report compares emergency words, clause effects and full replies on invented sentences. |

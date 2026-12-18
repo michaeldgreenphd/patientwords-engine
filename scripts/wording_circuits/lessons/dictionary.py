@@ -19,12 +19,12 @@ SHAPES = {"w_enc": (SIZE, WIDTH), "b_enc": (WIDTH,), "w_dec": (WIDTH, SIZE),
           "b_dec": (SIZE,), "threshold": (WIDTH,)}
 
 
-def check_file(info: Any) -> tuple[str, str]:
+def check_file(info: Any, filename: str = FILENAME) -> tuple[str, str]:
     """Only a public, ungated release with a declared digest can supply the dictionary."""
     if (info.id != REPOSITORY or info.private is not False or info.gated not in (None, False)
             or not re.fullmatch("[0-9a-f]{40}", info.sha)):
         raise ValueError("Public dictionary not available")
-    item, = [f for f in info.siblings if f.rfilename == FILENAME]
+    item, = [f for f in info.siblings if f.rfilename == filename]
     if (not item.lfs or not re.fullmatch("[0-9a-f]{64}", item.lfs.sha256)
             or not 0 < item.size <= 500 * 1024**2):
         raise ValueError("Dictionary size or hash unavailable")
@@ -49,7 +49,7 @@ class Dictionary:
         return reconstructed, stats
 
 
-def fetch(previous: list[Row], stats: Row) -> Dictionary:
+def fetch(previous: list[Row], stats: Row, *, filename: str = FILENAME) -> Dictionary:
     """Fetch only the selected arrays on the hosted worker. No model code or pickles."""
     import numpy as np
     import torch
@@ -57,12 +57,12 @@ def fetch(previous: list[Row], stats: Row) -> Dictionary:
 
     pin = previous[0]["dictionary_revision"] if previous else None
     info = HfApi(token=False).model_info(REPOSITORY, revision=pin, token=False, files_metadata=True)
-    revision, sha = check_file(info)
+    revision, sha = check_file(info, filename)
     meta = dict(dictionary_revision=revision, dictionary_sha256=sha)
     if any(any(r[k] != v for k, v in meta.items()) for r in previous):
         raise ValueError("Dictionary changed")
-    stats.update(dictionary=REPOSITORY, file=FILENAME, **meta)
-    path = Path(hf_hub_download(repo_id=REPOSITORY, filename=FILENAME, revision=revision, token=False))
+    stats.update(dictionary=REPOSITORY, file=filename, **meta)
+    path = Path(hf_hub_download(repo_id=REPOSITORY, filename=filename, revision=revision, token=False))
     with path.open("rb") as handle:
         if hashlib.file_digest(handle, "sha256").hexdigest() != sha:
             raise ValueError("Dictionary digest mismatch")

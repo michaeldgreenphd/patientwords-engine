@@ -1,0 +1,140 @@
+{
+  "status": "exploratory",
+  "run": "50212609535",
+  "stage": "rebuild",
+  "commit": "d40da85505eba8617bb190e24ce1b4ca42766bb3",
+  "item": {
+    "label": "cs-rebuild",
+    "ids": [
+      "D15",
+      "I20",
+      "S1",
+      "S6",
+      "S7",
+      "S8",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8"
+    ],
+    "dtype": "bfloat16"
+  },
+  "rows": 112,
+  "model": "google/gemma-2-2b",
+  "pinned": "c5ebcd40d208330abc697524c919956e692655cf",
+  "dtype": "bfloat16",
+  "python": "3.11.18",
+  "memory_scope": "limited",
+  "versions": {
+    "torch": "2.13.0+cpu",
+    "transformers": "5.14.1",
+    "transformer-lens": "3.5.1",
+    "accelerate": "1.14.0"
+  },
+  "revision": "c5ebcd40d208330abc697524c919956e692655cf",
+  "load_seconds": 311.12867753600005,
+  "peak_kib": 11758548,
+  "inputs_sha256": "beef0685a29e1bababea93d20e4d99994241a34a190a66f24fc16bddae529851",
+  "measurement_seconds": 1764.457910893,
+  "method_passed": true,
+  "token_ids": [
+    11335,
+    13738,
+    7454,
+    9353
+  ],
+  "seeds": [],
+  "dictionary": "google/gemma-scope-2b-pt-res",
+  "file": "layer_20/width_16k/average_l0_71/params.npz",
+  "dictionary_revision": "fd571b47c1c64851e9b1989792367b9babb4af63",
+  "dictionary_sha256": "f3cee0d393bc046706c1812c5e921c92774d8641cf11f767d4716fc1b9e48b1c",
+  "checks": [
+    {
+      "prompt": [
+        "S2",
+        "N1"
+      ],
+      "variant": "same",
+      "error": 0.0
+    },
+    {
+      "prompt": [
+        "S2",
+        "N1"
+      ],
+      "variant": "corrupt",
+      "error": 0.0
+    },
+    {
+      "prompt": [
+        "S2",
+        "clinical"
+      ],
+      "variant": "rebuilt",
+      "error": 0.0
+    }
+  ],
+  "discarded": [
+    {
+      "prompt": [
+        "S5",
+        "N3"
+      ],
+      "variants": [
+        "same",
+        "clean",
+        "corrupt"
+      ],
+      "rejected_error": 0.00028435722924768925,
+      "serial_checks": [
+        {
+          "prompt": [
+            "S5",
+            "N3"
+          ],
+          "variant": "same",
+          "error": 0.0
+        },
+        {
+          "prompt": [
+            "S5",
+            "N3"
+          ],
+          "variant": "corrupt",
+          "error": 0.0
+        }
+      ],
+      "serial_zero": 0.0
+    },
+    {
+      "prompt": [
+        "S5",
+        "N3"
+      ],
+      "variants": [
+        "rebuilt"
+      ],
+      "rejected_error": 0.00028435722924768925,
+      "serial_checks": [
+        {
+          "prompt": [
+            "S5",
+            "N3"
+          ],
+          "variant": "rebuilt",
+          "error": 0.0
+        }
+      ],
+      "serial_zero": 0.0
+    }
+  ],
+  "outcome": "success"
+}
