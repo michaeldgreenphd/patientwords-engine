@@ -2,10 +2,10 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** The synthesis compares four attempted fixes. Nineteen ranked proposals remain for the owner. All 2,636 measurement rows and 30 charged jobs matched their source records.
-- **In progress.** The complete local checks and final draft review remain.
+- **Done.** All 12 exploratory lessons, the comparison of four fixes, 19 proposed tests and the handoff are complete. The full local suite passed 8,666 tests with 32 skips. Both hosted jobs passed on c744e63f.
+- **In progress.** Model work has ended. The request is parked. GitHub rechecks the closing documentation commit.
 - **Blocked.** No open blocker.
-- **Next.** Verify the full checkout and the paired site, finish the handoff and request one review.
+- **Next.** Request one review on the completed draft and check the final job results. The owner decides on future runs and merging.
 - **Charged.** 213 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
@@ -45,3 +45,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-18 00:04 | Run 50186770370 matched all 48 archived rows. Every leader stayed the same. The fraction explained was negative overall, in cases and in controls. No dictionary entry qualified for study. Model work ended with the request parked. | 213 |
 | 2026-12-18 00:07 | Lesson 12 reports why preserving every leading word did not suffice. The dictionary produced more than twice the squared error of a single average state. | 213 |
 | 2026-12-18 00:11 | The synthesis compares four attempted fixes. Nineteen ranked proposals remain for the owner. All 2,636 measurement rows and 30 charged jobs matched their source records. | 213 |
+| 2026-12-18 00:33 | All 12 exploratory lessons, the comparison of four fixes, 19 proposed tests and the handoff are complete. The full local suite passed 8,666 tests with 32 skips. Both hosted jobs passed on c744e63f. | 213 |
