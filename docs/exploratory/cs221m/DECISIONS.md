@@ -183,3 +183,9 @@ The full-strength direction missed its primary count. I report the stronger resu
 The fraction of variation explained was negative in cases and controls. Even exact agreement on every leading word cannot clear that requirement. I stopped at the fit test. The worker did not store dictionary entry numbers and I requested no individual entry. I also compared the direction of each clinical minus everyday probability difference before and after rebuilding both states. This descriptive comparison changes no threshold.
 
 The collector parked the final request. Its `minutes_before` field records the charge before the final run. The [ledger](../../../data/exploratory/cs221m/jobs.csv) includes the last three jobs and is the source for the closing total.
+
+### Choosing the next tests
+
+I ranked checks of meaning and action ahead of more interventions because they can change the interpretation of every result. I kept the existing prompts and model outputs fixed. The [proposals](PROPOSED_RUNS.md) describe a separate future set for less urgent examples, a comparison of automatic and prepared rewrites, and tests of rival explanations. None changes the lesson sample. I counted a control gain as a possible warning about escalation only in the proposed less urgent comparison. The studies here cannot measure that risk.
+
+I report 213 minutes from the GitHub job times, including each setup and collector. I left the remaining budget unused. No further model request can answer the first two ranked questions, which need people to read the text.
