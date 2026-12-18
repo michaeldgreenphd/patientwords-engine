@@ -2,7 +2,7 @@ name: Wording circuits (exploratory)
 
 on:
   push:
-    branches: [astra/cs221m-bridge]
+    branches: [astra/cs221m-replies]
     paths: [data/exploratory/wording_circuits/run_request.json]
 
 permissions:
@@ -35,6 +35,8 @@ jobs:
             data/exploratory/cs221m
             data/exploratory/cs221m_followups
             data/exploratory/cs221m_bridge
+            data/exploratory/cs221m_replies
+            docs/exploratory/cs221m_replies
       - name: Check the budget, inputs and previous results
         id: read
         run: |
@@ -45,7 +47,7 @@ jobs:
     if: ${{ !github.event.created && github.run_attempt == 1 }}
     needs: plan
     # Both labels use free standard four-core Linux runners in this public repository.
-    runs-on: ${{ matrix.label == 'cs-rank' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    runs-on: ${{ (matrix.label == 'cs-rank' || matrix.label == 'cs-timing' || startsWith(matrix.label, 'cs-replies-')) && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: ${{ fromJSON(needs.plan.outputs.timeout) }}
     strategy:
       fail-fast: false
@@ -90,6 +92,8 @@ jobs:
             data/exploratory/cs221m
             data/exploratory/cs221m_followups
             data/exploratory/cs221m_bridge
+            data/exploratory/cs221m_replies
+            docs/exploratory/cs221m_replies
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.11'
@@ -101,7 +105,7 @@ jobs:
           set -euo pipefail
           exec > >(tee -a "$RUNNER_TEMP/worker.log") 2>&1
           pip install --quiet -c constraints.txt torch --index-url https://download.pytorch.org/whl/cpu
-          if [[ "$MEASUREMENT" == cs-rank ]]; then
+          if [[ "$MEASUREMENT" == cs-rank || "$MEASUREMENT" == cs-timing || "$MEASUREMENT" == cs-replies-* ]]; then
             pip install --quiet -c constraints.txt transformers accelerate numpy
           else
             pip install --quiet -c constraints.txt transformers accelerate transformer-lens
@@ -114,7 +118,7 @@ jobs:
         run: |
           set -euo pipefail
           exec > >(tee -a "$RUNNER_TEMP/worker.log") 2>&1
-          if [[ "$MEASUREMENT" != cs-rank ]]; then
+          if [[ "$MEASUREMENT" != cs-rank && "$MEASUREMENT" != cs-timing && "$MEASUREMENT" != cs-replies-* ]]; then
             sudo fallocate -l 12G /mnt/tl-swapfile
             sudo chmod 600 /mnt/tl-swapfile
             sudo mkswap /mnt/tl-swapfile
@@ -219,7 +223,8 @@ jobs:
           python -m scripts.wording_circuits.report --check
           git diff --check
           python -m scripts.wording_circuits.emergency.sources --check
-          git add -- data/exploratory/wording_circuits/run_request.json data/exploratory/cs221m_bridge/
+          python -m scripts.wording_circuits.openings.rescore --check
+          git add -- data/exploratory/wording_circuits/run_request.json data/exploratory/cs221m_replies/
           git diff --cached --check
 
       - name: Commit verified outputs or only a failure status to the exploratory branch
@@ -229,13 +234,13 @@ jobs:
           VERIFIED: ${{ steps.verify.outcome == 'success' && steps.collect.outcome == 'success' }}
         run: |
           set -euo pipefail
-          test "$BRANCH" = astra/cs221m-bridge
+          test "$BRANCH" = astra/cs221m-replies
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ "$VERIFIED" = true ]; then
             git commit -m "Record exploratory wording results and status for run $GITHUB_RUN_ID"
           else
-            file="data/exploratory/cs221m_bridge/status/$GITHUB_RUN_ID-collector.json"
+            file="data/exploratory/cs221m_replies/status/$GITHUB_RUN_ID-collector.json"
             python - "$file" <<'PY'
           import json, os, sys
           from pathlib import Path

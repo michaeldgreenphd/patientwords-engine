@@ -150,6 +150,9 @@ guides*.
 
 | File | What it is |
 |---|---|
+| [`docs/exploratory/cs221m_replies/plan.md`](exploratory/cs221m_replies/plan.md) | This exploratory plan fixes the short reply, four labels, clinical check, timing and paired comparisons before generation. |
+| [`docs/exploratory/cs221m_replies/test.md`](exploratory/cs221m_replies/test.md) | This exploratory test checks for urgent instructions in the first two sentences after changing a model’s internal state. |
+| [`docs/exploratory/cs221m_replies/HANDOFF.md`](exploratory/cs221m_replies/HANDOFF.md) | This exploratory handoff shows the five groups, paired changes, fixed quotations, timing and archive checks. |
 | [`docs/exploratory/cs221m_bridge/plan_1.md`](exploratory/cs221m_bridge/plan_1.md) | The first exploratory bridge plan fixes the action phrases, timing rule and comparison of full replies. |
 | [`docs/exploratory/cs221m_bridge/HANDOFF.md`](exploratory/cs221m_bridge/HANDOFF.md) | The exploratory handoff records the timing decision, model results, checks and runner minutes. |
 | [`docs/exploratory/cs221m_bridge/test_1.md`](exploratory/cs221m_bridge/test_1.md) | The exploratory reply test shows which openings were saved and why the two timeouts leave the question open. |
