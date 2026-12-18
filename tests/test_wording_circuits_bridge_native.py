@@ -132,3 +132,34 @@ def test_restore_all_blocks_on_exception_and_reject_wrong_mask_order() -> None:
     with pytest.raises(ValueError, match="mask"):
         with native.remaining(model):
             pytest.fail("Unverified layer order")
+
+
+def test_training_stops_after_the_requested_block_and_cleans_up_on_failure() -> None:
+    decoder = Decoder()
+    data = np.array([[[1, 2], [3, 4]]], dtype=np.float32).view(Values)
+
+    class Blocks:
+        layers = decoder.model.layers
+
+        def __call__(self, ids: Values, *, use_cache: bool) -> Values:
+            assert not use_cache and len(self.layers) == 18
+            decoder.hooks[0](None, (), (ids,))
+            return -ids  # The later normalization must not affect a training state.
+
+    class Wrapped:
+        model = Blocks()
+
+        def __call__(self, ids: Values, **kw: Any) -> Values:
+            assert kw == {"use_cache": False, "logits_to_keep": 1}
+            return ids[:, -1:, :]
+
+    model = Wrapped()
+    examples = {c: {"prompts": {"slot": "x"}} for c in native.TRAIN}
+    states = native.training_states(model, lambda *a, **kw: SimpleNamespace(input_ids=data), examples)
+    assert len(model.model.layers) == 26 and not decoder.hooks
+    assert all(np.array_equal(states[c]["slot"], data[0, -1]) for c in native.TRAIN)
+    with pytest.raises(KeyError):
+        native.training_states(model, None, {})
+    assert len(model.model.layers) == 26 and not decoder.hooks
+    head = native.LastOnly(model)
+    assert head.model is model.model and np.array_equal(head(data, use_cache=False), data[:, -1:])

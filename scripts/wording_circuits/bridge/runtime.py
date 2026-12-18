@@ -19,7 +19,7 @@ from ..followups import runtime as prior
 from ..lessons import FROZEN, inputs, read_rows, steer
 from ..lessons.runtime import CHAT, run_hosted
 from ..request import OVERHEAD, request
-from . import ROOT, existing, generate, rank_score, record, replies, rule, subspace
+from . import ROOT, existing, generate, native, rank_score, record, replies, rule, subspace
 
 BRANCH = "astra/cs221m-bridge"
 TIMED = "50316352451"  # Unscored timing only. All four replies preceded the throughput timeout.
@@ -114,7 +114,8 @@ def measurements(stage: str, model: Any, tokenizer: Any, stats: Row) -> Iterator
             raise ValueError("Unexpected native configuration")
         stats["backend"] = "transformers-eager"
     terms = []
-    for row in steer.check_method(model, tokenizer, steer.check_order(), [], native=True):
+    term_model = model if chat else native.LastOnly(model)
+    for row in steer.check_method(term_model, tokenizer, steer.check_order(), [], native=True):
         terms.append(row)
         yield {**prior.check_row(row), **dict.fromkeys(replies.FIELDS if chat else [], "")}
     steer.validate_check(terms)

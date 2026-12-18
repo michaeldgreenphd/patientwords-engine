@@ -189,10 +189,12 @@ def run_hosted(stage: str, path: Path, stats: Row, model_name: str,
     if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("EW_MEMORY_SCOPE") != "limited":
         raise ValueError("Expected a hosted worker with the memory group enabled")
     hf_id, pin = resolve_pinned_model(model_name)
+    packages = ["torch", "transformers", "accelerate"]
+    if not native_base:
+        packages.append("transformer-lens")
     stats.update(model=hf_id, pinned=pin, dtype="bfloat16", python=platform.python_version(),
                  memory_scope=os.environ["EW_MEMORY_SCOPE"],
-                 versions={p: importlib.metadata.version(p) for p in
-                           ("torch", "transformers", "transformer-lens", "accelerate")})
+                 versions={p: importlib.metadata.version(p) for p in packages})
     start = time.perf_counter()
     save(path, stats)
     print("Loading", hf_id, pin, flush=True)

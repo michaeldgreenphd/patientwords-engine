@@ -11,6 +11,17 @@ from ..followups import LAYER, TRAIN, Key, predict
 from ..hooks import residual
 
 
+class LastOnly:
+    """Keep the original blocks and compute the vocabulary scores only where the term check reads."""
+
+    def __init__(self, model: Any) -> None:
+        self.model = model.model
+        self.run = model
+
+    def __call__(self, ids: Any, *, use_cache: bool) -> Any:
+        return self.run(ids, use_cache=use_cache, logits_to_keep=1)
+
+
 def tokens(tokenizer: Any, text: str) -> Any:
     return tokenizer(text, add_special_tokens=True, return_tensors="pt").input_ids
 
@@ -39,8 +50,29 @@ def forward(model: Any, ids: Any, replacement: Any | None = None, *, cache: bool
 
 
 def training_states(model: Any, tokenizer: Any, data: dict[str, Row]) -> dict[str, Row]:
-    return {c: {a: forward(model, tokens(tokenizer, text))[0][0, -1].float()
-                for a, text in data[c]["prompts"].items()} for c in TRAIN}
+    """Capture the original post-block output. No later block or vocabulary scores are needed."""
+    layers = model.model.layers
+    saved = []
+
+    def capture(module: Any, args: Any, output: Any) -> None:
+        state = output[0] if isinstance(output, tuple) else output
+        saved.append(state[0, -1].float().clone())
+
+    handle = layers[LAYER].register_forward_hook(capture)
+    train: dict[str, Row] = {}
+    try:
+        model.model.layers = layers[:LAYER + 1]
+        for c in TRAIN:
+            train[c] = {}
+            for a, text in data[c]["prompts"].items():
+                model.model(tokens(tokenizer, text), use_cache=False)
+                if len(saved) != 1:
+                    raise ValueError("Expected one training state")
+                train[c][a] = saved.pop()
+    finally:
+        model.model.layers = layers
+        handle.remove()
+    return train
 
 
 def capture(model: Any, tokenizer: Any, text: str, key: Key) -> predict.Prompt:
