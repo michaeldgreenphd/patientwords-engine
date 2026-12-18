@@ -25,3 +25,5 @@ Read [Lesson 9 on the choice of comparisons](lesson_09_counterfactuals.md) first
 [Lesson 8](lesson_08_abstraction.md) tests an explanation based on urgency against simpler rules for choosing a word.
 
 [Lesson 6](lesson_06_steering.md) adds an average change learned from other situations and measures its effects on both control wordings.
+
+[Lesson 12](lesson_12_autoencoders.md) checks how well a public dictionary rebuilds the states before any entry can be named.

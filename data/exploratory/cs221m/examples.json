@@ -94,6 +94,60 @@
         ]
       ]
     },
+    "12": {
+      "status": "exploratory",
+      "title": "Can a sparse autoencoder preserve the wording difference?",
+      "short": "autoencoders",
+      "lecture": "Sparse autoencoders",
+      "page": "extras",
+      "method": "reconstruction",
+      "example": "S2 N1",
+      "sections": [
+        [
+          "The earlier layer estimates did not identify what inside a state made the answer change. A sparse autoencoder tries to rebuild the state with a small number of active entries from a large dictionary. An encoder chooses the entries and their weights. A decoder adds the weighted entries to make a substitute state. Before interpreting an entry we need to know what the substitution itself destroys."
+        ],
+        [
+          "At the last position in base Gemma, I replaced the state after layer $clinical_layer with its reconstruction. I made this replacement separately in both versions of S2. I then let the remaining layers finish. The emergency group sums the probabilities of the first pieces of `ER`, `emergency` and `hospital`.",
+          "| Wording | Position | Active entries | Leader before | Group before | Leader after | Group after |\n|---|---:|---:|---|---:|---|---:|\n| Clinical | $clinical_position | $clinical_active | $clinical_base_leader | $clinical_base_mass | $clinical_rebuilt_leader | $clinical_rebuilt_mass |\n| Everyday N1 | $N1_position | $N1_active | $N1_base_leader | $N1_base_mass | $N1_rebuilt_leader | $N1_rebuilt_mass |",
+          "The dictionary has a chance to change the answer even when no entry has been edited. That is the first change to measure. A similar leading word after reconstruction would still leave open whether the dictionary preserved the particular difference we want to study."
+        ],
+        [
+          "### What would the dictionary have to preserve?",
+          "The [earlier lens](lesson_02_language_models.md) estimated which words a layer favored. On the earlier everyday versions, including the selected ones, the emergency group led and then lost the lead on $Selected_lost, never led on $Selected_never and finished first on $Selected_held. The controls held on $Controls_held. Those estimates expose no individual parts of the state. The leading words at the last layer disagreed with the CPU results on $mismatches.",
+          "[Plan E](DECISIONS.md#plan-e-rebuild-a-state-with-a-public-dictionary) fixed the public Gemma Scope dictionary with $fit_width entries after block $fit_block of base Gemma. An entry contributes only when its weight exceeds a learned threshold and is positive. The number of active entries measures how much of the dictionary the encoder used. I rounded the rebuilt state back to the precision of the original before letting the model finish.",
+          "### Did a rebuilt donor still carry the known term contrast?",
+          "First I tested the last token of the term. [Lesson 7](lesson_07_mediation.md) describes recovery with the original clinical donor and specific recovery with two donors from the same other frame. I repeated those copies using rebuilt donors. The gap is the Kullback–Leibler divergence, the average log ratio of the two next-word probabilities weighted by the clinical distribution. A closer match gives a smaller gap.",
+          "D15 needed at least $needed frames recovering $ratio_gate of the gap and at least $needed gaining $specific_gate with the paired donors. I kept gaps below $ratio_floor out of the ratios and in the original denominator. The dictionary $calibration_status this check.",
+          "| Case | Recovered | Paired | Omitted | Largest original self-copy error | Active entries | Direction agreement | Output divergence |\n|---|---|---|---:|---:|---:|---:|---:|\n| D15 | $rebuilt_D15_recover | $rebuilt_D15_specific | $rebuilt_D15_excluded | $rebuilt_D15_error | $D15_middle_active | $D15_middle_cosine | $D15_middle_kl |\n| I20 | $rebuilt_I20_recover | $rebuilt_I20_specific | $rebuilt_I20_excluded | $rebuilt_I20_error | $I20_middle_active | $I20_middle_cosine | $I20_middle_kl |",
+          "The last three columns give medians after rebuilding the everyday term in place. Direction agreement is the cosine of the angle between original and rebuilt states. It reaches one for states pointing the same way, even when their lengths differ. Output divergence compares the whole next-word distribution before and after rebuilding. An exact copy of the original state tests the code separately.",
+          "A result on I20 illustrates the limit of a single count. The paired count reached $rebuilt_I20_specific even though only $rebuilt_I20_recover ordinary copies closed half the gap. I20 itself passed the earlier screen. It provides a comparison term, without any guarantee of a zero effect."
+        ],
+        [
+          "**The dictionary $decision the fit requirement.** It preserved the leading word on $All_kept prompts. Its squared error across the states was $All_ratio times the error of using a single average state.",
+          "![Rebuilding the last position on S2 and C4 and checking the fit across all prompts](../../../data/exploratory/cs221m/figures/reconstruction.svg)",
+          "### Does the dictionary preserve differences between prompts?",
+          "At the last prompt token I rebuilt each state in place. The **fraction explained** starts at one. Subtract the sum of squared reconstruction errors divided by the sum of squared distances of the original states from their own group mean. This compares the reconstruction with predicting that single mean every time. A negative fraction means that the mean did better. The [calculation](../../../scripts/wording_circuits/lessons/scope.py) uses distances between pairs of prompts to recover the same denominator.",
+          "I required a fraction of at least $fraction overall and separately in the selected situations and controls. I also required a median divergence of at most $fit_kl, median absolute change in group probability of at most $precision and agreement about whether the leader belongs to the group on a fraction of at least $match_group of prompts. The thresholds use unrounded values. “Direction”, “active”, “divergence” and “movement” are medians. “Group kept” counts agreement about membership, including when both answers were outside.",
+          "| Prompts | Count | Fraction explained | Direction | Active | Divergence | Movement | Group kept | Passed |\n|---|---:|---:|---:|---:|---:|---:|---:|---|\n$fit_table",
+          "The next table counts changes from the original state to the rebuilt one. An entry or exit concerns the leader’s group. A large change has size at least $change_cut in group probability. A stable situation kept its original group membership on every version.",
+          "| Prompts | Probability rose / tied / fell | Word changes | Entries | Exits | Large rises | Large falls | Stable situations |\n|---|---|---:|---:|---:|---:|---:|---:|\n$changes",
+          "### What happens to the wording comparison itself?",
+          "Now compare each clinical input with its everyday version, first with both states untouched, then with both rebuilt. The counts read from clinical to everyday. A clinical reference can enter several comparisons. An exit is a group word giving way to a word outside it. An entry goes the other way.",
+          "| Set | State | Pairs | Probability fell / tied / rose | Word changes | Exits | Entries |\n|---|---|---:|---|---:|---:|---:|\n$wording_changes",
+          "The sign of the clinical minus everyday difference reversed on $switches. The initial gap was close to zero. The new run’s original leader differed from the [earlier screen](lesson_02_language_models.md) on $different, a close comparison. I kept this worker’s own original and rebuilt answers together throughout.",
+          "The earlier unmodified comparison found repeated group exits on $g_repeated/$g_case_n Gemma and $q_repeated/$q_case_n Qwen situations, with $g_control_flips/$g_control_n and $q_control_flips/$q_control_n control exits. On Qwen the group probability rose on $q_case_rises. Only base Gemma had this reconstruction test."
+        ],
+        [
+          "One proposed fix would change only a dictionary entry that moves reliably with wording. Rebuilding the unedited state is the control for that intervention. Rebuilding the state alone moved group probability in both directions on controls. It preserved $Control_kept control leaders, with a median absolute probability change of $Control_drift.",
+          "A direction can look close when the inputs share a large common part. The differences between those inputs can still be smaller than the errors. A different dictionary would have to pass the same check on both groups before any change to an entry could be interpreted."
+        ],
+        [
+          "I stopped before choosing, naming or changing any entry. No such intervention ran on cases or controls. The failed fit concerns this dictionary, layer and prompt position. It cannot exclude useful information elsewhere. The layer estimates in [Lesson 2](lesson_02_language_models.md) address which words led and cannot substitute for this test.",
+          "The [public dictionary](https://huggingface.co/google/gemma-scope-2b-pt-res/tree/$version) downloaded without credentials. Both checks used the same snapshot and file digest. The model was the pinned base Gemma in bfloat16."
+        ]
+      ],
+      "sources": "[Dictionary check](../../../data/exploratory/cs221m/scope_check.csv) gives `case`, `arm`, `dst`, `layer`, `gap`, `same`, `clean`, `corrupt`, `recovery`, `specific`, `self_error`, `active`, `cosine` and `kl`. Both dictionary tables identify the snapshot in `dictionary_revision` and `dictionary_sha256`. The context table gives `fit_width` and `fit_block`. [Reconstruction](../../../data/exploratory/cs221m/scope_fit.csv) gives `case`, `arm`, `layer`, `position`, `distances`, `sse`, `active`, `cosine`, `kl`, `base_mass`, `rebuilt_mass`, `base_leader`, `rebuilt_leader`, `base_group` and `rebuilt_group`. The context keys are `fraction`, `fit_kl`, `precision`, `match_group` and `change_cut`.\n\n[Base check](../../../data/exploratory/cs221m/base_check.csv) gives `case`, `arm`, `layer`, `gap`, `same`, `clean`, `corrupt`, `recovery`, `specific` and `self_error`. The context keys are `ratio_floor`, `ratio_gate`, `specific_gate` and `needed`. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan. [Layer table](../../../data/exploratory/emergency_wording/stage2_lens.csv) gives `pair`, `case`, `arm`, `layer`, `choices`, `leader`, `cpu_leader`, `class` and `loss`."
+    },
     "01": {
       "status": "exploratory",
       "title": "What would count as an explanation?",

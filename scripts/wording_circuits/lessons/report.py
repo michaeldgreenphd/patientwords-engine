@@ -8,9 +8,13 @@ from string import Template
 
 from .. import Row
 from ..emergency import sync
-from . import PAGES, ROOT, direction, mediation, decoding, behavior, causal, figures, freeze, historical, load, synthesis
+from . import (
+    PAGES, ROOT, behavior, causal, decoding, direction, figures, freeze, historical, load, mediation,
+    reconstruction, synthesis,
+)
 
 BUILDERS = {
+    "reconstruction": reconstruction.fit,
     "steering": direction.summarize,
     "abstract": mediation.study,
     "mediation": mediation.combined,
@@ -86,6 +90,8 @@ def build(check: bool) -> None:
         sync(ROOT / "figures/rules.svg", figures.exchanges(load("exchange"), True), check)
     if "06" in entries:
         sync(ROOT / "figures/steering.svg", figures.shifts(load("steer")), check)
+    if "12" in entries:
+        sync(ROOT / "figures/reconstruction.svg", figures.reconstructed(load("scope_fit")), check)
     for index, lesson in entries.items():
         path = PAGES / f"lesson_{index}_{lesson['short']}.md"
         details = BUILDERS[lesson["method"]]()
