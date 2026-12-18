@@ -67,9 +67,17 @@ jobs:
         if: matrix.dtype != 'none'
         env:
           JOB_MINUTES: ${{ needs.plan.outputs.timeout }}
+          MEASUREMENT: ${{ matrix.label }}
         run: |
           now=$(date +%s)
-          echo "STOP_INFERENCE_AT=$((now + JOB_MINUTES * 60 - 90))" >> "$GITHUB_ENV"
+          # The short rank worker uploads only two small files. Keep 45 seconds
+          # for the 20-second kill grace, status writer and archive upload.
+          if [[ "$MEASUREMENT" == cs-rank && "$JOB_MINUTES" -le 16 ]]; then
+            stop=$((now + JOB_MINUTES * 60 - 45))
+          else
+            stop=$((now + JOB_MINUTES * 60 - 90))
+          fi
+          echo "STOP_INFERENCE_AT=$stop" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

@@ -9,8 +9,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from .. import Row
-from ..followups import LAYER, SEEDS, TARGETS, TRAIN, midpoint, predict
-from ..lessons import groups, probes, steer
+from ..followups import SEEDS, TARGETS, TRAIN, midpoint, predict
+from ..lessons import groups, probes
+from . import native
 from . import rank_score as score
 
 
@@ -120,18 +121,19 @@ def check(stats: Row) -> None:
     predict.check_replays(stats.get("discarded", []), {key: [keys] for key in TARGETS})
 
 
-def measure(model: Any, ids: list[int], stats: Row) -> Iterator[Row]:
+def measure(model: Any, tokenizer: Any, ids: list[int], stats: Row) -> Iterator[Row]:
     import torch
 
     data = groups()
-    states = steer.training_states(model, LAYER, data)
+    backend = predict.Backend(tokenizer, native.packed, native.serial, native.individual)
+    states = native.training_states(model, tokenizer, data)
     train = {c: {a: v.numpy() for a, v in group.items()} for c, group in states.items()}
-    projections = fit(train, random_bases(model.cfg.d_model), stats)
+    projections = fit(train, random_bases(model.config.hidden_size), stats)
     check(stats)
     stats.update(checks=[], discarded=[])
     for key in TARGETS:
-        prompt = predict.capture(model, data[key[0]]["prompts"][key[1]], key, LAYER)
+        prompt = native.capture(model, tokenizer, data[key[0]]["prompts"][key[1]], key)
         x = prompt.vector.float().numpy()
         changes = {name: torch.from_numpy(p.apply(x)).to(prompt.vector.dtype) for name, p in projections.items()}
         yield from predict.batch(model, prompt, changes, ids, stats["checks"] if key == TARGETS[0] else None,
-                                 discarded=stats["discarded"])
+                                 discarded=stats["discarded"], backend=backend)

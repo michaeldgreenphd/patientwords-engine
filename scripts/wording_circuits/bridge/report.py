@@ -28,7 +28,7 @@ def summarize(stage: str) -> Row:
     if stage == "replies":
         return dict(meta, **carry.result(rows[len(term):], worker))
     if stage == "rank":
-        return dict(meta, **rank_score.result(rows[len(term):]), discarded=worker["discarded"],
+        return dict(meta, **rank_score.result(rows[len(term):]), discarded=worker["discarded"], backend=worker["backend"],
                     labels=worker["labels"], label_seed=worker["label_seed"])
     raise ValueError("Unknown test")
 

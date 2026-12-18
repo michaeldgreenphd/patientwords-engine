@@ -181,7 +181,8 @@ def execute(stage: str, path: Path, stats: Row) -> None:
 
 
 def run_hosted(stage: str, path: Path, stats: Row, model_name: str,
-               measure: Callable[[str, Any, Any, Row], Iterator[Row]]) -> None:
+               measure: Callable[[str, Any, Any, Row], Iterator[Row]], *, native_base: bool = False,
+               checkpoint: Callable[[Row], bool] | None = None, expected_rows: int | None = None) -> None:
     """Use the original loaders and incremental status writer only in the hosted CPU scope."""
     import torch
 
@@ -195,7 +196,7 @@ def run_hosted(stage: str, path: Path, stats: Row, model_name: str,
     start = time.perf_counter()
     save(path, stats)
     print("Loading", hf_id, pin, flush=True)
-    if model_name == MODEL:
+    if model_name == MODEL and not native_base:
         model = load_base("bfloat16")
         tokenizer, revision = model.tokenizer, model.resolved_revision
         if model.cfg.n_layers != 26 or model.cfg.n_heads != 8:
@@ -217,8 +218,14 @@ def run_hosted(stage: str, path: Path, stats: Row, model_name: str,
             stream.flush()
             stats["rows"] += 1
             stats["measurement_seconds"] = time.perf_counter() - start
+            # A checked group of replacements is already in memory. Flush every row above,
+            # then save its large metadata record and check the clock once per group.
+            if checkpoint is not None and not checkpoint(row):
+                continue
             save(path, stats)
             print(row["case"], row["arm"], "saved", stats["rows"], flush=True)
+            if stats["rows"] == expected_rows:
+                continue
             if stage == "restate" and stats["rows"] % dialogue.BATCH:
                 continue
             mean = stats["measurement_seconds"] / stats["rows"]

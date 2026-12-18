@@ -106,19 +106,25 @@ def work(config: Row) -> list[Row]:
 
 def measurements(stage: str, model: Any, tokenizer: Any, stats: Row) -> Iterator[Row]:
     stats["inputs_sha256"] = FROZEN
-    native = stage != "rank"
+    chat = stage != "rank"
+    if not chat:
+        model.set_attn_implementation("eager")
+        if (model.config._attn_implementation != "eager" or len(model.model.layers) != 26
+                or model.config.num_attention_heads != 8):
+            raise ValueError("Unexpected native configuration")
+        stats["backend"] = "transformers-eager"
     terms = []
-    for row in steer.check_method(model, tokenizer, steer.check_order(), [], native=native):
+    for row in steer.check_method(model, tokenizer, steer.check_order(), [], native=True):
         terms.append(row)
-        yield {**prior.check_row(row), **dict.fromkeys(replies.FIELDS if native else [], "")}
+        yield {**prior.check_row(row), **dict.fromkeys(replies.FIELDS if chat else [], "")}
     steer.validate_check(terms)
     stats["method_passed"] = steer.passes(terms)
     if not stats["method_passed"]:
         return
-    if not native:
+    if not chat:
         ids = token_ids(tokenizer, inputs()["readout"]["tokens"])
         stats.update(token_ids=ids, seeds=list(SEEDS))
-        yield from subspace.measure(model, ids, stats)
+        yield from subspace.measure(model, tokenizer, ids, stats)
         return
     for reading in generate.measure(model, tokenizer, stats, request()["seeds"]):
         yield {**reading, **dict.fromkeys(prior.LABELS, "")}
@@ -126,7 +132,13 @@ def measurements(stage: str, model: Any, tokenizer: Any, stats: Row) -> Iterator
 
 def execute(stage: str, path: Path, stats: Row) -> None:
     stats["timeout"] = request()["timeout"]
-    run_hosted(stage, path, stats, MODEL if stage == "rank" else CHAT, measurements)
+    if stage == "rank":
+        names = rank_score.variants()
+        count = len(steer.check_order()) + len(TARGETS) * (len(names) + 1)
+        run_hosted(stage, path, stats, MODEL, measurements, native_base=True, expected_rows=count,
+                   checkpoint=lambda row: row["variant"] in ("check", names[-1]))
+    else:
+        run_hosted(stage, path, stats, CHAT, measurements)
 
 
 def validate(stage: str, rows: list[Row], worker: Row) -> None:
@@ -145,6 +157,8 @@ def validate(stage: str, rows: list[Row], worker: Row) -> None:
     if allowed != worker["method_passed"] or allowed != bool(body):
         raise ValueError("Term check did not authorize these measurements")
     if allowed and stage == "rank":
+        if worker["backend"] != "transformers-eager":
+            raise ValueError("Wrong base model backend")
         subspace.check(worker)
         variants = ["base", *rank_score.variants()]
         order = [(c, a, v) for c, a in TARGETS for v in variants]
