@@ -44,7 +44,8 @@ jobs:
   measure:
     if: ${{ !github.event.created && github.run_attempt == 1 }}
     needs: plan
-    runs-on: ubuntu-latest
+    # Both labels use free standard four-core Linux runners in this public repository.
+    runs-on: ${{ matrix.label == 'cs-rank' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: ${{ fromJSON(needs.plan.outputs.timeout) }}
     strategy:
       fail-fast: false
@@ -106,15 +107,19 @@ jobs:
             pip install --quiet -c constraints.txt transformers accelerate transformer-lens
           fi
 
-      - name: Provision swap for the conversion peak
+      - name: Limit worker memory and provision swap where conversion can require it
         if: matrix.dtype != 'none'
+        env:
+          MEASUREMENT: ${{ matrix.label }}
         run: |
           set -euo pipefail
           exec > >(tee -a "$RUNNER_TEMP/worker.log") 2>&1
-          sudo fallocate -l 12G /mnt/tl-swapfile
-          sudo chmod 600 /mnt/tl-swapfile
-          sudo mkswap /mnt/tl-swapfile
-          sudo swapon /mnt/tl-swapfile
+          if [[ "$MEASUREMENT" != cs-rank ]]; then
+            sudo fallocate -l 12G /mnt/tl-swapfile
+            sudo chmod 600 /mnt/tl-swapfile
+            sudo mkswap /mnt/tl-swapfile
+            sudo swapon /mnt/tl-swapfile
+          fi
           free -h
 
           # Keep the model in a separate, temporary user scope so the runner can

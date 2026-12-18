@@ -90,7 +90,10 @@ def test_complete_prefix_of_batches_has_descriptive_counts_only() -> None:
     r = carry.result(piece, status, partial=True)
     assert r["decision"] == "incomplete" and "differences" not in r
     assert r["unavailable"] == 120 and r["missing"] == 0
-    assert r["counts"]["controls"]["steer"]["unavailable"] == 16
+    missing = r["counts"]["controls"]["steer"]
+    assert missing["unavailable"] == missing["total"] == missing["upper"] == 16
+    assert missing["matches"] is None and missing["gains"] is None and missing["saved"] == 0
+    assert "— / 0 / 16" in report.counts(r)
     assert r["counts"]["held-out everyday"]["steer"]["paired"] == 12
     assert r["excerpts"][-1] == dict(case="C1", arm="O1", unavailable=True)
     assert len(r["excerpts"]) == 5 and "unavailable" in report.counts(r)

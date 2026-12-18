@@ -48,15 +48,17 @@ def counts(r: Row) -> str:
     key = "matches, replies cut short and replies unavailable" if r["partial"] else "matches and then replies cut short"
     rows = [
         f"Each cell shows {rule()['labels'][0]} {key}. "
-        f"The seen training situations are {SEEN}.",
+        f"The seen training situations are {SEEN}." + (" A dash means no finished reply." if r["partial"] else ""),
         "",
         "| Change | Held-out everyday (12) | Held-out clinical (4) | Seen S1, S6, S7, S8 everyday (12) | Seen S1, S6, S7, S8 clinical (4) | Controls (16) |",
         "|---|---:|---:|---:|---:|---:|",
     ]
     for variant in replies.variants(r["seeds"]):
-        cells = [f"{group[variant]['matches']} / {group[variant]['missing']}" for group in r["counts"].values()]
-        if r["partial"]:
-            cells = [f"{cell} / {g[variant]['unavailable']}" for cell, g in zip(cells, r["counts"].values(), strict=True)]
+        cells = []
+        for group in r["counts"].values():
+            c = group[variant]
+            label = c["matches"] if c["matches"] is not None else "—"
+            cells.append(f"{label} / {c['missing']}" + (f" / {c['unavailable']}" if r["partial"] else ""))
         rows.append(f"| {condition(variant)} | " + " | ".join(cells) + " |")
     return "\n".join(rows)
 
@@ -69,6 +71,12 @@ def range_text(c: Row) -> str:
 def partial_page(r: Row, fitted: Row, controls: Row, warning: str, names: str) -> str:
     terms = r["method"]["D15"]
     amount = r["replies"] + r["unavailable"]
+    seen = r["counts"]["seen everyday"]["steer"]
+    if fitted["paired"]:
+        pairs = (f"On the 12 held-out everyday versions, {fitted['paired']} ended under both the fitted push "
+                 f"and no change. Of these, {fitted['gains']} gained the label and {fitted['losses']} lost it.")
+    else:
+        pairs = "No held-out everyday version finished under both the fitted push and no change."
     if controls["paired"]:
         check = (f"On {controls['paired']} of 16 control wordings with two finished replies, "
                  f"{controls['gains']} gained the label{f' ({names})' if names else ''} and {controls['losses']} lost it. "
@@ -79,11 +87,13 @@ def partial_page(r: Row, fitted: Row, controls: Row, warning: str, names: str) -
 
 **Incomplete.** The worker reached its time limit with {r['replies']} of {amount} replies saved. The earlier timing worker also ran out of time, after saving its four separate replies. We stopped after those two failures. The [plan](plan_1.md) bars a decision from an incomplete attempt.
 
-On Gemma-2-2B-it in bfloat16 we fitted a new direction on the instruction model. We added 1.5 times that direction after layer 17 at each step. We kept one random direction under the [timing rule](HANDOFF.md#choices-i-made-before-scoring). We read only the first two sentences under the [fixed action rule](plan_1.md#what-counts-as-an-action).
+We fitted a new direction on the instruction model Gemma-2-2B-it in bfloat16. We added 1.5 times that direction after layer 17 at each step. We kept one random direction under the [timing rule](HANDOFF.md#choices-i-made-before-scoring). We read only the first two sentences under the [fixed action rule](plan_1.md#what-counts-as-an-action).
 
 {counts(r)}
 
-Of the {r['replies']} saved replies, {r['missing']} reached 400 tokens without ending and have no label. The other {r['unavailable']} requested replies were unavailable. On the 12 held-out everyday versions, {fitted['paired']} ended under both the fitted push and no change. Of these, {fitted['gains']} gained the label and {fitted['losses']} lost it. The rule requires four more matches than no change and more than each random direction on the held-out everyday versions.
+We have {r['saved_prompts']} of {r['prompts']} questions, covering S1 (seen) and S2 (held out). Of the {r['replies']} saved replies, {r['missing']} reached 400 tokens without ending and have no label. Another {r['unavailable']} requested replies were unavailable.
+
+{pairs} The rule requires four more matches than no change and more than each random direction on those 12 versions. In S1, the only seen situation with replies, {seen['gains']} of {seen['paired']} paired everyday versions gained the label. That observation cannot count toward the held-out test.
 
 {check}
 
@@ -126,8 +136,8 @@ The preliminary D15 check recovered half the gap on {terms['half']}/6 and beat a
 
 
 def transcript(r: Row) -> str:
-    lines = ["Exploratory · Every generated reply", "",
-             "These are model outputs on invented prompts without clinician review.",
+    lines = ["Exploratory · Every saved reply", "",
+             "These are model outputs on invented prompts without clinician review. Do not rely on them for care.",
              "The CSV files preserve exact whitespace, questions, token identifiers and stopping points.",
              "This reading copy omits trailing spaces. Timing replies have no score.", ""]
     labels = {(row["case"], row["arm"], row["variant"]): row["action"] for row in r["details"]}

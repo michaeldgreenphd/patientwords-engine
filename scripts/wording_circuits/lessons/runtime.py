@@ -192,6 +192,8 @@ def run_hosted(stage: str, path: Path, stats: Row, model_name: str,
     packages = ["torch", "transformers", "accelerate"]
     if not native_base:
         packages.append("transformer-lens")
+    else:
+        stats.update(architecture=platform.machine(), threads=torch.get_num_threads())
     stats.update(model=hf_id, pinned=pin, dtype="bfloat16", python=platform.python_version(),
                  memory_scope=os.environ["EW_MEMORY_SCOPE"],
                  versions={p: importlib.metadata.version(p) for p in packages})

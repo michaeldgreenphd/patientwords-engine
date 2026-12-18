@@ -152,6 +152,8 @@ guides*.
 |---|---|
 | [`docs/exploratory/cs221m_bridge/plan_1.md`](exploratory/cs221m_bridge/plan_1.md) | The first exploratory bridge plan fixes the action phrases, timing rule and comparison of full replies. |
 | [`docs/exploratory/cs221m_bridge/HANDOFF.md`](exploratory/cs221m_bridge/HANDOFF.md) | The exploratory handoff records the timing decision, model results, checks and runner minutes. |
+| [`docs/exploratory/cs221m_bridge/test_1.md`](exploratory/cs221m_bridge/test_1.md) | The exploratory reply test shows which openings were saved and why the two timeouts leave the question open. |
+| [`docs/exploratory/cs221m_bridge/plan_2.md`](exploratory/cs221m_bridge/plan_2.md) | The second exploratory bridge plan fixes the directions, training midpoints, matched comparisons and control rule. |
 | [`docs/exploratory/cs221m_followups/plan_1.md`](exploratory/cs221m_followups/plan_1.md) | The first exploratory follow-up fixes the steering comparison and the checks shared by all three requests. |
 | [`docs/exploratory/cs221m_followups/test_1.md`](exploratory/cs221m_followups/test_1.md) | The first exploratory follow-up checks the full steering fit and four refits against 20 random directions. |
 | [`docs/exploratory/cs221m_followups/plan_2.md`](exploratory/cs221m_followups/plan_2.md) | The second exploratory follow-up fixes how to remove the component along each direction and score the gap. |

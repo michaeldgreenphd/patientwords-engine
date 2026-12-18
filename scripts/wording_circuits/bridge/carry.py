@@ -73,12 +73,18 @@ def result(rows: list[Row], worker: Row, *, partial: bool = False) -> Row:
             available = tuple((c, a) for c, a in keys if (c, a, name) in labels)
             stats = count(labels, available, name, spec["labels"][0])
             if partial:
-                stats["unavailable"] = len(keys) - len(available)
+                stats.update(total=len(keys), saved=len(available), unavailable=len(keys) - len(available))
+                stats["upper"] += stats["unavailable"]
+                if stats["missing"] == len(available):
+                    stats["matches"] = None
+                if not stats["paired"]:
+                    stats.update(gains=None, losses=None)
             comparison[group][name] = stats
     warning = [[c, a] for c, a in BOTH if labels.get((c, a, "base")) == spec["labels"][1]
                and labels.get((c, a, "steer")) == spec["labels"][0]]
     if partial:
-        result = dict(decision="incomplete", unavailable=len(replies.order("replies", draws)) - len(details))
+        result = dict(decision="incomplete", unavailable=len(replies.order("replies", draws)) - len(details),
+                      saved_prompts=len({(r["case"], r["arm"]) for r in rows}))
     else:
         result = compare(comparison["held-out everyday"])
     return dict(layer=LAYER, strength=worker["strength"], action_sha256=RULE, seeds=draws,
