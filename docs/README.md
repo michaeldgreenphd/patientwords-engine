@@ -153,6 +153,7 @@ guides*.
 | [`docs/exploratory/cs221m_followups/plan_1.md`](exploratory/cs221m_followups/plan_1.md) | The first exploratory follow-up fixes the steering comparison and the checks shared by all three requests. |
 | [`docs/exploratory/cs221m_followups/test_1.md`](exploratory/cs221m_followups/test_1.md) | The first exploratory follow-up checks the full steering fit and four refits against 20 random directions. |
 | [`docs/exploratory/cs221m_followups/plan_2.md`](exploratory/cs221m_followups/plan_2.md) | The second exploratory follow-up fixes how to remove the component along each direction and score the gap. |
+| [`docs/exploratory/cs221m_followups/retry_2.md`](exploratory/cs221m_followups/retry_2.md) | The exploratory retry plan keeps exact equality and discards an inexact batch before individual measurements. |
 | [`docs/exploratory/cs221m/README.md`](exploratory/cs221m/README.md) | The exploratory CS 221M lessons test how wording affects model answers and what attempted fixes change on controls. |
 | [`docs/exploratory/emergency_wording_plan_20261216.md`](exploratory/emergency_wording_plan_20261216.md) | The exploratory plan fixes the emergency wording examples, controls and tests before measurement. |
 | [`docs/exploratory/emergency_wording_20261216.md`](exploratory/emergency_wording_20261216.md) | The exploratory report compares emergency words, clause effects and full replies on invented sentences. |

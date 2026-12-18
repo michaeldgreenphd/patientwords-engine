@@ -52,6 +52,7 @@ def train_directions(train: dict[str, Row], stats: Row) -> dict[str, Any]:
 
 
 def check_vectors(stats: Row) -> None:
+    predict.check_replays(stats.get("discarded", []), {k: [list(NAMES)] for k in TARGETS})
     labels = probes.labels(None)
     vectors = stats["vectors"]
     if (stats["labels"] != {c: labels[c, "clinical"] for c in TRAIN} or set(vectors) != set(NAMES)
@@ -68,12 +69,13 @@ def measure(model: Any, ids: list[int], stats: Row) -> Iterator[Row]:
     train = steer.training_states(model, LAYER, data)
     units = train_directions(train, stats)
     check_vectors(stats)
-    stats["checks"] = []
+    stats["checks"], stats["discarded"] = [], []
     for key in TARGETS:
         prompt = predict.capture(model, data[key[0]]["prompts"][key[1]], key, LAYER)
         x = prompt.vector
         changes = {k: replace(x.float(), u, stats["vectors"][k]["midpoint"]).to(x.dtype) for k, u in units.items()}
-        yield from predict.batch(model, prompt, changes, ids, stats["checks"] if key == TARGETS[0] else None)
+        yield from predict.batch(model, prompt, changes, ids, stats["checks"] if key == TARGETS[0] else None,
+                                 discarded=stats["discarded"])
 
 
 def trial(reads: Reads, key: Key) -> Row:

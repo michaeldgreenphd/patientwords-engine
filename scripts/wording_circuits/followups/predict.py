@@ -27,9 +27,17 @@ def random_like(vector: Any, seed: int) -> Any:
     return sample * (vector.norm() / sample.norm())
 
 
+class Mismatch(ValueError):
+    """An untrusted optimized prediction, never an acceptable tolerance."""
+
+    def __init__(self, error: float) -> None:
+        self.error = error
+        super().__init__(f"Final-position probabilities differed by {error!r}")
+
+
 def require_exact(error: float) -> None:
     if error != 0:
-        raise ValueError(f"Final-position probabilities differed by {error!r}")
+        raise Mismatch(error)
 
 
 def individual(model: Any, tokens: Any, layer: int, vector: Any) -> Any:
@@ -81,9 +89,8 @@ def capture(model: Any, text: str, key: Key, layer: int) -> Prompt:
     return Prompt(key, layer, tokens, cache, logits[0, -1].float().softmax(-1))
 
 
-def batch(model: Any, prompt: Prompt, variants: dict[str, Any], ids: list[int],
-          checks: list[Row] | None = None) -> list[Row]:
-    """Compare all vocabulary probabilities before reporting any intervention on this prompt."""
+def packed(model: Any, prompt: Prompt, variants: dict[str, Any]) -> Any:
+    """Use one shared prefix for all replacements at this prompt's last position."""
     import torch
     from transformer_lens.cache.key_value_cache_entry import TransformerLensKeyValueCacheEntry
 
@@ -99,18 +106,57 @@ def batch(model: Any, prompt: Prompt, variants: dict[str, Any], ids: list[int],
     probs = logits[:, -1].float().softmax(-1)
     if probs.shape != (len(names), prompt.probabilities.numel()):
         raise ValueError("Missing independent predictions")
+    return probs
+
+
+def serial(model: Any, prompt: Prompt, variants: dict[str, Any]) -> list[Any]:
+    """Replay the entire sequence through all remaining layers, one intervention at a time."""
+    results = []
+    for vector in (prompt.vector, *variants.values()):
+        state = prompt.cache[residual(prompt.layer)].clone()
+        state[0, -1] = vector
+        logits = model.run_with_hooks(state, start_at_layer=prompt.layer + 1, fwd_hooks=[])
+        results.append(logits[0, -1].float().softmax(-1))
+    return results
+
+
+def verify(model: Any, prompt: Prompt, variants: dict[str, Any], probs: Any, crosscheck: bool) -> tuple[float, list[Row]]:
+    """No readings leave this function until all requested comparisons succeed."""
     error = (probs[0] - prompt.probabilities).abs().max().item()
     require_exact(error)
-    if checks is not None:
+    passed = []
+    if crosscheck and variants:
+        names = ["base", *variants]
         for name in dict.fromkeys((names[1], names[-1])):
-            ordinary = individual(model, prompt.tokens, layer, variants[name])
+            ordinary = individual(model, prompt.tokens, prompt.layer, variants[name])
             delta = (probs[names.index(name)] - ordinary).abs().max().item()
-            checks.append(dict(prompt=list(prompt.key), variant=name, error=delta))
             require_exact(delta)
+            passed.append(dict(prompt=list(prompt.key), variant=name, error=delta))
+    return error, passed
+
+
+def batch(model: Any, prompt: Prompt, variants: dict[str, Any], ids: list[int],
+          checks: list[Row] | None = None, *, discarded: list[Row] | None = None) -> list[Row]:
+    """Discard every member of a failed batch. An inexact individual replay stops the worker."""
+    probs = packed(model, prompt, variants)
+    try:
+        error, passed = verify(model, prompt, variants, probs, checks is not None)
+    except Mismatch as exc:
+        if discarded is None or not math.isfinite(exc.error):
+            raise
+        note = dict(prompt=list(prompt.key), variants=list(variants), rejected_error=exc.error)
+        discarded.append(note)
+        del probs
+        probs = serial(model, prompt, variants)
+        error, passed = verify(model, prompt, variants, probs, True)
+        note.update(serial_checks=passed, serial_zero=error)
+    if checks is not None:
+        checks.extend(passed)
+    names = ["base", *variants]
     result = []
     for name, values in zip(names, probs, strict=True):
         info = states.label(model.tokenizer, values, ids)
-        result.append(dict(case=prompt.key[0], arm=prompt.key[1], variant=name, layer=layer,
+        result.append(dict(case=prompt.key[0], arm=prompt.key[1], variant=name, layer=prompt.layer,
                            position=prompt.position, self_error=error, leader_id=int(values.argmax().item()),
                            detail=compact({}), **info))
     return result
@@ -133,3 +179,18 @@ def vector_record(vector: Any) -> Row:
     if not 0 < norm < math.inf:
         raise ValueError("Invalid direction")
     return dict(norm=norm, sha256=stamp(vector))
+
+
+def check_replays(records: list[Row], allowed: dict[Key, list[list[str]]]) -> None:
+    """Verify that every rejected batch was wholly replaced and rechecked."""
+    seen = set()
+    for item in records:
+        key = tuple(item["prompt"])
+        names = item["variants"]
+        first_last = list(dict.fromkeys((names[0], names[-1]))) if names else []
+        identity = key, tuple(names)
+        if (names not in allowed.get(key, []) or identity in seen or not 0 < item["rejected_error"] < math.inf
+                or item["serial_zero"] != 0 or item["serial_checks"] != [
+                    dict(prompt=list(key), variant=v, error=0.0) for v in first_last]):
+            raise ValueError("Unexpected or unchecked individual replay")
+        seen.add(identity)
