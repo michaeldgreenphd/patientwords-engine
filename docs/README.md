@@ -150,6 +150,7 @@ guides*.
 
 | File | What it is |
 |---|---|
+| [`docs/exploratory/cs221m/README.md`](exploratory/cs221m/README.md) | The exploratory CS 221M lessons test how wording affects model answers and what attempted fixes change on controls. |
 | [`docs/exploratory/emergency_wording_plan_20261216.md`](exploratory/emergency_wording_plan_20261216.md) | The exploratory plan fixes the emergency wording examples, controls and tests before measurement. |
 | [`docs/exploratory/emergency_wording_20261216.md`](exploratory/emergency_wording_20261216.md) | The exploratory report compares emergency words, clause effects and full replies on invented sentences. |
 | [`docs/exploratory/emergency_wording_handoff_20261216.md`](exploratory/emergency_wording_handoff_20261216.md) | The exploratory handoff records the method check, deviations, runner costs and verification commands. |

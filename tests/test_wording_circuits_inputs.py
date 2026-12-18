@@ -159,9 +159,9 @@ def test_branch_filter_job_guards_action_pins_and_budget() -> None:
     text = workflow.read_text(encoding="utf-8")
     doc = yaml.safe_load(text)
     assert doc.get("on", doc.get(True)) == {"push": {
-        "branches": ["astra/emergency-wording-flip"], "paths": ["data/exploratory/wording_circuits/run_request.json"]}}
+        "branches": ["astra/cs221m-lessons"], "paths": ["data/exploratory/wording_circuits/run_request.json"]}}
     assert doc["permissions"] == {"contents": "write"}
-    assert 'test "$BRANCH" = astra/emergency-wording-flip' in doc["jobs"]["collect"]["steps"][-1]["run"]
+    assert 'test "$BRANCH" = astra/cs221m-lessons' in doc["jobs"]["collect"]["steps"][-1]["run"]
     # The quick path names a file ending in _secrets.py. Only a standalone context is a reference.
     assert re.findall(r"\bsecrets\.(\w+)", text) == ["HF_TOKEN"]
     assert not re.search(r"\bsecrets\s*\[", text)

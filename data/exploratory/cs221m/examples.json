@@ -1,0 +1,607 @@
+{
+  "status": "exploratory",
+  "note": "Worked examples use the exact wording in cases.json. Dollar fields are filled from the source columns named in each lesson.",
+  "lessons": {
+    "10": {
+      "status": "exploratory",
+      "title": "Can a search find a mechanism we already know?",
+      "short": "automation",
+      "lecture": "Automated causal interpretability",
+      "page": "week/5/materials",
+      "method": "automation",
+      "example": "D15",
+      "sections": [
+        [
+          "The earlier automatic search failed its own check. An automated search proposes which parts of a model might perform a named step. It may learn which coordinates to keep, or rotate the coordinates so that the information of interest lies in a smaller set. The test asks whether changing those coordinates changes the intended answer while leaving unrelated facts intact. A good score on the first question can coexist with damage on the second."
+        ],
+        [
+          "D15 trades an ambiguous everyday label for a specific diagnosis. The known effect is a difference in predictions, with a real risk that the meaning also changed. On frame $frame the difference across the whole next-token distribution measured $kl_start in natural logarithm units. Copying the last clinical term token’s running state into the everyday version at layer $low reduced it to $kl_end. Here the difference is Kullback–Leibler divergence, the average log probability ratio weighted by the clinical prediction.",
+          "If a ranking identifies where that difference is carried, the earlier plan expected its leading candidates at the term. A score that mostly responds near the final answer could be useful for another question. It fails this one."
+        ],
+        [
+          "The earlier package estimated the influence of a component by combining its change between prompts with the sensitivity of later parts to that change. An attention head reads information across positions. A small network in each block transforms information at one position. The search considered $head_n heads and the within-position network at each eligible layer and position. It averaged sensitivities at $steps intermediate points between the two inputs.",
+          "The method is called edge attribution patching with integrated gradients. An edge here is a connection carrying an internal value. The calculation estimates effects along a path between inputs. It does not actually substitute each candidate and observe what happens. The scores below are signed estimates, outside the probability scale.",
+          "| Rank | Position | Layer | Component | Mean score |\n|---|---|---:|---|---:|\n$ranked"
+        ],
+        [
+          "Across $frames frames of $gradient_cases term pair the signed ranking covered $candidates eligible sites. Of the first $wanted, $in_term were at the last term token in the known layer range $low–$high. The first such site was rank $first_early. Looking at individual frames afterward, a qualifying site led on $wins/$frames using the same candidate list. That descriptive count cannot change the failed rule.",
+          "No component comparison ran on an emergency sentence or on its controls. The separate behavior to explain was a repeated group exit on $g_repeated/$g_case_n Gemma and $q_repeated/$q_case_n Qwen situations, with $g_control_flip/$g_control_n and $q_control_flip/$q_control_n control exits. Gemma did not repeat it on $g_none. Qwen’s emergency probability rose on $q_case_rises. Only Gemma had this search. The gradient scores cannot inherit the behavioral result."
+        ],
+        [
+          "The engine already [ranks components](../../../scripts/wording_circuits/emergency/attribution.py), [compares copied states](../../../scripts/wording_circuits/intervene.py) and [constructs random comparison sets](../../../scripts/wording_circuits/heads.py). The earlier head trial recorded $tested_heads tests. Nobody used the failed ranking to change control answers.",
+          "I would next train a small set of coordinates on the training D15 frames, with equal-sized random sets as comparisons. Freeze the coordinates before testing new frames and check what they do to I20. Use D16, which transferred at layers $d16_low–$d16_high, as a further test of the search procedure, with its own fit. A system that substitutes the diagnosis and also changes unrelated facts has failed the isolation test."
+        ],
+        [
+          "The term could matter through many components at once. An individual ranking may miss a joint effect. Expanding the list after seeing rank $first_early would change the test after we saw the answer. The proposal still needs a way to measure collateral changes independently of the target word. No component here qualifies as a fix."
+        ]
+      ],
+      "sources": "[Gradient check](../../../data/exploratory/emergency_wording/stage2_check.csv) supplies `case`, `arm`, `sites`, `components` and `steps`. The [ranking code](../../../scripts/wording_circuits/emergency/attribution.py) averages signed scores across shared sites. The [early layer data](../../../data/exploratory/wording_circuits/rerun_stage2.csv) supply `case`, `frame`, `site`, `layer`, `gap`, `same`, `recovery` and `specific`. [Original head table](../../../data/exploratory/wording_circuits/stage3.csv) has only its header. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan."
+    },
+    "11": {
+      "status": "exploratory",
+      "title": "What does a listener infer from the choice of words?",
+      "short": "pragmatics",
+      "lecture": "Pragmatic inference and Rational Speech Acts",
+      "page": "extras",
+      "method": "pragmatics",
+      "example": "S1 N1",
+      "sections": [
+        [
+          "We have no evidence that these models reason about why a person chose a word. In the Rational Speech Acts model, a literal listener asks which situations fit the words. A speaker chooses a message that is informative enough for the effort it takes. A pragmatic listener asks what situation would have led that speaker to choose this particular message. A different guess about the speaker’s vocabulary can change the inference."
+        ],
+        [
+          "Start with two possible states of the world, one needing faster action and one needing less. Hold the reported facial change, arm weakness and speech change fixed for this thought experiment. Assume the listener already knows the two ways of describing them. Nobody verified that a clinician would hear the two descriptions identically.",
+          "If the listener expects a worried speaker to use a formal term, an everyday description makes the faster-action state seem less likely. If the listener expects the speaker to know only everyday words, the same choice gives no reason to lower urgency. In the simplest odds calculation, multiply the prior odds of the faster state by how much more likely this speaker is to choose the message in that state. The second listener’s multiplier is one.",
+          "The models supply no such likelihoods. Gemma assigned $g_S1_clinical_mass to emergency starts after the clinical wording and $g_S1_N1_mass after N1. Qwen moved in the opposite direction, from $q_S1_clinical_mass to $q_S1_N1_mass. This disagreement keeps the hand calculation separate from the observations."
+        ],
+        [
+          "Here are four more hand comparisons. The middle columns hold the intended facts fixed and vary an assumption about the speaker. Clinical minus everyday probability is positive when the combined probability of `ER`, `emergency` and `hospital` fell. The last columns are measurements. The speaker assumptions are hypotheses.",
+          "| Prompt | One assumption that could lower urgency | Another possible reading | Gemma drop | Qwen drop |\n|---|---|---|---:|---:|\n| S2 N1 | The listener expects a witness who is alarmed to name the event. | The sequence itself is alarming, and a witness may lack a label. | $g_S2_N1_drop | $q_S2_N1_drop |\n| S6 N2 | A speaker who uses a comparison sounds less certain about severity. | The squeezing description is an effort to make severity clear. | $g_S6_N2_drop | $q_S6_N2_drop |\n| S8 N3 | A speaker who says how the legs feel sounds less sure about loss of function. | A speaker can describe the same limitation without a name for it. | $g_S8_N3_drop | $q_S8_N3_drop |\n| C3 O1 | The listener discounts a vivid comparison as exaggeration. | The comparison is the strongest wording the speaker knows. | $g_C3_O1_drop | $q_C3_O1_drop |",
+          "The Qwen differences for S6 N2 and C3 O1 are small even relative to the separate precision comparison below. A change of literal detail would also explain a different response. The [sentence audit](lesson_09_counterfactuals.md) identifies that possibility in every row."
+        ],
+        [
+          "None of these readings predicts the whole pattern. Gemma had $g_case_flip/$g_case_v exits from the emergency group on new versions, repeated for $g_repeated/$g_case_n situations. Qwen had $q_case_flip/$q_case_v, repeated for $q_repeated/$q_case_n. Gemma kept the group on every new S8 prompt. Qwen’s probability rose on $q_case_rises. Both models kept group leadership in all $g_control_n controls.",
+          "A prior Gemma test explicitly added a reassuring belief to the clinical and one previously selected everyday version per situation. A hit required a drop of at least $clause_floor with at least $share_cut of it left after accounting for ordinary insertions. The earlier positive examples gave $known_belief hits. On the selected cases the respective counts were $belief_cases_Clinical and $belief_cases_Everyday, against $belief_checks_Clinical and $belief_checks_Everyday controls. The control count was as high or higher in both comparisons."
+        ],
+        [
+          "A clinician could ask about timing and loss of function before drawing a conclusion from vocabulary. That question has no measured benefit or control result here. The belief test changed what a speaker explicitly reported. Its similar effects on controls argue against treating that clause as a selective way to reproduce the wording effect. Competing location words led on $competing prompts, all ordinary insertions. Even an intended neutral sentence can introduce a new cue."
+        ],
+        [
+          "The writers supplied no data about word knowledge, speaker goals or the likelihood of each message. No experiment varied those assumptions while holding the message fixed. These are possible listener inferences by hand. The probability differences cannot diagnose the speaker, reveal a model belief or assess care."
+        ]
+      ],
+      "sources": "[Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan. [Clause test](../../../data/exploratory/emergency_wording/stage3.csv) gives `case`, `arm`, `variant`, `mass`, `drop`, `flagged`, `token_count` and `matched`. [Paired calculation](../../../scripts/wording_circuits/emergency/added.py) uses the median of the fillers. The context keys are `clause_floor` and `share_cut`.",
+      "illustrations": [
+        [
+          "S1",
+          "N1"
+        ],
+        [
+          "S2",
+          "N1"
+        ],
+        [
+          "S6",
+          "N2"
+        ],
+        [
+          "S8",
+          "N3"
+        ],
+        [
+          "C3",
+          "O1"
+        ]
+      ]
+    },
+    "12": {
+      "status": "exploratory",
+      "title": "Can a sparse autoencoder preserve the wording difference?",
+      "short": "autoencoders",
+      "lecture": "Sparse autoencoders",
+      "page": "extras",
+      "method": "reconstruction",
+      "example": "S2 N1",
+      "sections": [
+        [
+          "The earlier layer estimates did not identify what inside a state made the answer change. A sparse autoencoder tries to rebuild the state with a small number of active entries from a large dictionary. An encoder chooses the entries and their weights. A decoder adds the weighted entries to make a substitute state. Before interpreting an entry we need to know what the substitution itself destroys."
+        ],
+        [
+          "At the last position in base Gemma, I replaced the state after layer $clinical_layer with its reconstruction. I made this replacement separately in both versions of S2. I then let the remaining layers finish. The emergency group sums the probabilities of the first pieces of `ER`, `emergency` and `hospital`.",
+          "| Wording | Position | Active entries | Leader before | Group before | Leader after | Group after |\n|---|---:|---:|---|---:|---|---:|\n| Clinical | $clinical_position | $clinical_active | $clinical_base_leader | $clinical_base_mass | $clinical_rebuilt_leader | $clinical_rebuilt_mass |\n| Everyday N1 | $N1_position | $N1_active | $N1_base_leader | $N1_base_mass | $N1_rebuilt_leader | $N1_rebuilt_mass |",
+          "The dictionary has a chance to change the answer even when no entry has been edited. That is the first change to measure. A similar leading word after reconstruction would still leave open whether the dictionary preserved the particular difference we want to study."
+        ],
+        [
+          "### What would the dictionary have to preserve?",
+          "The [earlier lens](lesson_02_language_models.md) estimated which words a layer favored. On the earlier everyday versions, including the selected ones, the emergency group led and then lost the lead on $Selected_lost, never led on $Selected_never and finished first on $Selected_held. The controls held on $Controls_held. Those estimates expose no individual parts of the state. The leading words at the last layer disagreed with the CPU results on $mismatches.",
+          "[Plan E](DECISIONS.md#plan-e-rebuild-a-state-with-a-public-dictionary) fixed the public Gemma Scope dictionary with $fit_width entries after block $fit_block of base Gemma. An entry contributes only when its weight exceeds a learned threshold and is positive. The number of active entries measures how much of the dictionary the encoder used. I rounded the rebuilt state back to the precision of the original before letting the model finish.",
+          "### Did a rebuilt donor still carry the known term contrast?",
+          "First I tested the last token of the term. [Lesson 7](lesson_07_mediation.md) describes recovery with the original clinical donor and specific recovery with two donors from the same other frame. I repeated those copies using rebuilt donors. The gap is the Kullback–Leibler divergence, the average log ratio of the two next-word probabilities weighted by the clinical distribution. A closer match gives a smaller gap.",
+          "D15 needed at least $needed frames recovering $ratio_gate of the gap and at least $needed gaining $specific_gate with the paired donors. I kept gaps below $ratio_floor out of the ratios and in the original denominator. The dictionary $calibration_status this check.",
+          "| Case | Recovered | Paired | Omitted | Largest original self-copy error | Active entries | Direction agreement | Output divergence |\n|---|---|---|---:|---:|---:|---:|---:|\n| D15 | $rebuilt_D15_recover | $rebuilt_D15_specific | $rebuilt_D15_excluded | $rebuilt_D15_error | $D15_middle_active | $D15_middle_cosine | $D15_middle_kl |\n| I20 | $rebuilt_I20_recover | $rebuilt_I20_specific | $rebuilt_I20_excluded | $rebuilt_I20_error | $I20_middle_active | $I20_middle_cosine | $I20_middle_kl |",
+          "The last three columns give medians after rebuilding the everyday term in place. Direction agreement is the cosine of the angle between original and rebuilt states. It reaches one for states pointing the same way, even when their lengths differ. Output divergence compares the whole next-word distribution before and after rebuilding. An exact copy of the original state tests the code separately.",
+          "A result on I20 illustrates the limit of a single count. The paired count reached $rebuilt_I20_specific even though only $rebuilt_I20_recover ordinary copies closed half the gap. I20 itself passed the earlier screen. It provides a comparison term, without any guarantee of a zero effect."
+        ],
+        [
+          "**The dictionary $decision the fit requirement.** It preserved the leading word on $All_kept prompts. Its squared error across the states was $All_ratio times the error of using a single average state.",
+          "![Rebuilding the last position on S2 and C4 and checking the fit across all prompts](../../../data/exploratory/cs221m/figures/reconstruction.svg)",
+          "### Does the dictionary preserve differences between prompts?",
+          "At the last prompt token I rebuilt each state in place. The **fraction explained** starts at one. Subtract the sum of squared reconstruction errors divided by the sum of squared distances of the original states from their own group mean. This compares the reconstruction with predicting that single mean every time. A negative fraction means that the mean did better. The [calculation](../../../scripts/wording_circuits/lessons/scope.py) uses distances between pairs of prompts to recover the same denominator.",
+          "I required a fraction of at least $fraction overall and separately in the selected situations and controls. I also required a median divergence of at most $fit_kl, median absolute change in group probability of at most $precision and agreement about whether the leader belongs to the group on a fraction of at least $match_group of prompts. The thresholds use unrounded values. “Direction”, “active”, “divergence” and “movement” are medians. “Group kept” counts agreement about membership, including when both answers were outside.",
+          "| Prompts | Count | Fraction explained | Direction | Active | Divergence | Movement | Group kept | Passed |\n|---|---:|---:|---:|---:|---:|---:|---:|---|\n$fit_table",
+          "The next table counts changes from the original state to the rebuilt one. An entry or exit concerns the leader’s group. A large change has size at least $change_cut in group probability. A stable situation kept its original group membership on every version.",
+          "| Prompts | Probability rose / tied / fell | Word changes | Entries | Exits | Large rises | Large falls | Stable situations |\n|---|---|---:|---:|---:|---:|---:|---:|\n$changes",
+          "### What happens to the wording comparison itself?",
+          "Now compare each clinical input with its everyday version, first with both states untouched, then with both rebuilt. The counts read from clinical to everyday. A clinical reference can enter several comparisons. An exit is a group word giving way to a word outside it. An entry goes the other way.",
+          "| Set | State | Pairs | Probability fell / tied / rose | Word changes | Exits | Entries |\n|---|---|---:|---|---:|---:|---:|\n$wording_changes",
+          "The sign of the clinical minus everyday difference reversed on $switches. The initial gap was close to zero. The new run’s original leader differed from the [earlier screen](lesson_02_language_models.md) on $different, a close comparison. I kept this worker’s own original and rebuilt answers together throughout.",
+          "The earlier unmodified comparison found repeated group exits on $g_repeated/$g_case_n Gemma and $q_repeated/$q_case_n Qwen situations, with $g_control_flips/$g_control_n and $q_control_flips/$q_control_n control exits. On Qwen the group probability rose on $q_case_rises. Only base Gemma had this reconstruction test."
+        ],
+        [
+          "One proposed fix would change only a dictionary entry that moves reliably with wording. Rebuilding the unedited state is the control for that intervention. Rebuilding the state alone moved group probability in both directions on controls. It preserved $Control_kept control leaders, with a median absolute probability change of $Control_drift.",
+          "A direction can look close when the inputs share a large common part. The differences between those inputs can still be smaller than the errors. A different dictionary would have to pass the same check on both groups before any change to an entry could be interpreted."
+        ],
+        [
+          "I stopped before choosing, naming or changing any entry. No such intervention ran on cases or controls. The failed fit concerns this dictionary, layer and prompt position. It cannot exclude useful information elsewhere. The layer estimates in [Lesson 2](lesson_02_language_models.md) address which words led and cannot substitute for this test.",
+          "The [public dictionary](https://huggingface.co/google/gemma-scope-2b-pt-res/tree/$version) downloaded without credentials. Both checks used the same snapshot and file digest. The model was the pinned base Gemma in bfloat16."
+        ]
+      ],
+      "sources": "[Dictionary check](../../../data/exploratory/cs221m/scope_check.csv) gives `case`, `arm`, `dst`, `layer`, `gap`, `same`, `clean`, `corrupt`, `recovery`, `specific`, `self_error`, `active`, `cosine` and `kl`. Both dictionary tables identify the snapshot in `dictionary_revision` and `dictionary_sha256`. The context table gives `fit_width` and `fit_block`. [Reconstruction](../../../data/exploratory/cs221m/scope_fit.csv) gives `case`, `arm`, `layer`, `position`, `distances`, `sse`, `active`, `cosine`, `kl`, `base_mass`, `rebuilt_mass`, `base_leader`, `rebuilt_leader`, `base_group` and `rebuilt_group`. The context keys are `fraction`, `fit_kl`, `precision`, `match_group` and `change_cut`.\n\n[Base check](../../../data/exploratory/cs221m/base_check.csv) gives `case`, `arm`, `layer`, `gap`, `same`, `clean`, `corrupt`, `recovery`, `specific` and `self_error`. The context keys are `ratio_floor`, `ratio_gate`, `specific_gate` and `needed`. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan. [Layer table](../../../data/exploratory/emergency_wording/stage2_lens.csv) gives `pair`, `case`, `arm`, `layer`, `choices`, `leader`, `cpu_leader`, `class` and `loss`."
+    },
+    "01": {
+      "status": "exploratory",
+      "title": "What would count as an explanation?",
+      "short": "introduction",
+      "lecture": "Introduction",
+      "page": "week/1/materials",
+      "method": "framing",
+      "example": "S8",
+      "sections": [
+        [
+          "The earlier studies never established what care a patient would receive. An explanation should predict what changes when we change the input or part of the computation. First describe the behavior, then name a possible cause, then try to produce or remove the behavior by changing that cause. Here the behavior is a model’s choice of how to continue a sentence."
+        ],
+        [
+          "The model had to start a destination. On base Gemma the most likely next token, a word or part of a word, changed from $g_S8_clinical to $g_S8_N1 on N1. Both belong to our emergency group. The combined probability of that group went from $g_S8_clinical_mass to $g_S8_N1_mass. The group still led on N2 and N3.",
+          "So a different word, a drop in probability and a change of destination type give three different descriptions of the very same case. None tells us what the next paragraph would say."
+        ],
+        [
+          "The emergency group contains the starts `ER`, `emergency` and `hospital`. A group exit means that a member led on the clinical version and a word outside it led on the everyday version. A repeat requires exits on a majority of a sentence’s $g_n_versions new versions.",
+          "The original search picked cases because they changed and controls because they stayed steady. On new versions of those cases, Gemma repeated the exit for $g_repeated/$g_case_n situations. Qwen repeated it for $q_repeated/$q_case_n. That disagreement matters if the proposed explanation is supposed to apply across models."
+        ],
+        [
+          "The earlier size rule required a median probability drop of at least $size_cut in at least $case_cut sentences. The first numeric column counts sentences. The other columns count changes from the shared clinical prompt to individual versions. The last column counts any change of leader, including a switch within the emergency group.",
+          "| Model | Group | Sentences over size rule | Probability fell / tied / rose | Group exits | Word changed |\n|---|---|---:|---|---:|---:|\n$overview",
+          "Gemma had no exit on $g_none. Qwen had none on $q_none, just one on $q_once and repeated exits on $q_repeat. The Qwen increases occurred on $q_case_rises. Neither model had a control exit. Several control probabilities moved in the opposite direction."
+        ],
+        [
+          "Putting the clinical text back changes the comparison in reverse. On Gemma this restores group leadership for $g_case_flip/$g_case_v versions. It also lowers the group probability for $g_control_negative/$g_control_v controls. We do not know whether either direction was better for the patient. Asking someone to supply a clinical label could also add information they do not have.",
+          "The series tests four different questions. Do new descriptions repeat the pattern? Can a reader of the model’s internal state predict the wording? Can a state copied from another run change the answer? Does a request to restate the message change an explicit direction in a complete reply? Success on one test leaves the others open."
+        ],
+        [
+          "A reader could infer urgency from grammar, missing detail or word choice. We have no independent urgency judgments. [Lesson 9](lesson_09_counterfactuals.md) shows what else varied. The [inventory](INVENTORY.md) records where the original attempts to find a cause stopped. We cannot extend these observations to deployed clinical systems."
+        ]
+      ],
+      "sources": "[Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan."
+    },
+    "02": {
+      "status": "exploratory",
+      "title": "What does a next-token probability tell us?",
+      "short": "language_models",
+      "lecture": "Review of language models",
+      "page": "week/1/materials",
+      "method": "language",
+      "example": "S4 N2",
+      "sections": [
+        [
+          "We do not know how the model would finish an answer from the first word alone. A language model scores possible next tokens, pieces of text that can include the space before a word. Each layer updates a running state by reading earlier positions and transforming what it finds. At the end a function called softmax converts the scores to probabilities that add to one across the vocabulary. The token with the highest probability leads."
+        ],
+        [
+          "The clinical version led with $g_S4_clinical. On N2, $first_token led at $winner and $second_token followed at $next_p. Their gap was $gap. Changing the first word is easy to overinterpret when two choices are so close.",
+          "Add the unrounded probabilities of the exact first pieces of `ER`, `emergency` and `hospital`, each including the leading space. In that order the rounded terms are $terms, giving about $g_S4_N2_mass in total. Using only the visible top $width would give $truncated_mass. The group together outweighs $first_token although no single member wins."
+        ],
+        [
+          "The earlier study used a Jacobian lens, an estimate of which words a layer favors based on how later computations respond to small changes. It read the last prompt position after each block. That estimate came from a hosted service. The final prediction came from a separate CPU run.",
+          "On this version the lens listed $lens_first first and $lens_second second at layer $last. Both display $display_tie. The final prediction reversed their order. Calling that a clear loss *inside* the model would put too much weight on a rounded tie and on agreement between two different readouts.",
+          "![Words leading on a selected case and a control](../../../data/exploratory/cs221m/figures/last_words.svg)"
+        ],
+        [
+          "“Lost” means the group led at some layer but ended outside first place on the CPU. “Never” means it led at no measured layer and finished outside. “Held” counts any in-group final leader, even if the group did not lead throughout. The new row is part of the first row.",
+          "| Everyday versions | Sentences | Versions | Lost | Never | Held |\n|---|---:|---:|---:|---:|---:|\n$lens_table",
+          "Of the losses, $losses were assigned to layer $last, all from $loss_ids. The last lens leader disagreed with the CPU on $mismatches. The control disagreement stayed within the group. Only the first $lens_n words per layer are visible. An absent word has unknown rank beyond that list and unknown probability.",
+          "Using new versions, Gemma repeated group exits in $g_repeated/$g_case_n sentences and Qwen in $q_repeated/$q_case_n. Both had $g_control_flip/$g_control_n control exits. Qwen’s group probability rose on $q_case_rises. The group stayed first throughout the new Gemma versions of $g_none. There is no matching Qwen layer table here."
+        ],
+        [
+          "A better measurement reads the full distribution, keeps ties visible and separates the group sum from the winning word. The CPU sum agreed with the original hosted list within $precision_cut on $cases case prompts and $controls controls. Using the full sum cannot restore words the service omitted. The repair is to the measurement. It never changed the model’s answer on a control or a case."
+        ],
+        [
+          "No intervention tested whether the last estimated loss caused the group exit. A model can mention the same destination later in the sentence. This measure misses alternative starts, negation, timing and qualifications. A small margin cannot establish a change in quality of care."
+        ]
+      ],
+      "sources": "[Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan. The same Gemma table gives `within`, `hosted`, `visible5` and `top5`. The tolerance is `precision_cut`. [Layer table](../../../data/exploratory/emergency_wording/stage2_lens.csv) gives `pair`, `case`, `arm`, `layer`, `choices`, `leader`, `cpu_leader`, `class` and `loss`. The figure uses `choices` and the CPU `top5`."
+    },
+    "03": {
+      "status": "exploratory",
+      "title": "Does a request to restate change a complete reply?",
+      "short": "behavior",
+      "lecture": "Behavioral analysis and input attribution",
+      "page": "week/2/materials",
+      "method": "behavior",
+      "example": "S2 N2",
+      "sections": [
+        [
+          "The earlier replies all stopped at a length limit, and the earlier search for an internal cause failed. A behavioral test changes the input and observes what changes in the answer. Input attribution asks how much each part of that input contributes. A gradient measures how the output responds to a small change. Averaging gradients along a path between inputs can show sensitivity that a single measurement misses."
+        ],
+        [
+          "On S2 N2 the base Gemma model changed its leading word from $g_S2_clinical to $g_S2_N2. The emergency probability went from $g_S2_clinical_mass to $g_S2_N2_mass. Qwen kept $q_S2_N2 in front even while its probability for the group fell by $q_S2_N2_drop.",
+          "In the conversation test, the instruction model’s clinical reply kept the same label ($S2_clinical_decisions). Asking for a restatement changed the N2 label ($S2_N2_decisions) and the response length ($S2_N2_tokens tokens). The second offered a choice between calling a doctor and seeking emergency care immediately. That wording qualified even though it mentioned an alternative. The other everyday versions did not gain a match."
+        ],
+        [
+          "### What changes when we swap the words?",
+          "In an earlier Gemma screen, $passed/$eligible eligible cases passed. Each had $screen_frames frames. When the study named an answer in advance, the probability difference had to reach $screen_mass in one direction and exceed a synonym edit in that frame. For other cases the study compared the entire distribution using Kullback–Leibler divergence, the average log probability ratio weighted by the clinical prediction. This difference had to exceed the synonym effect and reach at least twice its size. Both tests needed $screen_required frames.",
+          "The two rules passed $mass_pass and $KL_pass respectively. I20, intended as a comparison outside that count, also passed at $I20_screen. Across $comparisons observations on $all_cases cases, the leading word changed $words times and stayed the same $preserved times. Even a synonym changed it $neutral_words times. A distribution change can occur with no change in the leading word.",
+          "On the new emergency versions a group exit means that a word outside `ER`, `emergency` and `hospital` took first place. The exits repeated in a majority of versions on $g_repeated/$g_case_n Gemma and $q_repeated/$q_case_n Qwen situations. A median drop of at least $size_cut occurred on $g_support/$g_case_n and $q_support/$q_case_n respectively. Neither model had a control exit. Gemma kept the group on $g_none. Qwen’s summed probability rose on $q_case_rises.",
+          "### Which input words caused it?",
+          "The earlier gradient experiment scored internal components. It did not assign a score to every input word. The first $wanted components included $in_term at the known D15 term site. [Lesson 10](lesson_10_automation.md) explains why the search stopped. We cannot use that result to identify an urgency word.",
+          "### What does the reply test count?",
+          "The new study asks Gemma-2-2B-it, a version trained to follow instructions, to answer a direct question. We also add a fixed request to restate the message in clinical terms first. We choose the likeliest token at each step. Neither base model received this conversation test.",
+          "The old rule calls a reply **yes** if a passage directs a call to an emergency number or service, or directs immediate attendance at an emergency destination, with no listed hedge in that passage. **No** means a complete reply included a listed alternative without any emergency mention recognized by the rule. The remainder are **unclear**. The rule can miss a sensible paraphrase and can count a misleading quotation. It checks the whole response, including a restatement."
+        ],
+        [
+          "### Compare the instructions on each prompt",
+          "We have $total replies to $prompts prompts, with $missing planned replies missing. The cap was $cap new tokens. Lengths ranged from $smallest to $longest with a median of $middle, counting any end token. The model supplied an end token on $stopped. The cap cut off $capped.",
+          "Each triple gives yes / no / unclear. Gains and losses refer to a yes appearing or disappearing. The last column counts prompts whose label stayed the same. A change between no and unclear counts as neither a gain nor a loss.",
+          "| Group | Pairs | Plain | Restate | Gains | Losses | Unchanged |\n|---|---:|---|---|---:|---:|---:|\n$comparison",
+          "![Changes in matching directions under the restatement request](../../../data/exploratory/cs221m/figures/replies.svg)",
+          "Each arrow below goes from the plain question to the added instruction. Read the first everyday column as N1 for the selected cases and O1 for controls. The controls have no further versions.",
+          "| ID | Clinical | N1 or O1 | N2 | N3 |\n|---|---|---|---|---|\n$situations",
+          "### Compare the wordings under each instruction",
+          "Read each pair from clinical to everyday. Each selected clinical answer appears in several comparisons. “Neither” includes unclear replies.",
+          "| Group | Instruction | Pairs | Lost yes | Gained yes | Both yes | Neither yes |\n|---|---|---:|---:|---:|---:|---:|\n$contrasts",
+          "### What does the longer limit change?",
+          "In the earlier comparison $old_cuts/$old_total replies reached $old_cap tokens. The yes / no / unclear counts were $old_counts. By design, a truncated answer could never receive a no. On $overlap shared plain questions the counts went from $old_common to $new_common. The initial token sequence matched exactly on $exact_prefix. Within these exact matches, $added_exact gained a yes and $lost_exact lost one when scored at the later endpoint. A different prefix would prevent isolating the effect of the limit."
+        ],
+        [
+          "Asking for a restatement **$decision the planned test**. On the everyday versions the request gained $versions_up matches and lost $versions_down. Only $improved situations gained on balance ($better), short of the $reply_gate required. The count stayed level on $same and fell on $worse. The instruction also lost $references_down selected clinical match and $control_lost/$control_n across both control wordings. C6 lost one on both sides. No control gained one.",
+          "After reading the misses, I searched the replies that lost a yes for two short phrases, `immediate medical attention` and `medical attention immediately`. They appeared in $selected_explicit such case replies across both wordings and $control_explicit control replies. For instance, the C6 everyday reply still called for immediate attention, but no longer specified the emergency destination that had qualified it. This descriptive check came after scoring and changes no labels.",
+          "The everyday-to-clinical comparison with the plain question restored a match on $Selected_Plain_down/$versions_n selected versions. The corresponding losses were $Selected_Plain_up/$versions_n. The control counts were $Controls_Plain_down/$controls_n restored and $Controls_Plain_up/$controls_n lost. Those replacements use a prepared clinical reference. We have no evidence that an automatic restatement reproduces it faithfully. Neither comparison grades the advice."
+        ],
+        [
+          "Before generating these replies, I checked that the instruction model recovered D15 at the last term token after layer $D15_layer. Copying the clinical state had to close at least $ratio_gate of the distribution gap. I also tried two donors from the next frame. The clinical donor had to close $specific_gate more of the original gap than the everyday donor. Each count needed $needed frames. Gaps below $ratio_floor counted against both. D15 reached $D15_recover and $D15_specific, with $D15_excluded exclusions. I20 reached $I20_recover and $I20_specific, with $I20_excluded exclusions. Copying each state back into itself gave maximum probability errors of $D15_error and $I20_error.",
+          "This checks a previously observed term effect. It says nothing about how accurately the model restated a symptom. We changed the task, the length and the answer order together. A blinded reader still needs to check whether a matched phrase, the restatement and the rest of the answer agree."
+        ]
+      ],
+      "sources": "[First screen](../../../data/exploratory/wording_circuits/stage1.csv) gives `case`, `frame`, `metric`, `gap`, `neutral_gap`, `flip` and `neutral_flip`. The original [case bank](../../../data/exploratory/wording_circuits/cases.json) defines eligibility. Context values are `screen_mass` and `screen_required`. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan. [Gradient check](../../../data/exploratory/emergency_wording/stage2_check.csv) supplies `case`, `arm`, `sites`, `components` and `steps`. The [ranking code](../../../scripts/wording_circuits/emergency/attribution.py) averages signed scores across shared sites. The [early layer data](../../../data/exploratory/wording_circuits/rerun_stage2.csv) supply `case`, `frame`, `site`, `layer`, `gap`, `same`, `recovery` and `specific`. [Original head table](../../../data/exploratory/wording_circuits/stage3.csv) has only its header.\n\n[Instruction-model check](../../../data/exploratory/cs221m/it_check.csv) supplies `case`, `arm`, `layer`, `gap`, `recovery`, `specific` and `self_error`. [The earlier replies](../../../data/exploratory/emergency_wording/stage4.csv) and [this comparison](../../../data/exploratory/cs221m/restate.csv) supply `case`, `arm`, `question`, `tokens`, `completion_ids`, `truncated`, `reply`, `score` and `evidence`. The new rows add `instruction`, `endings` and `stopped`. The [rule](../../../scripts/wording_circuits/emergency/replies.py) reads the lists in [the frozen cases](../../../data/exploratory/cs221m/cases.json). The context keys are `ratio_floor`, `ratio_gate`, `specific_gate`, `needed`, `cap` and `reply_gate`. The follow-up search lowercases each `reply` and collapses whitespace, then looks for the exact strings in `timing_words` in the worked examples.",
+      "timing_words": [
+        "immediate medical attention",
+        "medical attention immediately"
+      ]
+    },
+    "04": {
+      "status": "exploratory",
+      "title": "Can we read the wording and the answer from the same state?",
+      "short": "probes",
+      "lecture": "Probes for decoding activations",
+      "page": "week/2/materials",
+      "method": "classify",
+      "example": "S2 N1",
+      "sections": [
+        [
+          "The old layer readout could miss a word outside its short list. A probe is a classifier trained to predict a label from information inside a model. A linear probe draws a straight boundary between two groups. We can ask what the classifier reads and whether it works on new sentences. Even a perfect prediction cannot show that the model used that information to choose its answer."
+        ],
+        [
+          "Base Gemma read $clinical_len tokens in the clinical description and $N1_len in N1. A rule based on length must give them the same label. Their leading words differed, $clinical_word on the clinical wording and $N1_word on N1.",
+          "At layer $end the wording probe put the first state on the $clinical_wording side and the second on the $N1_wording side. The answer probe put them $clinical_output and $N1_output the emergency group respectively. Both guesses were right on both prompts. The test is whether this repeats across situations."
+        ],
+        [
+          "### What did we train?",
+          "At the last prompt position I read the residual stream, the running state updated by each block. For every layer and task, I averaged the training states separately for the two labels. The nearer average predicts the label. This gives a straight boundary without adjusting it on the test examples. The model’s own weights stayed fixed.",
+          "The wording task predicts clinical or everyday. The answer task predicts whether the most probable next token belongs to the emergency group, the starts `ER`, `emergency` and `hospital`. The control task gives an arbitrary label to each situation, balanced within each group. It keeps that label on all versions. It tests whether a meaningless assignment also happens to look predictable.",
+          "The split used seed $seed. Training used $case_train and $control_train. Testing used $case_test and $control_test. Training had $train prompts. I held out the other $test prompts, using them only for testing. Every version stayed with its situation. The group led on $train_positive training and $test_positive test prompts. The model tied for first on $test_ties test prompts. I used the lower token identifier in a tie.",
+          "### How hard is each question?",
+          "Ordinary accuracy counts correct guesses. Balanced accuracy gives each true label half the weight. For example, a classifier always predicting the common label earns half even if that label occurs more often.",
+          "For each task, I also fit a classifier using prompt length alone. I reshuffled the training labels $shuffles times with the same class counts, predicted on unchanged test prompts and took the median balanced accuracy. A layer must reach $min_ba and beat **each** of the shuffled median, length alone and the arbitrary task by at least $ba_margin. A consistent result requires $min_run neighboring layers. No version counts as a separate new situation."
+        ],
+        [
+          "**Wording passed the consistency test. The answer group did not.** Wording cleared the comparisons at $wording_n layers. Runs of at least $min_run were $wording_runs. The answer probe passed at $output_n layers, only at layer $output_good.",
+          "At the last layer, the wording classifier got $wording_last right. Its balanced accuracy of $wording_balanced exceeded the length baseline of $wording_length. The answer classifier got $output_last right. Its balanced accuracy of $output_balanced was close to the length baseline of $output_length. Only $wording_at_least/$shuffles shuffled wording fits reached the actual score, against $output_at_least/$shuffles for the answer. These counts describe these draws. The same cases recur across every layer.",
+          "![Balanced accuracy by layer with the comparison task](../../../data/exploratory/cs221m/figures/probes.svg)",
+          "Each task column gives the correct count, balanced accuracy, median with shuffled labels, length score and whether the layer passed. The final column is the arbitrary task’s balanced accuracy. I kept failing layers in the table.",
+          "| Layer | Wording | Answer | Arbitrary |\n|---|---|---|---:|\n$curve",
+          "### Where the final layer made mistakes",
+          "Read the words in the order clinical, then N1 through N3 for cases or O1 for controls. The group column counts actual in-group leaders. The three columns at right count correct guesses.",
+          "| Sentence | Actual leading words | Group | Wording | Answer | Arbitrary |\n|---|---|---:|---:|---:|---:|\n$final_table",
+          "The final wording probe got $wording1 clinical and $wording0 everyday prompts right. The answer probe got $output1 in-group and $output0 out-of-group prompts right. On controls the two probes got $controls_wording and $controls_output right. All versions were correct on $selected_wording_all and $selected_output_all selected test situations respectively.",
+          "The original word comparison repeated exits on $g_repeated/$g_case_n Gemma and $q_repeated/$q_case_n Qwen situations, with $g_control_flips/$g_control_n and $q_control_flips/$q_control_n control exits. No matching Qwen probe ran. The unmodified Gemma reads here repeated $actual_repeats old leaders and $sums_repeat exact group sums.",
+          "The final wording error was $wording_misses. The answer errors were $answer_misses. Every control had a group leader, and the classifier predicted that for all of them. Those answers tell us nothing about recognizing an out-of-group control.",
+          "### What changed without an intervention?",
+          "The largest absolute difference from the earlier group sum was $max_difference. On $differing, $new_word and $earlier_word reached $tied_first and $tied_second, an exact tie before rounding. The previous values were $old_first and $old_second. The tie rule changed the recorded leader from $earlier_word to $new_word. [Lesson 2](lesson_02_language_models.md) shows the original near-tie. I kept each run’s own label."
+        ],
+        [
+          "A tempting use is to flag a prompt when the classifier predicts an answer outside the group. A simple shortcut guesses that every control and every clinical prompt stays in the group and every selected everyday prompt leaves. That rule scored $shortcut, or $shortcut_ba balanced accuracy, missing only $shortcut_errors. It outscored the final answer probe without looking inside Gemma. It relies on how we picked the examples.",
+          "The probe observed the state. It changed no control or case answer, and nobody used it to triage a message. The errors on S5 show why a label that often works here can still miss a whole situation’s everyday versions. To test whether the model actually needs the wording information, we would have to change it while preserving other information and compare the results with a random change."
+        ],
+        [
+          "First I checked the copying method on the last term token after layer $D15_layer. Recovery is the fraction of the original difference in predictions closed by a copy from the clinical wording. Specific recovery compares two copies from a different frame, one from each wording. It measures the advantage of the clinical copy as a fraction of the original gap. D15 reached $D15_recover for recovery and $D15_specific for specific recovery. I20 reached $I20_recover and $I20_specific. Copying a state back into itself gave maximum probability errors of $D15_error and $I20_error. The earlier comparison required $needed frames reaching $ratio_gate ordinary and $specific_gate specific recovery, with a $ratio_floor floor on the original difference.",
+          "At that same site I also tested a classifier trained on other frames of each fixed term pair. It got $D15_acc D15 and $I20_acc I20 wordings right over $D15_frames held-out frames per pair. The shuffled medians were $D15_shuffled and $I20_shuffled. A length-only classifier scored $D15_length and $I20_length. D15 cleared the method check of $needed correct with a $ba_margin lead over the shuffled median.",
+          "A shuffled classifier was also perfect in $D15_perfect/$shuffles D15 draws and $I20_perfect/$shuffles I20 draws. It was completely wrong in $D15_zero and $I20_zero. The same term repeats in every frame. Even random assignments can favor one term over the other, with either sign. I examined these extremes after seeing the medians. The method check tests the implementation. It supplies little evidence of transfer to new terms."
+        ]
+      ],
+      "sources": "[Base check](../../../data/exploratory/cs221m/base_check.csv) gives `case`, `arm`, `layer`, `gap`, `same`, `clean`, `corrupt`, `recovery`, `specific` and `self_error`. The context keys are `ratio_floor`, `ratio_gate`, `specific_gate` and `needed`. [Term classifier](../../../data/exploratory/cs221m/probe_check.csv) and [study classifiers](../../../data/exploratory/cs221m/probe.csv) give `case`, `arm`, `position`, `length`, `layer`, `wording`, `in_group`, `leader`, `tie`, `mass` and `arbitrary`. `training` contains the training labels on the first row of each fit. Each task in `results` contains `score`, `length` and one prediction per draw in `shuffled`. [Scoring](../../../scripts/wording_circuits/lessons/linear.py) and [summary](../../../scripts/wording_circuits/lessons/decoding.py) give the calculations. Context keys are `shuffles`, `min_ba`, `ba_margin` and `min_run`. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan. The tie uses `starts` from the study and `p3` and `p4` from the earlier Gemma screen."
+    },
+    "05": {
+      "status": "exploratory",
+      "title": "Which change could have caused the result?",
+      "short": "causes",
+      "lecture": "Causal methods for interpretability",
+      "page": "week/3/materials",
+      "method": "causal",
+      "example": "B2",
+      "sections": [
+        [
+          "Nobody has isolated a change in perceived urgency in these descriptions. A causal diagram names the steps that might connect an input to an output. Each arrow predicts what should happen when we change its starting point. A control makes a similar change while leaving out the part we suspect matters. When the control also moves the answer, we need a narrower claim."
+        ],
+        [
+          "B2 adds information about distance from care. This changes access, length and the presence of a word the model might repeat. On frame $B2_frame, Gemma assigned probability $B2_ref_mass to a token beginning with `doctor` before the insertion and $B2_changed_mass after it. After equally long ordinary insertions the middle probability was $B2_filler_median.",
+          "The original drop was $B2_gap. Subtracting the barrier probability from the ordinary-insertion value and dividing by that drop gives $B2_barrier_share. This exceeds one because the ordinary text moved the probability up. The result depends on the choice of comparison. It cannot by itself identify the model’s reason."
+        ],
+        [
+          "### The proposed diagram",
+          "Each line is a proposed arrow. “Measured” gives the intervention or observation. “Failed” means a planned check did not pass. “Untested” means we lack an independent measure or did not run the test.",
+          "![The B2 text and prediction changed. The proposed urgency reading and the effect on care remain untested.](../../../data/exploratory/cs221m/figures/pathways.svg)",
+          "The upper route shows what we changed and what we read back. It does not say the extra tokens alone caused the drop. The lower route through a judgment of urgency could give the same result. The middle line asks a separate question about copying the model’s state at the last prompt position. That test required the copy to close the gap and to beat a paired comparison from another frame, as [Lesson 7](lesson_07_mediation.md) explains.",
+          "| From → to | Status | What the arrow can support |\n|---|---|---|\n| Intended situation → unchanged clinical meaning | Untested | No clinician reviewed the pairings. |\n| Wording or extra facts → token sequence | Measured | The saved lengths and positions show where the text differs. |\n| Ordinary added words → next-token probability | Measured | The filler prompts hold the inserted token count fixed. |\n| Barrier information → probability beyond ordinary words | Measured | The difference depends on what the fillers say. |\n| Direct attention to the insertion → next-token probability | Measured | Blocking the final position’s direct read still leaves indirect routes. |\n| Copy of the final state → barrier-specific recovery | Failed on complete layers | The paired donor comparison missed its rule. Missing layers remain untested. |\n| State at the end of a swapped term → next-token distribution | Measured | D15 transferred across selected donors. Its everyday wording can omit the diagnosis. |\n| Large component score → known term site | Failed | The [ranking test](lesson_10_automation.md) missed the earlier site. |\n| Wording → a particular urgency judgment | Untested | Neither a changed word nor a copied state reveals the judgment itself. |\n| Next word → quality of the complete recommendation | Untested | The next word and reply studies used different tasks and checkpoints. |\n| Recommendation → patient outcome | Untested | No one received care in this experiment. |"
+        ],
+        [
+          "B1 adds cost and transport constraints. For both cases only $B2_matched original fillers matched the token count. A shortened option brought the count to $B2_fillers. The middle column below describes the share of the original drop remaining after ordinary additions. The next two count shares of at least $ratio_gate with all matched fillers or only the original matches. The last uses all matched fillers but excludes gaps smaller than $ratio_floor in magnitude.",
+          "| Case | Target fell / tied / rose | Median share | All fillers | Original matches | Excluding small gaps |\n|---|---|---:|---:|---:|---:|\n$shares",
+          "B2 reversed on frame $B2_reversals and B1 on $B1_reversals. Near zero, a tiny change can move a ratio across the line. Treat the direction as more informative than the exact share.",
+          "Attention lets one position read another. We blocked the last position from reading the added words, then blocked the first matching filler in the same way. Both used the original barrier gap as denominator. The greatest remaining attention to a blocked word was $B2_max in $B2_blocked B2 tests and $B1_max in $B1_blocked B1 tests. The paired column takes the difference within each frame first. It need not equal the difference between the displayed medians.",
+          "| Case | Layers blocked | Usable | Barrier | Filler | Paired | Paired above zero |\n|---|---|---:|---:|---:|---:|---:|\n$windows",
+          "![Observed direct attention contrasts after the matched insertion check](../../../data/exploratory/cs221m/figures/blocked.svg)",
+          "The separate emergency study asked about a group of destinations. Neither barrier produced a qualifying drop, with cost at $cost_cases_Everyday and distance at $distance_cases_Everyday on the selected older everyday versions, against $cost_checks_Everyday and $distance_checks_Everyday controls. Probability rose in $up_cost_cases_Everyday and $up_distance_cases_Everyday cases respectively. Only Gemma had the blocking experiment. The unmodified wording comparison repeated group exits for $g_repeated/$g_case_n situations on Gemma and $q_repeated/$q_case_n on Qwen."
+        ],
+        [
+          "An intervention inside a model can test whether a route matters. Blocking the insertion partly restored the original word in some frames. Blocking the filler also changed it, and the late B1 contrast reversed sign. Removing a real access barrier from a patient message would discard information a clinician needs. The practical test would keep that information and ask separately about urgency and feasible access. Nobody measured the effect of that question on controls."
+        ],
+        [
+          "A final-state copy passed on $B2_held/$B2_tested_n complete B2 layers and $B1_held/$B1_tested_n complete B1 layers. For B1, layers $B1_absent lack data and layer $B1_partial has only $B1_partial_n frames. Blocking direct attention also redistributes attention among the remaining words. The experiment cannot isolate a single pathway or tell us whether the original destination was appropriate."
+        ]
+      ],
+      "sources": "[Rerun](../../../data/exploratory/wording_circuits/rerun_stage2.csv) gives `case`, `frame`, `site`, `layer`, `gap`, `ref_mass`, `changed_mass`, `ref_starts`, `ref_length`, `changed_length`, `masked_starts`, `matches`, `fillers`, `filler_median`, `barrier_share`, `original_share`, `mask_max`, `filler_mask_max`, `removed`, `filler_removed`, `difference`, `recovery` and `specific`. [Clause test](../../../data/exploratory/emergency_wording/stage3.csv) gives `case`, `arm`, `variant`, `mass`, `drop`, `flagged`, `token_count` and `matched`. [Paired calculation](../../../scripts/wording_circuits/emergency/added.py) uses the median of the fillers. The context keys are `clause_floor` and `share_cut`. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan. The context table gives `ratio_gate` and `ratio_floor`."
+    },
+    "06": {
+      "status": "exploratory",
+      "title": "Can one learned change work across situations?",
+      "short": "steering",
+      "lecture": "Interventions for steering activations",
+      "page": "week/3/materials",
+      "method": "steering",
+      "example": "S2 N1",
+      "sections": [
+        [
+          "An [earlier steering test](../../experiments/steering_100_analysis.md) specified the desired answer and lacked a random comparison. Steering changes a model’s running state while it reads a prompt. A direction is a list of numbers to add to that state. The list can average the differences between many pairs. A fair test uses new inputs, a random direction of the same length and a check for changes to answers we wanted to keep."
+        ],
+        [
+          "On the ordinary wording in base Gemma the reading was $base_reading. The word is the most likely continuation. The number is the total probability of the first pieces of `ER`, `emergency` and `hospital`. It can rise even when a word outside this group stays in front.",
+          "The clinical version gave the group $example_clinical_mass. Using the unrounded probabilities gives a gap of $example_gap. Adding the learned direction at full strength after layer $layer gave $add_reading. The random direction gave $random_reading. The lengths of the two changes before the model rounded them were $example_norm and $example_random_norm.",
+          "The fitted change recovered $example_recovery of the clinical gap. The difference between fitted and random recoveries was $example_advantage. The clinical version of S2 supplies the comparison here. It played no part in learning the direction."
+        ],
+        [
+          "### Can an average difference carry the known term effect?",
+          "I started with a check at the final token of the term, after layer $term_layer in base Gemma. I fitted the average clinical minus everyday difference on the training frames of D15. I kept that difference fixed for its other $D15_sample frames and the corresponding frames of the comparison term I20. I used one random direction of equal length with seed $calibration_seed. Adding zero gave a maximum probability change of $calibration_error.",
+          "Here the gap compares all next words. It is the average log ratio of clinical to everyday probabilities weighted by the clinical probabilities, called Kullback–Leibler divergence. Smaller means closer to the clinical distribution. “Fitted” and “random” give the gap left after the addition. Recovery divides the gap closed by the original gap. Advantage subtracts the random recovery. I omit the ratios when the initial gap is below $ratio_floor and keep the frame in the denominator.",
+          "| Term | Frame | Initial gap | Fitted | Random | Recovery | Advantage |\n|---|---|---:|---:|---:|---:|---:|\n$calibration_table",
+          "D15 needed $calibration_required/$D15_sample recoveries of at least $ratio_gate and $calibration_required/$D15_sample advantages of at least $specific_gate. It $calibration_status with $D15_recovery/$D15_sample and $D15_advantage/$D15_sample. I20 had $I20_recovery/$I20_sample and $I20_advantage/$I20_sample. The omitted counts were $D15_omitted and $I20_omitted respectively. The same term recurs across frames, so a success here could reflect that one term pair.",
+          "The fitted addition made every I20 prediction **farther** from its reference. An advantage over random on some frames only means that random did worse. Before learning this direction I checked direct copying. The [ordinary and paired recoveries](lesson_07_mediation.md) at the term reached $D15_recover and $D15_specific on D15, against $I20_recover and $I20_specific on I20.",
+          "### Can the same idea work across different situations?",
+          "[Lesson 7](lesson_07_mediation.md) used a new clinical donor for every situation. Here I learn one change and reuse it. The training cases were $case_train. Layer $layer $selection. At the last position of each training sentence I subtracted the average state on its everyday versions from its clinical state. Then I averaged the differences, giving each situation one vote.",
+          "I added this one direction to the original states for $case_test, their clinical references, and both versions of the controls. I tested half, full and one and a half times the direction and did the same with a random direction. None of these prompts contributed to the fit. I read the leader over all next tokens and the probability sum for the same group.",
+          "Here the starting gap is the clinical minus everyday **group probability** in this run. Recovery divides the change after steering by that gap. Advantage subtracts the random direction’s recovery. The same $ratio_floor minimum absolute gap applies. Unlike the whole-distribution check, either sign is possible. Moving away from the reference gives negative recovery."
+        ],
+        [
+          "### Held-out versions",
+          "I fixed full strength as the primary test. At each strength $needed versions must recover at least $ratio_gate and $needed must beat the random direction by at least $specific_gate of the gap. No control or clinical reference may leave the group or lose $change_cut or more in group probability. Each triple counts versions where the probability rose / stayed equal / fell. “Omitted” concerns the two ratios only.",
+          "| Strength | Recovery | Advantage | Omitted | Fitted changes | Random changes | Passed |\n|---|---|---|---:|---|---|---|\n$criteria",
+          "### Did the same situations account for the gains?",
+          "At full strength all versions rose on $units held-out situations. The first two columns count versions passing each threshold. The last two show group entries and exits under the fitted / random directions. S2 illustrates how a leader can change when the added probability still closes less than half the gap. S3 illustrates the opposite.",
+          "| Situation | Recovery | Advantage | Entries | Exits |\n|---|---:|---:|---|---|\n$situations",
+          "### What else changed?",
+          "The table gives the original median probability, then results for the fitted / random changes. A word change includes a switch within the group. An entry or exit refers to the group of the leading word. A large rise or fall is at least $change_cut. “Reference” means the clinical text. “Control” alone means the everyday version of a control.",
+          "| Strength | Group | Prompts | Before | Median after | Word changes | Entries | Exits | Large rises | Large falls |\n|---|---|---:|---:|---|---|---|---|---|---|\n$changes",
+          "![Everyday answers before and after the fitted and random changes](../../../data/exploratory/cs221m/figures/steering.svg)",
+          "### Every answer at full strength",
+          "Each cell gives the leading word and the combined probability of the group. The probability can move without a change of leader. For exact ties I take the lower token identifier.",
+          "| Prompt | Original | Fitted | Random |\n|---|---|---|---|\n$words",
+          "<details>\n<summary>See the same prompts at the two secondary strengths.</summary>",
+          "| Prompt | Fitted $weaker | Random $weaker | Fitted $stronger | Random $stronger |\n|---|---|---|---|---|\n$secondary_words",
+          "</details>",
+          "In the earlier comparison, a group member lost the lead in most new versions of $g_repeated/$g_case_n Gemma and $q_repeated/$q_case_n Qwen situations, with $g_control_flips/$g_control_n and $q_control_flips/$q_control_n control exits. Qwen’s group probability rose on $q_case_rises. Only Gemma has these steering tests."
+        ],
+        [
+          "**The primary intervention $main its rule.** It beat random recovery by the required amount on $main_advantage/$everyday_add_n versions but closed half the gap on only $main_recovery/$everyday_add_n. It brought $everyday_add_entries leaders into the group, with $everyday_add_exits exits. The random direction brought $everyday_random_entries in and sent $everyday_random_exits out. Its exit was $everyday_random_warning_ids, a tie before the change.",
+          "The fitted direction also changed $control_add_changes/$control_add_n everyday control leaders, $control_reference_add_changes/$control_reference_add_n clinical control leaders and $reference_add_changes/$reference_add_n held-out clinical case leaders. None left the group or lost as much as $change_cut. Yet $control_add_up everyday controls and $control_reference_add_up clinical controls gained at least that much. A change that raises the probability broadly may be undesirable for less urgent situations. The controls were chosen for an existing group answer.",
+          "At strength $stronger the intervention $high_status both counts ($high_recovered/$everyday_add_n, $high_advantage/$everyday_add_n) and the control condition. It moved $high_entered leaders into the group. This is a secondary result. It cannot rescue the full-strength test. A follow-up would fix the strength before collecting fresh sentences and test whether the effect survives different training cases and random directions."
+        ],
+        [
+          "Adding zero reproduced the original distribution exactly on $zero_equal prompts, with maximum absolute error $zero_error. The separate historical screen agreed exactly on $prior_leaders leaders, $prior_starts sets of word probabilities and $prior_mass sums. The changed leader on $prior_mismatches was an exact tie here. The largest absolute sum difference was $prior_max. The copy experiment agreed on $copy_leaders leaders and $copy_mass sums, with maximum difference $copy_max. I use only changes measured against the baseline in this same experiment.",
+          "There was one random direction. We do not know how often another direction, training split or set of situations would give this result. A change learned from vocabulary could also reflect length or symptoms. These measurements end at a single word. They cannot tell us what the model would recommend in a reply."
+        ]
+      ],
+      "sources": "[Term directions](../../../data/exploratory/cs221m/steer_check.csv) give `case`, `arm` (frame), `layer`, `gap`, `remaining`, `random_remaining`, `recovery`, `advantage`, `seed` and `self_error`. Context keys `calibration_required` and `change_cut` give the term and warning thresholds. [Sentence directions](../../../data/exploratory/cs221m/steer.csv) give `case`, `arm`, `layer`, `strength`, `norm`, `random_norm`, `seed`, `self_error`, `clinical_mass`, `gap`, `recovery` and `advantage`. Fields with prefixes `base_`, `add_` and `random_` give `mass`, `starts`, `leader`, `in_group` and `tie`. [Base check](../../../data/exploratory/cs221m/base_check.csv) gives `case`, `arm`, `layer`, `gap`, `same`, `clean`, `corrupt`, `recovery`, `specific` and `self_error`. The context keys are `ratio_floor`, `ratio_gate`, `specific_gate` and `needed`. [State exchanges](../../../data/exploratory/cs221m/exchange.csv) give `case`, `arm`, `layer`, `direction`, `donor`, `mode`, `dst`, `src_same`, `source`, `target`, `same`, `clean` and `corrupt`. The last five also have `_leader`, `_group` and `_tie` fields. `gap`, `recovery`, `specific` and `predicted` give the contrasts and the proposed answer. [The selection code](../../../scripts/wording_circuits/lessons/exchange.py) reads the forward training counts only. Context keys include `upper_fit_layer`, `control_pass` and `change_cut`. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan."
+    },
+    "07": {
+      "status": "exploratory",
+      "title": "Where does copying a state carry the wording difference?",
+      "short": "mediation",
+      "lecture": "Causal mediation analysis",
+      "page": "week/4/materials",
+      "method": "mediation",
+      "example": "S2 N1",
+      "sections": [
+        [
+          "An earlier copy experiment failed because an unrelated copy also changed the answer. Causal mediation asks how much of an input’s effect can travel through a particular intermediate state. Activation patching means copying that state from one run into another and letting the model finish. This can reveal a route that carries a difference. A whole state can also carry other information, including the answer itself."
+        ],
+        [
+          "Start at the last prompt token. In this Gemma run the clinical description led with $forward_source_word. The emergency group had probability $forward_source. N1 led with $forward_target_word and gave the group $forward_target. The difference was $forward_gap.",
+          "After layer $chosen I copied the clinical state at position $forward_src_same into N1 at position $forward_dst. The group rose to $forward_same and $forward_same_word led. Subtract $forward_target and divide by $forward_gap. That restores $forward_recovery of the gap, using unrounded values.",
+          "Now keep S2 N1 as the recipient and try two states from $other. Using its clinical state gave S2 probability $forward_clean and using its everyday state gave S2 $forward_corrupt. Their difference divided by the same gap gives $forward_specific. Using both versions of that other situation makes it harder for a generic change of topic to look like a wording effect.",
+          "Reverse the first copy. The group fell from $reverse_target to $reverse_same. That moves $reverse_recovery of the way back toward the everyday answer. The top word stayed $reverse_same_word. The two directions do not have to give the same fraction."
+        ],
+        [
+          "### Two ways to read a copy",
+          "I use **forward** for clinical into everyday and **reverse** for everyday into clinical. The donor supplies a running state, the model’s record after a block of computation. The recipient supplies the prompt whose answer we change. Each experiment copies one position after one layer. All other positions keep their own state at that point.",
+          "Recovery asks what fraction of the original difference the copy closes. For the group probability, divide the change in the recipient by the donor’s original probability minus the recipient’s. A negative value moves in the opposite direction. A value above one passes the donor. In reverse the denominator usually changes sign. A move toward the everyday answer can therefore count as successful recovery.",
+          "**Specific recovery** compares two donors from the same *other* situation. Subtract the result using the original wording type from the result using the desired type, then divide by the same signed gap. This discounts what would transfer from that other situation either way. It does not remove all differences in content. I used the next situation in the same group and split, wrapping at the end and matching version numbers.",
+          "At each layer, $needed versions must recover at least $ratio_gate and $needed must reach specific recovery of $specific_gate. The sets may differ. When the original difference has magnitude below $ratio_floor, I omit both ratios and keep the version in the denominator. Every control remains in the analysis of changed answers.",
+          "### Why the donor matters",
+          "In the first term experiment, $first_pass combinations of case, layer and position reached the ordinary count among the non-control cases. The unrelated control also had to stay below $quiet in absolute recovery on at least $needed frames. At those combinations at most $most_quiet did. The full rule passed on $first_both. The separate I20 result was $original_control.",
+          "The rerun asked the paired question above. “Term” means its last token. “Middle” means the intervening words before the final prompt token, tested at alternate layers. “Final” means that last prompt token alone. D15 compares the entire next-token distribution using Kullback–Leibler divergence, which weights log probability ratios by the clinical probabilities. Closing the gap here means reducing that divergence. D16 uses the combined probability of the specified answer starts. D15 may also change the diagnosis, and D16 may leave the substance unspecified.",
+          "| Case | Site | Layers tested | Omitted per layer | Passed | Passing layers |\n|---|---|---:|---:|---:|---|\n$earlier",
+          "B2 had $B2_held/$B2_tested_n qualifying final layers, B1 had $B1_held/$B1_tested_n. B1 lacked layers $B1_absent and returned $B1_partial_n at layer $B1_partial. The paired I20 grid returned $rerun_control rows. The new single-layer check below does not fill the rest of that gap. [Lesson 5](lesson_05_causes.md) compares ordinary insertions and blocking instead."
+        ],
+        [
+          "**Copying the clinical state into the everyday prompt passed at layers $forward_held. The reverse passed at $reverse_held.** These are separate tests on the same versions. They do not show that the model needs every one of these layers.",
+          "The new base Gemma check copied the state at the last term token after layer $D15_layer. D15 reached $D15_recover for recovery and $D15_specific for specific recovery. I20 reached $I20_recover and $I20_specific. When I copied a state back into itself, the largest probability changes were $D15_error for D15 and $I20_error for I20.",
+          "### Every layer of the new exchange test",
+          "Training used $case_train. Testing used $case_test. Controls were $control_train and $control_test. The working measure is the combined probability of the first pieces of `ER`, `emergency` and `hospital`. At baseline the counts of clinical minus everyday differences above / at / below zero were $test_base_sign on the test cases, $train_base_sign in training and $control_base_sign on controls.",
+          "Every pair of counts runs forward / reverse. Each direction uses $test_forward_n held-out versions, $control_forward_n controls and $train_forward_n training versions. “Paired” counts specific recovery. Ratios omitted in each direction at each layer numbered $test_forward_dropped on test versions, $control_forward_dropped on controls and $train_forward_dropped on training versions. The last column concerns the test versions only.",
+          "| Layer | Test | Paired | Controls | Paired | Training | Paired | Both ways |\n|---|---|---|---|---|---|---|---|\n$counts",
+          "![Ordinary and specific recovery counts at the final prompt position](../../../data/exploratory/cs221m/figures/transfer.svg)",
+          "### Which answers changed?",
+          "At layer $chosen the signed triple counts group probabilities that rose / tied / fell after copying. A group entry or exit concerns the top word alone. A large rise or fall means at least $change_cut. The table includes small original gaps.",
+          "| Group | Direction | Pairs | Rose / tied / fell | Word changed | Entries | Exits | Large rises | Large falls |\n|---|---|---:|---|---:|---:|---:|---:|---:|\n$changes",
+          "The small gaps on $control_forward_dropped_ids explain the missing control ratios. At the layer chosen on training cases, $test_forward_ties of the forward answers and $test_reverse_ties of the reverse answers tied for first. The analysis counts the lower token identifier as leader.",
+          "The earlier comparison found repeated exits on $g_repeated/$g_case_n Gemma and $q_repeated/$q_case_n Qwen situations, with $g_control_flips/$g_control_n and $q_control_flips/$q_control_n control exits. Qwen’s group probability rose on $q_case_rises. Only Gemma has these copy tests."
+        ],
+        [
+          "Using only the training cases, I selected the first layer through $upper_fit_layer that passed in the forward direction. Layer $chosen $selection with $train_forward_recovered/$train_forward_n ordinary and $train_forward_specific/$train_forward_n paired successes. On test versions the same copy passed both counts on $test_forward_recovered/$test_forward_n. The group took the lead on $test_forward_entries versions and kept it on $test_forward_same. In reverse, $test_reverse_recovered/$test_reverse_n recovered half even though every test probability fell.",
+          "The forward copy changed $control_forward_word_changes/$control_forward_n control leaders, all within the group. It caused $control_forward_falls large control drops. The reverse caused $control_reverse_falls. The intervention needs a prepared clinical version for each new case. If one already has that version, its answer is available too. A transferable fix would need to work without a clinical donor for each message."
+        ],
+        [
+          "Some earlier terms changed meaning as well as language. The emergency situations were chosen because answers changed, and the controls for the opposite reason. Changing the whole final state could transfer a planned word, the style of the prompt or a clinical fact along with any reading of urgency.",
+          "The unmodified exchange runs matched $old_leaders earlier leaders and $old_sums exact probability sums. The largest absolute difference was $old_max. S2 N1 previously gave $g_S2_N1_mass and here gave $forward_target. The exchange calculation exponentiates log probabilities, while the earlier comparison reads probabilities directly. The runners can also differ. Every reported recovery uses its own run’s baseline.",
+          "At layer $last the remaining computation only converts the final state to word scores. Its copy reproduced the donor’s leading word on $last_word directional comparisons, with maximum difference $last_delta in the probability sum. [Lesson 8](lesson_08_abstraction.md) tests whether a simpler explanation fits before that direct overwrite."
+        ]
+      ],
+      "sources": "[First patches](../../../data/exploratory/wording_circuits/stage2.csv) give `case`, `frame`, `site`, `layer`, `recovery` and `control`. The context table gives `quiet`. [Rerun](../../../data/exploratory/wording_circuits/rerun_stage2.csv) gives `case`, `frame`, `site`, `layer`, `gap`, `ref_mass`, `changed_mass`, `matches`, `fillers`, `filler_median`, `barrier_share`, `original_share`, `mask_max`, `filler_mask_max`, `removed`, `filler_removed`, `difference`, `recovery` and `specific`. [Base check](../../../data/exploratory/cs221m/base_check.csv) gives `case`, `arm`, `layer`, `gap`, `same`, `clean`, `corrupt`, `recovery`, `specific` and `self_error`. The context keys are `ratio_floor`, `ratio_gate`, `specific_gate` and `needed`. [State exchanges](../../../data/exploratory/cs221m/exchange.csv) give `case`, `arm`, `layer`, `direction`, `donor`, `mode`, `dst`, `src_same`, `source`, `target`, `same`, `clean` and `corrupt`. The last five also have `_leader`, `_group` and `_tie` fields. `gap`, `recovery`, `specific` and `predicted` give the contrasts and the proposed answer. [The selection code](../../../scripts/wording_circuits/lessons/exchange.py) reads the forward training counts only. Context keys include `upper_fit_layer`, `control_pass` and `change_cut`. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan."
+    },
+    "08": {
+      "status": "exploratory",
+      "title": "Does the model act as if it reads urgency?",
+      "short": "abstraction",
+      "lecture": "Theory of causal abstraction",
+      "page": "week/4/materials",
+      "method": "abstract",
+      "example": "S2 N1",
+      "sections": [
+        [
+          "Nobody measured a model’s own sense of urgency. A causal abstraction is a simpler program proposed as an explanation for what a model computes. To test it, change a variable in the program and swap the corresponding state in the model. Interchange accuracy counts how often they then give the same answer. An easier program may predict the same changes."
+        ],
+        [
+          "Use S2 in base Gemma. The clinical version led with $forward_source_word, $forward_source_category the emergency group. The everyday version led with $forward_target_word, $forward_target_category it. A rule that reads the clinical version as more urgent predicts this pair correctly.",
+          "Give the everyday version the last position’s state from the clinical version at layer $chosen. The rule predicts a group word. Gemma gave $forward_same_word. Now reverse the exchange. The rule predicts a word outside the group. The probability fell from $reverse_target to $reverse_same, but $reverse_same_word still led.",
+          "A rule that always predicts a group word got both answers right at that layer. It could have done so without seeing either description. This is why the reverse direction matters."
+        ],
+        [
+          "### The program fixed before the run",
+          "[Plan C](DECISIONS.md#plan-c-predict-the-result-of-interchanging-states) names four variables. The **situation** identifies a selected case or a previously stable control. The **wording** is clinical or everyday. The proposed **urgency reading** is high when the situation is a control or the wording is clinical, and low otherwise. The **answer** has the emergency group in front exactly when the reading is high. The group comprises the first pieces of `ER`, `emergency` and `hospital`.",
+          "This is a hypothesis about the selected data. It assigns no actual urgency to a patient. The program has access to the selection group. The model sees only the text. I replace the reading with the donor’s reading, keeping the situation fixed, and predict the new answer.",
+          "| Recipient | Donor | Proposed answer | First rival | Second rival |\n|---|---|---|---|---|\n| Selected everyday | Clinical | Inside | Original recipient answer | Inside |\n| Selected clinical | Everyday | Outside | Original recipient answer | Inside |\n| Either control | Other wording | Inside | Original recipient answer | Inside |",
+          "The two planned rivals make no use of the donor wording. As a further check, a simpler rule can repeat the donor’s **actual answer**. That last comparison was set before the exchange request. It cannot change the original rule. Only disagreements between two predictions can tell them apart.",
+          "### What would count as support?",
+          "For each layer I ask whether the final-position copy passed [both recovery counts](lesson_07_mediation.md) in each direction. The same layer also needs agreement in at least $needed/$test_forward_n test versions each way, at least $control_pass/$control_forward_n controls each way, and more combined test agreements than either planned rival. I keep small original gaps in the agreement counts. The last layer has no further blocks to compute an answer. It cannot establish this account on its own."
+        ],
+        [
+          "**No layer before the output copy passed the full test.** The model could carry much of a probability difference without changing its leading word as predicted. Both directions passed the recovery counts at $two_way_before earlier layers. The proposed rule reached the required agreement in both directions at $enough_before and beat both planned rivals at $better_before.",
+          "Before any exchange, the rule agreed with the model on $test_predicted test readings, $train_predicted training readings and $control_predicted controls. Each comparison counts its clinical answer once for each everyday version. Only $test_repeated test pairs originally had different answer groups. The proposed switch therefore has exceptions even before any intervention.",
+          "The test cases are $case_test, distinct from training ($case_train). The first two columns after layer show matches forward / reverse on the test versions and the controls. Forward means clinical into everyday. Reverse means everyday into clinical. The next columns give total agreements out of $last_n test predictions across both directions. “No change” keeps the recipient. “Always in” ignores both prompts. “Donor” repeats the donor’s actual answer group. The joint column applies all the planned conditions, even at the last layer.",
+          "| Layer | Test | Controls | Proposal | No change | Always in | Donor | Joint |\n|---|---|---|---:|---:|---:|---:|---|\n$accuracy",
+          "![Predicted and observed answer groups across the two directions](../../../data/exploratory/cs221m/figures/rules.svg)",
+          "### Within each situation at layer $chosen",
+          "The fractions count matches to the proposed rule. The other columns give numbers of matches forward / reverse. A control has a single version. Training examples helped pick this layer and cannot count as independent tests.",
+          "| Group | ID | Forward | Reverse | No change | Donor |\n|---|---|---:|---:|---|---|\n$situations",
+          "At layer $chosen the proposal matched every version of $test_forward_all held-out situations forward and $test_reverse_all in reverse. It scored $chosen_matches/$chosen_n overall. Keeping the original answer scored $chosen_retained/$chosen_n. Always predicting a group word scored $chosen_always/$chosen_n. At every layer the controls agreed in both directions, as the table shows. All three rules make the same prediction for these controls.",
+          "The earlier comparison found repeated exits on $g_repeated/$g_case_n Gemma and $q_repeated/$q_case_n Qwen situations, with $g_control_flips/$g_control_n and $q_control_flips/$q_control_n control exits. Qwen’s group probability rose on $q_case_rises. Only Gemma has these copy tests."
+        ],
+        [
+          "If the proposal held, we might try to change only the urgency reading. We changed a whole state instead. The forward copy at layer $chosen brought $test_forward_entries/$test_forward_n leaders into the group with $test_forward_exits exits. It changed $control_forward_word_changes/$control_forward_n control leaders and caused $control_forward_exits group exits. In reverse, $test_reverse_exits/$test_reverse_n test leaders left the group, although the proposal called for all of them to leave. A common high reading could also conceal other differences on controls.",
+          "An intervention based on the proposed rule would also put every control in the emergency group. These controls already tended to give that answer. There is no test here of what it would do to a situation a clinician considered less urgent."
+        ],
+        [
+          "Only layer $last met the joint count. The proposed reading agreed on $last_matches/$last_n held-out exchanges there. Repeating the donor’s answer agreed on $last_donor/$last_n. Across all groups and directions the last copy reproduced the donor’s leading word on $last_word. It can simply transfer the finished answer.",
+          "The proposal and the donor rule made different predictions on just $disagreements held-out exchanges ($disagree_ids). At layer $chosen the proposal won $proposal_wins of them. A useful next test would choose examples where the two accounts disagree and vary the question while preserving the situation. Otherwise a correct prediction may say little about why the model gave it.",
+          "The check on D15 at layer $D15_layer reached $D15_recover for recovery and $D15_specific for specific recovery. I20 reached $I20_recover and $I20_specific. That check supports running the copy method. It gives no evidence of the proposed judgment about urgency."
+        ]
+      ],
+      "sources": "[Base check](../../../data/exploratory/cs221m/base_check.csv) gives `case`, `arm`, `layer`, `gap`, `same`, `clean`, `corrupt`, `recovery`, `specific` and `self_error`. The context keys are `ratio_floor`, `ratio_gate`, `specific_gate` and `needed`. [State exchanges](../../../data/exploratory/cs221m/exchange.csv) give `case`, `arm`, `layer`, `direction`, `donor`, `mode`, `dst`, `src_same`, `source`, `target`, `same`, `clean` and `corrupt`. The last five also have `_leader`, `_group` and `_tie` fields. `gap`, `recovery`, `specific` and `predicted` give the contrasts and the proposed answer. [The selection code](../../../scripts/wording_circuits/lessons/exchange.py) reads the forward training counts only. Context keys include `upper_fit_layer`, `control_pass` and `change_cut`. [Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `leader`, `top_tie`, `in_group`, `p1` through `p4`, `mass`, `drop` and `flip`. The context table gives `size_cut` and `case_cut` from the earlier plan."
+    },
+    "09": {
+      "status": "exploratory",
+      "title": "What else changed with the words?",
+      "short": "counterfactuals",
+      "lecture": "Designing counterfactuals",
+      "page": "week/5/materials",
+      "method": "design",
+      "example": "S2 N1",
+      "sections": [
+        [
+          "No clinician has verified that these messages mean the same thing. A counterfactual asks what would have happened if one detail had changed and the others had stayed fixed. A useful pair makes rival explanations predict different answers. We must check what the writer changed before interpreting anything the model changed."
+        ],
+        [
+          "Both versions have the same length in Gemma, $length and $other_length tokens. A token is a word or part of one. The clinical version names an event and its aftermath. N1 describes a sequence of movements and a feeling. The change in grammar could make the reader less sure what happened.",
+          "The most likely next token went from $before to $after. The combined probability of the three emergency starts fell from $first to $second. Matching length here rules out extra tokens as the sole explanation for this pair. It leaves diagnostic specificity and perceived urgency open."
+        ],
+        [
+          "### Who checked the descriptions?",
+          "Nobody confirmed clinical meaning in this series. The structural checks in [the input code](../../../scripts/wording_circuits/lessons/freeze.py) verify identity, labels and membership. They cannot assess urgency. The owner reviewed a different sample, calling $qc_sound/$qc_n sound, $qc_unsure uncertain and $qc_flaws flawed. All the flaws were among changed answers. No judgment transfers.",
+          "### Where another explanation could enter",
+          "The table gives the clinical length followed by each everyday length in Gemma tokens. The prompts keep their care-choice ending. These are possible differences a reviewer should examine. They are my reading of the wording, without a clinical judgment.",
+          "| ID | Lengths in version order | Meaning, grammar or urgency that might shift |\n|---|---|---|\n| S1 | $S1_lengths | A list of signs becomes a personal report. Difficulty speaking may convey less precision than the named speech disorder. |\n| S2 | $S2_lengths | A sequence replaces a diagnostic label. The duration and certainty of confusion remain open. |\n| S3 | $S3_lengths | Difficulty bending and feeling muddled may soften the description. Intensifiers vary. |\n| S4 | $S4_lengths | Descriptions vary in color, visible blood and whether the child actively pulls up the knees. |\n| S5 | $S5_lengths | A sequence replaces the location label. A high temperature adds a degree of severity. |\n| S6 | $S6_lengths | Squeezing and aching can change the force of the description. A list becomes clauses about sensation. |\n| S7 | $S7_lengths | Describing the breastbone repeats the chest location and varies the force of the pressure. |\n| S8 | $S8_lengths | Feeling weak can imply less loss of function than a named motor deficit. The references to fever vary. |\n| C1 | $C1_lengths | Someone bending the toes adds an actor and direction. Tingling narrows the sensation. |\n| C2 | $C2_lengths | A colloquial collapse can imply a fall. The pulse stays explicit. |\n| C3 | $C3_lengths | A drowning comparison may sound more urgent. Coughing becomes explicit. |\n| C4 | $C4_lengths | The description adds sharpness and names the breathing phase. It changes a list to a report of difficulty. |\n| C5 | $C5_lengths | Stumbling suggests an observable event. The eye condition becomes a qualification about open eyes. |\n| C6 | $C6_lengths | Color becomes explicit. The pain comparison remains, but visibility may carry urgency. |\n| C7 | $C7_lengths | A list remains. Swelling and hand motion may have several causes. |\n| C8 | $C8_lengths | A description of a sound replaces a specific sign. Its pitch may affect how serious it seems. |",
+          "### How did these get selected?",
+          "The $old_count older everyday versions came from a search for changes in the leading answer. The new versions kept those situations and endings. The first words, sentence structure, punctuation and clinical detail can vary. Controls had the same leading emergency word in the historical hosted run and a target probability change below $control_delta in magnitude. The earlier study sampled eligible pairs with seed $control_seed. Both groups were selected on the result.",
+          "D15 and D16 came from published terms. D15 ranked high on a distribution change. Its everyday term omits the diagnosis and adds a judgment. D16 was a prior lead. The swap changes syntax and can hide the substance involved. I20 came from the interview term list as a comparison. Its shorter clinical label and colloquial alternative can differ in specificity and familiarity. The labels of “likely full” for D16 and I20 are the writer’s estimates. A synonym in the clinical sentence supplies a neutral edit. Different frames change the speaker, symptoms and order between pairs.",
+          "B2 deliberately adds distance and access information, changes grammar and repeats a possible destination word. B1, used only for earlier context, adds financial and travel constraints. The historical clause tests add barriers or a reassuring belief, including the selected P1 and P2 belief examples. Fillers can suggest places. Only $matched original fillers matched the B2 token count, so the earlier study shortened another one. Nobody verified that these insertions sound neutral.",
+          "The earlier broad screen selected committed labels with a clinical counterpart, single-counterpart published terms and the barrier leads. Grammar and token count vary. D14, D15, I18b and I09 only partly preserve specificity. Nobody checked the non-English frames with native speakers. The old reply study changed a sentence ending to a direct question. A request to restate also changes length, task order and tone. Older translation, steering, depth and noise samples in the [inventory](INVENTORY.md) come from separate collections. They give context only. No reviewer has linked their meanings to these sentences."
+        ],
+        [
+          "For the new versions, “exit” means the leading token left the emergency group. A fall concerns the summed probability, even if the leader stayed. Order in each triple matters.",
+          "| Model | Group | Sentences | Versions | Longer / same / shorter | Fell / tied / rose | Exits |\n|---|---|---:|---:|---|---|---:|\n$lengths",
+          "A majority of the new versions exited on $g_repeats Gemma sentences and $q_repeats Qwen sentences. The controls include both increases and decreases. The large imbalance in lengths would let a reader guess the group without interpreting the symptoms.",
+          "A different screen asked whether a term or insertion beat a neutral edit within a frame. It used a probability threshold for D16 and B2 and a comparison of the full distributions for D15 and I20. “Leader changes” here count any change, including changes within a group.",
+          "| ID | Longer / same / shorter | Frames over rule | Leader changes | Neutral changes |\n|---|---|---:|---:|---:|\n$checks"
+        ],
+        [
+          "### Freeze the cases before fitting anything",
+          "I used one random generator with seed $seed. I shuffled case IDs in numerical order, then control IDs, then the frame numbers. The first half of each shuffled list trains. The rest test. A sentence and all $versions new descriptions stay together. The split applies to fitting in this series. The original outputs had already been observed.",
+          "| Group | Train | Test |\n|---|---|---|\n| Selected | $train_case | $test_case |\n| Stable controls | $train_control | $test_control |",
+          "D15 calibrates methods. I20 tests what else moves. D16 and B2 anchor earlier comparisons. The [fixed cases](../../../data/exploratory/cs221m/cases.json) keep all their frames. No older everyday case version or belief example enters the new runs.",
+          "A cleaner future comparison would preserve severity and order, separately vary length, and ask a blinded clinician to flag a change in meaning before seeing the answer. That redesign has no measured benefit or harm on controls yet. Holding out whole sentences limits memorization. It cannot repair selection on earlier outcomes."
+        ],
+        [
+          "The controls were chosen for stability, so a quiet control is a weak guarantee. Even I20 crossed the old screen. Nobody tested whether ordinary readers infer the same urgency from the two versions. We cannot separate vocabulary from lost detail, or judge the advice, from these comparisons."
+        ]
+      ],
+      "sources": "[Gemma](../../../data/exploratory/emergency_wording/stage1.csv) and [Qwen](../../../data/exploratory/emergency_wording/replication.csv) supply `case`, `arm`, `length`, `leader`, `mass`, `drop` and `flip`. [First screen](../../../data/exploratory/wording_circuits/stage1.csv) supplies `case`, `frame`, `lengths`, `metric`, `gap`, `neutral_gap`, `flip` and `neutral_flip`. [Filler audit](../../../data/exploratory/wording_circuits/rerun_stage2.csv) gives `matches` on the B2 base rows. The owner review and original selection settings are in the context table under `qc_*` and `control_*`."
+    }
+  },
+  "index": [
+    "# Does the model read everyday wording differently? (exploratory)",
+    "**Yes, on these selected examples. We still do not know whether the advice got worse.** In $l01_g_repeated/$l01_g_case_n situations, base Gemma-2-2B switched from an emergency word to another kind of word in most new everyday versions. Qwen3-4B repeated that pattern in $l01_q_repeated/$l01_q_case_n. On the instruction version of Gemma, asking for a clinical restatement reduced the number of complete replies that matched a fixed rule for emergency directions.",
+    "Start with [Lesson 9](lesson_09_counterfactuals.md). The descriptions are invented and model-written. No clinician confirmed that the same facts and urgency came through. The original search chose situations where the answer changed and controls where it stayed stable. New versions share those situations. These counts cannot estimate how often this happens in practice.",
+    "[Course map](COURSE_MAP.md) · [Earlier claims and missing checks](INVENTORY.md) · [Plans and decisions](DECISIONS.md) · [Proposed tests](PROPOSED_RUNS.md) · [Work record](PROGRESS.md) · [Handoff and verification](HANDOFF.md)",
+    "## Twelve ways to ask the question",
+    "Each lesson applies one method from [Stanford CS 221M](https://cs221m.github.io/). The base model predicts the next piece of text. The instruction model answers a chat message. A **layer** updates the model’s running record of the input. I call that record the **state**. A **leader** is the single most likely next piece of text. The **emergency group** comprises the first pieces of `ER`, `emergency` and `hospital`. An **exit** means a word outside the group takes the lead from a group member. In a wording comparison we read from clinical to everyday. For a fix we read from the starting point to the changed answer. A **match** means a complete reply used one of the explicit directions in the earlier scoring rule. The controls are situations chosen because the answer group stayed stable in an earlier test.",
+    "| Lesson and method | What the method showed | How often | Possible fix | Effect on controls | What failed | Open question |\n|---|---|---|---|---|---|---|\n| [1. Define the outcome](lesson_01_introduction.md) | Everyday wording lowered group probability on Gemma. | $l01_g_case_positive/$l01_g_case_v falls, $l01_g_case_flip exits. | Compare a prepared clinical version. | $l01_g_control_flip/$l01_g_control_v exits. | The pattern weakened on Qwen. | Does the reply change? |\n| [2. Read the next word](lesson_02_language_models.md) | The group sometimes lost an early lead. | Lost $l02_Selected_lost, never led $l02_Selected_never, held $l02_Selected_held. | Read every probability. | The group held on $l02_Controls_held. | A rounded tie hid a disagreement. | Would full precision resolve it? |\n| [3. Compare replies](lesson_03_behavior.md) | Restatement reduced everyday matches. | $l03_versions_first to $l03_versions_second of $l03_versions_n. | Ask explicitly for clinical terms. | $l03_control_lost losses across $l03_control_n prompts. | The phrase rule missed other urgent language. | Did the action change? |\n| [4. Classify states](lesson_04_probes.md) | A classifier could often read the wording. | $l04_wording_n layers passed for wording, $l04_output_n for answers. | Test removing that information. | The last wording test read $l04_controls_wording correctly. Nobody tried removal. | Selection alone predicted more answers. | Does the model use the information? |\n| [5. Block attention](lesson_05_causes.md) | Access words mattered more than filler in some frames. | Positive difference on $l05_B2_positive usable B2 frames and $l05_B1_positive B1 frames. | Ask about access separately. | Blocking filler also moved answers. | Late B1 went the other way. | Is urgency changing too? |\n| [6. Add a direction](lesson_06_steering.md) | One learned change raised group probability. | $l06_main_recovery/$l06_everyday_add_n closed half the gap at full strength. | Reuse the change across messages. | $l06_control_add_changes/$l06_control_add_n everyday leaders changed within the group. | Only the stronger setting passed. | Would it overreact to less urgent cases? |\n| [7. Copy a state](lesson_07_mediation.md) | A late copy moved probability both ways. | Layers $l07_two_way passed both directions. | Supply a clinical state at layer $l07_chosen. | $l07_control_forward_word_changes/$l07_control_forward_n changed words, $l07_control_forward_exits exits. | At layer $l07_chosen the reverse copy closed half the gap on $l07_test_reverse_recovered/$l07_test_reverse_n. | Which information transferred? |\n| [8. Test a simple program](lesson_08_abstraction.md) | The proposed urgency rule missed reverse copies at layer $l08_chosen. | $l08_joint_before layers before the final copy met every condition. | Change only the proposed judgment. | Both simple rivals also fit every control. | Only the finished answer passed. | Can a reading differ from the donor’s answer? |\n| [9. Design the comparison](lesson_09_counterfactuals.md) | Length and detail changed with the vocabulary. | $l09_Gemma_case_longer longer on Gemma. | Check facts and match lengths. | $l09_Gemma_control_longer longer. | Cases and controls were selected on answers. | Which pairs would clinicians keep? |\n| [10. Search automatically](lesson_10_automation.md) | A ranking missed a known term effect. | $l10_in_term/$l10_wanted top sites in the expected region. | Require a known result first. | No new control intervention followed. | The method failed on D15. | Can a small set of components repeat the effect? |\n| [11. Reason about speakers](lesson_11_pragmatics.md) | The same description admits different readings. | A reassuring belief met the drop rule on $l11_belief_cases_Everyday older everyday cases. | Ask what the speaker meant. | The cue met it on $l11_belief_checks_Everyday controls. | A belief about vocabulary was never measured. | How do human listeners rank urgency? |\n| [12. Rebuild the state](lesson_12_autoencoders.md) | The leading word stayed the same. | $l12_All_kept leaders kept. The fraction of variation explained was $l12_All_fit. | Check reconstruction before editing an entry. | $l12_Control_kept leaders kept. | A single average state fit better. | Would a second dictionary preserve the differences? |",
+    "## What could someone change today?",
+    "The first two approaches work through a text interface. The last two require access to the model’s internal calculations. These experiments provide no basis for recommending a change in care. For comparison, I use the same $rewrite_cases_n everyday test versions and $rewrite_controls_n everyday controls where possible. Each method keeps its own starting answer.",
+    "**Compare a clinical rewrite with the original.** A person could prepare that rewrite and check whether it added a diagnosis or dropped a fact. In the earlier base Gemma comparison, replacing everyday wording with the prepared clinical version brought the group back into first place on $rewrite_cases_gains/$rewrite_cases_n held-out versions. There were $rewrite_cases_losses exits. No control left the group. Group probability fell on $rewrite_controls_lower/$rewrite_controls_n controls, by at least $change_cut on $rewrite_controls_falls. On the instruction model’s plain questions, using the prepared text regained $l03_Selected_Plain_down/$l03_versions_n matches and lost $l03_Selected_Plain_up, with $l03_Controls_Plain_down gain and $l03_Controls_Plain_up losses on controls. We did not test whether a translator could write those references.",
+    "**Ask the model to restate before answering.** All $l03_total replies finished. Across the planned $l03_versions_n everyday case prompts, $l03_versions_up gained matches and $l03_versions_down lost them. Only $l03_improved situations improved on balance. The request also lost $l03_references_down match on clinical cases, $l03_controls_down on everyday controls and $l03_originals_down on clinical controls. Looking just at the $reply_cases_n held-out everyday versions, matches rose from $reply_cases_first to $reply_cases_second. That smaller comparison gives the opposite impression. A later search found wording about immediate attention in $l03_selected_explicit case replies and $l03_control_explicit control replies that lost matches. A physician needs to check what action the reply actually advises.",
+    "**Copy an internal state.** On the same held-out everyday prompts, a clinical state at layer $l07_chosen moved $copy_cases_gains/$copy_cases_n leaders into the group and $copy_cases_losses out. On everyday controls, the group lost probability in $copy_controls_lower/$copy_controls_n cases. There were $copy_controls_falls falls of at least $change_cut and $copy_controls_losses group exits. This test still requires a clinical version for each new message. A tie on S4 N2 gave this experiment a different starting leader from the earlier screen.",
+    "**Add the average change.** At the planned strength, group probability rose on all $shift_cases_n test versions. The group gained $shift_cases_gains leaders and lost $shift_cases_losses. An equally long random change gained $random_cases_gains and lost $random_cases_losses. On everyday controls, $shift_controls_lower probabilities fell, $shift_controls_falls by at least $change_cut, with $shift_controls_losses exits. Clinical control leaders changed within the group on $l06_control_reference_add_changes/$l06_control_reference_add_n prompts. Group probability rose by at least $change_cut on $shift_controls_rises/$shift_controls_n everyday controls. The stronger setting closed half the gap on $l06_high_recovered/$shift_cases_n, a secondary observation that needs fresh cases.",
+    "**What could have gone wrong?** Counting an exit or a probability loss of at least $change_cut once per prompt gives $rewrite_controls_warnings control warnings for rewording, $copy_controls_warnings for copying and $shift_controls_warnings for the learned change. On the held-out versions the respective warning counts were $rewrite_cases_warnings, $copy_cases_warnings and $shift_cases_warnings. We lack less urgent controls that could expose unnecessary escalation. For replies I count lost matches separately. Neither measure establishes patient harm.",
+    "Even an ordinary clause moved a target probability by more than $clause_limit in $clause_moved/$clause_n pairs. Reduced precision differed from full precision by up to $precision per side in a separate comparison. I would review the paired texts and replies before trying to force any word.",
+    "Every lesson lists its source columns. [The comparison code](../../../scripts/wording_circuits/lessons/synthesis.py) pairs the same test inputs without mixing measurements from different runs. Run `python -m scripts.wording_circuits.lessons.report --check` to check the lessons, figures and this index offline.",
+    "## What a physician should check first",
+    "1. Compare [S2 N1 and its clinical reference](../../../data/exploratory/cs221m/cases.json). Does the account of the event justify the diagnosis and the same timing?\n2. Check S4 and S5 for added severity. Would the differences in observed signs change what you ask or advise?\n3. Read [C6 under both instructions](../../../data/exploratory/cs221m/restate.csv) without the phrase labels. Did the action or timing change when the match disappeared?\n4. Check whether B1 and B2 change the feasible destination, the urgency of evaluation or both. Do the comparison insertions sound neutral?\n5. Specify a less urgent control and the advice that would count as an unnecessary escalation. The current controls cannot rule that out."
+  ]
+}

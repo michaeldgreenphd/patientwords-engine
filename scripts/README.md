@@ -15,6 +15,7 @@ The order in which a case passes through these scripts is in the
 
 The packages under `scripts/` are not indexed here:
 
+- `scripts/wording_circuits/lessons/` checks the exploratory CS 221M sentence split, hosted measurements and lesson tables.
 - `scripts/wording_circuits/` measures exploratory wording effects and checks the reports against the saved results.
 - `scripts/petri_audit/`: the `petri-audit` lane runs it
   (`python -m scripts.petri_audit.cli`, plus its `readapt.py`, `rejudge.py` and

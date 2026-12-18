@@ -74,7 +74,10 @@ def main() -> None:
     study = "study" in config
     root = DATA
     if study:
-        from .emergency import ROOT
+        if config["study"] == "cs221m":
+            from .lessons import ROOT
+        else:
+            from .emergency import ROOT
 
         root = ROOT
     folder = root / "status"
@@ -105,7 +108,10 @@ def main() -> None:
                         raise ValueError("Mismatched measurement")
                     rows.append(row)
     if study:
-        from .emergency.runtime import finish
+        if config["study"] == "cs221m":
+            from .lessons.runtime import finish
+        else:
+            from .emergency.runtime import finish
 
         finish(stats, rows)
         return
