@@ -18,7 +18,7 @@ defaults:
 
 jobs:
   plan:
-    if: ${{ !github.event.created }}
+    if: ${{ !github.event.created && github.run_attempt == 1 }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -41,7 +41,7 @@ jobs:
           python -m scripts.wording_circuits.request
 
   measure:
-    if: ${{ !github.event.created }}
+    if: ${{ !github.event.created && github.run_attempt == 1 }}
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: ${{ fromJSON(needs.plan.outputs.timeout) }}
@@ -152,7 +152,7 @@ jobs:
           retention-days: 7
 
   collect:
-    if: ${{ !github.event.created && always() && needs.plan.result == 'success' }}
+    if: ${{ !github.event.created && github.run_attempt == 1 && always() && needs.plan.result == 'success' }}
     needs: [plan, measure]
     runs-on: ubuntu-latest
     timeout-minutes: 15

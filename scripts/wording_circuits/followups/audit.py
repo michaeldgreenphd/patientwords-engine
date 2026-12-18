@@ -12,7 +12,6 @@ from pathlib import Path
 from .. import Row
 from ..lessons import audit as original
 from ..lessons import read_rows
-from ..rules import groups
 from . import CASES, ROOT, existing, runtime
 
 
@@ -55,40 +54,11 @@ def verify(path: Path, run: str, digest: str, stage: str) -> int:
     return len(raw)
 
 
-def reservations(jobs: list[Row]) -> dict[str, int]:
-    """Count whole limits before admission and rounded job times afterwards."""
-    balance = 0
-    before = {}
-    seen = set()
-    for run, block in groups(jobs, "run").items():
-        stage = block[0]["stage"]
-        if not run.isdigit() or stage not in runtime.LIMITS or any(r["stage"] != stage for r in block):
-            raise ValueError("Unknown request")
-        limits = dict(plan=5, worker=runtime.LIMITS[stage], collect=15)
-        if balance + sum(limits.values()) > runtime.BUDGET:
-            raise ValueError("Request exceeded the available balance")
-        if [j["role"] for j in block] not in (["plan"], list(limits)):
-            raise ValueError("Missing or repeated job")
-        if len(block) == 1 and block[0]["outcome"] == "success":
-            raise ValueError("Missing worker")
-        before[run] = balance
-        for j in block:
-            used = runtime.elapsed(j["started"], j["finished"])
-            if (j["job"] in seen or not j["job"].isdigit() or int(j["requested"]) != limits[j["role"]]
-                    or j["status"] != "exploratory" or int(j["used"]) != used or used < 0):
-                raise ValueError("Bad job identity, charge or reservation")
-            seen.add(j["job"])
-            balance += used
-    if balance > runtime.BUDGET:
-        raise ValueError("Runner-minute cap exceeded")
-    return before
-
-
 def check_index() -> list[Row]:
     """Check the repository alone. Only --archives also reads the downloaded measurements."""
     runtime.check_inputs()
     jobs = existing("jobs")
-    before = reservations(jobs)
+    before = runtime.reservations(jobs)
     workers = [j for j in jobs if j["role"] == "worker"]
     observed = []
     expected_files = set()
@@ -106,7 +76,7 @@ def check_index() -> list[Row]:
                 or not re.fullmatch("sha256:[0-9a-f]{64}", archive["digest"])
                 or type(archive["artifact"]) is not int or archive["artifact"] <= 0):
             raise ValueError("Request, job and archive do not match")
-        if stage != list(runtime.LIMITS)[len(complete)]:
+        if len(complete) == len(runtime.LIMITS) or stage != list(runtime.LIMITS)[len(complete)]:
             raise ValueError("Test out of sequence")
         rows = rows_for(request)
         if len(rows) != request["rows"] or len(rows) != archive["rows"]:

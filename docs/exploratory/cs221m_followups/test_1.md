@@ -2,9 +2,9 @@
 
 **Exploratory test 1 missed. The full fit passed and 2/4 refits passed. We needed the full fit and at least 3/4 refits.**
 
-We learned the average clinical minus everyday difference from S1, S6, S7 and S8. We added 1.5 times that difference to the last token’s state after layer 17 and measured the combined chance that the next token starts ER, emergency or hospital.
+The full fit averages the clinical minus everyday state difference across S1, S6, S7 and S8. Each refit leaves one out. We added 1.5 times that difference to the last token’s state after layer 17 and measured the combined chance that the next token starts ER, emergency or hospital.
 
-Each fit needed 9/12 everyday versions to close half the gap and 9/12 to beat at least 19/20 random directions by a quarter of the gap. Across 16 control prompts and 4 clinical references we allowed no leading token to leave the group and no loss of 5 percentage points or more.
+Each fit needed 9/12 versions to close half the gap with their clinical reference and 9/12 to beat at least 19/20 equal-length random directions by a quarter of the gap. Across 16 controls and 4 clinical references we allowed no leading token to leave the group and no loss of 5 percentage points or more.
 
 | Training | Closed half | Beat random | Exits | Losses | Control leader changed | Control rose ≥5 points |
 |---|---:|---:|---:|---:|---:|---:|

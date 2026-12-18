@@ -22,18 +22,18 @@ def jobs(run: int, stage: str = "stability") -> list[Row]:
 
 
 def test_whole_limits_are_reserved_and_elapsed_time_is_rounded_per_job() -> None:
-    assert audit.reservations(jobs(1) + jobs(2)) == {"1": 0, "2": 6}
+    assert audit.runtime.reservations(jobs(1) + jobs(2)) == {"1": 0, "2": 6}
     with pytest.raises(ValueError, match="balance"):
-        audit.reservations([row for n in range(26) for row in jobs(n)])
+        audit.runtime.reservations([row for n in range(26) for row in jobs(n)])
     with pytest.raises(ValueError):
-        audit.reservations(jobs(1)[:-1])
+        audit.runtime.reservations(jobs(1)[:-1])
     with pytest.raises(ValueError):
-        audit.reservations(jobs(1) * 2)
+        audit.runtime.reservations(jobs(1) * 2)
     for bad in [dict(used="1"), dict(requested="80")]:
         block = jobs(1)
         block[1].update(bad)
         with pytest.raises(ValueError):
-            audit.reservations(block)
+            audit.runtime.reservations(block)
 
 
 def test_even_partial_worker_rows_must_match_in_order_and_at_full_precision(

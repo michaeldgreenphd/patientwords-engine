@@ -2,7 +2,7 @@
 
 **Exploratory test 2 missed. The gap shrank by at least half on 0/12 pairs. The change beat both comparisons on 3/12. Each needed 9/12.**
 
-After layer 17 we set the last token’s component along each direction to the midpoint of its training means. The gap is the clinical minus everyday probability of starting ER, emergency or hospital.
+We changed one part of the last token’s state after layer 17. Along each direction we set both wordings halfway between the two training averages. The gap is the clinical minus everyday probability of starting ER, emergency or hospital.
 
 ![Changes on each side and in the gap after removing the wording component](../../../data/exploratory/cs221m_followups/figures/midpoint.svg)
 
@@ -19,6 +19,6 @@ The leading token left the group on 1/16 controls. Probability fell by at least 
 
 We required an advantage of a quarter of the original gap over the arbitrary labels and all 20/20 random directions on the same pair. Using 19/20 would give 3/12. We omitted 0/12 ratios. Absolute gaps halved on 0/12.
 
-The 12 pairs share 4 clinical references and are not independent. This test cannot rule out other uses of wording. Only the [fresh run](retry_2.md) counted. These invented, model-written prompts had no clinician review. The scores measure the next token and cannot establish advice quality.
+The 12 pairs share 4 clinical references and are not independent. This test cannot rule out other uses of wording. We excluded the [incomplete attempt](retry_2.md). These invented, model-written prompts had no clinician review. The scores measure the next token and cannot establish advice quality.
 
 [Plan](plan_2.md) · [All scores](../../../data/exploratory/cs221m_followups/midpoint_result.json) · [Worker readings](../../../data/exploratory/cs221m_followups/midpoint.csv)

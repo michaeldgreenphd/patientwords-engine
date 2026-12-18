@@ -77,12 +77,13 @@ def stability_page(r: Row) -> str:
         f"**Exploratory test 1 {r['decision']}. The full fit {full} and {r['refits']}/4 refits passed. "
         "We needed the full fit and at least 3/4 refits.**",
         "",
-        "We learned the average clinical minus everyday difference from S1, S6, S7 and S8. "
+        "The full fit averages the clinical minus everyday state difference across S1, S6, S7 and S8. "
+        "Each refit leaves one out. "
         "We added 1.5 times that difference to the last token’s state after layer 17 and measured the combined "
         f"chance that the next token starts {pieces()}.",
         "",
-        "Each fit needed 9/12 everyday versions to close half the gap and 9/12 to beat at least 19/20 "
-        "random directions by a quarter of the gap. Across 16 control prompts and 4 clinical references "
+        "Each fit needed 9/12 versions to close half the gap with their clinical reference and 9/12 to beat at least 19/20 "
+        "equal-length random directions by a quarter of the gap. Across 16 controls and 4 clinical references "
         "we allowed no leading token to leave the group and no loss of 5 percentage points or more.",
         "",
         "| Training | Closed half | Beat random | Exits | Losses | Control leader changed | Control rose ≥5 points |",
@@ -121,8 +122,9 @@ def midpoint_page(r: Row) -> str:
         f"**Exploratory test 2 {r['decision']}. The gap shrank by at least half on {r['half']}/12 pairs. "
         f"The change beat both comparisons on {r['wins']}/12. Each needed 9/12.**",
         "",
-        "After layer 17 we set the last token’s component along each direction to the midpoint of its training "
-        f"means. The gap is the clinical minus everyday probability of starting {pieces()}.",
+        "We changed one part of the last token’s state after layer 17. Along each direction we set both "
+        "wordings halfway between the two training averages. The gap is the clinical minus everyday "
+        f"probability of starting {pieces()}.",
         "",
         f"![Changes on each side and in the gap after removing the wording component]({PATH}/figures/midpoint.svg)",
         "",
@@ -144,14 +146,13 @@ def midpoint_page(r: Row) -> str:
         f"We omitted {r['omitted']}/12 ratios. Absolute gaps halved on {r['absolute_half']}/12.",
         "",
         "The 12 pairs share 4 clinical references and are not independent. This test cannot rule out other "
-        "uses of wording. Only the [fresh run](retry_2.md) counted. " + footer("midpoint", 2), "",
+        "uses of wording. We excluded the [incomplete attempt](retry_2.md). " + footer("midpoint", 2), "",
     ])
-
 
 
 def entry_lines(entries: list[Row] | None) -> list[str]:
     if entries is None:
-        return ["No entries were ranked or tested.", ""]
+        return ["We stopped before step C. No entries were ranked or tested.", ""]
     lines = ["Five training indices follow. Signs show clinical minus everyday activation. "
              "Read S2 to S5 in version order, then C1 to C8. Consistency needs at least 9/12 matching test "
              "signs and at most 2/8 matching control signs.", ""]
@@ -170,7 +171,7 @@ def entry_lines(entries: list[Row] | None) -> list[str]:
 def rebuild_page(r: Row) -> str:
     a, b = r["step_a"], r["step_b"]
     outcome = ("Both steps passed." if r["passed"] else
-               "The copy passed, but the rebuilt difference missed at step B." if b else
+               "The copy passed step A. Rebuilding both sides missed step B." if b else
                "The rebuilt copy missed at step A. We stopped there.")
     values = r["fraction_explained"]
 
@@ -194,18 +195,22 @@ def rebuild_page(r: Row) -> str:
         "",
         "We used the 16,384-entry Gemma Scope dictionary to rebuild the last token’s state. "
         f"The gap is the clinical minus everyday chance of starting {pieces()}. We copied the rebuilt "
-        "clinical state into the everyday prompt. We also compared copies from both wordings of another situation.",
+        "clinical state into the everyday prompt and compared copies from both wordings of another situation.",
+        "",
+        "In step B we rebuilt both sides of each pair and compared the new differences with the originals." if b else "",
         "",
         "| Comparison | Rule for each pair | Met |", "|---|---|---:|", *tests, "",
         f"![Ranges and medians across the 12 test pairs]({PATH}/figures/rebuild.svg)",
         "",
-        "A retained share of 1 means a perfect match. At 0 the error is as large as the original "
-        "difference." if b else "Step B did not run.",
+        "For the state difference, 100% kept means a perfect match. At 0% the squared error equals the "
+        "squared length of the original difference." if b else "Step B did not run.",
+        "",
         f"Using the earlier measure, the fraction of variation explained was {explained('all')} across 48 prompts "
         f"({explained('cases')} across 32 case prompts and {explained('controls')} across 16 control prompts). "
-        "It compares reconstruction error with variation around the mean and did not decide this test.", "",
+        "Negative values mean that using the mean state gave less squared error. This measure did not decide the test.", "",
         *entry_lines(r["step_c"]),
-        "This checks a single dictionary and site. " + footer("rebuild", 3), "",
+        "Copying tests whether a state can shift the answer. It cannot identify a cause inside the dictionary. "
+        + footer("rebuild", 3), "",
     ])
 
 

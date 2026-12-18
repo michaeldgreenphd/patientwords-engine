@@ -20,6 +20,7 @@ from ..lessons import FROZEN, inputs, steer
 from ..lessons.runtime import elapsed, run_hosted
 from ..readout import compact
 from ..request import OVERHEAD
+from ..rules import groups
 from ..worker import save
 from . import CASES, LAYER, ROOT, SEEDS, existing, midpoint, predict, rebuild, release, stability
 
@@ -30,13 +31,38 @@ LABELS = "leader_id leader in_group tie mass starts".split()
 FIELDS = COMMON + "variant layer position self_error detail".split() + LABELS
 
 
+def reservations(jobs: list[Row]) -> dict[str, int]:
+    """Count whole limits before admission and rounded job times afterwards."""
+    balance = 0
+    before = {}
+    seen = set()
+    for run, block in groups(jobs, "run").items():
+        stage = block[0]["stage"]
+        if not run.isdigit() or stage not in LIMITS or any(r["stage"] != stage for r in block):
+            raise ValueError("Unknown request")
+        limits = dict(plan=5, worker=LIMITS[stage], collect=15)
+        if balance + sum(limits.values()) > BUDGET:
+            raise ValueError("Request exceeded the available balance")
+        if [j["role"] for j in block] not in (["plan"], list(limits)):
+            raise ValueError("Missing or repeated job")
+        if len(block) == 1 and block[0]["outcome"] == "success":
+            raise ValueError("Missing worker")
+        before[run] = balance
+        for j in block:
+            used = elapsed(j["started"], j["finished"])
+            if (j["job"] in seen or not j["job"].isdigit() or int(j["requested"]) != limits[j["role"]]
+                    or j["status"] != "exploratory" or int(j["used"]) != used or used < 0):
+                raise ValueError("Bad job identity, charge or reservation")
+            seen.add(j["job"])
+            balance += used
+    if balance > BUDGET:
+        raise ValueError("Runner-minute cap exceeded")
+    return before
+
+
 def spent() -> int:
     jobs = existing("jobs")
-    runs = {j["run"] for j in jobs}
-    if (len({j["job"] for j in jobs}) != len(jobs)
-            or any(j["status"] != "exploratory" or int(j["used"]) < 0 or j["stage"] not in LIMITS
-                   or elapsed(j["started"], j["finished"]) != int(j["used"]) for j in jobs)):
-        raise ValueError("Invalid exploratory ledger")
+    runs = reservations(jobs)
     if any(p.name.split("-")[0] not in runs for p in (ROOT / "status").glob("*.json")):
         raise ValueError("Account for all previous jobs first")
     return sum(int(j["used"]) for j in jobs)
