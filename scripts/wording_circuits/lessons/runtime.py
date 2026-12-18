@@ -177,13 +177,17 @@ def measurements(stage: str, model: Any, tokenizer: Any, stats: Row) -> Iterator
 
 
 def execute(stage: str, path: Path, stats: Row) -> None:
-    """Use the two original loaders. Only run in the hosted CPU scope."""
+    run_hosted(stage, path, stats, STAGES[stage].model, measurements)
+
+
+def run_hosted(stage: str, path: Path, stats: Row, model_name: str,
+               measure: Callable[[str, Any, Any, Row], Iterator[Row]]) -> None:
+    """Use the original loaders and incremental status writer only in the hosted CPU scope."""
     import torch
 
     if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("EW_MEMORY_SCOPE") != "limited":
         raise ValueError("Expected a hosted worker with the memory group enabled")
-    spec = STAGES[stage]
-    hf_id, pin = resolve_pinned_model(spec.model)
+    hf_id, pin = resolve_pinned_model(model_name)
     stats.update(model=hf_id, pinned=pin, dtype="bfloat16", python=platform.python_version(),
                  memory_scope=os.environ["EW_MEMORY_SCOPE"],
                  versions={p: importlib.metadata.version(p) for p in
@@ -191,7 +195,7 @@ def execute(stage: str, path: Path, stats: Row) -> None:
     start = time.perf_counter()
     save(path, stats)
     print("Loading", hf_id, pin, flush=True)
-    if spec.model == MODEL:
+    if model_name == MODEL:
         model = load_base("bfloat16")
         tokenizer, revision = model.tokenizer, model.resolved_revision
         if model.cfg.n_layers != 26 or model.cfg.n_heads != 8:
@@ -208,7 +212,7 @@ def execute(stage: str, path: Path, stats: Row) -> None:
     stop = int(os.environ["STOP_INFERENCE_AT"])
     start = time.perf_counter()
     with path.with_suffix(".jsonl").open("x", encoding="utf-8") as stream, torch.inference_mode():
-        for row in measurements(stage, model, tokenizer, stats):
+        for row in measure(stage, model, tokenizer, stats):
             stream.write(compact(dict(**common, **row)) + "\n")
             stream.flush()
             stats["rows"] += 1
