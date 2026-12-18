@@ -32,16 +32,8 @@ def verify(path: Path, run: str, digest: str, stage: str) -> int:
     """Compare with GitHub's SHA-256 before opening the archive. Never extract it."""
     if stage not in runtime.LIMITS or not run.isdigit():
         raise ValueError("Unexpected run or test")
-    if digest != "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest():
-        raise ValueError("Download hash mismatch")
+    worker, raw = read_archive(path, digest, stage)
     label = f"cs-{stage}"
-    status, data = label + ".json", label + ".jsonl"
-    with zipfile.ZipFile(path) as archive:
-        names = archive.namelist()
-        if len(names) != len(set(names)) or set(names) not in ({status}, {status, data}):
-            raise ValueError("Unexpected contents or duplicate file")
-        worker = json.loads(archive.read(status))
-        raw = [json.loads(line) for line in archive.read(data).splitlines()] if data in names else []
     request = record(run, "request")
     if (worker != record(run, label) or worker["run"] != run or worker["stage"] != stage
             or request["run"] != run or request["stage"] != stage or worker["commit"] != request["commit"]
@@ -52,6 +44,21 @@ def verify(path: Path, run: str, digest: str, stage: str) -> int:
     if not request["partial"]:
         runtime.validate(stage, saved, worker)
     return len(raw)
+
+
+def read_archive(path: Path, digest: str, stage: str) -> tuple[Row, list[Row]]:
+    """Read only the two expected files after checking the digest."""
+    if digest != "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest():
+        raise ValueError("Download hash mismatch")
+    label = f"cs-{stage}"
+    status, data = label + ".json", label + ".jsonl"
+    with zipfile.ZipFile(path) as archive:
+        names = archive.namelist()
+        if len(names) != len(set(names)) or set(names) not in ({status}, {status, data}):
+            raise ValueError("Unexpected contents or duplicate file")
+        worker = json.loads(archive.read(status))
+        raw = [json.loads(line) for line in archive.read(data).splitlines()] if data in names else []
+    return worker, raw
 
 
 def check_index() -> list[Row]:

@@ -15,6 +15,7 @@ The order in which a case passes through these scripts is in the
 
 The packages under `scripts/` are not indexed here:
 
+- `scripts/wording_circuits/bridge/` tests how exploratory wording edits change full replies and how much of a probability gap several directions can close.
 - `scripts/wording_circuits/followups/` runs and checks the three exploratory CS 221M follow-ups on the frozen prompts.
 - `scripts/wording_circuits/lessons/` checks the exploratory CS 221M sentence split, hosted measurements and lesson tables.
 - `scripts/wording_circuits/` measures exploratory wording effects and checks the reports against the saved results.

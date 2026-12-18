@@ -54,7 +54,9 @@ def execute(item: Row, path: Path, stats: Row) -> None:
 
     config = request()
     if "study" in config:
-        if config["study"] == "cs221m_followups":
+        if config["study"] == "cs221m_bridge":
+            from .bridge.runtime import execute as measure_study
+        elif config["study"] == "cs221m_followups":
             from .followups.runtime import execute as measure_study
         elif config["study"] == "cs221m":
             from .lessons.runtime import execute as measure_study

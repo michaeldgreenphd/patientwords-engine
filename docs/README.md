@@ -150,6 +150,7 @@ guides*.
 
 | File | What it is |
 |---|---|
+| [`docs/exploratory/cs221m_bridge/plan_1.md`](exploratory/cs221m_bridge/plan_1.md) | The first exploratory bridge plan fixes the action phrases, timing rule and comparison of full replies. |
 | [`docs/exploratory/cs221m_followups/plan_1.md`](exploratory/cs221m_followups/plan_1.md) | The first exploratory follow-up fixes the steering comparison and the checks shared by all three requests. |
 | [`docs/exploratory/cs221m_followups/test_1.md`](exploratory/cs221m_followups/test_1.md) | The first exploratory follow-up checks the full steering fit and four refits against 20 random directions. |
 | [`docs/exploratory/cs221m_followups/plan_2.md`](exploratory/cs221m_followups/plan_2.md) | The second exploratory follow-up fixes how to remove the component along each direction and score the gap. |
