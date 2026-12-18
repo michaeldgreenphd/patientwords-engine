@@ -9,7 +9,7 @@ from statistics import mean
 from .. import Row
 from ..emergency import sync
 from ..lessons import inputs, steer
-from . import PAGES, ROOT, audit, existing, figures, midpoint, runtime, stability
+from . import PAGES, ROOT, audit, existing, figures, midpoint, retention, runtime, stability
 
 PATH = "../../../data/exploratory/cs221m_followups"
 LIMIT = ("These invented, model-written prompts had no clinician review. "
@@ -47,6 +47,9 @@ def summarize(stage: str) -> Row:
         scores = dict(stability.result(body), cosines=worker["cosines"])
     elif stage == "midpoint":
         scores = midpoint.result(body)
+    elif stage == "rebuild":
+        scores = dict(retention.result(body, worker), dictionary={k: worker[k] for k in (
+            "dictionary", "file", "dictionary_revision", "dictionary_sha256")})
     else:
         raise ValueError("No analysis for this stage")
     return dict(meta, **scores, decision="passed" if scores["passed"] else "missed")
@@ -94,20 +97,32 @@ def stability_page(r: Row) -> str:
     ])
 
 
+def decomposition(r: Row) -> str:
+    fall, rise = r["clinical_fall"], r["everyday_rise"]
+    decrease = r["before"] - r["after"]
+    if decrease <= 0 or min(fall, rise) < 0:
+        return (f"The mean clinical change was {figures.points(-fall)} points across 4 references. "
+                f"The mean everyday change was {figures.points(rise)} points across 12 versions.")
+    share = fall / decrease
+    return (f"Of the {decrease*100:.1f}-point mean decrease, {share:.0%} came from a clinical fall "
+            f"({fall*100:.1f} points across 4 references) and {1-share:.0%} from an everyday rise "
+            f"({rise*100:.1f} points across 12 versions). Values round separately.")
+
+
 def midpoint_page(r: Row) -> str:
     details = r["details"]
     arbitrary = mean(d["arbitrary"] for d in details)
     random = [mean(d["random"][i] for d in details) for i in range(20)]
     c = r["controls"]
+    warnings = " and ".join(f"{x['case']} ({x['arm']}, {figures.points(x['change'])} points)" for x in r["warnings"])
     return "\n".join([
         "# Does setting the wording component to one value shrink the gap?",
         "",
         f"**Exploratory test 2 {r['decision']}. The gap shrank by at least half on {r['half']}/12 pairs. "
         f"The change beat both comparisons on {r['wins']}/12. Each needed 9/12.**",
         "",
-        "After layer 17 we set one component of the last token’s state to the midpoint of the training "
-        f"means. We compared the clinical and everyday probabilities that the next token starts {pieces()}. "
-        "A smaller gap could come from either side.",
+        "After layer 17 we set the last token’s component along each direction to the midpoint of its training "
+        f"means. The gap is the clinical minus everyday probability of starting {pieces()}.",
         "",
         f"![Changes on each side and in the gap after removing the wording component]({PATH}/figures/midpoint.svg)",
         "",
@@ -118,17 +133,79 @@ def midpoint_page(r: Row) -> str:
         f"| Arbitrary situation labels | {arbitrary*100:.1f} |",
         f"| 20 random directions, range of means | {min(random)*100:.1f} to {max(random)*100:.1f} |",
         "",
-        f"The mean clinical fall was {r['clinical_fall']*100:.1f} points across 4 references. "
-        f"The mean everyday rise was {r['everyday_rise']*100:.1f} points across 12 versions. "
-        f"Among 16 control prompts there were {c['exits']}/16 exits and {c['losses']}/16 losses "
-        "of at least 5 points. Either would prevent a pass.",
+        decomposition(r),
+        "",
+        f"The leading token left the group on {c['exits']}/16 controls. Probability fell by at least 5 points "
+        f"on {c['losses']}/16. " + (f"Warnings occurred on {warnings}. Either prevents a pass." if warnings else
+                                    "No control warning occurred."),
         "",
         "We required an advantage of a quarter of the original gap over the arbitrary labels and all 20/20 "
         f"random directions on the same pair. Using 19/20 would give {r['wins19']}/12. "
         f"We omitted {r['omitted']}/12 ratios. Absolute gaps halved on {r['absolute_half']}/12.",
         "",
-        "The 12 pairs share 4 clinical references and are not independent. This change cannot isolate "
-        "one cause of the output. " + footer("midpoint", 2), "",
+        "The 12 pairs share 4 clinical references and are not independent. This test cannot rule out other "
+        "uses of wording. Only the [fresh run](retry_2.md) counted. " + footer("midpoint", 2), "",
+    ])
+
+
+
+def entry_lines(entries: list[Row] | None) -> list[str]:
+    if entries is None:
+        return ["No entries were ranked or tested.", ""]
+    lines = ["Five training indices follow. Signs show clinical minus everyday activation. "
+             "Read S2 to S5 in version order, then C1 to C8. Consistency needs at least 9/12 matching test "
+             "signs and at most 2/8 matching control signs.", ""]
+
+    def marks(values: list[int]) -> str:
+        return "".join({-1: "−", 0: "0", 1: "+"}[x] for x in values)
+
+    for e in entries:
+        decision = "consistent" if e["consistent"] else "missed"
+        lines.append(f"- Index `{e['index']}` had training sign {marks([e['train']])}. "
+                     f"`{marks(e['test'])}` matched {e['test_matches']}/12. "
+                     f"`{marks(e['controls'])}` matched {e['control_matches']}/8 ({decision}).")
+    return lines + [""]
+
+
+def rebuild_page(r: Row) -> str:
+    a, b = r["step_a"], r["step_b"]
+    outcome = ("Both steps passed." if r["passed"] else
+               "The copy passed, but the rebuilt difference missed at step B." if b else
+               "The rebuilt copy missed at step A. We stopped there.")
+    values = r["fraction_explained"]
+
+    def explained(key: str) -> str:
+        value = values[key]
+        return f"{value:.3f}" if value is not None else "undefined"
+
+    tests = [
+        f"| A. Copy the matching clinical state | Close at least half the gap | {a['recovered']}/12 |",
+        f"| A. Compare the other two donors | Recover at least a quarter | {a['specific']}/12 |",
+    ]
+    if b:
+        tests.extend([
+            f"| B. Keep the state difference | Retain at least half | {b['kept']}/12 |",
+            f"| B. Keep the probability gap | Change by at most a quarter | {b['close']}/12 |",
+        ])
+    return "\n".join([
+        "# Does the dictionary keep the wording difference at layer 20?",
+        "",
+        f"**Exploratory test 3 {r['decision']}. {outcome} Every row needed at least 9/12 pairs.**",
+        "",
+        "We used the 16,384-entry Gemma Scope dictionary to rebuild the last token’s state. "
+        f"The gap is the clinical minus everyday chance of starting {pieces()}. We copied the rebuilt "
+        "clinical state into the everyday prompt. We also compared copies from both wordings of another situation.",
+        "",
+        "| Comparison | Rule for each pair | Met |", "|---|---|---:|", *tests, "",
+        f"![Ranges and medians across the 12 test pairs]({PATH}/figures/rebuild.svg)",
+        "",
+        "A retained share of 1 means a perfect match. At 0 the error is as large as the original "
+        "difference." if b else "Step B did not run.",
+        f"Using the earlier measure, the fraction of variation explained was {explained('all')} across 48 prompts "
+        f"({explained('cases')} across 32 case prompts and {explained('controls')} across 16 control prompts). "
+        "It compares reconstruction error with variation around the mean and did not decide this test.", "",
+        *entry_lines(r["step_c"]),
+        "This checks a single dictionary and site. " + footer("rebuild", 3), "",
     ])
 
 
@@ -155,6 +232,8 @@ def render(stage: str, check: bool) -> None:
         page, figure = stability_page(r), figures.stability(r)
     elif stage == "midpoint":
         page, figure = midpoint_page(r), figures.midpoint(r)
+    elif stage == "rebuild":
+        page, figure = rebuild_page(r), figures.rebuild(r)
     else:
         raise ValueError("Unknown report")
     sync(ROOT / f"{stage}_result.json", json.dumps(r, indent=2, allow_nan=False) + "\n", check)

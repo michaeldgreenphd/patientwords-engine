@@ -99,7 +99,12 @@ def result(rows: list[Row]) -> Row:
     controls = reads.warnings(BOTH, "wording")
     half = sum(r["closed"] is not None and r["closed"] >= 0.5 for r in details)
     wins = sum(r["beats_label"] and r["beaten"] > 19 for r in details)
-    return dict(details=details, controls=controls, half=half, wins=wins,
+    warnings = []
+    for k in BOTH:
+        w = reads.warnings((k,), "wording")
+        if w["exits"] or w["losses"]:
+            warnings.append(dict(case=k[0], arm=k[1], change=reads.change(k, "wording"), **w))
+    return dict(details=details, controls=controls, warnings=warnings, half=half, wins=wins,
                 omitted=sum(r["closed"] is None for r in details),
                 absolute_half=sum(r["absolute_half"] for r in details),
                 wins19=sum(r["beats_label"] and r["beaten"] >= 19 for r in details),

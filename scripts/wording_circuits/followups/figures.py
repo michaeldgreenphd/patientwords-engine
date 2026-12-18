@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from html import escape
+from statistics import median
 
 from .. import Row
 
@@ -86,3 +87,45 @@ def midpoint(result: Row) -> str:
     return svg("Resetting the wording component  ·  mean points out of 100",
                "The clinical and everyday readings are averaged separately. Their difference is the gap.",
                211, body)
+
+
+def rebuild(r: Row) -> str:
+    """Show the median and full range of each scored quantity, as a share of the original."""
+    a, b = r["step_a"], r["step_b"]
+    rows = [
+        ("Matching copy", "≥50%", [d["recovery"] for d in a["details"]], a["recovered"]),
+        ("Other donor pair", "≥25%", [d["specific"] for d in a["details"]], a["specific"]),
+    ]
+    if b:
+        rows.extend([
+            ("State difference kept", "≥50%", [d["retained"] for d in b["details"]], b["kept"]),
+            ("Change in output gap", "≤25%", [abs((d["after"]-d["before"])/d["before"])
+                                         for d in b["details"] if d["before"]], b["close"]),
+        ])
+    values = [v for _, _, nums, _ in rows for v in nums if v is not None]
+    lo, hi = min(0, *values), max(1, *values)
+
+    def x(v: float) -> float:
+        return 420 + 230*(v-lo)/(hi-lo)
+
+    def pct(v: float) -> str:
+        return f"{v*100:.1f}%".replace("-", "−")
+
+    body = [text(302, 63, "Rule", GRAY, 17, "end"), text(535, 63, "Lowest to highest", GRAY, 17, "middle"),
+            text(802, 63, "Median", GRAY, 17, "end")]
+    for i, (label, rule, nums, count) in enumerate(rows):
+        y = 91 + 37*i
+        valid = [n for n in nums if n is not None]
+        body.extend([text(18, y+6, label), text(302, y+6, rule, GRAY, 17, "end")])
+        if valid:
+            left, right, med = min(valid), max(valid), median(valid)
+            color = TEAL if count >= 9 else RUST
+            body.extend([line(x(left), y, x(right), color), dot(x(med), y, color),
+                         text(x(left)-10, y+6, pct(left), GRAY, 16, "end"),
+                         text(x(right)+10, y+6, pct(right), GRAY, 16),
+                         text(802, y+6, pct(med), color, 18, "end")])
+        else:
+            body.append(text(535, y+6, "No usable ratios", GRAY, 17, "middle"))
+    return svg("What rebuilding preserved  ·  12 test pairs",
+               "Lines show ranges. Dots show medians. Each rule needs at least nine of twelve pairs.",
+               97 + 37*len(rows), body)

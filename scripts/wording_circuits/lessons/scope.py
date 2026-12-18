@@ -100,16 +100,22 @@ def measure(model: Any, tokenizer: Any, pending: list[Key], prior: list[Row], bo
                    rebuilt_leader=b["leader"], base_group=a["in_group"], rebuilt_group=b["in_group"])
 
 
-def summarize(rows: list[Row], pool: tuple[str, ...]) -> Row:
+def fraction_explained(rows: list[Row], pool: tuple[str, ...]) -> float | None:
     """Sum of squared deviations equals the sum over unordered squared distances divided by n."""
     indexed = [(i, r) for i, r in enumerate(rows) if r["case"] in pool]
     if not indexed:
-        return dict(n=0, passes=False)
-    selected = [r for _, r in indexed]
-    n = len(selected)
+        return None
     total = sum(d for i, r in indexed for j, d in enumerate(json.loads(r["distances"]))
-                if j < i and rows[j]["case"] in pool) / n
-    fraction = 1 - sum(float(r["sse"]) for r in selected) / total if total else None
+                if j < i and rows[j]["case"] in pool) / len(indexed)
+    return 1 - sum(float(r["sse"]) for _, r in indexed) / total if total else None
+
+
+def summarize(rows: list[Row], pool: tuple[str, ...]) -> Row:
+    selected = [r for r in rows if r["case"] in pool]
+    n = len(selected)
+    if not n:
+        return dict(n=0, passes=False)
+    fraction = fraction_explained(rows, pool)
     kl = median(float(r["kl"]) for r in selected)
     drift = median(abs(float(r["base_mass"]) - float(r["rebuilt_mass"])) for r in selected)
     unchanged = sum(int(r["base_group"]) == int(r["rebuilt_group"]) for r in selected)

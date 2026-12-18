@@ -92,3 +92,10 @@ def test_a_single_control_warning_or_an_omitted_gap_can_prevent_support() -> Non
     reads.rows[VERSIONS[1], "wording"]["mass"] = 1
     pair = midpoint.trial(reads, VERSIONS[1])
     assert pair["closed"] > 1 and not pair["absolute_half"]
+
+
+def test_no_mean_change_is_reported_without_dividing_by_zero() -> None:
+    from scripts.wording_circuits.followups.report import decomposition
+
+    prose = decomposition(dict(before=0.2, after=0.2, clinical_fall=0.05, everyday_rise=-0.05))
+    assert "4 references" in prose and "12 versions" in prose and "%" not in prose

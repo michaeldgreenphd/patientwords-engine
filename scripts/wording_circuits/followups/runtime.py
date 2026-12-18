@@ -21,11 +21,11 @@ from ..lessons.runtime import elapsed, run_hosted
 from ..readout import compact
 from ..request import OVERHEAD
 from ..worker import save
-from . import CASES, LAYER, ROOT, SEEDS, existing, midpoint, predict, release, stability
+from . import CASES, LAYER, ROOT, SEEDS, existing, midpoint, predict, rebuild, release, stability
 
 BRANCH = "astra/cs221m-followups"
 BUDGET = 250
-LIMITS = {"stability": 85, "midpoint": 65}
+LIMITS = {"stability": 85, "midpoint": 65, "rebuild": 75}
 LABELS = "leader_id leader in_group tie mass starts".split()
 FIELDS = COMMON + "variant layer position self_error detail".split() + LABELS
 
@@ -103,11 +103,13 @@ def measurements(stage: str, model: Any, tokenizer: Any, stats: Row) -> Iterator
     if not stats["method_passed"]:
         return
     ids = token_ids(tokenizer, inputs()["readout"]["tokens"])
-    stats.update(token_ids=ids, seeds=list(SEEDS))
+    stats.update(token_ids=ids, seeds=[] if stage == "rebuild" else list(SEEDS))
     if stage == "stability":
         yield from stability.measure(model, ids, stats)
     elif stage == "midpoint":
         yield from midpoint.measure(model, ids, stats)
+    elif stage == "rebuild":
+        yield from rebuild.measure(model, ids, stats)
     else:
         raise ValueError("No registered measurement")
 
@@ -139,7 +141,7 @@ def validate(stage: str, rows: list[Row], worker: Row) -> None:
     if not allowed:
         return
     ids = worker["token_ids"]
-    if (len(set(ids)) != 4 or len(ids) != 4 or worker["seeds"] != list(SEEDS)
+    if (len(set(ids)) != 4 or len(ids) != 4 or worker["seeds"] != ([] if stage == "rebuild" else list(SEEDS))
             or not worker["checks"] or any(r["error"] != 0 for r in worker["checks"])):
         raise ValueError("Missing method checks")
     if stage == "stability":
@@ -148,6 +150,9 @@ def validate(stage: str, rows: list[Row], worker: Row) -> None:
     elif stage == "midpoint":
         midpoint.check_vectors(worker)
         order = midpoint.ordered()
+    elif stage == "rebuild":
+        rebuild.validate(body, worker)
+        return
     else:
         raise ValueError("Unknown follow-up")
     if [(r["case"], r["arm"], r["variant"]) for r in body] != order:
