@@ -183,6 +183,14 @@ def validate(stage: str, rows: list[Row], worker: Row) -> None:
         return
     else:
         raise ValueError("Unknown follow-up")
+    validate_predictions(body, worker, order)
+
+
+def validate_predictions(body: list[Row], worker: Row, order: list[tuple[str, str, str]]) -> None:
+    """Check the complete sequence, site and independent interventions for final-token edits."""
+    ids = worker["token_ids"]
+    if len(ids) != 4 or len(set(ids)) != 4:
+        raise ValueError("Wrong number of token identifiers")
     if [(r["case"], r["arm"], r["variant"]) for r in body] != order:
         raise ValueError("Incomplete, duplicated or unordered observations")
     prompt = list(order[0][:2])

@@ -8,8 +8,8 @@ import json
 from .. import Row
 from ..emergency import sync
 from ..emergency.replies import unescape
-from ..followups.report import method
-from . import PAGES, ROOT, audit, carry, existing, record, replies, rule, runtime
+from ..followups.report import method, pieces
+from . import PAGES, ROOT, audit, carry, curve as drawing, existing, rank_score, record, replies, rule, runtime
 
 PATH = "../../../data/exploratory/cs221m_bridge"
 NAMES = {"base": "No change", "steer": "Fitted push"}
@@ -27,6 +27,9 @@ def summarize(stage: str) -> Row:
         return dict(meta, decision="not run")
     if stage == "replies":
         return dict(meta, **carry.result(rows[len(term):], worker))
+    if stage == "rank":
+        return dict(meta, **rank_score.result(rows[len(term):]), discarded=worker["discarded"],
+                    labels=worker["labels"], label_seed=worker["label_seed"])
     raise ValueError("Unknown test")
 
 
@@ -40,7 +43,7 @@ def counts(r: Row) -> str:
         f"Each cell shows {rule()['labels'][0]} matches and then missing replies. "
         f"The seen training situations are {SEEN}.",
         "",
-        "| Change | Held-out everyday (12) | Held-out clinical (4) | Seen everyday (12) | Seen clinical (4) | Controls (16) |",
+        "| Change | Held-out everyday (12) | Held-out clinical (4) | Seen S1, S6, S7, S8 everyday (12) | Seen S1, S6, S7, S8 clinical (4) | Controls (16) |",
         "|---|---:|---:|---:|---:|---:|",
     ]
     for variant in replies.variants(r["seeds"]):
@@ -72,7 +75,7 @@ def reply_page(r: Row) -> str:
 
 {counts(r)}
 
-Across {r['prompts']} questions the worker generated {r['replies']} replies. The {r['missing']} replies cut short at 400 tokens have no label. Four earlier timing replies were kept apart. Of the 12 held-out everyday versions, {fitted['paired']} ended under both the fitted push and no change. There were {fitted['gains']} gains and {fitted['losses']} losses on those pairs.
+Across {r['prompts']} questions the worker generated {r['replies']} replies. The {r['missing']} replies cut short at 400 tokens have no label. Four earlier timing replies were kept apart. Of the 12 held-out everyday versions, {fitted['paired']} ended under both the fitted push and no change. Of those pairs, {fitted['gains']} gained the label and {fitted['losses']} lost it.
 
 Counting every possible completion of the missing labels gives these differences in held-out everyday matches for the fitted push, {contrasts}. We required at least +4 against no change and at least +1 against each random push, even in the least favorable case.
 
@@ -102,11 +105,61 @@ def transcript(r: Row) -> str:
     return "\n".join(line.rstrip() for line in "\n".join(lines).splitlines()).rstrip() + "\n"
 
 
+def percent(value: float | None) -> str:
+    return "missing" if value is None else f"{100 * value:.1f}%"
+
+
+def curve(r: Row) -> str:
+    rows = ["| Directions | Mean closed | Arbitrary labels | Best random mean | Half | Beat all 20 | Both | Exits | Losses |",
+            "|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for x in r["curve"]:
+        best = max(x["random_means"]) if x["random_means"] else None
+        c = x["controls"]
+        rows.append(f"| {x['k']} | {percent(x['mean_closed'])} | {percent(x['mean_label'])} | {percent(best)} "
+                    f"| {x['half']}/12 | {x['wins']}/12 | {x['joint']}/12 | {c['exits']}/16 | {c['losses']}/16 |")
+    return "\n".join(rows)
+
+
+def rank_page(r: Row) -> str:
+    conclusion = ("not low-rank at this site" if r["selected"] is None
+                  else f"the smallest qualifying set used {r['selected']} directions")
+    table = ["| Pair | 1 | 2 | 4 | 8 |", "|---|---:|---:|---:|---:|"]
+    for observations in zip(*(x["pairs"] for x in r["curve"]), strict=True):
+        first = observations[0]
+        cells = [percent(x["closed"]) for x in observations]
+        table.append(f"| {first['case']} {first['arm']} | " + " | ".join(cells) + " |")
+    refits = ", ".join(f"{x['fit'].removeprefix('omit-')} ({percent(x['mean_closed'])}, {x['joint']}/12, "
+                       f"{len(x['warnings'])}/16)" for x in r["refits"])
+    return f"""# How many wording directions close the gap? · Exploratory test 2
+
+**Decision — {conclusion}.** This applies to the tested sizes, edit and position on base Gemma-2-2B in bfloat16. We measured the probability of the next token starting {pieces()}. The gap is the clinical probability minus the everyday probability.
+
+At the last token after layer 17 we set both wordings to the training midpoint along the chosen directions. The fraction closed is the decrease in the gap divided by its starting value. A reversal can exceed 100%. The 12 pairs share four clinical references. They are dependent.
+
+{curve(r)}
+
+At least 9/12 pairs must each close half the gap and beat every random comparison by at least 25 percentage points of the starting gap. The best random mean is descriptive. The test compares all 20 on each pair. A leading token leaving the group or a fall of at least five probability points on any control blocks that size. This includes the four refits.
+
+## How much closed on each pair?
+
+{chr(10).join(table)}
+
+We omitted {r['curve'][0]['omitted']}/12 ratios for starting gaps below 0.05. With four directions we also left out each training situation in turn. The following values give the mean closed, pairs meeting both thresholds and control wordings with warnings after omitting {refits}.
+
+D15 recovered half on {r['method']['D15']['half']}/6 and beat random by a quarter on {r['method']['D15']['wins']}/6. The worker discarded and replayed {len(r['discarded'])} batches. Every accepted zero change matched exactly. These invented, model-written prompts had no clinician review. A next-token change cannot establish advice quality.
+
+[Plan](plan_2.md) · [All fits and per-pair results]({PATH}/rank_result.json) · [Worker data]({PATH}/rank.csv)
+"""
+
+
 def render(stage: str, check: bool) -> None:
     summary = summarize(stage)
-    number = {"replies": 1}[stage]
+    number = {"replies": 1, "rank": 2}[stage]
     if summary["decision"] == "not run":
         page = f"# Exploratory test {number}\n\nThe term check failed. This test did not run.\n"
+    elif stage == "rank":
+        page = rank_page(summary)
+        sync(ROOT / "figures/rank.svg", drawing.plot(summary), check)
     else:
         page = reply_page(summary)
         sync(ROOT / "transcript.txt", transcript(summary), check)
@@ -116,7 +169,7 @@ def render(stage: str, check: bool) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["replies"])
+    parser.add_argument("stage", choices=["replies", "rank"])
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     audit.check_index()
