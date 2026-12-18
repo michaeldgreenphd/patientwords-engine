@@ -98,3 +98,44 @@ python -m scripts.wording_circuits.bridge.report rank --check
 ## Verification
 
 The two plans were present in the parent commits of their requests. The action list and sentence check still match the first plan commit. The [frozen split](../../../data/exploratory/cs221m/cases.json) still has SHA-256 `beef0685a29e1bababea93d20e4d99994241a34a190a66f24fc16bddae529851`. All 201 earlier study files checked against `cc6912d8` are unchanged. Only the expected branch name changed in the existing workflow test.
+
+The full local suite on `84a462ec` used Python 3.12.14, Chromium and the companion checkout at `202492346b76bde82170c7bcf13df2bde14d07c1`. It passed 8,720 tests in 1,263.96 seconds with 0 failures and 32 skips. Missing optional packages account for 22 skips, including 14 for ICA Lens and torch, 4 for Inspect and 4 for PyArrow. Two checks need a previous site payload and one needs the original bundle inputs. One workflow has yet to land, three checks cover an unscored measure and three workflows have no push trigger.
+
+The quick checks passed 125 tests. The focused workflow and wording run passed 333 and skipped three workflows with no push event. All 27 new tests passed. Ruff, Actionlint, the whitespace checks, report regeneration and the local Markdown links and anchors passed. One early test used the completed output directory to simulate the time before Test 2. The overwrite guard refused it. The corrected test verifies that refusal, then checks the earlier reservation against an empty temporary directory.
+
+The site's committed scenario data has SHA-256 `b75735997140e1947f3af476c770e6d071d06c30521d0dd0aa4b1d773a2a918d`. The site's methods, technical pages and registered claims do not consume these exploratory results. I left public payloads, study records and claims unchanged. All 70 paired tests passed. The contract reported 0 errors and 0 warnings. It repeated the [earlier notes](../cs221m_followups/HANDOFF.md#verification) on six stale advice records, 1,768 of 13,692 rows without a published scenario and the D3 exception for a send record. All registered claims matched. The holdout scan checked 1,538 files for 183 sealed phrases with no unauthorized matches. Five site files had only previously allowed matches. Chromium passed all 23 pages. I also scanned all 54 files changed here, including the transcript and figure, without exemptions. There were no hits.
+
+I checked the layer code offline with synthetic arrays in an untrained small decoder using the pinned library versions. At two hidden widths and eleven input lengths the checks at both ends of the batch and the zero change agreed exactly. This was a software check with no model checkpoint or prompt text. All measurements came from GitHub Actions. The pull request describes hosted checks separately.
+
+### Checks run from the engine root
+
+I used the existing Python environment, local browser helper and read-only companion checkout. For the full suite, I set `TMPDIR` to a new directory under `/dev/shm` so the temporary repositories had room.
+
+```bash
+. .venv/bin/activate
+export PW_SITE_ROOT=/tmp/wording-circuits-site
+export PYTHONPATH="/tmp/wc-rerun-browser${PYTHONPATH:+:$PYTHONPATH}"
+export CHROMIUM=/usr/bin/chromium
+python -m pytest -q -ra \
+  tests/test_agents_md_budget.py tests/test_agents_secrets.py \
+  tests/test_trigger_docs.py tests/test_target_reads_evidence.py \
+  tests/test_doc_paths.py tests/test_scripts_readme.py tests/test_shared_conventions.py
+python -m ruff check .
+git diff --check
+git diff --cached --check
+git diff --check cc6912d8...HEAD
+python -m pytest -q -ra tests/test_trigger_docs.py tests/test_workflow_created_guard.py tests/test_model_pins.py tests/test_agents_secrets.py tests/test_wording_circuits_*.py
+PYTHONPATH=/tmp/ew-lint /tmp/ew-lint/bin/actionlint .github/workflows/wording_circuits.yml
+python -m scripts.wording_circuits.report --check
+python -m scripts.wording_circuits.emergency.sources --check
+python -m scripts.wording_circuits.lessons.report --check
+python -m scripts.wording_circuits.followups.report --check
+python -m pytest -q -ra tests/test_shared_conventions.py tests/test_specialty_map.py tests/test_claim_check.py tests/test_seal_check.py tests/test_provenance_stamp.py
+python scripts/validate_frontend_contract.py --site "$PW_SITE_ROOT" --engine .
+python scripts/claim_check.py --site "$PW_SITE_ROOT"
+python scripts/seal_check.py --site "$PW_SITE_ROOT"
+python scripts/seal_check.py --site docs/exploratory/cs221m_bridge --extra data/exploratory/cs221m_bridge
+python scripts/check_pages.py --site "$PW_SITE_ROOT" --port 8901 --browser /usr/bin/chromium
+export TMPDIR="$(mktemp -d /dev/shm/bridge-study-XXXXXXXX)"
+python -m pytest -q -ra > /tmp/bridge-study-full.log 2>&1
+```
