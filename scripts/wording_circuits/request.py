@@ -68,7 +68,9 @@ def rerun_item(ids: list[str], finish_from: str | None = None) -> Row:
 def work_items(config: Row) -> list[Row]:
     """Build a bounded matrix. Only fixed identifiers, never shell arguments, come from JSON."""
     if "study" in config:
-        if config["study"] == "cs221m_followups":
+        if config["study"] == "cs221m_bridge":
+            from .bridge.runtime import work
+        elif config["study"] == "cs221m_followups":
             from .followups.runtime import work
         elif config["study"] == "cs221m":
             from .lessons.runtime import work
@@ -127,7 +129,9 @@ def work_items(config: Row) -> list[Row]:
 def authorize(config: Row, now: datetime) -> None:
     """Fail closed on repeats and on measurements outside the requested window."""
     if "study" in config:
-        if config["study"] == "cs221m_followups":
+        if config["study"] == "cs221m_bridge":
+            from .bridge.runtime import authorize as check_branch
+        elif config["study"] == "cs221m_followups":
             from .followups.runtime import authorize as check_branch
         elif config["study"] == "cs221m":
             from .lessons.runtime import authorize as check_branch

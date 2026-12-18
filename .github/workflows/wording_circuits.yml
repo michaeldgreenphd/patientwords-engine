@@ -2,7 +2,7 @@ name: Wording circuits (exploratory)
 
 on:
   push:
-    branches: [astra/cs221m-followups]
+    branches: [astra/cs221m-bridge]
     paths: [data/exploratory/wording_circuits/run_request.json]
 
 permissions:
@@ -34,6 +34,7 @@ jobs:
             data/exploratory/emergency_wording
             data/exploratory/cs221m
             data/exploratory/cs221m_followups
+            data/exploratory/cs221m_bridge
       - name: Check the budget, inputs and previous results
         id: read
         run: |
@@ -43,7 +44,8 @@ jobs:
   measure:
     if: ${{ !github.event.created && github.run_attempt == 1 }}
     needs: plan
-    runs-on: ubuntu-latest
+    # Both labels use free standard four-core Linux runners in this public repository.
+    runs-on: ${{ matrix.label == 'cs-rank' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: ${{ fromJSON(needs.plan.outputs.timeout) }}
     strategy:
       fail-fast: false
@@ -66,9 +68,17 @@ jobs:
         if: matrix.dtype != 'none'
         env:
           JOB_MINUTES: ${{ needs.plan.outputs.timeout }}
+          MEASUREMENT: ${{ matrix.label }}
         run: |
           now=$(date +%s)
-          echo "STOP_INFERENCE_AT=$((now + JOB_MINUTES * 60 - 90))" >> "$GITHUB_ENV"
+          # The short rank worker uploads only two small files. Keep 45 seconds
+          # for the 20-second kill grace, status writer and archive upload.
+          if [[ "$MEASUREMENT" == cs-rank && "$JOB_MINUTES" -le 16 ]]; then
+            stop=$((now + JOB_MINUTES * 60 - 45))
+          else
+            stop=$((now + JOB_MINUTES * 60 - 90))
+          fi
+          echo "STOP_INFERENCE_AT=$stop" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -79,26 +89,37 @@ jobs:
             data/exploratory/emergency_wording
             data/exploratory/cs221m
             data/exploratory/cs221m_followups
+            data/exploratory/cs221m_bridge
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.11'
-      - name: Install CPU torch + transformers + transformer-lens
+      - name: Install the pinned CPU dependencies for this worker
         if: matrix.dtype != 'none'
+        env:
+          MEASUREMENT: ${{ matrix.label }}
         run: |
           set -euo pipefail
           exec > >(tee -a "$RUNNER_TEMP/worker.log") 2>&1
           pip install --quiet -c constraints.txt torch --index-url https://download.pytorch.org/whl/cpu
-          pip install --quiet -c constraints.txt transformers accelerate transformer-lens
+          if [[ "$MEASUREMENT" == cs-rank ]]; then
+            pip install --quiet -c constraints.txt transformers accelerate numpy
+          else
+            pip install --quiet -c constraints.txt transformers accelerate transformer-lens
+          fi
 
-      - name: Provision swap for the conversion peak
+      - name: Limit worker memory and provision swap where conversion can require it
         if: matrix.dtype != 'none'
+        env:
+          MEASUREMENT: ${{ matrix.label }}
         run: |
           set -euo pipefail
           exec > >(tee -a "$RUNNER_TEMP/worker.log") 2>&1
-          sudo fallocate -l 12G /mnt/tl-swapfile
-          sudo chmod 600 /mnt/tl-swapfile
-          sudo mkswap /mnt/tl-swapfile
-          sudo swapon /mnt/tl-swapfile
+          if [[ "$MEASUREMENT" != cs-rank ]]; then
+            sudo fallocate -l 12G /mnt/tl-swapfile
+            sudo chmod 600 /mnt/tl-swapfile
+            sudo mkswap /mnt/tl-swapfile
+            sudo swapon /mnt/tl-swapfile
+          fi
           free -h
 
           # Keep the model in a separate, temporary user scope so the runner can
@@ -198,7 +219,7 @@ jobs:
           python -m scripts.wording_circuits.report --check
           git diff --check
           python -m scripts.wording_circuits.emergency.sources --check
-          git add -- data/exploratory/wording_circuits/run_request.json data/exploratory/cs221m_followups/
+          git add -- data/exploratory/wording_circuits/run_request.json data/exploratory/cs221m_bridge/
           git diff --cached --check
 
       - name: Commit verified outputs or only a failure status to the exploratory branch
@@ -208,13 +229,13 @@ jobs:
           VERIFIED: ${{ steps.verify.outcome == 'success' && steps.collect.outcome == 'success' }}
         run: |
           set -euo pipefail
-          test "$BRANCH" = astra/cs221m-followups
+          test "$BRANCH" = astra/cs221m-bridge
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ "$VERIFIED" = true ]; then
             git commit -m "Record exploratory wording results and status for run $GITHUB_RUN_ID"
           else
-            file="data/exploratory/cs221m_followups/status/$GITHUB_RUN_ID-collector.json"
+            file="data/exploratory/cs221m_bridge/status/$GITHUB_RUN_ID-collector.json"
             python - "$file" <<'PY'
           import json, os, sys
           from pathlib import Path

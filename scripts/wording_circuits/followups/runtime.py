@@ -6,7 +6,7 @@ import json
 import os
 import re
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -31,17 +31,19 @@ LABELS = "leader_id leader in_group tie mass starts".split()
 FIELDS = COMMON + "variant layer position self_error detail".split() + LABELS
 
 
-def reservations(jobs: list[Row]) -> dict[str, int]:
+def reservations(jobs: list[Row], *, caps: dict[str, int] = LIMITS, budget: int = BUDGET,
+                 fit_balance: bool = False) -> dict[str, int]:
     """Count whole limits before admission and rounded job times afterwards."""
     balance = 0
     before = {}
     seen = set()
     for run, block in groups(jobs, "run").items():
         stage = block[0]["stage"]
-        if not run.isdigit() or stage not in LIMITS or any(r["stage"] != stage for r in block):
+        if not run.isdigit() or stage not in caps or any(r["stage"] != stage for r in block):
             raise ValueError("Unknown request")
-        limits = dict(plan=5, worker=LIMITS[stage], collect=15)
-        if balance + sum(limits.values()) > BUDGET:
+        cap = min(caps[stage], budget - balance - OVERHEAD) if fit_balance else caps[stage]
+        limits = dict(plan=5, worker=cap, collect=15)
+        if cap < 1 or balance + sum(limits.values()) > budget:
             raise ValueError("Request exceeded the available balance")
         if [j["role"] for j in block] not in (["plan"], list(limits)):
             raise ValueError("Missing or repeated job")
@@ -55,7 +57,7 @@ def reservations(jobs: list[Row]) -> dict[str, int]:
                 raise ValueError("Bad job identity, charge or reservation")
             seen.add(j["job"])
             balance += used
-    if balance > BUDGET:
+    if balance > budget:
         raise ValueError("Runner-minute cap exceeded")
     return before
 
@@ -181,6 +183,14 @@ def validate(stage: str, rows: list[Row], worker: Row) -> None:
         return
     else:
         raise ValueError("Unknown follow-up")
+    validate_predictions(body, worker, order)
+
+
+def validate_predictions(body: list[Row], worker: Row, order: list[tuple[str, str, str]]) -> None:
+    """Check the complete sequence, site and independent interventions for final-token edits."""
+    ids = worker["token_ids"]
+    if len(ids) != 4 or len(set(ids)) != 4:
+        raise ValueError("Wrong number of token identifiers")
     if [(r["case"], r["arm"], r["variant"]) for r in body] != order:
         raise ValueError("Incomplete, duplicated or unordered observations")
     prompt = list(order[0][:2])
@@ -197,22 +207,28 @@ def validate(stage: str, rows: list[Row], worker: Row) -> None:
 
 
 def finish(stats: Row, rows: list[Row]) -> None:
+    collect_worker(stats, rows, ROOT, FIELDS, validate)
+
+
+def collect_worker(stats: Row, rows: list[Row], root: Path, fields: list[str],
+                   check: Callable[[str, list[Row], Row], None]) -> None:
+    """Keep the whole attempt, park the request and never mix workers."""
     stage, run = stats["stage"], stats["run"]
-    folder = ROOT / "status"
+    folder = root / "status"
     partial = bool(stats["missing"] or stats["failed"])
     if not partial:
         worker = json.loads((folder / f"{run}-cs-{stage}.json").read_bytes())
         partial = bool(worker.get("stopped_for_upload"))
         if not partial:
-            validate(stage, rows, worker)
-    dest = folder / f"{run}-partial.csv" if partial else ROOT / f"{stage}.csv"
+            check(stage, rows, worker)
+    dest = folder / f"{run}-partial.csv" if partial else root / f"{stage}.csv"
     if dest.exists():
         raise ValueError("Cannot overwrite a worker")
     if rows:
-        sync(dest, table(FIELDS, rows), False)
+        sync(dest, table(fields, rows), False)
     stats.update(rows=len(rows), partial=partial)
     save(folder / f"{run}-request.json", stats)
     save(REQUEST, dict(status="exploratory", stage="park", case_ids=[], timeout=5,
                        minutes_before=stats["minutes_before"],
-                       note=f"Offline after exploratory run {run}. See cs221m_followups/jobs.csv for total usage."))
+                       note=f"Offline after exploratory run {run}. See {root.name}/jobs.csv for total usage."))
     print("Saved", len(rows), "observations. Partial:", partial)

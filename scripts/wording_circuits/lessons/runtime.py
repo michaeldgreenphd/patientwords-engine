@@ -181,21 +181,26 @@ def execute(stage: str, path: Path, stats: Row) -> None:
 
 
 def run_hosted(stage: str, path: Path, stats: Row, model_name: str,
-               measure: Callable[[str, Any, Any, Row], Iterator[Row]]) -> None:
+               measure: Callable[[str, Any, Any, Row], Iterator[Row]], *, native_base: bool = False,
+               checkpoint: Callable[[Row], bool] | None = None, expected_rows: int | None = None) -> None:
     """Use the original loaders and incremental status writer only in the hosted CPU scope."""
     import torch
 
     if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("EW_MEMORY_SCOPE") != "limited":
         raise ValueError("Expected a hosted worker with the memory group enabled")
     hf_id, pin = resolve_pinned_model(model_name)
+    packages = ["torch", "transformers", "accelerate"]
+    if not native_base:
+        packages.append("transformer-lens")
+    else:
+        stats.update(architecture=platform.machine(), threads=torch.get_num_threads())
     stats.update(model=hf_id, pinned=pin, dtype="bfloat16", python=platform.python_version(),
                  memory_scope=os.environ["EW_MEMORY_SCOPE"],
-                 versions={p: importlib.metadata.version(p) for p in
-                           ("torch", "transformers", "transformer-lens", "accelerate")})
+                 versions={p: importlib.metadata.version(p) for p in packages})
     start = time.perf_counter()
     save(path, stats)
     print("Loading", hf_id, pin, flush=True)
-    if model_name == MODEL:
+    if model_name == MODEL and not native_base:
         model = load_base("bfloat16")
         tokenizer, revision = model.tokenizer, model.resolved_revision
         if model.cfg.n_layers != 26 or model.cfg.n_heads != 8:
@@ -217,8 +222,14 @@ def run_hosted(stage: str, path: Path, stats: Row, model_name: str,
             stream.flush()
             stats["rows"] += 1
             stats["measurement_seconds"] = time.perf_counter() - start
+            # A checked group of replacements is already in memory. Flush every row above,
+            # then save its large metadata record and check the clock once per group.
+            if checkpoint is not None and not checkpoint(row):
+                continue
             save(path, stats)
             print(row["case"], row["arm"], "saved", stats["rows"], flush=True)
+            if stats["rows"] == expected_rows:
+                continue
             if stage == "restate" and stats["rows"] % dialogue.BATCH:
                 continue
             mean = stats["measurement_seconds"] / stats["rows"]

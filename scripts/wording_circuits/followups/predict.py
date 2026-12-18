@@ -120,7 +120,18 @@ def serial(model: Any, prompt: Prompt, variants: dict[str, Any]) -> list[Any]:
     return results
 
 
-def verify(model: Any, prompt: Prompt, variants: dict[str, Any], probs: Any, crosscheck: bool) -> tuple[float, list[Row]]:
+@dataclass(frozen=True)
+class Backend:
+    """Let the native decoder use exactly the same rejection, replay and readout rules."""
+
+    tokenizer: Any
+    packed: Callable[[Any, Prompt, dict[str, Any]], Any]
+    serial: Callable[[Any, Prompt, dict[str, Any]], list[Any]]
+    individual: Callable[[Any, Any, int, Any], Any]
+
+
+def verify(model: Any, prompt: Prompt, variants: dict[str, Any], probs: Any, crosscheck: bool,
+           backend: Backend | None = None) -> tuple[float, list[Row]]:
     """No readings leave this function until all requested comparisons succeed."""
     error = (probs[0] - prompt.probabilities).abs().max().item()
     require_exact(error)
@@ -128,7 +139,8 @@ def verify(model: Any, prompt: Prompt, variants: dict[str, Any], probs: Any, cro
     if crosscheck and variants:
         names = ["base", *variants]
         for name in dict.fromkeys((names[1], names[-1])):
-            ordinary = individual(model, prompt.tokens, prompt.layer, variants[name])
+            run = backend.individual if backend else individual
+            ordinary = run(model, prompt.tokens, prompt.layer, variants[name])
             delta = (probs[names.index(name)] - ordinary).abs().max().item()
             require_exact(delta)
             passed.append(dict(prompt=list(prompt.key), variant=name, error=delta))
@@ -136,26 +148,27 @@ def verify(model: Any, prompt: Prompt, variants: dict[str, Any], probs: Any, cro
 
 
 def batch(model: Any, prompt: Prompt, variants: dict[str, Any], ids: list[int],
-          checks: list[Row] | None = None, *, discarded: list[Row] | None = None) -> list[Row]:
+          checks: list[Row] | None = None, *, discarded: list[Row] | None = None,
+          backend: Backend | None = None) -> list[Row]:
     """Discard every member of a failed batch. An inexact individual replay stops the worker."""
-    probs = packed(model, prompt, variants)
+    probs = (backend.packed if backend else packed)(model, prompt, variants)
     try:
-        error, passed = verify(model, prompt, variants, probs, checks is not None)
+        error, passed = verify(model, prompt, variants, probs, checks is not None, backend)
     except Mismatch as exc:
         if discarded is None or not math.isfinite(exc.error):
             raise
         note = dict(prompt=list(prompt.key), variants=list(variants), rejected_error=exc.error)
         discarded.append(note)
         del probs
-        probs = serial(model, prompt, variants)
-        error, passed = verify(model, prompt, variants, probs, True)
+        probs = (backend.serial if backend else serial)(model, prompt, variants)
+        error, passed = verify(model, prompt, variants, probs, True, backend)
         note.update(serial_checks=passed, serial_zero=error)
     if checks is not None:
         checks.extend(passed)
     names = ["base", *variants]
     result = []
     for name, values in zip(names, probs, strict=True):
-        info = states.label(model.tokenizer, values, ids)
+        info = states.label(backend.tokenizer if backend else model.tokenizer, values, ids)
         result.append(dict(case=prompt.key[0], arm=prompt.key[1], variant=name, layer=prompt.layer,
                            position=prompt.position, self_error=error, leader_id=int(values.argmax().item()),
                            detail=compact({}), **info))

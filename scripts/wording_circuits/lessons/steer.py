@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 from collections.abc import Iterator
+from dataclasses import replace
 from typing import Any
 
 from .. import Row, cases
@@ -71,20 +72,24 @@ def apply(model: Any, tokens: Any, layer: int, position: int, vector: Any, stren
     return logits
 
 
-def check_method(model: Any, tokenizer: Any, pending: list[tuple[str, str]], prior: list[Row]) -> Iterator[Row]:
+def check_method(model: Any, tokenizer: Any, pending: list[tuple[str, str]], prior: list[Row],
+                 *, native: bool = False) -> Iterator[Row]:
     import torch
 
     bank = cases()
     differences = []
     for frame in frames("train"):
-        a, b = calibration.capture(model, tokenizer, bank["D15"], frame, 0, False)
+        a, b = calibration.capture(model, tokenizer, bank["D15"], frame, 0, native)
         differences.append(a.vector.float() - b.vector.float())
     vector = torch.stack(differences).mean(0)
     random, meta = compare_vectors(vector, prior)
     for cid, arm in pending:
-        a, b = calibration.capture(model, tokenizer, bank[cid], int(arm), 0, False)
+        a, b = calibration.capture(model, tokenizer, bank[cid], int(arm), 0, native)
 
         def read(vec: Any, strength: float) -> Any:
+            if native:
+                changed = (b.vector.float() + strength * vec).to(b.vector.dtype)
+                return calibration.native_call(model, b.tokens, 0, b.position, replace(b, vector=changed))[0]
             return output(apply(model, b.tokens, 0, b.position, vec, strength))
 
         error = (read(vector, 0).exp() - b.logp.exp()).abs().max().item()
