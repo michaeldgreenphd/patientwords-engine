@@ -59,17 +59,23 @@ def charges(block: list[Row], spec: Row, seen: set[str]) -> int:
     limits = {"plan": 5, **dict.fromkeys(workers, spec["timeout"]), "collect": 15}
     if spec["minutes_before"] + sum(limits.values()) > design.BUDGET:
         raise ValueError("Request exceeds available runner minutes")
+    if block[0]["outcome"] == "failure":
+        # A checkout failure precedes even the expansion of the matrix. GitHub lists
+        # one skipped measure step and a skipped collector. Neither reserves a new run.
+        if [j["outcome"] for j in block] != ["failure", "skipped", "skipped"]:
+            raise ValueError("Unexpected jobs after a failed plan")
+        limits = {"plan": 5, "measure": len(workers) * spec["timeout"], "collect": 15}
     if [j["label"] for j in block] != list(limits):
         raise ValueError("Missing, duplicated or unexpected job")
     total = 0
     for job in block:
         label = job["label"]
         role = "worker" if label in workers else label
-        cost = elapsed(job["started"], job["finished"])
+        cost = 0 if job["outcome"] == "skipped" else elapsed(job["started"], job["finished"])
         if (job["role"] != role or job["status"] != "exploratory" or job["stage"] != spec["stage"]
                 or job["job"] in seen or not job["job"].isdigit() or job["run"] != block[0]["run"]
                 or int(job["requested"]) != limits[label] or int(job["used"]) != cost or cost < 0
-                or (role != "worker" and job["outcome"] != "success")
+                or (block[0]["outcome"] == "success" and role != "worker" and job["outcome"] != "success")
                 or (role == "worker" and spec["estimate_minutes"] is not None
                     and int(job["estimate"]) != spec["estimate_minutes"])):
             raise ValueError("Invalid job, estimate or elapsed minutes")
@@ -129,12 +135,19 @@ def check_index() -> History:
         expected.add(f"{run}-request.json")
         if (any(req[k] != v for k, v in spec.items()) or req["run"] != run
                 or not re.fullmatch("[0-9a-f]{40}", req["commit"])
-                or req["partial"] != bool(req["failed"] or req["missing"])
+                or req["partial"] != bool(req["failed"] or req["missing"] or req.get("setup_failed"))
                 or not set(req["failed"] + req["missing"]) <= set(req["workers"])
                 or set(req["failed"]) & set(req["missing"])
                 or set(req["counts"]) != set(req["workers"]) or req["rows"] != sum(req["counts"].values())):
             raise ValueError("Unexpected request, order, coverage or reservation")
         history.used += charges(block, spec, seen)
+        if block[0]["outcome"] != "success":
+            if (not req.get("setup_failed") or req["rows"] or req["missing"] or req["failed"]
+                    or any(j["outcome"] != "skipped" for j in block[1:])):
+                raise ValueError("Expected only a failed setup and the skipped dependent jobs")
+            continue
+        if req.get("setup_failed"):
+            raise ValueError("Cannot exclude a run that started")
         if spec["stage"] == "replies":
             history.study = spec
         for job in block[1:-1]:

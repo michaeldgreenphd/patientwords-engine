@@ -134,3 +134,17 @@ def test_measurement_checkout_includes_the_frozen_plan_and_prior_evidence() -> N
         assert {"data/exploratory/cs221m_bridge", "data/exploratory/cs221m_replies",
                 "docs/exploratory/cs221m_replies"} <= set(paths)
         assert not checkout["with"]["persist-credentials"]
+
+
+def test_a_failed_planning_checkout_charges_elapsed_time_and_no_worker_minutes() -> None:
+    spec = design.config(0)
+    block = []
+    for i, (label, limit) in enumerate([("plan", 5), ("measure", 60), ("collect", 15)]):
+        block.append(dict(stage="timing", run="530", label=label, role=label, job=str(i),
+                          status="exploratory", requested=limit, used=0 if i else 1,
+                          outcome="skipped" if i else "failure", started="2026-12-18T01:00:00Z",
+                          finished="2026-12-18T01:00:20Z"))
+    assert audit.charges(block, spec, set()) == 1
+    block[1]["outcome"] = "failure"
+    with pytest.raises(ValueError):
+        audit.charges(block, spec, set())
