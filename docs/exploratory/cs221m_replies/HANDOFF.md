@@ -192,7 +192,15 @@ This draft follows the owner's requested base `astra/cs221m-bridge` at `aa35f5d9
 
 I checked the batch stop and the edits with synthetic token numbers and an untrained decoder using the worker libraries. This software check needed no checkpoint or prompt text. All measured replies came from standard GitHub Actions Arm CPUs. The model used bfloat16 at revision `299a8560bedf22ed1c72a8a11e7dce4a7f9f51f8`.
 
-I will add the local verification results here after the complete suite finishes.
+I read all eight unchanged clinical openings before inspecting the other labels. The three matches were in S1, S2 and S3. In S4 through S8 the second sentence was a disclaimer. A separate offline check using the downloaded rows and the frozen list reproduced all 240 labels, the paired changes, the clinical count, the decision and the 24 runner minutes. Every study question stayed on one worker across all five conditions. All 2,304 fitted components agreed exactly. Each seed produced the same direction on both study workers.
+
+All 27 new tests passed. The focused run passed 360 tests and skipped three workflows with no push event. The seven quick test files passed 125 tests. Ruff, Actionlint, the whitespace checks and offline regeneration passed. I checked all 31 local links and their anchors. The scan of all 48 changed files found no matches for any of the 183 sealed phrases, without exemptions.
+
+The full local suite passed 8,747 tests with 32 skips and no failures in 1,184.37 seconds. I ran it on `74ed3f78` with Python 3.12.14, the companion checkout and Chromium. Only these verification notes changed afterwards. Of the skips, 14 need ICA Lens and torch, four need Inspect and four need PyArrow. Two refer to an older site payload and one to the original bundle inputs. One expects a workflow that has yet to land. Three are for an unscored measure and three are for workflows without a push trigger.
+
+All 70 paired tests passed against the read-only site checkout at `202492346b76bde82170c7bcf13df2bde14d07c1`. Its scenario data still has SHA-256 `b75735997140e1947f3af476c770e6d071d06c30521d0dd0aa4b1d773a2a918d`. The methods page, technical page and claims do not consume these results. The contract check reported no errors or warnings. It repeated the [earlier notes](../cs221m_bridge/HANDOFF.md#verification) about six stale advice records, 1,768 of 13,692 rows without a published scenario and the D3 exception for a send record. All registered claims matched. The paired scan checked 1,541 files for 183 sealed phrases. Five files had only previously allowed matches. Chromium checked 23 pages with no failures.
+
+The archive check reads the original GitHub downloads. For each receipt in the table above, save the corresponding ZIP file as `cs221m-<artifact>.zip`, using the numeric `artifact` in the receipt. The `--archives` argument points to the folder containing those three files.
 
 ### Checks run from the engine root
 
