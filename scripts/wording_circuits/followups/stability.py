@@ -90,6 +90,8 @@ def score(reads: Reads, fit: str) -> Row:
     other = mean(reads.change(k, fit) for k in BOTH if k[1] != "clinical")
     return dict(fit=fit, half=half, wins=wins, controls=controls, references=refs, details=details,
                 omitted=sum(r["recovered"] is None for r in details), test_mean=rise, control_mean=other,
+                losses=[dict(case=k[0], arm=k[1], change=reads.change(k, fit)) for k in BOTH + REFERENCES
+                        if reads.change(k, fit) <= -0.05],
                 contrast=rise - other, passed=half >= 9 and wins >= 9 and steady)
 
 

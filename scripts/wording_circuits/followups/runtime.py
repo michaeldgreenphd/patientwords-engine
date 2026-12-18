@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
@@ -20,11 +21,11 @@ from ..lessons.runtime import elapsed, run_hosted
 from ..readout import compact
 from ..request import OVERHEAD
 from ..worker import save
-from . import CASES, LAYER, ROOT, SEEDS, existing, predict, stability
+from . import CASES, LAYER, ROOT, SEEDS, existing, midpoint, predict, release, stability
 
 BRANCH = "astra/cs221m-followups"
 BUDGET = 250
-LIMITS = {"stability": 85}
+LIMITS = {"stability": 85, "midpoint": 65}
 LABELS = "leader_id leader in_group tie mass starts".split()
 FIELDS = COMMON + "variant layer position self_error detail".split() + LABELS
 
@@ -105,12 +106,21 @@ def measurements(stage: str, model: Any, tokenizer: Any, stats: Row) -> Iterator
     stats.update(token_ids=ids, seeds=list(SEEDS))
     if stage == "stability":
         yield from stability.measure(model, ids, stats)
+    elif stage == "midpoint":
+        yield from midpoint.measure(model, ids, stats)
     else:
         raise ValueError("No registered measurement")
 
 
 def execute(stage: str, path: Path, stats: Row) -> None:
     run_hosted(stage, path, stats, MODEL, measurements)
+    if stage == "midpoint" and time.time() + 60 < int(os.environ["STOP_INFERENCE_AT"]):
+        # Bind the next plan to the file hash without loading its arrays in this test.
+        try:
+            stats["next_release"] = release.lookup()
+        except Exception as exc:
+            # A metadata error cannot delete or invalidate a completed midpoint test.
+            stats["metadata_error"] = type(exc).__name__
 
 
 def validate(stage: str, rows: list[Row], worker: Row) -> None:
@@ -135,10 +145,17 @@ def validate(stage: str, rows: list[Row], worker: Row) -> None:
     if stage == "stability":
         stability.check_vectors(worker)
         order = stability.ordered()
+    elif stage == "midpoint":
+        midpoint.check_vectors(worker)
+        order = midpoint.ordered()
     else:
         raise ValueError("Unknown follow-up")
     if [(r["case"], r["arm"], r["variant"]) for r in body] != order:
         raise ValueError("Incomplete, duplicated or unordered observations")
+    prompt = list(order[0][:2])
+    variants = [v for c, a, v in order if [c, a] == prompt and v != "base"]
+    if worker["checks"] != [dict(prompt=prompt, variant=v, error=0.0) for v in (variants[0], variants[-1])]:
+        raise ValueError("Both changed predictions must match individual interventions")
     positions = {}
     for r in body:
         predict.check_read(r, ids)
