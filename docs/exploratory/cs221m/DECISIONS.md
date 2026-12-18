@@ -177,3 +177,9 @@ I kept the training choice at layer 17. The unmodified probability sums from the
 ### After the direction comparison
 
 The full-strength direction missed its primary count. I report the stronger result as a secondary observation. I kept the original scale and the same warning rule for controls. Several control leaders changed within the group, which an exit count would miss. The zero-strength check compares two passes in the same worker. Earlier workers provide a separate reproducibility check. Agreement in the first comparison does not imply exact agreement in the second.
+
+### After the reconstruction test
+
+The fraction of variation explained was negative in cases and controls. Even exact agreement on every leading word cannot clear that requirement. I stopped at the fit test. The worker did not store dictionary entry numbers and I requested no individual entry. I also compared the direction of each clinical minus everyday probability difference before and after rebuilding both states. This descriptive comparison changes no threshold.
+
+The collector parked the final request. Its `minutes_before` field records the charge before the final run. The [ledger](../../../data/exploratory/cs221m/jobs.csv) includes the last three jobs and is the source for the closing total.

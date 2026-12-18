@@ -313,3 +313,49 @@ def pathways() -> str:
     arrow(242, 545, 408, 545, "Untested", MUTED)
     arrow(672, 545, 819, 545, "Untested", MUTED)
     return f.svg()
+
+
+def reconstructed(rows: list[dict]) -> str:
+    """Give example leaders and the amount of variation retained in each group."""
+    from ..emergency import CASES, CONTROLS
+    from .comparisons import index
+    from .scope import summarize
+
+    values = index(rows)
+    layer = rows[0]["layer"]
+    f = Figure("What survives reconstruction?",
+               "Leading words and group probabilities on S2 and C4 at the last prompt position. "
+               "The lower rows compare the fit on all selected prompts and controls.", 724)
+    f.text(25, 86, f"Gemma · Layer {layer} · Leading word and combined group probability", 24, MUTED)
+    columns = ((209, "base", "Original", INK), (535, "rebuilt", "Rebuilt", NEW))
+    f.text(25, 143, "Prompt", 24, bold=True)
+    for x, _, label, color in columns:
+        f.text(x, 143, label, 24, color, bold=True)
+    f.text(1040, 143, "Change", 24, INK, "end", bold=True)
+    for j, k in enumerate((("S2", "clinical"), ("S2", "N1"), ("C4", "clinical"), ("C4", "O1"))):
+        r = values[k]
+        y = 191 + j * 58
+        f.text(25, y, " ".join(k), 22, mono=True)
+        for x, mark, _, color in columns:
+            leader = r[f"{mark}_leader"].strip()
+            p = float(r[f"{mark}_mass"])
+            f.text(x, y, leader, 23, color, mono=True)
+            f.text(x+249, y, f"{p:.3f}", 23, color, "end", mono=True)
+            f.line(x, y+13, x+249, y+13)
+            f.line(x, y+13, x+249*p, y+13, color, 5)
+        delta = float(r["rebuilt_mass"]) - float(r["base_mass"])
+        f.text(1040, y, f"{delta:+.3f}", 23, INK, "end", mono=True)
+    f.text(25, 445, "What changed across all prompts?", 26, bold=True)
+    for x, title in ((425, "Fraction explained"), (740, "Same group"), (1040, "Median movement")):
+        f.text(x, 497, title, 22, MUTED, "end", bold=True)
+    for i, (label, pool) in enumerate((("Selected", CASES), ("Controls", CONTROLS))):
+        metrics = summarize(rows, pool)
+        y = 543 + i * 48
+        fraction = metrics["fraction"]
+        f.text(25, y, label, 24, bold=True)
+        f.text(425, y, "undefined" if fraction is None else f"{fraction:.3f}", 24, INK, "end", mono=True)
+        f.text(740, y, f"{metrics['unchanged']}/{metrics['n']}", 24, INK, "end", mono=True)
+        f.text(1040, y, f"{metrics['drift']:.4f}", 24, INK, "end", mono=True)
+    f.text(25, 650, "The fraction compares reconstruction with using the mean state for every prompt.", 21, MUTED)
+    f.text(25, 688, "Movement is the absolute change in group probability. The leading word can change too.", 21, MUTED)
+    return f.svg()

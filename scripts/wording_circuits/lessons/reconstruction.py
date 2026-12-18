@@ -46,6 +46,22 @@ def calibration_summary() -> dict[str, str]:
                 version=rows[0]["dictionary_revision"], dictionary_hash=rows[0]["dictionary_sha256"])
 
 
+def wording_changes(rows: list[Row]) -> str:
+    """Contrast the wordings before and after replacing both states, with shared references."""
+    cases = index(rows)
+    table = []
+    for name, pool in (("Selected", emergency.CASES), ("Control", emergency.CONTROLS)):
+        pairs = [(cases[r["case"], "clinical"], r)
+                 for r in rows if r["case"] in pool and r["arm"] != "clinical"]
+        for label, prefix in (("Original", "base"), ("Rebuilt", "rebuilt")):
+            diffs = [float(a[f"{prefix}_mass"]) - float(b[f"{prefix}_mass"]) for a, b in pairs]
+            switches = [int(a[f"{prefix}_group"]) - int(b[f"{prefix}_group"]) for a, b in pairs]
+            changed = sum(a[f"{prefix}_leader"] != b[f"{prefix}_leader"] for a, b in pairs)
+            table.append(f"| {name} | {label} | {len(pairs)} | {historical.triad(diffs)} | {changed} | "
+                         f"{switches.count(1)} | {switches.count(-1)} |")
+    return "\n".join(table)
+
+
 def fit() -> dict[str, str]:
     result = calibration_summary()
     rows = enabled("scope_fit")
@@ -61,7 +77,23 @@ def fit() -> dict[str, str]:
         changes.append(f"| {label} | {stats['signs']} | {stats['words']}/{n} | {stats['entries']} | "
                        f"{stats['exits']} | {stats['big_up']} | {stats['big_down']} | {stats['stable']} |")
         result[label + "_fit"] = fraction
+        result[label + "_ratio"] = "undefined" if frac is None else f"{1 - frac:.3f}"
+        result[label + "_kept"] = f"{n - stats['words']}/{n}"
+        result[label + "_signs"] = stats["signs"]
+        result[label + "_drift"] = f"{stats['drift']:.4f}"
     examples = index(rows)
+    old = index(emergency.load("stage1"))
+    changed = [f"{cid} {arm}" for (cid, arm), r in examples.items() if old[cid, arm]["leader"] != r["base_leader"]]
+    result["different"] = historical.ids(changed)
+    switches = []
+    for (cid, arm), r in examples.items():
+        if arm == "clinical":
+            continue
+        a = examples[cid, "clinical"]
+        before, after = (float(a[k]) - float(r[k]) for k in ("base_mass", "rebuilt_mass"))
+        if before * after < 0:
+            switches.append(f"{cid} {arm} ({before:+.4f} to {after:+.4f})")
+    result["switches"] = historical.ids(switches)
     for arm in ("clinical", "N1"):
         sample = examples["S2", arm]
         for k in ("active", "layer", "position"):
@@ -70,5 +102,6 @@ def fit() -> dict[str, str]:
             result[f"{arm}_{k}"] = f"{float(sample[k]):.4f}"
         for k in ("base_leader", "rebuilt_leader"):
             result[f"{arm}_{k}"] = historical.top(sample[k])
-    return dict(result, fit_table="\n".join(lines), changes="\n".join(changes),
+    return dict(result, wording_changes=wording_changes(rows),
+                fit_table="\n".join(lines), changes="\n".join(changes),
                 decision="passed" if scope.usable(rows) else "failed")

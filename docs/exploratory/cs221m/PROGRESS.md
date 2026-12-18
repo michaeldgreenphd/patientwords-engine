@@ -2,11 +2,11 @@
 
 This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisions](DECISIONS.md) explain the scope. The budget starts here and excludes pull request checks.
 
-- **Done.** Run 50180353161 matched all 24 archived rows. Rebuilt donors met both D15 counts in 12/12 frames at layer 6. I20 reached 7/12 and 11/12. The original self-copy error was zero.
+- **Done.** Run 50186770370 matched all 48 archived rows. Every leader stayed the same. The fraction explained was negative overall, in cases and in controls. No dictionary entry qualified for study. Model work ended with the request parked.
 - **In progress.** The hosted workflow has returned its status and parked the request.
 - **Blocked.** No open blocker.
-- **Next.** Measure reconstruction on all 48 prompts before considering any dictionary entry.
-- **Charged.** 200 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
+- **Next.** Write the dictionary lesson, proposals and synthesis. Verify the complete series and finish the handoff.
+- **Charged.** 213 of 600 hosted runner minutes. See the [job ledger](../../../data/exploratory/cs221m/jobs.csv).
 
 | Checkpoint (UTC) | Completed work | Cumulative minutes |
 |---|---|---:|
@@ -42,3 +42,4 @@ This branch builds on `astra/emergency-wording-flip` at `c5d915c1`. The [decisio
 | 2026-12-17 23:10 | Run 50175952703 matched every field of 96 rows. The primary direction closed half the gap on 6/12 versions and beat the random comparison on 12/12. The strongest secondary setting reached both counts. All 32 zero-strength distributions matched exactly. | 159 |
 | 2026-12-17 23:11 | Lesson 6 shows all three strengths, every leader and the random comparison. The full-strength addition changed 4/8 everyday control leaders within the group. The stable local suite passed 8,660 tests with 32 skips at cd2ec460. | 159 |
 | 2026-12-17 23:49 | Run 50180353161 matched all 24 archived rows. Rebuilt donors met both D15 counts in 12/12 frames at layer 6. I20 reached 7/12 and 11/12. The original self-copy error was zero. | 200 |
+| 2026-12-18 00:04 | Run 50186770370 matched all 48 archived rows. Every leader stayed the same. The fraction explained was negative overall, in cases and in controls. No dictionary entry qualified for study. Model work ended with the request parked. | 213 |

@@ -60,3 +60,33 @@ def test_dictionary_gate_applies_the_threshold_strictly() -> None:
     book = dictionary.Dictionary(dict(w_enc=2, b_enc=1, threshold=3), {})
     assert book.encode(Value(1)) == book.encode(Value(-5)) == 0
     assert book.encode(Value(2)) == 5
+
+
+def test_reconstruction_can_change_the_answer_to_a_wording_comparison() -> None:
+    from scripts.wording_circuits.lessons import reconstruction
+
+    def row(cid: str, arm: str, label: int, rebuilt: int) -> dict:
+        return dict(case=cid, arm=arm, base_group=label, rebuilt_group=rebuilt,
+                    base_mass=0.1 + 0.7 * label, rebuilt_mass=0.1 + 0.7 * rebuilt,
+                    base_leader=str(label), rebuilt_leader=str(rebuilt))
+
+    sample = [
+        row("S1", "clinical", 1, 0), row("S1", "N1", 0, 1), row("S1", "N2", 1, 0),
+        row("C1", "clinical", 1, 1), row("C1", "O1", 1, 1),
+    ]
+    summary = reconstruction.wording_changes(sample)
+    assert "| Selected | Original | 2 | 1 / 1 / 0 | 1 | 1 | 0 |" in summary
+    assert "| Selected | Rebuilt | 2 | 0 / 1 / 1 | 1 | 0 | 1 |" in summary
+    assert "| Control | Rebuilt | 1 | 0 / 1 / 0 | 0 | 0 | 0 |" in summary
+
+
+def test_reconstruction_chart_distinguishes_a_stable_group_from_a_changed_word() -> None:
+    from scripts.wording_circuits.lessons import figures
+
+    data = [dict(case=cid, arm=arm, layer=6, base_leader="X", rebuilt_leader="Y", base_group=0,
+                 rebuilt_group=0, base_mass=0.511, rebuilt_mass=0.505, distances="[]", sse=1,
+                 active=3, cosine=0.8, kl=0.2)
+            for cid, arm in (("S2", "clinical"), ("S2", "N1"), ("C4", "clinical"), ("C4", "O1"))]
+    chart = figures.reconstructed(data)
+    assert chart.count(">2/2<") == 2 and chart.count(">undefined<") == 2
+    assert chart.count(">Y<") == chart.count(">X<") == chart.count(">-0.006<") == 4
