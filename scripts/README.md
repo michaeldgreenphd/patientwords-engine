@@ -15,6 +15,7 @@ The order in which a case passes through these scripts is in the
 
 The packages under `scripts/` are not indexed here:
 
+- `scripts/wording_circuits/weekend/` checks exploratory advice windows, steering and barrier comparisons on hosted CPUs.
 - `scripts/wording_circuits/openings/` runs the exploratory two-sentence reply test and checks its scores, archives and runner time.
 - `scripts/wording_circuits/bridge/` tests how exploratory wording edits change full replies and how much of a probability gap several directions can close.
 - `scripts/wording_circuits/followups/` runs and checks the three exploratory CS 221M follow-ups on the frozen prompts.
