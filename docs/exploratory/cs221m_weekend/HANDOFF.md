@@ -538,12 +538,21 @@ I kept the site checkout at `202492346b76bde82170c7bcf13df2bde14d07c1`. Its `dat
 | B | `f4be942605` | 8766 | 32 | 992.52 | 379 | 3 | 33.94 |
 | C | `d86490a014` | 8773 | 32 | 950.95 | 386 | 3 | 27.69 |
 | D | `12f03f7dc5` | 8781 | 32 | 1008.46 | 394 | 3 | 33.56 |
+| E | `61e5f8d0b1` | 8786 | 32 | 1035.40 | 399 | 3 | 39.56 |
 
 The seven-file quick check passed 125 tests. Ruff, actionlint, whitespace, local links and report regeneration passed. A focused check caught a stale Stage A page while I was editing its interpretation. I regenerated it and reran the checks on the fixed files. The three focused skips are workflows with no push trigger. The first full C run stopped when prior temporary checkouts filled the test filesystem. Pytest reported 871 failures and 214 errors before stopping. I cleared the temporary test directories that I created and ran the full suite again at the same commit with automatic temporary cleanup.
 
-The full suite’s 32 skips matched #217. They cover unavailable optional packages, older snapshot comparisons, an unlanded workflow, inapplicable study checks and the three workflows without a push trigger.
+The same 32 tests skipped in each full run. Fourteen need `icalens` with `torch`, two need `inspect_petri`, two need `inspect_ai` and four need `pyarrow`. Two contract tests and one bundle check target an older site snapshot. Three checks concern a label the underlying study does not judge. One needs a workflow that has yet to land. Three check for a push trigger on workflows that have none.
 
-The paired suite passed 70 tests. The contract check reported zero errors and zero warnings. All claims matched their sources. The site seal scan passed and all 23 pages opened in Chromium. The contract still reports six older advice records as stale, 1,768 of 13,692 rows without a published match and an unrecorded send covered by the existing D3 waiver. None of these records changed here.
+I ran the paired suite at A and again at E. All 70 tests passed both times. The contract check reported zero errors and zero warnings. All claims matched their sources. The site seal scan passed and all 23 pages opened in Chromium. The contract still reports six older advice records as stale, 1,768 of 13,692 rows without a published match and an unrecorded send covered by the existing D3 waiver. None of these records changed here.
+
+### What can be reproduced offline?
+
+All five request commits changed only the request file. The parent of each contains the matching plan and earlier results. The 11 downloads contain 4,180 raw rows, comprising 4,048 Gemma replies and 132 preliminary checks. Each checked archive has its GitHub identifier and hash in the receipt linked above. The 12 Qwen checks are included even though that worker produced no replies.
+
+The report check reads the committed tables and worker files. The separate download check below reads each original ZIP named `cs221m-<artifact id>.zip` from a local directory. The history check needs the full branch history. These checks use no model and contact no model service. The temporary paths in the command record describe this checkout.
+
+The site comparison used the existing published files. Neither the methods page nor the technical index reads the experimental results. No public quantity changed, so I did not rebuild or republish the site.
 
 ### Checks run from the engine root
 
