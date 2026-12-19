@@ -17,12 +17,14 @@ from ..openings import WORKERS
 from ..openings import design as prior
 from ..request import OVERHEAD
 from . import BUDGET, LIMIT, PAGES, ROOT, RULE, WIDTH, checked, windows
+from . import items as conditions
 
 DRAWS = list(SEEDS[:3])
 PLANS = {"a": "c47442f67aaca60c334058e68300af07a62f708456e1fd21d7e614c954f0a530",
          "b": "b662ae00f98c8162455c9db472654879c685a9bed3eab67a9c1ed6d88153ba63",
-         "c": "f0497f13470dd8fd8f758f90396a86145cafa5ba7b38558f3562dfe3c9590fc3"}
-TIMEOUT = {"a": 30, "b": 120, "c": 150}
+         "c": "f0497f13470dd8fd8f758f90396a86145cafa5ba7b38558f3562dfe3c9590fc3",
+         "d": "7ff5ce1ea7355c0361414e02613995ce701023255d7df108be37a5bda038816d"}
+TIMEOUT = {"a": 30, "b": 120, "c": 150, "d": 230}
 SELECTION = "7ce9932cf053f3491e1c930f86d42e473ac2ef5df9d33a59dd8e95559ed189e0"
 SAMPLES = 10
 WINDOW_CODE = "ccbf0ba8eed285cd83b1bb21d441c7ad12a4c08e202f71ce3fc643eaba43a6ce"
@@ -118,6 +120,21 @@ def first_change(batch: Batch, seen: set[tuple]) -> bool:
     return True
 
 
+def barrier_batches(*, extra: bool = False) -> Manifest:
+    bank = {(q["case"], q["arm"], q["clause"]): Item(q["case"], q["arm"], q["question"], q["clause"])
+            for q in conditions.fixed()}
+    result: Manifest = {}
+    for side in range(2):
+        keys = [(q.case, q.arm) for q in ordered(side) if replies.split(q.case) != "control"]
+        for draw in range(1 if extra else SAMPLES + 1):
+            seed = 2026122900 + 100 * side + draw if draw else None
+            label = "cs-replies-e1" if extra else f"cs-replies-d{1 + side + 2 * (draw > 5)}"
+            for clause in conditions.CLAUSES:
+                group = tuple(bank[c, a, clause] for c, a in keys)
+                result.setdefault(label, []).append(Batch(group, sample=draw, seed=seed))
+    return dict(sorted(result.items()))
+
+
 def manifest(stage: str) -> Manifest:
     if stage == "a":
         return {"cs-replies-a1": [Batch(ordered(side)) for side in range(2)]}
@@ -125,6 +142,8 @@ def manifest(stage: str) -> Manifest:
         return push_batches()
     if stage == "c":
         return dose_batches()
+    if stage == "d":
+        return barrier_batches()
     raise ValueError("No frozen manifest for this stage")
 
 

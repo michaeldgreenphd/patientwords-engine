@@ -14,7 +14,7 @@ from ..emergency.replies import unescape
 from ..followups import runtime as prior
 from ..lessons import FROZEN, steer
 from ..openings import design as fit_check
-from . import LIMIT, RULE, design, generate, record
+from . import LIMIT, RULE, design, generate, matching, record
 
 
 def fit(worker: Row, config: Row) -> None:
@@ -75,6 +75,9 @@ def validate_location(row: Row, v: design.Item, batch: design.Batch, width: int)
 
 
 def batches(worker: Row, rows: list[Row], manifest: list[design.Batch]) -> None:
+    if worker.get("stage") == "d":
+        if worker["length_check"] != matching.validate(worker["markers"], manifest, require_equal=True):
+            raise ValueError("Wrong length check")
     if len(rows) != sum(len(b.items) for b in manifest) or len(worker["batches"]) != len(manifest):
         raise ValueError("Incomplete worker")
     checked: set[tuple] = set()
@@ -95,6 +98,8 @@ def batches(worker: Row, rows: list[Row], manifest: list[design.Batch]) -> None:
         for j, (v, row) in enumerate(zip(batch.items, chunk, strict=True)):
             fields = dict(case=v.case, arm=v.arm, clause=v.clause, split=replies.split(v.case), batch=i, row=j,
                           question=v.question, **meta)
+            if "markers" in worker and worker["markers"][matching.key(v)]["length"] != int(row["input_length"]):
+                raise ValueError("Prompt length changed after token check")
             validate_location(row, v, batch, stats["padded_input"])
             if (any(row[k] != str(val) for k, val in fields.items()) or int(row["input_length"]) <= 0
                     or float(row["self_error"]) != 0 or any(row[k] for k in prior.LABELS)):

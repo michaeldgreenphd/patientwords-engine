@@ -10,7 +10,7 @@ from .. import Row
 from ..emergency import digest, sync
 from ..followups import runtime as previous
 from ..followups.report import method
-from . import PAGES, ROOT, RULE, STAGES, STATUS, audit, design, dose, dose_page, jobs, pages, plot, push, push_page, raw, record, scoring
+from . import PAGES, ROOT, RULE, STAGES, STATUS, audit, barrier_page, barriers, design, dose, dose_page, jobs, pages, plot, push, push_page, raw, record, scoring
 
 HANDOFF = PAGES / "HANDOFF.md"
 SEPARATOR = "## Verification\n"
@@ -57,6 +57,11 @@ def outputs(h: audit.History, stage: str, files: dict[Path, str]) -> Row:
         result, labels = dose.result(rows, h.rows("b"))
         files[ROOT / "figures" / "dose.svg"] = plot.chart(result)
         page = dose_page.page(dict(result, replies=len(rows)))
+    elif stage in ("d", "e"):
+        result, labels = barriers.result(rows, extra=stage == "e")
+        result["token_checks"] = {k: record(h.accepted[k], k)["length_check"] for k in sorted(h.workers(stage))}
+        readings = dict(result, replies=len(rows), workers=source(h, stage)["workers"])
+        page = barrier_page.page(readings)
     else:
         raise ValueError("Unknown completed stage")
     body = dict(**source(h, stage), replies=len(rows), **result)
@@ -83,7 +88,16 @@ def handoff(results: dict[str, Row], h: audit.History) -> str:
         summary.append(f"- **[C · Strength and site](test_c.md)** {dose_page.line(c)}")
         sections.extend(["## What did each strength do?", dose_page.strength_table(c),
                          "### Did the earlier, wider edit help?", dose_page.site_table(c)])
+    if "d" in results:
+        d = results["d"]
+        summary.append(f"- **[D · Barriers](test_d.md)** {barrier_page.line(d)}")
+        sections.extend(["## What changed with barriers in sampled replies?", barrier_page.summary(d),
+                         "### Which sampled replies mentioned access?", barrier_page.access(d),
+                         "### What did greedy replies show?", barrier_page.table(d["greedy"]),
+                         "### Which greedy replies mentioned access?", barrier_page.mentions(d["greedy"])])
     quotes = ["## What did the model actually write?", "### Both unchanged S4 replies", pages.screen_quotes(screen)]
+    if "d" in results:
+        quotes.extend(["### The ten planned greedy windows from D", barrier_page.quotes(results["d"])])
     todo = ", ".join(k.upper() for k in STAGES if k not in results)
     notes = HANDOFF.read_text(encoding="utf-8").partition(SEPARATOR)[2].strip() if HANDOFF.exists() else ""
     status = (f"Stages {todo} have yet to be reported." if todo else "All five stages are accounted for.")

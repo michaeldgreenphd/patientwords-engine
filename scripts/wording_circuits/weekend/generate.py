@@ -20,7 +20,7 @@ from ..openings import design as fit_check
 from ..openings.generate import endings
 from ..readout import compact
 from ..request import request
-from . import LIMIT, RULE, design, record, site
+from . import LIMIT, RULE, design, matching, record, site
 
 EXTRA = [*replies.FIELDS, *"clause batch row strength sample seed temperature top_p top_k stop".split()]
 FIELDS = [*prior.FIELDS, *EXTRA, "worker"]
@@ -62,12 +62,23 @@ def decoding(batch: design.Batch) -> Row:
 def decode(model: Any, tokenizer: Any, stats: Row, vectors: Row, batches: list[design.Batch]) -> Iterator[Row]:
     import torch
 
+    if stats["stage"] == "d":
+        def formatted(question: str) -> str:
+            return tokenizer.apply_chat_template([{"role": "user", "content": question}],
+                                                 tokenize=False, add_generation_prompt=True)
+
+        markers = matching.prepare(tokenizer, batches, formatted)
+        stats["markers"] = markers
+        stats["length_check"] = matching.validate(markers, batches, require_equal=True)
+        print("Checked the planned insertions", stats["length_check"], flush=True)
     tokens = endings(model, tokenizer, stats)
     stats["batches"] = []
     checked: set[tuple] = set()
     earlier = site.fit(model, tokenizer, stats) if stats["stage"] == "c" else {}
     for i, batch in enumerate(batches):
         encoded = original.encode(tokenizer, [v.question for v in batch.items])
+        if "markers" in stats:
+            matching.exact(stats["markers"], encoded, batch)
         start = encoded["input_ids"].shape[1]
         if start + LIMIT > model.config.max_position_embeddings:
             raise ValueError("Unexpected context length")
