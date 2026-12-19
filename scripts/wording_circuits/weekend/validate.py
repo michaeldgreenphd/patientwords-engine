@@ -108,11 +108,12 @@ def batches(worker: Row, rows: list[Row], manifest: list[design.Batch]) -> None:
             reply(row, worker)
 
 
-def check(req: Row, worker: Row, rows: list[Row]) -> None:
+def term_rows(req: Row, worker: Row, rows: list[Row]) -> list[Row]:
+    """Verify the method independently, including a clean stop after a negative result."""
     model, pin = resolve_pinned_model(design.model_name(req["stage"]))
     label = worker["item"]["label"]
     if (worker["outcome"] != "success" or worker.get("stopped_for_upload") or worker.get("invalid_check")
-            or worker["method_passed"] is not True or worker["item"] not in design.items(req)
+            or worker["item"] not in design.items(req)
             or worker["model"] != model or worker["revision"] != pin or worker["pinned"] != pin
             or worker["dtype"] != "bfloat16" or worker["inputs_sha256"] != FROZEN or worker["rule_sha256"] != RULE
             or any(worker[k] != req[k] for k in ("run", "stage", "commit", "timeout", "plan_sha256",
@@ -122,9 +123,19 @@ def check(req: Row, worker: Row, rows: list[Row]) -> None:
                                                   or any(r[k] != worker[k] for k in COMMON[:6]) for r in rows)):
         raise ValueError("Wrong model, inputs or worker")
     terms = prior.checks(rows)
-    if not steer.passes(terms) or any(any(v[k] for k in generate.EXTRA) for v in rows[:len(terms)]):
+    if (worker["method_passed"] is not steer.passes(terms)
+            or any(any(v[k] for k in generate.EXTRA) for v in rows[:len(terms)])):
+        raise ValueError("Different term check outcome or changed term rows")
+    if not worker["method_passed"] and (len(rows) != len(terms) or "batches" in worker or "fitted" in worker):
+        raise ValueError("Study continued after failed term check")
+    return terms
+
+
+def check(req: Row, worker: Row, rows: list[Row]) -> None:
+    terms = term_rows(req, worker, rows)
+    if not worker["method_passed"]:
         raise ValueError("Term check failed")
     fit(worker, req)
     if req["stage"] == "c":
         earlier_fit(worker)
-    batches(worker, rows[len(terms):], design.manifest(req["stage"])[label])
+    batches(worker, rows[len(terms):], design.manifest(req["stage"])[worker["item"]["label"]])

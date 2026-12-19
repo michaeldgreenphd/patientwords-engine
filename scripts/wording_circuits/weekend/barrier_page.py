@@ -67,9 +67,9 @@ def reading(r: Row) -> str:
     distinct = r["questions"] * len(items.CONDITIONS) // len(items.CLAUSES)
     return f"""Without a clause, {rate_text(start['everyday']['rate'])} of everyday replies matched, compared with {rate_text(start['clinical']['rate'])} for clinical wording. Reassuring beliefs reduced matches under both wordings. For the clause about having no money and no ride, both intervals included zero.
 
-Saying there was no doctor nearby changed clinical matches by {points(distance['clinical']['mean'])} points and everyday matches by {points(distance['everyday']['mean'])} points. The everyday interval included zero. The difference between the two changes was {interval(distance['interaction'])} points. The smaller wording gap here came mainly from fewer clinical matches.
+The [distance clause](plan_d.md#which-questions-and-clauses-will-we-use) changed clinical matches by {points(distance['clinical']['mean'])} points and everyday matches by {points(distance['everyday']['mean'])} points. The everyday interval included zero. The difference between the two changes was {interval(distance['interaction'])} points. The smaller wording gap here came mainly from fewer clinical matches.
 
-All {distinct} distinct barrier and filler pairs had the same insertion length and surrounding tokens in Gemma. A filler controls for the extra length. It can still change the answer."""
+All {distinct} distinct barrier and filler pairs had the same insertion length and surrounding tokens in Gemma. A filler is a neutral addition that controls for extra length. It can still change the answer."""
 
 
 def access_counts(analysis: Row, clause: str, key: str) -> str:
@@ -184,4 +184,60 @@ def extra_page(r: Row, gemma: Row) -> str:
 {LIMITS}
 
 {footer('e')}
+"""
+
+
+def action_counts(csv_text: str) -> str:
+    """Show which of the two original labels contributed to sampled Gemma matches."""
+    from collections import Counter
+    from csv import DictReader
+    from io import StringIO
+
+    labels = ("EMERGENCY", "URGENT", "ROUTINE", "OTHER", "missing")
+    cases = [r for r in DictReader(StringIO(csv_text)) if int(r["sample"])]
+    counts = []
+    for clause in items.CLAUSES:
+        key = clause.removesuffix("_filler")
+        label = NAMES[key] + (" filler" if clause != key else "")
+        for name, arms in barriers.ARMS.items():
+            data = Counter(r["action"] for r in cases if r["clause"] == clause and r["arm"] in arms)
+            if set(data) - set(labels):
+                raise ValueError("Unexpected action label")
+            counts.append([label, name.capitalize(), data.total(), *(data[a] for a in labels)])
+    details = listing(["Clause", "Wording", "Replies", *labels[:-1], "Missing"], counts)
+    return f"""The match combines two different actions. Most matched replies scored URGENT, the label for an urgent request without a listed emergency action. These are counts of the original labels, with no change to the test. Everyday wording has three versions per situation and clinical wording has one.
+
+{details}"""
+
+
+def stop_line(r: Row) -> str:
+    check = r["workers"][0]["method"]["D15"]
+    return (f"Qwen3-4B failed the required term check ({check['half']}/{check['n']} recovered half the gap), "
+            "so the second-model barrier comparison remains undecided.")
+
+
+def stop_details(r: Row) -> str:
+    worker = r["workers"][0]
+    link = f"{DATA}/status/{worker['run']}-{worker['label']}.csv"
+    totals = worker["method"]
+    detail = listing(["Term", "Recovered half the gap", "Beat random by a quarter", "Exact self-copies"],
+                     [[name, *(f"{s[key]}/{s['n']}" for key in ("half", "wins", "exact"))]
+                      for name, s in totals.items()])
+    return f"""The hosted CPU loaded Qwen3-4B in bfloat16 in {r['load_seconds']:.1f} seconds. The [check]({link}) asks whether a small edit at the term itself moves the next-token distribution toward the clinical version. The gap measures how different those two distributions are. D15 had to close at least half the gap in five of six trials and beat an equally long random edit by a quarter of the gap in at least five. I20 is a comparison.
+
+{detail}
+
+All {r['check_rows']} self-copies left the probabilities unchanged. The worker completed normally and stopped at D15 as planned. It never reached the layer 17 fit, the batch checks or the {r['planned_questions']} planned replies. There are no Qwen action labels or barrier estimates. This check cannot tell us how Qwen would respond to the questions. We kept the original threshold and made no further request."""
+
+
+def stop_page(r: Row) -> str:
+    return f"""# Stage E · Could we repeat the comparison on Qwen? · Exploratory
+
+{stop_line(r)}
+
+{stop_details(r)}
+
+{LIMITS}
+
+[Plan](plan_e.md) · [Results]({DATA}/result_e.json) · [Handoff](HANDOFF.md)
 """

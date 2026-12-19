@@ -104,7 +104,7 @@ def ledger(jobs: list[Row], receipts: list[Row]) -> str:
     hashes = listing(["Worker", "Run", "Rows", "SHA-256"],
                      [[f"[{a['label']}]({DATA}/status/{a['run']}-{a['label']}-archive.json)", a["run"],
                        a["rows"], f"`{a['digest'][7:]}`"] for a in receipts])
-    return f"""The [job ledger]({DATA}/jobs.csv) charges **{total} of {BUDGET:,} runner minutes**. We rounded up each job separately. Estimates and limits are in minutes. Pull request checks are separate.
+    return f"""The [job ledger]({DATA}/jobs.csv) charges **{total} of {BUDGET:,} runner minutes**, leaving {BUDGET - total}. We rounded up each job separately. Estimates and limits are in minutes. Pull request checks are separate. The result column shows whether each job ran successfully. A worker can complete successfully even if its preliminary check stops the experiment.
 
 {record}
 
@@ -122,12 +122,15 @@ def checks(results: dict[str, Row]) -> str:
             terms = worker["method"]
             one, two = terms["D15"], terms["I20"]
             agreement = worker["agreement"]
+            cosine = "Not fitted" if agreement is None else f"{agreement['cosine']:.6f}"
+            exact = f"{one['exact'] + two['exact']}/{one['n'] + two['n']}"
             rows.append([stage.upper(), worker["label"], f"{one['half']}/{one['n']}",
                          f"{one['wins']}/{one['n']}", f"{two['half']}/{two['n']}",
-                         f"{two['wins']}/{two['n']}", worker["zero"], "Own fit" if stage == "e" else f"{agreement['cosine']:.6f}"])
+                         f"{two['wins']}/{two['n']}", exact,
+                         "Not run" if worker["zero"] is None else worker["zero"], cosine])
     table = listing(["Stage", "Worker", "D15 half", "D15 advantage", "I20 half", "I20 advantage",
-                     "Zero change error", "Fit cosine"], rows)
-    return f"""Before measuring any replies, each worker first had to recover half the gap in at least five of six D15 checks and beat a random edit by a quarter of the gap in at least five. I20 provides a comparison. We checked for exactly zero change when copying a state to itself and when adding zero to a batch. We fitted the same four seen situations on each worker. Cosine similarity compares directions, with 1 for agreement. Each fit for the same model and layer had to reach 0.999 against the first.
+                     "Exact self-copies", "Zero addition error", "Fit cosine"], rows)
+    return f"""Before measuring any replies, each worker first had to recover half the gap in at least five of six D15 checks and beat a random edit by a quarter of the gap in at least five. I20 provides a comparison. We checked for exactly zero change when copying a state to itself. Workers that passed then fitted the same four seen situations and checked for exactly zero change when adding zero to every batch. Cosine similarity compares directions, with 1 for agreement. Each fit for the same model and layer had to reach 0.999 against the first.
 
 {table}"""
 

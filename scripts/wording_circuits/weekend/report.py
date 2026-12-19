@@ -10,7 +10,7 @@ from .. import Row
 from ..emergency import digest, sync
 from ..followups import runtime as previous
 from ..followups.report import method
-from . import PAGES, ROOT, RULE, STAGES, STATUS, audit, barrier_page, barriers, design, dose, dose_page, jobs, pages, plot, push, push_page, raw, record, scoring
+from . import PAGES, ROOT, RULE, STAGES, STATUS, audit, barrier_page, barriers, design, dose, dose_page, jobs, pages, plot, push, push_page, raw, record, scoring, validate
 
 HANDOFF = PAGES / "HANDOFF.md"
 SEPARATOR = "## Verification\n"
@@ -44,7 +44,34 @@ def written(text: str) -> str:
     return "\n".join(line.rstrip() for line in text.splitlines()).strip() + "\n"
 
 
+def stopped_replication(h: audit.History, files: dict[Path, str]) -> Row:
+    """A failed control answers the method question only. Never score the calibration rows as replies."""
+    result = source(h, "e")
+    (receipt,) = result["archives"]
+    run, label = receipt["run"], receipt["label"]
+    worker = record(run, label)
+    data = raw(run, label)
+    terms = validate.term_rows(record(run, "request"), worker, data)
+    if (worker["method_passed"] is not False or h.workers("e") or (ROOT / "labels_e.csv").exists()
+            or receipt["rows"] != len(terms)):
+        raise ValueError("The failed replication check cannot have reply labels")
+    result["workers"] = [dict(label=label, run=run, commit=worker["commit"], model=worker["model"],
+                              revision=worker["revision"], dtype=worker["dtype"], method=method(terms),
+                              agreement=None, reference=None, zero=None, batches=0,
+                              raw_sha256=digest(STATUS / f"{run}-{label}.csv"),
+                              record_sha256=digest(STATUS / f"{run}-{label}.json"))]
+    result.update(decision="failed", method_passed=False, reason="D15 term check", replies=0, questions=0,
+                  planned_questions=sum(len(b.items) for b in design.manifest("e")[label]),
+                  check_rows=len(terms), checks=terms, load_seconds=worker["load_seconds"],
+                  window_applied=False, greedy=None, samples=None, barrier_decision="undecided")
+    files[ROOT / "result_e.json"] = dump(result)
+    files[PAGES / "test_e.md"] = written(barrier_page.stop_page(result))
+    return result
+
+
 def outputs(h: audit.History, stage: str, files: dict[Path, str], results: dict[str, Row]) -> Row:
+    if stage == "e" and stage in h.stopped:
+        return stopped_replication(h, files)
     rows = h.rows(stage)
     if stage == "a":
         result, labels = scoring.screen(rows)
@@ -74,7 +101,7 @@ def outputs(h: audit.History, stage: str, files: dict[Path, str], results: dict[
     return body
 
 
-def handoff(results: dict[str, Row], h: audit.History) -> str:
+def handoff(results: dict[str, Row], h: audit.History, files: dict[Path, str]) -> str:
     screen = results["a"]
     summary = [f"- **[A · Reading window](test_a.md)** {pages.screen_line(screen)}"]
     sections = ["## Which window did we keep?", pages.window_text(screen),
@@ -95,14 +122,20 @@ def handoff(results: dict[str, Row], h: audit.History) -> str:
         d = results["d"]
         summary.append(f"- **[D · Barriers](test_d.md)** {barrier_page.line(d)}")
         sections.extend(["## What changed with barriers in sampled replies?", barrier_page.summary(d),
+                         "### How often did the sampled replies name an emergency action?",
+                         barrier_page.action_counts(files[ROOT / "labels_d.csv"]),
                          "### Which sampled replies mentioned access?", barrier_page.access(d),
                          "### What did greedy replies show?", barrier_page.table(d["greedy"]),
                          "### Which greedy replies mentioned access?", barrier_page.mentions(d["greedy"])])
     if "e" in results:
         e = results["e"]
-        summary.append(f"- **[E · Second model](test_e.md)** {barrier_page.line(e)}")
-        sections.extend(["## What changed on the second model?", barrier_page.replication(e, results["d"])])
-    quotes = ["## What did the model actually write?", "### Both unchanged S4 replies", pages.screen_quotes(screen)]
+        stopped = e.get("method_passed") is False
+        line = barrier_page.stop_line(e) if stopped else barrier_page.line(e)
+        summary.append(f"- **[E · Second model](test_e.md)** {line}")
+        detail = barrier_page.stop_details(e) if stopped else barrier_page.replication(e, results["d"])
+        sections.extend(["## What happened on the second model?", detail])
+    quotes = ["## What did the model actually write?", "### Both unchanged S4 replies",
+              "The split names the S4 reference clinical. It has no S4 O1.", pages.screen_quotes(screen)]
     if "d" in results:
         quotes.extend(["### The ten planned greedy windows from D", barrier_page.QUOTED_LIMIT,
                        barrier_page.quotes(results["d"])])
@@ -110,11 +143,18 @@ def handoff(results: dict[str, Row], h: audit.History) -> str:
     notes = HANDOFF.read_text(encoding="utf-8").partition(SEPARATOR)[2].strip() if HANDOFF.exists() else ""
     pending = "Stage E has yet to be reported." if todo == "E" else f"Stages {todo} have yet to be reported."
     status = pending if todo else "All five stages are accounted for."
+    if results.get("e", {}).get("method_passed") is False:
+        status = ("A through D finished on one small instruction model, Gemma-2-2B-it, on CPU in bfloat16. "
+                  "The required check stopped E before any Qwen replies. The barrier results cover eight invented "
+                  "situations. They cannot establish how other models or people would respond. "
+                  "A useful next check would compare these labels with an independent reading of the actual first "
+                  "actions, including the cases where the rule missed an action or mistook attention for money.")
     return written("\n\n".join([
         "# Wording and the first advice · Exploratory handoff", "\n".join(summary), pages.LIMITS,
         "[Window and labels](#which-window-did-we-keep) · [Sampling](#what-happened-across-repeated-draws) · "
         "[Strength and site](#what-did-each-strength-do) · "
         "[Barriers](#what-changed-with-barriers-in-sampled-replies) · "
+        "[Second model](#what-happened-on-the-second-model) · "
         "[Quotations](#what-did-the-model-actually-write) · [Jobs and archives](#what-did-each-job-use) · "
         "[Verification](#verification)",
         *sections, *quotes, "## What did each job use?", pages.ledger(jobs(), h.receipts),
@@ -133,7 +173,7 @@ def render(*, check: bool, strict: bool = True) -> None:
     for s in STAGES:
         if s in done:
             results[s] = outputs(h, s, files, results)
-    files[HANDOFF] = handoff(results, h)
+    files[HANDOFF] = handoff(results, h, files)
     for path, text in files.items():
         sync(path, text, check)
 

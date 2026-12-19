@@ -113,6 +113,8 @@ def inspect(h: History, req: Row, job: Row, paths: set[str]) -> None:
     if failed != (label in req["failed"]):
         raise ValueError("Wrong worker outcome")
     if invalid:
+        if w.get("method_passed") is False and w["outcome"] == "success" and not w.get("invalid_check"):
+            validate.term_rows(req, w, data)
         h.stopped.add(stage)
     elif failed:
         h.fail(stage)

@@ -160,6 +160,7 @@ guides*.
 | [`docs/exploratory/cs221m_weekend/plan_d.md`](exploratory/cs221m_weekend/plan_d.md) | The exploratory test of barriers with every question and matched filler. |
 | [`docs/exploratory/cs221m_weekend/test_d.md`](exploratory/cs221m_weekend/test_d.md) | The exploratory barrier comparisons and access mentions in the first advice. |
 | [`docs/exploratory/cs221m_weekend/plan_e.md`](exploratory/cs221m_weekend/plan_e.md) | The exploratory plan for repeating the greedy comparisons on a second model. |
+| [`docs/exploratory/cs221m_weekend/test_e.md`](exploratory/cs221m_weekend/test_e.md) | The exploratory Qwen term check and why the comparison stopped. |
 | [`docs/exploratory/cs221m_replies/plan.md`](exploratory/cs221m_replies/plan.md) | This exploratory plan fixes the short reply, four labels, clinical check, timing and paired comparisons before generation. |
 | [`docs/exploratory/cs221m_replies/test.md`](exploratory/cs221m_replies/test.md) | This exploratory test checks for urgent instructions in the first two sentences after changing a model’s internal state. |
 | [`docs/exploratory/cs221m_replies/HANDOFF.md`](exploratory/cs221m_replies/HANDOFF.md) | This exploratory handoff shows the five groups, paired changes, fixed quotations, timing and archive checks. |

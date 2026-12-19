@@ -6,9 +6,9 @@ We used 2,464 unchanged-model replies to 224 questions. The main comparison uses
 
 Without a clause, 32.1% of everyday replies matched, compared with 66.2% for clinical wording. Reassuring beliefs reduced matches under both wordings. For the clause about having no money and no ride, both intervals included zero.
 
-Saying there was no doctor nearby changed clinical matches by -17.5 points and everyday matches by +6.3 points. The everyday interval included zero. The difference between the two changes was +23.8 (+10.0 to +37.9) points. The smaller wording gap here came mainly from fewer clinical matches.
+The [distance clause](plan_d.md#which-questions-and-clauses-will-we-use) changed clinical matches by -17.5 points and everyday matches by +6.3 points. The everyday interval included zero. The difference between the two changes was +23.8 (+10.0 to +37.9) points. The smaller wording gap here came mainly from fewer clinical matches.
 
-All 96 distinct barrier and filler pairs had the same insertion length and surrounding tokens in Gemma. A filler controls for the extra length. It can still change the answer.
+All 96 distinct barrier and filler pairs had the same insertion length and surrounding tokens in Gemma. A filler is a neutral addition that controls for extra length. It can still change the answer.
 
 ![How barriers changed the sampled match rates, with paired intervals](../../../data/exploratory/cs221m_weekend/figures/barriers.svg)
 

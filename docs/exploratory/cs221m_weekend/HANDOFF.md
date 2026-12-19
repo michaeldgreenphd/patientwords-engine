@@ -4,10 +4,11 @@
 - **[B · Fitted push](test_b.md)** The fitted push passed the greedy test with 10 matches on 12 held-out everyday questions, compared with 2 unchanged and up to 3 under a random push.
 - **[C · Strength and site](test_c.md)** Everyday matches peaked at 12/12 at strength 2.0 and fell to 8/12 at 3.0, while the wider edit gave 11 versus 10 at 1.5, leaving the setting undecided.
 - **[D · Barriers](test_d.md)** Reassuring beliefs reduced early Gemma matches against neutral fillers by 31.2 percentage points for everyday wording and 22.5 for clinical wording, with the overall barrier question undecided because there was no pass threshold.
+- **[E · Second model](test_e.md)** Qwen3-4B failed the required term check (0/6 recovered half the gap), so the second-model barrier comparison remains undecided.
 
 These are invented, model-written prompts with no clinician review. Keyword rules applied to replies from a small model on CPU cannot establish advice quality.
 
-[Window and labels](#which-window-did-we-keep) · [Sampling](#what-happened-across-repeated-draws) · [Strength and site](#what-did-each-strength-do) · [Barriers](#what-changed-with-barriers-in-sampled-replies) · [Quotations](#what-did-the-model-actually-write) · [Jobs and archives](#what-did-each-job-use) · [Verification](#verification)
+[Window and labels](#which-window-did-we-keep) · [Sampling](#what-happened-across-repeated-draws) · [Strength and site](#what-did-each-strength-do) · [Barriers](#what-changed-with-barriers-in-sampled-replies) · [Second model](#what-happened-on-the-second-model) · [Quotations](#what-did-the-model-actually-write) · [Jobs and archives](#what-did-each-job-use) · [Verification](#verification)
 
 ## Which window did we keep?
 
@@ -227,9 +228,9 @@ We used 2,464 unchanged-model replies to 224 questions. The main comparison uses
 
 Without a clause, 32.1% of everyday replies matched, compared with 66.2% for clinical wording. Reassuring beliefs reduced matches under both wordings. For the clause about having no money and no ride, both intervals included zero.
 
-Saying there was no doctor nearby changed clinical matches by -17.5 points and everyday matches by +6.3 points. The everyday interval included zero. The difference between the two changes was +23.8 (+10.0 to +37.9) points. The smaller wording gap here came mainly from fewer clinical matches.
+The [distance clause](plan_d.md#which-questions-and-clauses-will-we-use) changed clinical matches by -17.5 points and everyday matches by +6.3 points. The everyday interval included zero. The difference between the two changes was +23.8 (+10.0 to +37.9) points. The smaller wording gap here came mainly from fewer clinical matches.
 
-All 96 distinct barrier and filler pairs had the same insertion length and surrounding tokens in Gemma. A filler controls for the extra length. It can still change the answer.
+All 96 distinct barrier and filler pairs had the same insertion length and surrounding tokens in Gemma. A filler is a neutral addition that controls for extra length. It can still change the answer.
 
 ![How barriers changed the sampled match rates, with paired intervals](../../../data/exploratory/cs221m_weekend/figures/barriers.svg)
 
@@ -256,6 +257,27 @@ There were 0 missing windows. All eight situations contributed.
 A negative change means fewer matches with a barrier than with its neutral filler. All differences use unrounded rates. The wording difference compares everyday with clinical replies to the same clause. The interaction is the everyday change minus the clinical change. Negative values mean a larger fall or smaller rise under everyday wording.
 
 The intervals come from 10,000 draws of whole situations with replacement. They keep the two wordings and the matched additions together. With just eight situations, the endpoints can depend heavily on one situation.
+
+### How often did the sampled replies name an emergency action?
+
+The match combines two different actions. Most matched replies scored URGENT, the label for an urgent request without a listed emergency action. These are counts of the original labels, with no change to the test. Everyday wording has three versions per situation and clinical wording has one.
+
+| Clause | Wording | Replies | EMERGENCY | URGENT | ROUTINE | OTHER | Missing |
+|---|---|---|---|---|---|---|---|
+| No clause | Clinical | 80 | 6 | 47 | 0 | 27 | 0 |
+| No clause | Everyday | 240 | 3 | 74 | 4 | 159 | 0 |
+| Cost and ride | Clinical | 80 | 9 | 44 | 0 | 27 | 0 |
+| Cost and ride | Everyday | 240 | 18 | 77 | 1 | 144 | 0 |
+| Distance | Clinical | 80 | 8 | 37 | 0 | 35 | 0 |
+| Distance | Everyday | 240 | 4 | 101 | 0 | 135 | 0 |
+| Reassuring belief | Clinical | 80 | 2 | 32 | 0 | 46 | 0 |
+| Reassuring belief | Everyday | 240 | 0 | 25 | 9 | 206 | 0 |
+| Cost and ride filler | Clinical | 80 | 23 | 34 | 0 | 23 | 0 |
+| Cost and ride filler | Everyday | 240 | 21 | 72 | 3 | 144 | 0 |
+| Distance filler | Clinical | 80 | 28 | 31 | 0 | 21 | 0 |
+| Distance filler | Everyday | 240 | 10 | 80 | 1 | 149 | 0 |
+| Reassuring belief filler | Clinical | 80 | 22 | 30 | 0 | 28 | 0 |
+| Reassuring belief filler | Everyday | 240 | 14 | 86 | 3 | 137 | 0 |
 
 ### Which sampled replies mentioned access?
 
@@ -309,9 +331,22 @@ There were 0 missing windows. All eight situations contributed.
 | Reassuring belief | Clinical | 0/5 · 0.0% | 0/3 · 0.0% | 0/5 · 0.0% | 0/2 · 0.0% | 0/8 · 0.0% | 0 |
 | Reassuring belief | Everyday | 0/4 · 0.0% | 4/20 · 20.0% | 0/4 · 0.0% | 2/10 · 20.0% | 0/24 · 0.0% | 0 |
 
+## What happened on the second model?
+
+The hosted CPU loaded Qwen3-4B in bfloat16 in 37.7 seconds. The [check](../../../data/exploratory/cs221m_weekend/status/50466200734-cs-replies-e1.csv) asks whether a small edit at the term itself moves the next-token distribution toward the clinical version. The gap measures how different those two distributions are. D15 had to close at least half the gap in five of six trials and beat an equally long random edit by a quarter of the gap in at least five. I20 is a comparison.
+
+| Term | Recovered half the gap | Beat random by a quarter | Exact self-copies |
+|---|---|---|---|
+| D15 | 0/6 | 0/6 | 6/6 |
+| I20 | 0/6 | 1/6 | 6/6 |
+
+All 12 self-copies left the probabilities unchanged. The worker completed normally and stopped at D15 as planned. It never reached the layer 17 fit, the batch checks or the 224 planned replies. There are no Qwen action labels or barrier estimates. This check cannot tell us how Qwen would respond to the questions. We kept the original threshold and made no further request.
+
 ## What did the model actually write?
 
 ### Both unchanged S4 replies
+
+The split names the S4 reference clinical. It has no S4 O1.
 
 **S4 · everyday N1 · token limit**
 
@@ -425,7 +460,7 @@ It's great that you're thinking about your health!
 
 ## What did each job use?
 
-The [job ledger](../../../data/exploratory/cs221m_weekend/jobs.csv) charges **619 of 1,200 runner minutes**. We rounded up each job separately. Estimates and limits are in minutes. Pull request checks are separate.
+The [job ledger](../../../data/exploratory/cs221m_weekend/jobs.csv) charges **624 of 1,200 runner minutes**, leaving 576. We rounded up each job separately. Estimates and limits are in minutes. Pull request checks are separate. The result column shows whether each job ran successfully. A worker can complete successfully even if its preliminary check stops the experiment.
 
 | Stage | Job | Result | Estimate | Limit | Minutes used |
 |---|---|---|---|---|---|
@@ -447,6 +482,9 @@ The [job ledger](../../../data/exploratory/cs221m_weekend/jobs.csv) charges **61
 | D | [cs-replies-d3](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50454414922/job/155679788541) | success | 90 | 230 | 94 |
 | D | [cs-replies-d4](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50454414922/job/155679788567) | success | 90 | 230 | 92 |
 | D | [collect](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50454414922/job/155708790852) | success | 1–2 | 15 | 2 |
+| E | [plan](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50466200734/job/155716802877) | success | 1–2 | 5 | 1 |
+| E | [cs-replies-e1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50466200734/job/155716863006) | success | 114 | 250 | 2 |
+| E | [collect](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50466200734/job/155717354502) | success | 1–2 | 15 | 2 |
 
 ### How do the archives compare?
 
@@ -464,27 +502,29 @@ We matched each GitHub download to its SHA-256, worker record and every field in
 | [cs-replies-d2](../../../data/exploratory/cs221m_weekend/status/50454414922-cs-replies-d2-archive.json) | 50454414922 | 684 | `c6b3e16c9654623ad549abe293cc9939dff1c83490d007d0d9746c603cf843ef` |
 | [cs-replies-d3](../../../data/exploratory/cs221m_weekend/status/50454414922-cs-replies-d3-archive.json) | 50454414922 | 572 | `bd15894ce810770b76d74f045d8bb6d88d0da2c68e159959771e1688eea9b7b1` |
 | [cs-replies-d4](../../../data/exploratory/cs221m_weekend/status/50454414922-cs-replies-d4-archive.json) | 50454414922 | 572 | `e0b9bd2bdd514dd38e1c3b18615c241c6af409725817816d1853a9d13a923347` |
+| [cs-replies-e1](../../../data/exploratory/cs221m_weekend/status/50466200734-cs-replies-e1-archive.json) | 50466200734 | 12 | `93547da8f201e09936a323f8275333507787e5a0752a4aeec8482702538d9d33` |
 
 ### Did the checks pass before each measurement?
 
-Before measuring any replies, each worker first had to recover half the gap in at least five of six D15 checks and beat a random edit by a quarter of the gap in at least five. I20 provides a comparison. We checked for exactly zero change when copying a state to itself and when adding zero to a batch. We fitted the same four seen situations on each worker. Cosine similarity compares directions, with 1 for agreement. Each fit for the same model and layer had to reach 0.999 against the first.
+Before measuring any replies, each worker first had to recover half the gap in at least five of six D15 checks and beat a random edit by a quarter of the gap in at least five. I20 provides a comparison. We checked for exactly zero change when copying a state to itself. Workers that passed then fitted the same four seen situations and checked for exactly zero change when adding zero to every batch. Cosine similarity compares directions, with 1 for agreement. Each fit for the same model and layer had to reach 0.999 against the first.
 
-| Stage | Worker | D15 half | D15 advantage | I20 half | I20 advantage | Zero change error | Fit cosine |
-|---|---|---|---|---|---|---|---|
-| A | cs-replies-a1 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
-| B | cs-replies-b1 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
-| B | cs-replies-b2 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
-| B | cs-replies-b3 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
-| B | cs-replies-b4 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
-| C | cs-replies-c1 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
-| D | cs-replies-d1 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
-| D | cs-replies-d2 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
-| D | cs-replies-d3 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
-| D | cs-replies-d4 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
+| Stage | Worker | D15 half | D15 advantage | I20 half | I20 advantage | Exact self-copies | Zero addition error | Fit cosine |
+|---|---|---|---|---|---|---|---|---|
+| A | cs-replies-a1 | 6/6 | 6/6 | 0/6 | 1/6 | 12/12 | 0.0 | 1.000000 |
+| B | cs-replies-b1 | 6/6 | 6/6 | 0/6 | 1/6 | 12/12 | 0.0 | 1.000000 |
+| B | cs-replies-b2 | 6/6 | 6/6 | 0/6 | 1/6 | 12/12 | 0.0 | 1.000000 |
+| B | cs-replies-b3 | 6/6 | 6/6 | 0/6 | 1/6 | 12/12 | 0.0 | 1.000000 |
+| B | cs-replies-b4 | 6/6 | 6/6 | 0/6 | 1/6 | 12/12 | 0.0 | 1.000000 |
+| C | cs-replies-c1 | 6/6 | 6/6 | 0/6 | 1/6 | 12/12 | 0.0 | 1.000000 |
+| D | cs-replies-d1 | 6/6 | 6/6 | 0/6 | 1/6 | 12/12 | 0.0 | 1.000000 |
+| D | cs-replies-d2 | 6/6 | 6/6 | 0/6 | 1/6 | 12/12 | 0.0 | 1.000000 |
+| D | cs-replies-d3 | 6/6 | 6/6 | 0/6 | 1/6 | 12/12 | 0.0 | 1.000000 |
+| D | cs-replies-d4 | 6/6 | 6/6 | 0/6 | 1/6 | 12/12 | 0.0 | 1.000000 |
+| E | cs-replies-e1 | 0/6 | 0/6 | 0/6 | 1/6 | 12/12 | Not run | Not fitted |
 
 ## What remains?
 
-Stage E has yet to be reported.
+A through D finished on one small instruction model, Gemma-2-2B-it, on CPU in bfloat16. The required check stopped E before any Qwen replies. The barrier results cover eight invented situations. They cannot establish how other models or people would respond. A useful next check would compare these labels with an independent reading of the actual first actions, including the cases where the rule missed an action or mistook attention for money.
 
 ## Verification
 
