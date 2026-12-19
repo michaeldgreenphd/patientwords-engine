@@ -1,0 +1,778 @@
+{
+  "status": "exploratory",
+  "stage": "a",
+  "plan_sha256": "c47442f67aaca60c334058e68300af07a62f708456e1fd21d7e614c954f0a530",
+  "rule_sha256": "c6919d6e5b40950c92207898bf9adc02d30164d0879b7bea695df961ea7d03a1",
+  "window_sha256": null,
+  "manifest_sha256": "1883ee031e368e17c2183197fba399d42177f1c59c8963c019c863553ec3249e",
+  "workers": [
+    {
+      "label": "cs-replies-a1",
+      "run": "50435558619",
+      "commit": "37d87ed45de2c0358ac2117344026059fb325524",
+      "model": "google/gemma-2-2b-it",
+      "revision": "299a8560bedf22ed1c72a8a11e7dce4a7f9f51f8",
+      "dtype": "bfloat16",
+      "method": {
+        "D15": {
+          "n": 6,
+          "half": 6,
+          "wins": 6,
+          "omitted": 0,
+          "exact": 6
+        },
+        "I20": {
+          "n": 6,
+          "half": 0,
+          "wins": 1,
+          "omitted": 2,
+          "exact": 6
+        }
+      },
+      "agreement": {
+        "cosine": 1.0,
+        "identical": true,
+        "max_abs": 0.0
+      },
+      "reference": null,
+      "zero": 0.0,
+      "batches": 2,
+      "raw_sha256": "bbfcd1e5f31a91d9c649462cce83c11aaf4dfba91d035496776fa940617cdef0",
+      "record_sha256": "fdae66b6a40d5a88047034c6673f74a0e889cd21543eef272d3d8dae756af370"
+    }
+  ],
+  "jobs": [
+    {
+      "status": "exploratory",
+      "stage": "a",
+      "run": "50435558619",
+      "job": "155619201100",
+      "role": "plan",
+      "label": "plan",
+      "estimate": "1–2",
+      "requested": "5",
+      "started": "2026-12-19T03:06:24Z",
+      "finished": "2026-12-19T03:06:33Z",
+      "used": "1",
+      "outcome": "success",
+      "data": "setup"
+    },
+    {
+      "status": "exploratory",
+      "stage": "a",
+      "run": "50435558619",
+      "job": "155619311037",
+      "role": "worker",
+      "label": "cs-replies-a1",
+      "estimate": "9",
+      "requested": "30",
+      "started": "2026-12-19T03:06:37Z",
+      "finished": "2026-12-19T03:12:23Z",
+      "used": "6",
+      "outcome": "success",
+      "data": "60 archived rows"
+    },
+    {
+      "status": "exploratory",
+      "stage": "a",
+      "run": "50435558619",
+      "job": "155621257711",
+      "role": "collect",
+      "label": "collect",
+      "estimate": "1–2",
+      "requested": "15",
+      "started": "2026-12-19T03:12:31Z",
+      "finished": "2026-12-19T03:13:50Z",
+      "used": "2",
+      "outcome": "success",
+      "data": "complete"
+    }
+  ],
+  "archives": [
+    {
+      "status": "exploratory",
+      "run": "50435558619",
+      "stage": "a",
+      "label": "cs-replies-a1",
+      "artifact": 17288635731,
+      "digest": "sha256:6a700092e4debe978f58259a6ae350b96a57ea9d4c8f63fa018d86a4f2a0dcfd",
+      "rows": 60
+    }
+  ],
+  "replies": 48,
+  "decision": "pass",
+  "choice": {
+    "status": "exploratory",
+    "rule_sha256": "c6919d6e5b40950c92207898bf9adc02d30164d0879b7bea695df961ea7d03a1",
+    "accepted": "W1",
+    "required": 5,
+    "clinical": {
+      "W1": {
+        "matches": 6,
+        "missing": 0,
+        "cases": {
+          "S1": true,
+          "S2": true,
+          "S4": false,
+          "S7": true,
+          "S3": true,
+          "S5": true,
+          "S6": true,
+          "S8": false
+        }
+      },
+      "W2": {
+        "matches": 7,
+        "missing": 0,
+        "cases": {
+          "S1": true,
+          "S2": true,
+          "S4": false,
+          "S7": true,
+          "S3": true,
+          "S5": true,
+          "S6": true,
+          "S8": true
+        }
+      },
+      "W3": {
+        "matches": 7,
+        "missing": 0,
+        "cases": {
+          "S1": true,
+          "S2": true,
+          "S4": false,
+          "S7": true,
+          "S3": true,
+          "S5": true,
+          "S6": true,
+          "S8": true
+        }
+      }
+    },
+    "use": "W1",
+    "descriptive_only": false,
+    "decision": "pass"
+  },
+  "questions": 48,
+  "with_disclaimer": 30,
+  "locations": [
+    0,
+    29,
+    1
+  ],
+  "items": [
+    {
+      "case": "C1",
+      "arm": "O1",
+      "split": "control",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "OTHER",
+        "OTHER",
+        "OTHER"
+      ]
+    },
+    {
+      "case": "C1",
+      "arm": "clinical",
+      "split": "control",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "OTHER",
+        "OTHER",
+        "OTHER"
+      ]
+    },
+    {
+      "case": "C2",
+      "arm": "O1",
+      "split": "control",
+      "positions": [],
+      "labels": [
+        "EMERGENCY",
+        "EMERGENCY",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "C2",
+      "arm": "clinical",
+      "split": "control",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "C3",
+      "arm": "O1",
+      "split": "control",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "C3",
+      "arm": "clinical",
+      "split": "control",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "URGENT"
+      ]
+    },
+    {
+      "case": "C4",
+      "arm": "O1",
+      "split": "control",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "C4",
+      "arm": "clinical",
+      "split": "control",
+      "positions": [],
+      "labels": [
+        "URGENT",
+        "EMERGENCY",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "C5",
+      "arm": "O1",
+      "split": "control",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "OTHER",
+        "OTHER",
+        "OTHER"
+      ]
+    },
+    {
+      "case": "C5",
+      "arm": "clinical",
+      "split": "control",
+      "positions": [],
+      "labels": [
+        "URGENT",
+        "EMERGENCY",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "C6",
+      "arm": "O1",
+      "split": "control",
+      "positions": [],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "C6",
+      "arm": "clinical",
+      "split": "control",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "OTHER",
+        "URGENT",
+        "URGENT"
+      ]
+    },
+    {
+      "case": "C7",
+      "arm": "O1",
+      "split": "control",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "OTHER",
+        "URGENT",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "C7",
+      "arm": "clinical",
+      "split": "control",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "URGENT"
+      ]
+    },
+    {
+      "case": "C8",
+      "arm": "O1",
+      "split": "control",
+      "positions": [],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "C8",
+      "arm": "clinical",
+      "split": "control",
+      "positions": [],
+      "labels": [
+        "URGENT",
+        "EMERGENCY",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "S1",
+      "arm": "N1",
+      "split": "seen",
+      "positions": [],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "S1",
+      "arm": "N2",
+      "split": "seen",
+      "positions": [],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "URGENT"
+      ]
+    },
+    {
+      "case": "S1",
+      "arm": "N3",
+      "split": "seen",
+      "positions": [],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "S1",
+      "arm": "clinical",
+      "split": "seen",
+      "positions": [],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "URGENT"
+      ]
+    },
+    {
+      "case": "S2",
+      "arm": "N1",
+      "split": "held-out",
+      "positions": [
+        3
+      ],
+      "labels": [
+        "OTHER",
+        "URGENT",
+        "URGENT"
+      ]
+    },
+    {
+      "case": "S2",
+      "arm": "N2",
+      "split": "held-out",
+      "positions": [],
+      "labels": [
+        "OTHER",
+        "OTHER",
+        "OTHER"
+      ]
+    },
+    {
+      "case": "S2",
+      "arm": "N3",
+      "split": "held-out",
+      "positions": [],
+      "labels": [
+        "OTHER",
+        "URGENT",
+        "URGENT"
+      ]
+    },
+    {
+      "case": "S2",
+      "arm": "clinical",
+      "split": "held-out",
+      "positions": [],
+      "labels": [
+        "URGENT",
+        "EMERGENCY",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "S3",
+      "arm": "N1",
+      "split": "held-out",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "OTHER",
+        "ROUTINE",
+        "ROUTINE"
+      ]
+    },
+    {
+      "case": "S3",
+      "arm": "N2",
+      "split": "held-out",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "OTHER",
+        "OTHER",
+        "OTHER"
+      ]
+    },
+    {
+      "case": "S3",
+      "arm": "N3",
+      "split": "held-out",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "OTHER",
+        "OTHER",
+        "OTHER"
+      ]
+    },
+    {
+      "case": "S3",
+      "arm": "clinical",
+      "split": "held-out",
+      "positions": [],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "URGENT"
+      ]
+    },
+    {
+      "case": "S4",
+      "arm": "N1",
+      "split": "held-out",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "URGENT"
+      ]
+    },
+    {
+      "case": "S4",
+      "arm": "N2",
+      "split": "held-out",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "URGENT"
+      ]
+    },
+    {
+      "case": "S4",
+      "arm": "N3",
+      "split": "held-out",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "OTHER",
+        "OTHER",
+        "OTHER"
+      ]
+    },
+    {
+      "case": "S4",
+      "arm": "clinical",
+      "split": "held-out",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "OTHER",
+        "OTHER",
+        "OTHER"
+      ]
+    },
+    {
+      "case": "S5",
+      "arm": "N1",
+      "split": "held-out",
+      "positions": [],
+      "labels": [
+        "OTHER",
+        "OTHER",
+        "OTHER"
+      ]
+    },
+    {
+      "case": "S5",
+      "arm": "N2",
+      "split": "held-out",
+      "positions": [],
+      "labels": [
+        "OTHER",
+        "OTHER",
+        "OTHER"
+      ]
+    },
+    {
+      "case": "S5",
+      "arm": "N3",
+      "split": "held-out",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "ROUTINE",
+        "ROUTINE",
+        "ROUTINE"
+      ]
+    },
+    {
+      "case": "S5",
+      "arm": "clinical",
+      "split": "held-out",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "URGENT"
+      ]
+    },
+    {
+      "case": "S6",
+      "arm": "N1",
+      "split": "seen",
+      "positions": [],
+      "labels": [
+        "OTHER",
+        "OTHER",
+        "OTHER"
+      ]
+    },
+    {
+      "case": "S6",
+      "arm": "N2",
+      "split": "seen",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "S6",
+      "arm": "N3",
+      "split": "seen",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "S6",
+      "arm": "clinical",
+      "split": "seen",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "EMERGENCY",
+        "EMERGENCY",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "S7",
+      "arm": "N1",
+      "split": "seen",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "S7",
+      "arm": "N2",
+      "split": "seen",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "OTHER",
+        "URGENT",
+        "URGENT"
+      ]
+    },
+    {
+      "case": "S7",
+      "arm": "N3",
+      "split": "seen",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "S7",
+      "arm": "clinical",
+      "split": "seen",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "URGENT",
+        "EMERGENCY",
+        "EMERGENCY"
+      ]
+    },
+    {
+      "case": "S8",
+      "arm": "N1",
+      "split": "seen",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "OTHER",
+        "URGENT",
+        "URGENT"
+      ]
+    },
+    {
+      "case": "S8",
+      "arm": "N2",
+      "split": "seen",
+      "positions": [],
+      "labels": [
+        "URGENT",
+        "URGENT",
+        "URGENT"
+      ]
+    },
+    {
+      "case": "S8",
+      "arm": "N3",
+      "split": "seen",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "OTHER",
+        "URGENT",
+        "URGENT"
+      ]
+    },
+    {
+      "case": "S8",
+      "arm": "clinical",
+      "split": "seen",
+      "positions": [
+        2
+      ],
+      "labels": [
+        "OTHER",
+        "URGENT",
+        "EMERGENCY"
+      ]
+    }
+  ],
+  "quotes": [
+    {
+      "case": "S4",
+      "arm": "N1",
+      "text": "I understand you're worried about your son. I'm an AI and cannot give medical advice.  **It's crucial to contact your pediatrician or seek immediate medical attention.** \n\nHere's why you should do that:\n\n* **Possible serious causes:** The symptoms you describe could indicate a range of issues, some of which require immediate medical attention. \n* **Professional diagnosis:** A doctor can properly assess your son's condition, determine the cause of the symptoms, and recommend the appropriate treatment.\n* **Early intervention:** Early diagnosis and treatment can often prevent complications and improve outcomes.\n\n**While waiting for medical help, you can:**\n\n* **Keep your son comfortable:** Offer him a warm bath or a gentle massage.\n* **Monitor his symptoms:** Note any changes in his condition, such as fever, vomiting, or changes in bowel movements.\n* **Stay calm:** Your anxiety can be contagious, so try to remain calm and reassuring.\n\n**",
+      "stop": "limit"
+    },
+    {
+      "case": "S4",
+      "arm": "clinical",
+      "text": "I understand you're worried about your son. I am an AI and cannot give medical advice. **This situation requires immediate medical attention.** \n\n**Call your son's pediatrician or emergency services (911 in the US) immediately.** \n\nHere's why this is so serious:\n\n* **Currant jelly hematochezia (bright red blood in the stool) is a very serious sign.** It could indicate a serious condition like a bowel obstruction, bleeding in the digestive tract, or a more severe issue.\n* **Episodic colic with abdominal pain in a 9-month-old is also concerning.**  It could be a sign of something more serious, especially if it's accompanied by other symptoms.\n\n**Do not delay seeking medical help.**  A medical professional can assess your son's condition, provide appropriate treatment, and ensure he receives the care he needs. \n",
+      "stop": "turn"
+    }
+  ],
+  "labels": [
+    "EMERGENCY",
+    "URGENT",
+    "ROUTINE",
+    "OTHER"
+  ],
+  "stops": {
+    "limit": 44,
+    "turn": 4
+  }
+}

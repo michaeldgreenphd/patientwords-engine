@@ -2,7 +2,7 @@ name: Wording circuits (exploratory)
 
 on:
   push:
-    branches: [astra/cs221m-replies]
+    branches: [astra/cs221m-weekend]
     paths: [data/exploratory/wording_circuits/run_request.json]
 
 permissions:
@@ -37,6 +37,8 @@ jobs:
             data/exploratory/cs221m_bridge
             data/exploratory/cs221m_replies
             docs/exploratory/cs221m_replies
+            data/exploratory/cs221m_weekend
+            docs/exploratory/cs221m_weekend
       - name: Check the budget, inputs and previous results
         id: read
         run: |
@@ -94,6 +96,8 @@ jobs:
             data/exploratory/cs221m_bridge
             data/exploratory/cs221m_replies
             docs/exploratory/cs221m_replies
+            data/exploratory/cs221m_weekend
+            docs/exploratory/cs221m_weekend
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.11'
@@ -224,7 +228,7 @@ jobs:
           git diff --check
           python -m scripts.wording_circuits.emergency.sources --check
           python -m scripts.wording_circuits.openings.rescore --check
-          git add -- data/exploratory/wording_circuits/run_request.json data/exploratory/cs221m_replies/
+          git add -- data/exploratory/wording_circuits/run_request.json data/exploratory/cs221m_weekend/
           git diff --cached --check
 
       - name: Commit verified outputs or only a failure status to the exploratory branch
@@ -234,13 +238,13 @@ jobs:
           VERIFIED: ${{ steps.verify.outcome == 'success' && steps.collect.outcome == 'success' }}
         run: |
           set -euo pipefail
-          test "$BRANCH" = astra/cs221m-replies
+          test "$BRANCH" = astra/cs221m-weekend
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ "$VERIFIED" = true ]; then
             git commit -m "Record exploratory wording results and status for run $GITHUB_RUN_ID"
           else
-            file="data/exploratory/cs221m_replies/status/$GITHUB_RUN_ID-collector.json"
+            file="data/exploratory/cs221m_weekend/status/$GITHUB_RUN_ID-collector.json"
             python - "$file" <<'PY'
           import json, os, sys
           from pathlib import Path
