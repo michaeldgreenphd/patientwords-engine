@@ -272,6 +272,7 @@ I kept the site checkout at `202492346b76bde82170c7bcf13df2bde14d07c1`. Its `dat
 | Stage | Tested result commit | Full suite passed | Full suite skipped | Focused passed | Focused skipped |
 |---|---|---|---|---|---|
 | A | `d884d161d6` | 8757 | 32 | 370 | 3 |
+| B | `f4be942605` | 8766 | 32 | 379 | 3 |
 
 The seven-file quick check passed 125 tests. Ruff, actionlint, whitespace, local links and report regeneration passed. A focused check caught a stale Stage A page while I was editing its interpretation. I regenerated it and reran the checks on the fixed files. The three focused skips are workflows with no push trigger.
 
