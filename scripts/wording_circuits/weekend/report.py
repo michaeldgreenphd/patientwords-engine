@@ -60,6 +60,8 @@ def outputs(h: audit.History, stage: str, files: dict[Path, str]) -> Row:
     elif stage in ("d", "e"):
         result, labels = barriers.result(rows, extra=stage == "e")
         result["token_checks"] = {k: record(h.accepted[k], k)["length_check"] for k in sorted(h.workers(stage))}
+        if stage == "d":
+            files[ROOT / "figures" / "barriers.svg"] = plot.barriers(result["samples"], barrier_page.NAMES)
         readings = dict(result, replies=len(rows), workers=source(h, stage)["workers"])
         page = barrier_page.page(readings)
     else:
@@ -97,12 +99,19 @@ def handoff(results: dict[str, Row], h: audit.History) -> str:
                          "### Which greedy replies mentioned access?", barrier_page.mentions(d["greedy"])])
     quotes = ["## What did the model actually write?", "### Both unchanged S4 replies", pages.screen_quotes(screen)]
     if "d" in results:
-        quotes.extend(["### The ten planned greedy windows from D", barrier_page.quotes(results["d"])])
+        quotes.extend(["### The ten planned greedy windows from D", barrier_page.QUOTED_LIMIT,
+                       barrier_page.quotes(results["d"])])
     todo = ", ".join(k.upper() for k in STAGES if k not in results)
     notes = HANDOFF.read_text(encoding="utf-8").partition(SEPARATOR)[2].strip() if HANDOFF.exists() else ""
-    status = (f"Stages {todo} have yet to be reported." if todo else "All five stages are accounted for.")
+    pending = "Stage E has yet to be reported." if todo == "E" else f"Stages {todo} have yet to be reported."
+    status = pending if todo else "All five stages are accounted for."
     return written("\n\n".join([
         "# Wording and the first advice · Exploratory handoff", "\n".join(summary), pages.LIMITS,
+        "[Window and labels](#which-window-did-we-keep) · [Sampling](#what-happened-across-repeated-draws) · "
+        "[Strength and site](#what-did-each-strength-do) · "
+        "[Barriers](#what-changed-with-barriers-in-sampled-replies) · "
+        "[Quotations](#what-did-the-model-actually-write) · [Jobs and archives](#what-did-each-job-use) · "
+        "[Verification](#verification)",
         *sections, *quotes, "## What did each job use?", pages.ledger(jobs(), h.receipts),
         "### Did the checks pass before each measurement?", pages.checks(results),
         "## What remains?", status, SEPARATOR.rstrip(), notes or "The full offline checks are in progress.",

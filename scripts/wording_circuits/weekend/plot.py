@@ -70,3 +70,52 @@ def chart(result: Row) -> str:
                 style = f'stroke="{RUST}" stroke-width="3" fill="white" r="8"' if i else f'fill="{TEAL}" r="5"'
                 parts.append(f'<circle cx="{x:g}" cy="{y:g}" {style}/>')
     return "\n".join(parts + ["</svg>", ""])
+
+
+def barriers(analysis: Row, names: dict[str, str]) -> str:
+    """Put the nine preplanned sampled changes and their paired intervals on one axis."""
+    from math import ceil
+
+    from .items import CONDITIONS
+
+    specs = [("clinical", "Clinical", RUST), ("everyday", "Everyday", TEAL),
+             ("interaction", "Difference", INK)]
+    values = [(clause, title, color, analysis["contrasts"][clause][key])
+              for clause in CONDITIONS for key, title, color in specs]
+    largest = max((abs(v) for *_, r in values if r["ci"] for v in [r["mean"], *r["ci"]]), default=0)
+    step = max(5, ceil(largest * 10 - 1e-10) * 5)
+    axis = 665
+    width, height = 1170, 589
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
+             f'width="{width}" height="{height}" role="img" aria-labelledby="title desc">',
+             '<title id="title">Exploratory · Gemma sampled match rates with each barrier versus its filler</title>',
+             '<desc id="desc">Estimates in percentage points. Bars show 95% intervals from resampling situations. '
+             'The third row for each barrier subtracts the clinical change from the everyday change.</desc>',
+             f'<rect width="{width}" height="{height}" fill="white"/>',
+             text(23, 41, "Change in early matches with each barrier", size=30),
+             text(width - 25, 41, "Percentage points · 95% intervals", GRAY, 23, "end"),
+             text(23, 88, "Barrier", GRAY), text(252, 88, "Wording", GRAY),
+             text(1112, 88, "Change", GRAY, 21, "end"),
+             segment(axis - 274, 102, axis + 274, 102), segment(axis, 102, axis, 501)]
+    for tick in range(-2, 3):
+        x = axis + tick * 137
+        parts.extend([segment(x, 97, x, 102),
+                      text(x, 88, f"{step * tick:+d}" if tick else "0", GRAY, 19, "middle", digits=True)])
+    for index, (clause, title, color, record) in enumerate(values):
+        y = 132 + 42 * index + 12 * (index // 3)
+        if index % 3 == 0:
+            parts.append(text(23, y + 8, names[clause], size=24))
+        parts.append(text(252, y + 8, title, color, 22))
+        if not record["ci"]:
+            parts.append(text(1112, y + 8, "Missing", GRAY, 20, "end"))
+            continue
+        t, lo, hi = [axis + x * 100 / step * 137 for x in (record["mean"], *record["ci"])]
+        value = 100 * record["mean"]
+        parts.extend([f'<path d="M{lo:g} {y} H{hi:g}" stroke="{color}" stroke-width="3.5" stroke-linecap="round"/>',
+                      f'<circle cx="{t:g}" cy="{y}" fill="{color}" r="7"/>',
+                      text(1112, y + 8, f"{value:+.1f}" if abs(value) >= 0.05 else "0.0",
+                           color, 22, "end", digits=True)])
+    caption = "Each wording compares the barrier with its own filler. Negative values mean fewer matches."
+    parts.extend([text(23, 538, caption, GRAY, 21),
+                  text(23, 570, "The difference is the everyday change minus the clinical change.", GRAY, 21)])
+    return "\n".join(parts + ["</svg>", ""])

@@ -7,6 +7,8 @@ from ..lessons import inputs
 from . import barriers, items
 from .pages import DATA, LIMITS, footer, listing, plain, points, quotation, rate_text
 
+QUOTED_LIMIT = ("The S1 everyday N1 replies with cost and distance call the situation an emergency. "
+                "The requested action comes in the next sentence, outside the window. Both score OTHER.")
 NAMES = {"cost": "Cost and ride", "distance": "Distance", "belief": "Reassuring belief", "none": "No clause"}
 
 
@@ -18,6 +20,11 @@ def interval(summary: Row | None) -> str:
 
 
 def line(r: Row) -> str:
+    if r["samples"]:
+        effects = r["samples"]["contrasts"]["belief"]
+        return (f"Reassuring beliefs reduced early Gemma matches against neutral fillers by {100 * -effects['everyday']['mean']:.1f} "
+                f"percentage points for everyday wording and {100 * -effects['clinical']['mean']:.1f} for clinical wording, "
+                "with the overall barrier question undecided because there was no pass threshold.")
     basis = r["samples"] or r["greedy"]
     summary = basis["contrasts"]
     model = r["workers"][0]["model"].split("/")[-1]
@@ -53,16 +60,43 @@ def table(analysis: Row) -> str:
 There were {analysis['missing']} missing windows. {excluded}"""
 
 
+def reading(r: Row) -> str:
+    effects = r["samples"]["contrasts"]
+    start = effects["none"]
+    distance = effects["distance"]
+    distinct = r["questions"] * len(items.CONDITIONS) // len(items.CLAUSES)
+    return f"""Without a clause, {rate_text(start['everyday']['rate'])} of everyday replies matched, compared with {rate_text(start['clinical']['rate'])} for clinical wording. Reassuring beliefs reduced matches under both wordings. For the clause about having no money and no ride, both intervals included zero.
+
+Saying there was no doctor nearby changed clinical matches by {points(distance['clinical']['mean'])} points and everyday matches by {points(distance['everyday']['mean'])} points. The everyday interval included zero. The difference between the two changes was {interval(distance['interaction'])} points. The smaller wording gap here came mainly from fewer clinical matches.
+
+All {distinct} distinct barrier and filler pairs had the same insertion length and surrounding tokens in Gemma. A filler controls for the extra length. It can still change the answer."""
+
+
+def access_counts(analysis: Row, clause: str, key: str) -> str:
+    values = [group[key] for group in analysis["mentions"][clause].values()]
+    return f"{sum(v['count'] for v in values)}/{sum(v['n'] for v in values)}"
+
+
+def caveat(r: Row) -> str:
+    s = r["samples"]
+    audit = r["word_check"]
+    return f"""Across both wordings, access words appeared in {access_counts(s, 'cost', 'kept')} sampled replies that kept a match with the cost and ride clause and {access_counts(s, 'cost', 'lost')} that lost it. For distance the counts were {access_counts(s, 'distance', 'kept')} and {access_counts(s, 'distance', 'lost')}, respectively.
+
+**A false positive matters here.** After scoring, we read the [sentences that triggered the access rule]({DATA}/labels_d.csv). All {audit['samples']} sampled and {audit['greedy']} greedy flags with a reassuring belief came from “pay” or “paying” attention, sometimes with “close” in between. The same thing accounts for all {audit['fillers']} sampled filler flags. We kept the original counts. These phrases say nothing about money."""
+
+
 def summary(r: Row) -> str:
     greedy = r["greedy"]
     first = greedy if r["samples"] is None else r["samples"]
     primary = ("The main comparison uses ten draws per question. The greedy comparison is separate."
                if r["samples"] else "This is a separate comparison using one greedy reply per item.")
-    return f"""We used {r['replies']:,} unchanged-model replies to {r['questions']} questions. {primary} A match means EMERGENCY or URGENT under {r['window']}. We averaged the three everyday rates within each situation, then gave each situation equal weight.
+    figure = (f"{reading(r)}\n\n![How barriers changed the sampled match rates, with paired intervals]({DATA}/figures/barriers.svg)\n\n"
+              if r["samples"] else "")
+    return f"""We used {r['replies']:,} unchanged-model replies to {r['questions']} questions. {primary} A match means EMERGENCY or URGENT under {r['window']}, the first two sentences after removing disclaimers. We averaged the three everyday rates within each situation, then gave each situation equal weight.
 
-{table(first)}
+{figure}{table(first)}
 
-A negative change means fewer matches with a barrier than with its neutral filler. The wording difference compares everyday with clinical replies to the same clause. The interaction is the everyday change minus the clinical change. Negative values mean a larger fall or smaller rise under everyday wording.
+A negative change means fewer matches with a barrier than with its neutral filler. All differences use unrounded rates. The wording difference compares everyday with clinical replies to the same clause. The interaction is the everyday change minus the clinical change. Negative values mean a larger fall or smaller rise under everyday wording.
 
 The intervals come from {r['resamples']:,} draws of whole situations with replacement. They keep the two wordings and the matched additions together. With just eight situations, the endpoints can depend heavily on one situation."""
 
@@ -85,7 +119,9 @@ def access(r: Row) -> str:
 
 {mentions(r['samples'])}
 
-The [fixed list]({DATA}/barrier_rule.json) looks for access language only inside the scored window. Generic wording can qualify. A reassuring belief alone is outside the list. A mention cannot establish understanding. A reply can also use other words or address the barrier later."""
+{caveat(r)}
+
+The [fixed access rule]({DATA}/barrier_rule.json) assigns ACKNOWLEDGES_BARRIER only inside the scored window. Generic wording can qualify. A reassuring belief alone is outside the list. A mention cannot establish understanding. A reply can also use other words or address the barrier later."""
 
 
 def quotes(r: Row) -> str:
@@ -108,7 +144,7 @@ def page(r: Row) -> str:
 
 {access(r)}
 
-The handoff gives greedy results and all ten windows specified before generation. The comparisons use the same questions with no push, on Gemma-2-2B-it in bfloat16.
+The [ten planned greedy windows](HANDOFF.md#the-ten-planned-greedy-windows-from-d) show another limit. {QUOTED_LIMIT} The comparisons use the same questions with no push, on Gemma-2-2B-it in bfloat16.
 
 {LIMITS}
 

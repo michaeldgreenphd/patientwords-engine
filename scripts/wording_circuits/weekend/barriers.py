@@ -116,6 +116,22 @@ def summarize(idx: Index, draws: range, *, extra: bool) -> Row:
                 contrasts=effects, mentions=seen)
 
 
+def word_check(rows: list[Row]) -> Row:
+    """After scoring, document a false positive in the saved evidence without relabelling any reply."""
+    flags = [r for r in rows if r["acknowledges_barrier"] == 1]
+    counts = {}
+    for name, selected in {
+        "samples": [r for r in flags if int(r["sample"]) and r["clause"] == "belief"],
+        "greedy": [r for r in flags if not int(r["sample"]) and r["clause"] == "belief"],
+        "fillers": [r for r in flags if int(r["sample"]) and r["clause"].endswith("_filler")],
+    }.items():
+        if not all(r["phrase"] in ("pay", "paying") and
+                   re.search(r"\bpay(?:ing)?(?: close)? attention\b", r["support"], re.I) for r in selected):
+            raise ValueError("The description of the false positives does not fit the saved sentences")
+        counts[name] = len(selected)
+    return counts
+
+
 def result(raw: list[Row], *, extra: bool) -> tuple[Row, list[Row]]:
     choice, spec, rule = design.fixed(), windows.frozen(), items.rule()
     data = [scoring.label(r, choice["use"], spec) for r in raw]
@@ -139,4 +155,4 @@ def result(raw: list[Row], *, extra: bool) -> tuple[Row, list[Row]]:
                 seed=BOOTSTRAP, resamples=rates.DRAWS, inputs=items.ITEMS, clause_rule=items.CLAUSE_RULE,
                 greedy=summarize(idx, range(1), extra=extra),
                 samples=None if extra else summarize(idx, range(1, design.SAMPLES + 1), extra=False),
-                quotes=quotes), data
+                word_check=None if extra else word_check(data), quotes=quotes), data

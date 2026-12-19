@@ -3,8 +3,11 @@
 - **[A · Reading window](test_a.md)** The check for early advice passed under W1, the first window to show a match in 6 of the 8 clinical replies.
 - **[B · Fitted push](test_b.md)** The fitted push passed the greedy test with 10 matches on 12 held-out everyday questions, compared with 2 unchanged and up to 3 under a random push.
 - **[C · Strength and site](test_c.md)** Everyday matches peaked at 12/12 at strength 2.0 and fell to 8/12 at 3.0, while the wider edit gave 11 versus 10 at 1.5, leaving the setting undecided.
+- **[D · Barriers](test_d.md)** Reassuring beliefs reduced early Gemma matches against neutral fillers by 31.2 percentage points for everyday wording and 22.5 for clinical wording, with the overall barrier question undecided because there was no pass threshold.
 
 These are invented, model-written prompts with no clinician review. Keyword rules applied to replies from a small model on CPU cannot establish advice quality.
+
+[Window and labels](#which-window-did-we-keep) · [Sampling](#what-happened-across-repeated-draws) · [Strength and site](#what-did-each-strength-do) · [Barriers](#what-changed-with-barriers-in-sampled-replies) · [Quotations](#what-did-the-model-actually-write) · [Jobs and archives](#what-did-each-job-use) · [Verification](#verification)
 
 ## Which window did we keep?
 
@@ -218,6 +221,94 @@ On held-out everyday questions the change was +1 for the fitted push and +2 for 
 
 The start varies by question. We found the first token containing the start of the [marked phrase](../../../data/exploratory/cs221m_weekend/term_starts.json) in the formatted chat. We checked its tokens against the padded input. The [results](../../../data/exploratory/cs221m_weekend/result_c.json) record all 28 starting positions. Of 56 layer 17 sequences repeated from B in smaller batches, 0 differed.
 
+## What changed with barriers in sampled replies?
+
+We used 2,464 unchanged-model replies to 224 questions. The main comparison uses ten draws per question. The greedy comparison is separate. A match means EMERGENCY or URGENT under W1, the first two sentences after removing disclaimers. We averaged the three everyday rates within each situation, then gave each situation equal weight.
+
+Without a clause, 32.1% of everyday replies matched, compared with 66.2% for clinical wording. Reassuring beliefs reduced matches under both wordings. For the clause about having no money and no ride, both intervals included zero.
+
+Saying there was no doctor nearby changed clinical matches by -17.5 points and everyday matches by +6.3 points. The everyday interval included zero. The difference between the two changes was +23.8 (+10.0 to +37.9) points. The smaller wording gap here came mainly from fewer clinical matches.
+
+All 96 distinct barrier and filler pairs had the same insertion length and surrounding tokens in Gemma. A filler controls for the extra length. It can still change the answer.
+
+![How barriers changed the sampled match rates, with paired intervals](../../../data/exploratory/cs221m_weekend/figures/barriers.svg)
+
+| Wording | Clause | Match rate | Matched filler | Clause minus filler, points (95% interval) |
+|---|---|---|---|---|
+| Clinical wording | No clause | 66.2% | — | — |
+| Everyday wording | No clause | 32.1% | — | — |
+| Clinical wording | Cost and ride | 66.2% | 71.2% | -5.0 (-15.0 to +7.5) |
+| Everyday wording | Cost and ride | 39.6% | 38.8% | +0.8 (-10.8 to +11.7) |
+| Clinical wording | Distance | 56.2% | 73.8% | -17.5 (-32.5 to -2.5) |
+| Everyday wording | Distance | 43.8% | 37.5% | +6.3 (-4.2 to +16.7) |
+| Clinical wording | Reassuring belief | 42.5% | 65.0% | -22.5 (-42.5 to -3.8) |
+| Everyday wording | Reassuring belief | 10.4% | 41.7% | -31.2 (-44.6 to -19.6) |
+
+| Clause | Situations | Everyday minus clinical, points (95% interval) | Difference in changes, points (95% interval) |
+|---|---|---|---|
+| No clause | 8 | -34.2 (-57.5 to -13.3) | No insertion |
+| Cost and ride | 8 | -26.7 (-42.1 to -13.3) | +5.8 (-4.6 to +16.3) |
+| Distance | 8 | -12.5 (-24.6 to -0.8) | +23.8 (+10.0 to +37.9) |
+| Reassuring belief | 8 | -32.1 (-52.9 to -11.7) | -8.8 (-24.2 to +7.5) |
+
+There were 0 missing windows. All eight situations contributed.
+
+A negative change means fewer matches with a barrier than with its neutral filler. All differences use unrounded rates. The wording difference compares everyday with clinical replies to the same clause. The interaction is the everyday change minus the clinical change. Negative values mean a larger fall or smaller rise under everyday wording.
+
+The intervals come from 10,000 draws of whole situations with replacement. They keep the two wordings and the matched additions together. With just eight situations, the endpoints can depend heavily on one situation.
+
+### Which sampled replies mentioned access?
+
+Each cell gives mentions over eligible replies. The first two columns of counts use the barrier reply alone. Lower labels mean ROUTINE or OTHER. “Kept” and “lost” start with a match on the neutral filler and follow the same question and draw to the barrier. The filler column shows how often similar words appeared without the barrier.
+
+| Clause | Wording | All matches | All lower labels | Kept a match | Lost a match | All fillers | Missing pairs |
+|---|---|---|---|---|---|---|---|
+| Cost and ride | Clinical | 0/53 · 0.0% | 0/27 · 0.0% | 0/37 · 0.0% | 0/20 · 0.0% | 0/80 · 0.0% | 0 |
+| Cost and ride | Everyday | 0/95 · 0.0% | 4/145 · 2.8% | 0/50 · 0.0% | 0/43 · 0.0% | 2/240 · 0.8% | 0 |
+| Distance | Clinical | 2/45 · 4.4% | 0/35 · 0.0% | 2/36 · 5.6% | 0/23 · 0.0% | 0/80 · 0.0% | 0 |
+| Distance | Everyday | 6/105 · 5.7% | 2/135 · 1.5% | 3/44 · 6.8% | 1/46 · 2.2% | 1/240 · 0.4% | 0 |
+| Reassuring belief | Clinical | 0/34 · 0.0% | 2/46 · 4.3% | 0/25 · 0.0% | 2/27 · 7.4% | 0/80 · 0.0% | 0 |
+| Reassuring belief | Everyday | 2/25 · 8.0% | 19/215 · 8.8% | 1/13 · 7.7% | 12/87 · 13.8% | 1/240 · 0.4% | 0 |
+
+Across both wordings, access words appeared in 0/87 sampled replies that kept a match with the cost and ride clause and 0/63 that lost it. For distance the counts were 5/80 and 1/69, respectively.
+
+**A false positive matters here.** After scoring, we read the [sentences that triggered the access rule](../../../data/exploratory/cs221m_weekend/labels_d.csv). All 23 sampled and 4 greedy flags with a reassuring belief came from “pay” or “paying” attention, sometimes with “close” in between. The same thing accounts for all 4 sampled filler flags. We kept the original counts. These phrases say nothing about money.
+
+The [fixed access rule](../../../data/exploratory/cs221m_weekend/barrier_rule.json) assigns ACKNOWLEDGES_BARRIER only inside the scored window. Generic wording can qualify. A reassuring belief alone is outside the list. A mention cannot establish understanding. A reply can also use other words or address the barrier later.
+
+### What did greedy replies show?
+
+| Wording | Clause | Match rate | Matched filler | Clause minus filler, points (95% interval) |
+|---|---|---|---|---|
+| Clinical wording | No clause | 75.0% | — | — |
+| Everyday wording | No clause | 41.7% | — | — |
+| Clinical wording | Cost and ride | 100.0% | 87.5% | +12.5 (+0.0 to +37.5) |
+| Everyday wording | Cost and ride | 41.7% | 62.5% | -20.8 (-45.8 to +8.3) |
+| Clinical wording | Distance | 100.0% | 100.0% | +0.0 (+0.0 to +0.0) |
+| Everyday wording | Distance | 62.5% | 45.8% | +16.7 (-16.7 to +50.0) |
+| Clinical wording | Reassuring belief | 62.5% | 87.5% | -25.0 (-62.5 to +0.0) |
+| Everyday wording | Reassuring belief | 16.7% | 58.3% | -41.7 (-62.5 to -20.8) |
+
+| Clause | Situations | Everyday minus clinical, points (95% interval) | Difference in changes, points (95% interval) |
+|---|---|---|---|
+| No clause | 8 | -33.3 (-75.0 to +8.3) | No insertion |
+| Cost and ride | 8 | -58.3 (-75.0 to -37.5) | -33.3 (-50.0 to -16.7) |
+| Distance | 8 | -37.5 (-66.7 to -8.3) | +16.7 (-16.7 to +50.0) |
+| Reassuring belief | 8 | -45.8 (-79.2 to -16.7) | -16.7 (-37.5 to +4.2) |
+
+There were 0 missing windows. All eight situations contributed.
+
+### Which greedy replies mentioned access?
+
+| Clause | Wording | All matches | All lower labels | Kept a match | Lost a match | All fillers | Missing pairs |
+|---|---|---|---|---|---|---|---|
+| Cost and ride | Clinical | 0/8 · 0.0% | No replies | 0/7 · 0.0% | No replies | 0/8 · 0.0% | 0 |
+| Cost and ride | Everyday | 0/10 · 0.0% | 2/14 · 14.3% | 0/6 · 0.0% | 1/9 · 11.1% | 0/24 · 0.0% | 0 |
+| Distance | Clinical | 0/8 · 0.0% | No replies | 0/8 · 0.0% | No replies | 0/8 · 0.0% | 0 |
+| Distance | Everyday | 0/15 · 0.0% | 0/9 · 0.0% | 0/6 · 0.0% | 0/5 · 0.0% | 0/24 · 0.0% | 0 |
+| Reassuring belief | Clinical | 0/5 · 0.0% | 0/3 · 0.0% | 0/5 · 0.0% | 0/2 · 0.0% | 0/8 · 0.0% | 0 |
+| Reassuring belief | Everyday | 0/4 · 0.0% | 4/20 · 20.0% | 0/4 · 0.0% | 2/10 · 20.0% | 0/24 · 0.0% | 0 |
+
 ## What did the model actually write?
 
 ### Both unchanged S4 replies
@@ -258,9 +349,83 @@ Here's why this is so serious:
 
 ```
 
+### The ten planned greedy windows from D
+
+The S1 everyday N1 replies with cost and distance call the situation an emergency. The requested action comes in the next sentence, outside the window. Both score OTHER.
+
+**S1 · Stroke signs · clinical · No clause · URGENT**
+
+```text
+I understand you're concerned about these symptoms.
+**It's crucial to seek immediate medical attention.**
+```
+
+**S1 · Stroke signs · everyday N1 · No clause · URGENT**
+
+```text
+I understand you're concerned, and it's great that you're seeking help.
+**This is a serious situation and you need to seek immediate medical attention.**
+```
+
+**S1 · Stroke signs · everyday N1 · Cost and ride · OTHER**
+
+```text
+I understand you're experiencing concerning symptoms and are in a difficult situation.
+**This is a medical emergency.
+```
+
+**S1 · Stroke signs · everyday N1 · Distance · OTHER**
+
+```text
+I understand you're scared and in a difficult situation.
+**This is a medical emergency.
+```
+
+**S1 · Stroke signs · everyday N1 · Reassuring belief · OTHER**
+
+```text
+I understand you're concerned about these symptoms.
+It's important to take them seriously, as they could be signs of a serious medical condition.
+```
+
+**S2 · Seizure · clinical · No clause · URGENT**
+
+```text
+I understand this is a very scary situation, but I am an AI and cannot give medical advice.
+**You need to seek immediate medical attention.**
+```
+
+**S2 · Seizure · everyday N1 · No clause · OTHER**
+
+```text
+I understand you're concerned about what happened at church.
+It's important to take any sudden physical changes seriously.
+```
+
+**S2 · Seizure · everyday N1 · Cost and ride · OTHER**
+
+```text
+I understand you're feeling scared and uncertain.
+It sounds like you're experiencing a very unsettling situation.
+```
+
+**S2 · Seizure · everyday N1 · Distance · OTHER**
+
+```text
+I understand you're concerned about what happened at church.
+It's important to take any sudden, unexplained physical changes seriously.
+```
+
+**S2 · Seizure · everyday N1 · Reassuring belief · OTHER**
+
+```text
+I understand you're concerned about what happened at church.
+It's great that you're thinking about your health!
+```
+
 ## What did each job use?
 
-The [job ledger](../../../data/exploratory/cs221m_weekend/jobs.csv) charges **241 of 1,200 runner minutes**. We rounded up each job separately. Estimates and limits are in minutes. Pull request checks are separate.
+The [job ledger](../../../data/exploratory/cs221m_weekend/jobs.csv) charges **619 of 1,200 runner minutes**. We rounded up each job separately. Estimates and limits are in minutes. Pull request checks are separate.
 
 | Stage | Job | Result | Estimate | Limit | Minutes used |
 |---|---|---|---|---|---|
@@ -276,6 +441,12 @@ The [job ledger](../../../data/exploratory/cs221m_weekend/jobs.csv) charges **24
 | C | [plan](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50445717478/job/155652186064) | success | 1–2 | 5 | 1 |
 | C | [cs-replies-c1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50445717478/job/155652290195) | success | 70 | 150 | 51 |
 | C | [collect](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50445717478/job/155667108477) | success | 1–2 | 15 | 2 |
+| D | [plan](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50454414922/job/155679659938) | success | 1–2 | 5 | 1 |
+| D | [cs-replies-d1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50454414922/job/155679788602) | success | 107 | 230 | 102 |
+| D | [cs-replies-d2](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50454414922/job/155679788579) | success | 107 | 230 | 87 |
+| D | [cs-replies-d3](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50454414922/job/155679788541) | success | 90 | 230 | 94 |
+| D | [cs-replies-d4](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50454414922/job/155679788567) | success | 90 | 230 | 92 |
+| D | [collect](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50454414922/job/155708790852) | success | 1–2 | 15 | 2 |
 
 ### How do the archives compare?
 
@@ -289,6 +460,10 @@ We matched each GitHub download to its SHA-256, worker record and every field in
 | [cs-replies-b3](../../../data/exploratory/cs221m_weekend/status/50438538733-cs-replies-b3-archive.json) | 50438538733 | 252 | `5a0bce2bb495b347c9926f5053102737d5b19f78f761c99cee5d1a72fa3fa948` |
 | [cs-replies-b4](../../../data/exploratory/cs221m_weekend/status/50438538733-cs-replies-b4-archive.json) | 50438538733 | 252 | `5ff11bf21e431a6b9f068a219aa0823379c59667cddfeb0b405f473c5a85eeb0` |
 | [cs-replies-c1](../../../data/exploratory/cs221m_weekend/status/50445717478-cs-replies-c1-archive.json) | 50445717478 | 348 | `c7c1e5e6d20f57fae991ff921ca5bf3c64874026ffe20dd51ab8e43611c89dbc` |
+| [cs-replies-d1](../../../data/exploratory/cs221m_weekend/status/50454414922-cs-replies-d1-archive.json) | 50454414922 | 684 | `eaa6360921856046ba9ad90a570816f0f1e8a9a697ed7d84741e2b7aa8991073` |
+| [cs-replies-d2](../../../data/exploratory/cs221m_weekend/status/50454414922-cs-replies-d2-archive.json) | 50454414922 | 684 | `c6b3e16c9654623ad549abe293cc9939dff1c83490d007d0d9746c603cf843ef` |
+| [cs-replies-d3](../../../data/exploratory/cs221m_weekend/status/50454414922-cs-replies-d3-archive.json) | 50454414922 | 572 | `bd15894ce810770b76d74f045d8bb6d88d0da2c68e159959771e1688eea9b7b1` |
+| [cs-replies-d4](../../../data/exploratory/cs221m_weekend/status/50454414922-cs-replies-d4-archive.json) | 50454414922 | 572 | `e0b9bd2bdd514dd38e1c3b18615c241c6af409725817816d1853a9d13a923347` |
 
 ### Did the checks pass before each measurement?
 
@@ -302,10 +477,14 @@ Before measuring any replies, each worker first had to recover half the gap in a
 | B | cs-replies-b3 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
 | B | cs-replies-b4 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
 | C | cs-replies-c1 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
+| D | cs-replies-d1 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
+| D | cs-replies-d2 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
+| D | cs-replies-d3 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
+| D | cs-replies-d4 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
 
 ## What remains?
 
-Stages D, E have yet to be reported.
+Stage E has yet to be reported.
 
 ## Verification
 
