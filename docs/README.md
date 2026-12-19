@@ -151,6 +151,8 @@ guides*.
 | File | What it is |
 |---|---|
 | [`docs/exploratory/cs221m_weekend/plan_a.md`](exploratory/cs221m_weekend/plan_a.md) | This exploratory plan freezes the disclaimer list and the order of three ways to read the start of a reply. |
+| [`docs/exploratory/cs221m_weekend/test_a.md`](exploratory/cs221m_weekend/test_a.md) | The exploratory check of which reading window reaches the model’s first advice. |
+| [`docs/exploratory/cs221m_weekend/HANDOFF.md`](exploratory/cs221m_weekend/HANDOFF.md) | The exploratory weekend results, quotations, archive checks and job ledger. |
 | [`docs/exploratory/cs221m_replies/plan.md`](exploratory/cs221m_replies/plan.md) | This exploratory plan fixes the short reply, four labels, clinical check, timing and paired comparisons before generation. |
 | [`docs/exploratory/cs221m_replies/test.md`](exploratory/cs221m_replies/test.md) | This exploratory test checks for urgent instructions in the first two sentences after changing a model’s internal state. |
 | [`docs/exploratory/cs221m_replies/HANDOFF.md`](exploratory/cs221m_replies/HANDOFF.md) | This exploratory handoff shows the five groups, paired changes, fixed quotations, timing and archive checks. |

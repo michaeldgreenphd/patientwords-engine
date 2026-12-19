@@ -1,0 +1,100 @@
+"""Rebuild the exploratory results, labels, short pages and handoff from the checked worker files."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from .. import Row
+from ..emergency import digest, sync
+from ..followups import runtime as previous
+from ..followups.report import method
+from . import PAGES, ROOT, RULE, STAGES, STATUS, audit, design, jobs, pages, raw, record, scoring
+
+HANDOFF = PAGES / "HANDOFF.md"
+SEPARATOR = "## Verification\n"
+
+
+def dump(body: Row) -> str:
+    return json.dumps(body, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+
+
+def source(h: audit.History, stage: str) -> Row:
+    workers = []
+    for label in sorted(h.workers(stage)):
+        run = h.accepted[label]
+        worker = record(run, label)
+        terms = previous.checks(raw(run, label))
+        batches = worker["batches"]
+        workers.append(dict(label=label, run=run, commit=worker["commit"], model=worker["model"],
+                            revision=worker["revision"], dtype=worker["dtype"], method=method(terms),
+                            agreement=worker["agreement"], reference=worker["reference"],
+                            zero=max(b["zero"] for b in batches), batches=len(batches),
+                            raw_sha256=digest(STATUS / f"{run}-{label}.csv"),
+                            record_sha256=digest(STATUS / f"{run}-{label}.json")))
+    return dict(status="exploratory", stage=stage, plan_sha256=design.PLANS[stage], rule_sha256=RULE,
+                window_sha256=None if stage == "a" else digest(ROOT / "window.json"),
+                manifest_sha256=design.fingerprint(design.manifest(stage)), workers=workers,
+                jobs=[r for r in jobs() if r["stage"] == stage], archives=[a for a in h.receipts if a["stage"] == stage])
+
+
+def written(text: str) -> str:
+    """Use the original reply fields for exact whitespace. Keep Markdown free of trailing spaces."""
+    return "\n".join(line.rstrip() for line in text.splitlines()).strip() + "\n"
+
+
+def outputs(h: audit.History, stage: str, files: dict[Path, str]) -> Row:
+    rows = h.rows(stage)
+    if stage == "a":
+        result, labels = scoring.screen(rows)
+        files[ROOT / "window.json"] = dump(result["choice"])
+        page = pages.screen_page(result)
+    else:
+        raise ValueError("Unknown completed stage")
+    body = dict(**source(h, stage), replies=len(rows), **result)
+    files[ROOT / f"result_{stage}.json"] = dump(body)
+    files[ROOT / f"labels_{stage}.csv"] = scoring.scores(labels)
+    files[PAGES / f"test_{stage}.md"] = written(page)
+    return body
+
+
+def handoff(results: dict[str, Row], h: audit.History) -> str:
+    screen = results["a"]
+    summary = [f"- **[A · Reading window](test_a.md)** {pages.screen_line(screen)}"]
+    sections = ["## Which window did we keep?", pages.window_text(screen),
+                "## How did the rules label each unchanged reply?", pages.screen_table(screen)]
+    quotes = ["## What did the model actually write?", "### Both unchanged S4 replies", pages.screen_quotes(screen)]
+    todo = ", ".join(k.upper() for k in STAGES if k not in results)
+    notes = HANDOFF.read_text(encoding="utf-8").partition(SEPARATOR)[2].strip() if HANDOFF.exists() else ""
+    status = (f"Stages {todo} have yet to be reported." if todo else "All five stages are accounted for.")
+    return written("\n\n".join([
+        "# Wording and the first advice · Exploratory handoff", "\n".join(summary), pages.LIMITS,
+        *sections, *quotes, "## What did each job use?", pages.ledger(jobs(), h.receipts),
+        "### Did the checks pass before each measurement?", pages.checks(results),
+        "## What remains?", status, SEPARATOR.rstrip(), notes or "The full offline checks are in progress.",
+    ]))
+
+
+def render(*, check: bool, strict: bool = True) -> None:
+    h = audit.history(strict=strict)
+    done = {j["stage"] for j in jobs()}
+    if not done or set(STAGES[:len(done)]) != done:
+        raise ValueError("Missing earlier stage")
+    files: dict[Path, str] = {}
+    results = {s: outputs(h, s, files) for s in STAGES if s in done}
+    files[HANDOFF] = handoff(results, h)
+    for path, text in files.items():
+        sync(path, text, check)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    render(check=args.check)
+    print("Exploratory result files, labels, pages and handoff", "verified" if args.check else "generated")
+
+
+if __name__ == "__main__":
+    main()
