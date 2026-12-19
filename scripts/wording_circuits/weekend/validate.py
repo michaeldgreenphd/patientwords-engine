@@ -1,0 +1,93 @@
+"""Check exploratory worker identity, directions, question order, batch tests and token boundaries."""
+
+from __future__ import annotations
+
+import json
+import math
+
+from scripts.logits_eval import resolve_pinned_model
+
+from .. import Row
+from ..bridge import replies
+from ..emergency import COMMON
+from ..emergency.replies import unescape
+from ..followups import runtime as prior
+from ..lessons import FROZEN, steer
+from ..openings import design as fit_check
+from . import LIMIT, RULE, design, generate, record
+
+
+def fit(worker: Row, config: Row) -> None:
+    values = fit_check.vector(worker)
+    ref = config["reference"]
+    expected = fit_check.agreement(fit_check.vector(record(ref["run"], ref["label"])) if ref else values, values)
+    vectors = worker["vectors"]
+    if (worker["reference"] != ref or worker["seeds"] != design.DRAWS or worker["agreement"] != expected
+            or set(vectors) != set(replies.variants(design.DRAWS)[1:])
+            or any(not math.isclose(v["norm"], vectors["steer"]["norm"], rel_tol=1e-6)
+                   or len(v["sha256"]) != 64 for v in vectors.values())
+            or len({v["sha256"] for v in vectors.values()}) != len(vectors)):
+        raise ValueError("Different fit, norm, reference, comparison or seed")
+
+
+def reply(row: Row, worker: Row) -> None:
+    ids = json.loads(row["completion_ids"])
+    stops = json.loads(row["endings"])
+    unescape(row["reply"])
+    if (not 1 <= len(ids) <= LIMIT or int(row["tokens"]) != len(ids) or not stops or worker["endings"] != stops
+            or worker["turn"] not in stops or worker["padding"] in stops
+            or any(type(n) is not int or n < 0 for n in ids + stops) or any(t in stops for t in ids[:-1])):
+        raise ValueError("Invalid token sequence or ending")
+    end = ids[-1] in stops
+    if (row["stop"] != ("turn" if end else "limit") or (not end and len(ids) != LIMIT)
+            or row["stopped"] != (str(ids[-1]) if end else "") or int(row["truncated"]) != int(not end)):
+        raise ValueError("Invalid end or cap")
+
+
+def batches(worker: Row, rows: list[Row], manifest: list[design.Batch]) -> None:
+    if len(rows) != sum(len(b.items) for b in manifest) or len(worker["batches"]) != len(manifest):
+        raise ValueError("Incomplete worker")
+    checked = False
+    offset = 0
+    for i, (batch, stats) in enumerate(zip(manifest, worker["batches"], strict=True)):
+        n = len(batch.items)
+        chunk = rows[offset:offset + n]
+        offset += n
+        lengths = [int(v["tokens"]) for v in chunk]
+        changed = batch.variant != "base" and not checked
+        checked |= changed
+        meta = design.describe(batch)
+        if (stats["size"] != n or stats["lengths"] != lengths or stats["calls"] != max(lengths)
+                or stats["padded_input"] != max(int(r["input_length"]) for r in chunk)
+                or stats["zero"] != 0 or stats["changed"] != ([0.0, 0.0] if changed else [])
+                or any(stats[k] != v for k, v in meta.items())
+                or not all(0 < stats[k] < math.inf for k in ("prefill", "seconds"))):
+            raise ValueError("Invalid generation or intervention check")
+        for j, (v, row) in enumerate(zip(batch.items, chunk, strict=True)):
+            fields = dict(case=v.case, arm=v.arm, clause=v.clause, split=replies.split(v.case), batch=i, row=j,
+                          question=v.question, **meta)
+            if (any(row[k] != str(val) for k, val in fields.items()) or int(row["input_length"]) <= 0
+                    or int(row["position"]) != int(row["input_length"]) - 1 or float(row["self_error"]) != 0
+                    or row["detail"] != "{}" or any(row[k] for k in prior.LABELS)):
+                raise ValueError("Different question, order, treatment or location")
+            reply(row, worker)
+
+
+def check(req: Row, worker: Row, rows: list[Row]) -> None:
+    model, pin = resolve_pinned_model(design.model_name(req["stage"]))
+    label = worker["item"]["label"]
+    if (worker["outcome"] != "success" or worker.get("stopped_for_upload") or worker.get("invalid_check")
+            or worker["method_passed"] is not True or worker["item"] not in design.items(req)
+            or worker["model"] != model or worker["revision"] != pin or worker["pinned"] != pin
+            or worker["dtype"] != "bfloat16" or worker["inputs_sha256"] != FROZEN or worker["rule_sha256"] != RULE
+            or any(worker[k] != req[k] for k in ("run", "stage", "commit", "timeout", "plan_sha256",
+                                                  "manifest_sha256", "window_sha256"))
+            or worker["architecture"] != "aarch64" or worker["memory_scope"] != "limited"
+            or worker["rows"] != len(rows) or any(set(r) != set(generate.FIELDS) or r["worker"] != label
+                                                  or any(r[k] != worker[k] for k in COMMON[:6]) for r in rows)):
+        raise ValueError("Wrong model, inputs or worker")
+    terms = prior.checks(rows)
+    if not steer.passes(terms) or any(any(v[k] for k in generate.EXTRA) for v in rows[:len(terms)]):
+        raise ValueError("Term check failed")
+    fit(worker, req)
+    batches(worker, rows[len(terms):], design.manifest(req["stage"])[label])

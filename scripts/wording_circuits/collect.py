@@ -74,7 +74,9 @@ def main() -> None:
     study = "study" in config
     root = DATA
     if study:
-        if config["study"] == "cs221m_replies":
+        if config["study"] == "cs221m_weekend":
+            from .weekend import ROOT
+        elif config["study"] == "cs221m_replies":
             from .openings import ROOT
         elif config["study"] == "cs221m_bridge":
             from .bridge import ROOT
@@ -114,7 +116,9 @@ def main() -> None:
                         raise ValueError("Mismatched measurement")
                     rows.append(row)
     if study:
-        if config["study"] == "cs221m_replies":
+        if config["study"] == "cs221m_weekend":
+            from .weekend.runtime import finish
+        elif config["study"] == "cs221m_replies":
             from .openings.runtime import finish
         elif config["study"] == "cs221m_bridge":
             from .bridge.runtime import finish
