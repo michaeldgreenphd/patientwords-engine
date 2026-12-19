@@ -492,11 +492,12 @@ This draft is stacked on `astra/cs221m-replies` at `dc0c301b` as requested. The 
 
 I kept the site checkout at `202492346b76bde82170c7bcf13df2bde14d07c1`. Its `data/simulated_scenarios.json` has SHA-256 `b75735997140e1947f3af476c770e6d071d06c30521d0dd0aa4b1d773a2a918d`. I compared all changed paths with the parent branch and checked every changed file against the sealed phrases without exemptions. The site, public exports, study files, claims and protected inputs are unchanged.
 
-| Stage | Tested result commit | Full suite passed | Full suite skipped | Focused passed | Focused skipped |
-|---|---|---|---|---|---|
-| A | `d884d161d6` | 8757 | 32 | 370 | 3 |
-| B | `f4be942605` | 8766 | 32 | 379 | 3 |
-| C | `d86490a014` | 8773 | 32 | 386 | 3 |
+| Stage | Tested result commit | Full suite passed | Full suite skipped | Full seconds | Focused passed | Focused skipped | Focused seconds |
+|---|---|---|---|---|---|---|---|
+| A | `d884d161d6` | 8757 | 32 | 1150.19 | 370 | 3 | 30.10 |
+| B | `f4be942605` | 8766 | 32 | 992.52 | 379 | 3 | 33.94 |
+| C | `d86490a014` | 8773 | 32 | 950.95 | 386 | 3 | 27.69 |
+| D | `12f03f7dc5` | 8781 | 32 | 1008.46 | 394 | 3 | 33.56 |
 
 The seven-file quick check passed 125 tests. Ruff, actionlint, whitespace, local links and report regeneration passed. A focused check caught a stale Stage A page while I was editing its interpretation. I regenerated it and reran the checks on the fixed files. The three focused skips are workflows with no push trigger. The first full C run stopped when prior temporary checkouts filled the test filesystem. Pytest reported 871 failures and 214 errors before stopping. I cleared the temporary test directories that I created and ran the full suite again at the same commit with automatic temporary cleanup.
 
