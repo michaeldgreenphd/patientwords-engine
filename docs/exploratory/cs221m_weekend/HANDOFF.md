@@ -317,8 +317,9 @@ I kept the site checkout at `202492346b76bde82170c7bcf13df2bde14d07c1`. Its `dat
 |---|---|---|---|---|---|
 | A | `d884d161d6` | 8757 | 32 | 370 | 3 |
 | B | `f4be942605` | 8766 | 32 | 379 | 3 |
+| C | `d86490a014` | 8773 | 32 | 386 | 3 |
 
-The seven-file quick check passed 125 tests. Ruff, actionlint, whitespace, local links and report regeneration passed. A focused check caught a stale Stage A page while I was editing its interpretation. I regenerated it and reran the checks on the fixed files. The three focused skips are workflows with no push trigger.
+The seven-file quick check passed 125 tests. Ruff, actionlint, whitespace, local links and report regeneration passed. A focused check caught a stale Stage A page while I was editing its interpretation. I regenerated it and reran the checks on the fixed files. The three focused skips are workflows with no push trigger. The first full C run stopped when prior temporary checkouts filled the test filesystem. Pytest reported 871 failures and 214 errors before stopping. I cleared the temporary test directories that I created and ran the full suite again at the same commit with automatic temporary cleanup.
 
 The full suite’s 32 skips matched #217. They cover unavailable optional packages, older snapshot comparisons, an unlanded workflow, inapplicable study checks and the three workflows without a push trigger.
 
@@ -362,4 +363,21 @@ python scripts/seal_check.py --site docs/exploratory/cs221m_weekend --extra data
 python scripts/check_pages.py --site "$PW_SITE_ROOT" --port 8901 --browser /usr/bin/chromium
 export TMPDIR="$(mktemp -d /dev/shm/weekend-study-XXXXXXXX)"
 python -m pytest -q -ra
+```
+
+For the C rerun and later full runs, I used this wrapper to release the temporary copies after each suite.
+
+```bash
+python - <<'PY'
+import os
+import subprocess
+import sys
+import tempfile
+
+with tempfile.TemporaryDirectory(prefix="weekend-study-", dir="/dev/shm") as directory:
+    print("Temporary test directory", directory, flush=True)
+    env = dict(os.environ, TMPDIR=directory)
+    result = subprocess.run([sys.executable, "-m", "pytest", "-q", "-ra"], env=env)
+    raise SystemExit(result.returncode)
+PY
 ```
