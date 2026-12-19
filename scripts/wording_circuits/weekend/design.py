@@ -20,8 +20,9 @@ from . import BUDGET, LIMIT, PAGES, ROOT, RULE, WIDTH, checked, windows
 
 DRAWS = list(SEEDS[:3])
 PLANS = {"a": "c47442f67aaca60c334058e68300af07a62f708456e1fd21d7e614c954f0a530",
-         "b": "b662ae00f98c8162455c9db472654879c685a9bed3eab67a9c1ed6d88153ba63"}
-TIMEOUT = {"a": 30, "b": 120}
+         "b": "b662ae00f98c8162455c9db472654879c685a9bed3eab67a9c1ed6d88153ba63",
+         "c": "f0497f13470dd8fd8f758f90396a86145cafa5ba7b38558f3562dfe3c9590fc3"}
+TIMEOUT = {"a": 30, "b": 120, "c": 150}
 SELECTION = "7ce9932cf053f3491e1c930f86d42e473ac2ef5df9d33a59dd8e95559ed189e0"
 SAMPLES = 10
 WINDOW_CODE = "ccbf0ba8eed285cd83b1bb21d441c7ad12a4c08e202f71ce3fc643eaba43a6ce"
@@ -86,11 +87,44 @@ def push_batches() -> Manifest:
     return dict(sorted(result.items()))
 
 
+STRENGTHS = (0.5, 1.0, 1.5, 2.0, 3.0)
+EARLY = 15
+TERMS = "de52e8c294c4964ca963fc25b06a680936974cc0dd0691c333792ac0ad7668b8"
+
+
+def dose_batches() -> Manifest:
+    phrases = checked(ROOT / "term_starts.json", TERMS)["terms"]
+    anchors = {(c, a): v for c, group in phrases.items() for a, v in group.items()}
+    sides = []
+    for side in range(2):
+        items = tuple(Item(q.case, q.arm, q.question, anchor=anchors[q.case, q.arm]) for q in ordered(side)
+                      if (q.case, q.arm) in anchors)
+        if len(items) != 14 or any(v.question.count(v.anchor) != 1 for v in items):
+            raise ValueError("Each anchor must occur exactly once")
+        sides.append(items)
+    sites = [(LAYER, strength) for strength in STRENGTHS] + [(EARLY, 1.5)]
+    return {"cs-replies-c1": [Batch(items, v, strength, layer) for layer, strength in sites
+                              for v in ("steer", str(DRAWS[0])) for items in sides]}
+
+
+def first_change(batch: Batch, seen: set[tuple]) -> bool:
+    """Check one edited batch per worker in B, and one per intervention in C."""
+    if batch.variant == "base":
+        return False
+    key = (batch.layer, batch.strength, batch.variant) if batch.items[0].anchor else ()
+    if key in seen:
+        return False
+    seen.add(key)
+    return True
+
+
 def manifest(stage: str) -> Manifest:
     if stage == "a":
         return {"cs-replies-a1": [Batch(ordered(side)) for side in range(2)]}
     if stage == "b":
         return push_batches()
+    if stage == "c":
+        return dose_batches()
     raise ValueError("No frozen manifest for this stage")
 
 
@@ -98,11 +132,12 @@ def model_name(stage: str) -> str:
     return CHAT
 
 
-def estimate(batches: int) -> int:
-    """Round #217 times up to the recorded values and allow for every token at width 24."""
+def estimate(batches: int, stage: str = "a") -> int:
+    """Conservative width-24 timing from #217. Add the second fit and extra checks in C."""
     if batches < 1:
         raise ValueError("Expected a non-empty worker")
-    return math.ceil((104 + 90 + 1.2 * ((3 * batches + 3) * 6.69 + LIMIT * batches * 0.51)) / 60)
+    checks = 16 + 3 * 12 + 2 if stage == "c" else 3
+    return math.ceil((104 + 90 + 1.2 * ((3 * batches + checks) * 6.69 + LIMIT * batches * 0.51)) / 60)
 
 
 def fingerprint(plan: Manifest) -> str:
@@ -120,7 +155,7 @@ def configuration(stage: str, used: int, done: set[str], reference: Row | None) 
         if stage in ("b", "c") and not choice["accepted"]:
             raise ValueError("The positive control blocks the push tests")
     plan = manifest(stage)
-    runs = {label: estimate(len(parts)) for label, parts in plan.items() if label not in done}
+    runs = {label: estimate(len(parts), stage) for label, parts in plan.items() if label not in done}
     limit = TIMEOUT[stage]
     if (type(used) is not int or used < 0 or not runs or not done <= plan.keys()
             or 2 * max(runs.values()) >= limit or used + OVERHEAD + len(runs) * limit > BUDGET):

@@ -155,6 +155,7 @@ guides*.
 | [`docs/exploratory/cs221m_weekend/HANDOFF.md`](exploratory/cs221m_weekend/HANDOFF.md) | The exploratory weekend results, quotations, archive checks and job ledger. |
 | [`docs/exploratory/cs221m_weekend/plan_b.md`](exploratory/cs221m_weekend/plan_b.md) | The exploratory plan for testing the fitted push under greedy decoding and repeated sampling. |
 | [`docs/exploratory/cs221m_weekend/test_b.md`](exploratory/cs221m_weekend/test_b.md) | The exploratory results of the greedy and sampled reply comparisons. |
+| [`docs/exploratory/cs221m_weekend/plan_c.md`](exploratory/cs221m_weekend/plan_c.md) | The exploratory plan for strength, location and fluency checks. |
 | [`docs/exploratory/cs221m_replies/plan.md`](exploratory/cs221m_replies/plan.md) | This exploratory plan fixes the short reply, four labels, clinical check, timing and paired comparisons before generation. |
 | [`docs/exploratory/cs221m_replies/test.md`](exploratory/cs221m_replies/test.md) | This exploratory test checks for urgent instructions in the first two sentences after changing a model’s internal state. |
 | [`docs/exploratory/cs221m_replies/HANDOFF.md`](exploratory/cs221m_replies/HANDOFF.md) | This exploratory handoff shows the five groups, paired changes, fixed quotations, timing and archive checks. |

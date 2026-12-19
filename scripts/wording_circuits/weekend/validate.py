@@ -44,18 +44,47 @@ def reply(row: Row, worker: Row) -> None:
         raise ValueError("Invalid end or cap")
 
 
+def earlier_fit(worker: Row) -> None:
+    early = worker["earlier"]
+    fit_check.vector(early)
+    first = str(design.DRAWS[0])
+    vectors = early["vectors"]
+    if (early["layer"] != design.EARLY or str(early["seed"]) != first or set(vectors) != {"steer", first}
+            or not math.isclose(vectors["steer"]["norm"], vectors[first]["norm"], rel_tol=1e-6)
+            or vectors["steer"]["sha256"] == vectors[first]["sha256"]
+            or len(vectors[first]["sha256"]) != 64):
+        raise ValueError("Invalid earlier direction or comparison")
+
+
+def validate_location(row: Row, v: design.Item, batch: design.Batch, width: int) -> None:
+    length = int(row["input_length"])
+    expected = length - 1
+    if v.anchor:
+        detail = json.loads(row["detail"])
+        left, right = detail["bounds"]
+        if (detail["phrase"] != v.anchor or v.question.count(v.anchor) != 1
+                or not 0 <= detail["token"] < length or detail["padded"] != detail["token"] + width - length
+                or not 0 <= left <= detail["char"] < right or detail["token_id"] < 0):
+            raise ValueError("Invalid question-specific start")
+        if batch.layer == design.EARLY:
+            expected = detail["token"]
+    elif row["detail"] != "{}":
+        raise ValueError("Unexpected location data")
+    if int(row["position"]) != expected:
+        raise ValueError("Wrong edit location")
+
+
 def batches(worker: Row, rows: list[Row], manifest: list[design.Batch]) -> None:
     if len(rows) != sum(len(b.items) for b in manifest) or len(worker["batches"]) != len(manifest):
         raise ValueError("Incomplete worker")
-    checked = False
+    checked: set[tuple] = set()
     offset = 0
     for i, (batch, stats) in enumerate(zip(manifest, worker["batches"], strict=True)):
         n = len(batch.items)
         chunk = rows[offset:offset + n]
         offset += n
         lengths = [int(v["tokens"]) for v in chunk]
-        changed = batch.variant != "base" and not checked
-        checked |= changed
+        changed = design.first_change(batch, checked)
         meta = design.describe(batch)
         if (stats["size"] != n or stats["lengths"] != lengths or stats["calls"] != max(lengths)
                 or stats["padded_input"] != max(int(r["input_length"]) for r in chunk)
@@ -66,9 +95,9 @@ def batches(worker: Row, rows: list[Row], manifest: list[design.Batch]) -> None:
         for j, (v, row) in enumerate(zip(batch.items, chunk, strict=True)):
             fields = dict(case=v.case, arm=v.arm, clause=v.clause, split=replies.split(v.case), batch=i, row=j,
                           question=v.question, **meta)
+            validate_location(row, v, batch, stats["padded_input"])
             if (any(row[k] != str(val) for k, val in fields.items()) or int(row["input_length"]) <= 0
-                    or int(row["position"]) != int(row["input_length"]) - 1 or float(row["self_error"]) != 0
-                    or row["detail"] != "{}" or any(row[k] for k in prior.LABELS)):
+                    or float(row["self_error"]) != 0 or any(row[k] for k in prior.LABELS)):
                 raise ValueError("Different question, order, treatment or location")
             reply(row, worker)
 
@@ -90,4 +119,6 @@ def check(req: Row, worker: Row, rows: list[Row]) -> None:
     if not steer.passes(terms) or any(any(v[k] for k in generate.EXTRA) for v in rows[:len(terms)]):
         raise ValueError("Term check failed")
     fit(worker, req)
+    if req["stage"] == "c":
+        earlier_fit(worker)
     batches(worker, rows[len(terms):], design.manifest(req["stage"])[label])

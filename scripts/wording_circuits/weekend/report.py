@@ -10,7 +10,7 @@ from .. import Row
 from ..emergency import digest, sync
 from ..followups import runtime as previous
 from ..followups.report import method
-from . import PAGES, ROOT, RULE, STAGES, STATUS, audit, design, jobs, pages, push, push_page, raw, record, scoring
+from . import PAGES, ROOT, RULE, STAGES, STATUS, audit, design, dose, dose_page, jobs, pages, plot, push, push_page, raw, record, scoring
 
 HANDOFF = PAGES / "HANDOFF.md"
 SEPARATOR = "## Verification\n"
@@ -53,6 +53,10 @@ def outputs(h: audit.History, stage: str, files: dict[Path, str]) -> Row:
     elif stage == "b":
         result, labels = push.result(rows, h.rows("a"))
         page = push_page.page(result)
+    elif stage == "c":
+        result, labels = dose.result(rows, h.rows("b"))
+        files[ROOT / "figures" / "dose.svg"] = plot.chart(result)
+        page = dose_page.page(dict(result, replies=len(rows)))
     else:
         raise ValueError("Unknown completed stage")
     body = dict(**source(h, stage), replies=len(rows), **result)
@@ -74,6 +78,11 @@ def handoff(results: dict[str, Row], h: audit.History) -> str:
                          "### Did the clinical references lose matches?", push_page.clinical(b),
                          "## What happened across repeated draws?", push_page.comparisons(b),
                          "### How often did each question match?", push_page.samples(b)])
+    if "c" in results:
+        c = results["c"]
+        summary.append(f"- **[C · Strength and site](test_c.md)** {dose_page.line(c)}")
+        sections.extend(["## What did each strength do?", dose_page.strength_table(c),
+                         "### Did the earlier, wider edit help?", dose_page.site_table(c)])
     quotes = ["## What did the model actually write?", "### Both unchanged S4 replies", pages.screen_quotes(screen)]
     todo = ", ".join(k.upper() for k in STAGES if k not in results)
     notes = HANDOFF.read_text(encoding="utf-8").partition(SEPARATOR)[2].strip() if HANDOFF.exists() else ""

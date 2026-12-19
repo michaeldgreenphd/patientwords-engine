@@ -20,7 +20,7 @@ from ..openings import design as fit_check
 from ..openings.generate import endings
 from ..readout import compact
 from ..request import request
-from . import LIMIT, RULE, design, record
+from . import LIMIT, RULE, design, record, site
 
 EXTRA = [*replies.FIELDS, *"clause batch row strength sample seed temperature top_p top_k stop".split()]
 FIELDS = [*prior.FIELDS, *EXTRA, "worker"]
@@ -64,25 +64,34 @@ def decode(model: Any, tokenizer: Any, stats: Row, vectors: Row, batches: list[d
 
     tokens = endings(model, tokenizer, stats)
     stats["batches"] = []
-    checked = False
+    checked: set[tuple] = set()
+    earlier = site.fit(model, tokenizer, stats) if stats["stage"] == "c" else {}
     for i, batch in enumerate(batches):
         encoded = original.encode(tokenizer, [v.question for v in batch.items])
         start = encoded["input_ids"].shape[1]
         if start + LIMIT > model.config.max_position_embeddings:
             raise ValueError("Unexpected context length")
         count = len(batch.items)
-        shifts = torch.stack([vectors[batch.variant]] * count)
-        changed = list(range(count)) if batch.variant != "base" and not checked else []
-        diagnostics = original.check(model, encoded, shifts, changed)
-        checked |= bool(changed)
-        if batch.variant != "base" and batch.strength != stability.STRENGTH:
-            raise ValueError("Wrong strength for the fitted push")
+        source = earlier if batch.layer == design.EARLY else vectors
+        shifts = torch.stack([source[batch.variant]] * count)
+        changed = list(range(count)) if design.first_change(batch, checked) else []
+        if stats["stage"] == "c":
+            details = site.locations(tokenizer, encoded, batch)
+            indices = site.starts(batch, details, start)
+            diagnostics = site.check(model, encoded, shifts, batch, indices, changed)
+            editing = site.shifted(model, shifts, batch, indices)
+        else:
+            details = [{} for _ in batch.items]
+            if batch.variant != "base" and batch.strength != stability.STRENGTH:
+                raise ValueError("Wrong strength for the fitted push")
+            diagnostics = original.check(model, encoded, shifts, changed)
+            editing = original.shifted(model, shifts)
         options = decoding(batch)
         if batch.seed is not None:
             torch.manual_seed(batch.seed)
         print("Begin", stats["item"]["label"], "batch", i + 1, "of", len(batches), flush=True)
         clock = time.perf_counter()
-        with original.shifted(model, shifts) as calls:
+        with editing as calls:
             output = model.generate(**encoded, num_beams=1, **options, max_new_tokens=LIMIT, use_cache=True,
                                     pad_token_id=tokenizer.pad_token_id, eos_token_id=tokens,
                                     return_dict_in_generate=False)
@@ -95,9 +104,11 @@ def decode(model: Any, tokenizer: Any, stats: Row, vectors: Row, batches: list[d
         for j, (v, n, ids) in enumerate(zip(batch.items, sizes, output[:, start:].tolist(), strict=True)):
             response = bounded(ids, tokens, tokenizer)
             values.append(dict(case=v.case, arm=v.arm, clause=v.clause, split=replies.split(v.case),
-                               batch=i, row=j, question=v.question, position=n - 1, input_length=n,
+                               batch=i, row=j, question=v.question, input_length=n,
+                               position=details[j]["token"] if batch.layer == design.EARLY else n - 1,
                                stop="limit" if response["truncated"] else "turn", **design.describe(batch),
-                               **response, self_error=diagnostics["zero"], detail="{}", **dict.fromkeys(prior.LABELS, "")))
+                               **response, self_error=diagnostics["zero"], detail=compact(details[j]),
+                               **dict.fromkeys(prior.LABELS, "")))
         lengths = [r["tokens"] for r in values]
         if max(lengths) != steps:
             raise ValueError("Unexpected padding after the final reply")

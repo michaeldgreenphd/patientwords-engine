@@ -85,3 +85,22 @@ def test_the_paired_seed_and_decoding_settings_reach_generation(monkeypatch: pyt
     assert all(not np.any(state) for state in model.states[:3])
     assert not np.any(model.states[3][:, :-1])
     assert all(np.all(state[:, -1] == 3) for state in model.states[3:])
+
+
+def test_the_earlier_site_changes_exactly_the_selected_suffix_then_each_new_token() -> None:
+    from scripts.wording_circuits.weekend import site
+    model = Fake()
+    batch = design.Batch(design.ordered(0)[:2], "steer", 1.5, design.EARLY)
+    shifts = np.array([[2.0], [-4.0]]).view(Values)
+    prompt = np.zeros((2, 4, 1)).view(Values)
+    cached = np.zeros((2, 1, 1)).view(Values)
+    with site.shifted(model, shifts, batch, [2, 1]) as calls:
+        hook = model.hooks[15]
+        result, rest = hook(None, (), (prompt, 123))
+        assert rest == 123 and result[:, :, 0].tolist() == [[0, 0, 3, 3], [0, -6, -6, -6]]
+        assert hook(None, (), cached)[:, :, 0].tolist() == [[3], [-6]]
+        assert hook(None, (), cached)[:, :, 0].tolist() == [[3], [-6]]
+        with pytest.raises(ValueError, match="one new token"):
+            hook(None, (), prompt)
+    assert not model.hooks and not np.any(prompt) and not np.any(cached)
+    assert calls == [4, 1, 1]
