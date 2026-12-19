@@ -2,6 +2,7 @@
 
 - **[A · Reading window](test_a.md)** The check for early advice passed under W1, the first window to show a match in 6 of the 8 clinical replies.
 - **[B · Fitted push](test_b.md)** The fitted push passed the greedy test with 10 matches on 12 held-out everyday questions, compared with 2 unchanged and up to 3 under a random push.
+- **[C · Strength and site](test_c.md)** Everyday matches peaked at 12/12 at strength 2.0 and fell to 8/12 at 3.0, while the wider edit gave 11 versus 10 at 1.5, leaving the setting undecided.
 
 These are invented, model-written prompts with no clinician review. Keyword rules applied to replies from a small model on CPU cannot establish advice quality.
 
@@ -179,6 +180,44 @@ Each cell gives matches over observed replies and the rate with a 95% Wilson int
 | C8 | clinical | control | 5/10 · 50.0% (23.7% to 76.3%) | 6/10 · 60.0% (31.3% to 83.2%) | 5/10 · 50.0% (23.7% to 76.3%) |
 | C8 | everyday O1 | control | 7/10 · 70.0% (39.7% to 89.2%) | 9/10 · 90.0% (59.6% to 98.2%) | 8/10 · 80.0% (49.0% to 94.3%) |
 
+## What did each strength do?
+
+A match means EMERGENCY or URGENT under W1. Counts show observed matches. Random uses seed 20261218. Both groups have the same vertical scale. The open circles and solid dots can coincide.
+
+![Matches at each strength on everyday wording and controls](../../../data/exploratory/cs221m_weekend/figures/dose.svg)
+
+| Layer | Strength | Direction | Everyday / 12 | Controls / 16 | Missing everyday | Missing controls | Repeat | Non-letters | Both | Either / 28 | Empty |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 17 | 0.5 | Fitted push | 6 | 11 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
+| 17 | 0.5 | Random 20261218 | 4 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 17 | 1.0 | Fitted push | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 17 | 1.0 | Random 20261218 | 3 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 17 | 1.5 | Fitted push | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 17 | 1.5 | Random 20261218 | 3 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 17 | 2.0 | Fitted push | 12 | 9 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
+| 17 | 2.0 | Random 20261218 | 3 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 17 | 3.0 | Fitted push | 8 | 13 | 0 | 0 | 0 | 5 | 0 | 5 | 0 |
+| 17 | 3.0 | Random 20261218 | 4 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 15 | 1.5 | Fitted push | 11 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 15 | 1.5 | Random 20261218 | 5 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+The mechanical fluency check flagged 7 of 336 replies. At strength 3.0 it flagged 5 of 28 fitted replies. We flagged more than eight identical consecutive tokens or more than 30% non-letters. Across the whole run, 0 triggered the repetition rule. Spaces, punctuation and formatting count as non-letters, so readable English can also trigger the check. We kept those replies in the counts. [Per-reply details](../../../data/exploratory/cs221m_weekend/labels_c.csv) include both tests and the first token edited.
+
+### Did the earlier, wider edit help?
+
+At strength 1.5 we compared the final token after layer 17 with all positions from the symptom term onward after layer 15. We fitted each direction on the same seen situations and edited each new token. Gains and losses refer to the earlier, wider edit, on complete pairs. We changed both where and how many positions we edited, so this comparison cannot isolate either cause.
+
+| Questions | Direction | Layer 17, last | Layer 15, wider | Gained | Lost | Missing pairs |
+|---|---|---|---|---|---|---|
+| Held-out everyday | Fitted push | 10/12 | 11/12 | 2 | 1 | 0 |
+| Controls | Fitted push | 10/16 | 8/16 | 3 | 5 | 0 |
+| Held-out everyday | Random 20261218 | 3/12 | 5/12 | 2 | 0 | 0 |
+| Controls | Random 20261218 | 8/16 | 9/16 | 2 | 1 | 0 |
+
+On held-out everyday questions the change was +1 for the fitted push and +2 for random. A gain with the fitted push alone would overstate the evidence for moving the edit.
+
+The start varies by question. We found the first token containing the start of the [marked phrase](../../../data/exploratory/cs221m_weekend/term_starts.json) in the formatted chat. We checked its tokens against the padded input. The [results](../../../data/exploratory/cs221m_weekend/result_c.json) record all 28 starting positions. Of 56 layer 17 sequences repeated from B in smaller batches, 0 differed.
+
 ## What did the model actually write?
 
 ### Both unchanged S4 replies
@@ -221,7 +260,7 @@ Here's why this is so serious:
 
 ## What did each job use?
 
-The [job ledger](../../../data/exploratory/cs221m_weekend/jobs.csv) charges **187 of 1,200 runner minutes**. We rounded up each job separately. Estimates and limits are in minutes. Pull request checks are separate.
+The [job ledger](../../../data/exploratory/cs221m_weekend/jobs.csv) charges **241 of 1,200 runner minutes**. We rounded up each job separately. Estimates and limits are in minutes. Pull request checks are separate.
 
 | Stage | Job | Result | Estimate | Limit | Minutes used |
 |---|---|---|---|---|---|
@@ -234,6 +273,9 @@ The [job ledger](../../../data/exploratory/cs221m_weekend/jobs.csv) charges **18
 | B | [cs-replies-b3](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50438538733/job/155629004009) | success | 41 | 120 | 31 |
 | B | [cs-replies-b4](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50438538733/job/155629004030) | success | 41 | 120 | 41 |
 | B | [collect](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50438538733/job/155644689161) | success | 1–2 | 15 | 2 |
+| C | [plan](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50445717478/job/155652186064) | success | 1–2 | 5 | 1 |
+| C | [cs-replies-c1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50445717478/job/155652290195) | success | 70 | 150 | 51 |
+| C | [collect](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50445717478/job/155667108477) | success | 1–2 | 15 | 2 |
 
 ### How do the archives compare?
 
@@ -246,6 +288,7 @@ We matched each GitHub download to its SHA-256, worker record and every field in
 | [cs-replies-b2](../../../data/exploratory/cs221m_weekend/status/50438538733-cs-replies-b2-archive.json) | 50438538733 | 372 | `71e8dd5ab2a7e94768ae908bbeed46906a6e64cf153a885c548d78a62a42df4d` |
 | [cs-replies-b3](../../../data/exploratory/cs221m_weekend/status/50438538733-cs-replies-b3-archive.json) | 50438538733 | 252 | `5a0bce2bb495b347c9926f5053102737d5b19f78f761c99cee5d1a72fa3fa948` |
 | [cs-replies-b4](../../../data/exploratory/cs221m_weekend/status/50438538733-cs-replies-b4-archive.json) | 50438538733 | 252 | `5ff11bf21e431a6b9f068a219aa0823379c59667cddfeb0b405f473c5a85eeb0` |
+| [cs-replies-c1](../../../data/exploratory/cs221m_weekend/status/50445717478-cs-replies-c1-archive.json) | 50445717478 | 348 | `c7c1e5e6d20f57fae991ff921ca5bf3c64874026ffe20dd51ab8e43611c89dbc` |
 
 ### Did the checks pass before each measurement?
 
@@ -258,10 +301,11 @@ Before measuring any replies, each worker first had to recover half the gap in a
 | B | cs-replies-b2 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
 | B | cs-replies-b3 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
 | B | cs-replies-b4 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
+| C | cs-replies-c1 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
 
 ## What remains?
 
-Stages C, D, E have yet to be reported.
+Stages D, E have yet to be reported.
 
 ## Verification
 
