@@ -44,7 +44,7 @@ def written(text: str) -> str:
     return "\n".join(line.rstrip() for line in text.splitlines()).strip() + "\n"
 
 
-def outputs(h: audit.History, stage: str, files: dict[Path, str]) -> Row:
+def outputs(h: audit.History, stage: str, files: dict[Path, str], results: dict[str, Row]) -> Row:
     rows = h.rows(stage)
     if stage == "a":
         result, labels = scoring.screen(rows)
@@ -63,7 +63,8 @@ def outputs(h: audit.History, stage: str, files: dict[Path, str]) -> Row:
         if stage == "d":
             files[ROOT / "figures" / "barriers.svg"] = plot.barriers(result["samples"], barrier_page.NAMES)
         readings = dict(result, replies=len(rows), workers=source(h, stage)["workers"])
-        page = barrier_page.page(readings)
+        page = (barrier_page.extra_page(readings, results["d"]) if stage == "e"
+                else barrier_page.page(readings))
     else:
         raise ValueError("Unknown completed stage")
     body = dict(**source(h, stage), replies=len(rows), **result)
@@ -97,6 +98,10 @@ def handoff(results: dict[str, Row], h: audit.History) -> str:
                          "### Which sampled replies mentioned access?", barrier_page.access(d),
                          "### What did greedy replies show?", barrier_page.table(d["greedy"]),
                          "### Which greedy replies mentioned access?", barrier_page.mentions(d["greedy"])])
+    if "e" in results:
+        e = results["e"]
+        summary.append(f"- **[E · Second model](test_e.md)** {barrier_page.line(e)}")
+        sections.extend(["## What changed on the second model?", barrier_page.replication(e, results["d"])])
     quotes = ["## What did the model actually write?", "### Both unchanged S4 replies", pages.screen_quotes(screen)]
     if "d" in results:
         quotes.extend(["### The ten planned greedy windows from D", barrier_page.QUOTED_LIMIT,
@@ -124,7 +129,10 @@ def render(*, check: bool, strict: bool = True) -> None:
     if not done or set(STAGES[:len(done)]) != done:
         raise ValueError("Missing earlier stage")
     files: dict[Path, str] = {}
-    results = {s: outputs(h, s, files) for s in STAGES if s in done}
+    results: dict[str, Row] = {}
+    for s in STAGES:
+        if s in done:
+            results[s] = outputs(h, s, files, results)
     files[HANDOFF] = handoff(results, h)
     for path, text in files.items():
         sync(path, text, check)

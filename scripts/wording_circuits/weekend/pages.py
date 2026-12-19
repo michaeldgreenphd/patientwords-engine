@@ -124,7 +124,7 @@ def checks(results: dict[str, Row]) -> str:
             agreement = worker["agreement"]
             rows.append([stage.upper(), worker["label"], f"{one['half']}/{one['n']}",
                          f"{one['wins']}/{one['n']}", f"{two['half']}/{two['n']}",
-                         f"{two['wins']}/{two['n']}", worker["zero"], f"{agreement['cosine']:.6f}"])
+                         f"{two['wins']}/{two['n']}", worker["zero"], "Own fit" if stage == "e" else f"{agreement['cosine']:.6f}"])
     table = listing(["Stage", "Worker", "D15 half", "D15 advantage", "I20 half", "I20 advantage",
                      "Zero change error", "Fit cosine"], rows)
     return f"""Before measuring any replies, each worker first had to recover half the gap in at least five of six D15 checks and beat a random edit by a quarter of the gap in at least five. I20 provides a comparison. We checked for exactly zero change when copying a state to itself and when adding zero to a batch. We fitted the same four seen situations on each worker. Cosine similarity compares directions, with 1 for agreement. Each fit for the same model and layer had to reach 0.999 against the first.

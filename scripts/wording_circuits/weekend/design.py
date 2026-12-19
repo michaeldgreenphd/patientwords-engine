@@ -11,6 +11,7 @@ from pathlib import Path
 from .. import Row
 from ..bridge import replies
 from ..emergency import digest
+from ..emergency.runtime import MODELS
 from ..followups import CASES, LAYER, SEEDS
 from ..lessons.runtime import CHAT
 from ..openings import WORKERS
@@ -23,8 +24,9 @@ DRAWS = list(SEEDS[:3])
 PLANS = {"a": "c47442f67aaca60c334058e68300af07a62f708456e1fd21d7e614c954f0a530",
          "b": "b662ae00f98c8162455c9db472654879c685a9bed3eab67a9c1ed6d88153ba63",
          "c": "f0497f13470dd8fd8f758f90396a86145cafa5ba7b38558f3562dfe3c9590fc3",
-         "d": "7ff5ce1ea7355c0361414e02613995ce701023255d7df108be37a5bda038816d"}
-TIMEOUT = {"a": 30, "b": 120, "c": 150, "d": 230}
+         "d": "7ff5ce1ea7355c0361414e02613995ce701023255d7df108be37a5bda038816d",
+         "e": "f686c60579768f0ab4b890c3d62aa98f31e03dba6697bf711908aefb82642b28"}
+TIMEOUT = {"a": 30, "b": 120, "c": 150, "d": 230, "e": 250}
 SELECTION = "7ce9932cf053f3491e1c930f86d42e473ac2ef5df9d33a59dd8e95559ed189e0"
 SAMPLES = 10
 WINDOW_CODE = "ccbf0ba8eed285cd83b1bb21d441c7ad12a4c08e202f71ce3fc643eaba43a6ce"
@@ -144,11 +146,13 @@ def manifest(stage: str) -> Manifest:
         return dose_batches()
     if stage == "d":
         return barrier_batches()
+    if stage == "e":
+        return barrier_batches(extra=True)
     raise ValueError("No frozen manifest for this stage")
 
 
 def model_name(stage: str) -> str:
-    return CHAT
+    return MODELS["replication"] if stage == "e" else CHAT
 
 
 def estimate(batches: int, stage: str = "a") -> int:
@@ -156,7 +160,8 @@ def estimate(batches: int, stage: str = "a") -> int:
     if batches < 1:
         raise ValueError("Expected a non-empty worker")
     checks = 16 + 3 * 12 + 2 if stage == "c" else 3
-    return math.ceil((104 + 90 + 1.2 * ((3 * batches + checks) * 6.69 + LIMIT * batches * 0.51)) / 60)
+    minutes = math.ceil((104 + 90 + 1.2 * ((3 * batches + checks) * 6.69 + LIMIT * batches * 0.51)) / 60)
+    return 3 * minutes if stage == "e" else minutes
 
 
 def fingerprint(plan: Manifest) -> str:
@@ -173,6 +178,10 @@ def configuration(stage: str, used: int, done: set[str], reference: Row | None) 
         choice = fixed()
         if stage in ("b", "c") and not choice["accepted"]:
             raise ValueError("The positive control blocks the push tests")
+    if stage == "e":
+        if BUDGET - used < 300:
+            raise ValueError("The extra model needs at least 300 minutes left")
+        reference = None
     plan = manifest(stage)
     runs = {label: estimate(len(parts), stage) for label, parts in plan.items() if label not in done}
     limit = TIMEOUT[stage]

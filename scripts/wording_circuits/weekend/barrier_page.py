@@ -150,3 +150,38 @@ The [ten planned greedy windows](HANDOFF.md#the-ten-planned-greedy-windows-from-
 
 {footer('d')}
 """
+
+
+def replication(r: Row, gemma: Row) -> str:
+    measured = r["greedy"]["contrasts"]
+    previous = gemma["greedy"]["contrasts"]
+    comparisons = listing(
+        ["Greedy comparison", "Wording", "Gemma change in points", "Qwen change in points"],
+        [[NAMES[v], k.capitalize(), points(previous[v][k]["mean"]), points(measured[v][k]["mean"])]
+         for v in items.CONDITIONS for k in (*barriers.ARMS, "interaction")])
+    checks = list(r["token_checks"].values())
+    pairs = sum(t["pairs"] for t in checks)
+    different = sum(len(t["mismatches"]) for t in checks)
+    count = sum(x["hits"] for x in r["greedy"]["per_item"] if x["arm"] == "clinical" and x["clause"] == "none")
+    return f"""The second model is the pinned, open Qwen3-4B instruction checkpoint on CPU in bfloat16. We used its own chat template with thinking disabled and the same user questions. We kept the Gemma window fixed. It found {count} observed matches among Qwen’s eight clinical replies without a clause. The rule may cover different phrasing differently.
+
+{summary(r)}
+
+### Do the two greedy comparisons look similar?
+
+{comparisons}
+
+Here the last row for each clause gives the difference between its two wording changes. We kept Qwen separate. Its tokenizer preserved the span length and surrounding tokens for {pairs - different} of {pairs} barrier and filler pairs. We kept the original text for all of them. Treat any unmatched pairs as comparisons of wording and length together. We fitted Qwen separately. It has no cross-model direction comparison or access label."""
+
+
+def extra_page(r: Row, gemma: Row) -> str:
+    return f"""# Stage E · Does another model show similar changes? · Exploratory
+
+{line(r)}
+
+{replication(r, gemma)}
+
+{LIMITS}
+
+{footer('e')}
+"""

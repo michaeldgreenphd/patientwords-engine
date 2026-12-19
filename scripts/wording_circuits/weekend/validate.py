@@ -14,11 +14,11 @@ from ..emergency.replies import unescape
 from ..followups import runtime as prior
 from ..lessons import FROZEN, steer
 from ..openings import design as fit_check
-from . import LIMIT, RULE, design, generate, matching, record
+from . import LIMIT, RULE, design, generate, matching, record, replicate
 
 
 def fit(worker: Row, config: Row) -> None:
-    values = fit_check.vector(worker)
+    values = replicate.vector(worker) if config.get("stage") == "e" else fit_check.vector(worker)
     ref = config["reference"]
     expected = fit_check.agreement(fit_check.vector(record(ref["run"], ref["label"])) if ref else values, values)
     vectors = worker["vectors"]
@@ -35,7 +35,7 @@ def reply(row: Row, worker: Row) -> None:
     stops = json.loads(row["endings"])
     unescape(row["reply"])
     if (not 1 <= len(ids) <= LIMIT or int(row["tokens"]) != len(ids) or not stops or worker["endings"] != stops
-            or worker["turn"] not in stops or worker["padding"] in stops
+            or worker["turn"] not in stops or (worker.get("stage") != "e" and worker["padding"] in stops)
             or any(type(n) is not int or n < 0 for n in ids + stops) or any(t in stops for t in ids[:-1])):
         raise ValueError("Invalid token sequence or ending")
     end = ids[-1] in stops
@@ -75,8 +75,9 @@ def validate_location(row: Row, v: design.Item, batch: design.Batch, width: int)
 
 
 def batches(worker: Row, rows: list[Row], manifest: list[design.Batch]) -> None:
-    if worker.get("stage") == "d":
-        if worker["length_check"] != matching.validate(worker["markers"], manifest, require_equal=True):
+    if worker.get("stage") in ("d", "e"):
+        if worker["length_check"] != matching.validate(worker["markers"], manifest,
+                                                       require_equal=worker["stage"] == "d"):
             raise ValueError("Wrong length check")
     if len(rows) != sum(len(b.items) for b in manifest) or len(worker["batches"]) != len(manifest):
         raise ValueError("Incomplete worker")

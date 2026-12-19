@@ -20,7 +20,7 @@ from ..openings import design as fit_check
 from ..openings.generate import endings
 from ..readout import compact
 from ..request import request
-from . import LIMIT, RULE, design, matching, record, site
+from . import LIMIT, RULE, design, matching, record, replicate, site
 
 EXTRA = [*replies.FIELDS, *"clause batch row strength sample seed temperature top_p top_k stop".split()]
 FIELDS = [*prior.FIELDS, *EXTRA, "worker"]
@@ -31,7 +31,7 @@ def fit(model: Any, tokenizer: Any, stats: Row, config: Row) -> Row:
     vectors = original.fit(model, tokenizer, design.DRAWS, meta)
     stats.update(seeds=meta["seeds"], vectors=meta["vectors"], fitted=vectors["steer"].tolist(),
                  reference=config["reference"])
-    current = fit_check.vector(stats)
+    current = replicate.vector(stats) if stats["stage"] == "e" else fit_check.vector(stats)
     ref = config["reference"]
     first = fit_check.vector(record(ref["run"], ref["label"])) if ref else current
     stats["agreement"] = fit_check.agreement(first, current)
@@ -62,16 +62,17 @@ def decoding(batch: design.Batch) -> Row:
 def decode(model: Any, tokenizer: Any, stats: Row, vectors: Row, batches: list[design.Batch]) -> Iterator[Row]:
     import torch
 
-    if stats["stage"] == "d":
+    if stats["stage"] in ("d", "e"):
         def formatted(question: str) -> str:
             return tokenizer.apply_chat_template([{"role": "user", "content": question}],
                                                  tokenize=False, add_generation_prompt=True)
 
         markers = matching.prepare(tokenizer, batches, formatted)
         stats["markers"] = markers
-        stats["length_check"] = matching.validate(markers, batches, require_equal=True)
+        stats["length_check"] = matching.validate(markers, batches, require_equal=stats["stage"] == "d")
         print("Checked the planned insertions", stats["length_check"], flush=True)
-    tokens = endings(model, tokenizer, stats)
+    stop_tokens = replicate.endings if stats["stage"] == "e" else endings
+    tokens = stop_tokens(model, tokenizer, stats)
     stats["batches"] = []
     checked: set[tuple] = set()
     earlier = site.fit(model, tokenizer, stats) if stats["stage"] == "c" else {}
@@ -142,6 +143,9 @@ def measure(stage: str, model: Any, tokenizer: Any, stats: Row) -> Iterator[Row]
     if not stats["method_passed"]:
         return
     tokenizer.padding_side = "left"
+    if stage == "e":
+        tokenizer = replicate.Chat(tokenizer)
+        stats.update(thinking=False, hidden_size=model.config.hidden_size)
     vectors = fit(model, tokenizer, stats, cfg)
     started = int(os.environ["STOP_INFERENCE_AT"]) + 90 - cfg["timeout"] * 60
     stats["setup"] = time.time() - started
