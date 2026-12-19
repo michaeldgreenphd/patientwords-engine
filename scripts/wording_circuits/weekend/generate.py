@@ -13,6 +13,7 @@ from ..bridge import generate as original
 from ..bridge import replies
 from ..emergency.replies import cell
 from ..followups import runtime as prior
+from ..followups import stability
 from ..lessons import FROZEN, steer
 from ..lessons.runtime import run_hosted
 from ..openings import design as fit_check
@@ -50,6 +51,14 @@ def bounded(response: list[int], stops: list[int], tokenizer: Any) -> Row:
                 stopped="" if end is None else ids[-1], truncated=int(end is None))
 
 
+def decoding(batch: design.Batch) -> Row:
+    """Override the library's default top-k cutoff whenever sampling."""
+    meta = design.describe(batch)
+    if batch.sample:
+        return dict(do_sample=True, **{k: meta[k] for k in ("temperature", "top_p", "top_k")})
+    return dict(do_sample=False)
+
+
 def decode(model: Any, tokenizer: Any, stats: Row, vectors: Row, batches: list[design.Batch]) -> Iterator[Row]:
     import torch
 
@@ -66,12 +75,15 @@ def decode(model: Any, tokenizer: Any, stats: Row, vectors: Row, batches: list[d
         changed = list(range(count)) if batch.variant != "base" and not checked else []
         diagnostics = original.check(model, encoded, shifts, changed)
         checked |= bool(changed)
-        if batch.strength or batch.sample:
-            raise ValueError("Stage A is unchanged and greedy")
+        if batch.variant != "base" and batch.strength != stability.STRENGTH:
+            raise ValueError("Wrong strength for the fitted push")
+        options = decoding(batch)
+        if batch.seed is not None:
+            torch.manual_seed(batch.seed)
         print("Begin", stats["item"]["label"], "batch", i + 1, "of", len(batches), flush=True)
         clock = time.perf_counter()
         with original.shifted(model, shifts) as calls:
-            output = model.generate(**encoded, num_beams=1, do_sample=False, max_new_tokens=LIMIT, use_cache=True,
+            output = model.generate(**encoded, num_beams=1, **options, max_new_tokens=LIMIT, use_cache=True,
                                     pad_token_id=tokenizer.pad_token_id, eos_token_id=tokens,
                                     return_dict_in_generate=False)
         seconds = time.perf_counter() - clock

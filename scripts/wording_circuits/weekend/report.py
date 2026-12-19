@@ -10,7 +10,7 @@ from .. import Row
 from ..emergency import digest, sync
 from ..followups import runtime as previous
 from ..followups.report import method
-from . import PAGES, ROOT, RULE, STAGES, STATUS, audit, design, jobs, pages, raw, record, scoring
+from . import PAGES, ROOT, RULE, STAGES, STATUS, audit, design, jobs, pages, push, push_page, raw, record, scoring
 
 HANDOFF = PAGES / "HANDOFF.md"
 SEPARATOR = "## Verification\n"
@@ -50,6 +50,9 @@ def outputs(h: audit.History, stage: str, files: dict[Path, str]) -> Row:
         result, labels = scoring.screen(rows)
         files[ROOT / "window.json"] = dump(result["choice"])
         page = pages.screen_page(result)
+    elif stage == "b":
+        result, labels = push.result(rows, h.rows("a"))
+        page = push_page.page(result)
     else:
         raise ValueError("Unknown completed stage")
     body = dict(**source(h, stage), replies=len(rows), **result)
@@ -64,6 +67,13 @@ def handoff(results: dict[str, Row], h: audit.History) -> str:
     summary = [f"- **[A · Reading window](test_a.md)** {pages.screen_line(screen)}"]
     sections = ["## Which window did we keep?", pages.window_text(screen),
                 "## How did the rules label each unchanged reply?", pages.screen_table(screen)]
+    if "b" in results:
+        b = results["b"]
+        summary.append(f"- **[B · Fitted push](test_b.md)** {push_page.line(b)}")
+        sections.extend(["## How did the push change the greedy labels?", push_page.greedy(b),
+                         "### Did the clinical references lose matches?", push_page.clinical(b),
+                         "## What happened across repeated draws?", push_page.comparisons(b),
+                         "### How often did each question match?", push_page.samples(b)])
     quotes = ["## What did the model actually write?", "### Both unchanged S4 replies", pages.screen_quotes(screen)]
     todo = ", ".join(k.upper() for k in STAGES if k not in results)
     notes = HANDOFF.read_text(encoding="utf-8").partition(SEPARATOR)[2].strip() if HANDOFF.exists() else ""

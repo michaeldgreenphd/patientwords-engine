@@ -130,3 +130,11 @@ def checks(results: dict[str, Row]) -> str:
     return f"""Before measuring any replies, each worker first had to recover half the gap in at least five of six D15 checks and beat a random edit by a quarter of the gap in at least five. I20 provides a comparison. We checked for exactly zero change when copying a state to itself and when adding zero to a batch. We fitted the same four seen situations on each worker. Cosine similarity compares directions, with 1 for agreement. Each fit for the same model and layer had to reach 0.999 against the first.
 
 {table}"""
+
+
+def rate_text(x: float | None) -> str:
+    return "Missing" if x is None else f"{100 * x:.1f}%"
+
+
+def points(x: float | None) -> str:
+    return "Missing" if x is None else f"{100 * x:+.1f}"
