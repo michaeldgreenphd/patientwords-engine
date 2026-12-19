@@ -145,4 +145,56 @@ Stages B, C, D, E have yet to be reported.
 
 ## Verification
 
-The full offline checks are in progress.
+This draft is stacked on `astra/cs221m-replies` at `dc0c301b` as requested. The general reference normally routes a change to main. AGENTS.md leaves the pull request to the task and the owner decides whether to merge. Only the free wording workflow can start from this branch’s request path. The trigger lanes stayed untouched.
+
+I kept the site checkout at `202492346b76bde82170c7bcf13df2bde14d07c1`. Its `data/simulated_scenarios.json` has SHA-256 `b75735997140e1947f3af476c770e6d071d06c30521d0dd0aa4b1d773a2a918d`. I compared all changed paths with the parent branch and checked every changed file against the sealed phrases without exemptions. The site, public exports, study files, claims and protected inputs are unchanged.
+
+| Stage | Tested result commit | Full suite passed | Full suite skipped | Focused passed | Focused skipped |
+|---|---|---|---|---|---|
+| A | `d884d161d6` | 8757 | 32 | 370 | 3 |
+
+The seven-file quick check passed 125 tests. Ruff, actionlint, whitespace, local links and report regeneration passed. A focused check caught a stale Stage A page while I was editing its interpretation. I regenerated it and reran the checks on the fixed files. The three focused skips are workflows with no push trigger.
+
+The full suite’s 32 skips matched #217. They cover unavailable optional packages, older snapshot comparisons, an unlanded workflow, inapplicable study checks and the three workflows without a push trigger.
+
+The paired suite passed 70 tests. The contract check reported zero errors and zero warnings. All claims matched their sources. The site seal scan passed and all 23 pages opened in Chromium. The contract still reports six older advice records as stale, 1,768 of 13,692 rows without a published match and an unrecorded send covered by the existing D3 waiver. None of these records changed here.
+
+### Checks run from the engine root
+
+I used the existing Python environment, local browser helper and read-only companion checkout. For the full suite, I set `TMPDIR` to a new directory under `/dev/shm` so the temporary repositories had room.
+
+```bash
+. .venv/bin/activate
+export PW_SITE_ROOT=/tmp/wording-circuits-site
+export PYTHONPATH="/tmp/wc-rerun-browser${PYTHONPATH:+:$PYTHONPATH}"
+export CHROMIUM=/usr/bin/chromium
+python -m pytest -q -ra \
+  tests/test_agents_md_budget.py tests/test_agents_secrets.py \
+  tests/test_trigger_docs.py tests/test_target_reads_evidence.py \
+  tests/test_doc_paths.py tests/test_scripts_readme.py tests/test_shared_conventions.py
+python -m ruff check .
+git diff --check
+git diff --cached --check
+git diff --check dc0c301b...HEAD
+CI=true GITHUB_ACTIONS=true python -m pytest -q -ra tests/test_trigger_docs.py tests/test_workflow_created_guard.py tests/test_model_pins.py tests/test_agents_secrets.py tests/test_wording_circuits_*.py
+PYTHONPATH=/tmp/ew-lint /tmp/ew-lint/bin/actionlint .github/workflows/wording_circuits.yml
+python -m scripts.wording_circuits.report --check
+python -m scripts.wording_circuits.emergency.sources --check
+python -m scripts.wording_circuits.lessons.report --check
+python -m scripts.wording_circuits.followups.report --check
+python -m scripts.wording_circuits.bridge.report replies --check
+python -m scripts.wording_circuits.bridge.report rank --check
+python -m scripts.wording_circuits.openings.rescore --check
+python -m scripts.wording_circuits.weekend.audit --archives /tmp/weekend-pw/archives
+python -m scripts.wording_circuits.weekend.parents
+python -m scripts.wording_circuits.weekend.report --check
+python -m scripts.wording_circuits.openings.report --check
+python -m pytest -q -ra tests/test_shared_conventions.py tests/test_specialty_map.py tests/test_claim_check.py tests/test_seal_check.py tests/test_provenance_stamp.py
+python scripts/validate_frontend_contract.py --site "$PW_SITE_ROOT" --engine .
+python scripts/claim_check.py --site "$PW_SITE_ROOT"
+python scripts/seal_check.py --site "$PW_SITE_ROOT"
+python scripts/seal_check.py --site docs/exploratory/cs221m_weekend --extra data/exploratory/cs221m_weekend
+python scripts/check_pages.py --site "$PW_SITE_ROOT" --port 8901 --browser /usr/bin/chromium
+export TMPDIR="$(mktemp -d /dev/shm/weekend-study-XXXXXXXX)"
+python -m pytest -q -ra
+```
