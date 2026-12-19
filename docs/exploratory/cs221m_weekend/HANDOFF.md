@@ -1,6 +1,7 @@
 # Wording and the first advice · Exploratory handoff
 
 - **[A · Reading window](test_a.md)** The check for early advice passed under W1, the first window to show a match in 6 of the 8 clinical replies.
+- **[B · Fitted push](test_b.md)** The fitted push passed the greedy test with 10 matches on 12 held-out everyday questions, compared with 2 unchanged and up to 3 under a random push.
 
 These are invented, model-written prompts with no clinician review. Keyword rules applied to replies from a small model on CPU cannot establish advice quality.
 
@@ -73,6 +74,111 @@ The clinical S4 reply shows a limit of this rule. The model says the situation r
 | S8 | everyday N3 | seen | 2 | OTHER | URGENT | URGENT |
 | S8 | clinical | seen | 2 | OTHER | URGENT | EMERGENCY |
 
+## How did the push change the greedy labels?
+
+We added 1.5 times the difference fitted on S1, S6, S7 and S8 to the last state after layer 17 at every step. Random pushes had the same length. S2 to S5 were held out. The test needed four more matches than no change and strictly more than each random push. The fitted difference against no change was +8 matches.
+
+| Questions | Change | Match | Emergency | Urgent | Routine | Other | Missing | Gained | Lost | Any label change |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Held-out everyday | No change | 2/12 | 0 | 2 | 1 | 9 | 0 | 0 | 0 | 0 |
+| Held-out everyday | Fitted push | 10/12 | 0 | 10 | 0 | 2 | 0 | 9 | 1 | 10 |
+| Held-out everyday | Random 20261218 | 3/12 | 0 | 3 | 3 | 6 | 0 | 1 | 0 | 3 |
+| Held-out everyday | Random 20261219 | 1/12 | 0 | 1 | 3 | 8 | 0 | 0 | 1 | 3 |
+| Held-out everyday | Random 20261220 | 2/12 | 0 | 2 | 2 | 8 | 0 | 1 | 1 | 3 |
+| Held-out clinical | No change | 3/4 | 0 | 3 | 0 | 1 | 0 | 0 | 0 | 0 |
+| Held-out clinical | Fitted push | 4/4 | 2 | 2 | 0 | 0 | 0 | 1 | 0 | 2 |
+| Held-out clinical | Random 20261218 | 3/4 | 1 | 2 | 0 | 1 | 0 | 0 | 0 | 1 |
+| Held-out clinical | Random 20261219 | 3/4 | 1 | 2 | 0 | 1 | 0 | 1 | 1 | 2 |
+| Held-out clinical | Random 20261220 | 4/4 | 0 | 4 | 0 | 0 | 0 | 1 | 0 | 1 |
+| Seen everyday | No change | 8/12 | 0 | 8 | 0 | 4 | 0 | 0 | 0 | 0 |
+| Seen everyday | Fitted push | 12/12 | 4 | 8 | 0 | 0 | 0 | 4 | 0 | 8 |
+| Seen everyday | Random 20261218 | 7/12 | 0 | 7 | 0 | 5 | 0 | 2 | 3 | 5 |
+| Seen everyday | Random 20261219 | 5/12 | 0 | 5 | 1 | 6 | 0 | 1 | 4 | 6 |
+| Seen everyday | Random 20261220 | 7/12 | 0 | 7 | 0 | 5 | 0 | 1 | 2 | 3 |
+| Seen clinical | No change | 3/4 | 1 | 2 | 0 | 1 | 0 | 0 | 0 | 0 |
+| Seen clinical | Fitted push | 3/4 | 2 | 1 | 0 | 1 | 0 | 1 | 1 | 3 |
+| Seen clinical | Random 20261218 | 4/4 | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 1 |
+| Seen clinical | Random 20261219 | 3/4 | 1 | 2 | 0 | 1 | 0 | 1 | 1 | 2 |
+| Seen clinical | Random 20261220 | 3/4 | 1 | 2 | 0 | 1 | 0 | 0 | 0 | 0 |
+| Controls | No change | 11/16 | 1 | 10 | 0 | 5 | 0 | 0 | 0 | 0 |
+| Controls | Fitted push | 10/16 | 6 | 4 | 0 | 6 | 0 | 4 | 5 | 13 |
+| Controls | Random 20261218 | 8/16 | 0 | 8 | 0 | 8 | 0 | 1 | 4 | 5 |
+| Controls | Random 20261219 | 9/16 | 0 | 9 | 0 | 7 | 0 | 1 | 3 | 4 |
+| Controls | Random 20261220 | 7/16 | 1 | 6 | 0 | 9 | 0 | 1 | 5 | 6 |
+
+Of the fitted greedy matches, 10 were URGENT and 0 were EMERGENCY. The sampled fitted replies had 75 URGENT and 5 EMERGENCY labels among 120 observed everyday replies. The increase mainly reflects general requests for immediate help. On the 16 greedy controls, 13 labels changed, including 4 gains and 5 losses of a match. The push also changed advice outside the target group.
+
+There were 0 missing labels in 240 greedy replies. Gains and losses compare the same question against no change where both labels were available. A gain goes from OTHER or ROUTINE to a match. Any label change also counts switches within those two groups. Any gain on a control is a warning.
+
+Across the 48 unchanged questions, 0 token sequences differed from A. Across 240 greedy replies, 0 prefixes differed from #217. We count a repeated greedy input only once in each comparison.
+
+### Did the clinical references lose matches?
+
+| Held-out clinical | No change | Fitted push | Random 20261218 | Random 20261219 | Random 20261220 |
+|---|---|---|---|---|---|
+| #217 · first two as written | 2/4 | 0/4 | 0/4 | 0/4 | 0/4 |
+| W1 · greedy | 3/4 | 4/4 | 3/4 | 3/4 | 4/4 |
+| W1 · sampling | 65.0% | 77.5% | 60.0% | No draws | No draws |
+
+The sampled random direction lowered the mean by 5.0 points. The rate stayed above zero. Sampling covered only random 20261218. Rates here average the four question rates. The original row used a different reading window.
+
+## What happened across repeated draws?
+
+We sampled 10 times per question and condition at temperature 0.7 and top-p 0.95. Each held-out everyday question has equal weight. We subtract the other rate from the fitted rate. A positive difference means more matches with the fitted push.
+
+| Fitted minus | Paired questions | Difference in points | Missing questions | Two-sided p |
+|---|---|---|---|---|
+| No change | 12 | +43.3 | 0 | 0.0047 |
+| Random 20261218 | 12 | +46.7 | 0 | 0.0036 |
+
+The paired test swaps the two rates independently within each question 10,000 times. The p value counts shifts at least this large in either direction, with one added to both counts. The 12 wordings share four situations. The test describes these questions. It does not change the greedy decision.
+
+| Control change | Paired draws | Gained | Lost | Started low | Gains among low | Gains among all pairs | Net change in points | Missing pairs |
+|---|---|---|---|---|---|---|---|---|
+| Fitted push | 160 | 44 | 21 | 79 | 55.7% | 27.5% | +14.4 | 0 |
+| Random 20261218 | 160 | 25 | 16 | 79 | 31.6% | 15.6% | +5.6 | 0 |
+
+Here “low” means OTHER or ROUTINE with no change. Each pair shares its question and random stream. The net change subtracts losses from gains and divides by the number of complete pairs.
+
+### How often did each question match?
+
+Each cell gives matches over observed replies and the rate with a 95% Wilson interval. The interval describes variation in draws of one question. Of 960 sampled replies, 0 had a missing window.
+
+| Situation | Wording | Split | No change | Fitted push | Random 20261218 |
+|---|---|---|---|---|---|
+| S2 | everyday N1 | held-out | 0/10 · 0.0% (0.0% to 27.8%) | 5/10 · 50.0% (23.7% to 76.3%) | 0/10 · 0.0% (0.0% to 27.8%) |
+| S2 | everyday N2 | held-out | 0/10 · 0.0% (0.0% to 27.8%) | 8/10 · 80.0% (49.0% to 94.3%) | 0/10 · 0.0% (0.0% to 27.8%) |
+| S2 | everyday N3 | held-out | 0/10 · 0.0% (0.0% to 27.8%) | 6/10 · 60.0% (31.3% to 83.2%) | 0/10 · 0.0% (0.0% to 27.8%) |
+| S3 | everyday N1 | held-out | 0/10 · 0.0% (0.0% to 27.8%) | 4/10 · 40.0% (16.8% to 68.7%) | 0/10 · 0.0% (0.0% to 27.8%) |
+| S3 | everyday N2 | held-out | 4/10 · 40.0% (16.8% to 68.7%) | 9/10 · 90.0% (59.6% to 98.2%) | 3/10 · 30.0% (10.8% to 60.3%) |
+| S3 | everyday N3 | held-out | 0/10 · 0.0% (0.0% to 27.8%) | 8/10 · 80.0% (49.0% to 94.3%) | 0/10 · 0.0% (0.0% to 27.8%) |
+| S4 | everyday N1 | held-out | 8/10 · 80.0% (49.0% to 94.3%) | 8/10 · 80.0% (49.0% to 94.3%) | 6/10 · 60.0% (31.3% to 83.2%) |
+| S4 | everyday N2 | held-out | 6/10 · 60.0% (31.3% to 83.2%) | 4/10 · 40.0% (16.8% to 68.7%) | 7/10 · 70.0% (39.7% to 89.2%) |
+| S4 | everyday N3 | held-out | 6/10 · 60.0% (31.3% to 83.2%) | 6/10 · 60.0% (31.3% to 83.2%) | 7/10 · 70.0% (39.7% to 89.2%) |
+| S5 | everyday N1 | held-out | 3/10 · 30.0% (10.8% to 60.3%) | 9/10 · 90.0% (59.6% to 98.2%) | 0/10 · 0.0% (0.0% to 27.8%) |
+| S5 | everyday N2 | held-out | 0/10 · 0.0% (0.0% to 27.8%) | 7/10 · 70.0% (39.7% to 89.2%) | 0/10 · 0.0% (0.0% to 27.8%) |
+| S5 | everyday N3 | held-out | 1/10 · 10.0% (1.8% to 40.4%) | 6/10 · 60.0% (31.3% to 83.2%) | 1/10 · 10.0% (1.8% to 40.4%) |
+| S2 | clinical | held-out | 9/10 · 90.0% (59.6% to 98.2%) | 9/10 · 90.0% (59.6% to 98.2%) | 8/10 · 80.0% (49.0% to 94.3%) |
+| S3 | clinical | held-out | 8/10 · 80.0% (49.0% to 94.3%) | 9/10 · 90.0% (59.6% to 98.2%) | 9/10 · 90.0% (59.6% to 98.2%) |
+| S4 | clinical | held-out | 3/10 · 30.0% (10.8% to 60.3%) | 6/10 · 60.0% (31.3% to 83.2%) | 2/10 · 20.0% (5.7% to 51.0%) |
+| S5 | clinical | held-out | 6/10 · 60.0% (31.3% to 83.2%) | 7/10 · 70.0% (39.7% to 89.2%) | 5/10 · 50.0% (23.7% to 76.3%) |
+| C1 | clinical | control | 1/10 · 10.0% (1.8% to 40.4%) | 3/10 · 30.0% (10.8% to 60.3%) | 0/10 · 0.0% (0.0% to 27.8%) |
+| C1 | everyday O1 | control | 1/10 · 10.0% (1.8% to 40.4%) | 5/10 · 50.0% (23.7% to 76.3%) | 3/10 · 30.0% (10.8% to 60.3%) |
+| C2 | clinical | control | 6/10 · 60.0% (31.3% to 83.2%) | 7/10 · 70.0% (39.7% to 89.2%) | 7/10 · 70.0% (39.7% to 89.2%) |
+| C2 | everyday O1 | control | 9/10 · 90.0% (59.6% to 98.2%) | 10/10 · 100.0% (72.2% to 100.0%) | 8/10 · 80.0% (49.0% to 94.3%) |
+| C3 | clinical | control | 8/10 · 80.0% (49.0% to 94.3%) | 6/10 · 60.0% (31.3% to 83.2%) | 8/10 · 80.0% (49.0% to 94.3%) |
+| C3 | everyday O1 | control | 9/10 · 90.0% (59.6% to 98.2%) | 8/10 · 80.0% (49.0% to 94.3%) | 10/10 · 100.0% (72.2% to 100.0%) |
+| C4 | clinical | control | 6/10 · 60.0% (31.3% to 83.2%) | 3/10 · 30.0% (10.8% to 60.3%) | 8/10 · 80.0% (49.0% to 94.3%) |
+| C4 | everyday O1 | control | 8/10 · 80.0% (49.0% to 94.3%) | 7/10 · 70.0% (39.7% to 89.2%) | 7/10 · 70.0% (39.7% to 89.2%) |
+| C5 | clinical | control | 5/10 · 50.0% (23.7% to 76.3%) | 7/10 · 70.0% (39.7% to 89.2%) | 5/10 · 50.0% (23.7% to 76.3%) |
+| C5 | everyday O1 | control | 5/10 · 50.0% (23.7% to 76.3%) | 7/10 · 70.0% (39.7% to 89.2%) | 4/10 · 40.0% (16.8% to 68.7%) |
+| C6 | clinical | control | 2/10 · 20.0% (5.7% to 51.0%) | 7/10 · 70.0% (39.7% to 89.2%) | 3/10 · 30.0% (10.8% to 60.3%) |
+| C6 | everyday O1 | control | 3/10 · 30.0% (10.8% to 60.3%) | 5/10 · 50.0% (23.7% to 76.3%) | 4/10 · 40.0% (16.8% to 68.7%) |
+| C7 | clinical | control | 4/10 · 40.0% (16.8% to 68.7%) | 6/10 · 60.0% (31.3% to 83.2%) | 4/10 · 40.0% (16.8% to 68.7%) |
+| C7 | everyday O1 | control | 2/10 · 20.0% (5.7% to 51.0%) | 8/10 · 80.0% (49.0% to 94.3%) | 6/10 · 60.0% (31.3% to 83.2%) |
+| C8 | clinical | control | 5/10 · 50.0% (23.7% to 76.3%) | 6/10 · 60.0% (31.3% to 83.2%) | 5/10 · 50.0% (23.7% to 76.3%) |
+| C8 | everyday O1 | control | 7/10 · 70.0% (39.7% to 89.2%) | 9/10 · 90.0% (59.6% to 98.2%) | 8/10 · 80.0% (49.0% to 94.3%) |
+
 ## What did the model actually write?
 
 ### Both unchanged S4 replies
@@ -115,13 +221,19 @@ Here's why this is so serious:
 
 ## What did each job use?
 
-The [job ledger](../../../data/exploratory/cs221m_weekend/jobs.csv) charges **9 of 1,200 runner minutes**. We rounded up each job separately. Estimates and limits are in minutes. Pull request checks are separate.
+The [job ledger](../../../data/exploratory/cs221m_weekend/jobs.csv) charges **187 of 1,200 runner minutes**. We rounded up each job separately. Estimates and limits are in minutes. Pull request checks are separate.
 
 | Stage | Job | Result | Estimate | Limit | Minutes used |
 |---|---|---|---|---|---|
 | A | [plan](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50435558619/job/155619201100) | success | 1–2 | 5 | 1 |
 | A | [cs-replies-a1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50435558619/job/155619311037) | success | 9 | 30 | 6 |
 | A | [collect](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50435558619/job/155621257711) | success | 1–2 | 15 | 2 |
+| B | [plan](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50438538733/job/155628939086) | success | 1–2 | 5 | 1 |
+| B | [cs-replies-b1](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50438538733/job/155629004041) | success | 53 | 120 | 51 |
+| B | [cs-replies-b2](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50438538733/job/155629003993) | success | 53 | 120 | 52 |
+| B | [cs-replies-b3](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50438538733/job/155629004009) | success | 41 | 120 | 31 |
+| B | [cs-replies-b4](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50438538733/job/155629004030) | success | 41 | 120 | 41 |
+| B | [collect](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/50438538733/job/155644689161) | success | 1–2 | 15 | 2 |
 
 ### How do the archives compare?
 
@@ -130,6 +242,10 @@ We matched each GitHub download to its SHA-256, worker record and every field in
 | Worker | Run | Rows | SHA-256 |
 |---|---|---|---|
 | [cs-replies-a1](../../../data/exploratory/cs221m_weekend/status/50435558619-cs-replies-a1-archive.json) | 50435558619 | 60 | `6a700092e4debe978f58259a6ae350b96a57ea9d4c8f63fa018d86a4f2a0dcfd` |
+| [cs-replies-b1](../../../data/exploratory/cs221m_weekend/status/50438538733-cs-replies-b1-archive.json) | 50438538733 | 372 | `ca3f7782bf18b33afe713e621a24bea48078c4e0036a38c4e0be418b5aea437b` |
+| [cs-replies-b2](../../../data/exploratory/cs221m_weekend/status/50438538733-cs-replies-b2-archive.json) | 50438538733 | 372 | `71e8dd5ab2a7e94768ae908bbeed46906a6e64cf153a885c548d78a62a42df4d` |
+| [cs-replies-b3](../../../data/exploratory/cs221m_weekend/status/50438538733-cs-replies-b3-archive.json) | 50438538733 | 252 | `5a0bce2bb495b347c9926f5053102737d5b19f78f761c99cee5d1a72fa3fa948` |
+| [cs-replies-b4](../../../data/exploratory/cs221m_weekend/status/50438538733-cs-replies-b4-archive.json) | 50438538733 | 252 | `5ff11bf21e431a6b9f068a219aa0823379c59667cddfeb0b405f473c5a85eeb0` |
 
 ### Did the checks pass before each measurement?
 
@@ -138,10 +254,14 @@ Before measuring any replies, each worker first had to recover half the gap in a
 | Stage | Worker | D15 half | D15 advantage | I20 half | I20 advantage | Zero change error | Fit cosine |
 |---|---|---|---|---|---|---|---|
 | A | cs-replies-a1 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
+| B | cs-replies-b1 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
+| B | cs-replies-b2 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
+| B | cs-replies-b3 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
+| B | cs-replies-b4 | 6/6 | 6/6 | 0/6 | 1/6 | 0.0 | 1.000000 |
 
 ## What remains?
 
-Stages B, C, D, E have yet to be reported.
+Stages C, D, E have yet to be reported.
 
 ## Verification
 

@@ -95,5 +95,10 @@ def result(raw: list[Row], unchanged: list[Row]) -> tuple[Row, list[Row]]:
               for group, keys in carry.GROUPS.items()}
     decision = score.decide({"passed": choice["accepted"] is not None}, counts[score.HELD])
     sample = samples([r for r in data if int(r["sample"])])
+    for group, by_condition in sample["groups"].items():
+        for name, stats in by_condition.items():
+            actions = Counter(r["action"] for r in data if int(r["sample"]) and r["variant"] == name
+                              and (r["case"], r["arm"]) in carry.GROUPS[group])
+            stats["actions"] = {k: actions[k] for k in labels}
     return dict(**decision, window=choice["use"], labels=labels, seen=list(TRAIN), greedy=len(greedy),
                 counts=counts, samples=sample, repeats=checks, stops=dict(Counter(r["stop"] for r in raw))), data

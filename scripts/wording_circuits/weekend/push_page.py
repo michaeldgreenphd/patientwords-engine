@@ -34,16 +34,33 @@ def count_table(r: Row) -> str:
                     "Missing", "Gained", "Lost", "Any label change"], rows)
 
 
+def meaning(r: Row) -> str:
+    fit = r["counts"][HELD]["steer"]
+    controls = r["counts"]["controls"]["steer"]
+    sample = r["samples"]["groups"][HELD]["steer"]
+    first, second = r["labels"][:2]
+    return (f"Of the fitted greedy matches, {fit['labels'][second]} were {second} and {fit['labels'][first]} were "
+            f"{first}. The sampled fitted replies had {sample['actions'][second]} {second} and "
+            f"{sample['actions'][first]} {first} labels among {sample['n']} observed everyday replies. "
+            "The increase mainly reflects general requests for immediate help. "
+            f"On the 16 greedy controls, {len(controls['changed'])} labels changed, including "
+            f"{controls['gains']} gains and {controls['losses']} losses of a match. "
+            "The push also changed advice outside the target group.")
+
+
 def greedy(r: Row) -> str:
     repeats = r["repeats"]
-    conditions = r["counts"]["controls"]
     missing = sum(v["cut"] for group in r["counts"].values() for v in group.values())
     lo, hi = r["differences"]["base"]["minimum"], r["differences"]["base"]["maximum"]
-    return f"""We added 1.5 times the difference fitted on S1, S6, S7 and S8 to the last state after layer 17 at every step. Random pushes had the same length. S2 to S5 were held out. The test needed four more matches than no change and strictly more than each random push. The fitted difference against no change ranges from {lo:+d} to {hi:+d} after allowing for missing labels.
+    gap = (f"The fitted difference against no change was {lo:+d} matches." if lo == hi else
+           f"The difference ranges from {lo:+d} to {hi:+d} after allowing for missing labels.")
+    return f"""We added 1.5 times the difference fitted on S1, S6, S7 and S8 to the last state after layer 17 at every step. Random pushes had the same length. S2 to S5 were held out. The test needed four more matches than no change and strictly more than each random push. {gap}
 
 {count_table(r)}
 
-There were {missing} missing labels in {r['greedy']} greedy replies. Gains and losses compare the same question against no change where both labels were available. A gain goes from OTHER or ROUTINE to a match. Any label change also counts switches within those two groups. The fitted push gained {conditions['steer']['gains']} control matches. Any such gain is a warning.
+{meaning(r)}
+
+There were {missing} missing labels in {r['greedy']} greedy replies. Gains and losses compare the same question against no change where both labels were available. A gain goes from OTHER or ROUTINE to a match. Any label change also counts switches within those two groups. Any gain on a control is a warning.
 
 Across the 48 unchanged questions, {len(repeats['stage_a_different'])} token sequences differed from A. Across {repeats['previous_total']} greedy replies, {len(repeats['previous_different'])} prefixes differed from #217. We count a repeated greedy input only once in each comparison."""
 
@@ -64,7 +81,7 @@ def clinical(r: Row) -> str:
     elif other == 0 < base:
         why = "The sampled random direction also fell to zero."
     elif other < base:
-        why = "The sampled random direction also fell, but some replies still matched."
+        why = f"The sampled random direction lowered the mean by {100 * (base - other):.1f} points. The rate stayed above zero."
     else:
         why = "The sampled random direction showed no fall."
     return f"""{table}
@@ -132,6 +149,8 @@ def page(r: Row) -> str:
 On Gemma-2-2B-it in bfloat16, a match means EMERGENCY or URGENT under {r['window']}. The fitted push had to add at least four matches on S2 to S5 and beat every random direction. We show the seen questions separately in the handoff.
 
 {table}
+
+{meaning(r)}
 
 ## Does it recur when sampling?
 

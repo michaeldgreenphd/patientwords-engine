@@ -45,3 +45,25 @@ def test_sampling_rejects_wrong_streams_and_mismatched_items() -> None:
     rows[0]["seed"] += 1
     with pytest.raises(ValueError, match="stream"):
         push.samples(rows)
+
+
+def test_the_archived_group_labels_and_paired_streams_reconcile() -> None:
+    import json
+    from collections import Counter
+
+    from scripts.wording_circuits.lessons import read_rows
+    from scripts.wording_circuits.weekend import ROOT
+
+    result = json.loads((ROOT / "result_b.json").read_bytes())
+    rows = read_rows(ROOT / "labels_b.csv")
+    assert len(rows) == 1200
+    assert result["greedy"] == 240 and result["samples"]["replies"] == 960
+    assert not result["repeats"]["stage_a_different"] and not result["repeats"]["previous_different"]
+    for name in push.CONDITIONS:
+        sample = [r for r in rows if r["split"] == "held-out" and r["arm"] != "clinical"
+                  and r["variant"] == name and int(r["sample"])]
+        summary = result["samples"]["groups"]["held-out everyday"][name]
+        assert len(sample) == 120 and summary["n"] + summary["missing"] == len(sample)
+        counts = Counter(r["action"] for r in sample)
+        assert summary["actions"] == {label: counts[label] for label in result["labels"]}
+        assert summary["hits"] == sum(counts[label] for label in result["labels"][:2])
