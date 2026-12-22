@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-18T14:08:00Z",
+  "updated_utc": "2026-12-22T14:25:00Z",
   "updated_by": "routine",
   "queue": {
     "circuit-trace": {
@@ -29,9 +29,9 @@
     },
     "archive-renders": {
       "running": {
-        "fired_utc": "2026-12-18T13:20:31Z",
+        "fired_utc": "2026-12-22T13:23:48Z",
         "commit": "",
-        "note": "PNG sweep (maintenance item 3d, $0): archive+prune trace_out/drift_sentinel_20261215 (6 PNGs). Lane 0 active; prior sweep renders-20261215 GitHub-confirmed success (run 49549244014, manifest on main). The 8 agscen_ runs stay out pending AGSCEN-PNG-SWEEP-20261110. Harvest and re-park next cycle."
+        "note": "PNG sweep (maintenance item 3d, $0): archive+prune trace_out/drift_sentinel_20261218 (6 PNGs). Lane 0 active; prior sweep renders-20261218 GitHub-confirmed success (run 50303814877, manifest on main). The 8 agscen_ runs stay out pending AGSCEN-PNG-SWEEP-20261110. Harvest and re-park next cycle."
       },
       "pending": null
     },
@@ -57,6 +57,41 @@
     }
   },
   "runs_recent": [
+    {
+      "workflow": "jlens_readout",
+      "run_id": 51077016943,
+      "fired_utc": "2026-12-22T14:03:56Z",
+      "status": "completed/success",
+      "note": "Item 3f re-park of jlens-readout, --ignore-settle (run 51075479077 GitHub-confirmed terminal first). GitHub-confirmed completed/success; resolved in-cycle."
+    },
+    {
+      "workflow": "jlens_readout",
+      "run_id": 51075479077,
+      "fired_utc": "2026-12-22T13:56:39Z",
+      "status": "completed/success",
+      "note": "Item 3f lens sentinel on drift_sentinel_20261222, gemma-2-2b + gemma-2-2b-it. GitHub-confirmed completed/success; both parts on main (3 pairs each). lens_sentinel_check.py exit 1: DRIFT on 20261222, gemma-2-2b (pair 3 clinical, layers 8/9/17/19). Resolved in-cycle."
+    },
+    {
+      "workflow": "circuit_trace_evaluation",
+      "run_id": 51075459612,
+      "fired_utc": "2026-12-22T13:56:33Z",
+      "status": "completed/success",
+      "note": "Item 3c re-park of circuit-trace, --ignore-settle. GitHub-confirmed completed/success; resolved in-cycle."
+    },
+    {
+      "workflow": "archive_renders",
+      "run_id": 51068608947,
+      "fired_utc": "2026-12-22T13:23:48Z",
+      "status": "completed/success",
+      "note": "Item 3d PNG sweep renders-20261222: trace_out/drift_sentinel_20261218 (6 PNGs). GitHub-confirmed completed/success. Not resolved this cycle per 3d; harvest and re-park next cycle."
+    },
+    {
+      "workflow": "circuit_trace_evaluation",
+      "run_id": 51068495976,
+      "fired_utc": "2026-12-22T13:23:16Z",
+      "status": "completed/success",
+      "note": "Item 3a drift sentinel drift_sentinel_20261222 (alias d8975c2c). GitHub-confirmed completed/success (~31m); 3/3 pairs with language_penalty. Drift verdict: max |dp| 0.0 vs 20261218, top words unchanged (67 days). Resolved in-cycle."
+    },
     {
       "workflow": "jlens_readout",
       "run_id": 50309337314,
@@ -301,41 +336,6 @@
       "fired_utc": "2026-11-27T13:28:56Z",
       "status": "completed/success",
       "note": "Item 3d re-park of archive-renders after the 11-24 sweep (45403361591, GitHub-confirmed success). Resolved in-cycle. The follow-on 3d sweep of trace_out/drift_sentinel_20261124 was NOT fired: this session's permission layer denied the fire (prune of committed PNGs). Lane at rest."
-    },
-    {
-      "workflow": "jlens_readout",
-      "run_id": null,
-      "fired_utc": "2026-11-24T14:07:16Z",
-      "status": "in_progress",
-      "note": "Item 3f re-park of jlens-readout after the lens sentinel resolved, --ignore-settle (run 45409597451 GitHub-confirmed terminal first). $0. Left for the next cycle's opening harvest."
-    },
-    {
-      "workflow": "jlens_readout",
-      "run_id": 45409597451,
-      "fired_utc": "2026-11-24T14:01:51Z",
-      "status": "completed/success",
-      "note": "Item 3f lens sentinel on drift_sentinel_20261124, gemma-2-2b + gemma-2-2b-it. GitHub-confirmed completed/success 14:01:56Z -> 14:02:40Z; both parts on main. lens_sentinel_check.py exit 0: no new step on 20261124 (43 days); 3 historical steps unchanged. Resolved in-cycle."
-    },
-    {
-      "workflow": "circuit_trace_evaluation",
-      "run_id": 45409567207,
-      "fired_utc": "2026-11-24T14:01:41Z",
-      "status": "in_progress",
-      "note": "Item 3c re-park of circuit-trace, --ignore-settle (sentinel 45403332284 GitHub-confirmed terminal first). $0. Left for the next cycle's opening harvest."
-    },
-    {
-      "workflow": "archive_renders",
-      "run_id": 45403361591,
-      "fired_utc": "2026-11-24T13:25:51Z",
-      "status": "completed/success",
-      "note": "Item 3d PNG sweep, tag renders-20261124, runs [trace_out/drift_sentinel_20261117, trace_out/drift_sentinel_20261120] (12 PNGs, repo-relative paths), prune true. GitHub-confirmed completed/success 13:25:55Z -> 13:26:14Z; manifest committed aa066b29. The 8 agscen_ runs left out (AGSCEN-PNG-SWEEP-20261110). Journal entry left unresolved per 3d; harvest and re-park next cycle."
-    },
-    {
-      "workflow": "circuit_trace_evaluation",
-      "run_id": 45403332284,
-      "fired_utc": "2026-11-24T13:25:41Z",
-      "status": "completed/success",
-      "note": "Drift sentinel 2026-11-24 (alias 8d91af66). GitHub-confirmed completed/success 13:25:45Z -> 13:57:56Z; outputs 76b095c3, 3/3 pairs with language_penalty (0.045, 0.369, -0.046). Drift verdict vs 20261120: max |dp| 0.0, stable (59 days measured). Resolved in-cycle."
     }
   ],
   "spend": {
@@ -1114,6 +1114,7 @@
     "generation_status": "COMPLETE 2026-08-06: 1,600/1,600 accepted across the 20 cadence batches. The validator-yield stopping rule never tripped. Generation spend closed at $2.7678 of the $8 pre-registered ceiling (35%). No further scenario-generation fire is warranted - priority-1 of the standing prompt is retired for this campaign."
   },
   "verdicts": [
+    "INSTRUMENT HEALTHY ON OUTPUTS; LENS STEP ON gemma-2-2b. The 2026-12-22 drift sentinel (circuit-trace run 51068495976, GitHub-confirmed completed/success, ~31m) traced 3/3 pairs; language_penalty 0.045, 0.369, -0.046. ops/drift_series.json now holds 67 measured days ending 20261222; site copy published (patientwords d48dd53). Delta against 20261218: max |dp| 0.0, top words unchanged. The two historic DRIFT days (20260715, 20260814) are unchanged; threshold 0.01. Lens sentinel (run 51075479077, completed/success, 3/3 pairs per model, all parsed) lens_sentinel_check.py exit 1: DRIFT on 20261222 for gemma-2-2b (20261218 -> 20261222; target-rank hits 50 -> 50). Field diff: 6 fields, all pair 3 clinical side, layers 8, 9, 17, 19 (top1 and target_rank; layers 8-9 target_rank 2->1 and 3->1, layer 19 5->4). The 20261222 reading matches no earlier day. gemma-2-2b-it unchanged (identical since 20260814, 30 days). First lens step since 20260814; 4 steps total.",
     "INSTRUMENT HEALTHY. The 2026-12-18 drift sentinel (circuit-trace run 50303739951, GitHub-confirmed completed/success, ~20m) traced 3/3 pairs; language_penalty 0.045, 0.369, -0.046. ops/drift_series.json now holds 66 measured days ending 20261218; site copy published with this cycle's release (see notes). Delta against 20261215: max |dp| 0.0, top words unchanged. The two historic DRIFT days (20260715, 20260814) are unchanged; threshold 0.01. Lens sentinel (run 50308790305) exit 0, no new step (50 days).",
     "INSTRUMENT HEALTHY. The 2026-12-15 drift sentinel (circuit-trace run 49549180216, GitHub-confirmed completed/success, ~33m) traced 3/3 pairs; language_penalty 0.045, 0.369, -0.046. ops/drift_series.json now holds 65 measured days ending 20261215; site copy published with this cycle's release (see notes). Delta against 20261211: max |dp| 0.0, top words unchanged. The two historic DRIFT days (20260715, 20260814) are unchanged; threshold 0.01. Lens sentinel (run 49556186148) exit 0, no new step (49 days).",
     "INSTRUMENT HEALTHY. The 2026-12-11 drift sentinel (circuit-trace run 48791236823, GitHub-confirmed completed/success, ~36m) traced 3/3 pairs; language_penalty 0.045, 0.369, -0.046. ops/drift_series.json now holds 64 measured days ending 20261211 (site copy NOT published: check-release still refuses, SITE-STATS-UNSNAPSHOTTED-20261127). Delta against 20261208: max |dp| 0.0, top words unchanged. The two historic DRIFT days (20260715, 20260814) are unchanged; threshold 0.01. Lens sentinel (run 48797292364) exit 0, no new step (48 days).",
@@ -1326,6 +1327,11 @@
     }
   ],
   "decisions_pending": [
+    {
+      "id": "LENS-STEP-GEMMA22B-20261222",
+      "recorded_utc": "2026-12-22T14:25:00Z",
+      "what": "The hosted Jacobian lens for gemma-2-2b changed between 20261218 and 20261222 with byte-identical requests: the fourth host-side lens step (earlier: gemma-2-2b@20260731, gemma-2-2b@20260814, gemma-2-2b-it@20260814) and the first since 20260814. The 20261222 reading is complete (3/3 pairs, all parsed). 6 fields differ, all on pair 3's clinical side at layers 8, 9, 17 and 19 (top1 and target_rank); target-rank hits stay 50/50. gemma-2-2b-it is unchanged and the output drift sentinel is stable (max |dp| 0.0). Owner decision: whether the published lens payloads built from gemma-2-2b readouts before this date (jlens_depth, jlens_insights, jlens_transport, jlens_loglens, jlens_swaps, jspace) need a dated note, and whether to watch the next readings before treating this as a lasting step. Nothing was re-measured or republished."
+    },
     {
       "id": "SCENARIO-GEN-PARK-STALE-20261201",
       "recorded_utc": "2026-12-01T14:10:00Z",
@@ -1592,6 +1598,8 @@
     }
   ],
   "notes": [
+    "2026-12-22 release: check-release exit 0 against the current snapshot (published statistics files changed: 0, no new snapshot required; published measurements or capability labels changed: 0). Engine pushed (ba4bcbf5) and site pushed (d48dd53: data/drift_series.json, data/results_catalogue/index.json; 1 new part hash in the ledger). check-release --published exit 0. The uncommitted dashboard was stashed for the check and the pushes and restored afterwards.",
+    "2026-12-22 cycle: section 0 gate did NOT trip (newest brief brief_20261218.md, 4 days old). Bootstrap: engine arrived on session branch claude/vigilant-lovelace-je2anj as a SHALLOW full-blob clone at origin/main 9996877a (Variant C); re-cloned blobless depth 1 with Variant B's sparse patterns, checked out main (~1m46s), old clone deleted. Site arrived shallow on its session branch at origin/main; switched to main, sparse-checkout disabled. Preflight passed (main in both, dashboard identical to origin/main, seal_check exit 0 CLEAN 183 phrases, push --dry-run clean). The catalogue export first refused because Variant B's sparse patterns leave the 566 tracked trace_out PNGs off disk; added '/trace_out/*/*.png' to the sparse set and it ran (doc gap: fresh_session_bootstrap.md's pattern list predates the catalogue's on-disk check). Harvest: 0 journal-active entries at open; the renders-20261218 sweep (run 50303814877) GitHub-confirmed completed/success via gh api, manifest on main, entry expired-unresolved as on prior cycles. GitHub MCP tools unavailable; terminality confirmed by gh api REST for every run. 2a ledger: 0 new sidecars, nothing written. 3a/3b sentinel stable; 3c parked; 3d sweep fired for drift_sentinel_20261218 (8 agscen_ runs still held under AGSCEN-PNG-SWEEP-20261110); 3e AT PARITY (BACKFILL-3E-AT-PARITY-20261124 already pending); 3f lens exit 1 (DRIFT, gemma-2-2b); 5 drift series + catalogue published. Owner notified of the lens step by push notification.",
     "2026-12-18 release: check-release exit 0 against snapshot study-interim-20261212 (published statistics files changed: 0, no new snapshot required; published measurements or capability labels changed: 0). Engine and site pushed (site 2024923: data/drift_series.json, data/results_catalogue/index.json; 1 new part hash in the ledger). check-release --published exit 0. The uncommitted dashboard made the first check-release refuse (engine tree differs under the snapshot's inputs); it was set aside for the check and the pushes and restored afterwards.",
     "2026-12-18 cycle: section 0 gate did NOT trip (newest brief brief_20261215.md, 3 days old). Bootstrap: both repos arrived on session branches at the origin/main tips (engine 5995fd18, site 9ae2db0), shallow full-blob clones already at origin/main (ls-remote), so switched to main without fetch or deepen; site sparse-checkout disabled. Preflight passed (main in both, dashboard identical to origin/main, seal_check exit 0 CLEAN 183 phrases, push --dry-run clean). Harvest: 0 journal-active entries at open; the renders-20261215 sweep (run 49549244014) GitHub-confirmed completed/success via gh api, manifest on main, entry expired-unresolved as on prior cycles. 2a ledger: 0 new sidecars, nothing written. 3a/3b sentinel stable; 3c parked; 3d sweep fired for drift_sentinel_20261215 (8 agscen_ runs still held under AGSCEN-PNG-SWEEP-20261110); 3e AT PARITY (BACKFILL-3E-AT-PARITY-20261124 already pending); 3f lens exit 0; 5 drift series + catalogue-only publish; gates contract 0 errors, claim_check all verified, seal CLEAN (docs,ops,data/verification). Terminality GitHub-confirmed via gh api for every resolved entry.",
     "2026-12-15 release: check-release exit 0 against snapshot study-interim-20261212 (published statistics files changed: 0, no new snapshot required; published measurements or capability labels changed: 0). Engine pushed (02c7befb), site pushed as patientwords 9ae2db0 (data/drift_series.json, data/results_catalogue/ index + rows.csv + 7 new agscen_ row files). check-release --published exit 0: the remote site branch holds the recorded bytes. First site data push since 2026-11-24 (a14bd4b).",
