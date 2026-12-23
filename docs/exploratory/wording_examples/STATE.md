@@ -28,12 +28,15 @@ Exploratory. This file records what is done, run identifiers, minutes used, work
 
 - Replies after each repair: runs 51249110105, 51259899628 and 51267741170 (`raw/repairs-*.json`, 810 replies), read blind in two lots (`reading/repaired.json`, `reading/repaired-2.json`), counts in `replied.json` (entries 39 to 41).
 
+- Checks after the second review: runs 51276018476 and 51295295923 (`raw/controls-*.json`, `raw/reworded-*.json`, `raw/scan.json`, `raw/next-review.json`), read blind in two lots (`reading/review.json`, `reading/review-lot-2.json`), `reviewed.json` (entries 42 to 46).
+- The one revision of the paper is written and compiled; three fresh readers check it.
+
 ## Running
 
-Run 51276018476 landed whole except 14 rewordings, which were requested again at 09:20 UTC as `reworded-5..8` (DECISIONS 45). 2,073 of 3,000 runner minutes were used before that request. Its rules: `review_plan.json`, DECISIONS 42 and 43.
+Nothing. All model runs are finished: 2,165 of 3,000 runner minutes, failed jobs included. Pull request checks add about 38 minutes per push.
 
 ## Next action
 
-1. The replies of `reworded-1..4` and `controls-1..2` are read (lot `review`). Read `reworded-5..8` blind (lot `review-lot-2`; `review-2.json` is another file); then run `replied`, `reviewed`, `grid`.
-2. One revision of the paper with the points of both reviewers. Update the artifact.
-3. Draft pull request, memory note, Google Drive upload last.
+1. Take in the last check, update the private artifact.
+2. Draft pull request against `astra/cs221m-weekend`; then its checks and review.
+3. Memory note, Google Drive upload last, final message.
