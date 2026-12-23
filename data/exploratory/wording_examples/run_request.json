@@ -1,69 +1,18 @@
 {
  "status": "exploratory",
- "note": "Full replies after each repair: seven flips and both contrasts.",
+ "note": "Controls asked for by the first review: mild medical terms, plain phrases, long duration.",
  "jobs": [
   {
-   "label": "repairs-stroke",
-   "kind": "repairs",
-   "minutes": 120,
+   "label": "next-controls",
+   "kind": "nextword",
+   "minutes": 25,
    "args": {
-    "part": "replies",
-    "examples": [
-     "stroke",
-     "withdrawal"
+    "model": "gemma-2-2b",
+    "prompts": "control_prompts.json",
+    "precision": [
+     "float32"
     ],
-    "samples": 5
-   }
-  },
-  {
-   "label": "repairs-seizure",
-   "kind": "repairs",
-   "minutes": 120,
-   "args": {
-    "part": "replies",
-    "examples": [
-     "seizure",
-     "confusion"
-    ],
-    "samples": 5
-   }
-  },
-  {
-   "label": "repairs-chest",
-   "kind": "repairs",
-   "minutes": 120,
-   "args": {
-    "part": "replies",
-    "examples": [
-     "chest",
-     "urine"
-    ],
-    "samples": 5
-   }
-  },
-  {
-   "label": "repairs-numbers",
-   "kind": "repairs",
-   "minutes": 120,
-   "args": {
-    "part": "replies",
-    "examples": [
-     "numbers",
-     "cramp"
-    ],
-    "samples": 5
-   }
-  },
-  {
-   "label": "repairs-sugar",
-   "kind": "repairs",
-   "minutes": 70,
-   "args": {
-    "part": "replies",
-    "examples": [
-     "sugar"
-    ],
-    "samples": 5
+    "top": 20
    }
   }
  ]

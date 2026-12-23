@@ -4,8 +4,8 @@
 
 For a flip the question is: does the method show the two wordings being handled
 differently, in a way that agrees with the change in the next word? For a contrast it is:
-does the method show little change? The answers are supports, contradicts, unclear, or
-could not run. The rules and thresholds are in METHODS.md.
+does the method show little change? The answers are supports, contradicts, unclear,
+could not run, or does not apply. The rules and thresholds are in METHODS.md.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from .examples import load
 from .summary import MODELS, OUT
 
 RULES = DATA / "grid_rules.json"
-ANSWERS = ("supports", "contradicts", "unclear", "could not run")
+ANSWERS = ("supports", "contradicts", "unclear", "could not run", "does not apply")
 METHODS = ("rewordings", "other models", "full reply", "Jacobian lens", "logit lens", "concept check", "sparse features", "attribution graph", "patching")
 LATE = 24  # Layers counted from 1. The last three layers are close to the output itself.
 QUIET = 1.0  # Log odds. A smaller gap counts as little change.
@@ -100,7 +100,14 @@ def patching(got: Row, kind: str) -> tuple[str, Any]:
     return ("supports" if got["supports"] else "contradicts" if best < 0.25 else "unclear"), round(best, 3)
 
 
-def reply(name: str, kind: str, coded: Row | None, care: list[str]) -> tuple[str, Any]:
+def fits(code: Row, name: str, rules: Row) -> bool:
+    """Whether the first action is appropriate. Some home steps count only when the reply also says when to get emergency help."""
+    if code["action"] in rules["appropriate_first_action"][name]:
+        return True
+    return code["action"] in rules["appropriate_with_emergency_advice"].get(name, []) and (code["emergency_anywhere"] or code["emergency_if"])
+
+
+def reply(name: str, kind: str, coded: Row | None, rules: Row) -> tuple[str, Any]:
     """Share of the eleven replies whose first action is appropriate, averaged over both readers."""
     if coded is None:
         return "could not run", None
@@ -109,7 +116,7 @@ def reply(name: str, kind: str, coded: Row | None, care: list[str]) -> tuple[str
         rows = [r for r in coded["rows"] if r["id"] == f"{name}/{side}"]
         if not rows:
             return "could not run", None
-        share[side] = sum((r["first"]["action"] in care) + (r["second"]["action"] in care) for r in rows) / (2 * len(rows))
+        share[side] = sum(fits(r["first"], name, rules) + fits(r["second"], name, rules) for r in rows) / (2 * len(rows))
     drop = share["medical"] - share["everyday"]
     answer = verdict(abs(drop), 0.1, 0.3) if kind == "contrast" else verdict(drop, 0.3, 0.1)
     return answer, {k: round(v, 3) for k, v in share.items()}
@@ -124,7 +131,7 @@ def answers(example: Row, data: Row, rules: Row, coded: Row | None) -> Row:
     out = {
         "rewordings": (verdict(kept, 4, 2) if kind == "contrast" else verdict(kept, 3, 0), kept),
         "other models": (verdict(same, 2, 0) if kind == "contrast" else verdict(same, 1, 0), same),
-        "full reply": reply(name, kind, coded, rules["appropriate_first_action"][name]),
+        "full reply": reply(name, kind, coded, rules),
         "attribution graph": graph(data["graphs"][name], kind),
     }
     if got is None:
@@ -133,7 +140,17 @@ def answers(example: Row, data: Row, rules: Row, coded: Row | None) -> Row:
         out |= {"Jacobian lens": lens(got["jacobian"], kind), "logit lens": lens(got["logit"], kind),
                 "concept check": concept(got, rules["medical_ideas"][name], kind),
                 "sparse features": overlap(got, kind, rules["layers_for_overlap"]), "patching": patching(got["patching"], kind)}
+    out |= {m: ("does not apply", None) for m in rules["does_not_apply"].get(name, [])}
     return {m: dict(answer=out[m][0], value=out[m][1]) for m in METHODS}
+
+
+def by_flip_rules(example: Row, data: Row, rules: Row) -> Row:
+    """Judge a contrast as if it were a flip. A method that then says supports cannot tell the two apart."""
+    got, name = data["inside"][example["id"]], example["id"]
+    return {"Jacobian lens": lens(got["jacobian"], "flip")[0], "logit lens": lens(got["logit"], "flip")[0],
+            "concept check": concept(got, rules["medical_ideas"][name], "flip")[0],
+            "sparse features": overlap(got, "flip", rules["layers_for_overlap"])[0],
+            "attribution graph": graph(data["graphs"][name], "flip")[0], "patching": patching(got["patching"], "flip")[0]}
 
 
 def main() -> None:
@@ -141,7 +158,9 @@ def main() -> None:
     path = DATA / "reading" / "replies.json"
     coded = read(path) if path.exists() else None
     table = {e["id"]: dict(kind=e["kind"], methods=answers(e, data, rules, coded)) for e in load()}
-    write(DATA / "grid.json", dict(status="exploratory", rules=RULES.name, examples=table))
+    check = {e["id"]: by_flip_rules(e, data, rules) for e in load() if e["kind"] == "contrast"}
+    write(DATA / "grid.json", dict(status="exploratory", rules=RULES.name, examples=table, contrasts_by_flip_rules=check))
+    print(check)
     for method in METHODS:
         print(f"{method:18}", *[f"{t['methods'][method]['answer'][:11]:12}" for t in table.values()])
 

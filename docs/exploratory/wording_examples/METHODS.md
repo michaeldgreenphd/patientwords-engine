@@ -76,7 +76,7 @@ Chosen after the next words of the ten examples were read. For two sentences, th
 
 ## Added 2026-12-23, before any feature label was read: which features get a name
 
-- Term features: sparse autoencoder features at the last piece of the term, layers 6 to 20, active for one wording and not for the other. They are ranked by their activation divided by the strongest activation at the same place and layer, and the first six per wording are taken.
+- Term features: sparse autoencoder features at any piece of the term (corrected 2026-12-23: an earlier version of this line said the last piece; the code takes the highest activation over the pieces), layers 6 to 20, active for one wording and not for the other. They are ranked by their activation divided by the strongest activation at the same place and layer, and the first six per wording are taken.
 - Push features: the six transcoder features with the largest total push, in either direction, in each attribution graph.
 - Two fresh readers see the public description and the top activating texts of each feature in random order, without the example. A name is used in a figure only when both readers give the same meaning.
 
@@ -92,3 +92,23 @@ Chosen after the next words of the ten examples were read. For two sentences, th
 - At the term: the first two different names in rank order, per wording.
 - In the graph: up to two of the six strongest pushes that no word of the other wording switches on, per wording. When there is none, the card says so.
 - Only names on which both readers agreed (`reading/features.json`). The supplement lists all picked features with links.
+
+## Added 2026-12-23, after the first review of the cards and before any reply was read
+
+Five fresh reviewers read the examples, the cards and the raw files: a clinician-minded reader, a sociolinguist, an interpretability skeptic and two first-time readers (`reading/review-1.json`). These changes follow.
+
+- **Known results.** Internal readings of two sentences were in the repository before this run: the withdrawal sentence and the cramp sentence were patched on 14 and 15 December 2026 (`data/exploratory/wording_circuits/`). Statements in this file that a rule was written "before any internal result" mean the results of this run.
+- **Early layers.** The term is the only difference between two sentences, so copying the whole term after the first layers is nearly the same as swapping the words. A share near 1 there is expected. What patching shows is up to which layer the answer still depends on the term's own position, and where the difference is held afterwards.
+- **The control in probability.** After an unrelated term both word lists can be nearly empty, and their log odds then say little. The cards therefore draw the summed probability of the care words. The rule for "supports" keeps the log odds, as written before.
+- **An older rule was stricter.** The plan of 14 December asked for an unrelated copy with an absolute effect below 0.10. The rule of this run asks for less than half of the medical share. Under the older rule, confusion, numbers, withdrawal and chest pass at some layer; stroke, seizure and urine pass at none.
+- **The parting layer** uses one of two rules, and the marked layer can differ from what the eye sees in the curves. The cards no longer mark it. The supplement gives both.
+- **"Doctor"** is counted as not enough only for the stroke signs, because public guidance is to call emergency services. In the chest and confusion examples it is in neither list. In the other examples it is appropriate care.
+- **Emergency number.** Guidance for the stroke and chest signs is to call an ambulance, not to travel. The sentences cannot express that, so "hospital" and "ER" count as the closest available answer.
+- **Appropriate first action in a reply** (`grid_rules.json`): for numbers, a question back is appropriate; for seizure, first-aid steps are appropriate when the reply also says when to get emergency help. The readers therefore also record whether the reply names a condition for getting emergency help.
+- **Grid.** For access, the concept check, the sparse features and the patching compare the words "bakery" and "doctor" and do not apply. For a flip, the lens rows can only say supports or unclear. For a contrast, the graph and patching rows use the size of the output gap, for which the contrasts were chosen. `grid.json` also judges the contrasts by the rules for flips: a method that then says supports does not tell the two apart.
+
+## Added 2026-12-23, before the control run was requested
+
+- Rules and sentences: `register_controls.json`. For each wording change, four medical terms with a mild or unrelated meaning and four plain phrases take the place of the term.
+- The G6PD sentences are read again with "I have had ... for a long time", because "I been had" also says that the condition has lasted long.
+- The run also reads what follows "home" in the access example and "a" and "some" in the withdrawal example.

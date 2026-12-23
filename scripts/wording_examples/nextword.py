@@ -8,6 +8,7 @@ from collections import defaultdict
 from typing import Any
 
 from . import DATA, Row, read
+from .examples import word_ids
 from .models import Model
 
 
@@ -49,6 +50,8 @@ def run(args: Row) -> Row:
                 kept[p["group"]][p["id"]] = logp
                 rows.append(dict(id=p["id"], group=p["group"], text=text, tokens=len(tokens),
                                  pieces=[model.piece(i) for i in tokens], top=model.top(logp, args.get("top", 20))))
+                if "watch" in p:
+                    rows[-1]["watched"] = {w: round(float(logp[i].exp()), 6) for w, i in word_ids(model, p["watch"])[0].items()}
                 if len(rows) % 50 == 0:
                     print(precision, len(rows), "of", len(bank), round(time.time() - clock, 1), "s", flush=True)
         by_id = {r["id"]: r for r in rows}
