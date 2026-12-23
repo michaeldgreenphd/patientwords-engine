@@ -6,6 +6,8 @@ Read metadata with the GitHub CLI. Supply --archives DIR for pre-downloaded ZIPs
 under DIR/RUN_ID/ARTIFACT_ID.zip if the local network blocks artifact redirects. Originals
 are saved byte for byte, with a separate digest receipt. Never extract a path
 supplied by an archive or mix a second attempt into an earlier record.
+For an authenticated connector, --metadata DIR accepts the same GitHub REST responses
+under DIR/RUN_ID/{run,jobs,artifacts}.json. All checks are identical on either transport.
 """
 
 from __future__ import annotations
@@ -53,16 +55,21 @@ def store(path: Path, content: bytes) -> None:
         stream.write(content)
 
 
-def collect(run: str, archives: Path | None = None) -> None:
+def collect(run: str, archives: Path | None = None, metadata: Path | None = None) -> None:
     if not run.isdecimal():
         raise ValueError("Expected a run number")
     endpoint = f"runs/{run}"
-    info = json.loads(api(endpoint))
+    def response(name: str) -> Row:
+        if metadata is not None:
+            return read(metadata / run / f"{name}.json")
+        return json.loads(api(endpoint + ("" if name == "run" else f"/{name}?per_page=100")))
+
+    info = response("run")
     if (info["head_branch"] != BRANCH or info["path"] != WORKFLOW or info["event"] != "push"
             or info["run_attempt"] != 1 or info["status"] != "completed" or str(info["id"]) != run):
         raise ValueError("Expected a completed first attempt on this branch")
-    jobs = json.loads(api(f"{endpoint}/jobs?per_page=100"))
-    if len(jobs["jobs"]) != jobs["total_count"]:
+    jobs = response("jobs")
+    if len(jobs["jobs"]) != jobs["total_count"] or any(str(j["run_id"]) != run for j in jobs["jobs"]):
         raise ValueError("Incomplete job listing")
     rows = rows_of(run, jobs["jobs"])
     total = save(merge(load(LEDGER), rows), LEDGER)
@@ -73,11 +80,13 @@ def collect(run: str, archives: Path | None = None) -> None:
     expected = {PREFIX + j["label"]: j for j in config["jobs"]}
     folder = DATA / "raw" / run
     store(folder / "request.json", raw)
-    listing = json.loads(api(f"{endpoint}/artifacts?per_page=100"))
+    listing = response("artifacts")
     if listing["total_count"] != len(listing["artifacts"]):
         raise ValueError("Incomplete artifact list")
     receipts = []
     for entry in sorted(listing["artifacts"], key=lambda a: a["name"]):
+        if str(entry["workflow_run"]["id"]) != run or entry["workflow_run"]["head_sha"] != commit:
+            raise ValueError("Mismatched artifact run")
         job = expected.pop(entry["name"])
         label = job["label"]
         path = folder / (label + ".json")
@@ -111,6 +120,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runs", nargs="+")
     parser.add_argument("--archives", type=Path)
+    parser.add_argument("--metadata", type=Path)
     args = parser.parse_args()
     for run in args.runs:
-        collect(run, args.archives)
+        collect(run, args.archives, args.metadata)

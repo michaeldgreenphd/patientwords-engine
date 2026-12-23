@@ -26,7 +26,8 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 - Checked the advancing target through b4443efe. Its historical aggregate adds a top-level group. Offline checks authenticate the original report inside this extension while new measurements still require exact hashes. Verified the actual report and negative tests for changed history. All 50 local tests passed.
 - At the owner's request after Stage 1, recorded [a separate calibration check](ADDENDUM.md) before running it. It uses one new idea coordinate at just the original token with and without protection, with no new tuning or change to Stage 1.
 - Implemented the check added after Stage 1 as an independent job type. Tests confirm scope, separate trajectories, both answer directions, leader versus target counts, gap signs and unchanged Stage 0 and 1 CSV digests. All 53 offline tests passed. The three-job request validates on frozen settings.
+- Stage 2 generation [51447001769](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51447001769) finished in 559 runner minutes with no failures. Eight byte-verified ZIPs, 54 batches, 594 replies, 441 at the limit, zero repetitive by the old test. All 198 unmodified texts match #219. Self and cache errors zero, maximum replay error 2.68e−5 or less. The shuffled deck has 608 unique texts including the historical audit. Connector and CLI REST metadata yield identical receipts. All nine focused checks passed.
 
 ## Jobs and next action
 
-Stage 2 replies [51447001769](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51447001769) still active. 82 minutes settled, at most 1,084 pending. Next verify all replies and freeze the reader deck. Run the added check (at most 79 minutes) and two blind readers before Stage 3. All requests remain within the same 3,000-minute cap.
+641 minutes used, none pending. Next request the added calibration check, followed by both blind readers, then Stage 3.
