@@ -31,4 +31,4 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 
 ## Jobs and next action
 
-Stage 2 readers requested. 652 of 3,000 minutes used and at most 764 pending. Next check run ID, coverage of both readers and agreement with historical readings.
+Stage 2 readers [run 51464279006](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51464279006) in progress. 652 of 3,000 minutes settled, at most 764 pending. Verify both readings of all 608 shuffled texts and the audit, then run the 15 sourced wordings.
