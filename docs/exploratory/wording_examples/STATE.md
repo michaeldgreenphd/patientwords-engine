@@ -23,16 +23,17 @@ Exploratory. This file records what is done, run identifiers, minutes used, work
 
 - The four questions that ran out of time: run 51256693558 (`raw/replies-3.json`).
 - Replies read blind and compared with the true problem: `reading/replies.json`, `replied.json`, reply row of `grid.json` (entries 35 and 36).
+- Fresh readers recomputed 872 figure numbers from raw output: `reading/review-2.json`, entry 38.
 - First full draft of the paper saved as a private artifact on 2026-12-23, 05:46 UTC.
 
-## Running on 2026-12-23, 05:47 UTC
+## Running on 2026-12-23, 06:05 UTC
 
 - Run 51249110105: chat replies after each repair, five jobs (started 04:41, limit 120 minutes). Expect the mark "failed" at the last save.
+- Run 51259899628: the pushes that did not fit in the first run, four jobs (started 05:50, limits 45 to 60 minutes; entry 37).
 
 Results of a run reach the branch when all of its jobs have ended. To bring in the finished jobs of a run that is still going, push a request with `"jobs": []` and `"collect_from": [RUN_ID]`.
 
 ## Next action
 
-1. When run 51249110105 ends: pull by name, run `minutes`, read the repair replies the same way under the name `repaired`.
-2. A fresh reader recomputes every number in the figures from raw output.
-3. Two CHIL-style reviewers, one revision, the artifact updated, draft pull request, memory note, Google Drive upload last.
+1. When both runs end: pull by name, run `minutes` for both, list which conditions are missing, read the repair replies the same way under the name `repaired`.
+2. Two CHIL-style reviewers, one revision, the artifact updated, draft pull request, memory note, Google Drive upload last.
