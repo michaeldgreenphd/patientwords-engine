@@ -14,4 +14,4 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 
 ## Jobs and next action
 
-Stage 1 submitted, six jobs and a separate plan job. 12 of 3,000 minutes used, at most 424 pending. Next check all 27 records and the actual control norms. Implement the blind reply path without changing settings.
+Stage 1 [run 51444093595](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51444093595) in progress. 12 of 3,000 minutes settled, at most 424 pending. Next verify the 27 records and control norms. Prepare the blind reply jobs.
