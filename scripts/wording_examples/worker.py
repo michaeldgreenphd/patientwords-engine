@@ -43,8 +43,13 @@ def main() -> None:
     module = importlib.import_module(f"scripts.wording_examples.{job['kind']}")
     result = module.run(dict(job.get("args", {}), output=str(root), label=job["label"], meta=meta))
     if result is not None:
-        write(root / f"{job['label']}.json", dict(meta=dict(meta, seconds=round(time.time() - start, 1),
-              peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss), **result), indent=None)
+        write(root / f"{job['label']}.json", finished(result, dict(meta, seconds=round(time.time() - start, 1),
+              peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)), indent=None)
+
+
+def finished(result: Row, meta: Row) -> Row:
+    """The result with the final facts about its job. Kinds that save as they go already carry a meta field, which this one replaces."""
+    return dict({k: v for k, v in result.items() if k != "meta"}, meta=meta)
 
 
 def status() -> None:

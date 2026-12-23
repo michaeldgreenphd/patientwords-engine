@@ -38,3 +38,9 @@ def test_earlier_runs_are_numbers_only():
 
 def test_a_request_may_only_collect():
     assert request.jobs(dict(status="exploratory", jobs=[])) == []
+
+
+def test_a_kind_that_saves_as_it_goes_does_not_break_the_last_save():
+    """Regression: replies carry a meta field of their own, and the last save of two finished jobs failed on it."""
+    got = worker.finished(dict(meta=dict(kind="replies"), replies=[1]), dict(kind="replies", seconds=2.0))
+    assert got == dict(replies=[1], meta=dict(kind="replies", seconds=2.0))
