@@ -44,7 +44,7 @@ def main() -> None:
     result = module.run(dict(job.get("args", {}), output=str(root), label=job["label"], meta=meta))
     if result is not None:
         write(root / f"{job['label']}.json", dict(meta=dict(meta, seconds=round(time.time() - start, 1),
-              peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss), **result))
+              peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss), **result), indent=None)
 
 
 def status() -> None:

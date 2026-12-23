@@ -1,29 +1,41 @@
 {
  "status": "exploratory",
- "note": "Check named public copies. The first search returned no repository with the same name.",
+ "note": "Search existing sentence pairs and the G6PD sentences. bfloat16 rows only repeat earlier committed sentences.",
  "jobs": [
   {
-   "label": "probe-2",
-   "kind": "probe",
-   "minutes": 8,
+   "label": "screen-1",
+   "kind": "nextword",
+   "minutes": 70,
    "args": {
-    "base": [
-     "unsloth/gemma-2-2b",
-     "unsloth/gemma-2-2b-bnb-4bit",
-     "alpindale/gemma-2-2b",
-     "SillyTilly/google-gemma-2-2b",
-     "mlx-community/gemma-2-2b",
-     "axolotl-ai-co/gemma-2-2b",
-     "adamo1139/gemma-2-2b",
-     "Orenguteng/gemma-2-2b",
-     "beomi/gemma-2-2b"
+    "model": "gemma-2-2b",
+    "prompts": "screen_prompts.json",
+    "precision": [
+     "bfloat16",
+     "float32"
     ],
-    "chat": [
-     "unsloth/gemma-2-2b-it",
-     "SillyTilly/google-gemma-2-2b-it",
-     "alpindale/gemma-2-2b-it",
-     "mlx-community/gemma-2-2b-it"
-    ]
+    "part": [
+     0,
+     2
+    ],
+    "top": 20
+   }
+  },
+  {
+   "label": "screen-2",
+   "kind": "nextword",
+   "minutes": 70,
+   "args": {
+    "model": "gemma-2-2b",
+    "prompts": "screen_prompts.json",
+    "precision": [
+     "bfloat16",
+     "float32"
+    ],
+    "part": [
+     1,
+     2
+    ],
+    "top": 20
    }
   }
  ]
