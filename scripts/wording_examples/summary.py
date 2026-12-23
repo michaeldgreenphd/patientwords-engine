@@ -118,9 +118,12 @@ def features(name: str) -> Row | None:
 
 
 def only(row: Row, side: str, keep: int = 5) -> list[Any]:
-    """Strongest features that one wording switches on and the other does not: [feature, activation]."""
+    """Strongest features that one wording switches on and the other does not.
+
+    Each is [feature, activation, activation divided by the strongest activation of this wording here]."""
     here, there = row["sides"].index(side), row["sides"].index("everyday" if side == "medical" else "medical")
-    found = [[int(f), v[here]] for f, v in row["features"].items() if v[here] > 0 and v[there] == 0]
+    top = max((v[here] for v in row["features"].values()), default=0) or 1
+    found = [[int(f), v[here], round(v[here] / top, 4)] for f, v in row["features"].items() if v[here] > 0 and v[there] == 0]
     return sorted(found, key=lambda x: -x[1])[:keep]
 
 

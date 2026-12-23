@@ -73,3 +73,9 @@ Chosen after the next words of the ten examples were read. For two sentences, th
 - A push must also beat chance: the best of the five random directions of the same length closes less than half as much.
 - Damage is counted on the contrast examples and on four ordinary sentences: the number whose leading word changes. The same count is given for the random directions.
 - The rewrites are judged for meaning by two fresh readers who see only the message and its rewrite (`reading/rewrites.json`). A rewrite that both readers call "different meaning" counts as a failed restatement whatever the next word does.
+
+## Added 2026-12-23, before any feature label was read: which features get a name
+
+- Term features: sparse autoencoder features at the last piece of the term, layers 6 to 20, active for one wording and not for the other. They are ranked by their activation divided by the strongest activation at the same place and layer, and the first six per wording are taken.
+- Push features: the six transcoder features with the largest total push, in either direction, in each attribution graph.
+- Two fresh readers see the public description and the top activating texts of each feature in random order, without the example. A name is used in a figure only when both readers give the same meaning.

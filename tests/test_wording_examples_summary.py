@@ -52,7 +52,7 @@ def test_patching_supports_only_past_both_thresholds(restored, unrelated, suppor
 
 def test_features_that_only_one_wording_switches_on():
     row = dict(sides=["medical", "everyday", "unrelated"], features={"7": [2.0, 0.0, 0.0], "8": [1.0, 1.0, 0.0], "9": [5.0, 0.0, 3.0]})
-    assert summary.only(row, "medical") == [[9, 5.0], [7, 2.0]]
+    assert summary.only(row, "medical") == [[9, 5.0, 1.0], [7, 2.0, 0.4]]
     assert summary.only(row, "everyday") == []
 
 
