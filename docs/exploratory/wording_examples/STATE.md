@@ -50,12 +50,15 @@ Work order: the lead choice (entry 51), one trace of the concept diagram, replie
 
 - The two "go to" graphs were compared with the owner's diagram; the list is with the owner (entry 58).
 
+- Run 51454787365 landed and was read blind: four more everyday versions of the stroke signs, five other questions, the seizure pair said by another person (part `versions` of `replied.json`, entry 60). 455 minutes were left after it.
+- The lead example is now the seizure pair, with the stroke signs beside it (entry 61).
+
 ## Running
 
-- Replies to four more everyday versions of the stroke signs, to five other questions around the wording with "drooping", and to the seizure pair said by another person (`version_questions.json`, jobs `versions-1` and `versions-2`, entry 59).
+- The seizure pair said by another person: next words (`husband-next`), five other people and the country named (`husband-replies`), replies after each repair (`husband-repairs`).
 
 ## Next action
 
-1. When the run lands: `git pull --no-rebase`, `python -m scripts.wording_examples.minutes RUN_ID`, two blind readers (`reading split versions versions versions-1 versions-2`), counts in `replied.json`.
-2. 2026-12-24, 16:00 UTC: read the wordings of `gemini/chil-sources`, choose the lead wording by entry 51, request its replies and repairs.
+1. When the run lands: `git pull --no-rebase`, `python -m scripts.wording_examples.minutes RUN_ID`, `reading split FOLDER husband husband-replies husband-repairs`, two blind readers, a part `husband` in `replied.py`.
+2. 2026-12-24, 16:00 UTC: read the wordings of `gemini/chil-sources`, choose the wordings by entry 51, request missing replies.
 3. 2026-12-25, 22:00 UTC: read both branches, finish.
