@@ -18,6 +18,14 @@ def test_total_push_follows_every_path():
     assert total.tolist() == [2.5, 5, 2.25, 0]
 
 
+def test_saved_links_keep_the_strongest_pushes_in_place():
+    matrix = torch.tensor([[0.0, 0.5, -3.0], [2.0, 0, 0], [0, 0, 0.25]])
+    links = graphs.sparse(matrix, 2)
+    assert list(zip(links["row"].tolist(), links["column"].tolist(), links["push"].tolist())) == [(0, 2, -3.0), (1, 0, 2.0)]
+    assert links["kept"] == pytest.approx(5 / 5.75)
+    assert graphs.sparse(torch.zeros(2, 2), 5)["kept"] == 1.0
+
+
 def test_summary_accounts_for_the_target():
     pytest.importorskip("circuit_tracer")
     from circuit_tracer import attribute

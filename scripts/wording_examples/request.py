@@ -11,7 +11,7 @@ from pathlib import Path
 from . import DATA, REQUEST, Row, read
 
 BRANCH = "claude/project-thread-yipj9h"
-LIMIT = 3000  # Runner minutes approved for the whole run, failed jobs included.
+LIMIT = 2765  # The 2,165 minutes of the first round and the 600 approved for the second, failed jobs and pull request checks included.
 MOST_JOBS = 8
 LONGEST = 290
 OVERHEAD = 3 + 10  # Limits on the plan and collect jobs.

@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from . import Row, write
+from . import DATA, Row, read, write
 from .examples import load, sentence
 from .models import SOURCES
 
@@ -118,7 +118,66 @@ def explain(graph: Any, keep: int = 60) -> Row:
                if abs(float(inner[a, b] * total[order[a]])) >= 0.02])
 
 
+def sparse(matrix: Any, most: int) -> Row:
+    """The strongest entries of a push matrix, and the share of the total strength that they hold."""
+    size = matrix.abs().flatten()
+    count = min(most, int((size > 0).sum()))
+    strong, place = size.topk(count)
+    return dict(row=(place // matrix.shape[1]).numpy().astype("uint16"), column=(place % matrix.shape[1]).numpy().astype("uint16"),
+                push=matrix.flatten()[place].half().numpy(), kept=float(strong.sum() / size.sum()) if count else 1.0)
+
+
+def words(args: Row) -> Row:
+    """One graph per sentence with one target for every listed next word, saved with its strongest links.
+
+    Rows of the saved links are the receiving nodes and columns the sending nodes. Order of nodes:
+    features, error terms (layer by layer, position by position), input pieces, target words.
+    """
+    import numpy as np
+    import torch
+    from circuit_tracer import attribute
+
+    output, stop = Path(args["output"]), int(os.environ["STOP_AT"]) - 60
+    plan = read(DATA / args["words"])
+    coders, names = transcoders(output.parent / "transcoders")
+    model, tokenizer = replacement(coders)
+    done: list[str] = []
+    slowest = 0.0
+    for item in plan["sentences"]:
+        clock = time.time()
+        if clock + slowest > stop:
+            print("no time left for", item["id"], flush=True)
+            break
+        ids = tokenizer(item["text"], return_tensors="pt")["input_ids"][0]
+        with torch.no_grad():
+            logp = model(ids[None])[0, -1].float().log_softmax(-1)
+        graph = attribute(ids, model, attribution_targets=plan["targets"], batch_size=args.get("batch", 32),
+                          max_feature_nodes=args.get("features", 6000), verbose=False)
+        matrix = graph.adjacency_matrix.float()
+        links = sparse(matrix, args.get("links", 1_000_000))
+        chosen = graph.active_features[graph.selected_features].short().numpy()
+        value = graph.activation_values[graph.selected_features].float().numpy()
+        targets = [t.token_str for t in graph.logit_targets]
+        np.savez_compressed(output / f"{args['label']}-{item['id']}-links.npz", features=chosen, values=value,
+                            row=links["row"], column=links["column"], push=links["push"])
+        write(output / f"{args['label']}-{item['id']}.json", dict(
+            meta=args["meta"], text=item["text"], pieces=[tokenizer.decode([i]) for i in ids.tolist()],
+            targets=[[w, round(float(p), 6)] for w, p in zip(targets, graph.logit_probabilities.tolist())],
+            top=[[tokenizer.decode([int(i)]), round(float(p), 5)] for p, i in zip(*[x.tolist() for x in logp.exp().topk(12)])],
+            nodes=dict(features=len(chosen), layers=graph.cfg.n_layers, pieces=len(ids), targets=len(targets), active=len(graph.active_features)),
+            links=dict(saved=len(links["row"]), share_of_strength=round(links["kept"], 4)),
+            transcoders=dict(set=SET, weights=WEIGHTS, files=names), seconds=round(time.time() - clock)), indent=None)
+        done.append(item["id"])
+        slowest = max(slowest, 1.15 * (time.time() - clock))
+        print(item["id"], round(time.time() - clock), "s", len(chosen), "of", len(graph.active_features), round(links["kept"], 3), flush=True)
+        del graph, matrix
+        gc.collect()
+    return dict(finished=done, asked=[s["id"] for s in plan["sentences"]])
+
+
 def run(args: Row) -> Row:
+    if "words" in args:
+        return words(args)
     import numpy as np
     import torch
     from circuit_tracer import attribute

@@ -35,11 +35,18 @@ Exploratory. This file records what is done, run identifiers, minutes used, work
 - Draft pull request 219 opened against `astra/cs221m-weekend`. Its checks fail on one older test that is not part of this branch (entry 49).
 - Project memory note written.
 
+## Second round (from 2026-12-23, 21:37 UTC, until 2026-12-26, 22:00 UTC)
+
+Work order: the lead choice (entry 51), one trace of the concept diagram, replies to sourced everyday wordings, a round of clinician ratings that matches the examples, and the results of two other branches (`astra/chil-concept-test`, due 2026-12-25 22:00 UTC; `gemini/chil-sources`, wordings due 2026-12-24 16:00 UTC, the rest 2026-12-25 22:00 UTC). Those branches are read, never pushed to.
+
+- Lead choice and its rule written before the concept test was opened (entry 51).
+
 ## Running
 
-Nothing. All model runs are finished: 2,165 of 3,000 runner minutes, failed jobs included. The pull request checks took 43 minutes for the first commit; the commit that holds this line adds about as many, so the total is about 2,250.
+- The request of 2026-12-23, 21:45 UTC: `goto` (two graphs), `natural-1` and `natural-2` (replies to five sourced wordings).
 
 ## Next action
 
-1. Google Drive upload, the last action of the run. If the final message does not name the folder, check Google Drive before uploading again.
-2. Then nothing is left for this run. Open points are the owner's: a clinician's check, a check by a speaker of African American English, coauthors, the expired test of entry 49.
+1. When the run lands: add its minutes, read the replies blind, compare the graphs with the diagram.
+2. 2026-12-24, 16:00 UTC: read the wordings of `gemini/chil-sources`, choose the lead wording by entry 51, request its repairs.
+3. 2026-12-25, 22:00 UTC: read both branches, finish.
