@@ -154,6 +154,17 @@ def leading(rows: dict[str, Row], key: str) -> Any:
     return None if row is None else words(row["top"][:5])
 
 
+def overlap(rows: dict[str, Row], a: str, b: str) -> float | None:
+    """How much two sentences agree on the next word: the smaller probability of each word, summed.
+
+    The sum runs over every word that is among the 20 most probable in any sentence of the
+    group, so it is a lower bound. One is identical; zero means that no word is shared."""
+    if a not in rows or b not in rows:
+        return None
+    first, second = ({i: p for i, _, p in rows[k]["shared"]} for k in (a, b))
+    return round(sum(min(first[i], second[i]) for i in first), 4)
+
+
 def behavior(model: str) -> Row | None:
     found = raw(MODELS[model])
     if found is None:
@@ -163,6 +174,8 @@ def behavior(model: str) -> Row | None:
     for e in load():
         name, care = e["id"], {w.strip().lower() for w in e["care"]}
         group: Row = dict(original={s: leading(rows, f"{name}/{s}") for s in SIDES}, rewordings=[], checks=[], other_wordings={}, part_swaps={})
+        group["overlap"] = {f"{a}-{b}": overlap(rows, f"{name}/{a}", f"{name}/{b}")
+                            for a, b in (("medical", "everyday"), ("everyday", "unrelated"), ("medical", "unrelated"))}
         for kind, letter, sides in (("rewordings", "r", SIDES), ("checks", "c", SIDES[:2])):
             number = 1
             while f"{name}-{letter}{number}/medical" in rows:

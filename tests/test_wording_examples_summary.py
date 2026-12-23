@@ -72,3 +72,10 @@ def test_committed_followup_sentences_are_unique_and_cover_every_example():
 
 def test_modules_import():
     assert followup.__doc__ and labels.__doc__
+
+
+def test_overlap_adds_the_smaller_probability_of_each_word():
+    rows = dict(a=dict(shared=[[1, " x", 0.5], [2, " y", 0.3]]), b=dict(shared=[[1, " x", 0.2], [2, " y", 0.6]]))
+    assert summary.overlap(rows, "a", "b") == 0.5
+    assert summary.overlap(rows, "a", "a") == 0.8
+    assert summary.overlap(rows, "a", "missing") is None

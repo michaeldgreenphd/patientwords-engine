@@ -61,3 +61,7 @@ The access example adds a fact, so restating and telling do not apply to it. It 
 - Everything between the two limits is unclear. A graph whose error share is above one half in either wording is unclear.
 - The access example does not change its leading word. A version keeps the change when the probability of "doctor" falls by at least 0.25.
 - Medical ideas leave out the words of the two terms themselves.
+
+## Added 2026-12-23: overlap of next words (exploratory)
+
+Chosen after the next words of the ten examples were read. For two sentences, the overlap is the sum over next words of the smaller of the two probabilities, over the words that are among the 20 most probable in any sentence of that example. It is a lower bound: 1 means identical, 0 means that no word is shared. It compares the everyday sentence with the medical sentence and with the same sentence holding an unrelated term. When the everyday sentence is closer to the unrelated one, the simplest account is that the model did not use the everyday term as a medical term and answered from the rest of the sentence.
