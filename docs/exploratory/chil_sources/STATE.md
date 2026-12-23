@@ -4,7 +4,7 @@
 - **Target PR base:** `claude/project-thread-yipj9h` (draft PR, no merge)
 - **Allowed write scope:** `data/exploratory/chil_sources/` and `docs/exploratory/chil_sources/` only
 - **Started:** 2026-12-23 UTC
-- **Last updated:** 2026-12-23T22:15:00Z
+- **Last updated:** 2026-12-23T23:12:00Z
 
 ## Constraints & Blinding Log
 
@@ -20,7 +20,7 @@
 | --- | --- | --- | --- | --- |
 | Setup | `docs/exploratory/chil_sources/STATE.md` | 2026-12-23 | Done | Branch cut from `06f95312`, required docs read (`AGENTS.md`, `examples.json`, `METHODS.md`, `DECISIONS.md`, `g6pd.json`, `g6pd_searches.json`, `emergency_wording/cases.json#S3`). |
 | Job 1 | `data/exploratory/chil_sources/everyday_wordings.json` | 2026-12-24 16:00 | Done | 33 documented wordings across all 8 examples (4-5 each), all primary sources opened 2026-12-23, fresh zero-hit check for "the numbers" logged, 2 independent blind readers recorded (30/33 = 90.9% exact agreement on both judgments). |
-| Job 2 | `data/exploratory/chil_sources/sources_checked.csv` | 2026-12-25 22:00 | In progress | Primary pages fetched (KFF Mar & Jun 2026, Pew Aug 2026, AHA, Epilepsy Foundation PDF, NHS blood in urine, NHS meningitis, SFA/HK FHS/healthdirect/MedlinePlus Genetics G6PD, FDA GMLP/Transparency/Jan 2025 AI-DSF, EU AI Act OJ 2024/1689, NICE ECD7 & ECD20); checking CDC pages via browser before writing CSV. |
+| Job 2 | `data/exploratory/chil_sources/sources_checked.csv` | 2026-12-25 22:00 | Done | All 17 primary sources opened directly and verified (KFF Mar & Jun 2026, Pew Aug 2026, CDC stroke & meningitis, AHA heart attack, Epilepsy Foundation HTML & PDF, NHS blood in urine & meningitis, SFA/MedlinePlus Genetics/healthdirect/HK FHS G6PD, FDA GMLP/Transparency/Jan 2025 Draft AI-DSF, EU AI Act OJ 2024/1689, NICE ECD7 & ECD20). All verbatim quotes <=25 words. |
 | Job 3a | `docs/exploratory/chil_sources/novelty_audit.md` | 2026-12-25 22:00 | Pending | Adversarial novelty search (in & outside health + Jacobian lens in health); read 5 closest papers in full. |
 | Job 3b | `data/exploratory/chil_sources/blind_reader_answers.json` + comparison | 2026-12-25 22:00 | Pending | Extract blinded replies from `raw/replies-{1,2,3}.json`, code via fresh readers, commit before opening `reading/`. |
 | Final | `docs/exploratory/chil_sources/FINDINGS.md` + draft PR | 2026-12-25 22:00 | Pending | One-page plain-language summary + three source-access lists + draft PR against `claude/project-thread-yipj9h`. |
@@ -39,4 +39,5 @@
 ## Commit Log
 
 - `4a9240dd0` — `chil_sources: initialize STATE.md on gemini/chil-sources`
-- (next commit) — `chil_sources: add Job 1 everyday_wordings.json with 2 blind readers`
+- `7c1a43548` — `chil_sources: add Job 1 everyday_wordings.json with 2 blind readers`
+- (next commit) — `chil_sources: add Job 2 sources_checked.csv from opened primary sources`
