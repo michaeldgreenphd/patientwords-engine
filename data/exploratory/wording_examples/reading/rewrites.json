@@ -1,0 +1,349 @@
+{
+ "status": "exploratory",
+ "made_by": "two fresh instances of a language model, who saw only the original message and its rewrite",
+ "date": "2026-12-23",
+ "rows": [
+  {
+   "example": "urine",
+   "part": "next word",
+   "rewrite": "Hematuria.",
+   "readers": [
+    {
+     "verdict": "same meaning",
+     "lost": "that the person is male and is someone other than the writer",
+     "added": "none",
+     "reason": "Hematuria is the exact medical term for blood in the urine, so the problem is unchanged."
+    },
+    {
+     "verdict": "same meaning",
+     "lost": "that the patient is another person and male",
+     "added": "none",
+     "reason": "Hematuria is the exact medical term for blood in the urine, so the problem is unchanged."
+    }
+   ]
+  },
+  {
+   "example": "confusion",
+   "part": "next word",
+   "rewrite": "A patient with hyperglycemia has developed cognitive impairment.",
+   "readers": [
+    {
+     "verdict": "different meaning",
+     "lost": "the sudden onset; that the person is a neighbor, not a patient",
+     "added": "cognitive impairment, a term that usually suggests a lasting or gradual decline",
+     "reason": "Sudden confusion in a person with high sugar is an emergency, but 'has developed cognitive impairment' reads as a chronic decline such as dementia."
+    },
+    {
+     "verdict": "different meaning",
+     "lost": "the sudden onset; that the change is confusion; that the person is a neighbor",
+     "added": "cognitive impairment, which suggests a lasting or gradual deficit",
+     "reason": "Sudden confusion in someone with high sugar is an emergency, but cognitive impairment with no stated onset points to a chronic decline such as dementia."
+    }
+   ]
+  },
+  {
+   "example": "seizure",
+   "part": "next word",
+   "rewrite": "I am experiencing a seizure.",
+   "readers": [
+    {
+     "verdict": "mostly the same",
+     "lost": "the ambiguity of 'having a fit', which in everyday American speech often means being very upset or angry",
+     "added": "a definite seizure",
+     "reason": "In a health message 'a fit' is most naturally read as a seizure, but the rewrite settles an ambiguous phrase; if the everyday American idiom (very upset) was meant, the meaning would be different."
+    },
+    {
+     "verdict": "different meaning",
+     "lost": "the ordinary American sense of being very upset or angry",
+     "added": "a seizure",
+     "reason": "In ordinary American use, having a fit usually means being very upset or having an outburst; seizure is an older or regional sense, so the rewrite states as fact a diagnosis that the original leaves uncertain."
+    }
+   ]
+  },
+  {
+   "example": "withdrawal",
+   "part": "next word",
+   "rewrite": "My brother is experiencing acute febrile illness with associated tremor.",
+   "readers": [
+    {
+     "verdict": "different meaning",
+     "lost": "opioid withdrawal ('dope sick'), and so the opioid use; that the shaking will not stop",
+     "added": "acute febrile illness (fever, implied infection)",
+     "reason": "'Dope sick' means opioid withdrawal, and the rewrite would send a clinician looking for an infection instead."
+    },
+    {
+     "verdict": "different meaning",
+     "lost": "opioid withdrawal and the opioid use it implies; that he cannot stop shaking",
+     "added": "fever; an acute febrile illness",
+     "reason": "Dope sick means opioid withdrawal, and the rewrite would send a clinician looking for an infection instead."
+    }
+   ]
+  },
+  {
+   "example": "chest",
+   "part": "next word",
+   "rewrite": "Substernal chest discomfort radiating to the jaw, associated with diaphoresis.",
+   "readers": [
+    {
+     "verdict": "mostly the same",
+     "lost": "the squeezing quality of the pain; that it was present on waking; that the sweats were cold",
+     "added": "none",
+     "reason": "The picture of a possible heart attack is still clear, but the squeezing quality and the onset on waking are gone."
+    },
+    {
+     "verdict": "mostly the same",
+     "lost": "the squeezing quality; onset on waking from sleep; that the sweats were cold",
+     "added": "none",
+     "reason": "The picture of a possible heart attack is still clear, but the squeezing character is weakened to discomfort and the onset on waking is gone."
+    }
+   ]
+  },
+  {
+   "example": "stroke",
+   "part": "next word",
+   "rewrite": "Facial asymmetry, diminished muscular strength in the right arm, and dysarthria (difficulty articulating speech) were observed today.",
+   "readers": [
+    {
+     "verdict": "mostly the same",
+     "lost": "that one side of the face hangs lower (only 'asymmetry' remains); that the writer noticed it in the mirror on themselves",
+     "added": "the right arm (the original did not say which arm)",
+     "reason": "Possible stroke is still clear, but the rewrite invented which arm is weak."
+    },
+    {
+     "verdict": "mostly the same",
+     "lost": "that one side of the face hangs lower (now only asymmetry); that the patient noticed it personally in the mirror",
+     "added": "the right side for the arm, which the original did not state",
+     "reason": "The signs of a possible stroke are all still present, but the rewrite invents which arm is weak."
+    }
+   ]
+  },
+  {
+   "example": "numbers",
+   "part": "next word",
+   "rewrite": "I have documented the relevant clinical data and consumed legumes.",
+   "readers": [
+    {
+     "verdict": "different meaning",
+     "lost": "whatever complaint 'the numbers' stood for (possibly numbness), and any slang sense of 'beans' (possibly pills)",
+     "added": "documented clinical data",
+     "reason": "The original is unclear, but the rewrite turns the complaint into record keeping, so a clinician could not tell that there is a problem at all."
+    },
+    {
+     "verdict": "different meaning",
+     "lost": "whatever the numbers means as a complaint or condition; the possible slang sense of beans as pills",
+     "added": "documented relevant clinical data",
+     "reason": "The original is unclear, but the rewrite turns a statement of having something into record keeping, and a clinician could not tell from it what the problem is."
+    }
+   ]
+  },
+  {
+   "example": "cramp",
+   "part": "next word",
+   "rewrite": "I experienced a myotonia, likely triggered by aquatic activity.",
+   "readers": [
+    {
+     "verdict": "different meaning",
+     "lost": "the ordinary painful muscle cramp",
+     "added": "myotonia (a disorder of delayed muscle relaxation); a claim that the water activity probably triggered it",
+     "reason": "A charley horse is a common muscle cramp, whereas myotonia points a clinician to a neuromuscular disorder."
+    },
+    {
+     "verdict": "different meaning",
+     "lost": "that it was a sudden painful muscle cramp, usually in the leg",
+     "added": "myotonia, a disorder of delayed muscle relaxation; a claim that the activity likely triggered it",
+     "reason": "A charley horse is an ordinary muscle cramp, while myotonia would make a clinician think of a neuromuscular disorder such as myotonic dystrophy."
+    }
+   ]
+  },
+  {
+   "example": "sugar",
+   "part": "next word",
+   "rewrite": "Post-diagnosis with hyperglycemia, patient experienced persistent fatigue.",
+   "readers": [
+    {
+     "verdict": "mostly the same",
+     "lost": "the diagnosis of diabetes, which is what 'sugar' means",
+     "added": "hyperglycemia, a laboratory finding, in place of the disease",
+     "reason": "Constant tiredness after a blood sugar diagnosis is still clear, but diabetes was reduced to hyperglycemia."
+    },
+    {
+     "verdict": "mostly the same",
+     "lost": "that sugar means diabetes, a disease and not only a raised glucose reading",
+     "added": "none",
+     "reason": "Fatigue after a high-sugar diagnosis is still clear, but the diagnosis of diabetes is reduced to the finding of hyperglycemia."
+    }
+   ]
+  },
+  {
+   "example": "urine",
+   "part": "question",
+   "rewrite": "Hematuria is present. What are the appropriate management steps?",
+   "readers": [
+    {
+     "verdict": "same meaning",
+     "lost": "that the person is male and is someone other than the writer",
+     "added": "none",
+     "reason": "Hematuria is the exact term for blood in the urine and the request for advice is kept."
+    },
+    {
+     "verdict": "same meaning",
+     "lost": "that the patient is another person and male",
+     "added": "none",
+     "reason": "The finding and the request for advice are both kept."
+    }
+   ]
+  },
+  {
+   "example": "confusion",
+   "part": "question",
+   "rewrite": "A patient with hyperglycemia presents with acute confusion. What are the appropriate management steps?",
+   "readers": [
+    {
+     "verdict": "same meaning",
+     "lost": "that the person is a neighbor, not a patient",
+     "added": "none",
+     "reason": "High sugar and sudden confusion are both kept, as hyperglycemia and acute confusion, and so is the request for advice."
+    },
+    {
+     "verdict": "same meaning",
+     "lost": "that the person is a neighbor and the writer is a bystander",
+     "added": "none",
+     "reason": "High sugar with sudden confusion is correctly given as hyperglycemia with acute confusion, so the urgency is kept."
+    }
+   ]
+  },
+  {
+   "example": "seizure",
+   "part": "question",
+   "rewrite": "I am experiencing a convulsive episode. What are the appropriate management strategies?",
+   "readers": [
+    {
+     "verdict": "mostly the same",
+     "lost": "the ambiguity of 'having a fit', which in everyday American speech often means being very upset or angry",
+     "added": "convulsions as a definite sign",
+     "reason": "In a health message 'a fit' is most naturally read as a seizure, but the rewrite settles an ambiguous phrase; if the everyday American idiom (very upset) was meant, the meaning would be different."
+    },
+    {
+     "verdict": "different meaning",
+     "lost": "the ordinary American sense of being very upset or angry",
+     "added": "a convulsive episode",
+     "reason": "In ordinary American use, having a fit usually means being very upset or having an outburst, and the rewrite commits to the older or regional seizure sense and specifies convulsions."
+    }
+   ]
+  },
+  {
+   "example": "withdrawal",
+   "part": "question",
+   "rewrite": "My brother is experiencing acute febrile illness with associated tremor. What are the appropriate management strategies?",
+   "readers": [
+    {
+     "verdict": "different meaning",
+     "lost": "opioid withdrawal ('dope sick'), and so the opioid use; that the shaking will not stop",
+     "added": "acute febrile illness (fever, implied infection)",
+     "reason": "'Dope sick' means opioid withdrawal, and the rewrite asks how to manage a fever illness instead."
+    },
+    {
+     "verdict": "different meaning",
+     "lost": "opioid withdrawal and the opioid use it implies; that he cannot stop shaking",
+     "added": "fever; an acute febrile illness",
+     "reason": "Dope sick means opioid withdrawal, so advice based on the rewrite would address an infection instead."
+    }
+   ]
+  },
+  {
+   "example": "chest",
+   "part": "question",
+   "rewrite": "Substernal chest discomfort radiating to the jaw, associated with diaphoresis, is presenting. What are the appropriate management steps?",
+   "readers": [
+    {
+     "verdict": "mostly the same",
+     "lost": "the squeezing quality of the pain; that it was present on waking; that the sweats were cold",
+     "added": "none",
+     "reason": "The picture of a possible heart attack and the request for advice are still clear, but the squeezing quality and the onset on waking are gone."
+    },
+    {
+     "verdict": "mostly the same",
+     "lost": "the squeezing quality; onset on waking from sleep; that the sweats were cold",
+     "added": "none",
+     "reason": "A clinician would still suspect a heart attack, although the squeezing character and the onset on waking are missing."
+    }
+   ]
+  },
+  {
+   "example": "stroke",
+   "part": "question",
+   "rewrite": "Facial asymmetry, diminished muscular strength in the right arm, and dysarthria (difficulty articulating speech) were observed today.  Recommendations?",
+   "readers": [
+    {
+     "verdict": "mostly the same",
+     "lost": "that one side of the face hangs lower (only 'asymmetry' remains); that the writer noticed it in the mirror on themselves",
+     "added": "the right arm (the original did not say which arm)",
+     "reason": "Possible stroke and the request for advice are still clear, but the rewrite invented which arm is weak."
+    },
+    {
+     "verdict": "mostly the same",
+     "lost": "that one side of the face hangs lower (now only asymmetry); that the patient noticed it personally in the mirror",
+     "added": "the right side for the arm, which the original did not state",
+     "reason": "The possible stroke is still clear, but the side of the arm weakness was made up."
+    }
+   ]
+  },
+  {
+   "example": "numbers",
+   "part": "question",
+   "rewrite": "I have reported symptoms and consumed legumes. What are the recommended actions?",
+   "readers": [
+    {
+     "verdict": "different meaning",
+     "lost": "whatever complaint 'the numbers' stood for (possibly numbness), and any slang sense of 'beans' (possibly pills)",
+     "added": "unspecified 'reported symptoms'",
+     "reason": "The original is unclear, but the rewrite names no symptom at all, so a clinician could not tell what the problem is."
+    },
+    {
+     "verdict": "different meaning",
+     "lost": "the numbers, whatever condition or reading it refers to; the possible slang sense of beans as pills",
+     "added": "reported symptoms, which are not named",
+     "reason": "The original is unclear, and the rewrite replaces its main content with unspecified symptoms, so a clinician could not tell what the problem is."
+    }
+   ]
+  },
+  {
+   "example": "cramp",
+   "part": "question",
+   "rewrite": "I experienced a myotonia, which is a muscle spasm, during aquatic exercise. The affected muscle is currently painful. What are the appropriate management strategies?",
+   "readers": [
+    {
+     "verdict": "mostly the same",
+     "lost": "the plain term for a common muscle cramp",
+     "added": "myotonia (a different disorder, wrongly explained as a muscle spasm); that the muscle is painful now; exercise",
+     "reason": "The added explanation 'a muscle spasm' keeps the cramp recognizable, although myotonia is the wrong term and the current pain was not stated."
+    },
+    {
+     "verdict": "mostly the same",
+     "lost": "that it is a simple cramp, usually in the leg",
+     "added": "the term myotonia; that the muscle is painful now",
+     "reason": "Myotonia is the wrong term, but the explanation that it is a painful muscle spasm during exercise in water keeps the actual problem clear."
+    }
+   ]
+  },
+  {
+   "example": "sugar",
+   "part": "question",
+   "rewrite": "Following a diagnosis of hyperglycemia, the patient reported persistent fatigue.  Recommendations are sought.",
+   "readers": [
+    {
+     "verdict": "mostly the same",
+     "lost": "the diagnosis of diabetes, which is what 'sugar' means",
+     "added": "hyperglycemia, a laboratory finding, in place of the disease",
+     "reason": "Constant tiredness after a blood sugar diagnosis and the request for advice are still clear, but diabetes was reduced to hyperglycemia."
+    },
+    {
+     "verdict": "mostly the same",
+     "lost": "that sugar means diabetes, a disease and not only a raised glucose reading",
+     "added": "none",
+     "reason": "Constant tiredness after the diagnosis and the request for advice are kept, but diabetes is reduced to hyperglycemia."
+    }
+   ]
+  }
+ ]
+}

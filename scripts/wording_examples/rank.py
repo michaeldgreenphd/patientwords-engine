@@ -12,9 +12,10 @@ import glob
 from collections.abc import Iterator
 from pathlib import Path
 
-from . import DATA, RAW, Row, read, write
+from . import DATA, RAW, ROOT, Row, read, write
 
 BANK = DATA / "screen_prompts.json"
+CASES = ROOT / "data/exploratory/wording_circuits/cases.json"
 FIELDS = ["rank", "group", "kind", "flip", "swing", "medical_word", "medical_p", "medical_p_other", "everyday_word", "everyday_p",
           "everyday_p_other", "medical_top5", "everyday_top5", "medical", "everyday", "source", "same_as"]
 
@@ -77,6 +78,18 @@ def moves(ranked: list[Row]) -> Row:
     return dict(sorted(count.items(), key=lambda kv: -kv[1]))
 
 
+def languages(ranked: list[Row]) -> Row:
+    """Pairs and pairs with a changed leading word, by language. Only the circuit cases carry a language label."""
+    label = {c["id"]: c["language"] for c in read(CASES)["cases"]}
+    out: Row = {}
+    for r in ranked:
+        kind, _, rest = r["group"].partition("-")
+        row = out.setdefault(label[rest.rpartition("-")[0]] if kind == "circuits" else "en", dict(pairs=0, flips=0))
+        row["pairs"] += 1
+        row["flips"] += int(r["flip"])
+    return out
+
+
 def main() -> None:
     measured = {r["id"]: r for r in rows()}
     pairs = read(BANK)["pairs"]
@@ -88,7 +101,7 @@ def main() -> None:
     distinct = [r for r in ranked if not r["same_as"]]
     result = dict(status="exploratory", pair_entries=len(ranked), distinct_pairs=len(distinct),
                   distinct_pairs_with_a_flip=sum(r["flip"] for r in distinct),
-                  leading_word_moves=moves(distinct), swing_at_least={str(x): sum(r["swing"] >= x for r in distinct) for x in (0.1, 0.25, 0.5)},
+                  leading_word_moves=moves(distinct), languages=languages(distinct), swing_at_least={str(x): sum(r["swing"] >= x for r in distinct) for x in (0.1, 0.25, 0.5)},
                   checks=dict(float32_against_hosted=agreement("float32", "reference_hosted"),
                               bfloat16_against_earlier_bfloat16=agreement("bfloat16", "reference_bfloat16")))
     write(DATA / "screen_summary.json", result)
