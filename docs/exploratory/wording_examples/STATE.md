@@ -19,7 +19,7 @@ Exploratory. This file records what is done, run identifiers, minutes used, work
 ## Running
 
 - Run 51234154083 (started 2026-12-23 03:04 UTC, 8 jobs, 800 minutes reserved): next words in three models, internal readings, first graphs, rewrites, first half of the replies.
-- A second request, pushed 03:14 UTC, runs beside it (3 jobs, 550 minutes reserved): `replies-2`, `graphs-withdrawal`, `graphs-chest`. Results of a run reach the branch when all of its jobs have ended.
+- A second request, run 51235283516, started 03:11 UTC, runs beside it (3 jobs, 550 minutes reserved): `replies-2`, `graphs-withdrawal`, `graphs-chest`. Results of a run reach the branch when all of its jobs have ended.
 
 ## Next action
 
