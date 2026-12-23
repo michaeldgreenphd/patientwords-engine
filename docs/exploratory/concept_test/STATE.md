@@ -12,4 +12,4 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 
 ## Jobs and next action
 
-Stage 0 submitted. Used 0 minutes settled, at most 79 pending of 3,000. Next record its run ID and inspect the self-copy and readout checks. No health inference until the freeze.
+Stage 0 [run 51442782574](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51442782574), request `cfafbed52`. Used 0 minutes settled, at most 79 pending of 3,000. Next verify the uploaded files and all lens and self-copy checks, record minutes and freeze settings. No health inference yet.
