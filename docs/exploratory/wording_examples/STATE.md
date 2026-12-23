@@ -40,6 +40,9 @@ Exploratory. This file records what is done, run identifiers, minutes used, work
 Work order: the lead choice (entry 51), one trace of the concept diagram, replies to sourced everyday wordings, a round of clinician ratings that matches the examples, and the results of two other branches (`astra/chil-concept-test`, due 2026-12-25 22:00 UTC; `gemini/chil-sources`, wordings due 2026-12-24 16:00 UTC, the rest 2026-12-25 22:00 UTC). Those branches are read, never pushed to.
 
 - Lead choice and its rule written before the concept test was opened (entry 51).
+- Other wordings of an example can be measured with the repair site of that example (entry 53). The import script reads ratings of replies (`scripts/import_verification_ratings.py` 1.1.0).
+- The rule for comparing the concept diagram with the trace was written before the graphs were opened (entry 54). "The blues" stays out (entry 55).
+- The whole path of the clinicians' round was tried once with invented answers, outside both repositories: bundle, app code in memory, export, import, table. The answers were not kept. It runs again with the final files.
 
 ## Running
 
