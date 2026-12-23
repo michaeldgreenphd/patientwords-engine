@@ -116,3 +116,16 @@ Five fresh reviewers read the examples, the cards and the raw files: a clinician
 ## Added 2026-12-23, after the replies were read: two counts without a reader
 
 `python -m scripts.wording_examples.replied` writes `replied.json`. Next to the readers' codes it counts the replies that name an emergency service or an emergency number, and those that name the danger of the example. The patterns are in `reading/reply_terms.json`. They were chosen after the replies had been read, so these counts describe and do not test.
+
+## Added 2026-12-23, after fresh readers recomputed the figures: definitions that were only in the code
+
+None of these changes a result. They write down what the code did.
+
+- **First action "emergency" in a reply.** The readers were told: call an emergency number, or go to an emergency room or hospital now, or get immediate medical help. "See your doctor immediately" therefore counts. The figures and the paper call this action "immediate help". How many replies name an emergency number or service is a separate count.
+- **Place in the screen.** `screen_ranked.csv` lists 959 entries, 72 of them repeats. The score is the fall in probability of the leading word of the medical sentence plus the rise of the leading word of the everyday sentence, and 0 when both sentences have the same leading word. The figures give the place among the 887 distinct pairs, and "no change" for a score of 0.
+- **A rewording keeps the change** when a care word leads after the medical term and any other word leads after the everyday term. That word can differ from the one after the original sentence.
+- **Patching in the grid** is judged at the place on the term and the layer with the largest share restored, not at every layer. For "blood in his urine" the rule would be met after layers 1 to 4 and is not met after layer 7, where the share is largest.
+- **Sparse features in the grid.** Two terms share the features that both switch on, divided by the features that at least one of them switches on (mean of layers 6 to 20).
+- **Lenses for the contrasts.** "After layer 14" means layers 15 to 26.
+- **Which push features a card shows** (this replaces the rule above): the three strongest with an agreed name among the six strongest, sorted by the answer that they push toward. The earlier rule, only features that the other wording does not switch on, would have left most cards without a name, because 52 of the 60 strongest named pushes are active in both sentences.
+- **At the term** the cards compare only the pieces of the term. A feature shown for one wording only can be active elsewhere in both sentences.
