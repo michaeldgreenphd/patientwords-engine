@@ -19,4 +19,4 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 
 ## Jobs and next action
 
-Stage 2 requested. 82 of 3,000 minutes settled, at most 1,084 pending. Next record the run ID, verify 54 batches of 11 replies, then freeze a shuffled, text-only deck for two readers.
+Stage 2 replies [run 51447001769](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51447001769) in progress. 82 of 3,000 minutes settled, at most 1084 pending. Verify 54 batches of 11 before shuffling for two readers. Check the source file again before Stage 3.
