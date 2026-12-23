@@ -28,6 +28,15 @@ def calibration() -> tuple[list[Row], Row]:
     for model in MODELS:
         result = lock["models"][model]
         rows = read(DATA / result["path"])["rows"]
+        result["readout_checks"] = dict(
+            original_first=sum(r["clean"]["word"] == p[3] for r, p in zip(rows, plan["prompts"])),
+            already_desired=sum(r["clean"]["word"] == p[4] for r, p in zip(rows, plan["prompts"])),
+            original_then_desired=sum(r["clean"]["word"] == p[3]
+                                      and r["variants"][result["winner"]]["swap"]["word"] == p[4]
+                                      for r, p in zip(rows, plan["prompts"])),
+            source_in_top100=sum(r["source_answer_rank"] <= 100 for r in rows),
+            max_final_error=max(r["final_max_error"] for r in rows),
+            max_self_error=max(r["self_max_error"] for r in rows))
         for j, (prompt, row) in enumerate(zip(plan["prompts"], rows, strict=True)):
             text, old, new, original, wanted = prompt
             for k, (setting, variant) in enumerate(zip(result["scores"], row["variants"], strict=True)):
@@ -152,7 +161,26 @@ def rates(rows: list[Row]) -> Row:
                                     for r in rows))
 
 
-def next_words(group: str) -> tuple[list[Row], Row, dict[str, Row]]:
+def checks(records: dict[tuple[str, str], Row], cases: dict[str, Row]) -> Row:
+    """Diagnostics across both sites, operations and every protected step. Keep selection explicit."""
+    panels = [p for record in records.values() for p in record["row"]["panels"] if p["version"] == "protected"]
+    logs = [step for p in panels for step in p["diagnostics"]["layers"].values()]
+    initial = [c for record in records.values() for c in record["row"]["checks"].values()]
+    results = dict(max_self_error=max(c["self_max_error"] for c in initial),
+                   max_batch_error=max(c["batch_max_error"] for c in initial),
+                   **{k: max(d[k] for d in logs) for k in ("max_null_error", "max_overlap", "actual_overlap")})
+    selected = [v for (_, uid), v in records.items() if cases[uid]["category"] == "wording_changes"]
+    if selected:
+        fractions = [diagnostics(p)["fraction_of_local_norm"] for r in selected
+                     for p in r["row"]["panels"] if panel_key(p) == PRIMARY]
+        kept = [v for v in fractions if v is not None]
+        results.update(six_by_three=rates(selected),
+                       models_by_case={uid: rates([records[m, uid] for m in MODELS]) for uid in cases},
+                       protected_norm_fraction_range=[min(kept), max(kept)] if kept else None)
+    return results
+
+
+def next_words(group: str) -> tuple[list[Row], Row, dict[str, Row], Row]:
     records = comparisons(group)
     cases = items(group)
     key = "category" if group == "examples" else "family"
@@ -167,4 +195,4 @@ def next_words(group: str) -> tuple[list[Row], Row, dict[str, Row]]:
         if group == "wordings":
             models[m]["all"] = rates(list(rows.values()))
     figures = {uid: figure_case(case, records) for uid, case in cases.items()}
-    return table, models, figures
+    return table, models, figures, checks(records, cases)

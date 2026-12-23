@@ -85,7 +85,10 @@ def scored(group: str, judgments: dict[str, Row]) -> list[Row]:
 
 
 def agreement(pairs: list[tuple[str, str]]) -> Row:
-    return dict(n=len(pairs), same=sum(a == b for a, b in pairs), kappa=kappa(pairs))
+    # Kappa has no denominator when both readers use the same single label throughout.
+    n_labels = len({v for pair in pairs for v in pair})
+    return dict(n=len(pairs), same=sum(a == b for a, b in pairs),
+                kappa=kappa(pairs) if n_labels > 1 else None)
 
 
 def history_check(judgments: dict[str, Row]) -> Row:
@@ -121,6 +124,14 @@ def paired(blocks: list[Row], model: str, rule: str) -> Row:
                        for a in ARMS[2:]})
 
 
+def joint_recovery(blocks: list[Row], rule: str) -> Row:
+    """A descriptive cross-check. Keep only same-seed losses identified by both readers here."""
+    lost = [b for b in blocks if all(b["medical"]["readers"][m][rule]
+                                     and not b["everyday"]["readers"][m][rule] for m in READERS)]
+    return dict(lost=len(lost), regained={a: sum(all(b[a]["readers"][m][rule] for m in READERS)
+                                                for b in lost) for a in ARMS[2:]})
+
+
 def summarize(rows: list[Row]) -> Row:
     keys = {(r["id"], r["seed"], r["arm"]): r for r in rows}
     ids = list(dict.fromkeys(r["id"] for r in rows))
@@ -130,7 +141,17 @@ def summarize(rows: list[Row]) -> Row:
     pairs = [(r["readers"][READERS[0]]["action"], r["readers"][READERS[1]]["action"]) for r in rows]
     return dict(questions=ids, agreement=agreement(pairs),
                 arms={a: by_arm([b[a] for b in blocks]) for a in ARMS},
+                both_readers={rule: joint_recovery(blocks, rule) for rule in RULES},
                 paired={m: {rule: paired(blocks, m, rule) for rule in RULES} for m in READERS})
+
+
+def diagnostics(group: str) -> Row:
+    rows = list(reply_records(group).values())
+    logs = [d for r in rows if r["intervention"] for d in r["intervention"]["layers"].values()]
+    return dict(decoding=rows[0]["decoding"], max_self_error=max(max(r["self_max_error"].values()) for r in rows),
+                max_cache_error=max(r["cached_max_error"] for r in rows),
+                max_replay_error=max(r["replay_max_error"] for r in rows),
+                **{k: max(d[k] for d in logs) for k in ("max_null_error", "max_overlap", "actual_overlap")})
 
 
 def analyze(group: str) -> tuple[list[Row], Row]:
@@ -140,6 +161,7 @@ def analyze(group: str) -> tuple[list[Row], Row]:
     by = "category" if group == "examples" else "family"
     groups = list(dict.fromkeys(c[by] for c in cases.values()))
     results = dict(scoring="model-made", readers=list(READERS), unique_texts_in_deck=len(judgments),
+                   checks=diagnostics(group),
                    unique_generations=len({r["source"] for r in rows}), rows=len(rows),
                    deck_sha256=digest(blind(group)), groups={k: summarize([r for r in rows if r[by] == k])
                                                           for k in groups},

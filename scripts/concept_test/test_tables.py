@@ -62,7 +62,11 @@ def test_verify_next_word_numbers_independently() -> None:
 
 
 def test_figure_and_historical_readouts() -> None:
-    rows, models, figures = next_words("examples")
+    rows, models, figures, checks = next_words("examples")
+    assert checks["six_by_three"]["n"] == 18
+    assert checks["six_by_three"]["lost"] == sum(v["groups"]["wording_changes"]["lost"]
+                                                for v in models.values())
+    assert checks["max_overlap"] <= 1e-7 and checks["max_null_error"] <= 1e-7
     assert list(figures) == list(items("examples"))
     for uid, figure in figures.items():
         for m, data in figure["models"].items():

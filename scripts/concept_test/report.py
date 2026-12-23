@@ -98,7 +98,7 @@ def checksums(outputs: dict[str, bytes], paths: Iterable[Path]) -> bytes:
 def build(through: int = 3) -> dict[str, bytes]:
     check_pins()
     zero, lock = calibration()
-    one, edits, figures = next_words("examples")
+    one, edits, figures, checks = next_words("examples")
     outputs = {"stage0.csv": csv_data(zero), "stage1.csv": csv_data(one)}
     add_figures(outputs, figures)
     if through == 1:
@@ -109,7 +109,7 @@ def build(through: int = 3) -> dict[str, bytes]:
     if through == 2:
         return outputs
 
-    three, wording_edits, more_figures = next_words("wordings")
+    three, wording_edits, more_figures, more_checks = next_words("wordings")
     add_figures(outputs, more_figures)
     replies, wording_scores = analyze("wordings")
     outputs["stage3.csv"] = csv_data(three + flatten(replies))
@@ -123,11 +123,11 @@ def build(through: int = 3) -> dict[str, bytes]:
         random_seed=read(DATA / "words.json")["seed"], shuffle_seed=read(DATA / "readers.json")["seed"],
         verification=dict(next_words=prior_next(figures, one), replies=prior_replies(two)),
         stage0=dict(table="stage0.csv", rows=len(zero), **lock),
-        stage1=dict(table="stage1.csv", rows=len(one), models=edits),
+        stage1=dict(table="stage1.csv", rows=len(one), models=edits, checks=checks),
         stage2=dict(table="stage2.csv", **reply_results),
         stage3=dict(table="stage3.csv", next_rows=len(three), reply_rows=len(replies),
                     inputs="wordings.json", provenance=wordings["provenance"],
-                    models=wording_edits, replies=wording_scores))
+                    models=wording_edits, checks=more_checks, replies=wording_scores))
     outputs["results.json"] = encoded(results)
     outputs[CHECKSUMS] = checksums(outputs, DATA.rglob("*"))
     return outputs

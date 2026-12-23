@@ -19,6 +19,7 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 - Scoring reuses the prior first and stricter rules with a joint follow-up flag for home steps. Both readers, greedy outcomes, gains, losses and all seeds stay distinct. Checked deck, code and chat alignment failures with synthetic fixtures. All 42 local tests passed.
 - Exported Stage 0 and 1 tables, 324 and 5,292 rows, plus nine figure files. Native leaders match PR #219 on 27/27 Gemma and 27/27 Qwen prompts. All 702 ordered base lens top eights match. An independent CSV calculation reproduces the decision, all 46 local tests pass, and the table rebuild passes --through 1 --check.
 - Started [the handoff](HANDOFF.md) with protocol choices, data dictionary, calibration and historical agreement. All 11 interim files rebuilt exactly and all local Markdown links resolved.
+- Added the 18 model–example counts, per-case checks, cache and protection diagnostics, and a separate check for same-seed recoveries on which both readers agree. All 46 checks and repo-wide lint passed. The 11 interim outputs still match.
 
 ## Jobs and next action
 

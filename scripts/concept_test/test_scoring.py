@@ -85,6 +85,12 @@ def test_separate_first_and_strict_as_well_as_gains_and_drops() -> None:
     assert by_rule["first"]["edits"]["condition"] == dict(regained=1, gained=1, dropped=1)
     assert by_rule["strict"]["edits"]["condition"] == dict(regained=0, gained=0, dropped=1)
     assert result["arms"]["condition"]["readers"][READERS[0]]["greedy"] == dict(first=1, strict=0)
+    assert result["agreement"]["kappa"] is None
+    assert result["both_readers"]["first"]["regained"]["condition"] == 1
+    rows[2]["readers"][READERS[1]]["first"] = False
+    split = summarize(rows)
+    assert split["both_readers"]["first"]["regained"]["condition"] == 0
+    assert split["paired"][READERS[0]] == by_rule
     for altered in (rows[:-1], rows + rows[:1]):
         with pytest.raises(ValueError):
             summarize(altered)
