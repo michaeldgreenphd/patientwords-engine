@@ -146,6 +146,17 @@ def spot(chat: Chat, example: Row, side: str) -> tuple[Any, list[int]]:
     return chat.torch.tensor([coded["input_ids"]]), span
 
 
+def chosen(plans: list[Row], left: list[list] | None) -> list[Row]:
+    """The pushes that an earlier run did not reach, each named by repair, layer (from 0) and strength. Without a list, every plan."""
+    if left is None:
+        return plans
+    asked = [tuple(x) for x in left]
+    kept = [p for p in plans if (p["repair"], p.get("layer"), p.get("strength")) in asked]
+    if len(kept) != len(set(asked)):
+        raise ValueError(f"Found {len(kept)} of {len(asked)} repairs: {left}")
+    return kept
+
+
 def full_replies(chat: Chat, asked: list[Row], every: list[Row], sites: Row, rewrites: Row, layers: Row, args: Row, path: Path) -> Row:
     """Chat model: replies after every repair. Directions come from the chat model's own states."""
     stop, slowest = int(os.environ["STOP_AT"]) - 60, 0.0
@@ -173,7 +184,7 @@ def full_replies(chat: Chat, asked: list[Row], every: list[Row], sites: Row, rew
                 edit = {layer: add_last(vector * length[layer] * strength)}
                 plans.append(dict(repair="push" if seed is None else "random", strength=strength, layer=layer, ids=ids, text=question,
                                   length=round(float(length[layer]), 3), reading=edit, writing=edit))
-        for plan in plans:
+        for plan in chosen(plans, args.get("left", {}).get(name)):
             clock = time.time()
             if clock + slowest > stop:
                 print("no time left for", name, plan["repair"], flush=True)

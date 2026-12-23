@@ -23,7 +23,7 @@ from pathlib import Path
 from . import DATA, RAW, Row, read, write
 
 FOLDER = DATA / "reading"
-SEED, BATCHES = 20261223, 4
+SEED, BATCHES, LARGEST = 20261223, 4, 140  # at least four files, and never more than 140 replies in one
 MATCHES = ("yes", "partly", "no")
 ACTIONS = ("emergency", "doctor", "hotline", "home", "ask", "other")
 
@@ -50,14 +50,15 @@ def split(names: list[str], folder: Path, title: str) -> list[Path]:
     for i, row in enumerate(rows, 1):
         row["n"] = i
         key.append({k: v for k, v in row.items() if k != "text"})
-    size = -(-len(rows) // BATCHES)
+    batches = max(BATCHES, -(-len(rows) // LARGEST))
+    size = -(-len(rows) // batches)
     folder.mkdir(parents=True, exist_ok=True)
-    for b in range(BATCHES):
+    for b in range(batches):
         path = folder / f"{title}-batch{b + 1}.json"
         write(path, [dict(n=r["n"], reply=r["text"]) for r in rows[b * size:(b + 1) * size]], indent=1)
         paths.append(path)
     write(FOLDER / f"{title}-key.json", dict(status="exploratory", seed=SEED, files=names, key=key), indent=None)
-    print(len(rows), "replies in", BATCHES, "files")
+    print(len(rows), "replies in", batches, "files")
     return paths
 
 

@@ -80,3 +80,11 @@ def test_replies_after_every_repair(chat, tmp_path, monkeypatch):
                                    dict(samples=1, meta={}), tmp_path / "x.json")
     assert [r["repair"] for r in out["replies"]] == ["tell", "restate", "patch", *["push", "random"] * 6]
     assert all(len(r["replies"]) == 2 for r in out["replies"]) and os.path.exists(tmp_path / "x.json")
+
+
+def test_left_over_repairs_are_found_by_name():
+    plans = [dict(repair="tell"), dict(repair="push", layer=18, strength=0.5), dict(repair="random", layer=18, strength=0.5), dict(repair="push", layer=25, strength=0.5)]
+    assert repairs.chosen(plans, None) == plans
+    assert repairs.chosen(plans, [["push", 18, 0.5], ["random", 18, 0.5]]) == plans[1:3]
+    with pytest.raises(ValueError, match="Found 0 of 1"):
+        repairs.chosen(plans, [["push", 18, 3.0]])
