@@ -31,12 +31,15 @@ Exploratory. This file records what is done, run identifiers, minutes used, work
 - Checks after the second review: runs 51276018476 and 51295295923 (`raw/controls-*.json`, `raw/reworded-*.json`, `raw/scan.json`, `raw/next-review.json`), read blind in two lots (`reading/review.json`, `reading/review-lot-2.json`), `reviewed.json` (entries 42 to 46).
 - The one revision of the paper is written and compiled. Three fresh readers checked 574 numbers and claims; one counting error was found and fixed (entry 48).
 
+- The private artifact was saved again with the revised paper on 2026-12-23, 10:17 UTC, and once more after this file's last commit.
+- Draft pull request 219 opened against `astra/cs221m-weekend`. Its checks fail on one older test that is not part of this branch (entry 49).
+- Project memory note written.
+
 ## Running
 
-Nothing. All model runs are finished: 2,165 of 3,000 runner minutes, failed jobs included. Pull request checks add about 38 minutes per push.
+Nothing. All model runs are finished: 2,165 of 3,000 runner minutes, failed jobs included. The pull request checks took 43 minutes for the first commit; the commit that holds this line adds about as many, so the total is about 2,250.
 
 ## Next action
 
-1. Update the private artifact with the final files.
-2. Draft pull request against `astra/cs221m-weekend`; then its checks and review.
-3. Memory note, Google Drive upload last, final message.
+1. Google Drive upload, the last action of the run. If the final message does not name the folder, check Google Drive before uploading again.
+2. Then nothing is left for this run. Open points are the owner's: a clinician's check, a check by a speaker of African American English, coauthors, the expired test of entry 49.
