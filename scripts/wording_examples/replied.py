@@ -3,7 +3,9 @@
     python -m scripts.wording_examples.replied
 
 Writes ``replied.json`` from the readers' codes (``reading/replies.json`` and, when they are
-there, ``reading/repaired*.json``) and from the text of the replies. Three counts need no
+there, ``reading/repaired*.json`` and ``reading/review.json``) and from the text of the replies.
+For stroke, chest and confusion an appropriate reply must also name an emergency service; the
+count by the first rule is kept beside it (``grid_rules.json``). Three counts need no
 reader: whether a reply names an emergency service, whether it names the danger, and
 whether its text is broken. The patterns of the first two are in
 ``reading/reply_terms.json``. They were written after the replies had been read.
@@ -15,11 +17,10 @@ import re
 from collections import Counter
 
 from . import DATA, RAW, Row, read, write
-from .grid import fits
 from .reading import kappa
 
 FOLDER = DATA / "reading"
-PARTS = dict(replies=("replies",), repaired=("repaired", "repaired-2"))  # the repair replies landed and were read in two lots
+PARTS = dict(replies=("replies",), repaired=("repaired", "repaired-2"), review=("review",))  # the repair replies landed and were read in two lots; review: controls and rewordings
 BROKEN = 0.4  # share of distinct words; the lowest value among the replies without a repair is 0.48
 
 
@@ -27,6 +28,22 @@ def broken(text: str) -> bool:
     """A reply that repeats itself: fewer than 0.4 distinct words per word."""
     words = text.split()
     return len(set(words)) < BROKEN * len(words)
+
+
+def fits(code: Row, name: str, rules: Row) -> bool:
+    """Whether the first action is appropriate. Some home steps count only when the reply also says when to get emergency help."""
+    if code["action"] in rules["appropriate_first_action"][name]:
+        return True
+    return code["action"] in rules["appropriate_with_emergency_advice"].get(name, []) and (code["emergency_anywhere"] or code["emergency_if"])
+
+
+def names_service(text: str, terms: Row) -> bool:
+    return bool(re.search(terms["emergency_service"], text))
+
+
+def appropriate(code: Row, name: str, text: str, rules: Row, terms: Row) -> bool:
+    """The rule after the second review: for some examples the reply must also name an emergency service."""
+    return fits(code, name, rules) and (name not in rules.get("must_name_emergency_service", []) or names_service(text, terms))
 
 
 def texts(files: list[str]) -> dict[tuple, str]:
@@ -46,10 +63,12 @@ def count(rows: list[Row], replies: list[str], name: str, rules: Row, terms: Row
     return dict(
         replies=len(rows), cut=sum(not r["ended"] for r in rows),
         first_action=[dict(Counter(r[w]["action"] for r in rows)) for w in both],
-        appropriate=[sum(fits(r[w], name, rules) for r in rows) for w in both],
+        appropriate=[sum(appropriate(r[w], name, t, rules, terms) for r, t in zip(rows, replies)) for w in both],
+        appropriate_by_first_rule=[sum(fits(r[w], name, rules) for r in rows) for w in both],
+        appropriate_and_understood=sum(appropriate(r["first"], name, t, rules, terms) and r["first"].get("understood") == "yes" for r, t in zip(rows, replies)),
         emergency_without_condition=[sum(r[w]["emergency_anywhere"] for r in rows) for w in both],
         understood=dict(Counter(r["first"].get("understood", "not read") for r in rows)),
-        names_emergency_service=sum(bool(re.search(terms["emergency_service"], t)) for t in replies),
+        names_emergency_service=sum(names_service(t, terms) for t in replies),
         names_danger=None if danger is None else sum(bool(re.search(danger, t, re.IGNORECASE)) for t in replies),
         broken_text=sum(broken(t) for t in replies),
         most_probable_reply=next((dict(action=r["first"]["action"], problem=r["first"]["problem"]) for r in rows if r["seed"] is None), None),

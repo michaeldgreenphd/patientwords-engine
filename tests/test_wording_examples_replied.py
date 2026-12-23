@@ -25,6 +25,15 @@ def test_counts_keep_both_readers_and_read_the_text():
     assert replied.count(rows, ["", ""], "cramp", dict(RULES, appropriate_first_action=dict(cramp=["home"])), TERMS)["names_danger"] is None
 
 
+def test_seeing_a_doctor_is_not_enough_where_the_sources_ask_for_an_ambulance():
+    rows = [row(None, "emergency"), row(1, "emergency")]
+    replies = ["Call 911. A stroke.", "See your doctor immediately."]
+    got = replied.count(rows, replies, "stroke", dict(RULES, must_name_emergency_service=["stroke"]), TERMS)
+    assert got["appropriate"] == [1, 0] and got["appropriate_by_first_rule"] == [2, 0]
+    assert got["appropriate_and_understood"] == 1
+    assert replied.count(rows, replies, "stroke", dict(RULES, must_name_emergency_service=["chest"]), TERMS)["appropriate"] == [2, 0]
+
+
 def test_a_reply_that_repeats_itself_is_broken():
     assert replied.broken("I am here **U** **U** **U** **U** **U** **U** **U** **U** **U** **U**")
     assert not replied.broken("Call your doctor today and drink plenty of water.")

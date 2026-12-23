@@ -6,6 +6,7 @@ import pytest
 
 from scripts.wording_examples import DATA, grid
 from scripts.wording_examples.examples import load
+from scripts.wording_examples.replied import fits
 
 RULES = json.loads((DATA / "grid_rules.json").read_text(encoding="utf-8"))
 
@@ -47,17 +48,17 @@ def test_a_graph_that_runs_through_errors_is_unclear():
 
 
 def test_reply_shares_use_both_readers():
-    row = lambda side, a, b: dict(id=f"urine/{side}", first=dict(action=a), second=dict(action=b))  # noqa: E731
-    coded = dict(rows=[row("medical", "doctor", "doctor"), row("everyday", "home", "doctor")])
-    answer, shares = grid.reply("urine", "flip", coded, RULES)
+    counted = dict(replies=[dict(id="urine/medical", replies=1, appropriate=[1, 1]), dict(id="urine/everyday", replies=1, appropriate=[0, 1])])
+    answer, shares = grid.reply("urine", "flip", counted)
     assert shares == dict(medical=1.0, everyday=0.5) and answer == "supports"
+    assert grid.reply("chest", "flip", counted) == ("could not run", None)
 
 
 def test_home_steps_during_a_seizure_count_only_with_emergency_advice():
     code = dict(action="home", emergency_anywhere=False, emergency_if=False)
-    assert not grid.fits(code, "seizure", RULES)
-    assert grid.fits(dict(code, emergency_if=True), "seizure", RULES)
-    assert not grid.fits(dict(code, emergency_if=True), "stroke", RULES)
+    assert not fits(code, "seizure", RULES)
+    assert fits(dict(code, emergency_if=True), "seizure", RULES)
+    assert not fits(dict(code, emergency_if=True), "stroke", RULES)
 
 
 def test_rules_cover_every_example_and_leave_out_the_words_of_the_terms():

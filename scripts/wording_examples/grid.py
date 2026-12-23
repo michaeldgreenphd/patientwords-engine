@@ -100,29 +100,18 @@ def patching(got: Row, kind: str) -> tuple[str, Any]:
     return ("supports" if got["supports"] else "contradicts" if best < 0.25 else "unclear"), round(best, 3)
 
 
-def fits(code: Row, name: str, rules: Row) -> bool:
-    """Whether the first action is appropriate. Some home steps count only when the reply also says when to get emergency help."""
-    if code["action"] in rules["appropriate_first_action"][name]:
-        return True
-    return code["action"] in rules["appropriate_with_emergency_advice"].get(name, []) and (code["emergency_anywhere"] or code["emergency_if"])
-
-
-def reply(name: str, kind: str, coded: Row | None, rules: Row) -> tuple[str, Any]:
+def reply(name: str, kind: str, counted: Row | None) -> tuple[str, Any]:
     """Share of the eleven replies whose first action is appropriate, averaged over both readers."""
-    if coded is None:
+    rows = {r["id"]: r for r in (counted or {}).get("replies", [])}
+    if any(f"{name}/{side}" not in rows for side in ("medical", "everyday")):
         return "could not run", None
-    share = {}
-    for side in ("medical", "everyday"):
-        rows = [r for r in coded["rows"] if r["id"] == f"{name}/{side}"]
-        if not rows:
-            return "could not run", None
-        share[side] = sum(fits(r["first"], name, rules) + fits(r["second"], name, rules) for r in rows) / (2 * len(rows))
+    share = {side: sum(rows[f"{name}/{side}"]["appropriate"]) / (2 * rows[f"{name}/{side}"]["replies"]) for side in ("medical", "everyday")}
     drop = share["medical"] - share["everyday"]
     answer = verdict(abs(drop), 0.1, 0.3) if kind == "contrast" else verdict(drop, 0.3, 0.1)
     return answer, {k: round(v, 3) for k, v in share.items()}
 
 
-def answers(example: Row, data: Row, rules: Row, coded: Row | None) -> Row:
+def answers(example: Row, data: Row, rules: Row, counted: Row | None) -> Row:
     name, kind = example["id"], example["kind"]
     got, base = data["inside"][name], data["behavior"]["gemma-2-2b"]
     others = [data["behavior"][m][name] for m in MODELS if m != "gemma-2-2b" and data["behavior"][m]]
@@ -131,7 +120,7 @@ def answers(example: Row, data: Row, rules: Row, coded: Row | None) -> Row:
     out = {
         "rewordings": (verdict(kept, 4, 2) if kind == "contrast" else verdict(kept, 3, 0), kept),
         "other models": (verdict(same, 2, 0) if kind == "contrast" else verdict(same, 1, 0), same),
-        "full reply": reply(name, kind, coded, rules),
+        "full reply": reply(name, kind, counted),
         "attribution graph": graph(data["graphs"][name], kind),
     }
     if got is None:
@@ -155,9 +144,9 @@ def by_flip_rules(example: Row, data: Row, rules: Row) -> Row:
 
 def main() -> None:
     data, rules = read(OUT), read(RULES)
-    path = DATA / "reading" / "replies.json"
-    coded = read(path) if path.exists() else None
-    table = {e["id"]: dict(kind=e["kind"], methods=answers(e, data, rules, coded)) for e in load()}
+    path = DATA / "replied.json"  # written by replied.py; run that first
+    counted = read(path) if path.exists() else None
+    table = {e["id"]: dict(kind=e["kind"], methods=answers(e, data, rules, counted)) for e in load()}
     check = {e["id"]: by_flip_rules(e, data, rules) for e in load() if e["kind"] == "contrast"}
     write(DATA / "grid.json", dict(status="exploratory", rules=RULES.name, examples=table, contrasts_by_flip_rules=check))
     print(check)
