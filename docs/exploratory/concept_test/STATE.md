@@ -1,0 +1,12 @@
+# Exploratory condition test
+
+Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f13217244870767d3b51723889f` (PR #219). Draft target is `claude/project-thread-yipj9h`. No site output or study collector.
+
+## Done
+
+- 2026-12-23 21:20 UTC. Confirmed public via GitHub before branch creation. Read repository rules and the worked examples, methods, decisions and results. Checked the primary J-lens report, answer-direction critique, independent replication and NNsight tutorial. Identified the three published lens files and SHA-256 digests.
+- Confirmed the fixed-expiry Petri failure on the unchanged base. First check of `gemini/chil-sources` found no ref. Recheck before the Stage 3 freeze, by 2026-12-24 18:00 UTC.
+
+## Jobs and next action
+
+No measurement request or jobs yet. Used 0 of 3,000 runner minutes. Count each job, including failures, rounded up. Reserve time for the draft PR checks. First commit the exact inputs, method and calibration rules, then the guarded workflow and tests. Only then push a separate Stage 0 request.
