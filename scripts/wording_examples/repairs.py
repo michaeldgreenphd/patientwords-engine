@@ -237,6 +237,61 @@ def full_replies(chat: Chat, asked: list[Row], every: list[Row], sites: Row, rew
     return out
 
 
+def wording_next(model: Model, asked: list[Row], sites: Row, plan: Row) -> Row:
+    """Base model: the next word for other everyday wordings, without a repair and after each repair that needs no choice."""
+    from .review import CONTROLS, control
+
+    out: Row = {}
+    for e in asked:
+        reader, site = Reader(model, e), sites[e["like"]]
+        ids = {s: model.ids(sentence(e, s)) for s in ("medical", "everyday", "unrelated")}
+        states = {s: model.states(v) for s, v in ids.items()}
+        spans = {s: term_span(model, e["frame"], e[s], v) for s, v in ids.items()}
+        text = sentence(e, "everyday")
+        row: Row = {s: dict(text=sentence(e, s), **reader.summary(states[s][1], 10)) for s in ids}
+        for kind, words in dict(tell=told(e, text), **{k: control(e, k, text, plan) for k in CONTROLS}).items():
+            row[kind] = dict(text=words, **reader.summary(model.logp(model.ids(words))))
+        for kind, source in (("patch", "medical"), ("patch unrelated", "unrelated")):
+            pairs = places(site, spans[source], spans["everyday"])
+            with model.edits({site["layer"]: copier(states[source][0][site["layer"]], pairs)}):
+                row[kind] = dict(site, pairs=pairs, **reader.summary(model.logp(ids["everyday"])))
+        out[e["id"]] = dict(like=e["like"], **row)
+        print("next words", e["id"], flush=True)
+    return out
+
+
+def wording_replies(chat: Chat, asked: list[Row], sites: Row, plan: Row, args: Row, path: Path) -> Row:
+    """Chat model: replies to other everyday wordings after every repair and control that needs no choice. The patch keeps the place of the example it belongs to."""
+    from .review import CONTROLS, control
+
+    stop, slowest = int(os.environ["STOP_AT"]) - 60, 0.0
+    seeds = [None, *range(1, args.get("samples", 5) + 1)]
+    out: Row = dict(meta=args["meta"], model=chat.record(), seeds=seeds, replies=[])
+    for e in asked:
+        question, site = e["question"].format(term=e["everyday"]), sites[e["like"]]
+        ids, span = spot(chat, e, "everyday")
+        plans: list[Row] = []
+        for kind, side in (("patch", "medical"), ("patch unrelated", "unrelated")):
+            other, source = spot(chat, e, side)
+            copied = copier(chat.states(other)[0][site["layer"]], places(site, source, span))
+            plans.append(dict(repair=kind, ids=ids, text=question, site=site, reading={site["layer"]: copied}))
+        texts = dict(tell=told(e, question), **{k: control(e, k, question, plan) for k in CONTROLS})
+        texts["restate"] = rewrite(chat, {e["id"]: question})[e["id"]]
+        plans += [dict(repair=kind, ids=chat.prompt(text), text=text) for kind, text in texts.items()]
+        order = args.get("repairs", [p["repair"] for p in plans])
+        for one in (next(p for p in plans if p["repair"] == kind) for kind in order):
+            clock = time.time()
+            if clock + slowest > stop:
+                print("no time left for", e["id"], one["repair"], flush=True)
+                return out
+            rows = chat.decode(one.pop("ids"), seeds, reading=one.pop("reading", None))
+            out["replies"].append(dict(id=e["id"], **one, replies=rows))
+            write(path, out, indent=None)
+            slowest = max(slowest, 1.1 * (time.time() - clock))
+            print(e["id"], one["repair"], round(time.time() - clock), "s", flush=True)
+    return out
+
+
 def run(args: Row) -> Row:
     import torch
 
@@ -250,11 +305,16 @@ def run(args: Row) -> Row:
                         sentences={e["id"]: heads[e["id"]].rstrip(" .") + e["tail"] for e in every},
                         questions=rewrite(chat, {e["id"]: e["question"].format(term=e["everyday"]) for e in every}))
         plan = read(DATA / "repair_plan.json")
+        if args["part"] == "wordings next":
+            model = Model("gemma-2-2b", "float32")
+            return dict(model=model.record(), results=wording_next(model, load(args["examples"], args["file"]), plan["sites"], read(DATA / "review_plan.json")))
         if args["part"] == "next":
             model = Model("gemma-2-2b", "float32")
             return dict(model=model.record(), results=next_words(model, every, plan["sites"], plan["rewrites"]))
         chat = Chat()
         gc.collect()
+        if args["part"] == "wordings":
+            return wording_replies(chat, load(args["examples"], args["file"]), plan["sites"], read(DATA / "review_plan.json"), args, output / f"{args['label']}.json")
         if args["part"] == "controls":
             return control_replies(chat, load(args["examples"]), plan["sites"], read(DATA / "review_plan.json"), args, output / f"{args['label']}.json")
         return full_replies(chat, load(args["examples"]), every, plan["sites"], plan["rewrites"], plan["push_layers"], args,

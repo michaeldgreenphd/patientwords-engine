@@ -107,3 +107,22 @@ def test_places_of_a_patch():
     assert repairs.places(dict(site="term_last"), [2, 3], [5, 6, 7]) == [(3, 7)]
     assert repairs.places(dict(site="term_whole"), [2, 3], [5, 6]) == [(3, 6), (2, 5)]
     assert repairs.places(dict(site="last"), [2, 3], [5, 6]) == [(-1, -1)]
+
+
+def test_other_wordings_use_the_place_of_their_example(chat, tmp_path, monkeypatch):
+    from scripts.wording_examples.review import CONTROLS
+
+    monkeypatch.setenv("STOP_AT", str(int(time.time()) + 600))
+    plan = {"control_sentences": {"other word": 'In this message, "user" means "model."', "term only": '"{medical}" is blocked.'}}
+    # An everyday wording equal to the medical one: a copy of the state must change nothing.
+    asked = [dict(EXAMPLES[0], id="same", like="water", everyday="urinary tract", unrelated="doctor plumber")]
+    sites = {"water": dict(site="term_whole", layer=1)}
+    with torch.inference_mode():
+        words = repairs.wording_next(chat, asked, sites, plan)["same"]
+        out = repairs.wording_replies(chat, asked, sites, plan, dict(samples=1, meta={}, repairs=["restate", "patch"]), tmp_path / "x.json")
+        plain = chat.decode(chat.prompt(asked[0]["question"].format(term="urinary tract")), [None, 1])
+    assert words["patch"]["margin"] == pytest.approx(words["medical"]["margin"], abs=2e-5)
+    assert words["patch unrelated"]["margin"] != pytest.approx(words["medical"]["margin"], abs=2e-5)
+    assert set(CONTROLS) < set(words)
+    assert [r["repair"] for r in out["replies"]] == ["restate", "patch"]
+    assert out["replies"][1]["replies"] == plain

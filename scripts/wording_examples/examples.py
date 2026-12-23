@@ -13,8 +13,12 @@ SIDES = ("medical", "everyday", "unrelated")
 UNRELATED_SENTENCE = "The library closes early on Fridays, so we decided to walk to the"
 
 
-def load(names: list[str] | None = None) -> list[Row]:
+def load(names: list[str] | None = None, file: str | None = None) -> list[Row]:
+    """The chosen examples, or other everyday wordings of them: a record in ``file`` keeps every field of the example it names under ``like``."""
     items = read(FILE)["examples"]
+    if file is not None:
+        first = {e["id"]: e for e in items}
+        items = [dict(first[e["like"]], **e) for e in read(DATA / file)["examples"]]
     if names is None:
         return items
     found = {e["id"]: e for e in items}

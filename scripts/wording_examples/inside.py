@@ -136,7 +136,7 @@ def run(args: Row) -> Row | None:
     arrays: dict[str, Any] = {}
     slowest = 0.0
     with torch.inference_mode():
-        for example in load(args["examples"]):
+        for example in load(args["examples"], args.get("file")):
             clock = time.time()
             if results and clock + slowest > stop:
                 print("no time left for", example["id"], flush=True)
@@ -153,7 +153,7 @@ def run(args: Row) -> Row | None:
             print(example["id"], round(time.time() - clock), "s", flush=True)
         np.savez_compressed(output / f"{args['label']}-states.npz", **arrays)
         features: dict[str, Row] = {name: {} for name in kept}
-        for layer in range(len(model.layers)):
+        for layer in range(len(model.layers) if args.get("features", True) else 0):
             if time.time() > stop - 30:
                 print("no time left for features after layer", layer - 1, flush=True)
                 break
