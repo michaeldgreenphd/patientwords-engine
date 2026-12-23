@@ -94,3 +94,18 @@ def test_separate_first_and_strict_as_well_as_gains_and_drops() -> None:
     for altered in (rows[:-1], rows + rows[:1]):
         with pytest.raises(ValueError):
             summarize(altered)
+
+
+def test_generation_counts_distinguish_reuse_from_duplicate_text() -> None:
+    same = {m: dict(action="a") for m in READERS}
+    different = {m: dict(action=label) for m, label in zip(READERS, ("a", "b"), strict=True)}
+    medical = dict(source="gen1", sha256="reply1", cut=True, broken=False, readers=same)
+    repeat = dict(medical, source="gen2")
+    other = dict(source="gen3", sha256="reply2", cut=False, broken=True, readers=different)
+    counts = scoring.generation_counts([medical, dict(medical, id="shared"), repeat, other])
+    assert counts["n"] == 3 and counts["cut"] == 2 and counts["broken"] == 1
+    assert counts["agreement"]["n"] == 3 and counts["agreement"]["same"] == 2
+    assert counts["distinct_text_agreement"]["n"] == 2 and counts["distinct_text_agreement"]["same"] == 1
+    for mismatch in (dict(medical, cut=False), dict(repeat, readers=different)):
+        with pytest.raises(ValueError, match="Inconsistent shared"):
+            scoring.generation_counts([medical, mismatch])

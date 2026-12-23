@@ -145,6 +145,21 @@ def summarize(rows: list[Row]) -> Row:
                 paired={m: {rule: paired(blocks, m, rule) for rule in RULES} for m in READERS})
 
 
+def generation_counts(rows: list[Row]) -> Row:
+    """Count each decode once even when several wordings reference one medical question."""
+    by_source = {}
+    by_text = {}
+    for r in rows:
+        pair = tuple(r["readers"][m]["action"] for m in READERS)
+        record = (r["sha256"], r["cut"], r["broken"], pair)
+        if by_source.setdefault(r["source"], record) != record or by_text.setdefault(r["sha256"], pair) != pair:
+            raise ValueError("Inconsistent shared reply or label")
+    return dict(n=len(by_source), cut=sum(r[1] for r in by_source.values()),
+                broken=sum(r[2] for r in by_source.values()),
+                agreement=agreement([r[3] for r in by_source.values()]),
+                distinct_text_agreement=agreement(list(by_text.values())))
+
+
 def diagnostics(group: str) -> Row:
     rows = list(reply_records(group).values())
     logs = [d for r in rows if r["intervention"] for d in r["intervention"]["layers"].values()]
@@ -160,9 +175,10 @@ def analyze(group: str) -> tuple[list[Row], Row]:
     cases = items(group)
     by = "category" if group == "examples" else "family"
     groups = list(dict.fromkeys(c[by] for c in cases.values()))
+    generations = generation_counts(rows)
     results = dict(scoring="model-made", readers=list(READERS), unique_texts_in_deck=len(judgments),
                    checks=diagnostics(group),
-                   unique_generations=len({r["source"] for r in rows}), rows=len(rows),
+                   unique_generations=generations["n"], generations=generations, rows=len(rows),
                    deck_sha256=digest(blind(group)), groups={k: summarize([r for r in rows if r[by] == k])
                                                           for k in groups},
                    cases={k: summarize([r for r in rows if r["id"] == k]) for k in cases})
