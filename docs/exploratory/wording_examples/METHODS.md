@@ -65,3 +65,11 @@ The access example adds a fact, so restating and telling do not apply to it. It 
 ## Added 2026-12-23: overlap of next words (exploratory)
 
 Chosen after the next words of the ten examples were read. For two sentences, the overlap is the sum over next words of the smaller of the two probabilities, over the words that are among the 20 most probable in any sentence of that example. It is a lower bound: 1 means identical, 0 means that no word is shared. It compares the everyday sentence with the medical sentence and with the same sentence holding an unrelated term. When the everyday sentence is closer to the unrelated one, the simplest account is that the model did not use the everyday term as a medical term and answered from the rest of the sentence.
+
+## Added 2026-12-23, before any repair was run: when a repair counts
+
+- The share closed is (log odds after the repair minus log odds of the everyday sentence) divided by (log odds of the medical sentence minus log odds of the everyday sentence).
+- A repair changes a flip back when the leading word is a care word and at least half of the gap is closed.
+- A push must also beat chance: the best of the five random directions of the same length closes less than half as much.
+- Damage is counted on the contrast examples and on four ordinary sentences: the number whose leading word changes. The same count is given for the random directions.
+- The rewrites are judged for meaning by two fresh readers who see only the message and its rewrite (`reading/rewrites.json`). A rewrite that both readers call "different meaning" counts as a failed restatement whatever the next word does.
