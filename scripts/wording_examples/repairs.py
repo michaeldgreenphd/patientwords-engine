@@ -188,7 +188,7 @@ def full_replies(chat: Chat, asked: list[Row], every: list[Row], sites: Row, rew
 def run(args: Row) -> Row:
     import torch
 
-    every = load()
+    every = [e for e in load() if e["kind"] != "access"]  # The access example adds a fact, so no wording can be repaired.
     output = Path(args["output"])
     with torch.inference_mode():
         if args["part"] == "rewrites":
