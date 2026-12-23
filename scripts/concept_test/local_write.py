@@ -98,9 +98,12 @@ def counts(rows: list[Row]) -> Row:
 
     valid = [r for r in rows if r["gap"] > 0]
     values = [r["share"] for r in valid]
+    known = [r for r in rows if r["original_correct"] and r["donor_correct"]]
     return dict(n=len(rows), positive_gaps=len(valid), mean_share=fmean(values) if valid else None,
                 median_share=median(values) if valid else None,
                 pooled_share=sum(r["change"] for r in valid) / sum(r["gap"] for r in valid) if valid else None,
+                both_text_answers_correct=len(known),
+                switches_when_both_correct=sum(r["expected_to_desired"] for r in known),
                 **{k: sum(r[k] for r in rows) for k in ("any_change", "changed_to_desired", "expected_to_desired",
                                                        "original_correct", "donor_correct", "new_first")})
 

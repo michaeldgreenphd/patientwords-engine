@@ -27,6 +27,21 @@ Each row covers the same 12 prompts. All pass the 6/12 and ≤1/12 gate. No desi
 - At the term, the protected step kept 42–97% of its local unprotected length over the 18 main comparisons. This is the ratio of the two norms pooled over blocks and positions along the protected trajectory. Across the 27 pairs and both sites the largest absolute protected overlap was below 9e−14 before casting and 8e−6 after the float32 addition. The largest random-length error was below 9e−14. Copying a state to itself and changing the batch size both gave zero native log-probability difference.
 - The native leader matched #219 in all 27 untouched Gemma base and 27 Qwen continuations. The largest absolute leader-probability difference was below 0.00016. All 702 base term readouts matched #219 on the ordered top eight token IDs. The largest difference in rounded leader probability was 0.000012. The comparison uses the earlier files read-only. The new analyses use this run's values.
 
+## Added after Stage 1
+
+The owner requested a closer check after the original outcomes were known. [The addendum](ADDENDUM.md) was committed at [6c44909f](https://github.com/michaeldgreenphd/patientwords-engine/commit/6c44909ff) before the new measurements. Use the same 12 prompts and frozen settings. Write just the new idea's coordinate at the old idea's single token. The protected version removes the two answer directions. The two versions have separate trajectories. Stage 1 scores, raw files, receipt and CSV stayed unchanged.
+
+| Model | Leader changed, plain / protected | Desired answer, plain / protected | Median gap closed | Mean gap closed | Pooled gap closed | Desired answer after changing the text |
+|---|---:|---:|---:|---:|---:|---:|
+| Gemma base | 1 / 1 | 0 / 0 | 23.8% / 5.5% | 24.9% / 9.5% | 24.2% / 7.7% | 8/12 |
+| Gemma chat | 1 / 1 | 0 / 0 | 10.5% / 5.3% | 15.3% / 6.7% | 14.7% / 5.1% | 9/12 |
+| Qwen | 1 / 2 | 0 / 0 | 24.8% / 7.4% | 21.8% / 8.4% | 24.0% / 9.4% | 9/12 |
+| All 36 model–prompt pairs | 3 / 4 | 0 / 0 | 20.4% / 5.7% | 20.7% / 8.2% | 20.6% / 7.2% | 26/36 |
+
+All columns with two values put plain first. Each gap is the increase in log odds of the desired versus original answer when the idea is replaced in text. All 36 gaps were positive. The median and mean use the individual shares. The pooled share divides the sum of changes by the sum of gaps. Even in the 22 pairs where the model led with the expected answer to both unedited prompts, neither version ever switched to the desired answer. In both Gemmas the only change was “roar” to “low” instead of “bark”. Qwen changed “Japanese” to “English” instead of “Spanish” and, with protection, also “complex” to “combination” instead of “bark”.
+
+This narrow edit rarely changes the leading answer even for familiar facts. **Stage 1 cannot rule out the condition word.** The original calibration establishes success for a different operation, which swapped two directions across the prompt.
+
 ## Reading the files
 
 Paths below are relative to [the data folder](../../../data/exploratory/concept_test). The common command for the numbers is `python -m scripts.concept_test.report`. Each CSV row has a command and source. A path followed by `#/rows/…` identifies the raw JSON value using a zero-based JSON Pointer. Match the run folder to `receipt.json` for commit, SHA-256, ZIP digest and completeness. Each job records its requested tasks, versions, elapsed time, peak memory and inference environment. To inspect one worker, use its commit, label and `request.json` together with the workflow at that commit. Only the guarded workflow calls `python -u -m scripts.concept_test.worker`.
@@ -35,6 +50,7 @@ Paths below are relative to [the data folder](../../../data/exploratory/concept_
 |---|---|
 | [stage0.csv](../../../data/exploratory/concept_test/stage0.csv) | 324 prompt × model × setting rows. Filter `chosen` for the table above. `passed` belongs to the model's chosen setting. |
 | [stage1.csv](../../../data/exploratory/concept_test/stage1.csv) | 5,292 predictions for nine pairs × three models. Each has four unedited or text predictions plus two positions × two operations × two versions × 24 arms. |
+| [calibration_write.csv](../../../data/exploratory/concept_test/calibration_write.csv) | Added after Stage 1. 72 model × prompt × version rows. Original, donor and edited leaders, probabilities, log odds and share for each. |
 | [figures/](../../../data/exploratory/concept_test/figures) | One file per example. The top eight at the last term token after every block are token ID, decoded text and probability rounded to six decimals. The last block uses the native head. Care probabilities for every comparison retain full precision. |
 | [minutes.csv](../../../data/exploratory/concept_test/minutes.csv) | Every executed job in the experimental runs including plans and failures, rounded up individually. |
 

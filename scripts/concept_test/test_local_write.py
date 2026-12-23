@@ -11,6 +11,8 @@ from .request import validate
 
 def test_added_check_uses_frozen_grid_and_leaves_original_tables_alone() -> None:
     assert digest(DATA / "stage1.csv") == "c35ffa6c2505fb32dbc7f75fdc3538215f451086432e58f24724bfc0cbb89c7f"
+    assert digest(DATA / "raw/51444093595/receipt.json") == (
+        "0a8edaba52de028050c1f76e8aab152454471dc51616693fb153c7566c32d012")
     assert digest(DATA / "stage0.csv") == "a4283cc812ed7158f57c3b09250a8b7f64c57d0df20c12d9973d520454c588ac"
     job = dict(label="local", kind="local-write", group="calibration", items=["01", "12"], model=MODELS[0], minutes=20)
     config = dict(status="exploratory", request="added", jobs=[job])
@@ -63,6 +65,34 @@ def test_count_an_arbitrary_leader_change_separately_from_success() -> None:
     assert reversed_gap["new_first"] and not reversed_gap["any_change"] and reversed_gap["share"] is None
     totals = counts([good, other, reversed_gap])
     assert totals["n"] == 3 and totals["positive_gaps"] == 2
+    assert totals["both_text_answers_correct"] == 2 and totals["switches_when_both_correct"] == 1
     assert totals["any_change"] == 2 and totals["changed_to_desired"] == 1
     assert totals["median_share"] == totals["pooled_share"] == .6875
     assert counts([reversed_gap])["mean_share"] is None
+
+
+def test_added_check_recomputes_from_probabilities_and_exact_leaders() -> None:
+    import math
+    from statistics import median
+
+    from .local_write import analyze
+    from .report import csv_data
+
+    rows, result = analyze()
+    assert len(rows) == 72 and csv_data(rows) == (DATA / "calibration_write.csv").read_bytes()
+    for version in ("plain", "protected"):
+        cases = [r for r in rows if r["version"] == version]
+        assert len({(r["model"], r["id"]) for r in cases}) == len(cases) == 36
+        counts_all = result["all_models"][version]
+        shares = []
+        for r in cases:
+            initial, donor, edited = (math.log(r[f"{arm}_new_p"] / r[f"{arm}_old_p"])
+                                      for arm in ("original", "donor", "edited"))
+            assert r["timing"] == "added after Stage 1"
+            assert donor > initial
+            shares.append((edited - initial) / (donor - initial))
+            assert r["share"] == pytest.approx(shares[-1])
+        assert counts_all["median_share"] == pytest.approx(median(shares))
+        assert counts_all["any_change"] == sum(r["original_leader"] != r["edited_leader"] for r in cases)
+        assert counts_all["changed_to_desired"] == sum(
+            r["original_leader"] != r["edited_leader"] == r["new_answer"] for r in cases)
