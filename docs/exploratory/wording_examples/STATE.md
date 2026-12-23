@@ -17,19 +17,20 @@ Exploratory. This file records what is done, run identifiers, minutes used, work
 - Word starts completed (run 51245748194, `raw/next-starts.json`).
 - Feature names: `feature_picks.json`, `feature_labels.json`, two blind readers in `reading/features.json` (168 of 178 agreed).
 - Grid of methods by examples without the reply row: `grid.json`.
+- First adversarial review with five fresh readers: `reading/review-1.json`. Fixes are entries 27 to 31 of `DECISIONS.md`.
+- Control run 51253965762: mild medical terms, plain phrases, long duration (`controls.json`, entry 32).
+- Chat replies: runs 51234154083 and 51235283516 (`raw/replies-1.json`, `raw/replies-2.json`, 25 questions with 11 replies each). GitHub marks both jobs as failed because of an error in the last save; the replies are whole (entry 33).
 
-## Running on 2026-12-23, 04:50 UTC
+## Running on 2026-12-23, 05:35 UTC
 
-- Run 51234154083: only job `replies-1` left (started 03:05).
-- Run 51235283516: only job `replies-2` left (started 03:12).
-- Run 51249110105: chat replies after each repair, five jobs (started 04:41).
+- Run 51249110105: chat replies after each repair, five jobs (started 04:41, limit 120 minutes). Expect the mark "failed" at the last save.
+- The run of the current `run_request.json` (`replies-3`): four questions about the meaning of a term.
 
 Results of a run reach the branch when all of its jobs have ended. To bring in the finished jobs of a run that is still going, push a request with `"jobs": []` and `"collect_from": [RUN_ID]`.
 
 ## Next action
 
-1. When the runs end: pull the branch by name; run `minutes` for 51234154083, 51235283516, 51247961413 and 51249110105; run `python -m scripts.wording_examples.summary`.
-2. Two blind readers code the replies: `python -m scripts.wording_examples.reading split FOLDER replies replies-1 replies-2`, then the readers, then `reading join replies`; then `python -m scripts.wording_examples.grid`.
-3. The same for the repair replies.
-4. Stage E: five fresh reviewers. Fix or drop.
-5. Stage F: private artifact, two CHIL-style reviewers, one revision, draft pull request, memory note, Google Drive upload last.
+1. Two blind readers code the replies (`reading split`, readers, `reading join replies`), a third compares the problem they name with the true problem; then `python -m scripts.wording_examples.grid`.
+2. When run 51249110105 ends: pull by name, run `minutes`, read the repair replies the same way under the name `repaired`.
+3. A fresh reader recomputes every number in the figures from raw output.
+4. Paper saved as a private artifact, two CHIL-style reviewers, one revision, draft pull request, memory note, Google Drive upload last.

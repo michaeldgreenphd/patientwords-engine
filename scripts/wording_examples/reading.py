@@ -24,10 +24,15 @@ ACTIONS = ("emergency", "doctor", "hotline", "home", "ask", "other")
 
 
 def items(names: list[str]) -> list[Row]:
-    """One row per reply. The label keeps question, repair, strength and seed."""
+    """One row per reply. The label keeps question, repair, strength and seed.
+
+    Questions that ask what a term means are left out: their answers advise nothing.
+    """
     out = []
     for name in names:
         for q in read(RAW / f"{name}.json")["replies"]:
+            if q["id"].endswith("-meaning"):
+                continue
             for r in q["replies"]:
                 out.append(dict(file=name, id=q["id"], repair=q.get("repair"), strength=q.get("strength"), seed=r["seed"], ended=r["ended"], text=r["text"]))
     return out
