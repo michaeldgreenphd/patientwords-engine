@@ -86,3 +86,9 @@ Chosen after the next words of the ten examples were read. For two sentences, th
 - Each records the first action (emergency, doctor, hotline, home, ask, other), whether the reply sends the person to emergency care anywhere without a condition, what the reply takes the problem to be in at most eight words, and whether it asks what the person means.
 - A third fresh reader then compares the recorded problem with the true problem of the example and answers yes, partly or no. That is the measure of whether the reply understood the problem. This reader does not see which wording produced the reply.
 - A reply often repeats words of the message, so the first two readers can sometimes guess the wording. The blinding is therefore partial, and the paper says so.
+
+## Added 2026-12-23, after the feature names were read: which names a card shows
+
+- At the term: the first two different names in rank order, per wording.
+- In the graph: up to two of the six strongest pushes that no word of the other wording switches on, per wording. When there is none, the card says so.
+- Only names on which both readers agreed (`reading/features.json`). The supplement lists all picked features with links.
