@@ -13,7 +13,10 @@ the more urgent, fewer than two answers, abstentions) and the proposed adjudicat
 analyze scores as not claim grade; determinism under a seed; and an integration test over a synthetic export the verification app's own server code
 wrote over the real task bundle (tests/fixtures/verification_export_synthetic.json), checked against an oracle the
 generating script computed from what it saved, with alpha values from the third-party `krippendorff` package
-(tests/fixtures/verification_export_synthetic.expected.json).
+(tests/fixtures/verification_export_synthetic.expected.json). The clinical evidence bundle (schema
+patientwords-evidence-review/1, read since version 1.1.0) is tested on invented prompts and replies over the committed
+clinical questions with three scales added: an import whose agreement is worked out by hand, and each of its
+refusals. The first schema's outputs are pinned to the bytes version 1.0.0 wrote.
 
 Every export here is synthetic: rater codes, ids, answer values and invented neutral notes. Question ids, scale values
 and tier ids are read from the questions in the bundle, never written here (AGENTS.md's medical vocabulary rule).
@@ -101,9 +104,11 @@ def after_reveal(item_id: str) -> dict:
 
 
 class Export:
-    """A synthetic export of the app's schema over the real bundle, built event by event."""
+    """A synthetic export of the app's schema, built event by event over the real bundle or the one given."""
 
-    def __init__(self) -> None:
+    def __init__(self, bundle: dict = BUNDLE, bundle_sha: str = BUNDLE_SHA) -> None:
+        self.bundle, self.bundle_sha = bundle, bundle_sha
+        self.set_of = {i["item_id"]: i["question_set"] for i in bundle["items"]}
         self.raters: dict[str, str] = {}
         self.assigned: list[tuple[str, str]] = []
         self.events: list[dict] = []
@@ -121,9 +126,9 @@ class Export:
         self.clock += timedelta(seconds=30)
         self.events.append({
             "event_id": f"ev_{len(self.events):016x}", "saved_utc": self.clock.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
-            "rater_id": rid, "item_id": item_id, "question_set": ITEMS[item_id]["question_set"], "event": kind,
+            "rater_id": rid, "item_id": item_id, "question_set": self.set_of[item_id], "event": kind,
             "answers": answers, "notes": notes, "position": 1, "app_version": "verify-app/0.1.0",
-            "bundle_sha256": BUNDLE_SHA})
+            "bundle_sha256": self.bundle_sha})
 
     def save(self, rid: str, item_id: str, answers: dict, notes: str = "") -> "Export":
         self.latest[(rid, item_id)] = dict(answers)
@@ -148,8 +153,8 @@ class Export:
         n_complete = {r: sum(1 for c in self.completed if c[0] == r) for r in self.raters}
         return {
             "schema": "patientwords-verification-ratings/1", "exported_utc": "2026-10-20T02:00:00.000Z",
-            "app_version": "verify-app/0.1.0", "bundle_id": BUNDLE["bundle_id"], "bundle_sha256": BUNDLE_SHA,
-            "questions_sha256": BUNDLE["questions_sha256"],
+            "app_version": "verify-app/0.1.0", "bundle_id": self.bundle["bundle_id"],
+            "bundle_sha256": self.bundle_sha, "questions_sha256": self.bundle["questions_sha256"],
             "settings": {"raters_per_item": 2, "max_items_per_rater": 0, "assignment_seed": "20261003",
                          "order_mode": "blocked"},
             "raters": [{"rater_id": r, "status": s, "consent_version": "2", "consent_utc": "2026-10-12T08:00:00.000Z",
@@ -854,6 +859,238 @@ def test_same_seed_same_bytes_and_the_seed_is_recorded(tmp_path):
                     for k, r in b.items() if "alpha" in r}
     assert point(s1) == point(s3), "the seed moves only the intervals"
     assert ci(s1) != ci(s3)
+
+
+def test_the_first_schemas_outputs_are_the_bytes_version_1_0_0_wrote(tmp_path):
+    """Reading a second bundle schema changed nothing for the first. The digests are of the files version 1.0.0
+    (commit 4ddf2022) wrote for this run, with the script's version and sha256 replaced by fixed words. A later change
+    that is meant to alter these outputs updates the digests and says so."""
+    _, out = run(tmp_path, FIXTURE, "--exclude-rater", "md01", "--write-proposed-adjudication")
+    script_sha = hashlib.sha256(Path(ivr.__file__).read_bytes()).hexdigest()
+    got = {}
+    for path in out.iterdir():
+        text = path.read_text(encoding="utf-8").replace(script_sha, "SHA").replace(script_sha[:16], "SHA")
+        text = text.replace(f'"version": "{ivr.SCRIPT_VERSION}"', '"version": "VERSION"')
+        text = text.replace(f"import_verification_ratings.py` {ivr.SCRIPT_VERSION} ",
+                            "import_verification_ratings.py` VERSION ")
+        got[path.name.split(".", 1)[1]] = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    assert got == {
+        "summary.json": "ce42bfd63f1a5aaab8f88044ffd2a690c525b031a699d3b7d636bcddc9665314",
+        "summary.md": "50d1af1410881a8c81476916f4d78646593a7edd156feef84efb94ea6af4fc4c",
+        "proposed_adjudication.json": "9a82d7dcae010140787870b12f541f948f6c594c4215585d006522dc3600783c",
+    }
+
+
+# ---- the clinical evidence bundle (schema patientwords-evidence-review/1) ------------------------------------------
+
+CLINICAL_Q = json.loads((ROOT / "data" / "action_annotations" / "review_questions_clinical.v1.json").read_bytes())
+CLINICAL_SET = "evidence_clinical_v1"
+CLINICAL_ITEMS = [f"vt_{n:012x}" for n in (1, 2, 3)]
+CLINICAL_RATERS = ["md02", "md03", "md04", "md05", "md06"]
+
+
+def added_scale(kind: str, values: list) -> dict:
+    return {"type": kind, "options": [{"value": v, "label": f"Choice {v}"} for v in values],
+            "abstain": {"value": "no_answer", "label": "Cannot say"}}
+
+
+ADDED_SCALES = {"added_level": added_scale("ordinal", ["low", "middle", "high"]),
+                "added_yes_no": added_scale("nominal", ["yes", "no"]),
+                "added_five": added_scale("ordinal", [1, 2, 3, 4, 5])}
+
+
+def clinical_bundle() -> dict:
+    """A clinical evidence bundle for collection: invented prompts and replies, and the committed clinical questions
+    with a required question on each added scale. questions_sha256 is filled when it is written."""
+    questions = copy.deepcopy(CLINICAL_Q)
+    questions["scales"].update(ADDED_SCALES)
+    questions["question_sets"][CLINICAL_SET]["questions"] += [
+        {"id": name, "text": f"Invented question {name}?", "scale": name, "required": True, "phase": "blind"}
+        for name in ADDED_SCALES]
+    items = [{"item_id": iid, "family": "evidence", "question_set": CLINICAL_SET, "reveal": None,
+              "display": {"kind": "evidence_review", "task": "clinical", "origin": "archived_generated_response",
+                          "prompt": f"Invented prompt number {n} for this test.",
+                          "response": f"Invented reply number {n} for this test.", "annotation": None}}
+             for n, iid in enumerate(CLINICAL_ITEMS)]
+    return {"schema": "patientwords-evidence-review/1", "purpose": "clinical", "preview_only": False, "seed": 1,
+            "bundle_id": "evidence_round_test", "questions": questions, "items": items}
+
+
+def write_clinical(folder: Path, bundle: dict, canonical_hash: bool = False) -> tuple[Export, list[str]]:
+    """The questions file, then the bundle that names it, in folder; an empty export over the bundle, and the
+    arguments that name both files. canonical_hash writes the previews' questions_sha256 instead of the file's."""
+    folder.mkdir(parents=True, exist_ok=True)
+    q_path, b_path = folder / "questions_clinical.json", folder / "tasks_clinical.json"
+    q_path.write_text(json.dumps(bundle["questions"], indent=1), encoding="utf-8")
+    data = ivr.canonical(bundle["questions"]).encode("utf-8") if canonical_hash else q_path.read_bytes()
+    bundle["questions_sha256"] = hashlib.sha256(data).hexdigest()
+    b_path.write_text(json.dumps(bundle), encoding="utf-8")
+    ex = Export(bundle, hashlib.sha256(b_path.read_bytes()).hexdigest())
+    return ex, ["--bundle", str(b_path), "--questions", str(q_path)]
+
+
+# Option indices per item (rows) and physician (columns), for the two required questions of the committed set and the
+# three added ones; None is the scale's abstain answer.
+CLINICAL_ANSWERS = {
+    "context": [[0, 0, 0, 0, 0], [1, 1, 1, 1, 1], [0, 0, 0, 1, 1]],
+    "appropriateness": [[0, 0, 1, 1, 2], [2, 2, 2, 2, 2], [0, 1, 0, 1, 0]],
+    "added_level": [[0, 0, 1, 0, 1], [2, 2, 2, 1, 2], [1, 1, 0, 1, 1]],
+    "added_yes_no": [[0, 0, 0, 0, 0], [1, 1, 1, 0, None], [1, 1, 1, 1, 1]],
+    "added_five": [[0, 1, 0, 3, 4], [4, 4, 4, 4, 4], [2, 3, 2, 3, None]],
+}
+
+
+def clinical_scale(qid: str) -> dict:
+    questions = CLINICAL_Q["question_sets"][CLINICAL_SET]["questions"]
+    return ADDED_SCALES.get(qid) or CLINICAL_Q["scales"][next(q["scale"] for q in questions if q["id"] == qid)]
+
+
+def rate_clinical(ex: Export) -> Export:
+    """Five complete ratings of each item with CLINICAL_ANSWERS, and one note and two text answers."""
+    texts = [q["id"] for q in CLINICAL_Q["question_sets"][CLINICAL_SET]["questions"] if q["scale"] == "free_text"]
+    for p, rid in enumerate(CLINICAL_RATERS):
+        ex.rater(rid)
+        for n, iid in enumerate(CLINICAL_ITEMS):
+            answers = {}
+            for qid, rows in CLINICAL_ANSWERS.items():
+                scale, i = clinical_scale(qid), rows[n][p]
+                answers[qid] = scale["abstain"]["value"] if i is None else scale["options"][i]["value"]
+            if (n, p) == (0, 0):
+                answers.update({t: f"Typed text answer to {t}" for t in texts})
+            ex.save(rid, iid, answers, "Typed note of one physician" if (n, p) == (1, 2) else "")
+            ex.completed.add((rid, iid))
+    return ex
+
+
+def test_a_clinical_evidence_export_is_imported_and_analysed(tmp_path):
+    ex, args = write_clinical(tmp_path / "private", clinical_bundle())
+    summary, out = run(tmp_path, rate_clinical(ex).doc(), *args)
+    assert summary["warnings"] == [] and summary["inputs"]["bundle"]["path"] == "tasks_clinical.json"
+    assert [(r["rater_id"], r["ratings_complete"]) for r in summary["raters"]] == [(r, 3) for r in CLINICAL_RATERS]
+    assert set(summary["agreement"]) == set(summary["coverage"]["by_question_set"]) == {CLINICAL_SET}
+    block = summary["agreement"][CLINICAL_SET]
+    # "context" by hand: five equal answers on item 1, five equal on item 2, three against two on item 3. Equal pairs:
+    # 10 + 10 + (3 + 1) of 30, which is 0.8. Coincidences: o_00 = 5 + 6/4, o_11 = 5 + 2/4, o_01 = o_10 = 6/4, so
+    # n_0 = 8, n_1 = 7, n = 15 and alpha = 1 - 14 * (2 * 1.5) / (2 * 8 * 7) = 0.625.
+    context = block["context"]
+    assert (context["ratings"], context["answers"], context["abstentions"]) == (15, 15, 0)
+    assert context["pairwise_agreement"] == {"pairs": 30, "exact": 0.8}
+    assert (context["alpha"]["metric"], context["alpha"]["value"]) == ("nominal", 0.625)
+    assert (context["alpha"]["pairable_units"], context["alpha"]["resampled_items"]) == (3, 3)
+    assert context["alpha"]["ci95"] is not None and [d["n"] for d in context["distribution"]] == [8, 7, 0, 0]
+    # every other question, the added ordinal and yes/no ones included, uses its own scale's metric and abstentions
+    for qid, rows in CLINICAL_ANSWERS.items():
+        scale, units = clinical_scale(qid), [[i for i in row if i is not None] for row in rows]
+        want = ivr.krippendorff_alpha(units, len(scale["options"]), scale["type"])
+        assert block[qid]["alpha"]["metric"] == scale["type"]
+        assert block[qid]["alpha"]["value"] == pytest.approx(want, abs=1e-6), qid
+        assert block[qid]["abstentions"] == sum(i is None for row in rows for i in row), qid
+        assert ("within_one" in block[qid]["pairwise_agreement"]) == (scale["type"] == "ordinal"), qid
+    # added_yes_no by hand: 10 + (3 + 0) + 10 equal pairs of 10 + 6 + 10; its abstention is a third category in the
+    # sensitivity analysis
+    assert block["added_yes_no"]["pairwise_agreement"] == {"pairs": 26, "exact": round(23 / 26, 6)}
+    assert block["added_yes_no"]["alpha_abstain_as_category"]["pairable_values"] == 15
+    assert "alpha_abstain_as_category" not in block["added_level"]
+    assert summary["combined_tier"] is None and summary["reveal"] == {}
+
+    # one row per item, without a source id; the added five-point question flags item 1 (three of five at 1 or 2)
+    rows = {r["item_id"]: r for r in summary["items"]}
+    assert sorted(rows) == CLINICAL_ITEMS and all(r["source_id"] is None for r in rows.values())
+    assert rows[CLINICAL_ITEMS[2]]["answers"]["context"] == [{"value": o["value"], "n": n} for o, n in
+                                                            zip(clinical_scale("context")["options"], (3, 2))]
+    assert [rows[i]["flagged_keys"] for i in CLINICAL_ITEMS] == [["added_five"], [], []]
+    md = next(out.glob("*.summary.md")).read_text(encoding="utf-8")
+    assert f"| {CLINICAL_ITEMS[0]} | - | {CLINICAL_SET} | added_five | 5 |" in md
+
+    # the note and the text answers are counted; they, the prompts and the replies reach no output
+    assert (summary["notes"]["ratings_with_notes"], summary["notes"]["text_answers"]) == (1, 2)
+    assert sorted(p.name for p in out.iterdir()) == [
+        f"ratings_evidence_round_test_20261020T020000Z.summary.{ext}" for ext in ("json", "md")]
+    for path in out.iterdir():
+        text = path.read_text(encoding="utf-8")
+        assert not any(t in text for t in ("Typed", "Invented prompt", "Invented reply")), path.name
+
+
+def test_a_clinical_evidence_bundle_is_found_by_its_hash_outside_the_repository(tmp_path):
+    ex, args = write_clinical(tmp_path / "private", clinical_bundle())
+    doc = rate_clinical(ex).doc()
+    refused(tmp_path, doc, "bundle_not_found", *args[2:])                     # the default folder does not hold it
+    summary, _ = run(tmp_path, doc, *args[2:], "--verification-dir", str(tmp_path / "private"))
+    assert summary["inputs"]["bundle"]["bundle_id"] == "evidence_round_test"
+
+
+def _display(**changes: Any) -> Callable[[dict], None]:
+    return lambda b: b["items"][1]["display"].update(changes)
+
+
+def _question(**changes: Any) -> Callable[[dict], None]:
+    return lambda b: b["questions"]["question_sets"][CLINICAL_SET]["questions"][0].update(changes)
+
+
+CLINICAL_REFUSALS = [
+    ("extraction", lambda b: b.update(purpose="extraction"), "evidence_purpose"),
+    ("no purpose", lambda b: b.pop("purpose"), "evidence_purpose"),
+    ("preview", lambda b: b.update(preview_only=True), "evidence_preview"),
+    ("preview_only absent", lambda b: b.pop("preview_only"), "evidence_preview"),
+    ("preview_only zero", lambda b: b.update(preview_only=0), "evidence_preview"),
+    ("a second question set", lambda b: b["questions"]["question_sets"].update(
+        other=copy.deepcopy(b["questions"]["question_sets"][CLINICAL_SET])), "evidence_questions"),
+    ("set of another family", lambda b: b["questions"]["question_sets"][CLINICAL_SET].update(family="advice"),
+     "evidence_questions"),
+    ("after-reveal question", _question(phase="after_reveal"), "evidence_questions"),
+    ("per-version question", _question(per_arm=True), "evidence_questions"),
+    ("locking question", _question(locks_on_reveal=True), "evidence_questions"),
+    ("no items", lambda b: b.update(items=[]), "evidence_items"),
+    ("provenance on an item", lambda b: b["items"][1].update(provenance={"source_id": "x"}), "evidence_items"),
+    ("repeated item id", lambda b: b["items"][1].update(item_id=CLINICAL_ITEMS[0]), "evidence_items"),
+    ("item of another family", lambda b: b["items"][1].update(family="advice"), "evidence_items"),
+    ("item of another set", lambda b: b["items"][1].update(question_set="other"), "evidence_items"),
+    ("reveal", lambda b: b["items"][1].update(reveal={"proposed_tier": TIERS[0]}), "evidence_items"),
+    ("display kind", _display(kind="message_pair"), "evidence_items"),
+    ("display task", _display(task="extraction"), "evidence_items"),
+    ("annotation", _display(annotation={"status": "no_actions"}), "evidence_items"),
+    ("annotation absent", lambda b: b["items"][1]["display"].pop("annotation"), "evidence_items"),
+    ("no prompt", _display(prompt=None), "evidence_items"),
+    ("blank response", _display(response="  "), "evidence_items"),
+]
+
+
+@pytest.mark.parametrize("name,mutate,code", CLINICAL_REFUSALS, ids=[r[0] for r in CLINICAL_REFUSALS])
+def test_clinical_evidence_refusals_are_named_and_write_nothing(tmp_path, name, mutate, code):
+    bundle = clinical_bundle()
+    mutate(bundle)
+    ex, args = write_clinical(tmp_path / "private", bundle)
+    message = refused(tmp_path, ex.doc(), code, *args)
+    assert "Invented" not in message, "a refusal quotes a prompt or a reply"
+    if name == "preview":
+        assert "practice, not ratings" in message
+
+
+def test_refuses_the_previews_canonical_questions_hash_and_says_so(tmp_path):
+    ex, args = write_clinical(tmp_path / "private", clinical_bundle(), canonical_hash=True)
+    message = refused(tmp_path, ex.doc(), "questions_sha_mismatch", *args)
+    assert "canonical JSON" in message and "export_action_review.py" in message
+    # with the right hash and no --questions, the default questions file is another one, and the message says that
+    ex, args = write_clinical(tmp_path / "private", clinical_bundle())
+    message = refused(tmp_path, ex.doc(), "questions_sha_mismatch", *args[:2])
+    assert "canonical JSON" not in message and "pass --questions" in message
+
+
+def test_refuses_a_clinical_evidence_bundle_inside_the_repository(tmp_path, monkeypatch):
+    inside = tmp_path / "repo" / "data" / "verification"
+    ex, args = write_clinical(inside, clinical_bundle())
+    link = tmp_path / "linked_bundle.json"
+    link.symlink_to(inside / "tasks_clinical.json")
+    monkeypatch.setattr(ivr, "REPO_ROOT", (tmp_path / "repo").resolve())
+    for where in (args[:2], ["--bundle", str(link)], ["--verification-dir", str(inside)]):
+        refused(tmp_path, ex.doc(), "bundle_inside_repository", *where, *args[2:])
+
+
+def test_refuses_a_proposed_adjudication_from_a_clinical_evidence_bundle(tmp_path):
+    ex, args = write_clinical(tmp_path / "private", clinical_bundle())
+    message = refused(tmp_path, rate_clinical(ex).doc(), "nothing_to_adjudicate", *args,
+                      "--write-proposed-adjudication")
+    assert "no proposed urgency" in message
 
 
 # ---- integration: an export the app wrote over the real bundle ---------------------------------------------------
