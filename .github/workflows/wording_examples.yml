@@ -13,8 +13,10 @@ on:
 permissions:
   contents: write
 
+# Runs may overlap, so that short jobs do not wait for long ones. The author keeps
+# at most eight jobs running at once across runs; the plan job checks the budget.
 concurrency:
-  group: exploratory-wording-examples-${{ github.ref }}
+  group: exploratory-wording-examples-${{ github.run_id }}
   cancel-in-progress: false
 
 defaults:

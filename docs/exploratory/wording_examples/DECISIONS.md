@@ -19,3 +19,4 @@ Exploratory. Newest last. Each entry gives the choice and the reason.
 15. 2026-12-23. **Contrast sentences.** The committed frames where the leading word and its probability stay close were chosen. The same terms do change the leading word in 2 of 12 frames (charley horse) and 1 of 12 (sugar), and the reports say so.
 16. 2026-12-23. **An extra patching site.** The words after the term are patched too, because an earlier run that patched only the last piece of a term missed effects.
 17. 2026-12-23. **One target per attribution graph.** Each graph explains one contrast, care word minus other word, instead of the default ten leading words, so that medical and everyday graphs answer the same question.
+18. 2026-12-23. **Overlapping runs.** Results reach the branch when every job of a run has ended, so short jobs waited for long ones. Runs may now overlap. The limit of eight jobs at once is checked by hand before each request, and the ledger still counts every job.
