@@ -55,3 +55,11 @@ At 2026-12-23 22:20 UTC, [7c1a4354 on the source branch](https://github.com/mich
 - Identical medical questions within each family share a single set of 11 replies. The 90 question–arm combinations reference 80 distinct decodes of 11 rows. The five edited or everyday arms are run for every wording. A shared medical baseline is counted once per wording in the comparisons and identified by the same source pointer throughout.
 
 To verify the frozen selection without contacting the source branch, run `python -m scripts.concept_test.sources data/exploratory/concept_test/everyday_wordings.json`. The command refuses a changed file or mapping.
+
+## Verification setup and earlier checks
+
+The offline environment uses Python 3.12.14, pytest 9.1.1, Ruff 0.16.10, PyYAML 6.0.1, Playwright 1.61.0 and Chromium. The dev dependencies are those in [verify.md](../../../verify.md). The optional CPU packages allow the synthetic tensor tests to run. Hosted records separately identify their Python, runner, torch and transformers versions.
+
+- On unchanged `06f95312` the targeted preflight and workflow checks passed 174 tests and skipped three non-push workflows. The fixed-date failure reproduced there with `python -m pytest -q -ra tests/test_petri_audit_readapt.py::test_cli_readapt_plan_writes_the_plan_or_refuses_by_name_and_writes_nothing`. The fixture's artifact expired at 2026-12-23 00:10:40 UTC. Its refusal and the test are untouched.
+- A sandboxed full run reported 8,729 passes, 135 failures, 35 errors and 33 skips. The sandbox adds a `.git` marker in `/tmp`, making external-only fixtures appear inside a repository. The first affected test passed using `/var/tmp`. A workspace refresh interrupted one retry. A complete run at `14ec39e2` in a dedicated external temporary directory passed 8,907 tests, with 33 skips and only the known Petri failure in 1,791.21 s. No safety check or assertion was disabled.
+- Skips on that run were 14 optional ICA Lens tests, four PyArrow, two Inspect Petri, two Inspect AI and one circuit tracer. Two historical site payload checks and one old verification bundle no longer matched their inputs. One staged workflow was absent, three study checks were inapplicable and three workflows had no push trigger.
