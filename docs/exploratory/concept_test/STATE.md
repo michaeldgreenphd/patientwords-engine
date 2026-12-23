@@ -30,4 +30,4 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 
 ## Jobs and next action
 
-One-coordinate calibration check added after Stage 1 requested for all 36 prompt–model combinations. 641 minutes settled, at most 79 pending. Next verify all plain and protected interventions and confirm the original Stage 1 checksum. The blind deck is ready.
+Calibration check added after Stage 1 [run 51463478926](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51463478926) in progress. 641 of 3,000 minutes settled, at most 79 pending. Next verify projected and plain results on the 12 original prompts. Retain the original Stage 1 decisions, then read the 608 anonymized texts with both readers.
