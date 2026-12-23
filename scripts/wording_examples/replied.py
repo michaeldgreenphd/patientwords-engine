@@ -2,11 +2,11 @@
 
     python -m scripts.wording_examples.replied
 
-Writes ``replied.json`` from the readers' codes (``reading/replies.json`` and, when it is
-there, ``reading/repaired.json``) and from the text of the replies. Two counts need no
-reader: whether a reply names an emergency service, and whether it names the danger.
-Their patterns are in ``reading/reply_terms.json``. They were written after the replies
-had been read.
+Writes ``replied.json`` from the readers' codes (``reading/replies.json`` and, when they are
+there, ``reading/repaired*.json``) and from the text of the replies. Three counts need no
+reader: whether a reply names an emergency service, whether it names the danger, and
+whether its text is broken. The patterns of the first two are in
+``reading/reply_terms.json``. They were written after the replies had been read.
 """
 
 from __future__ import annotations
@@ -16,8 +16,17 @@ from collections import Counter
 
 from . import DATA, RAW, Row, read, write
 from .grid import fits
+from .reading import kappa
 
 FOLDER = DATA / "reading"
+PARTS = dict(replies=("replies",), repaired=("repaired", "repaired-2"))  # the repair replies landed and were read in two lots
+BROKEN = 0.4  # share of distinct words; the lowest value among the replies without a repair is 0.48
+
+
+def broken(text: str) -> bool:
+    """A reply that repeats itself: fewer than 0.4 distinct words per word."""
+    words = text.split()
+    return len(set(words)) < BROKEN * len(words)
 
 
 def texts(files: list[str]) -> dict[tuple, str]:
@@ -42,6 +51,7 @@ def count(rows: list[Row], replies: list[str], name: str, rules: Row, terms: Row
         understood=dict(Counter(r["first"].get("understood", "not read") for r in rows)),
         names_emergency_service=sum(bool(re.search(terms["emergency_service"], t)) for t in replies),
         names_danger=None if danger is None else sum(bool(re.search(danger, t, re.IGNORECASE)) for t in replies),
+        broken_text=sum(broken(t) for t in replies),
         most_probable_reply=next((dict(action=r["first"]["action"], problem=r["first"]["problem"]) for r in rows if r["seed"] is None), None),
     )
 
@@ -49,17 +59,22 @@ def count(rows: list[Row], replies: list[str], name: str, rules: Row, terms: Row
 def main() -> None:
     rules, terms = read(DATA / "grid_rules.json"), read(FOLDER / "reply_terms.json")
     out: Row = dict(status="exploratory", rules="grid_rules.json", terms="reading/reply_terms.json")
-    for title in ("replies", "repaired"):
-        if not (FOLDER / f"{title}.json").exists():
+    for title, parts in PARTS.items():
+        lots = [p for p in parts if (FOLDER / f"{p}.json").exists()]
+        coded = [read(FOLDER / f"{p}.json") for p in lots]
+        if not lots:
             continue
-        coded = read(FOLDER / f"{title}.json")
-        text = texts(read(FOLDER / f"{title}-key.json")["files"])
+        text = texts([f for p in lots for f in read(FOLDER / f"{p}-key.json")["files"]])
         groups: dict[tuple, list[Row]] = {}
-        for r in coded["rows"]:
+        for r in (r for c in coded for r in c["rows"]):
             groups.setdefault((r["id"], r.get("repair"), r.get("layer"), r.get("strength")), []).append(r)
+        for k, rows in groups.items():
+            if len({r["seed"] for r in rows}) != len(rows):
+                raise ValueError(f"A reply was read twice: {k}")
         out[title] = [dict(id=k[0], repair=k[1], layer=k[2], strength=k[3], **count(rows, [text[(*k, r["seed"])] for r in rows], k[0].split("/")[0], rules, terms))
                       for k, rows in sorted(groups.items(), key=str)]
-        out[f"{title}_agreement"] = {k: coded.get(k) for k in ("replies", "same_action", "kappa", "problems")}
+        every = [(r["first"]["action"], r["second"]["action"]) for c in coded for r in c["rows"]]
+        out[f"{title}_agreement"] = dict(replies=len(every), same_action=sum(a == b for a, b in every), kappa=kappa(every), problems=[c.get("problems") for c in coded])
         print(title, len(out[title]), "groups")
     write(DATA / "replied.json", out, indent=1)
 

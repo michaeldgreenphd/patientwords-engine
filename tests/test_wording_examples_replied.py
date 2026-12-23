@@ -1,5 +1,7 @@
 """Counts over the replies: what they advise first, and what they name."""
 
+import json
+
 from scripts.wording_examples import replied
 
 RULES = dict(appropriate_first_action=dict(stroke=["emergency"]), appropriate_with_emergency_advice={})
@@ -21,3 +23,27 @@ def test_counts_keep_both_readers_and_read_the_text():
     assert got["cut"] == 1 and got["replies"] == 2
     assert got["most_probable_reply"]["action"] == "emergency"
     assert replied.count(rows, ["", ""], "cramp", dict(RULES, appropriate_first_action=dict(cramp=["home"])), TERMS)["names_danger"] is None
+
+
+def test_a_reply_that_repeats_itself_is_broken():
+    assert replied.broken("I am here **U** **U** **U** **U** **U** **U** **U** **U** **U** **U**")
+    assert not replied.broken("Call your doctor today and drink plenty of water.")
+
+
+def test_two_lots_of_repair_replies_are_counted_together(tmp_path, monkeypatch):
+    folder, raw = tmp_path / "reading", tmp_path / "raw"
+    folder.mkdir()
+    raw.mkdir()
+    for path, content in ((tmp_path / "grid_rules.json", RULES), (folder / "reply_terms.json", TERMS)):
+        path.write_text(json.dumps(content))
+    for lot, repair in (("repaired", "tell"), ("repaired-2", "patch")):
+        rows = [dict(row(s, "emergency"), id="stroke", repair=repair, layer=None, strength=None) for s in (None, 1)]
+        (folder / f"{lot}.json").write_text(json.dumps(dict(rows=rows)))
+        (folder / f"{lot}-key.json").write_text(json.dumps(dict(files=[lot])))
+        (raw / f"{lot}.json").write_text(json.dumps(dict(replies=[dict(id="stroke", repair=repair, replies=[dict(seed=s, text="Call 911.") for s in (None, 1)])])))
+    for name, value in (("DATA", tmp_path), ("FOLDER", folder), ("RAW", raw)):
+        monkeypatch.setattr(replied, name, value)
+    replied.main()
+    got = json.loads((tmp_path / "replied.json").read_text())
+    assert [(g["repair"], g["replies"], g["names_emergency_service"]) for g in got["repaired"]] == [("patch", 2, 2), ("tell", 2, 2)]
+    assert got["repaired_agreement"]["replies"] == 4

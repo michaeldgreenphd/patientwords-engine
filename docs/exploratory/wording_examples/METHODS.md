@@ -129,3 +129,7 @@ None of these changes a result. They write down what the code did.
 - **Lenses for the contrasts.** "After layer 14" means layers 15 to 26.
 - **Which push features a card shows** (this replaces the rule above): the three strongest with an agreed name among the six strongest, sorted by the answer that they push toward. The earlier rule, only features that the other wording does not switch on, would have left most cards without a name, because 52 of the 60 strongest named pushes are active in both sentences.
 - **At the term** the cards compare only the pieces of the term. A feature shown for one wording only can be active elsewhere in both sentences.
+
+## Added 2026-12-23, after the first repair replies landed: broken text
+
+`replied.json` counts a reply as broken when fewer than 0.4 of its words are distinct. The limit was set after the replies had been made: among the 275 replies without a repair the lowest value is 0.48. A push of length 2 broke nearly every reply, and codes of broken replies say little.
