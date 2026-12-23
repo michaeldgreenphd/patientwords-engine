@@ -11,7 +11,8 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 - Implemented Stage 0. Offline tests passed (16) including nonorthogonal swaps, tie and failure rules, control norms, rank deficiency and workflow checks. Verified every preselected token on the three published vocabularies.
 - Stage 0 [51442782574](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51442782574) finished. Three verified ZIPs, 36/36 prompts, zero native and self-copy error. Base 8/12 (blocks 6–18, α 1.5), chat 9/12 (6–18, α 1), Qwen 10/12 (11–26, α 1). All random counts 0/12. [Frozen choices](../../../data/exploratory/concept_test/calibrated.json) use zero-based blocks. All pass. The 24 offline checks include the geometry, input, collector and relative-path freeze regression.
 - Stage 1 implementation checked. All 27 offline tests pass, including the eight panels, both copy directions and exact whole-token scoring with protection for split words.
+- Stage 2 generator ready. All 29 local tests pass, including 54 original question–arm combinations, cached prompt parity, replay scope and question sharing.
 
 ## Jobs and next action
 
-Stage 1 [run 51444093595](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51444093595) in progress. 12 of 3,000 minutes settled, at most 424 pending. Next verify the 27 records and control norms. Prepare the blind reply jobs.
+Stage 1 run 51444093595 still active. 12 of 3,000 minutes settled, at most 424 pending. Next check its archives, then request Stage 2.
