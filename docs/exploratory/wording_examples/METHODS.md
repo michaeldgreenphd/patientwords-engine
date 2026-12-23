@@ -146,3 +146,5 @@ Rules, sentences and questions: `review_plan.json`. `python -m scripts.wording_e
 `background.py` writes `background.json`, the counts that the examples are read against. It reads the earlier test of seven assistants in 56 situations (`data/advice/`), the earlier control with an added clause in 50 pairs (`trace_out/verify_*_20260710T011743Z__gemma-2-2b/`; described in `docs/negative_control_20260904.md`), the ranked screen and the named features (`feature_picks.json`, `feature_labels.json`, `feature_answers.json`). A situation counts as more urgent when more assistants moved up than down.
 
 `reviewed.py` applies the rules of `review_plan.json` to the last run and writes `reviewed.json`. It was written before the replies of that run were read. Where the two readers lead to different answers, the answer is null.
+
+`illness_words` in `reviewed.json` lists, for each sentence, the idea words that a lens finds there and not in the sentence with the unrelated term. It leaves out " medical" and " emergency", which name no illness. This list was added after the results of the scan had been read; the full list of places stays in the same file under `found`.

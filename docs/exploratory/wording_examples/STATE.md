@@ -34,6 +34,6 @@ Run 51276018476 landed whole except 14 rewordings, which were requested again at
 
 ## Next action
 
-1. Read the replies of `reworded-1..4` and `controls-1..2` blind (lot `review`), then `reworded-5..8` (lot `review-2`); run `replied`, `reviewed`, `grid`.
+1. The replies of `reworded-1..4` and `controls-1..2` are read (lot `review`). Read `reworded-5..8` blind (lot `review-lot-2`; `review-2.json` is another file); then run `replied`, `reviewed`, `grid`.
 2. One revision of the paper with the points of both reviewers. Update the artifact.
 3. Draft pull request, memory note, Google Drive upload last.
