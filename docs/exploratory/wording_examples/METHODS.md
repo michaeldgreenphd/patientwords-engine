@@ -112,3 +112,7 @@ Five fresh reviewers read the examples, the cards and the raw files: a clinician
 - Rules and sentences: `register_controls.json`. For each wording change, four medical terms with a mild or unrelated meaning and four plain phrases take the place of the term.
 - The G6PD sentences are read again with "I have had ... for a long time", because "I been had" also says that the condition has lasted long.
 - The run also reads what follows "home" in the access example and "a" and "some" in the withdrawal example.
+
+## Added 2026-12-23, after the replies were read: two counts without a reader
+
+`python -m scripts.wording_examples.replied` writes `replied.json`. Next to the readers' codes it counts the replies that name an emergency service or an emergency number, and those that name the danger of the example. The patterns are in `reading/reply_terms.json`. They were chosen after the replies had been read, so these counts describe and do not test.

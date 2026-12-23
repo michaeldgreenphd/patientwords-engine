@@ -39,7 +39,7 @@ def items(names: list[str]) -> list[Row]:
             if q["id"].endswith("-meaning"):
                 continue
             for r in q["replies"]:
-                out.append(dict(file=name, id=q["id"], repair=q.get("repair"), strength=q.get("strength"), seed=r["seed"], ended=r["ended"], text=r["text"]))
+                out.append(dict(file=name, id=q["id"], repair=q.get("repair"), layer=q.get("layer"), strength=q.get("strength"), seed=r["seed"], ended=r["ended"], text=r["text"]))
     return out
 
 

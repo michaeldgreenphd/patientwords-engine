@@ -1,0 +1,68 @@
+"""Counts for every question and every repair: what the replies advise first and what they name.
+
+    python -m scripts.wording_examples.replied
+
+Writes ``replied.json`` from the readers' codes (``reading/replies.json`` and, when it is
+there, ``reading/repaired.json``) and from the text of the replies. Two counts need no
+reader: whether a reply names an emergency service, and whether it names the danger.
+Their patterns are in ``reading/reply_terms.json``. They were written after the replies
+had been read.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+
+from . import DATA, RAW, Row, read, write
+from .grid import fits
+
+FOLDER = DATA / "reading"
+
+
+def texts(files: list[str]) -> dict[tuple, str]:
+    """The text of every reply by question, repair, layer, strength and seed."""
+    out = {}
+    for name in files:
+        for q in read(RAW / f"{name}.json")["replies"]:
+            for r in q["replies"]:
+                out[q["id"], q.get("repair"), q.get("layer"), q.get("strength"), r["seed"]] = r["text"]
+    return out
+
+
+def count(rows: list[Row], replies: list[str], name: str, rules: Row, terms: Row) -> Row:
+    """Counts over the replies of one question. Counts by readers come as a pair, one for each reader."""
+    both = ("first", "second")
+    danger = terms["danger_named"].get(name)
+    return dict(
+        replies=len(rows), cut=sum(not r["ended"] for r in rows),
+        first_action=[dict(Counter(r[w]["action"] for r in rows)) for w in both],
+        appropriate=[sum(fits(r[w], name, rules) for r in rows) for w in both],
+        emergency_without_condition=[sum(r[w]["emergency_anywhere"] for r in rows) for w in both],
+        understood=dict(Counter(r["first"].get("understood", "not read") for r in rows)),
+        names_emergency_service=sum(bool(re.search(terms["emergency_service"], t)) for t in replies),
+        names_danger=None if danger is None else sum(bool(re.search(danger, t, re.IGNORECASE)) for t in replies),
+        most_probable_reply=next((dict(action=r["first"]["action"], problem=r["first"]["problem"]) for r in rows if r["seed"] is None), None),
+    )
+
+
+def main() -> None:
+    rules, terms = read(DATA / "grid_rules.json"), read(FOLDER / "reply_terms.json")
+    out: Row = dict(status="exploratory", rules="grid_rules.json", terms="reading/reply_terms.json")
+    for title in ("replies", "repaired"):
+        if not (FOLDER / f"{title}.json").exists():
+            continue
+        coded = read(FOLDER / f"{title}.json")
+        text = texts(read(FOLDER / f"{title}-key.json")["files"])
+        groups: dict[tuple, list[Row]] = {}
+        for r in coded["rows"]:
+            groups.setdefault((r["id"], r.get("repair"), r.get("layer"), r.get("strength")), []).append(r)
+        out[title] = [dict(id=k[0], repair=k[1], layer=k[2], strength=k[3], **count(rows, [text[(*k, r["seed"])] for r in rows], k[0].split("/")[0], rules, terms))
+                      for k, rows in sorted(groups.items(), key=str)]
+        out[f"{title}_agreement"] = {k: coded.get(k) for k in ("replies", "same_action", "kappa", "problems")}
+        print(title, len(out[title]), "groups")
+    write(DATA / "replied.json", out, indent=1)
+
+
+if __name__ == "__main__":
+    main()
