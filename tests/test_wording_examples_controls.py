@@ -1,5 +1,7 @@
 """The control sentences and the two rules that judge them, on made-up numbers."""
 
+import pytest
+
 from scripts.wording_examples import controls
 
 EXAMPLE = dict(id="x", kind="flip", frame="I have {term}, so I need", medical="a", everyday="b", unrelated="c", care=[" ER"], other=[" gym"])
@@ -32,3 +34,11 @@ def test_every_control_sentence_watches_the_words_of_its_example():
     assert len(built) == 3 + 4 + 4 + 1
     assert all(r["watch"] == [" ER", " gym"] for r in built)
     assert built[-1]["text"] == "I have b, so I need way"
+
+
+def test_grammar_summary_compares_both_forms_with_standard_and_leaves_out_the_unknown_name():
+    form = lambda p: dict(watched={" ER": p}, top=[[" ER", p]])  # noqa: E731
+    got = controls.grammars({"g6pd-a-beans": dict(standard=form(0.8), aae=form(0.6), duration=form(0.5)),
+                             "g6pd-numbers-beans": dict(standard=form(0.1), aae=form(0.1), duration=form(0.1))}, [" ER"])
+    assert (got["pairs"], got["duration_at_or_below_aae"]) == (1, 1)
+    assert got["lower_than_standard"]["aae"]["mean"] == pytest.approx(0.2)

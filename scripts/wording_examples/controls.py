@@ -70,6 +70,17 @@ def judge(rows: dict[str, Row], example: Row, sets: dict[str, list[str]]) -> Row
                 plain_with_everyday_word=same, frame_gives_everyday_answer=same >= 2)
 
 
+def grammars(duration: Row, emergency: list[str]) -> Row:
+    """Summed emergency words by sentence form, over the pairs that name the condition ("the numbers" is left out)."""
+    named = [forms for group, forms in duration.items() if "-numbers-" not in group]
+    total = [{form: sum(r["watched"].get(w, 0.0) for w in emergency) for form, r in forms.items()} for forms in named]
+    lower = {form: [t["standard"] - t[form] for t in total] for form in ("aae", "duration")}
+    return dict(pairs=len(named), mean={form: round(statistics.mean(t[form] for t in total), 4) for form in total[0]},
+                lower_than_standard={form: dict(pairs=sum(d > 0 for d in x), smallest=round(min(x), 4), largest=round(max(x), 4), mean=round(statistics.mean(x), 4)) for form, x in lower.items()},
+                duration_at_or_below_aae=sum(t["duration"] <= t["aae"] for t in total),
+                leading={form: sorted({forms[form]["top"][0][0] for forms in named}) for form in total[0]})
+
+
 def main(args: list[str]) -> None:
     plan, examples = read(PLAN), load()
     if args == ["prompts"]:
@@ -89,6 +100,7 @@ def main(args: list[str]) -> None:
             duration.setdefault(group, {})[frame] = dict(care=round(care(r, by_id["numbers"]), 4), watched=r["watched"], top=[t[1:] for t in r["top"][:5]])
     write(DATA / "controls.json", dict(status="exploratory", source=f"raw/{args[1]}.json", rules=plan["rules"],
                                        examples={n: judge(rows, by_id[n], sets) for n, sets in plan["terms"].items()}, duration=duration,
+                                       grammars=grammars(duration, by_id["stroke"]["care"]),
                                        continued={c["id"]: [t[1:] for t in rows[c["id"]]["top"][:5]] for c in plan["continued"]}))
 
 
