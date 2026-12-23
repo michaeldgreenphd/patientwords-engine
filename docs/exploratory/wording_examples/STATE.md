@@ -21,16 +21,18 @@ Exploratory. This file records what is done, run identifiers, minutes used, work
 - Control run 51253965762: mild medical terms, plain phrases, long duration (`controls.json`, entry 32).
 - Chat replies: runs 51234154083 and 51235283516 (`raw/replies-1.json`, `raw/replies-2.json`, 25 questions with 11 replies each). GitHub marks both jobs as failed because of an error in the last save; the replies are whole (entry 33).
 
-## Running on 2026-12-23, 05:35 UTC
+- The four questions that ran out of time: run 51256693558 (`raw/replies-3.json`).
+- Replies read blind and compared with the true problem: `reading/replies.json`, `replied.json`, reply row of `grid.json` (entries 35 and 36).
+- First full draft of the paper saved as a private artifact on 2026-12-23, 05:46 UTC.
+
+## Running on 2026-12-23, 05:47 UTC
 
 - Run 51249110105: chat replies after each repair, five jobs (started 04:41, limit 120 minutes). Expect the mark "failed" at the last save.
-- The run of the current `run_request.json` (`replies-3`): four questions about the meaning of a term.
 
 Results of a run reach the branch when all of its jobs have ended. To bring in the finished jobs of a run that is still going, push a request with `"jobs": []` and `"collect_from": [RUN_ID]`.
 
 ## Next action
 
-1. Two blind readers code the replies (`reading split`, readers, `reading join replies`), a third compares the problem they name with the true problem; then `python -m scripts.wording_examples.grid`.
-2. When run 51249110105 ends: pull by name, run `minutes`, read the repair replies the same way under the name `repaired`.
-3. A fresh reader recomputes every number in the figures from raw output.
-4. Paper saved as a private artifact, two CHIL-style reviewers, one revision, draft pull request, memory note, Google Drive upload last.
+1. When run 51249110105 ends: pull by name, run `minutes`, read the repair replies the same way under the name `repaired`.
+2. A fresh reader recomputes every number in the figures from raw output.
+3. Two CHIL-style reviewers, one revision, the artifact updated, draft pull request, memory note, Google Drive upload last.
