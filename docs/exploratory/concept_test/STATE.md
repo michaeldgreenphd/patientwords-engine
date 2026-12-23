@@ -15,7 +15,8 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 - Blind reader code and receipt checks pass locally (32 tests). Two reader models see shuffled reply text only. The audit covers the prior 275 coded replies. Companion checks on 2d0ff933 passed for contract, claims, seal and 23 pages.
 - Stage 1 analysis checks the protected write against all 20 draws, all leader changes and copy/position integrity. All 37 offline tests pass, including threshold equality, negative gaps and erase sign.
 - The scheduler now verifies arms and cross-job overlaps, including reader intervals. It ran without installed packages on the Stage 1 request. All 38 offline checks pass.
+- Stage 1 [51444093595](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51444093595) finished. All six ZIPs and 27 rows verified, all self and batch differences zero. Across the six examples, lost leads were 6, 5, 2. Naming restored 5, 5, 1 and copying restored 6, 5, 1. Protected writes passed 0/6 in each model. Base cramp passed on a small gap with an unchanged care leader. Erase comparisons moved cramp leaders for base and Qwen. The source branch existed at 4a9240dd but the JSON was absent at 21:49 UTC.
 
 ## Jobs and next action
 
-Stage 1 [run 51444093595](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51444093595) active. 12 minutes settled, up to 424 pending of 3,000. Next verify all records, then start replies.
+Runs 51442782574 and 51444093595 used 12 + 70 = 82 of 3,000 minutes. No failures. Next run all six reply conditions for each original question.
