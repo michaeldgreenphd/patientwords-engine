@@ -10,6 +10,8 @@ import pytest
 from . import read
 from .inputs import items
 from .replies import ARMS, cells
+from .report import sourced_table
+from .scoring import READERS
 from .sources import ORIGINAL, mapping, unique, validate
 
 
@@ -32,6 +34,15 @@ def test_all_and_only_sourced_verbatim() -> None:
     for field in ("frame", "question"):
         row = cases["seizure_2"]["sides"]
         assert " an {term}" in row["everyday"][field] and " a {term}" in row["medical"][field]
+
+
+def test_phrase_readings_do_not_replace_reply_scores() -> None:
+    record = dict(id="seizure_2")
+    reply = dict(record, readers={m: dict(action="x") for m in READERS}, seed=None)
+    token_row, reply_row = sourced_table([record], [reply])
+    assert token_row["phrase_source"] == reply_row["phrase_source"]
+    assert "reader1" not in token_row and reply_row["reader1_action"] == "x"
+    assert reply_row["phrase_meaning_2"] == "different" and not reply_row["repeats_everyday"]
 
 
 def test_source_guard(tmp_path: Path) -> None:

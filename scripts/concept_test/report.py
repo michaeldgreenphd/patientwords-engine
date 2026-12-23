@@ -19,6 +19,7 @@ from pathlib import Path
 from scripts.wording_examples.minutes import load
 
 from . import DATA, LEDGER, REPO, Row, check_pins, digest, read
+from .inputs import items
 from .replication import prior_next, prior_replies
 from .request import BUDGET, used
 from .scoring import READERS, analyze
@@ -45,6 +46,18 @@ def flatten(replies: list[Row]) -> list[Row]:
                 result[f"reader{i}_{name}"] = value
         out.append(result)
     return out
+
+
+def sourced_table(predictions: list[Row], replies: list[Row]) -> list[Row]:
+    """Link each Stage 3 row to the supplied phrase and its two pre-existing meaning judgments."""
+    cases = items("wordings")
+    rows = []
+    for r in [*predictions, *flatten(replies)]:
+        case = cases[r["id"]]
+        first, second = case["source_meaning"]
+        rows.append(dict(r, phrase_source=case["source"], repeats_everyday=case["repeats_everyday"],
+                         phrase_meaning_1=first, phrase_meaning_2=second))
+    return rows
 
 
 def csv_data(rows: list[Row]) -> bytes:
@@ -112,7 +125,7 @@ def build(through: int = 3) -> dict[str, bytes]:
     three, wording_edits, more_figures, more_checks = next_words("wordings")
     add_figures(outputs, more_figures)
     replies, wording_scores = analyze("wordings")
-    outputs["stage3.csv"] = csv_data(three + flatten(replies))
+    outputs["stage3.csv"] = csv_data(sourced_table(three, replies))
     wordings = read(DATA / "wordings.json")
     results = dict(
         status="exploratory", inference=dict(environment="GitHub Actions, standard ubuntu-latest CPU"),

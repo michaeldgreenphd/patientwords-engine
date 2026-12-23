@@ -21,6 +21,7 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 - Started [the handoff](HANDOFF.md) with protocol choices, data dictionary, calibration and historical agreement. All 11 interim files rebuilt exactly and all local Markdown links resolved.
 - Added the 18 model–example counts, per-case checks, cache and protection diagnostics, and a separate check for same-seed recoveries on which both readers agree. All 46 checks and repo-wide lint passed. The 11 interim outputs still match.
 - 2026-12-23 22:20 UTC. Found the source file at [7c1a4354](https://github.com/michaeldgreenphd/patientwords-engine/commit/7c1a435483d1f7f93cd7864f81aabc0bd98c0933). Verified its Git blob and SHA-256. Checked 33 records, froze all 15 sourced phrases across five families, including three exact repeats and four disputed meanings. No effect filter. The 18 adapted rows remain in the original. See the handoff for article and G6PD handling. All 48 tests pass. No Stage 3 job requested yet.
+- Validated the Stage 3 matrices offline for all 45 model–phrase pairs and 80 unique answer batches. The combined CSV separates the source's meaning labels from our reply readers. All 49 offline checks pass.
 
 ## Jobs and next action
 
