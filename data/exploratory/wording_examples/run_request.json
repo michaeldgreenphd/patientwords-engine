@@ -1,108 +1,48 @@
 {
  "status": "exploratory",
- "note": "Next words in three models, internal readings, first graphs, rewrites and the first half of the replies.",
+ "note": "Second half of the replies and four more pairs of graphs. Runs beside 51234154083.",
  "jobs": [
   {
-   "label": "next-gemma",
-   "kind": "nextword",
-   "minutes": 40,
-   "args": {
-    "model": "gemma-2-2b",
-    "prompts": "followup_prompts.json",
-    "precision": [
-     "float32"
-    ],
-    "top": 20
-   }
-  },
-  {
-   "label": "next-qwen",
-   "kind": "nextword",
-   "minutes": 40,
-   "args": {
-    "model": "qwen3-1.7b",
-    "prompts": "followup_prompts.json",
-    "precision": [
-     "float32"
-    ],
-    "top": 20
-   }
-  },
-  {
-   "label": "next-olmo",
-   "kind": "nextword",
-   "minutes": 40,
-   "args": {
-    "model": "olmo-2-1b",
-    "prompts": "followup_prompts.json",
-    "precision": [
-     "float32"
-    ],
-    "top": 20
-   }
-  },
-  {
-   "label": "inside-a",
-   "kind": "inside",
-   "minutes": 150,
-   "args": {
-    "examples": [
-     "urine",
-     "confusion",
-     "seizure",
-     "withdrawal",
-     "chest"
-    ]
-   }
-  },
-  {
-   "label": "inside-b",
-   "kind": "inside",
-   "minutes": 150,
-   "args": {
-    "examples": [
-     "numbers",
-     "stroke",
-     "access",
-     "cramp",
-     "sugar"
-    ]
-   }
-  },
-  {
-   "label": "graphs-urine",
-   "kind": "graphs",
-   "minutes": 200,
-   "args": {
-    "graphs": [
-     "urine/medical",
-     "urine/everyday",
-     "confusion/medical",
-     "confusion/everyday"
-    ],
-    "features": 4096,
-    "batch": 32
-   }
-  },
-  {
-   "label": "rewrites",
-   "kind": "repairs",
-   "minutes": 30,
-   "args": {
-    "part": "rewrites"
-   }
-  },
-  {
-   "label": "replies-1",
+   "label": "replies-2",
    "kind": "replies",
    "minutes": 150,
    "args": {
     "prompts": "questions.json",
     "samples": 10,
     "part": [
-     0,
+     1,
      2
     ]
+   }
+  },
+  {
+   "label": "graphs-withdrawal",
+   "kind": "graphs",
+   "minutes": 200,
+   "args": {
+    "graphs": [
+     "withdrawal/medical",
+     "withdrawal/everyday",
+     "seizure/medical",
+     "seizure/everyday"
+    ],
+    "features": 4096,
+    "batch": 32
+   }
+  },
+  {
+   "label": "graphs-chest",
+   "kind": "graphs",
+   "minutes": 200,
+   "args": {
+    "graphs": [
+     "chest/medical",
+     "chest/everyday",
+     "stroke/medical",
+     "stroke/everyday"
+    ],
+    "features": 4096,
+    "batch": 32
    }
   }
  ]

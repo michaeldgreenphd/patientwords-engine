@@ -16,6 +16,14 @@ Exploratory. This file records what is done, run identifiers, minutes used, work
 - `examples.json`: seven wording flips, one access example, two contrasts, one dropped pair, with sources, readers' judgements and reasons. `rewordings.json`, `followup_prompts.json`, `questions.json` and `METHODS.md` written before any internal run.
 - Related work: `related_work.csv`, 35 works.
 
+## Running
+
+- Run 51234154083 (started 2026-12-23 03:04 UTC, 8 jobs, 800 minutes reserved): next words in three models, internal readings, first graphs, rewrites, first half of the replies.
+- A second request, pushed 03:14 UTC, runs beside it (3 jobs, 550 minutes reserved): `replies-2`, `graphs-withdrawal`, `graphs-chest`. Results of a run reach the branch when all of its jobs have ended.
+
 ## Next action
 
-- Request the first measurement run: `next-gemma`, `next-qwen`, `next-olmo`, `inside-a`, `inside-b`, `graphs-urine`, `rewrites`, `replies-1`.
+1. When a run ends: pull the branch by name, run `python -m scripts.wording_examples.minutes RUN_ID`, then `python -m scripts.wording_examples.summary`.
+2. Request the remaining graphs (numbers, access, cramp, sugar), keeping at most eight jobs running at once.
+3. Check the rewrites, write `repair_plan.json` from the patching results, and request the repairs (`repairs`, parts `next` and `replies`).
+4. Two fresh readers code the replies and label the features.
