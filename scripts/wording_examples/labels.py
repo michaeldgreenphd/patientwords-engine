@@ -11,6 +11,7 @@ from __future__ import annotations
 import gzip
 import io
 import json
+import re
 import sys
 import time
 import urllib.request
@@ -20,8 +21,10 @@ from pathlib import Path
 
 from . import Row, read, write
 
-BASE = "https://neuronpedia-datasets.s3.us-east-1.amazonaws.com/v1/gemma-2-2b"
+STORE = "https://neuronpedia-datasets.s3.us-east-1.amazonaws.com"
+BASE = f"{STORE}/v1/gemma-2-2b"
 PAGE = "https://www.neuronpedia.org/gemma-2-2b"
+SIZE = 16384  # Features in each of these sets.
 TEXTS, BEFORE, AFTER = 8, 14, 6
 
 
@@ -30,8 +33,9 @@ def lines(address: str) -> list[Row]:
         try:
             with urllib.request.urlopen(address, timeout=60) as answer:
                 raw = answer.read()
-            with gzip.open(io.BytesIO(raw), "rt", encoding="utf-8") as stream:
-                return [json.loads(line) for line in stream]
+            if raw[:2] == b"\x1f\x8b":  # A few files in the export are not compressed.
+                raw = gzip.GzipFile(fileobj=io.BytesIO(raw)).read()
+            return [json.loads(line) for line in raw.decode("utf-8").split("\n") if line.strip()]
         except OSError:
             if attempt == 3:
                 raise
@@ -48,13 +52,20 @@ def excerpt(row: Row) -> Row:
     return dict(value=round(float(row["maxValue"]), 2), text="".join(word[max(0, peak - BEFORE):peak + AFTER]).strip())
 
 
+def batches(name: str, kind: str) -> dict[int, str]:
+    """The numbered files of one set, as the store lists them. Sets differ in how many files they are cut into."""
+    with urllib.request.urlopen(f"{STORE}/?list-type=2&max-keys=1000&prefix=v1/gemma-2-2b/{name}/{kind}/batch-", timeout=60) as answer:
+        keys = re.findall(r"<Key>([^<]*/batch-(\d+)\.jsonl(?:\.gz)?)</Key>", answer.read().decode())
+    if not keys:
+        raise ValueError(f"No {kind} files for {name}")
+    return {int(number): f"{STORE}/{key}" for key, number in keys}
+
+
 def files(name: str, wanted: list[int]) -> tuple[list[str], list[str]]:
-    """Residual sets hold 1,024 features per activation file and unsorted explanations; transcoder sets are sorted."""
-    if "transcoder" in name:
-        return ([f"{BASE}/{name}/explanations/batch-{i}.jsonl.gz" for i in sorted({f // 128 for f in wanted})],
-                [f"{BASE}/{name}/activations/batch-{i}.jsonl.gz" for i in sorted({f // 256 for f in wanted})])
-    return ([f"{BASE}/{name}/explanations/batch-{i}.jsonl.gz" for i in range(17)],
-            [f"{BASE}/{name}/activations/batch-{i}.jsonl.gz" for i in sorted({f // 1024 for f in wanted})])
+    """The files that hold these features. All description files are read, because some sets are not sorted."""
+    described, shown = batches(name, "explanations"), batches(name, "activations")
+    size = SIZE // (max(shown) + 1)
+    return list(described.values()), [shown[i] for i in sorted({f // size for f in wanted})]
 
 
 def gather(name: str, wanted: list[int]) -> dict[str, Row]:
