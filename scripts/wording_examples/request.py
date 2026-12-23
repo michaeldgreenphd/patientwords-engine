@@ -49,13 +49,22 @@ def jobs(config: Row) -> list[Row]:
     return items
 
 
+def earlier(config: Row) -> list[str]:
+    """Runs whose finished jobs are to be saved now, before the whole run has ended."""
+    runs = [str(r) for r in config.get("collect_from", [])]
+    if not all(re.fullmatch(r"[0-9]{5,20}", r) for r in runs):
+        raise ValueError("A run is named by its number")
+    return runs
+
+
 def emit(path: Path) -> None:
     if os.environ.get("GITHUB_REF_NAME") != BRANCH or os.environ.get("GITHUB_RUN_ATTEMPT") != "1":
         raise ValueError("Expected a first attempt on the exploratory branch")
-    items = jobs(read(REQUEST))
+    config = read(REQUEST)
+    items, runs = jobs(config), earlier(config)
     matrix = [dict(label=i["label"], kind=i["kind"], minutes=i["minutes"]) for i in items]
     with path.open("a", encoding="utf-8") as stream:
-        stream.write(f"matrix={json.dumps(matrix)}\ncount={len(matrix)}\n")
+        stream.write(f"matrix={json.dumps(matrix)}\ncount={len(matrix)}\nearlier={' '.join(runs)}\n")
     print("jobs", len(matrix), "minutes used before", used(), "reserved", sum(i["minutes"] for i in items))
 
 

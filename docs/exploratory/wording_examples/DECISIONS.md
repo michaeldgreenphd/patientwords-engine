@@ -20,3 +20,7 @@ Exploratory. Newest last. Each entry gives the choice and the reason.
 16. 2026-12-23. **An extra patching site.** The words after the term are patched too, because an earlier run that patched only the last piece of a term missed effects.
 17. 2026-12-23. **One target per attribution graph.** Each graph explains one contrast, care word minus other word, instead of the default ten leading words, so that medical and everyday graphs answer the same question.
 18. 2026-12-23. **Overlapping runs.** Results reach the branch when every job of a run has ended, so short jobs waited for long ones. Runs may now overlap. The limit of eight jobs at once is checked by hand before each request, and the ledger still counts every job.
+
+## 19. Finished jobs are saved before their run ends (2026-12-23)
+
+A run commits its results when all of its jobs have ended, and this session cannot download job files directly. The workflow gained a `gather` job: a request can name earlier runs in `collect_from`, and the job commits the files that those runs have already finished. The files are the same ones that the run commits at its end.

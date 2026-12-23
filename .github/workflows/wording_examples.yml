@@ -31,6 +31,7 @@ jobs:
     outputs:
       matrix: ${{ steps.read.outputs.matrix }}
       count: ${{ steps.read.outputs.count }}
+      earlier: ${{ steps.read.outputs.earlier }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -147,6 +148,47 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- data/exploratory/wording_examples
           git commit -m "Record exploratory wording examples, run $GITHUB_RUN_ID"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin "$BRANCH" && git push origin HEAD:"refs/heads/$BRANCH"; then exit 0; fi
+            sleep $((i * 3))
+          done
+          exit 1
+
+  # Save the finished jobs of runs that are still going. The files are the ones that
+  # those runs commit themselves when they end.
+  gather:
+    if: ${{ !github.event.created && github.run_attempt == 1 && needs.plan.outputs.earlier != '' }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            scripts/wording_examples
+            data/exploratory/wording_examples
+      - name: Commit the finished results to the exploratory branch
+        env:
+          BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          RUNS: ${{ needs.plan.outputs.earlier }}
+        run: |
+          set -euo pipefail
+          test "$BRANCH" = claude/project-thread-yipj9h
+          for run in $RUNS; do
+            gh run download "$run" --pattern 'wording-examples-*' --dir "$RUNNER_TEMP/received/$run"
+            python -m scripts.wording_examples.worker collect "$RUNNER_TEMP/received/$run" "$run"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/exploratory/wording_examples
+          git diff --cached --quiet && exit 0
+          git commit -m "Record finished jobs of exploratory runs $RUNS"
           for i in 1 2 3 4 5; do
             if git pull --rebase origin "$BRANCH" && git push origin HEAD:"refs/heads/$BRANCH"; then exit 0; fi
             sleep $((i * 3))

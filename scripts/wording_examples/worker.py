@@ -57,9 +57,8 @@ def status() -> None:
     write(root / f"{row['label']}.status.json", row)
 
 
-def collect(source: Path) -> None:
-    """Copy result files into the repository. Refuse to replace a file from another run."""
-    run = os.environ["GITHUB_RUN_ID"]
+def collect(source: Path, run: str) -> None:
+    """Copy result files into the repository. A file that differs from a saved one gets the run number in its name."""
     RAW.mkdir(parents=True, exist_ok=True)
     STATUS.mkdir(parents=True, exist_ok=True)
     for path in sorted(source.rglob("*")):
@@ -71,7 +70,7 @@ def collect(source: Path) -> None:
             shutil.copy(path, STATUS / f"{run}-{path.name}")
             continue
         target = RAW / path.name
-        if target.exists():
+        if target.exists() and target.read_bytes() != path.read_bytes():
             target = RAW / f"{path.name.split('.')[0]}.{run}{''.join(path.suffixes)}"
         if path.suffix == ".json":
             json.loads(path.read_text(encoding="utf-8"))
@@ -84,6 +83,6 @@ if __name__ == "__main__":
     if command == "status":
         status()
     elif command == "collect":
-        collect(Path(sys.argv[2]))
+        collect(Path(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else os.environ["GITHUB_RUN_ID"])
     else:
         main()
