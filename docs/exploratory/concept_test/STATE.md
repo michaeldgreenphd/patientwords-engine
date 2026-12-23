@@ -19,4 +19,4 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 
 ## Jobs and next action
 
-Runs 51442782574 and 51444093595 used 12 + 70 = 82 of 3,000 minutes. No failures. Next run all six reply conditions for each original question.
+Stage 2 requested. 82 of 3,000 minutes settled, at most 1,084 pending. Next record the run ID, verify 54 batches of 11 replies, then freeze a shuffled, text-only deck for two readers.
