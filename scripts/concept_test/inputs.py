@@ -53,7 +53,9 @@ def items(group: str) -> dict[str, Row]:
     if group == "examples":
         rows = examples()
     elif group == "wordings":
-        rows = read(DATA / "wordings.json")["rows"]
+        from .sources import checked_rows
+
+        rows = checked_rows()
     else:
         raise ValueError("Unknown input group")
     keyed = {r["id"]: r for r in rows}

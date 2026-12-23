@@ -40,6 +40,8 @@ def archives() -> Iterator[tuple[Path, Row]]:
                     or payload["request_sha256"] != receipt["request_sha256"]
                     or payload["pins_sha256"] != digest(DATA / "pins.json")):
                 raise ValueError(f"Inconsistent record {path}")
+            if job["group"] == "wordings" and payload["wordings_sha256"] != digest(DATA / "wordings.json"):
+                raise ValueError("Wording inventory mismatch")
             if payload["rows"]:
                 model = payload["model"]
                 if (model["model"] != job["model"] or model["precision"] != "float32"

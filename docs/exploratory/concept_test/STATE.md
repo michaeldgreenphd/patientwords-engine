@@ -20,7 +20,8 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 - Exported Stage 0 and 1 tables, 324 and 5,292 rows, plus nine figure files. Native leaders match PR #219 on 27/27 Gemma and 27/27 Qwen prompts. All 702 ordered base lens top eights match. An independent CSV calculation reproduces the decision, all 46 local tests pass, and the table rebuild passes --through 1 --check.
 - Started [the handoff](HANDOFF.md) with protocol choices, data dictionary, calibration and historical agreement. All 11 interim files rebuilt exactly and all local Markdown links resolved.
 - Added the 18 model–example counts, per-case checks, cache and protection diagnostics, and a separate check for same-seed recoveries on which both readers agree. All 46 checks and repo-wide lint passed. The 11 interim outputs still match.
+- 2026-12-23 22:20 UTC. Found the source file at [7c1a4354](https://github.com/michaeldgreenphd/patientwords-engine/commit/7c1a435483d1f7f93cd7864f81aabc0bd98c0933). Verified its Git blob and SHA-256. Checked 33 records, froze all 15 sourced phrases across five families, including three exact repeats and four disputed meanings. No effect filter. The 18 adapted rows remain in the original. See the handoff for article and G6PD handling. All 48 tests pass. No Stage 3 job requested yet.
 
 ## Jobs and next action
 
-Stage 2 replies [run 51447001769](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51447001769) in progress. 82 of 3,000 minutes settled, at most 1,084 pending. Verify 54 batches of 11 before shuffling for two readers. Recheck the source branch before Stage 3.
+Stage 2 replies [run 51447001769](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51447001769) in progress. 82 of 3,000 minutes settled, at most 1,084 pending. Next verify all 54 batches, then run both readers. Stage 3 is frozen at 7c1a4354 and awaits the Stage 2 results.

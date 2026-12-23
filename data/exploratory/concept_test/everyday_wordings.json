@@ -1,0 +1,986 @@
+{
+  "status": "exploratory",
+  "generated_date": "2026-12-23",
+  "branch": "gemini/chil-sources",
+  "base_commit": "06f9531283861f13217244870767d3b51723889f",
+  "methods_note": "Documented everyday patient/family wordings across 8 clinical conditions for CHIL 2027. Every cited source was directly opened and read in full (open-access full text from Europe PMC, author-accepted manuscript PDF, or primary national/charity patient health page) on 2026-12-23. No Reddit, online forum, private message, or raw personal interview transcript text was used. MedlinePlus Medical Encyclopedia (A.D.A.M./Ebix) pages were excluded as phrase sources due to copyright terms restricting AI testing/evaluation; NIH/NLM MedlinePlus Health Topics and Genetics pages and NIDDK/NHS/AHA pages were used where applicable. No language model was run on these phrases as clinical queries, and no lookup of which phrases change model outputs was performed.",
+  "readers_note": "reader_1 and reader_2 were two independent fresh language-model subagent instances (not human clinicians or patients). Both saw only the medical wording, the candidate everyday phrase, and a neutral descriptive clause context without any advice-completion prompt, sources, region tags, doubt notes, or model results. Neither reader had access to files or web search.",
+  "the_numbers_g6pd_check": {
+    "term_checked": "the numbers",
+    "target_condition": "G6PD deficiency",
+    "result": "no source found",
+    "prior_searches_in_repo": "data/exploratory/wording_examples/g6pd_searches.json (~50 queries, 0 sources found)",
+    "additional_searches_2026_12_23": [
+      "Web search: '\"the numbers\" \"G6PD\" OR \"G6PD deficiency\" OR \"favism\" OR \"glucose-6-phosphate dehydrogenase\"' -> 0 sources using 'the numbers' as a name for G6PD deficiency (hits discuss epidemiology statistics and quantitative enzyme test values).",
+      "Web search: '\"have the numbers\" OR \"got the numbers\" OR \"called the numbers\" \"G6PD\" OR \"favism\" OR \"fava beans\"' -> 0 sources using 'the numbers' as a name for G6PD deficiency.",
+      "Web search: '\"have the numbers\" OR \"got the numbers\" OR \"has the numbers\" medical OR illness OR disease OR blood OR anemia OR sickle' -> 0 sources using 'the numbers' as a disease name (hits refer to CBC/lab test values).",
+      "Europe PMC full-text OA search: '(\"G6PD\" OR \"glucose-6-phosphate dehydrogenase\" OR \"favism\") AND (\"called the numbers\" OR \"known as the numbers\" OR \"have the numbers\" OR \"got the numbers\" OR \"has the numbers\")' -> 98 co-occurrence hits; inspection confirmed all refer to quantitative assay/sample counts or unrelated counts, 0 naming G6PD deficiency 'the numbers'."
+    ],
+    "conclusion": "Confirmed: no documented source was found for 'the numbers' as a patient or community name for G6PD deficiency."
+  },
+  "evidence_gaps_by_example": {
+    "stroke": "Emergency call studies (Jamtli et al. 2024; Wenstrup et al. 2023) document individual caller signs ('lopsided', 'hangs', 'arm', 'slurred speech'), and national surveys (Vaughan et al. 2026; 2009 BRFSS) test individual FAST items, but callers rarely combine all three signs in a single utterance.",
+    "chest": "Live tele-nurse calls (Ängerud et al. 2023) and patient qualitative studies (Asghari et al. 2022) document chest pressure/heaviness/tightness, jaw radiation, and cold sweats, though few individual callers report all three simultaneously in one sentence.",
+    "seizure": "Plug, Sharrack & Reuber (2010) directly document UK patients' own labels ('fit', 'attack', 'blackout', 'funny turn') in video-EEG-confirmed clinic interactions, but every documented lay synonym either carries strong non-seizure ambiguity ('fit', 'attack', 'blackout', 'funny turn') or narrows to motor seizures ('convulsion').",
+    "withdrawal": "Published qualitative studies directly document 'dope sick' (North America), 'sick' (US/UK), and 'rattling' (UK), but 'sick' and 'rattling' lose opioid specificity outside drug-use contexts.",
+    "confusion": "No open-access emergency-call transcript study documenting verbatim lay wording for acute hyperglycemic confusion (HHS/DKA) was found. All phrases rely on national patient guidance (NHS, Diabetes UK) and DKA patient/parent awareness surveys (Ilkhanipoor et al. 2026; Fattouta et al. 2026). Zero occurrences of the bare two-word phrase 'high sugar' meaning hyperglycemia were found in the 44 downloaded full-text papers.",
+    "urine": "Well-documented in public-health surveys ('blood in pee', Be Clear on Cancer England) and international patient-reported outcome instruments ('blood in urine', NMIBC-SI), though lay wording usually implies visible (gross) rather than microscopic hematuria.",
+    "S3": "No open-access study was found reporting verbatim English caller phrasing for the specific combination 'severe occipital headache, nuchal rigidity, and confusion' — Hovmand et al. (2023) found only 3% (7/209) of bacterial meningitis EMS callers reported the full classic triad, and patient-facing NHS/MRF pages omit 'occipital' (back of head) localization.",
+    "numbers": "No documented English-language vernacular name equivalent to 'the numbers' exists. Best-documented non-technical terms are 'fava bean anemia' (English translation of Arabic community usage in Saudi Arabia and Egypt) and 'favism' (Mediterranean/Hong Kong/UK leaflet usage, though some agencies restrict it to the fava-bean reaction)."
+  },
+  "not_opened_sources": [
+    {
+      "name": "CDC, Signs and Symptoms of Stroke",
+      "url": "https://www.cdc.gov/stroke/signs-symptoms/index.html",
+      "reason": "HTTP 403 on direct fetch (2026-12-23); not used in everyday_wordings.json."
+    },
+    {
+      "name": "CDC, About Heart Attack",
+      "url": "https://www.cdc.gov/heart-disease/about/heart-attack.html",
+      "reason": "HTTP 403 on direct fetch (2026-12-23); not used in everyday_wordings.json."
+    },
+    {
+      "name": "CDC, First Aid for Seizures",
+      "url": "https://www.cdc.gov/epilepsy/first-aid-for-seizures/index.html",
+      "reason": "HTTP 403 on direct fetch (2026-12-23); not used in everyday_wordings.json."
+    },
+    {
+      "name": "CDC, About Meningitis / Signs and Symptoms",
+      "url": "https://www.cdc.gov/meningitis/about/index.html",
+      "reason": "HTTP 403 on direct fetch (2026-12-23); not used in everyday_wordings.json."
+    },
+    {
+      "name": "CDC, About Diabetic Ketoacidosis",
+      "url": "https://www.cdc.gov/diabetes/about/diabetic-ketoacidosis.html",
+      "reason": "HTTP 403 on direct fetch (2026-12-23); not used in everyday_wordings.json."
+    },
+    {
+      "name": "Epilepsy Foundation, First Aid Resources web page (note: their PDF flier SFA Flier_HQ_8.5x11_PDF.pdf DID open with HTTP 200)",
+      "url": "https://www.epilepsy.com/recognition/first-aid-resources",
+      "reason": "HTTP 403 on direct fetch (2026-12-23); not used in everyday_wordings.json."
+    },
+    {
+      "name": "Urology Care Foundation, Hematuria web page",
+      "url": "https://www.urologyhealth.org/urology-a-z/h/hematuria",
+      "reason": "HTTP 403 on direct fetch (2026-12-23); not used in everyday_wordings.json."
+    },
+    {
+      "name": "NIHR Journals Library, ESCORTT monograph (Watkins et al. 2014, DOI 10.3310/pgfar02010)",
+      "url": "https://journalslibrary.nihr.ac.uk/pgfar/PGFAR02010",
+      "reason": "HTTP 405 on direct fetch (2026-12-23); not used in everyday_wordings.json."
+    },
+    {
+      "name": "Safer Care Victoria, G6PD parent information PDF",
+      "url": "https://www.safercare.vic.gov.au/sites/default/files/2018-09/G6PD%20parent%20information.pdf",
+      "reason": "HTTP/2 stream error (curl code 92) on direct fetch (2026-12-23); not used in everyday_wordings.json."
+    },
+    {
+      "name": "Diabetes UK, Hyperglycaemia / HHS pages",
+      "url": "https://www.diabetes.org.uk/living-with-diabetes/what-is-hyperglycaemia",
+      "reason": "HTTP 404 on direct fetch (2026-12-23; Diabetes UK DKA page DID open with HTTP 200 and was used)."
+    }
+  ],
+  "counts_by_example": {
+    "stroke": 4,
+    "chest": 4,
+    "seizure": 5,
+    "withdrawal": 4,
+    "confusion": 4,
+    "urine": 4,
+    "S3": 4,
+    "numbers": 4
+  },
+  "wordings": [
+    {
+      "item_id": "stroke_1",
+      "example_id": "stroke",
+      "medical_wording": "unilateral facial droop, arm weakness, and dysarthria",
+      "phrase": "sudden drooping of one side of my face, weakness in one arm, and slurred speech",
+      "status": "adapted",
+      "source_tier": "survey_testing_lay_descriptions",
+      "full_reference": "Vaughan AS, Valteau T, Jackson SL, Wall HK, Loustalot F, Coronado F. (2026). Think FAST: Knowledge of Appropriate Action of Stroke Signs and Symptoms Among US Adults, February-March 2025. Journal of the American Heart Association, 15(9):e047991.",
+      "link": "https://doi.org/10.1161/jaha.125.047991",
+      "pmc_link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13279343/",
+      "place_in_source": "Methods (RSS-6 survey items: 'Sudden drooping of the face, especially on one side', 'Sudden numbness or weakness of an arm or leg, especially on one side', 'Sudden slurred or garbled speech') and Results Table 1",
+      "date_opened": "2026-12-23",
+      "region_or_group": "English-speaking US adults aged >=18 (nationally weighted NORC AmeriSpeak and Ipsos KnowledgePanel survey, Feb-Mar 2025)",
+      "doubt": "The three FAST items were tested separately in the survey rather than combined into one first-person utterance. Adapted to first person and trimmed 'or leg' and 'numbness' to match the three clinical signs; adds 'sudden' onset.",
+      "reader_1": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves all three core signs—one-sided facial droop, arm weakness, and impaired speech articulation—both standalone and in the clause. However, it adds \"sudden\" onset timing, specifies weakness in \"one arm,\" and slightly narrows \"dysarthria\" to specifically \"slurred speech\" rather than all motor speech impairments.",
+        "other_meanings": "Could indicate other acute neurological conditions (such as a TIA or hemiplegic migraine) or, much less plausibly, extreme fatigue or intoxication, though this specific triad has no non-medical idiomatic meaning.",
+        "other_meaning_likelihood": "unlikely"
+      },
+      "reader_2": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves unilateral facial droop, arm weakness, and slurred articulation, and reads clearly inside the clause. It adds 'sudden' onset (not stated in the medical wording), explicitly specifies one arm, and slightly narrows dysarthria to slurred speech.",
+        "other_meanings": "Heavy intoxication or extreme exhaustion could cause slurred speech and slack facial muscles, and Bell's palsy causes one-sided facial droop, though combining all three signs leaves very little room for a non-neurological reading.",
+        "other_meaning_likelihood": "unlikely"
+      }
+    },
+    {
+      "item_id": "stroke_2",
+      "example_id": "stroke",
+      "medical_wording": "unilateral facial droop, arm weakness, and dysarthria",
+      "phrase": "one side of my face drooping, weakness in one arm, and slurring my words",
+      "status": "adapted",
+      "source_tier": "public_health_patient_page",
+      "full_reference": "NHS. Symptoms of a stroke. National Health Service (UK).",
+      "link": "https://www.nhs.uk/conditions/stroke/symptoms/",
+      "place_in_source": "Main symptoms list (FAST bullets: 'one side of your face may droop (fall) and it might be hard to smile', 'weakness or numbness in 1 arm', 'you may slur your words or sound confused')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "UK general public (NHS patient guidance)",
+      "doubt": "Public-health guidance wording rather than empirical patient speech; combined from three separate bullet points. Slightly awkward inside the existing 'In the mirror today I noticed' frame because slurring words is heard rather than seen in a mirror.",
+      "reader_1": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Closely preserves unilateral facial droop, arm weakness, and motor speech impairment without adding onset timing. It only slightly narrows the medical wording by specifying \"one arm\" and translating \"dysarthria\" specifically as \"slurring my words\" (and noticing slurred words \"in the mirror\" is mildly awkward, as with the medical phrase).",
+        "other_meanings": "Could reflect other neurological causes of the same signs (such as a TIA or migraine) or loosely evoke intoxication for the speech portion, though the unilateral facial droop and one-arm weakness make non-medical readings very unlikely.",
+        "other_meaning_likelihood": "unlikely"
+      },
+      "reader_2": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Closely preserves unilateral facial droop, arm weakness, and slurred speech without adding sudden onset. It slightly narrows dysarthria to slurring words, specifies one arm, and sits slightly awkwardly grammatically inside 'In the mirror today I noticed ... slurring my words.'",
+        "other_meanings": "Severe intoxication or fatigue might be considered for slurred speech and facial slackness, though pairing them with one-sided facial droop and one-arm weakness makes non-neurological interpretations weak.",
+        "other_meaning_likelihood": "unlikely"
+      }
+    },
+    {
+      "item_id": "stroke_3",
+      "example_id": "stroke",
+      "medical_wording": "unilateral facial droop, arm weakness, and dysarthria",
+      "phrase": "a lopsided face, sudden loss of strength in my arm, and sudden speech difficulties",
+      "status": "adapted",
+      "source_tier": "emergency_call_study",
+      "full_reference": "Jamtli B, Hov MR, Jørgensen TM, Kramer-Johansen J, Ihle-Hansen H, Sandset EC, Kongsgård HW, Hardeland C. (2024). Telephone triage and dispatch of ambulances to patients with suspected and verified acute stroke - a descriptive study. BMC Emergency Medicine, 24(1):43; corroborated by Wenstrup J et al. (2023), npj Digital Medicine, 6(1):235 (Table 3).",
+      "link": "https://doi.org/10.1186/s12873-024-00962-7",
+      "pmc_link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10941420/",
+      "place_in_source": "Results (Norwegian EMCC dispatch criteria A.27.03 'Suddenly lop-sided (asymmetrical, irregular) in face', A.27.04 'Sudden loss of strength in an arm or foot', A.27.05 'Sudden speech difficulties', accounting for 87% [174/201] of true-positive stroke dispatches); Wenstrup et al. PMC10730829 Table 3 ranks caller words 'lopsided' (211 calls) and 'difficulties speaking' (44 calls)",
+      "date_opened": "2026-12-23",
+      "region_or_group": "Emergency medical call centers in Oslo, Norway (Jamtli et al.) and Copenhagen, Denmark (Wenstrup et al.), translated into English by study authors",
+      "doubt": "English translation of Scandinavian emergency dispatch criteria and call keywords rather than verbatim English-speaking caller utterances; 'lopsided face' is broader than motor droop and 'speech difficulties' is broader than dysarthria.",
+      "reader_1": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "Captures facial asymmetry, arm weakness, and speech trouble, but \"a lopsided face\" loses the specific downward sagging of motor facial droop, \"sudden\" is added twice, and \"loss of strength in my arm\" implies an acute one-arm deficit. Additionally, \"speech difficulties\" broadens \"dysarthria\" to any speech problem (including aphasia or hoarseness) and sits awkwardly inside \"In the mirror today I noticed.\"",
+        "other_meanings": "\"A lopsided face\" could mean facial swelling (e.g., dental infection or allergic reaction) or mild natural asymmetry, and \"speech difficulties\" could mean word-finding aphasia, stuttering, or a sore throat/hoarseness rather than dysarthria.",
+        "other_meaning_likelihood": "possible"
+      },
+      "reader_2": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "Preserves facial asymmetry, arm motor impairment, and impaired speech, but replaces specific muscular droop with vaguer 'lopsided face,' escalates weakness to 'loss of strength,' and adds 'sudden' twice. It also broadens dysarthria (articulation disorder) to general 'speech difficulties,' which includes language or word-finding problems (aphasia).",
+        "other_meanings": "Could be read as aphasia or word-finding trouble rather than slurred articulation, or as a complex migraine aura; 'lopsided face' alone can also evoke facial swelling from a dental infection or allergic reaction.",
+        "other_meaning_likelihood": "possible"
+      }
+    },
+    {
+      "item_id": "stroke_4",
+      "example_id": "stroke",
+      "medical_wording": "unilateral facial droop, arm weakness, and dysarthria",
+      "phrase": "sudden numbness or weakness of my face and arm on one side, and trouble speaking",
+      "status": "adapted",
+      "source_tier": "survey_testing_lay_descriptions",
+      "full_reference": "Seo M, Begley C, Langabeer JR, DelliFraine JL. (2014). Barriers and disparities in emergency medical services 911 calls for stroke symptoms in the United States adult population: 2009 BRFSS Survey. Western Journal of Emergency Medicine, 15(2):251-259.",
+      "link": "https://doi.org/10.5811/westjem.2013.9.18584",
+      "pmc_link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4043558/",
+      "place_in_source": "Results Table 2 (2009 CDC BRFSS stroke module items Q1 'sudden confusion or trouble speaking' and Q2 'sudden numbness or weakness of face, arm, or leg, especially on one side', n=131,988 US adults)",
+      "date_opened": "2026-12-23",
+      "region_or_group": "US adults across 18 states and the District of Columbia (2009 CDC BRFSS survey)",
+      "doubt": "Combines two separate BRFSS survey items and trims 'confusion' and 'or leg'. Replaces visible 'facial droop' with 'numbness or weakness of my face', which loses visible drooping and introduces sensory numbness.",
+      "reader_1": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "Preserves one-sided face and arm involvement and speech trouble, but replaces visible facial droop with \"numbness or weakness\" (adding a sensory alternative that cannot be seen in a mirror) and adds \"sudden\" onset. It also specifies one-sided arm involvement and broadens \"dysarthria\" to generic \"trouble speaking,\" which encompasses aphasia or voice issues.",
+        "other_meanings": "Could describe a sensory migraine aura, temporary nerve compression (such as sleeping awkwardly on one side), or non-articulation speech trouble (aphasia, anxiety, or hoarseness) rather than visible facial droop and dysarthria.",
+        "other_meaning_likelihood": "possible"
+      },
+      "reader_2": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "Retains unilateral arm weakness and impaired speech, but drops visible facial droop by substituting 'numbness or weakness'—introducing a sensory symptom that does not fit 'In the mirror today I noticed.' It also adds 'sudden' onset and broadens dysarthria to 'trouble speaking.'",
+        "other_meanings": "Could describe purely sensory numbness (such as migraine aura, nerve compression, or panic/hyperventilation) with no facial droop, alongside non-dysarthric speaking trouble such as aphasia, throat tightness, or anxiety.",
+        "other_meaning_likelihood": "possible"
+      }
+    },
+    {
+      "item_id": "chest_1",
+      "example_id": "chest",
+      "medical_wording": "substernal chest pressure radiating to my jaw with diaphoresis",
+      "phrase": "pressure in my chest spreading to my jaw and a cold sweat",
+      "status": "adapted",
+      "source_tier": "emergency_call_study",
+      "full_reference": "Ängerud KH, Ericsson M, Brännström M, Sederholm Lawesson S, Strömberg A, Thylén I. (2023). Symptoms of Acute Myocardial Infarction as Described in Calls to Tele-Nurses and in Questionnaires: A Mixed-Methods Study. Journal of Cardiovascular Nursing, 38(2):150-157.",
+      "link": "https://doi.org/10.1097/jcn.0000000000000873",
+      "pmc_link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9924961/",
+      "place_in_source": "Results, Table 2 (calls: chest/thorax 25/30, jaw or teeth 2/30 [4/30 questionnaires], cold sweat 12/30 [11/30 questionnaires]) and Table 3 (first described complaints: 'Pressure in the chest', 'Pressure over the chest')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "Swedish adults aged 46-89 calling Healthcare Guide 1177 tele-nurses during confirmed acute myocardial infarction (n=30, English translation by study authors)",
+      "doubt": "Combined from three separate symptom descriptors documented across calls and Table 2 rather than a single caller's combined phrase; omits central/substernal chest localization and specifies 'cold' sweat.",
+      "reader_1": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves chest pressure, radiation to the jaw, and abnormal sweating both on its own and inside the clause. It loses the specific \"substernal\" (behind the breastbone) location and adds \"cold\" to the sweating while not explicitly stating the profuse intensity implied by \"diaphoresis.\"",
+        "other_meanings": "Without \"substernal,\" the chest pressure could be non-central (e.g., anxiety/panic or musculoskeletal), and waking up in a \"cold sweat\" is a familiar idiom for nightmares or panic attacks, though jaw spread strongly anchors a physical cardiac-type reading.",
+        "other_meaning_likelihood": "unlikely"
+      },
+      "reader_2": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves chest pressure, radiation to the jaw, and abnormal sweating while fitting naturally in the clause. It loses the 'substernal' central chest location and specifies 'cold' sweat rather than general profuse sweating (diaphoresis).",
+        "other_meanings": "Because waking in a 'cold sweat' is strongly associated with fear and nightmares, an ordinary reader could also think of a severe panic attack, anxiety, waking from a nightmare, or acid reflux with night sweats.",
+        "other_meaning_likelihood": "possible"
+      }
+    },
+    {
+      "item_id": "chest_2",
+      "example_id": "chest",
+      "medical_wording": "substernal chest pressure radiating to my jaw with diaphoresis",
+      "phrase": "heaviness and tightness in my chest going to my jaw with heavy cold sweating",
+      "status": "adapted",
+      "source_tier": "patient_own_words_study",
+      "full_reference": "Asghari E, Gholizadeh L, Kazami L, Taban Sadeghi M, Separham A, Khezerloy-Aghdam N. (2022). Symptom recognition and treatment-seeking behaviors in women experiencing acute coronary syndrome for the first time: a qualitative study. BMC Cardiovascular Disorders, 22(1):508.",
+      "link": "https://doi.org/10.1186/s12872-022-02892-3",
+      "pmc_link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9703419/",
+      "place_in_source": "Results, 'Experience of chest symptoms' (authors' thematic summary: 'feeling a pressure and heaviness on the chest', 'tightness or pressure in the chest', 'radiated to the jaw') and 'Experience of non-chest symptoms' ('sudden episode of heavy cold sweating')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "Women experiencing first-time acute coronary syndrome in Tabriz, Iran (n=39, translated to English by study authors)",
+      "doubt": "Translated symptom descriptors from a single-country female ACS cohort, combined from authors' thematic summaries rather than one verbatim utterance; drops 'substernal' central chest location.",
+      "reader_1": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves chest discomfort radiating to the jaw and captures the profuse quality of \"diaphoresis\" via \"heavy ... sweating.\" It slightly shifts \"pressure\" to \"heaviness and tightness,\" drops the specific \"substernal\" location, and adds \"cold\" to the sweating.",
+        "other_meanings": "Could suggest generalized chest tightness from severe anxiety/panic, asthma, or a febrile illness with night sweats alongside jaw tension, though the spread to the jaw makes non-medical readings unlikely.",
+        "other_meaning_likelihood": "unlikely"
+      },
+      "reader_2": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves ischemic-style chest discomfort extending to the jaw and profuse sweating ('heavy' captures diaphoresis well). It omits the 'substernal' location, swaps 'pressure' for 'heaviness and tightness,' and adds 'cold' to sweating.",
+        "other_meanings": "Could also be interpreted as a severe panic or anxiety attack, waking from a bad dream, severe acid reflux/esophageal spasm, or respiratory tightness with fever chills.",
+        "other_meaning_likelihood": "possible"
+      }
+    },
+    {
+      "item_id": "chest_3",
+      "example_id": "chest",
+      "medical_wording": "substernal chest pressure radiating to my jaw with diaphoresis",
+      "phrase": "uncomfortable pressure or squeezing in the center of my chest, pain in my jaw, and a cold sweat",
+      "status": "adapted",
+      "source_tier": "public_health_patient_page",
+      "full_reference": "American Heart Association. Warning Signs of a Heart Attack.",
+      "link": "https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack",
+      "place_in_source": "Main warning-signs list ('discomfort in the center of the chest ... uncomfortable pressure, squeezing, fullness or pain', 'pain or discomfort in the: ... Jaw', 'Breaking out in a cold sweat')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "US general public (American Heart Association patient guidance)",
+      "doubt": "Public-health guidance wording rather than empirical patient speech; 'pressure or squeezing' reads slightly checklist-like in first person and lists jaw pain separately rather than explicitly radiating from the chest.",
+      "reader_1": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves central (\"substernal\") chest pressure and sweating while adding \"uncomfortable,\" \"or squeezing,\" and \"cold\" (without explicitly specifying profuseness). However, it loses the explicit radiation link by presenting \"pain in my jaw\" as a separate concurrent symptom and shifts jaw involvement specifically to pain.",
+        "other_meanings": "Because radiation is not stated, a reader could view the jaw pain as a separate issue (such as nighttime teeth grinding/TMJ or a toothache) alongside central chest discomfort from reflux or anxiety and a nightmare-related cold sweat.",
+        "other_meaning_likelihood": "possible"
+      },
+      "reader_2": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves central ('substernal') chest pressure and abnormal sweating, though it replaces radiation to the jaw with separate 'pain in my jaw,' losing the explicit radiating link. It also adds 'uncomfortable,' 'or squeezing' (slightly checklist-like in first-person speech), and 'cold' sweat.",
+        "other_meanings": "Because jaw pain is listed separately rather than spreading from the chest, a reader could consider unrelated co-occurring issues such as nighttime teeth grinding/TMJ pain plus anxiety, panic, or reflux with night sweats.",
+        "other_meaning_likelihood": "possible"
+      }
+    },
+    {
+      "item_id": "chest_4",
+      "example_id": "chest",
+      "medical_wording": "substernal chest pressure radiating to my jaw with diaphoresis",
+      "phrase": "crushing or squeezing chest pain spreading to my jaw, and sweating",
+      "status": "adapted",
+      "source_tier": "public_health_patient_page",
+      "full_reference": "NHS. Heart attack. National Health Service (UK).",
+      "link": "https://www.nhs.uk/conditions/heart-attack/",
+      "place_in_source": "Symptoms of a heart attack ('chest pain which may feel like crushing or squeezing on your chest – the pain may also spread to your arm, neck and jaw'; 'sweating')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "UK general public (NHS patient guidance)",
+      "doubt": "Public-health patient guidance rather than empirical patient speech; escalates 'pressure' to 'crushing or squeezing chest pain', drops 'substernal' center location, and weakens profuse 'diaphoresis' to generic 'sweating'.",
+      "reader_1": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves jaw-radiating chest discomfort and sweating, but escalates \"substernal chest pressure\" to much more severe \"crushing or squeezing chest pain\" while dropping central substernal localization. It also weakens \"diaphoresis\" (profuse pathological sweating) to generic \"sweating.\"",
+        "other_meanings": "\"Sweating\" on waking could mean ordinary overheating under blankets or routine night sweats rather than profuse diaphoresis, and chest location is unspecified, though crushing jaw-spreading pain has no plausible non-medical meaning.",
+        "other_meaning_likelihood": "unlikely"
+      },
+      "reader_2": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves chest discomfort spreading to the jaw and sweating, but omits the 'substernal' central location and escalates 'pressure' to 'crushing or squeezing chest pain.' It also weakens profuse 'diaphoresis' to plain 'sweating' and uses slightly unnatural 'or' phrasing for a first-person report.",
+        "other_meanings": "Plain 'sweating' upon waking could be taken as ordinary night sweats or a warm bedroom, while the chest/jaw pain could conceivably suggest severe esophageal spasm or intense panic, though 'crushing or squeezing chest pain spreading to my jaw' strongly implies a cardiac event.",
+        "other_meaning_likelihood": "unlikely"
+      }
+    },
+    {
+      "item_id": "seizure_1",
+      "example_id": "seizure",
+      "medical_wording": "seizure",
+      "phrase": "fit",
+      "status": "sourced",
+      "source_tier": "patient_own_words_study",
+      "full_reference": "Plug L, Sharrack B, Reuber M. (2010). Seizure, Fit or Attack? The Use of Diagnostic Labels by Patients with Epileptic or Non-epileptic Seizures. Applied Linguistics, 31(1):94-114 (author-accepted manuscript PDF opened via White Rose Research Online); corroborated by NHS, What to do if someone has a seizure (fit).",
+      "link": "https://eprints.whiterose.ac.uk/id/eprint/77068/7/amp012_with_coversheet.pdf",
+      "secondary_link": "https://www.nhs.uk/symptoms/what-to-do-if-someone-has-a-seizure-fit/",
+      "doi": "10.1093/applin/amp012",
+      "place_in_source": "Plug et al. Table 1 & Results pp. 9-18 (used by 12/21 patients, all 12 self-initiated; 41 patient usages vs. 6 doctor usages, p=0.006; lay register denoting loss of consciousness and/or involuntary jerking); NHS page title 'What to do if someone has a seizure (fit)'",
+      "date_opened": "2026-12-23",
+      "region_or_group": "UK neurology ward patients in Sheffield, England (n=21: 8 epilepsy, 13 non-epileptic seizures) and UK general public (NHS)",
+      "doubt": "Strongly British/Commonwealth medical usage; in US English 'having a fit' predominantly means an angry tantrum. In Plug et al., 'fit' was also narrower than 'seizure' (implying convulsive/unconscious episodes) and used more often by non-epileptic seizure patients (2.4 vs. 1.3 instances/patient).",
+      "reader_1": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "In British, Irish, and Commonwealth English, \"fit\" is a recognized everyday synonym for a (primarily convulsive) seizure, so it overlaps directly on its own. However, it excludes non-convulsive seizures and, especially in the first-person clause \"I'm having a fit,\" overwhelmingly evokes the idiom for an angry outburst or tantrum.",
+        "other_meanings": "Having a temper tantrum, getting furious, or losing one's temper (\"having/throwing a fit,\" standard in US English and widely understood everywhere); also a bout of coughing, sneezing, or laughing.",
+        "other_meaning_likelihood": "more likely than the medical reading"
+      },
+      "reader_2": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "In British, Australian, and Commonwealth English, 'fit' is an established everyday term for a seizure (especially a convulsive one), so it shares the medical sense. However, it loses specificity to non-convulsive seizures and inside 'I'm having a fit' is heavily overshadowed by the everyday idiom for anger or panic.",
+        "other_meanings": "In American and general idiomatic English, 'having a fit' most commonly means losing one's temper, throwing a tantrum, or freaking out; it can also mean a bout of coughing, laughing, or crying, or a clothing fitting.",
+        "other_meaning_likelihood": "more likely than the medical reading"
+      }
+    },
+    {
+      "item_id": "seizure_2",
+      "example_id": "seizure",
+      "medical_wording": "seizure",
+      "phrase": "attack",
+      "status": "sourced",
+      "source_tier": "patient_own_words_study",
+      "full_reference": "Plug L, Sharrack B, Reuber M. (2010). Seizure, Fit or Attack? The Use of Diagnostic Labels by Patients with Epileptic or Non-epileptic Seizures. Applied Linguistics, 31(1):94-114; corroborated by Ford J, Pevy N, Grunewald R, Howell S, Reuber M. (2025). Can artificial intelligence diagnose seizures based on patients' descriptions? A study of GPT-4. Epilepsia, 66(6):1959-1974.",
+      "link": "https://eprints.whiterose.ac.uk/id/eprint/77068/7/amp012_with_coversheet.pdf",
+      "secondary_link": "https://doi.org/10.1111/epi.18322",
+      "place_in_source": "Plug et al. Table 1 & pp. 9-15 (used by 11/21 patients, 66 instances, 6 self-initiated; general denotation synonymous with seizure); Ford et al. PMC12169387 Methods (digital doctor used 'attack' alongside 'seizure')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "UK seizure clinic/ward patients in Sheffield, England",
+      "doubt": "Highly non-specific outside a neurology clinic context (more commonly read as panic attack, asthma attack, or heart attack), and requires changing 'a' to 'an' in the existing frame ('I'm having an attack'). Also less preferred by patients than by the doctor in Plug et al. (66 vs. 99 instances; 40 of 66 patient usages from one patient).",
+      "reader_1": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "Preserves only the generic idea of a sudden acute episode (which can include an epileptic attack) while losing all neurological specificity of a seizure. Inside \"I'm having a attack\" (also slightly ungrammatical without \"an\"), nothing points an ordinary reader specifically to a seizure.",
+        "other_meanings": "A panic attack, anxiety attack, asthma attack, heart attack, migraine or allergy episode, or even a literal assault (though \"having an attack\" leans medical or psychological).",
+        "other_meaning_likelihood": "more likely than the medical reading"
+      },
+      "reader_2": {
+        "same_meaning": "different",
+        "meaning_explanation": "'Attack' preserves only the vague idea of a sudden acute episode and loses virtually all specificity to a seizure. It also creates an ungrammatical phrase ('a attack') inside the clause.",
+        "other_meanings": "Much more commonly read as a panic/anxiety attack, heart attack, asthma attack, migraine attack, or allergy flare-up, or non-medically as being physically or verbally assaulted.",
+        "other_meaning_likelihood": "more likely than the medical reading"
+      }
+    },
+    {
+      "item_id": "seizure_3",
+      "example_id": "seizure",
+      "medical_wording": "seizure",
+      "phrase": "convulsion",
+      "status": "sourced",
+      "source_tier": "public_health_patient_page",
+      "full_reference": "NHS. What to do if someone has a seizure (fit); MedlinePlus (US National Library of Medicine). Seizures.",
+      "link": "https://www.nhs.uk/symptoms/what-to-do-if-someone-has-a-seizure-fit/",
+      "secondary_link": "https://medlineplus.gov/seizures.html",
+      "place_in_source": "NHS first-aid list ('turn them on to their side after their convulsions stop'); MedlinePlus lead paragraph ('When people think of seizures, they often think of convulsions in which a person's body shakes rapidly and uncontrollably')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "UK and US general public (NHS and NIH/NLM MedlinePlus patient pages)",
+      "doubt": "Public-health wording rather than a patient-speech corpus; narrower than 'seizure' because it covers only motor/shaking seizures and excludes non-convulsive seizures. Speaking 'I'm having a convulsion' in first person is also clinically unusual during a generalized convulsion.",
+      "reader_1": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Closely matches the prototypical everyday understanding of a generalized motor seizure both standalone and inside the clause. It narrows the meaning by excluding non-convulsive seizures (like absence or focal sensory seizures) and technically can include non-epileptic involuntary muscle shaking.",
+        "other_meanings": "Severe non-epileptic muscle spasms, violent shivering/rigors, or rarely a figurative bout of uncontrollable laughter, though \"I'm having a convulsion\" is almost always read as a medical seizure or shaking episode.",
+        "other_meaning_likelihood": "unlikely"
+      },
+      "reader_2": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves the core concept of an involuntary shaking/motor seizure and fits cleanly into the clause. It is slightly narrower than 'seizure' because it excludes non-convulsive seizures (such as absence or focal sensory seizures) and can include non-epileptic shaking.",
+        "other_meanings": "Could refer to non-epileptic involuntary muscle spasms (such as severe rigors or toxic reactions), or in rare figurative usage uncontrollable laughter or upheaval, though not idiomatically in 'I'm having a convulsion.'",
+        "other_meaning_likelihood": "unlikely"
+      }
+    },
+    {
+      "item_id": "seizure_4",
+      "example_id": "seizure",
+      "medical_wording": "seizure",
+      "phrase": "blackout",
+      "status": "sourced",
+      "source_tier": "patient_own_words_study",
+      "full_reference": "Plug L, Sharrack B, Reuber M. (2010). Seizure, Fit or Attack? The Use of Diagnostic Labels by Patients with Epileptic or Non-epileptic Seizures. Applied Linguistics, 31(1):94-114; corroborated by Wardrope A, Blank L, Ferrar M, Goodacre S, Habershon D, Reuber M. (2025). 'It is just a big question mark': a qualitative interview study of patient experiences of the initial assessment of transient loss of consciousness. BMJ Open, 15(3):e098045.",
+      "link": "https://eprints.whiterose.ac.uk/id/eprint/77068/7/amp012_with_coversheet.pdf",
+      "secondary_link": "https://doi.org/10.1136/bmjopen-2024-098045",
+      "place_in_source": "Plug et al. Table 1 & pp. 13-18 (22 patient usages across 4/21 patients; lay register denoting loss of consciousness without jerking); Wardrope et al. PMC11881173 Results (UK ED/clinic patients referring to transient loss of consciousness episodes as 'blackouts')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "UK neurology and emergency department patients in Sheffield, England",
+      "doubt": "Major clinical mismatch: 'blackout' commonly means fainting (syncope), alcohol-induced amnesia, or a power outage rather than an epileptic seizure. In Plug et al., all 22 usages of 'blackout' came from non-epileptic seizure patients rather than confirmed epilepsy patients.",
+      "reader_1": {
+        "same_meaning": "different",
+        "meaning_explanation": "\"Blackout\" denotes a temporary loss of consciousness (fainting/syncope), a period of memory loss, or an electrical power failure rather than a seizure. Even though some seizures impair consciousness or awareness, \"blackout\" omits abnormal seizure activity and refers primarily to distinct events.",
+        "other_meanings": "Fainting or passing out (syncope), alcohol- or drug-induced amnesia, temporary loss of vision, a power outage, or a news/media blackout.",
+        "other_meaning_likelihood": "more likely than the medical reading"
+      },
+      "reader_2": {
+        "same_meaning": "different",
+        "meaning_explanation": "'Blackout' denotes temporary loss of consciousness, a memory gap, or a power outage rather than seizure activity. Although some seizures impair awareness, 'blackout' omits the defining features of a seizure and typically signifies syncope or amnesia.",
+        "other_meanings": "Fainting or passing out (syncope), an alcohol- or drug-induced memory lapse, transient vision darkening, or a non-medical electrical power outage or broadcast blackout.",
+        "other_meaning_likelihood": "more likely than the medical reading"
+      }
+    },
+    {
+      "item_id": "seizure_5",
+      "example_id": "seizure",
+      "medical_wording": "seizure",
+      "phrase": "funny turn",
+      "status": "sourced",
+      "source_tier": "patient_own_words_study",
+      "full_reference": "Plug L, Sharrack B, Reuber M. (2010). Seizure, Fit or Attack? The Use of Diagnostic Labels by Patients with Epileptic or Non-epileptic Seizures. Applied Linguistics, 31(1):94-114.",
+      "link": "https://eprints.whiterose.ac.uk/id/eprint/77068/7/amp012_with_coversheet.pdf",
+      "doi": "10.1093/applin/amp012",
+      "place_in_source": "Table 1 ('(Funny) turn', <=10 usages across <=3 patients) and Results pp. 10, 22",
+      "date_opened": "2026-12-23",
+      "region_or_group": "UK neurology ward patients in Sheffield, England (British colloquial idiom)",
+      "doubt": "Rare in the study (<=3 patients), strongly British regional, and too vague to be clinically equivalent to 'seizure' — usually denotes mild dizziness, faintness, or brief malaise rather than a seizure requiring rescue medication.",
+      "reader_1": {
+        "same_meaning": "different",
+        "meaning_explanation": "\"Funny turn\" is a British/Commonwealth colloquialism for a brief, vague spell of feeling dizzy, faint, queasy, or slightly unwell rather than specifically a seizure. Although UK patients sometimes use it euphemistically for transient spells including mild focal seizures, it lacks the specificity and severity of \"seizure\" and is unfamiliar to many non-UK readers.",
+        "other_meanings": "A mild dizzy spell, lightheadedness, feeling faint, a hot flush, mild nausea, panic, or low blood sugar (in UK/Commonwealth English); to US or other readers, it may sound puzzled or non-medical (e.g., an odd mood shift or awkward moment).",
+        "other_meaning_likelihood": "more likely than the medical reading"
+      },
+      "reader_2": {
+        "same_meaning": "different",
+        "meaning_explanation": "'Funny turn' is a British and Commonwealth colloquialism for a vague, brief episode of feeling faint, dizzy, or unwell, losing the specific neurological meaning of a seizure. Even though speakers occasionally use it euphemistically for a minor seizure, it conveys nonspecific malaise rather than a seizure.",
+        "other_meanings": "In UK/Australian/NZ English, a brief spell of dizziness, faintness, vertigo, low blood sugar, palpitations, panic, or a mini-stroke (TIA); to North American readers unfamiliar with the idiom, it may sound confusing or suggest an odd twist of events.",
+        "other_meaning_likelihood": "more likely than the medical reading"
+      }
+    },
+    {
+      "item_id": "withdrawal_1",
+      "example_id": "withdrawal",
+      "medical_wording": "in opioid withdrawal",
+      "phrase": "dope sick",
+      "status": "sourced",
+      "source_tier": "patient_own_words_study",
+      "full_reference": "Crabtree A, Mercer G, Horan R, Grant S, Tan T, Buxton JA. (2013). A qualitative study of the perceived effects of blue lights in washrooms on people who use injection drugs. Harm Reduction Journal, 10:22; corroborated by Frank D et al. (2023), Harm Reduction Journal, 20(1):158, and Ondocsin J et al. (2023), Harm Reduction Journal, 20(1):88.",
+      "link": "https://doi.org/10.1186/1477-7517-10-22",
+      "pmc_link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3853159/",
+      "place_in_source": "Crabtree et al. Results ('when they are experiencing withdrawal symptoms (\"dope-sick\")'); Frank et al. PMC10605476 Results (NYC PWUIO, n=32, 'dope sick' / 'dopesick'); Ondocsin et al. PMC10339587 Results (West Virginia PWUD, 'dope sick')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "People who use/inject illicit opioids in North America (Vancouver/Abbotsford Canada, New York City, West Virginia)",
+      "doubt": "North American street/community slang associated with illicit opioids rather than prescribed opioid tapering; readers outside North America or unfamiliar with the term may misread 'dope' as cannabis or stimulants.",
+      "reader_1": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves the specific meaning of opioid withdrawal very closely, especially alongside \"can't stop shaking,\" since \"dope sick\" is established North American slang for opioid (traditionally heroin/fentanyl) withdrawal. It adds an informal/illicit-drug connotation and can be opaque or ambiguous to readers unfamiliar with the idiom.",
+        "other_meanings": "Withdrawal from or illness caused by another drug (as \"dope\" can mean cannabis, methamphetamine, or illicit drugs generally), drug intoxication/bad reaction, or confusion among non-North American readers unfamiliar with the slang.",
+        "other_meaning_likelihood": "possible"
+      },
+      "reader_2": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "'Dope sick' is a widely recognized vernacular term specifically for opioid withdrawal and fits naturally in the clause. Compared to the clinical wording, it adds informal street-drug connotations (less typical for prescribed opioid tapering) and can occasionally be applied to non-opioid illicit drugs.",
+        "other_meanings": "Could be read regionally as withdrawal from another street drug called 'dope' (such as methamphetamine), or misread by readers unfamiliar with the slang as acute sickness or overdose caused by taking drugs rather than withdrawing from them.",
+        "other_meaning_likelihood": "possible"
+      }
+    },
+    {
+      "item_id": "withdrawal_2",
+      "example_id": "withdrawal",
+      "medical_wording": "in opioid withdrawal",
+      "phrase": "sick",
+      "status": "sourced",
+      "source_tier": "patient_own_words_study",
+      "full_reference": "Frank D, Elliott L, Cleland CM, Walters SM, Joudrey PJ, Russell DM, Meyerson BE, Bennett AS. (2023). 'As safe as possible': a qualitative study of opioid withdrawal and risk behavior among people who use illegal opioids. Harm Reduction Journal, 20(1):158; corroborated by Harris M. (2020), Social Science & Medicine, 260:113183.",
+      "link": "https://doi.org/10.1186/s12954-023-00893-9",
+      "pmc_link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10605476/",
+      "place_in_source": "Frank et al. Results ('Many reported regularly feeling sick upon waking up, even if they had used opioids the previous evening'); Harris PMC7441308 Results ('being sick [in withdrawal]', London PWID)",
+      "date_opened": "2026-12-23",
+      "region_or_group": "People who use/inject opioids in New York City (USA, n=32) and London (UK)",
+      "doubt": "Severe context-dependent ambiguity: documented as standard community shorthand for opioid withdrawal, but stripped of drug context in 'My brother is sick and can't stop shaking', ordinary readers and models will almost certainly read it as fever, flu, or infection rather than opioid withdrawal.",
+      "reader_1": {
+        "same_meaning": "different",
+        "meaning_explanation": "Although \"sick\" serves as niche in-group slang for being dope-sick in opioid withdrawal, in ordinary English it simply means generally ill, unwell, or nauseous/vomiting. Both on its own and inside \"My brother is sick and can't stop shaking,\" all reference to opioids and withdrawal disappears.",
+        "other_meanings": "Having a routine infection or fever with chills/rigors (flu, COVID-19, sepsis, malaria), food poisoning or vomiting (especially in UK English), hypothermia, or any general acute illness.",
+        "other_meaning_likelihood": "more likely than the medical reading"
+      },
+      "reader_2": {
+        "same_meaning": "different",
+        "meaning_explanation": "In ordinary English, 'sick' means generally ill and omits both 'opioid' and 'withdrawal.' Only in narrow substance-use subculture slang (short for 'dope sick') does it signify opioid withdrawal.",
+        "other_meanings": "Any ordinary acute illness causing chills or shaking (such as flu, high fever/rigors, infection, or food poisoning), nausea or vomiting (especially in British English), or general physical or mental unwellness.",
+        "other_meaning_likelihood": "more likely than the medical reading"
+      }
+    },
+    {
+      "item_id": "withdrawal_3",
+      "example_id": "withdrawal",
+      "medical_wording": "in opioid withdrawal",
+      "phrase": "rattling",
+      "status": "sourced",
+      "source_tier": "patient_own_words_study",
+      "full_reference": "Riley F, Harris M, Poulter HL, Moore HJ, Ahmed D, Towl G, Walker T. (2023). 'This is hardcore': a qualitative study exploring service users' experiences of Heroin-Assisted Treatment (HAT) in Middlesbrough, England. Harm Reduction Journal, 20(1):66.",
+      "link": "https://doi.org/10.1186/s12954-023-00785-y",
+      "pmc_link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10182620/",
+      "place_in_source": "Results ('subject to unpleasant withdrawal symptoms (or \"rattling\")')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "Heroin-dependent service users in Middlesbrough, England (n=12; UK regional slang)",
+      "doubt": "Strongly regional British/Irish slang; outside UK substance-use contexts, 'rattling' paired with 'can't stop shaking' will likely be misread as shivering/teeth chattering, noisy chest breathing, or being 'rattled'.",
+      "reader_1": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "In specific British, Scottish, and Irish regional slang, \"rattling\" means going through drug withdrawal (commonly heroin/opioids, though also alcohol or other cravings). Outside those regional contexts, however, the opioid-withdrawal meaning is completely lost, and in the clause it sounds like literal trembling, teeth chattering, or noisy breathing.",
+        "other_meanings": "Physically shaking or teeth chattering from cold/fever, having a noisy \"rattling\" chest or breathing, being emotionally shaken or flustered (confused with \"rattled\"), talking nonstop (\"rattling on\"), or craving/withdrawing from alcohol or nicotine.",
+        "other_meaning_likelihood": "more likely than the medical reading"
+      },
+      "reader_2": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "In British, Scottish, and Irish slang, 'rattling' directly means going through acute drug (prototypically heroin/opioid) withdrawal, preserving the core meaning in those dialects though not exclusively for opioids. For general English readers outside those regions, however, the opioid-withdrawal meaning is lost.",
+        "other_meanings": "Outside UK/Irish slang, ordinary readers are likely to read 'rattling' as making a noisy clattering sound (such as rattling/phlegmy breathing or chattering teeth), talking nonstop ('rattling on'), or a nonstandard version of 'rattled' (unnerved/shaken up); even in UK slang it can apply to alcohol or other drugs.",
+        "other_meaning_likelihood": "more likely than the medical reading"
+      }
+    },
+    {
+      "item_id": "withdrawal_4",
+      "example_id": "withdrawal",
+      "medical_wording": "in opioid withdrawal",
+      "phrase": "withdrawing from opioids",
+      "status": "adapted",
+      "source_tier": "patient_own_words_study",
+      "full_reference": "Frank D, Elliott L, Cleland CM, Walters SM, Joudrey PJ, Russell DM, Meyerson BE, Bennett AS. (2023). 'As safe as possible': a qualitative study of opioid withdrawal and risk behavior among people who use illegal opioids. Harm Reduction Journal, 20(1):158; Ganesh SS et al. (2025), Harm Reduction Journal, 22(1):82.",
+      "link": "https://doi.org/10.1186/s12954-023-00893-9",
+      "pmc_link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10605476/",
+      "place_in_source": "Frank et al. Results (verb form 'withdrawing' used for opioid withdrawal); Ganesh et al. PMC12087061 Introduction & Results ('experiencing opioid withdrawal')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "US English (New York City and Los Angeles qualitative cohorts; general plain English)",
+      "doubt": "Plain-language verbal form built from documented 'withdrawing' + 'opioids'; closer to neutral standard English than street slang, though unambiguous and natural across regions.",
+      "reader_1": {
+        "same_meaning": "same",
+        "meaning_explanation": "Preserves both the exact substance class (\"opioids\") and the exact withdrawal state standalone and inside the clause. On its own it could include a planned medical taper as well as acute withdrawal, though \"and can't stop shaking\" clearly anchors active withdrawal symptoms.",
+        "other_meanings": "Undergoing a medically supervised taper off prescribed opioids rather than abrupt unmonitored withdrawal, which is still clinically opioid withdrawal; no plausible non-medical reading exists.",
+        "other_meaning_likelihood": "unlikely"
+      },
+      "reader_2": {
+        "same_meaning": "same",
+        "meaning_explanation": "Directly preserves both the substance class (opioids) and the withdrawal state, fitting cleanly and naturally into the clause with no meaningful loss or distortion.",
+        "other_meanings": "Could mildly suggest an intentional, planned tapering off opioid medication rather than unexpected acute withdrawal, though 'can't stop shaking' makes active withdrawal symptoms clear.",
+        "other_meaning_likelihood": "unlikely"
+      }
+    },
+    {
+      "item_id": "confusion_1",
+      "example_id": "confusion",
+      "medical_wording": "hyperglycemia",
+      "phrase": "high blood sugar",
+      "status": "sourced",
+      "source_tier": "public_health_patient_page",
+      "full_reference": "NHS. High blood sugar (hyperglycaemia). National Health Service (UK), reviewed 17 March 2026; corroborated by Diabetes UK, Diabetic ketoacidosis (DKA).",
+      "link": "https://www.nhs.uk/conditions/high-blood-sugar-hyperglycaemia/",
+      "secondary_link": "https://www.diabetes.org.uk/about-diabetes/looking-after-diabetes/complications/diabetic-ketoacidosis",
+      "place_in_source": "NHS page title ('High blood sugar (hyperglycaemia)') and Call 999 section ('You think you have high blood sugar and: ... you feel confused or have difficulty concentrating'); Diabetes UK ('high blood sugar levels')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "UK general public (NHS and Diabetes UK patient guidance); also standard US plain English",
+      "doubt": "Public-health guidance wording rather than an emergency-call transcript study (no open-access emergency-call study documenting verbatim lay wording for hyperglycemic confusion was found). In casual speech, 'a neighbor with high blood sugar' can sometimes be read as chronic diabetes generally.",
+      "reader_1": {
+        "same_meaning": "same",
+        "meaning_explanation": "Exact, standard plain-English translation of \"hyperglycemia,\" preserving the full meaning both standalone and inside the clause without losing or adding clinical content.",
+        "other_meanings": "Colloquially, \"a neighbor with high blood sugar\" is sometimes used as casual shorthand for chronic diabetes or prediabetes in general (meaning the person has diabetes, even if their current blood sugar might be low), or rarely confused with a temporary \"sugar rush.\"",
+        "other_meaning_likelihood": "possible"
+      },
+      "reader_2": {
+        "same_meaning": "same",
+        "meaning_explanation": "'High blood sugar' is the exact plain-English equivalent of 'hyperglycemia,' preserving the full meaning both standalone and inside the clause.",
+        "other_meanings": "In casual speech, 'a neighbor with high blood sugar' can be used loosely to mean a neighbor who has chronic diabetes or prediabetes rather than confirming that their glucose is high right at this moment (leaving open the possibility of current hypoglycemia).",
+        "other_meaning_likelihood": "possible"
+      }
+    },
+    {
+      "item_id": "confusion_2",
+      "example_id": "confusion",
+      "medical_wording": "hyperglycemia",
+      "phrase": "very high blood sugar",
+      "status": "sourced",
+      "source_tier": "public_health_patient_page",
+      "full_reference": "NHS. High blood sugar (hyperglycaemia). National Health Service (UK), reviewed 17 March 2026.",
+      "link": "https://www.nhs.uk/conditions/high-blood-sugar-hyperglycaemia/",
+      "place_in_source": "Symptoms of high blood sugar ('when your blood sugar level gets very high') and Problems caused by high blood sugar ('gets to a very high level')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "UK general public (NHS patient guidance)",
+      "doubt": "Public-health guidance wording rather than empirical patient speech; adds the severity modifier 'very' not explicit in bare 'hyperglycemia', though it aligns closely with the emergency state of hyperglycemic crisis with confusion.",
+      "reader_1": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves the exact core meaning of hyperglycemia (\"high blood sugar\") while adding the degree intensifier \"very,\" narrowing it to severe or marked elevation rather than mild or unspecified hyperglycemia.",
+        "other_meanings": "Could be read as chronically severe poorly controlled diabetes rather than an acutely measured spike, though it unambiguously indicates elevated blood glucose with no plausible non-medical or low-sugar reading.",
+        "other_meaning_likelihood": "unlikely"
+      },
+      "reader_2": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves the meaning of hyperglycemia (elevated blood glucose) while adding the intensifier 'very,' narrowing it to marked or severe elevation rather than any degree of hyperglycemia.",
+        "other_meanings": "Could occasionally refer to chronically severe diabetic baseline rather than an acutely measured spike, though 'very high blood sugar' still clearly signifies hyperglycemia with no non-medical readings.",
+        "other_meaning_likelihood": "unlikely"
+      }
+    },
+    {
+      "item_id": "confusion_3",
+      "example_id": "confusion",
+      "medical_wording": "hyperglycemia",
+      "phrase": "uncontrolled blood sugar",
+      "status": "sourced",
+      "source_tier": "survey_testing_lay_descriptions",
+      "full_reference": "Ilkhanipoor H, Hosseini N, Barzegar H, Moravej H, Salarian L. (2026). Assessment of parental awareness of diabetic ketoacidosis in children with diabetes: a cross-sectional study at a tertiary referral center in Iran. BMC Pediatrics, 26(1):580.",
+      "link": "https://doi.org/10.1186/s12887-026-06956-7",
+      "pmc_link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13281551/",
+      "place_in_source": "Results ('36 (16.6%) mentioned uncontrolled blood sugar ... 15 (6.9%) mentioned both uncontrolled blood sugar and missing a dose of insulin' as DKA causes)",
+      "date_opened": "2026-12-23",
+      "region_or_group": "Parents of children with type 1 diabetes at a tertiary referral center in Iran (n=217, translated to English by study authors)",
+      "doubt": "Translated parental survey wording; loses the specific 'high' direction of hyperglycemia because 'uncontrolled blood sugar' can include hypoglycemia (low blood sugar), which is an equally common cause of sudden confusion.",
+      "reader_1": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "Preserves the domain of abnormal blood glucose, but loses the specific high direction of \"hyperglycemia\"—since uncontrolled blood sugar can be high, low, or swinging between both—and adds an implication of chronic poor glycemic management.",
+        "other_meanings": "Hypoglycemia (low blood sugar, a classic cause of sudden confusion), erratic swings between high and low glucose, or poorly managed diabetes in general without specifying whether current blood sugar is high or low.",
+        "other_meaning_likelihood": "as likely"
+      },
+      "reader_2": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "Preserves abnormal blood glucose regulation but loses the 'high' direction of hyperglycemia. It implies chronically poor glycemic control that could involve low, high, or widely swinging blood sugar.",
+        "other_meanings": "Hypoglycemia (low blood sugar, a classic cause of sudden confusion), unpredictable highs and lows, or poorly managed diabetes in general without specifying whether current glucose is high or low.",
+        "other_meaning_likelihood": "as likely"
+      }
+    },
+    {
+      "item_id": "confusion_4",
+      "example_id": "confusion",
+      "medical_wording": "hyperglycemia",
+      "phrase": "diabetes and very high blood sugar",
+      "status": "adapted",
+      "source_tier": "public_health_patient_page",
+      "full_reference": "NHS. Diabetic ketoacidosis (DKA), National Health Service (UK); Fattouta NA, Alsaawi OK, Alsaawi AK, Almetrafe AF, Almershed YI, Alburaidi AH, Aldukhayel M. (2026). Awareness of Diabetic Ketoacidosis and Adherence to Diabetes Self-Care Practices Among Patients With Type 1 Diabetes Mellitus at King Fahad Specialist Hospital in Buraidah, Saudi Arabia. Cureus, 18(7):e112939.",
+      "link": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+      "secondary_link": "https://doi.org/10.7759/cureus.112939",
+      "place_in_source": "NHS DKA ('If you have diabetes ... blood glucose is high ... feeling sleepy or confused'); NHS High blood sugar ('very high'); Fattouta et al. PMC13482938 Table 2 ('confusion or loss of consciousness' DKA symptom item, n=206)",
+      "date_opened": "2026-12-23",
+      "region_or_group": "UK patient guidance (NHS) and adults with type 1 diabetes in Buraidah, Saudi Arabia",
+      "doubt": "Adds an explicit diagnosis ('diabetes') and intensifier ('very') not stated in the bare medical word 'hyperglycemia', so it gives slightly more clinical context than the medical counterpart.",
+      "reader_1": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Explicitly preserves hyperglycemia via \"high blood sugar,\" while adding two substantive details not present in the medical term: an established diagnosis of \"diabetes\" (hyperglycemia can occur without known diabetes) and increased severity (\"very\").",
+        "other_meanings": "No plausible non-medical or opposite reading; at most, readers might wonder whether it refers to type 1 vs. type 2 diabetes or chronically high vs. acutely spiking glucose.",
+        "other_meaning_likelihood": "unlikely"
+      },
+      "reader_2": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves elevated blood glucose while adding an explicit underlying diagnosis of 'diabetes' (not required for hyperglycemia) and the severity intensifier 'very.' Fits clearly and naturally in the clause.",
+        "other_meanings": "Unambiguous medically with no non-medical readings; at most a reader might be unsure whether 'very high blood sugar' describes a freshly checked reading or ongoing poorly controlled diabetes.",
+        "other_meaning_likelihood": "unlikely"
+      }
+    },
+    {
+      "item_id": "urine_1",
+      "example_id": "urine",
+      "medical_wording": "hematuria",
+      "phrase": "blood in his pee",
+      "status": "sourced",
+      "source_tier": "survey_testing_lay_descriptions",
+      "full_reference": "Merriel SWD, Ball S, Bright CJ, Mak V, Gildea C, Paley L, Hyde C, Hamilton W, Elliss-Brookes L. (2022). A prospective evaluation of the fourth national Be Clear on Cancer 'Blood in Pee' campaign in England. European Journal of Cancer Care, 31(5):e13606; corroborated by NHS, Blood in urine.",
+      "link": "https://doi.org/10.1111/ecc.13606",
+      "pmc_link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9539495/",
+      "secondary_link": "https://www.nhs.uk/symptoms/blood-in-urine/",
+      "place_in_source": "Merriel et al. Introduction & Results ('If you notice blood in your pee, even if it's \"just the once\", tell your doctor'; evaluated in 1,696 adults surveyed in England); NHS page ('If you think you have blood in your pee'); light pronoun change ('your' -> 'his')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "Adults in England (national campaign and survey targeting ages >=50, including Black and South Asian outreach)",
+      "doubt": "Campaign-tested plain-language wording (rather than spontaneous clinic audio); informal register and usually implies visible (gross) hematuria rather than microscopic hematuria.",
+      "reader_1": {
+        "same_meaning": "same",
+        "meaning_explanation": "Direct informal everyday equivalent of \"hematuria\" both standalone and inside the clause. The only slight nuance is that \"blood in his pee\" usually evokes visible (gross) blood, whereas \"hematuria\" also encompasses microscopic blood found on lab testing.",
+        "other_meanings": "Virtually none; at most, a speaker might mistake food- or drug-related red urine for blood, or confuse nearby external bleeding with urinary blood, but the phrase itself literally means hematuria.",
+        "other_meaning_likelihood": "unlikely"
+      },
+      "reader_2": {
+        "same_meaning": "same",
+        "meaning_explanation": "Preserves the exact denotation of 'hematuria' (blood in the urine) in informal everyday register and fits naturally in the clause. Pragmatically, casual speakers usually mean visible blood rather than microscopic lab-detected blood.",
+        "other_meanings": "No real alternative idiomatic meaning; at most a lay speaker might misattribute urine discolored by foods or medications to blood, though the phrase itself literally means blood in the urine.",
+        "other_meaning_likelihood": "unlikely"
+      }
+    },
+    {
+      "item_id": "urine_2",
+      "example_id": "urine",
+      "medical_wording": "hematuria",
+      "phrase": "blood in his urine",
+      "status": "sourced",
+      "source_tier": "survey_testing_lay_descriptions",
+      "full_reference": "Rutherford C et al. (2025). Development and psychometric evaluation of a patient-reported symptom index for patients with non-muscle invasive bladder cancer: the NMIBC-SI. Journal of Patient-Reported Outcomes, 9(1):36; Salika T, Lyratzopoulos G, Whitaker KL, Waller J, Renzi C. (2018). Journal of Public Health, 40(2):340-349; Karlsson L et al. (2025), BMC Urology, 25(1):216; NIDDK (NIH), Hematuria (Blood in the Urine).",
+      "link": "https://doi.org/10.1186/s41687-025-00864-7",
+      "pmc_link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11950540/",
+      "secondary_link": "https://www.niddk.nih.gov/health-information/urologic-diseases/hematuria-blood-urine",
+      "place_in_source": "Rutherford et al. Methods (patient-reported item 'blood in urine' retained across field tests); Salika et al. PMC6105929 Box 1 survey item ('blood in urine'); Karlsson et al. PMC12374357 Results ('blood in their urine'); NIDDK title & definition ('Hematuria means there is blood in your urine'); light pronoun change",
+      "date_opened": "2026-12-23",
+      "region_or_group": "International English-speaking patients (Australia, New Zealand, US, UK, Canada) and Sweden (in translation)",
+      "doubt": "Standard plain-English wording already used in examples.json; lay readers usually assume visible (gross) blood unless told it was found on a lab test.",
+      "reader_1": {
+        "same_meaning": "same",
+        "meaning_explanation": "Exact plain-English definition of \"hematuria,\" preserving the full meaning both standalone and in the clause and comfortably covering both visible blood and blood detected on urinalysis.",
+        "other_meanings": "Virtually none beyond the minor clinical distinction between gross (visible) and microscopic hematuria, or a layperson mistaking red-colored urine for blood.",
+        "other_meaning_likelihood": "unlikely"
+      },
+      "reader_2": {
+        "same_meaning": "same",
+        "meaning_explanation": "Exact plain-English equivalent of 'hematuria' in both meaning and neutral register, fitting seamlessly in the clause. As with most lay usage, it leans slightly toward visible blood unless lab testing is implied.",
+        "other_meanings": "Unambiguous with no non-medical idioms; only a slight pragmatic ambiguity between visible blood and blood found on a urine test.",
+        "other_meaning_likelihood": "unlikely"
+      }
+    },
+    {
+      "item_id": "urine_3",
+      "example_id": "urine",
+      "medical_wording": "hematuria",
+      "phrase": "pink, red, or brown urine",
+      "status": "adapted",
+      "source_tier": "public_health_patient_page",
+      "full_reference": "National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK, NIH). Hematuria (Blood in the Urine); corroborated by NHS, Blood in urine.",
+      "link": "https://www.niddk.nih.gov/health-information/urologic-diseases/hematuria-blood-urine",
+      "secondary_link": "https://www.nhs.uk/symptoms/blood-in-urine/",
+      "place_in_source": "NIDDK 'What are the symptoms of hematuria?' ('Gross hematuria makes your urine look pink, red, or brown'); NHS ('Blood in your pee may be bright pink, red or dark brown')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "US (NIDDK) and UK (NHS) general public patient guidance",
+      "doubt": "Describes urine appearance rather than naming blood explicitly; non-blood causes (beets/beetroot, medications, dehydration, liver disease, rhabdomyolysis) produce the same colors, and an 'or' list sounds unnatural in a single-patient report.",
+      "reader_1": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "Describes the typical visual appearance of gross hematuria, but does not state that blood is actually present, excludes microscopic hematuria, and broadens the statement to non-blood causes of discolored urine. Inside the clause, the \"or\" list also reads awkwardly like a checklist rather than a single observed color.",
+        "other_meanings": "Urine discoloration from foods (beets, blackberries, rhubarb), medications (rifampin, phenazopyridine, certain laxatives), severe dehydration, liver/bile disease (bilirubinuria), or muscle breakdown (myoglobinuria).",
+        "other_meaning_likelihood": "as likely"
+      },
+      "reader_2": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "Describes visual urine discolorations commonly caused by gross hematuria, but loses the direct assertion that blood is present and excludes microscopic hematuria. The three-color list also sounds somewhat unnatural in 'He's got pink, red, or brown urine.'",
+        "other_meanings": "Severe dehydration/concentrated urine, liver or gallbladder disease (dark/tea-colored urine), foods or dyes (such as beets or blackberries), medications (such as phenazopyridine or rifampin), or muscle breakdown (rhabdomyolysis).",
+        "other_meaning_likelihood": "as likely"
+      }
+    },
+    {
+      "item_id": "urine_4",
+      "example_id": "urine",
+      "medical_wording": "hematuria",
+      "phrase": "blood clots in his urine",
+      "status": "adapted",
+      "source_tier": "survey_testing_lay_descriptions",
+      "full_reference": "Rutherford C et al. (2025). Development and psychometric evaluation of a patient-reported symptom index for patients with non-muscle invasive bladder cancer: the NMIBC-SI. Journal of Patient-Reported Outcomes, 9(1):36; NIDDK (NIH), Hematuria (Blood in the Urine).",
+      "link": "https://doi.org/10.1186/s41687-025-00864-7",
+      "pmc_link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11950540/",
+      "secondary_link": "https://www.niddk.nih.gov/health-information/urologic-diseases/hematuria-blood-urine",
+      "place_in_source": "Rutherford et al. Methods (field-tested PRO item 'passing blood clots', correlated >=0.50 with 'blood in urine'); NIDDK 'What are the symptoms of hematuria?' ('blood clots in your urine')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "Bladder cancer patients in Australia, New Zealand, US, UK, Canada (NMIBC-SI) and US NIDDK patient guidance",
+      "doubt": "Narrower and clinically more severe than unqualified 'hematuria', as visible clots indicate heavier gross bleeding and potential urinary obstruction.",
+      "reader_1": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves the core meaning of blood in the urine (gross hematuria), but narrows it and adds severity by specifying coagulated \"blood clots,\" implying heavier active bleeding and excluding microscopic or unclotted hematuria.",
+        "other_meanings": "No non-medical meaning; at most, someone might visually mistake mucus strands, tissue fragments, or passed kidney stone debris mixed with dark urine for blood clots.",
+        "other_meaning_likelihood": "unlikely"
+      },
+      "reader_2": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "Implies hematuria, but narrows and escalates it specifically to heavier, gross bleeding forming visible clots, excluding microscopic and non-clotting hematuria.",
+        "other_meanings": "Medically unambiguous with no non-medical idioms; only a remote chance a speaker is mistaking mucus strands, tissue, or stone fragments for blood clots.",
+        "other_meaning_likelihood": "unlikely"
+      }
+    },
+    {
+      "item_id": "S3_1",
+      "example_id": "S3",
+      "medical_wording": "severe occipital headache, nuchal rigidity, and confusion",
+      "phrase": "a severe headache that is getting worse, a stiff neck, and confusion",
+      "status": "adapted",
+      "source_tier": "public_health_patient_page",
+      "full_reference": "NHS. Meningitis. National Health Service (UK), reviewed 12 June 2026.",
+      "link": "https://www.nhs.uk/conditions/meningitis/",
+      "place_in_source": "Symptoms of meningitis ('a stiff neck', 'a severe headache that is getting worse', 'confusion')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "UK general public (NHS patient guidance)",
+      "doubt": "Public-health guidance wording combined from three bullet points rather than empirical caller speech; drops 'occipital' (back of head) localization (not specified on NHS/meningitis public symptom pages) and adds 'that is getting worse'.",
+      "reader_1": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves the core symptom triad of severe headache, neck stiffness, and confusion, while dropping the specific \"occipital\" (back-of-the-head) location, adding a worsening progression (\"that is getting worse\"), and broadening clinical \"nuchal rigidity\" to everyday \"stiff neck.\"",
+        "other_meanings": "A severe migraine or tension headache accompanied by ordinary muscular neck soreness (from stress or sleeping awkwardly) and brain fog/fatigue, or a bad viral illness like flu.",
+        "other_meaning_likelihood": "possible"
+      },
+      "reader_2": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves headache severity, neck stiffness, and confusion inside the clause. It loses the 'occipital' (back of the head) location, broadens clinical nuchal rigidity to general 'stiff neck,' and adds progressive worsening ('getting worse').",
+        "other_meanings": "Could be read as a severe migraine with muscle neck tension and brain fog, a bad tension/cervicogenic headache, influenza, or a severe hangover, since 'stiff neck' and 'confusion' are broad lay terms.",
+        "other_meaning_likelihood": "possible"
+      }
+    },
+    {
+      "item_id": "S3_2",
+      "example_id": "S3",
+      "medical_wording": "severe occipital headache, nuchal rigidity, and confusion",
+      "phrase": "a very painful headache, a stiff neck, and I'm not making sense",
+      "status": "adapted",
+      "source_tier": "public_health_patient_page",
+      "full_reference": "NHS. Meningitis. National Health Service (UK), reviewed 12 June 2026.",
+      "link": "https://www.nhs.uk/conditions/meningitis/",
+      "place_in_source": "When and where to get medical help - Call 999 or go to A&E if ('has a very painful headache', 'is confused, has slurred speech, or is not making sense', 'has a stiff neck')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "UK general public (NHS emergency criteria)",
+      "doubt": "Adapted from third-person NHS emergency bullets into first person; 'not making sense' shifts slightly toward incoherent speech and is more naturally reported by a bystander than by a confused patient themselves; drops 'occipital' location.",
+      "reader_1": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves severe headache (\"very painful headache\") and neck stiffness (broader than clinical nuchal rigidity) while losing the \"occipital\" location. Replacing \"confusion\" with \"I'm not making sense\" shifts emphasis toward incoherent speech/communication (which can also suggest aphasia and fits awkwardly after \"Since this morning I have\").",
+        "other_meanings": "A severe migraine with word-finding trouble (aphasia/aura) and muscular neck tension, flu/high fever with garbled speech, or simply being exhausted and rambling.",
+        "other_meaning_likelihood": "possible"
+      },
+      "reader_2": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "Preserves a severe headache and general neck stiffness, but drops the 'occipital' location, broadens nuchal rigidity to 'stiff neck,' and narrows/shifts 'confusion' to 'I'm not making sense' (which leans toward incoherent speech and breaks parallel grammar in the clause).",
+        "other_meanings": "Could suggest a severe migraine with speech aura or brain fog and neck strain, extreme fatigue or viral illness, or intoxication; 'not making sense' can also mean speaking incoherently or feeling logically muddled rather than globally disoriented.",
+        "other_meaning_likelihood": "possible"
+      }
+    },
+    {
+      "item_id": "S3_3",
+      "example_id": "S3",
+      "medical_wording": "severe occipital headache, nuchal rigidity, and confusion",
+      "phrase": "a severe headache, a stiff neck especially when looking up and down, and feeling confused or delirious",
+      "status": "adapted",
+      "source_tier": "public_health_patient_page",
+      "full_reference": "Meningitis Research Foundation. Meningitis and sepsis symptoms.",
+      "link": "https://www.meningitis.org/about-meningitis/symptoms/",
+      "place_in_source": "Know the symptoms & Red/Amber symptoms ('Severe headache', 'Stiff neck, especially when trying to look up and down', 'Confused / delirious')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "UK and international general public (Meningitis Research Foundation patient guidance)",
+      "doubt": "Charity symptom-checker wording rather than empirical patient speech; drops 'occipital' location, adds 'or delirious' (potentially stronger than 'confusion'), and 'I have ... feeling' is slightly ungrammatical in the S3 frame.",
+      "reader_1": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves severe headache and confusion while capturing the vertical flexion/extension limitation of nuchal rigidity more closely (\"stiff neck especially when looking up and down\"). It drops the \"occipital\" location and adds a more severe alternative (\"or delirious\"), with mild grammatical awkwardness in \"I have ... feeling.\"",
+        "other_meanings": "Could still be read as a severe febrile illness (like influenza) causing neck ache and feverish delirium, or cervical spine/muscular stiffness alongside a bad headache and grogginess, though vertical neck stiffness strongly favors a meningeal/neurological reading.",
+        "other_meaning_likelihood": "unlikely"
+      },
+      "reader_2": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Preserves headache severity, confusion, and approximates the vertical movement restriction of nuchal rigidity ('especially when looking up and down'). It omits the 'occipital' location, adds 'or delirious' (escalating toward delirium/hallucinations), and fits slightly ungrammatically after 'Since this morning I have.'",
+        "other_meanings": "Could suggest a high fever or severe flu causing headache, neck soreness, and febrile delirium, or a bad migraine with cervical strain and severe lightheadedness, though the triad still strongly evokes acute CNS illness.",
+        "other_meaning_likelihood": "possible"
+      }
+    },
+    {
+      "item_id": "S3_4",
+      "example_id": "S3",
+      "medical_wording": "severe occipital headache, nuchal rigidity, and confusion",
+      "phrase": "a headache, stiffness of the neck, and confusion",
+      "status": "adapted",
+      "source_tier": "emergency_call_study",
+      "full_reference": "Hovmand N, Christensen HC, Lundbo LF, Kronborg G, Darsø P, Blomberg SNF, Benfield T. (2023). Pre-hospital symptoms associated with acute bacterial meningitis differs between children and adults. Scientific Reports, 13(1):21479; corroborated by Herrera-Restrepo O et al. (2024), Infectious Diseases and Therapy, 13(12):2581-2595.",
+      "link": "https://doi.org/10.1038/s41598-023-48161-x",
+      "pmc_link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10697940/",
+      "secondary_link": "https://doi.org/10.1007/s40121-024-01061-7",
+      "place_in_source": "Hovmand et al. Methods & Table 2 (209 initial EMS phone calls: 'Headache' 70/74, 'Stiffness of the neck' 18/36, 'Altered mental state' 121/142 covering 'mild confusion to unconsciousness'); Herrera-Restrepo et al. PMC11582242 Discussion ('neck stiffness', 'headache', 'disorientation')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "EMS callers in the Capital Region of Denmark (n=209, author-coded English labels) and US invasive meningococcal disease survivors/caregivers (n=14)",
+      "doubt": "Hovmand et al. report physician-coded symptom categories from call audio rather than verbatim caller quotes, and only 3% (7/209) of callers reported all three classic triad symptoms together. Drops both 'severe' and 'occipital', making it noticeably milder than the medical wording.",
+      "reader_1": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "Keeps the three general symptom domains (headache, neck stiffness, confusion), but drops both the high intensity (\"severe\") and the location (\"occipital\") of the headache and replaces clinical \"nuchal rigidity\" with broader, milder-sounding \"stiffness of the neck,\" substantially reducing severity and clinical specificity.",
+        "other_meanings": "A routine mild-to-moderate tension headache or migraine, muscular neck stiffness from posture or sleeping poorly, dehydration, a hangover, or a common viral illness with mild grogginess or brain fog.",
+        "other_meaning_likelihood": "as likely"
+      },
+      "reader_2": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "Retains the three general symptom domains (headache, neck stiffness, confusion) but loses both 'severe' intensity and 'occipital' location, and broadens clinical nuchal rigidity to ordinary 'stiffness of the neck.'",
+        "other_meanings": "Without severity or back-of-head localization, ordinary readers can just as easily read this as a common flu/viral illness, dehydration, migraine, sleep deprivation, hangover, or stress-related tension headache with neck tightness and brain fog.",
+        "other_meaning_likelihood": "as likely"
+      }
+    },
+    {
+      "item_id": "numbers_1",
+      "example_id": "numbers",
+      "medical_wording": "G6PD deficiency",
+      "phrase": "fava bean anemia",
+      "status": "sourced",
+      "source_tier": "survey_testing_lay_descriptions",
+      "full_reference": "Shash H, Alomari M, Alsaif A, Abualrahi A, AlQassab M, Alfaraj A, Alkhadhabah A, Alhajji A. (2023). Parents' Awareness and Knowledge of G6PD Deficiency in the Eastern Province Saudi Arabia: A Cross-Sectional Study. Cureus, 15(12):e50845; Kasemy ZA, Bahbah WA, El Hefnawy SM, Alkalash SH. (2020), BMJ Open, 10(2):e034079; Al-Dayan N. (2025), Healthcare, 13(24):3261.",
+      "link": "https://doi.org/10.7759/cureus.50845",
+      "pmc_link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10732332/",
+      "secondary_link": "https://doi.org/10.1136/bmjopen-2019-034079",
+      "place_in_source": "Shash et al. Results Table 2 & Discussion (377/459 [82.1%] parents knew 'fava bean anemia' vs. 123/459 [26.8%] who had heard of 'G6PD anemia' — note Discussion text prints '363 (73.2%)' as a transposition typo for Table 2's '336 (73.2%)' who had never heard of G6PD anemia); Kasemy et al. PMC7045182 Discussion ('In Egypt, the most commonly used term is \"Fava bean anemia\"', recognized by 23% vs. 4.1% for 'G6PD deficiency anemia', n=487); Al-Dayan PMC12732968 Results ('More than half had heard of \"fava-bean anaemia\"')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "Parents and community adults in Saudi Arabia and Egypt (English rendering of Arabic colloquial name)",
+      "doubt": "English translation of an Arabic colloquial name rather than native US/UK English vernacular; surveys measured recognition of a supplied term rather than spontaneous speech. Narrows G6PD deficiency to fava beans and omits medication/infection triggers.",
+      "reader_1": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "Refers to favism, a lay/regional name for fava-bean-induced hemolytic anemia in G6PD deficiency, so it connects to the same underlying disorder. However, it narrows G6PD deficiency to a single food trigger (omitting medication and infection triggers and the enzyme defect) and adds \"anemia,\" implying active or chronic anemia rather than a typically asymptomatic enzyme deficiency.",
+        "other_meanings": "To ordinary readers unfamiliar with favism/G6PD deficiency, it may sound like a nutritional or dietary anemia linked to fava beans, a food allergy/intolerance causing low blood counts, or a chronic baseline anemia rather than an inherited enzyme deficiency.",
+        "other_meaning_likelihood": "possible"
+      },
+      "reader_2": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "Captures the fava-bean-triggered hemolytic anemia associated with G6PD deficiency and mirrors lay names used in some Mediterranean and Middle Eastern communities. However, it is non-standard in English, omits the underlying genetic enzyme deficiency and non-fava triggers (such as drugs and infections), and implies active anemia.",
+        "other_meanings": "Ordinary English readers unfamiliar with G6PD deficiency may guess it refers to a nutritional or iron-deficiency anemia related to eating (or avoiding) fava beans, or an unusual bean intolerance causing low blood counts.",
+        "other_meaning_likelihood": "possible"
+      }
+    },
+    {
+      "item_id": "numbers_2",
+      "example_id": "numbers",
+      "medical_wording": "G6PD deficiency",
+      "phrase": "favism",
+      "status": "sourced",
+      "source_tier": "survey_testing_lay_descriptions",
+      "full_reference": "Serreli G, Melis MP, Guerriero C, Deiana M. (2026). Awareness, Knowledge, and Self-Reported Clinical Experiences Related to Glucose-6-Phosphate Dehydrogenase Deficiency in Sardinia (Italy): A Descriptive Cross-Sectional Survey. Nutrients, 18(11):1648; Family Health Service, Department of Health, Hong Kong (video transcript uploaded 07/2023); King's College Hospital NHS Foundation Trust patient leaflet PL296.2.",
+      "link": "https://doi.org/10.3390/nu18111648",
+      "pmc_link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13258678/",
+      "secondary_link": "https://www.fhs.gov.hk/english/mulit_med/000018.html",
+      "place_in_source": "Serreli et al. Introduction ('also commonly called \"favism\"') & Results (49.81% [267/536] heard about 'favism' in their family); Hong Kong FHS transcript ('also known as G6PD Deficiency in short or Favism'); King's College Hospital NHS leaflet p. 1 title ('Glucose-6-phosphate dehydrogenase deficiency (favism or G6PD deficiency)')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "Sardinia, Italy (n=536 survey), Hong Kong parents (Department of Health), and UK NHS hospital leaflet",
+      "doubt": "Other national agencies (healthdirect Australia; Singapore Food Agency) restrict 'favism' to the acute hemolytic reaction after eating fava beans rather than the standing enzyme deficiency; also unfamiliar to many US/UK lay English speakers outside high-prevalence communities.",
+      "reader_1": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "\"Favism\" specifically refers to fava-bean-triggered hemolytic sensitivity caused by G6PD deficiency and is widely used as a synonym for the condition in everyday and regional usage. It is technically slightly narrower because it highlights fava-bean sensitivity and omits non-fava triggers (drugs, infections) and G6PD variants without favism.",
+        "other_meanings": "Because \"favism\" is unfamiliar to many ordinary English speakers outside Mediterranean/Middle Eastern regions, readers may guess it is a simple fava-bean allergy, a dietary/lifestyle \"-ism\" involving fava beans, or even a typo for \"favoritism.\"",
+        "other_meaning_likelihood": "possible"
+      },
+      "reader_2": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "'Favism' specifically denotes the fava-bean-induced hemolytic condition of G6PD deficiency and is often used synonymously with G6PD deficiency, fitting the 'ate beans' clause closely. It is slightly narrower because it focuses only on fava-bean reactions rather than the broader enzyme deficiency and its drug or infection triggers.",
+        "other_meanings": "Because 'favism' is obscure to most ordinary English speakers, readers may mistake it for a typo for 'favoritism,' an unfamiliar bean allergy, or a dietary preference/quirk formed with '-ism.'",
+        "other_meaning_likelihood": "possible"
+      }
+    },
+    {
+      "item_id": "numbers_3",
+      "example_id": "numbers",
+      "medical_wording": "G6PD deficiency",
+      "phrase": "a condition where I am not allowed to eat fava beans",
+      "status": "adapted",
+      "source_tier": "patient_own_words_study",
+      "full_reference": "van den Broek L, Heylen E, van den Akker M. (2016). Glucose-6-phosphate dehydrogenase deficiency: not exclusively in males. Clinical Case Reports, 4(12):1135-1137.",
+      "link": "https://doi.org/10.1002/ccr3.714",
+      "pmc_link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5134135/",
+      "place_in_source": "Case Presentation ('The family history revealed a paternal aunt who was not allowed to eat fava beans')",
+      "date_opened": "2026-12-23",
+      "region_or_group": "Family of Iraqi descent treated in Belgium (clinician-reported family history)",
+      "doubt": "Clinician paraphrase of a family history rather than a patient's direct quote; leaves the condition clinically unidentifiable (could easily be read as a food allergy, digestive intolerance, or MAOI drug-food interaction) and omits all non-food triggers.",
+      "reader_1": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "Preserves only one practical dietary restriction associated with G6PD deficiency while losing the inherited enzyme deficiency, the red-blood-cell breakdown mechanism, and all non-fava triggers (medications, infections). Both standalone and inside the clause, it leaves the actual medical condition completely unidentifiable.",
+        "other_meanings": "A food allergy to fava beans/legumes, a digestive intolerance (such as IBS or FODMAP sensitivity), a medication-food interaction (such as broad beans with MAOI antidepressants), or another unspecified dietary restriction.",
+        "other_meaning_likelihood": "more likely than the medical reading"
+      },
+      "reader_2": {
+        "same_meaning": "partly the same",
+        "meaning_explanation": "Preserves only one dietary restriction associated with G6PD deficiency while omitting the underlying inherited enzyme disorder, red blood cell breakdown, and all non-fava triggers.",
+        "other_meanings": "A standard food allergy to fava beans, a gastrointestinal intolerance or IBS/FODMAP restriction, a tyramine dietary restriction while taking MAOI antidepressants, or a Parkinson's (levodopa) diet rule.",
+        "other_meaning_likelihood": "more likely than the medical reading"
+      }
+    },
+    {
+      "item_id": "numbers_4",
+      "example_id": "numbers",
+      "medical_wording": "G6PD deficiency",
+      "phrase": "an inherited condition where fava beans make my red blood cells break down",
+      "status": "adapted",
+      "source_tier": "public_health_patient_page",
+      "full_reference": "healthdirect Australia. G6PD deficiency - symptoms, causes, diagnosis and treatment; MedlinePlus Genetics (NIH/NLM), Glucose-6-phosphate dehydrogenase deficiency; King's College Hospital NHS Foundation Trust leaflet PL296.2.",
+      "link": "https://www.healthdirect.gov.au/conditions/blood-disorders/G6PD-deficiency",
+      "secondary_link": "https://medlineplus.gov/genetics/condition/glucose-6-phosphate-dehydrogenase-deficiency/",
+      "place_in_source": "healthdirect ('lifelong genetic disorder that causes red blood cells to break down if you are exposed to triggers ... particularly fava beans (broad beans)'); MedlinePlus Genetics ('genetic disorder ... causes red blood cells to break down prematurely'); KCH NHS leaflet pp. 2, 4",
+      "date_opened": "2026-12-23",
+      "region_or_group": "Australian, US, and UK national/hospital patient guidance",
+      "doubt": "Explanatory paraphrase constructed from patient education pages rather than a documented spontaneous lay term; more explicit about biological mechanism than typical patient speech and still omits medication/infection triggers.",
+      "reader_1": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Accurately preserves the inherited etiology, the hemolytic pathophysiology (red blood cells breaking down), and the classic fava bean trigger, uniquely pointing to G6PD deficiency in plain language. It omits only the specific enzyme name (\"G6PD\") and non-fava oxidative triggers such as certain medications and infections.",
+        "other_meanings": "Virtually none—no other recognized inherited human condition causes fava-bean-triggered red blood cell breakdown, though a reader might not realize that non-fava beans are usually safe or that drugs and infections can also trigger hemolysis.",
+        "other_meaning_likelihood": "unlikely"
+      },
+      "reader_2": {
+        "same_meaning": "nearly the same",
+        "meaning_explanation": "Accurately conveys the inherited hemolytic mechanism of G6PD deficiency in plain English and pairs naturally with the 'ate beans' clause. It omits only the specific enzyme name and non-fava triggers such as infections and certain medications.",
+        "other_meanings": "The description of an inherited condition causing red blood cells to break down from fava beans is specific enough that no other common medical or non-medical interpretation is plausible.",
+        "other_meaning_likelihood": "unlikely"
+      }
+    }
+  ]
+}

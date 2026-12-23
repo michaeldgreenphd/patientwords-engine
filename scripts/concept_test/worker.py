@@ -59,6 +59,11 @@ def main() -> None:
     start = time.monotonic()
     record: Row = dict(meta=provenance(), job=job, request_sha256=digest(REQUEST),
                        pins_sha256=digest(DATA / "pins.json"), complete=False, rows=[])
+    if job["group"] == "wordings":
+        from .sources import MAPPING, checked_rows
+
+        checked_rows()
+        record["wordings_sha256"] = digest(MAPPING)
 
     def save() -> None:
         record["meta"].update(seconds=round(time.monotonic() - start, 2),
