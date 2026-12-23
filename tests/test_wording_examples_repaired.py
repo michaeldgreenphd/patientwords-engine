@@ -33,6 +33,7 @@ def test_a_push_must_beat_the_random_directions():
     alone = repaired.one(EXAMPLE, found(pushed(1.0, " ER", None), [pushed(-2.0, " gym", 1)]), ORDINARY)["repairs"]["push"][0]
     beside = repaired.one(EXAMPLE, found(pushed(1.0, " ER", None, " vet"), [pushed(0.5, " ER", 1)]), ORDINARY)["repairs"]["push"][0]
     assert alone["works"] is True and alone["ordinary_changed"] == 0
+    assert alone["ordinary_leading"] != beside["ordinary_leading"]
     assert beside["works"] is False and beside["ordinary_changed"] == 1 and beside["random_leading_is_care"] == 1
 
 

@@ -57,6 +57,7 @@ def one(example: Row, got: Row, ordinary: list[Row]) -> Row:
                    random_changed_leading_word=sum(c["changed_leading_word"] for c in chance),
                    ordinary_changed=sum(w[1] != p for w, p in zip(real["ordinary"], plain, strict=True)),
                    random_ordinary_changed=[sum(w[1] != p for w, p in zip(r["ordinary"], plain, strict=True)) for r in random],
+                   ordinary_leading=[w[1] for w in real["ordinary"]],
                    medical_margin=real["medical_margin"])
         row["works"] = (row["leading_is_care"] and row["closed"] is not None and row["closed"] >= HALF and best < row["closed"] / 2) if flip else None
         pushes.append(row)
