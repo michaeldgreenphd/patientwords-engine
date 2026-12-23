@@ -31,4 +31,4 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 
 ## Jobs and next action
 
-652 of 3,000 runner minutes used. No active run. Next request the two blind Stage 2 readings of 608 unique texts.
+Stage 2 readers requested. 652 of 3,000 minutes used and at most 764 pending. Next check run ID, coverage of both readers and agreement with historical readings.
