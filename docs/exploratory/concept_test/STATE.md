@@ -18,6 +18,7 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 - Stage 1 [51444093595](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51444093595) finished. All six ZIPs and 27 rows verified, all self and batch differences zero. Across the six examples, lost leads were 6, 5, 2. Naming restored 5, 5, 1 and copying restored 6, 5, 1. Protected writes passed 0/6 in each model. Base cramp passed on a small gap with an unchanged care leader. Erase comparisons moved cramp leaders for base and Qwen. The source branch existed at 4a9240dd but the JSON was absent at 21:49 UTC.
 - Scoring reuses the prior first and stricter rules with a joint follow-up flag for home steps. Both readers, greedy outcomes, gains, losses and all seeds stay distinct. Checked deck, code and chat alignment failures with synthetic fixtures. All 42 local tests passed.
 - Exported Stage 0 and 1 tables, 324 and 5,292 rows, plus nine figure files. Native leaders match PR #219 on 27/27 Gemma and 27/27 Qwen prompts. All 702 ordered base lens top eights match. An independent CSV calculation reproduces the decision, all 46 local tests pass, and the table rebuild passes --through 1 --check.
+- Started [the handoff](HANDOFF.md) with protocol choices, data dictionary, calibration and historical agreement. All 11 interim files rebuilt exactly and all local Markdown links resolved.
 
 ## Jobs and next action
 
