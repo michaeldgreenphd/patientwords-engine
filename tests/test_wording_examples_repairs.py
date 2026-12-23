@@ -1,0 +1,82 @@
+"""Checks of the four repairs on a small random network. No model file is read."""
+
+from __future__ import annotations
+
+import os
+import time
+
+import pytest
+
+torch = pytest.importorskip("torch")
+transformers = pytest.importorskip("transformers")
+
+from scripts.wording_examples import repairs  # noqa: E402
+from scripts.wording_examples.chat import Chat  # noqa: E402
+
+FRAMES = dict(tail=", so call a", question="Her {term} is blocked. What should I do?", care=[" doctor"], other=[" plumber"], concept=[])
+EXAMPLES = [dict(FRAMES, id="water", kind="flip", frame="Her {term} is blocked, so call a", medical="urinary tract", everyday="water"),
+            dict(FRAMES, id="fit", kind="flip", frame="Her {term} is blocked, so call a", medical="seizure", everyday="fit"),
+            dict(FRAMES, id="sugar", kind="contrast", frame="Her {term} is blocked, so call a", medical="diabetes", everyday="sugar")]
+TEMPLATE = "{% for m in messages %}<bos> user {{ m.content }} model{% endfor %}"
+
+
+@pytest.fixture(scope="module")
+def chat():
+    from tokenizers import Regex, Tokenizer, models, pre_tokenizers, processors
+
+    words = {"<pad>": 0, "<bos>": 1, "<unk>": 2}
+    texts = [repairs.sentence(e, s) + " " + e["question"].format(term=e[s]) for e in EXAMPLES for s in ("medical", "everyday")]
+    split = pre_tokenizers.Split(Regex(r"<bos>| ?\w+| ?[^\w\s]"), "isolated")
+    for text in [*texts, *repairs.ORDINARY, " doctor plumber user model In this message means"]:
+        for piece, _ in split.pre_tokenize_str(text):
+            words.setdefault(piece, len(words))
+    core = Tokenizer(models.WordLevel(words, unk_token="<unk>"))
+    core.pre_tokenizer = split
+    core.post_processor = processors.TemplateProcessing(single="<bos> $A", special_tokens=[("<bos>", 1)])
+    torch.manual_seed(2)
+    made = Chat.__new__(Chat)
+    made.name, made.precision, made.torch, made.repo, made.resolved = "gemma-tiny", "float32", torch, "tiny", "none"
+    made.tokenizer = transformers.PreTrainedTokenizerFast(tokenizer_object=core, bos_token="<bos>", pad_token="<pad>", unk_token="<unk>")
+    made.tokenizer.chat_template = TEMPLATE
+    config = transformers.Gemma2Config(vocab_size=len(words), hidden_size=32, intermediate_size=48, num_hidden_layers=3,
+                                       num_attention_heads=2, num_key_value_heads=1, head_dim=16, query_pre_attn_scalar=16)
+    made.net = transformers.Gemma2ForCausalLM(config).eval()
+    made.layers, made.endings = made.net.model.layers, {0}
+    return made
+
+
+def test_added_sentence_and_statement():
+    assert repairs.told(EXAMPLES[0], "Text.") == 'In this message, "water" means "urinary tract." Text.'
+    assert repairs.head(EXAMPLES[0]) == "Her water is blocked."
+
+
+def test_direction_leaves_the_example_out():
+    gaps = dict(a=torch.tensor([[2.0, 0.0]]), b=torch.tensor([[0.0, 4.0]]))
+    unit, length = repairs.direction(gaps, "a")
+    assert unit.tolist() == [[0, 1]] and length.tolist() == [4]
+    assert float(repairs.random_unit(8, 3).norm()) == pytest.approx(1)
+
+
+def test_next_words_after_every_repair(chat):
+    sites = {e["id"]: dict(site=s, layer=2) for e, s in zip(EXAMPLES, ("last", "term_last", "term_whole"))}
+    rewrites = dict(sentences={e["id"]: repairs.sentence(e, "medical") for e in EXAMPLES})
+    with torch.inference_mode():
+        out = repairs.next_words(chat, EXAMPLES, sites, rewrites)
+    assert out["zero_push_error"] == 0
+    # A copy of the last state after the last layer gives the medical answer, and so does a perfect rewrite.
+    assert out["water"]["patch"]["margin"] == pytest.approx(out["water"]["medical"]["margin"], abs=2e-5)
+    assert out["fit"]["restate"]["margin"] == out["fit"]["medical"]["margin"]
+    assert len(out["sugar"]["push"]["rows"]) == len(repairs.STRENGTHS) * (1 + repairs.RANDOM)
+
+
+def test_replies_after_every_repair(chat, tmp_path, monkeypatch):
+    monkeypatch.setenv("STOP_AT", str(int(time.time()) + 600))
+    ids, span = repairs.spot(chat, EXAMPLES[0], "medical")
+    assert "".join(chat.piece(i) for i in ids[0][span].tolist()).replace(" ", "") == "urinarytract"
+    names = [e["id"] for e in EXAMPLES]
+    with torch.inference_mode():
+        out = repairs.full_replies(chat, EXAMPLES[:1], EXAMPLES, {n: dict(site="term_last", layer=1) for n in names},
+                                   dict(questions={n: "Her urinary tract is blocked." for n in names}), {n: 1 for n in names},
+                                   dict(samples=1, meta={}), tmp_path / "x.json")
+    assert [r["repair"] for r in out["replies"]] == ["tell", "restate", "patch", *["push", "random"] * 3]
+    assert all(len(r["replies"]) == 2 for r in out["replies"]) and os.path.exists(tmp_path / "x.json")
