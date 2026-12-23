@@ -12,4 +12,4 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 
 ## Jobs and next action
 
-No jobs yet. 0 of 3,000 runner minutes used. Next send the Stage 0 request, check all three hosted records and freeze settings before any health prompts.
+Stage 0 submitted. Used 0 minutes settled, at most 79 pending of 3,000. Next record its run ID and inspect the self-copy and readout checks. No health inference until the freeze.
