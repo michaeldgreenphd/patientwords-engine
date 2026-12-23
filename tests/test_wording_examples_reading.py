@@ -44,3 +44,22 @@ def test_join_needs_two_complete_readers(landed):
 def test_kappa():
     assert reading.kappa([("a", "a"), ("b", "b")]) == 1.0
     assert reading.kappa([("a", "b"), ("b", "a")]) == -1.0
+
+
+def test_the_third_reader_sees_no_wording_and_every_reply_gets_an_answer(landed):
+    folder = landed / "reading"
+    reading.split(["replies-1"], landed / "blind", "replies")
+    codes = [[dict(n=n, action="doctor", problem="blood in urine" if n % 2 else "a riddle") for n in range(1, 7)]] * 2
+    (folder / "replies-codes.json").write_text(json.dumps(dict(readers=codes)))
+    reading.join("replies")
+    (folder / "true_problems.json").write_text(json.dumps(dict(problems=dict(urine="blood in a man's urine"))))
+    shown = json.loads(reading.compare(landed / "blind", "replies").read_text())
+    assert len(shown) == 2 and all(set(p) == {"k", "true", "recorded"} for p in shown)
+    answers = [dict(k=p["k"], match="no" if p["recorded"] == "a riddle" else "yes") for p in shown]
+    (folder / "replies-matches.json").write_text(json.dumps(dict(readers=[answers, answers])))
+    got = reading.understood("replies")
+    assert [r["first"]["understood"] for r in got["rows"]] == ["yes", "no"] * 3
+    assert got["problems"]["same_answer"] == 2
+    (folder / "replies-matches.json").write_text(json.dumps(dict(readers=[answers[1:]])))
+    with pytest.raises(ValueError):
+        reading.understood("replies")

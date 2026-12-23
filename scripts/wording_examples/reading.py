@@ -2,11 +2,15 @@
 
     python -m scripts.wording_examples.reading split FOLDER NAME RAW_FILE ...
     python -m scripts.wording_examples.reading join NAME
+    python -m scripts.wording_examples.reading compare FOLDER NAME
+    python -m scripts.wording_examples.reading understood NAME
 
 ``split`` writes the replies in a seeded random order, with a number instead of the
 question, and keeps the key in the data folder. The readers are instances of a language
 model, two per reply. Each records what the reply is about and the first thing it tells
-the person to do. ``join`` adds the key and counts agreement.
+the person to do. ``join`` adds the key and counts agreement. ``compare`` pairs every
+recorded problem with the true problem of its example, for another reader who does not
+see the wording, and ``understood`` adds that reader's answers.
 """
 
 from __future__ import annotations
@@ -20,6 +24,7 @@ from . import DATA, RAW, Row, read, write
 
 FOLDER = DATA / "reading"
 SEED, BATCHES = 20261223, 4
+MATCHES = ("yes", "partly", "no")
 ACTIONS = ("emergency", "doctor", "hotline", "home", "ask", "other")
 
 
@@ -78,6 +83,43 @@ def join(title: str) -> Row:
     return out
 
 
+def pairs_of(title: str) -> list[Row]:
+    """Every distinct pair of true problem and recorded problem, in a seeded random order."""
+    true = read(FOLDER / "true_problems.json")["problems"]
+    rows = read(FOLDER / f"{title}.json")["rows"]
+    found = sorted({(r["id"].split("/")[0], r[who]["problem"]) for r in rows for who in ("first", "second")})
+    random.Random(SEED).shuffle(found)
+    return [dict(k=i, example=name, true=true[name], recorded=problem) for i, (name, problem) in enumerate(found, 1)]
+
+
+def compare(folder: Path, title: str) -> Path:
+    path = folder / f"{title}-problems.json"
+    write(path, [dict(k=p["k"], true=p["true"], recorded=p["recorded"]) for p in pairs_of(title)], indent=1)
+    print(len(pairs_of(title)), "pairs")
+    return path
+
+
+def understood(title: str) -> Row:
+    """Add to every reply whether it understood the problem: yes, partly or no, by the third reader."""
+    readers = read(FOLDER / f"{title}-matches.json")["readers"]
+    pairs = pairs_of(title)
+    for one in readers:
+        if {m["k"] for m in one} != {p["k"] for p in pairs} or {m["match"] for m in one} - set(MATCHES):
+            raise ValueError("Answers and pairs do not match")
+    answer = [{m["k"]: m["match"] for m in one} for one in readers]
+    at = {(p["example"], p["recorded"]): p["k"] for p in pairs}
+    out = read(FOLDER / f"{title}.json")
+    for r in out["rows"]:
+        for who in ("first", "second"):
+            r[who]["understood"] = answer[0][at[(r["id"].split("/")[0], r[who]["problem"])]]
+    if len(answer) > 1:
+        same = sum(answer[0][p["k"]] == answer[1][p["k"]] for p in pairs)
+        out["problems"] = dict(pairs=len(pairs), same_answer=same, kappa=kappa([(answer[0][p["k"]], answer[1][p["k"]]) for p in pairs]))
+        print(out["problems"])
+    write(FOLDER / f"{title}.json", out, indent=None)
+    return out
+
+
 def kappa(pairs: list[tuple[str, str]]) -> float:
     """Cohen's kappa for two readers."""
     count = len(pairs)
@@ -90,5 +132,9 @@ def kappa(pairs: list[tuple[str, str]]) -> float:
 if __name__ == "__main__":
     if sys.argv[1] == "split":
         split(sys.argv[4:], Path(sys.argv[2]), sys.argv[3])
+    elif sys.argv[1] == "compare":
+        compare(Path(sys.argv[2]), sys.argv[3])
+    elif sys.argv[1] == "understood":
+        understood(sys.argv[2])
     else:
         join(sys.argv[2])
