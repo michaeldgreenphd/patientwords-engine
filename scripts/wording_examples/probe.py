@@ -35,7 +35,7 @@ def listing(repo: str) -> Row:
     files = [dict(name=f["rfilename"], size=f.get("size"), sha256=(f.get("lfs") or {}).get("sha256"))
              for f in data.get("siblings", [])]
     keep = [f for f in files if repo in OFFICIAL.values() or repo.startswith(("unsloth", "neuronpedia"))
-            or f["name"].endswith((".safetensors", "config.json", "tokenizer.json", ".yaml"))][:400]
+            or f["name"].endswith((".safetensors", "config.json", "tokenizer.json", ".yaml", ".npz"))][:400]
     return dict(repo=repo, http=200, gated=data.get("gated"), sha=data.get("sha"), modified=data.get("lastModified"),
                 parameters=(data.get("safetensors") or {}).get("parameters"), files=keep, file_count=len(files))
 
@@ -63,12 +63,16 @@ def precision(repo: str, name: str) -> Row:
 def run(args: Row) -> Row:
     result: Row = dict(official={}, copies={}, others=[])
     for role, repo in OFFICIAL.items():
+        if args.get("others_only"):
+            break
         official = listing(repo)
         result["official"][role] = official
         shards = {f["sha256"] for f in official.get("files", []) if f["name"].endswith(".safetensors")}
         base = repo.split("/")[1]
         found = get(API, params={"search": base, "limit": 500, "full": "false"}).json()
         names = [m["id"] for m in found if m["id"].split("/")[1].lower() == base and m["id"] != repo]
+        print(role, "search results", len(found), "same name", len(names), flush=True)
+        names = list(dict.fromkeys([*args.get(role, []), *names]))
         rows = []
         for name in names[:40]:
             row = listing(name)
