@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from . import BRANCH, DATA, MODELS, ROOT, Row, check_pins, read
+from . import BRANCH, DATA, MODELS, ROOT, Row, check_pins, read, write
 from .request import BUDGET, PLAN_MINUTES, PR_RESERVE, check_tasks, matrix
 
 
@@ -37,11 +37,28 @@ def test_workflow() -> None:
 
 
 def test_inputs() -> None:
-    check_pins()
+    check_pins(offline=True)
     from scripts.wording_examples.lens import FILE
 
     assert read(DATA / "pins.json")["lenses"][MODELS[0]].items() >= FILE.items()
     assert len(read(DATA / "calibration.json")["prompts"]) == 12
+
+
+def test_appended_report_does_not_change_the_pinned_history(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    name = "data/exploratory/wording_examples/replied.json"
+    pins = read(DATA / "pins.json")
+    pins["sha256"] = {name: pins["sha256"][name]}
+    old = read(ROOT / name)
+    write(tmp_path / "pins.json", pins)
+    write(tmp_path / name, dict(old, additional_group=[]))
+    monkeypatch.setattr(__package__ + ".ROOT", tmp_path)
+    monkeypatch.setattr(__package__ + ".DATA", tmp_path)
+    check_pins(offline=True)
+    with pytest.raises(ValueError, match="Changed input"):
+        check_pins()
+    write(tmp_path / name, dict(old, additional_group=[], replies=[]))
+    with pytest.raises(ValueError, match="Changed input"):
+        check_pins(offline=True)
 
 
 def test_budget() -> None:

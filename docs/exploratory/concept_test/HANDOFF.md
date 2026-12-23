@@ -9,6 +9,8 @@
 - [fdfd69e1](https://github.com/michaeldgreenphd/patientwords-engine/commit/fdfd69e15869ca7347e863b5ab893ca7bb3379d7) fixed the plan, every word list, calibration choices, instructions to readers, seeds and input hashes before the first measurement. [8ef7fad0](https://github.com/michaeldgreenphd/patientwords-engine/commit/8ef7fad0421abf5771b6a540e6f38c34eef34e29) fixed the settings from nonmedical prompts before any health inference. The primary examples came from #219, whose changes were already known. No new health result informed the grid, the settings or the selection.
 - Use [pins.json](../../../data/exploratory/concept_test/pins.json) for each public model copy and revision and each lens file, revision, byte count and SHA-256. The loader verifies the digest, shape, finite values and block coverage. All saved results are separate from study collectors and have no frontend consumer.
 
+The target advanced after the branch cut. At `b4443efe`, #219 had appended a group to the historical report `wording_examples/replied.json`. That report is reading context only. Offline reanalysis on the combined tree permits a later group only after verifying the exact original fields, order, bytes and pinned digest. Requests and workers retain the full-file check. The scores use the original action rules, source replies and individual reader codes.
+
 ## What was measured
 
 | CPU model | Chosen blocks | Strength | Source answer first | Swap hits | Of those, source first before | Matched noise hits |

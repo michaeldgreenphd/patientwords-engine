@@ -109,7 +109,7 @@ def checksums(outputs: dict[str, bytes], paths: Iterable[Path]) -> bytes:
 
 
 def build(through: int = 3) -> dict[str, bytes]:
-    check_pins()
+    check_pins(offline=True)
     zero, lock = calibration()
     one, edits, figures, checks = next_words("examples")
     outputs = {"stage0.csv": csv_data(zero), "stage1.csv": csv_data(one)}

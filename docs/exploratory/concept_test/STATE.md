@@ -23,6 +23,7 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 - 2026-12-23 22:20 UTC. Found the source file at [7c1a4354](https://github.com/michaeldgreenphd/patientwords-engine/commit/7c1a435483d1f7f93cd7864f81aabc0bd98c0933). Verified its Git blob and SHA-256. Checked 33 records, froze all 15 sourced phrases across five families, including three exact repeats and four disputed meanings. No effect filter. The 18 adapted rows remain in the original. See the handoff for article and G6PD handling. All 48 tests pass. No Stage 3 job requested yet.
 - Validated the Stage 3 matrices offline for all 45 model–phrase pairs and 80 unique answer batches. The combined CSV separates the source's meaning labels from our reply readers. All 49 offline checks pass.
 - Full offline suite at 14ec39e2 outside the sandbox Git marker completed with 8,907 passed, 33 skipped, one known Petri expiry. The extra disclosure sweep was clean. Two Stage 2 ZIPs verified byte for byte, 13 batches saved, zero cache disagreement. The final build will be tested again.
+- Checked the advancing target through b4443efe. Its historical aggregate adds a top-level group. Offline checks authenticate the original report inside this extension while new measurements still require exact hashes. Verified the actual report and negative tests for changed history. All 50 local tests passed.
 
 ## Jobs and next action
 
