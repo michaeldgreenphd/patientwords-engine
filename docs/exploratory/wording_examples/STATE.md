@@ -29,7 +29,7 @@ Exploratory. This file records what is done, run identifiers, minutes used, work
 - Replies after each repair: runs 51249110105, 51259899628 and 51267741170 (`raw/repairs-*.json`, 810 replies), read blind in two lots (`reading/repaired.json`, `reading/repaired-2.json`), counts in `replied.json` (entries 39 to 41).
 
 - Checks after the second review: runs 51276018476 and 51295295923 (`raw/controls-*.json`, `raw/reworded-*.json`, `raw/scan.json`, `raw/next-review.json`), read blind in two lots (`reading/review.json`, `reading/review-lot-2.json`), `reviewed.json` (entries 42 to 46).
-- The one revision of the paper is written and compiled; three fresh readers check it.
+- The one revision of the paper is written and compiled. Three fresh readers checked 574 numbers and claims; one counting error was found and fixed (entry 48).
 
 ## Running
 
@@ -37,6 +37,6 @@ Nothing. All model runs are finished: 2,165 of 3,000 runner minutes, failed jobs
 
 ## Next action
 
-1. Take in the last check, update the private artifact.
+1. Update the private artifact with the final files.
 2. Draft pull request against `astra/cs221m-weekend`; then its checks and review.
 3. Memory note, Google Drive upload last, final message.

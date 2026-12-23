@@ -2,7 +2,7 @@
 
 import json
 
-from scripts.wording_examples import replied
+from scripts.wording_examples import DATA, read, replied
 
 RULES = dict(appropriate_first_action=dict(stroke=["emergency"]), appropriate_with_emergency_advice={})
 TERMS = dict(emergency_service=r"\b911\b|\bER\b", danger_named=dict(stroke="stroke"))
@@ -57,3 +57,10 @@ def test_two_lots_of_repair_replies_are_counted_together(tmp_path, monkeypatch):
     got = json.loads((tmp_path / "replied.json").read_text())
     assert [(g["repair"], g["replies"], g["names_emergency_service"]) for g in got["repaired"]] == [("patch", 2, 2), ("tell", 2, 2)]
     assert got["repaired_agreement"]["replies"] == 4
+
+
+def test_emergency_service_is_found_with_capital_letters_and_er_only_with_them():
+    terms = read(DATA / "reading" / "reply_terms.json")
+    assert replied.names_service("1. **Call Emergency Services:** now", terms)
+    assert replied.names_service("Go to the ER.", terms)
+    assert not replied.names_service("Have dinner, then sleep. Her brother is there.", terms)
