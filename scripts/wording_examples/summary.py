@@ -85,7 +85,10 @@ def patching(example: Row) -> Row:
         peak = max(range(len(lines["restored"])), key=lambda i: lines["restored"][i])
         drop = max(range(len(lines["removed"])), key=lambda i: lines["removed"][i])
         words_after = [r[4][1] for r in example["patching"]["medical>everyday"][site]["rows"]]
-        out[site] = dict({k: [round(x, 4) for x in v] for k, v in lines.items()}, best_layer=peak, best=round(lines["restored"][peak], 4),
+        # Summed probability of the care words after each copy, and after each copy in the other direction.
+        care = {k: [round(share(r[2]), 4) for r in example["patching"][copy][site]["rows"]] for k, copy in
+                dict(term="medical>everyday", unrelated="unrelated>everyday", reverse="everyday>medical").items()}
+        out[site] = dict({k: [round(x, 4) for x in v] for k, v in lines.items()}, care=care, best_layer=peak, best=round(lines["restored"][peak], 4),
                          unrelated_at_best=round(lines["unrelated_term"][peak], 4), sentence_at_best=round(lines["unrelated_sentence"][peak], 4),
                          half_layers=[i for i, x in enumerate(lines["restored"]) if x >= HALF],
                          word_at_best=words_after[peak], words=words_after,
