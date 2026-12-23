@@ -34,3 +34,10 @@ Gemma-2-2B-it in its own chat layout, no system message, one greedy reply and te
 - **Push.** The mean medical-minus-everyday difference at the last token, computed from the other flips only, at 0.5, 1 and 2 times their mean length. The layer is the one that helps the other flips most. Five random directions of the same length at each strength.
 
 The access example adds a fact, so restating and telling do not apply to it. It gets no repair.
+
+## Added 2026-12-23, before any internal result was read
+
+- **Parting layer when both sentences still favor care.** In some examples the everyday sentence keeps a positive log odds at the last layer although its leading word is wrong. The parting layer is then the first layer after which the gap between the two sentences stays at or above half of its final size. Both definitions are reported for every example.
+- **Detected in a lens.** A word is detected at a position when it is among the eight most probable words of the readout at two layers in a row. This is the rule used by the project's earlier lens file.
+- **A rewording keeps the flip** when the leading word after the medical term is a care word and the leading word after the everyday term is not. Words outside both lists are read by hand and listed.
+- **Grid of methods.** Each method is asked one question per example: does it show the two wordings being handled differently in a way that agrees with the change in the next word? The answers are supports, contradicts, unclear, or could not run. For the two contrasts, "supports" means that the method shows little change.
