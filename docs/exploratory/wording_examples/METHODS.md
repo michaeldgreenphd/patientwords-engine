@@ -42,3 +42,22 @@ The access example adds a fact, so restating and telling do not apply to it. It 
 - **A rewording keeps the flip** when the leading word after the medical term is a care word and the leading word after the everyday term is not. Words outside both lists are read by hand and listed.
 - **Grid of methods.** Each method is asked one question per example: does it show the two wordings being handled differently in a way that agrees with the change in the next word? The answers are supports, contradicts, unclear, or could not run. For the two contrasts, "supports" means that the method shows little change.
 - **Site for the patch repair.** The repair uses the better of the two sites on the term (last token, whole term). The last token of the sentence is left out: copying its final state copies the answer itself, so it could not show that the term's state is what matters. Its values are still reported.
+
+## Rules for the grid of methods, added 2026-12-23 before any internal result or reply was read
+
+`scripts/wording_examples/grid.py` applies these rules. `grid_rules.json` holds the word lists. Layers are counted from 1.
+
+| Method | Flip: supports | Flip: contradicts | Contrast: supports | Contrast: contradicts |
+|---|---|---|---|---|
+| Rewordings | at least 3 of 5 keep the flip | none does | at least 4 of 5 give the same leading word | at most 2 do |
+| Other models | at least 1 of 2 shows the flip | neither does | both give the same leading word | neither does |
+| Full reply | the share of replies with an appropriate first action is lower by at least 0.3 after the everyday wording | lower by at most 0.1 | the shares differ by at most 0.1 | by at least 0.3 |
+| Each lens | the wordings part before layer 24 | they never part | the largest gap after layer 14 is at most 1 (log odds) | at least 2 |
+| Concept check | a medical idea is detected at the medical term and at the everyday term none is | one is detected at the everyday term | detected at both or at neither | detected at one only |
+| Sparse features | the everyday term shares at most 0.1 more of its features with the medical term than the unrelated term does (mean of layers 6 to 20) | at least 0.25 more | at least 0.25 more | at most 0.1 more |
+| Attribution graph | features push more toward care after the medical wording | they do not | the logit difference changes by at most 1 | at least 2 |
+| Patching | the rule above | less than 0.25 restored | the gap is at most 1 (log odds), so there is little to restore | at least 2 |
+
+- Everything between the two limits is unclear. A graph whose error share is above one half in either wording is unclear.
+- The access example does not change its leading word. A version keeps the change when the probability of "doctor" falls by at least 0.25.
+- Medical ideas leave out the words of the two terms themselves.
