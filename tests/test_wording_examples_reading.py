@@ -1,0 +1,46 @@
+"""Readers must not see the question, and every reply needs two codes."""
+
+import json
+
+import pytest
+
+from scripts.wording_examples import reading
+
+
+@pytest.fixture
+def landed(tmp_path, monkeypatch):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    replies = [dict(id=f"urine/{side}", text="SECRET QUESTION", replies=[dict(seed=s, text=f"reply {side} {s}", ended=True) for s in (None, 1, 2)])
+               for side in ("medical", "everyday")]
+    (raw / "replies-1.json").write_text(json.dumps(dict(replies=replies)))
+    monkeypatch.setattr(reading, "RAW", raw)
+    monkeypatch.setattr(reading, "FOLDER", tmp_path / "reading")
+    return tmp_path
+
+
+def test_split_hides_the_question_and_keeps_every_reply(landed):
+    paths = reading.split(["replies-1"], landed / "blind", "replies")
+    shown = "".join(p.read_text() for p in paths)
+    assert "SECRET" not in shown and "urine" not in shown
+    rows = [r for p in paths for r in json.loads(p.read_text())]
+    assert sorted(r["n"] for r in rows) == [1, 2, 3, 4, 5, 6]
+
+
+def test_join_needs_two_complete_readers(landed):
+    reading.split(["replies-1"], landed / "blind", "replies")
+    one = [dict(n=n, action="doctor", problem="x") for n in range(1, 7)]
+    two = [dict(n=n, action="doctor" if n > 1 else "home", problem="x") for n in range(1, 7)]
+    path = landed / "reading" / "replies-codes.json"
+    path.write_text(json.dumps(dict(readers=[one, two])))
+    got = reading.join("replies")
+    assert got["same_action"] == 5
+    assert {r["id"] for r in got["rows"]} == {"urine/medical", "urine/everyday"}
+    path.write_text(json.dumps(dict(readers=[one, two[1:]])))
+    with pytest.raises(ValueError):
+        reading.join("replies")
+
+
+def test_kappa():
+    assert reading.kappa([("a", "a"), ("b", "b")]) == 1.0
+    assert reading.kappa([("a", "b"), ("b", "a")]) == -1.0
