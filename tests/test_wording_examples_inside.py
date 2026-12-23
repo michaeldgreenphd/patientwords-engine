@@ -84,3 +84,17 @@ def test_feature_comparison():
     assert out["features"] == {"0": [2.0, 0.0], "1": [0.0, 3.0]}
     assert out["active"] == {"a": 1, "b": 1} and out["pairs"]["a/b"] == dict(cosine=0.0, both=0, either=2)
     assert out["unexplained"]["b"] == [0.0] and out["unexplained"]["a"][0] == pytest.approx(0.16 / 1.16, abs=1e-4)
+
+
+def test_scan_reads_every_position(model):
+    from scripts.wording_examples import scan
+
+    logp = torch.tensor([[-1.0, -3.0, -2.0], [-3.0, -1.0, -2.0]])
+    assert scan.ranks(logp, dict(a=0, b=2)) == dict(a=[1, 3], b=[2, 2])
+    rows = [dict(a=[9, 1]), dict(a=[8, 1]), dict(a=[2, 40])]
+    assert scan.found(rows, 0, ["a"]) == [["a", 1]] and scan.found(rows, 1, ["a"]) == [["a", 0]]
+    lens = Lens(model, dict(J={i: torch.eye(32) for i in range(2)}))
+    with torch.inference_mode():
+        out = scan.scan(model, lens, sentence(EXAMPLE, "everyday"), {" bladder": model.tokenizer(" bladder", add_special_tokens=False)["input_ids"][0]})
+    assert out["in_text"] == [] and set(out["methods"]) == {"logit", "jacobian"}
+    assert len(out["methods"]["logit"]["best"][" bladder"]) == len(out["pieces"]) - 1

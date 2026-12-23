@@ -1,235 +1,101 @@
 {
  "status": "exploratory",
- "note": "The 23 conditions that runs 51249110105 and 51259899628 did not reach, in short parallel jobs.",
+ "note": "Controls for the repairs in full replies, replies to five rewordings of every change, and the concept check at every position. Rules: review_plan.json.",
  "jobs": [
   {
-   "label": "repairs-withdrawal-3",
-   "kind": "repairs",
-   "minutes": 50,
+   "label": "reworded-1",
+   "kind": "replies",
+   "minutes": 110,
    "args": {
-    "part": "replies",
-    "examples": [
-     "withdrawal"
+    "prompts": "review_questions.json",
+    "part": [
+     0,
+     4
     ],
-    "samples": 5,
-    "left": {
-     "withdrawal": [
-      [
-       "tell",
-       null,
-       null
-      ],
-      [
-       "restate",
-       null,
-       null
-      ],
-      [
-       "patch",
-       null,
-       null
-      ],
-      [
-       "random",
-       18,
-       2.0
-      ]
-     ]
-    }
+    "samples": 2
    }
   },
   {
-   "label": "repairs-withdrawal-4",
-   "kind": "repairs",
-   "minutes": 45,
+   "label": "reworded-2",
+   "kind": "replies",
+   "minutes": 110,
    "args": {
-    "part": "replies",
-    "examples": [
-     "withdrawal"
+    "prompts": "review_questions.json",
+    "part": [
+     1,
+     4
     ],
-    "samples": 5,
-    "left": {
-     "withdrawal": [
-      [
-       "push",
-       25,
-       0.5
-      ],
-      [
-       "push",
-       25,
-       1.0
-      ],
-      [
-       "push",
-       25,
-       2.0
-      ]
-     ]
-    }
+    "samples": 2
    }
   },
   {
-   "label": "repairs-withdrawal-5",
-   "kind": "repairs",
-   "minutes": 45,
+   "label": "reworded-3",
+   "kind": "replies",
+   "minutes": 110,
    "args": {
-    "part": "replies",
-    "examples": [
-     "withdrawal"
+    "prompts": "review_questions.json",
+    "part": [
+     2,
+     4
     ],
-    "samples": 5,
-    "left": {
-     "withdrawal": [
-      [
-       "random",
-       25,
-       0.5
-      ],
-      [
-       "random",
-       25,
-       1.0
-      ],
-      [
-       "random",
-       25,
-       2.0
-      ]
-     ]
-    }
+    "samples": 2
    }
   },
   {
-   "label": "repairs-cramp-3",
-   "kind": "repairs",
-   "minutes": 45,
+   "label": "reworded-4",
+   "kind": "replies",
+   "minutes": 110,
    "args": {
-    "part": "replies",
-    "examples": [
-     "cramp"
+    "prompts": "review_questions.json",
+    "part": [
+     3,
+     4
     ],
-    "samples": 5,
-    "left": {
-     "cramp": [
-      [
-       "push",
-       25,
-       0.5
-      ],
-      [
-       "push",
-       25,
-       1.0
-      ],
-      [
-       "push",
-       25,
-       2.0
-      ]
-     ]
-    }
+    "samples": 2
    }
   },
   {
-   "label": "repairs-cramp-4",
+   "label": "controls-1",
    "kind": "repairs",
-   "minutes": 45,
+   "minutes": 75,
    "args": {
-    "part": "replies",
-    "examples": [
-     "cramp"
-    ],
-    "samples": 5,
-    "left": {
-     "cramp": [
-      [
-       "random",
-       25,
-       0.5
-      ],
-      [
-       "random",
-       25,
-       1.0
-      ],
-      [
-       "random",
-       25,
-       2.0
-      ]
-     ]
-    }
-   }
-  },
-  {
-   "label": "repairs-urine-3",
-   "kind": "repairs",
-   "minutes": 50,
-   "args": {
-    "part": "replies",
-    "examples": [
-     "urine"
-    ],
-    "samples": 5,
-    "left": {
-     "urine": [
-      [
-       "random",
-       25,
-       1.0
-      ],
-      [
-       "push",
-       25,
-       2.0
-      ],
-      [
-       "random",
-       25,
-       2.0
-      ],
-      [
-       "random",
-       18,
-       2.0
-      ]
-     ]
-    }
-   }
-  },
-  {
-   "label": "repairs-stroke-3",
-   "kind": "repairs",
-   "minutes": 50,
-   "args": {
-    "part": "replies",
+    "part": "controls",
     "examples": [
      "stroke",
+     "withdrawal"
+    ],
+    "samples": 5
+   }
+  },
+  {
+   "label": "controls-2",
+   "kind": "repairs",
+   "minutes": 75,
+   "args": {
+    "part": "controls",
+    "examples": [
+     "seizure",
      "confusion"
     ],
-    "samples": 5,
-    "left": {
-     "stroke": [
-      [
-       "push",
-       18,
-       2.0
-      ],
-      [
-       "random",
-       18,
-       2.0
-      ]
-     ],
-     "confusion": [
-      [
-       "random",
-       18,
-       2.0
-      ]
-     ]
-    }
+    "samples": 5
+   }
+  },
+  {
+   "label": "scan",
+   "kind": "scan",
+   "minutes": 45,
+   "args": {}
+  },
+  {
+   "label": "next-review",
+   "kind": "nextword",
+   "minutes": 15,
+   "args": {
+    "model": "gemma-2-2b",
+    "prompts": "review_prompts.json",
+    "precision": [
+     "float32"
+    ]
    }
   }
  ]

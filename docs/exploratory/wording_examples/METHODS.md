@@ -133,3 +133,12 @@ None of these changes a result. They write down what the code did.
 ## Added 2026-12-23, after the first repair replies landed: broken text
 
 `replied.json` counts a reply as broken when fewer than 0.4 of its words are distinct. The limit was set after the replies had been made: among the 275 replies without a repair the lowest value is 0.48. A push of length 2 broke nearly every reply, and codes of broken replies say little.
+
+## Added 2026-12-23, after the second review and before its run was requested
+
+Rules, sentences and questions: `review_plan.json`. `python -m scripts.wording_examples.review` writes the lists that the run reads.
+
+- **Controls for the repairs in full replies.** One added sentence explains a word that does not matter; one names the medical term without saying that the everyday words mean it; one run copies the state of the unrelated term at the place and layer of the patch. Six replies each for stroke, withdrawal, seizure and confusion.
+- **Replies to rewordings.** Every change is asked in five other ways, three replies each. For stroke, withdrawal and seizure the everyday question is also asked with the meaning told.
+- **Concept check at every position** (`scan.py`), with a sentence that names the danger as positive control and the unrelated sentence as negative control.
+- **Emergency care.** For stroke, chest and confusion a stricter count of appropriate replies: immediate help as the first action, and the text names an emergency service.

@@ -15,7 +15,7 @@ LIMIT = 3000  # Runner minutes approved for the whole run, failed jobs included.
 MOST_JOBS = 8
 LONGEST = 290
 OVERHEAD = 3 + 10  # Limits on the plan and collect jobs.
-KINDS = ("probe", "nextword", "replies", "inside", "graphs", "repairs", "features")
+KINDS = ("probe", "nextword", "replies", "inside", "graphs", "repairs", "features", "scan")
 LEDGER = DATA / "minutes.csv"
 
 

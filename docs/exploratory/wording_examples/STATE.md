@@ -30,9 +30,10 @@ Exploratory. This file records what is done, run identifiers, minutes used, work
 
 ## Running
 
-No run is going. All model runs are finished: 1,624 of 3,000 runner minutes used.
+A run requested after the second review (07:50 UTC): `reworded-1..4`, `controls-1..2`, `scan`, `next-review`. Rules: `review_plan.json`, DECISIONS 42 and 43. 1,624 of 3,000 runner minutes were used before it.
 
 ## Next action
 
-1. Two CHIL-style reviewers read the PDF and one reader recomputes the repair counts (started 07:35 UTC). Then one revision.
-2. Update the artifact, open the draft pull request, write the memory note, Google Drive upload last.
+1. Pull the results, add the minutes, read the new replies blind (`reading.split` with a new name), extend `replied.json`, `repairs.json` and the grid notes.
+2. One revision of the paper with the points of both reviewers. Update the artifact.
+3. Draft pull request, memory note, Google Drive upload last.

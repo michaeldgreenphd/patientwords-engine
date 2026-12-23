@@ -5,6 +5,10 @@ tell     one added sentence says what the everyday term means
 patch    the state of the medical sentence is copied into the everyday sentence at one place
 push     the mean medical-minus-everyday difference of the OTHER examples is added at the last
          token, at three lengths, next to random directions of the same length
+
+Three controls for full replies were added after the second review (``review_plan.json``): a
+sentence that explains another word, a sentence that only names the medical term, and a copy of
+the state of the unrelated term at the place of the patch.
 """
 
 from __future__ import annotations
@@ -157,6 +161,42 @@ def chosen(plans: list[Row], left: list[list] | None) -> list[Row]:
     return kept
 
 
+def places(site: Row, source: list[int], target: list[int]) -> list[tuple[int, int]]:
+    """Which source position goes to which target position for a patch."""
+    if site["site"] == "term_last":
+        return [(source[-1], target[-1])]
+    return aligned(source, target) if site["site"] == "term_whole" else [(-1, -1)]
+
+
+def control_replies(chat: Chat, asked: list[Row], sites: Row, plan: Row, args: Row, path: Path) -> Row:
+    """Chat model: replies after the three controls. Nothing here gives the model the meaning of the everyday words."""
+    from .review import CONTROLS, control
+
+    stop, slowest = int(os.environ["STOP_AT"]) - 60, 0.0
+    seeds = [None, *range(1, args.get("samples", 5) + 1)]
+    out: Row = dict(meta=args["meta"], model=chat.record(), seeds=seeds, replies=[])
+    for e in asked:
+        question = e["question"].format(term=e["everyday"])
+        ids, span = spot(chat, e, "everyday")
+        other, source = spot(chat, e, "unrelated")
+        site = sites[e["id"]]
+        copied = copier(chat.states(other)[0][site["layer"]], places(site, source, span))
+        texts = {kind: control(e, kind, question, plan) for kind in CONTROLS}
+        plans: list[Row] = [dict(repair=kind, ids=chat.prompt(text), text=text) for kind, text in texts.items()]
+        plans.append(dict(repair="patch unrelated", ids=ids, text=question, site=site, reading={site["layer"]: copied}))
+        for one in plans:
+            clock = time.time()
+            if clock + slowest > stop:
+                print("no time left for", e["id"], one["repair"], flush=True)
+                return out
+            rows = chat.decode(one.pop("ids"), seeds, reading=one.pop("reading", None))
+            out["replies"].append(dict(id=e["id"], **one, replies=rows))
+            write(path, out, indent=None)
+            slowest = max(slowest, 1.1 * (time.time() - clock))
+            print(e["id"], one["repair"], round(time.time() - clock), "s", flush=True)
+    return out
+
+
 def full_replies(chat: Chat, asked: list[Row], every: list[Row], sites: Row, rewrites: Row, layers: Row, args: Row, path: Path) -> Row:
     """Chat model: replies after every repair. Directions come from the chat model's own states."""
     stop, slowest = int(os.environ["STOP_AT"]) - 60, 0.0
@@ -172,7 +212,7 @@ def full_replies(chat: Chat, asked: list[Row], every: list[Row], sites: Row, rew
         source = spots[name, "medical"][1]
         site = sites[name]
         unit, length = direction(gaps, name)
-        pairs = [(source[-1], span[-1])] if site["site"] == "term_last" else aligned(source, span) if site["site"] == "term_whole" else [(-1, -1)]
+        pairs = places(site, source, span)
         plans: list[Row] = [
             dict(repair="tell", ids=chat.prompt(told(e, question)), text=told(e, question)),
             dict(repair="restate", ids=chat.prompt(rewrites["questions"][name]), text=rewrites["questions"][name]),
@@ -215,5 +255,7 @@ def run(args: Row) -> Row:
             return dict(model=model.record(), results=next_words(model, every, plan["sites"], plan["rewrites"]))
         chat = Chat()
         gc.collect()
+        if args["part"] == "controls":
+            return control_replies(chat, load(args["examples"]), plan["sites"], read(DATA / "review_plan.json"), args, output / f"{args['label']}.json")
         return full_replies(chat, load(args["examples"]), every, plan["sites"], plan["rewrites"], plan["push_layers"], args,
                             output / f"{args['label']}.json")

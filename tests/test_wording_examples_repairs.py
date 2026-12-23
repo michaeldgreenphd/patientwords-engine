@@ -88,3 +88,22 @@ def test_left_over_repairs_are_found_by_name():
     assert repairs.chosen(plans, [["push", 18, 0.5], ["random", 18, 0.5]]) == plans[1:3]
     with pytest.raises(ValueError, match="Found 0 of 1"):
         repairs.chosen(plans, [["push", 18, 3.0]])
+
+
+def test_control_replies_never_give_the_meaning(chat, tmp_path, monkeypatch):
+    from scripts.wording_examples.review import CONTROLS, control
+
+    monkeypatch.setenv("STOP_AT", str(int(time.time()) + 600))
+    plan = {"control_sentences": {"other word": 'In this message, "user" means "model."', "term only": '"{medical}" is blocked.'}}
+    assert control(EXAMPLES[0], "term only", "Text.", plan) == '"urinary tract" is blocked. Text.'
+    asked = [dict(EXAMPLES[0], unrelated="doctor plumber")]
+    with torch.inference_mode():
+        out = repairs.control_replies(chat, asked, {"water": dict(site="term_whole", layer=1)}, plan, dict(samples=1, meta={}), tmp_path / "x.json")
+    assert [r["repair"] for r in out["replies"]] == [*CONTROLS, "patch unrelated"]
+    assert all("means" not in r["text"] or "urinary" not in r["text"] for r in out["replies"])
+
+
+def test_places_of_a_patch():
+    assert repairs.places(dict(site="term_last"), [2, 3], [5, 6, 7]) == [(3, 7)]
+    assert repairs.places(dict(site="term_whole"), [2, 3], [5, 6]) == [(3, 6), (2, 5)]
+    assert repairs.places(dict(site="last"), [2, 3], [5, 6]) == [(-1, -1)]
