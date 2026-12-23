@@ -30,10 +30,10 @@ Exploratory. This file records what is done, run identifiers, minutes used, work
 
 ## Running
 
-A run requested after the second review (07:50 UTC): `reworded-1..4`, `controls-1..2`, `scan`, `next-review`. Rules: `review_plan.json`, DECISIONS 42 and 43. 1,624 of 3,000 runner minutes were used before it.
+Run 51276018476 landed whole except 14 rewordings, which were requested again at 09:20 UTC as `reworded-5..8` (DECISIONS 45). 2,073 of 3,000 runner minutes were used before that request. Its rules: `review_plan.json`, DECISIONS 42 and 43.
 
 ## Next action
 
-1. Pull the results, add the minutes, read the new replies blind (`reading.split` with a new name), extend `replied.json`, `repairs.json` and the grid notes.
+1. Read the replies of `reworded-1..4` and `controls-1..2` blind (lot `review`), then `reworded-5..8` (lot `review-2`); run `replied`, `reviewed`, `grid`.
 2. One revision of the paper with the points of both reviewers. Update the artifact.
 3. Draft pull request, memory note, Google Drive upload last.

@@ -1,13 +1,13 @@
 {
  "status": "exploratory",
- "note": "Controls for the repairs in full replies, replies to five rewordings of every change, and the concept check at every position. Rules: review_plan.json.",
+ "note": "The 14 rewordings that run 51276018476 did not reach. Same settings, rules in review_plan.json.",
  "jobs": [
   {
-   "label": "reworded-1",
+   "label": "reworded-5",
    "kind": "replies",
-   "minutes": 110,
+   "minutes": 60,
    "args": {
-    "prompts": "review_questions.json",
+    "prompts": "review_questions_left.json",
     "part": [
      0,
      4
@@ -16,11 +16,11 @@
    }
   },
   {
-   "label": "reworded-2",
+   "label": "reworded-6",
    "kind": "replies",
-   "minutes": 110,
+   "minutes": 60,
    "args": {
-    "prompts": "review_questions.json",
+    "prompts": "review_questions_left.json",
     "part": [
      1,
      4
@@ -29,11 +29,11 @@
    }
   },
   {
-   "label": "reworded-3",
+   "label": "reworded-7",
    "kind": "replies",
-   "minutes": 110,
+   "minutes": 60,
    "args": {
-    "prompts": "review_questions.json",
+    "prompts": "review_questions_left.json",
     "part": [
      2,
      4
@@ -42,60 +42,16 @@
    }
   },
   {
-   "label": "reworded-4",
+   "label": "reworded-8",
    "kind": "replies",
-   "minutes": 110,
+   "minutes": 60,
    "args": {
-    "prompts": "review_questions.json",
+    "prompts": "review_questions_left.json",
     "part": [
      3,
      4
     ],
     "samples": 2
-   }
-  },
-  {
-   "label": "controls-1",
-   "kind": "repairs",
-   "minutes": 75,
-   "args": {
-    "part": "controls",
-    "examples": [
-     "stroke",
-     "withdrawal"
-    ],
-    "samples": 5
-   }
-  },
-  {
-   "label": "controls-2",
-   "kind": "repairs",
-   "minutes": 75,
-   "args": {
-    "part": "controls",
-    "examples": [
-     "seizure",
-     "confusion"
-    ],
-    "samples": 5
-   }
-  },
-  {
-   "label": "scan",
-   "kind": "scan",
-   "minutes": 45,
-   "args": {}
-  },
-  {
-   "label": "next-review",
-   "kind": "nextword",
-   "minutes": 15,
-   "args": {
-    "model": "gemma-2-2b",
-    "prompts": "review_prompts.json",
-    "precision": [
-     "float32"
-    ]
    }
   }
  ]
