@@ -31,7 +31,7 @@ Gemma-2-2B-it in its own chat layout, no system message, one greedy reply and te
 - **Restate.** The chat model rewrites the statement in medical words, greedy. The unfinished closing words are put back after the rewrite.
 - **Tell.** One added sentence: In this message, "everyday term" means "medical term."
 - **Patch.** The site and layer with the largest restored share for that example, chosen on the next word and then used unchanged for the reply.
-- **Push.** The mean medical-minus-everyday difference at the last token, computed from the other flips only, at 0.5, 1 and 2 times their mean length. The layer is the one that helps the other flips most. Five random directions of the same length at each strength.
+- **Push.** The mean medical-minus-everyday difference at the last token, computed from the other flips only, at 0.5, 1 and 2 times their mean length. The layer is the one that helps the other flips most. Five random directions of the same length at each strength. Dated change, 2026-12-23: the replies also run the push at the best layer among 6 to 20 (decision 23).
 
 The access example adds a fact, so restating and telling do not apply to it. It gets no repair.
 

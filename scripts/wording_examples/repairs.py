@@ -12,6 +12,7 @@ from __future__ import annotations
 import gc
 import os
 import time
+from itertools import product
 from pathlib import Path
 from typing import Any
 
@@ -158,7 +159,7 @@ def full_replies(chat: Chat, asked: list[Row], every: list[Row], sites: Row, rew
         question = e["question"].format(term=e["everyday"])
         ids, span = spots[name, "everyday"]
         source = spots[name, "medical"][1]
-        site, layer = sites[name], layers[name]
+        site = sites[name]
         unit, length = direction(gaps, name)
         pairs = [(source[-1], span[-1])] if site["site"] == "term_last" else aligned(source, span) if site["site"] == "term_whole" else [(-1, -1)]
         plans: list[Row] = [
@@ -166,7 +167,7 @@ def full_replies(chat: Chat, asked: list[Row], every: list[Row], sites: Row, rew
             dict(repair="restate", ids=chat.prompt(rewrites["questions"][name]), text=rewrites["questions"][name]),
             dict(repair="patch", ids=ids, text=question, site=site, reading={site["layer"]: copier(states[name, "medical"][site["layer"]], pairs)}),
         ]
-        for strength in STRENGTHS:
+        for layer, strength in product(layers[name], STRENGTHS):
             for seed in (None, 1):
                 vector = unit[layer] if seed is None else random_unit(len(unit[layer]), seed)
                 edit = {layer: add_last(vector * length[layer] * strength)}

@@ -76,7 +76,7 @@ def test_replies_after_every_repair(chat, tmp_path, monkeypatch):
     names = [e["id"] for e in EXAMPLES]
     with torch.inference_mode():
         out = repairs.full_replies(chat, EXAMPLES[:1], EXAMPLES, {n: dict(site="term_last", layer=1) for n in names},
-                                   dict(questions={n: "Her urinary tract is blocked." for n in names}), {n: 1 for n in names},
+                                   dict(questions={n: "Her urinary tract is blocked." for n in names}), {n: [1, 2] for n in names},
                                    dict(samples=1, meta={}), tmp_path / "x.json")
-    assert [r["repair"] for r in out["replies"]] == ["tell", "restate", "patch", *["push", "random"] * 3]
+    assert [r["repair"] for r in out["replies"]] == ["tell", "restate", "patch", *["push", "random"] * 6]
     assert all(len(r["replies"]) == 2 for r in out["replies"]) and os.path.exists(tmp_path / "x.json")
