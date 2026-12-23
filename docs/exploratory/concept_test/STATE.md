@@ -14,4 +14,4 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 
 ## Jobs and next action
 
-12 of 3,000 minutes used. Next request all nine examples across the three locked models on six runners.
+Stage 1 submitted, six jobs and a separate plan job. 12 of 3,000 minutes used, at most 424 pending. Next check all 27 records and the actual control norms. Implement the blind reply path without changing settings.
