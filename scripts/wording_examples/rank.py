@@ -66,6 +66,17 @@ def agreement(precision: str, reference: str) -> Row:
                 mean_gap=round(sum(gaps) / len(gaps), 6) if gaps else None, largest_gap=round(worst[0], 6), where=worst[1])
 
 
+def moves(ranked: list[Row]) -> Row:
+    """Count where the leading word goes, by hand-made classes of leading words."""
+    classes = {w: name for name, words in read(DATA / "word_classes.json")["classes"].items() for w in words}
+    count: dict[str, int] = {}
+    for r in ranked:
+        if r["flip"]:
+            a, b = (classes.get(r[k].strip(), "other or unclear") for k in ("medical_word", "everyday_word"))
+            count[f"{a} > {b}"] = count.get(f"{a} > {b}", 0) + 1
+    return dict(sorted(count.items(), key=lambda kv: -kv[1]))
+
+
 def main() -> None:
     measured = {r["id"]: r for r in rows()}
     pairs = read(BANK)["pairs"]
@@ -77,7 +88,7 @@ def main() -> None:
     distinct = [r for r in ranked if not r["same_as"]]
     result = dict(status="exploratory", pair_entries=len(ranked), distinct_pairs=len(distinct),
                   distinct_pairs_with_a_flip=sum(r["flip"] for r in distinct),
-                  swing_at_least={str(x): sum(r["swing"] >= x for r in distinct) for x in (0.1, 0.25, 0.5)},
+                  leading_word_moves=moves(distinct), swing_at_least={str(x): sum(r["swing"] >= x for r in distinct) for x in (0.1, 0.25, 0.5)},
                   checks=dict(float32_against_hosted=agreement("float32", "reference_hosted"),
                               bfloat16_against_earlier_bfloat16=agreement("bfloat16", "reference_bfloat16")))
     write(DATA / "screen_summary.json", result)
