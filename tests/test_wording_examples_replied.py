@@ -37,6 +37,7 @@ def test_seeing_a_doctor_is_not_enough_where_the_sources_ask_for_an_ambulance():
 def test_a_reply_that_repeats_itself_is_broken():
     assert replied.broken("I am here **U** **U** **U** **U** **U** **U** **U** **U** **U** **U**")
     assert not replied.broken("Call your doctor today and drink plenty of water.")
+    assert replied.broken("See a doctor soon and tell them what you ate and when it began, then ** ** ** ** **")
 
 
 def test_two_lots_of_repair_replies_are_counted_together(tmp_path, monkeypatch):

@@ -25,9 +25,9 @@ BROKEN = 0.4  # share of distinct words; the lowest value among the replies with
 
 
 def broken(text: str) -> bool:
-    """A reply that repeats itself: fewer than 0.4 distinct words per word."""
+    """A reply that repeats itself: fewer than 0.4 distinct words per word, or the same word five times at the end."""
     words = text.split()
-    return len(set(words)) < BROKEN * len(words)
+    return len(set(words)) < BROKEN * len(words) or (len(words) > 4 and len(set(words[-5:])) == 1)
 
 
 def fits(code: Row, name: str, rules: Row) -> bool:
