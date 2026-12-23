@@ -9,6 +9,7 @@ to a list of feature numbers. No key is needed. Files are read one at a time and
 from __future__ import annotations
 
 import gzip
+import http.client
 import io
 import json
 import re
@@ -36,7 +37,7 @@ def lines(address: str) -> list[Row]:
             if raw[:2] == b"\x1f\x8b":  # A few files in the export are not compressed.
                 raw = gzip.GzipFile(fileobj=io.BytesIO(raw)).read()
             return [json.loads(line) for line in raw.decode("utf-8").split("\n") if line.strip()]
-        except OSError:
+        except (OSError, http.client.HTTPException):  # a read that stops early is not an OSError
             if attempt == 3:
                 raise
             time.sleep(2 ** attempt)

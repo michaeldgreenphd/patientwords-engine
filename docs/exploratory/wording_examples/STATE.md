@@ -44,12 +44,16 @@ Work order: the lead choice (entry 51), one trace of the concept diagram, replie
 - The rule for comparing the concept diagram with the trace was written before the graphs were opened (entry 54). "The blues" stays out (entry 55).
 - The whole path of the clinicians' round was tried once with invented answers, outside both repositories: bundle, app code in memory, export, import, table. The answers were not kept. It runs again with the final files.
 
+## Second round, done
+
+- Run 51445060565 landed: two "go to" graphs (`raw/goto-*`) and replies to five sourced wordings (`raw/natural-1.json`, `raw/natural-2.json`), read blind (`reading/natural.json`, part `natural` of `replied.json`, entry 57).
+
 ## Running
 
-- The request of 2026-12-23, 21:45 UTC: `goto` (two graphs), `natural-1` and `natural-2` (replies to five sourced wordings).
+- Nothing in GitHub Actions. The comparison of the graphs with the owner's diagram is going on outside the repository.
 
 ## Next action
 
-1. When the run lands: add its minutes, read the replies blind, compare the graphs with the diagram.
+1. Compare the two graphs with the diagram (private list for the owner).
 2. 2026-12-24, 16:00 UTC: read the wordings of `gemini/chil-sources`, choose the lead wording by entry 51, request its repairs.
 3. 2026-12-25, 22:00 UTC: read both branches, finish.

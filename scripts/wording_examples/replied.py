@@ -20,7 +20,7 @@ from . import DATA, RAW, Row, read, write
 from .reading import kappa
 
 FOLDER = DATA / "reading"
-PARTS = dict(replies=("replies",), repaired=("repaired", "repaired-2"), review=("review", "review-lot-2"))  # the repair replies landed and were read in two lots; review: controls and rewordings
+PARTS = dict(replies=("replies",), repaired=("repaired", "repaired-2"), review=("review", "review-lot-2"), natural=("natural",))  # the repair replies landed and were read in two lots; review: controls and rewordings; natural: wordings with a source
 BROKEN = 0.4  # share of distinct words; the lowest value among the replies without a repair is 0.48
 
 

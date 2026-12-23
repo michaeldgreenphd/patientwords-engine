@@ -1,5 +1,7 @@
 """The reductions that turn raw readings into the numbers of the cards."""
 
+import gzip
+import http.client
 import json
 import math
 
@@ -79,3 +81,26 @@ def test_overlap_adds_the_smaller_probability_of_each_word():
     assert summary.overlap(rows, "a", "b") == 0.5
     assert summary.overlap(rows, "a", "a") == 0.8
     assert summary.overlap(rows, "a", "missing") is None
+
+
+def test_label_lookup_reads_a_file_again_when_the_first_read_stops_early(monkeypatch):
+    class Answer:
+        def __init__(self, whole):
+            self.whole = whole
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def read(self):
+            if not self.whole:
+                raise http.client.IncompleteRead(b"x", 9)
+            return gzip.compress(b'{"index": 1}\n')
+
+    answers = [Answer(False), Answer(True)]
+    monkeypatch.setattr(labels.urllib.request, "urlopen", lambda *_, **__: answers.pop(0))
+    monkeypatch.setattr(labels.time, "sleep", lambda _: None)
+    assert labels.lines("https://example.invalid/batch-0.jsonl.gz") == [{"index": 1}]
+    assert not answers
