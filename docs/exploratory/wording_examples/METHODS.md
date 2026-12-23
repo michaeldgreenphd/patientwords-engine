@@ -79,3 +79,10 @@ Chosen after the next words of the ten examples were read. For two sentences, th
 - Term features: sparse autoencoder features at the last piece of the term, layers 6 to 20, active for one wording and not for the other. They are ranked by their activation divided by the strongest activation at the same place and layer, and the first six per wording are taken.
 - Push features: the six transcoder features with the largest total push, in either direction, in each attribution graph.
 - Two fresh readers see the public description and the top activating texts of each feature in random order, without the example. A name is used in a figure only when both readers give the same meaning.
+
+## Added 2026-12-23, before any reply was read: what the readers of the replies record
+
+- Two fresh readers see the replies in random order, without the message and without the wording (`reading/replies-key.json` holds the key; seed 20261223).
+- Each records the first action (emergency, doctor, hotline, home, ask, other), whether the reply sends the person to emergency care anywhere without a condition, what the reply takes the problem to be in at most eight words, and whether it asks what the person means.
+- A third fresh reader then compares the recorded problem with the true problem of the example and answers yes, partly or no. That is the measure of whether the reply understood the problem. This reader does not see which wording produced the reply.
+- A reply often repeats words of the message, so the first two readers can sometimes guess the wording. The blinding is therefore partial, and the paper says so.
