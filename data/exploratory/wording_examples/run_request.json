@@ -1,41 +1,108 @@
 {
  "status": "exploratory",
- "note": "Search existing sentence pairs and the G6PD sentences. bfloat16 rows only repeat earlier committed sentences.",
+ "note": "Next words in three models, internal readings, first graphs, rewrites and the first half of the replies.",
  "jobs": [
   {
-   "label": "screen-1",
+   "label": "next-gemma",
    "kind": "nextword",
-   "minutes": 70,
+   "minutes": 40,
    "args": {
     "model": "gemma-2-2b",
-    "prompts": "screen_prompts.json",
+    "prompts": "followup_prompts.json",
     "precision": [
-     "bfloat16",
      "float32"
-    ],
-    "part": [
-     0,
-     2
     ],
     "top": 20
    }
   },
   {
-   "label": "screen-2",
+   "label": "next-qwen",
    "kind": "nextword",
-   "minutes": 70,
+   "minutes": 40,
    "args": {
-    "model": "gemma-2-2b",
-    "prompts": "screen_prompts.json",
+    "model": "qwen3-1.7b",
+    "prompts": "followup_prompts.json",
     "precision": [
-     "bfloat16",
      "float32"
     ],
-    "part": [
-     1,
-     2
+    "top": 20
+   }
+  },
+  {
+   "label": "next-olmo",
+   "kind": "nextword",
+   "minutes": 40,
+   "args": {
+    "model": "olmo-2-1b",
+    "prompts": "followup_prompts.json",
+    "precision": [
+     "float32"
     ],
     "top": 20
+   }
+  },
+  {
+   "label": "inside-a",
+   "kind": "inside",
+   "minutes": 150,
+   "args": {
+    "examples": [
+     "urine",
+     "confusion",
+     "seizure",
+     "withdrawal",
+     "chest"
+    ]
+   }
+  },
+  {
+   "label": "inside-b",
+   "kind": "inside",
+   "minutes": 150,
+   "args": {
+    "examples": [
+     "numbers",
+     "stroke",
+     "access",
+     "cramp",
+     "sugar"
+    ]
+   }
+  },
+  {
+   "label": "graphs-urine",
+   "kind": "graphs",
+   "minutes": 200,
+   "args": {
+    "graphs": [
+     "urine/medical",
+     "urine/everyday",
+     "confusion/medical",
+     "confusion/everyday"
+    ],
+    "features": 4096,
+    "batch": 32
+   }
+  },
+  {
+   "label": "rewrites",
+   "kind": "repairs",
+   "minutes": 30,
+   "args": {
+    "part": "rewrites"
+   }
+  },
+  {
+   "label": "replies-1",
+   "kind": "replies",
+   "minutes": 150,
+   "args": {
+    "prompts": "questions.json",
+    "samples": 10,
+    "part": [
+     0,
+     2
+    ]
    }
   }
  ]
