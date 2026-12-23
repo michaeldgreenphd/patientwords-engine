@@ -9,7 +9,8 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 - Froze [the plan](PLAN.md), word lists, readout choices, control seeds, reader prompts, source hashes and lens pins before requesting any job. Baseline quick and workflow checks passed (174 passed, three non-push workflows skipped).
 - Added the read-only workflow and request validator. actionlint 1.7.9 and all 13 offline request tests passed. The existing workflow checks had 71 passes and three expected skips. No request file yet.
 - Implemented Stage 0. Offline tests passed (16) including nonorthogonal swaps, tie and failure rules, control norms, rank deficiency and workflow checks. Verified every preselected token on the three published vocabularies.
+- Stage 0 [51442782574](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51442782574) finished. Three verified ZIPs, 36/36 prompts, zero native and self-copy error. Base 8/12 (blocks 6–18, α 1.5), chat 9/12 (6–18, α 1), Qwen 10/12 (11–26, α 1). All random counts 0/12. [Frozen choices](../../../data/exploratory/concept_test/calibrated.json) use zero-based blocks. All pass. The 24 offline checks include the geometry, input, collector and relative-path freeze regression.
 
 ## Jobs and next action
 
-Stage 0 [run 51442782574](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51442782574), request `cfafbed52`. Used 0 minutes settled, at most 79 pending of 3,000. Next verify the uploaded files and all lens and self-copy checks, record minutes and freeze settings. No health inference yet.
+Nothing running. 12 of 3,000 minutes used, no failures. Next verify the Stage 1 measurement path and request all nine pairs for all three models.

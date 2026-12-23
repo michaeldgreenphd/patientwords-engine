@@ -103,6 +103,7 @@ def run(model: Model, lens: Lens) -> Iterator[Row]:
 
 
 def summarize(path: Path) -> Row:
+    path = path.resolve()
     payload = read(path)
     model = payload["model"]["model"]
     plan = read(DATA / "calibration.json")

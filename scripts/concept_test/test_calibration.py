@@ -59,3 +59,15 @@ def test_rank_deficient_answer_span_and_matched_controls() -> None:
     edits = matched(project_out(random, q), delta)
     torch.testing.assert_close(edits.norm(dim=-1), delta.norm(dim=-1).expand(20, -1))
     assert (edits @ vectors.T).abs().max() < 1e-12
+
+
+def test_freeze_accepts_relative_cli_paths(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pathlib import Path
+
+    from . import ROOT
+    from .calibration import checked_lock, freeze
+
+    monkeypatch.chdir(ROOT)
+    locked = checked_lock()
+    paths = [(DATA / r["path"]).relative_to(Path.cwd()) for r in locked["models"].values()]
+    assert freeze(paths) == locked
