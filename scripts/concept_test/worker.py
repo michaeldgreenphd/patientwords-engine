@@ -40,7 +40,12 @@ def measure(job: Row, record: Row) -> Iterator[Row]:
 
         settings = checked_lock()["models"][model.name]
         record.update(calibration_sha256=digest(LOCK), calibrated=settings["passed"], setting=settings["chosen"])
-        yield from experiment(model, lens, job, settings["chosen"])
+        if job["kind"] == "local-write":
+            from .local_write import run as local_write
+
+            yield from local_write(model, lens, job["items"], settings["chosen"])
+        else:
+            yield from experiment(model, lens, job, settings["chosen"])
 
 
 def main() -> None:

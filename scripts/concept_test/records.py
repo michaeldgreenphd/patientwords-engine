@@ -47,7 +47,7 @@ def archives() -> Iterator[tuple[Path, Row]]:
                 if (model["model"] != job["model"] or model["precision"] != "float32"
                         or (model["repository"], model["revision"]) != SOURCES[job["model"]]):
                     raise ValueError("Model mismatch")
-                if job["kind"] in ("edits", "replies"):
+                if job["kind"] in ("edits", "replies", "local-write"):
                     setting = read(LOCK)["models"][job["model"]]
                     if (payload["calibration_sha256"] != digest(LOCK) or setting["chosen"] != payload["setting"]
                             or setting["passed"] != payload["calibrated"]):

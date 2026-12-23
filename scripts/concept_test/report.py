@@ -20,6 +20,7 @@ from scripts.wording_examples.minutes import load
 
 from . import DATA, LEDGER, REPO, Row, check_pins, digest, read
 from .inputs import items
+from .local_write import analyze as added_check
 from .replication import prior_next, prior_replies
 from .request import BUDGET, used
 from .scoring import READERS, analyze
@@ -117,6 +118,8 @@ def build(through: int = 3) -> dict[str, bytes]:
     if through == 1:
         return outputs
 
+    added, local_results = added_check()
+    outputs["calibration_write.csv"] = csv_data(added)
     two, reply_results = analyze("examples")
     outputs["stage2.csv"] = csv_data(flatten(two))
     if through == 2:
@@ -137,6 +140,7 @@ def build(through: int = 3) -> dict[str, bytes]:
         verification=dict(next_words=prior_next(figures, one), replies=prior_replies(two)),
         stage0=dict(table="stage0.csv", rows=len(zero), **lock),
         stage1=dict(table="stage1.csv", rows=len(one), models=edits, checks=checks),
+        added_after_stage1=local_results,
         stage2=dict(table="stage2.csv", **reply_results),
         stage3=dict(table="stage3.csv", next_rows=len(three), reply_rows=len(replies),
                     inputs="wordings.json", provenance=wordings["provenance"],

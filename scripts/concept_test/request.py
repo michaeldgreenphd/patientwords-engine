@@ -10,10 +10,10 @@ from pathlib import Path
 
 from scripts.wording_examples.minutes import load
 
-from . import BRANCH, CHAT, LEDGER, LOCK, MODELS, REQUEST, Row, check_pins, read, write
+from . import BRANCH, CHAT, DATA, LEDGER, LOCK, MODELS, REQUEST, Row, check_pins, read, write
 
 BUDGET, PLAN_MINUTES, PR_RESERVE = 3000, 4, 220
-KINDS = ("calibrate", "edits", "replies", "read")
+KINDS = ("calibrate", "edits", "replies", "read", "local-write")
 
 
 def used() -> int:
@@ -53,6 +53,10 @@ def matrix(config: Row, spent: int) -> list[Row]:
         if kind == "calibrate":
             if items or job["group"] != "calibration":
                 raise ValueError("Calibration takes only the 12 fixed prompts")
+        elif kind == "local-write":
+            n = len(read(DATA / "calibration.json")["prompts"])
+            if job["group"] != "calibration" or not items or set(items) - {f"{i+1:02d}" for i in range(n)}:
+                raise ValueError("Expected known calibration prompt IDs")
         elif job["group"] not in ("examples", "wordings") or not items:
             raise ValueError("Missing group or task list")
         result.append(dict(label=label, minutes=minutes))
@@ -78,7 +82,7 @@ def check_tasks(jobs: list[Row]) -> None:
             keys = indices(keys, len(data["texts"]))
         elif kind == "calibrate":
             keys = [group]
-        else:
+        elif kind in ("edits", "replies"):
             cases = items(group)
             available = set(cases if kind == "edits" else cells(cases).values())
             if set(keys) - available:
