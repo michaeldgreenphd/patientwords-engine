@@ -32,14 +32,25 @@ def items(names: list[str]) -> list[Row]:
     """One row per reply. The label keeps question, repair, strength and seed.
 
     Questions that ask what a term means are left out: their answers advise nothing.
+    A reply that two runs made is read once; the first file counts. If the two texts
+    differ, the function says so, because the same seed should give the same reply.
     """
-    out = []
+    out: list[Row] = []
+    seen: dict[tuple, str] = {}
+    repeated = differ = 0
     for name in names:
         for q in read(RAW / f"{name}.json")["replies"]:
             if q["id"].endswith("-meaning"):
                 continue
             for r in q["replies"]:
+                label = (q["id"], q.get("repair"), q.get("layer"), q.get("strength"), r["seed"])
+                if label in seen:
+                    repeated, differ = repeated + 1, differ + (seen[label] != r["text"])
+                    continue
+                seen[label] = r["text"]
                 out.append(dict(file=name, id=q["id"], repair=q.get("repair"), layer=q.get("layer"), strength=q.get("strength"), seed=r["seed"], ended=r["ended"], text=r["text"]))
+    if repeated:
+        print(f"{repeated} replies were made twice and are read once; {differ} of them differ between the runs")
     return out
 
 

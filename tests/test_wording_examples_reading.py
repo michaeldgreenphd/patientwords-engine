@@ -63,3 +63,18 @@ def test_the_third_reader_sees_no_wording_and_every_reply_gets_an_answer(landed)
     (folder / "replies-matches.json").write_text(json.dumps(dict(readers=[answers[1:]])))
     with pytest.raises(ValueError):
         reading.understood("replies")
+
+
+def test_a_reply_that_two_runs_made_is_read_once(landed, monkeypatch, capsys):
+    from scripts.wording_examples import replied
+
+    def saved(text):
+        return json.dumps(dict(replies=[dict(id="urine", repair="push", layer=18, strength=1.0, text="q", replies=[dict(seed=None, text=text, ended=True)])]))
+
+    (landed / "raw" / "one.json").write_text(saved("first run"))
+    (landed / "raw" / "two.json").write_text(saved("second run"))
+    rows = reading.items(["one", "two"])
+    assert [(r["file"], r["text"]) for r in rows] == [("one", "first run")]
+    assert "1 of them differ" in capsys.readouterr().out
+    monkeypatch.setattr(replied, "RAW", landed / "raw")
+    assert replied.texts(["one", "two"]) == {("urine", "push", 18, 1.0, None): "first run"}

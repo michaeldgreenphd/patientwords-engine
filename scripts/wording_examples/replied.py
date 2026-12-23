@@ -21,12 +21,12 @@ FOLDER = DATA / "reading"
 
 
 def texts(files: list[str]) -> dict[tuple, str]:
-    """The text of every reply by question, repair, layer, strength and seed."""
-    out = {}
+    """The text of every reply by question, repair, layer, strength and seed. If two runs made a reply, the first file counts, as in ``reading.items``."""
+    out: dict[tuple, str] = {}
     for name in files:
         for q in read(RAW / f"{name}.json")["replies"]:
             for r in q["replies"]:
-                out[q["id"], q.get("repair"), q.get("layer"), q.get("strength"), r["seed"]] = r["text"]
+                out.setdefault((q["id"], q.get("repair"), q.get("layer"), q.get("strength"), r["seed"]), r["text"])
     return out
 
 
