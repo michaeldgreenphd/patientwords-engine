@@ -9,6 +9,8 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 
 - Froze [the plan](PLAN.md), word lists, readout choices, control seeds, reader prompts, source hashes and lens pins before requesting any job. Baseline quick and workflow checks passed (174 passed, three non-push workflows skipped).
 
+- Added the read-only workflow and request validator. actionlint 1.7.9 and all 13 offline request tests passed. The existing workflow checks had 71 passes and three expected skips. No request file yet.
+
 ## Jobs and next action
 
-No measurement request or jobs yet. Used 0 of 3,000 runner minutes. Count each job, including failures, rounded up. Reserve time for the draft PR checks. Next implement and verify the guarded workflow and calibration. Only then push a separate Stage 0 request.
+No measurement request or jobs yet. Used 0 of 3,000 runner minutes. Count each job, including failures, rounded up. Reserve time for the draft PR checks. Next implement and verify calibration. Only then push a separate Stage 0 request.
