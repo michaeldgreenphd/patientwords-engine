@@ -48,12 +48,14 @@ Work order: the lead choice (entry 51), one trace of the concept diagram, replie
 
 - Run 51445060565 landed: two "go to" graphs (`raw/goto-*`) and replies to five sourced wordings (`raw/natural-1.json`, `raw/natural-2.json`), read blind (`reading/natural.json`, part `natural` of `replied.json`, entry 57).
 
+- The two "go to" graphs were compared with the owner's diagram; the list is with the owner (entry 58).
+
 ## Running
 
-- Nothing in GitHub Actions. The comparison of the graphs with the owner's diagram is going on outside the repository.
+- Replies to four more everyday versions of the stroke signs, to five other questions around the wording with "drooping", and to the seizure pair said by another person (`version_questions.json`, jobs `versions-1` and `versions-2`, entry 59).
 
 ## Next action
 
-1. Compare the two graphs with the diagram (private list for the owner).
-2. 2026-12-24, 16:00 UTC: read the wordings of `gemini/chil-sources`, choose the lead wording by entry 51, request its repairs.
+1. When the run lands: `git pull --no-rebase`, `python -m scripts.wording_examples.minutes RUN_ID`, two blind readers (`reading split versions versions versions-1 versions-2`), counts in `replied.json`.
+2. 2026-12-24, 16:00 UTC: read the wordings of `gemini/chil-sources`, choose the lead wording by entry 51, request its replies and repairs.
 3. 2026-12-25, 22:00 UTC: read both branches, finish.
