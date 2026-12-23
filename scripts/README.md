@@ -21,6 +21,7 @@ The packages under `scripts/` are not indexed here:
 - `scripts/wording_circuits/followups/` runs and checks the three exploratory CS 221M follow-ups on the frozen prompts.
 - `scripts/wording_circuits/lessons/` checks the exploratory CS 221M sentence split, hosted measurements and lesson tables.
 - `scripts/wording_circuits/` measures exploratory wording effects and checks the reports against the saved results.
+- `scripts/wording_examples/` measures ten worked examples of a wording change with several internal methods, on free hosted CPUs.
 - `scripts/petri_audit/`: the `petri-audit` lane runs it
   (`python -m scripts.petri_audit.cli`, plus its `readapt.py`, `rejudge.py` and
   `summary.py`), and each module's docstring describes it.
