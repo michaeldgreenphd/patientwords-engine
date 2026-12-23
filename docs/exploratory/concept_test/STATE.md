@@ -24,7 +24,8 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 - Validated the Stage 3 matrices offline for all 45 model–phrase pairs and 80 unique answer batches. The combined CSV separates the source's meaning labels from our reply readers. All 49 offline checks pass.
 - Full offline suite at 14ec39e2 outside the sandbox Git marker completed with 8,907 passed, 33 skipped, one known Petri expiry. The extra disclosure sweep was clean. Two Stage 2 ZIPs verified byte for byte, 13 batches saved, zero cache disagreement. The final build will be tested again.
 - Checked the advancing target through b4443efe. Its historical aggregate adds a top-level group. Offline checks authenticate the original report inside this extension while new measurements still require exact hashes. Verified the actual report and negative tests for changed history. All 50 local tests passed.
+- At the owner's request after Stage 1, recorded [a separate calibration check](ADDENDUM.md) before running it. It uses one new idea coordinate at just the original token with and without protection, with no new tuning or change to Stage 1.
 
 ## Jobs and next action
 
-Stage 2 replies [run 51447001769](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51447001769) in progress. 82 of 3,000 minutes settled, at most 1,084 pending. Next verify all 54 batches, then run both readers. Stage 3 is frozen at 7c1a4354 and awaits the Stage 2 results.
+Stage 2 replies [run 51447001769](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51447001769) in progress. 82 of 3,000 minutes settled, at most 1,084 pending. Next verify all 54 batches, then run both readers. Stage 3 is frozen at 7c1a4354 and awaits the Stage 2 results. Also run the added check on all 12 prompts in all models within the same budget.
