@@ -26,14 +26,13 @@ Exploratory. This file records what is done, run identifiers, minutes used, work
 - Fresh readers recomputed 872 figure numbers from raw output: `reading/review-2.json`, entry 38.
 - First full draft of the paper saved as a private artifact on 2026-12-23, 05:46 UTC.
 
-## Running on 2026-12-23, 06:05 UTC
+## Running on 2026-12-23, 06:45 UTC
 
-- Run 51249110105: chat replies after each repair, five jobs (started 04:41, limit 120 minutes). Expect the mark "failed" at the last save.
-- Run 51259899628: the pushes that did not fit in the first run, four jobs (started 05:50, limits 45 to 60 minutes; entry 37).
+- The third request for repair replies (`run_request.json`, seven jobs, limits 45 to 50 minutes). Runs 51249110105 and 51259899628 have ended and are on the branch.
 
 Results of a run reach the branch when all of its jobs have ended. To bring in the finished jobs of a run that is still going, push a request with `"jobs": []` and `"collect_from": [RUN_ID]`.
 
 ## Next action
 
-1. When both runs end: pull by name, run `minutes` for both, list which conditions are missing, read the repair replies the same way under the name `repaired`.
+1. Read the 672 repair replies that have landed under the name `repaired`; when the third request ends, read the rest under the name `repaired-2`.
 2. Two CHIL-style reviewers, one revision, the artifact updated, draft pull request, memory note, Google Drive upload last.

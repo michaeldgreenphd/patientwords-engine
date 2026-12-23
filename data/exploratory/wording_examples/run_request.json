@@ -1,9 +1,45 @@
 {
  "status": "exploratory",
- "note": "Replies after the push at the second layer (index 18) for the four examples that come second in their job of run 51249110105, and the two pushes that the diabetes job did not reach. Two examples do not fit in one job of 120 minutes.",
+ "note": "The 23 conditions that runs 51249110105 and 51259899628 did not reach, in short parallel jobs.",
  "jobs": [
   {
-   "label": "repairs-withdrawal-2",
+   "label": "repairs-withdrawal-3",
+   "kind": "repairs",
+   "minutes": 50,
+   "args": {
+    "part": "replies",
+    "examples": [
+     "withdrawal"
+    ],
+    "samples": 5,
+    "left": {
+     "withdrawal": [
+      [
+       "tell",
+       null,
+       null
+      ],
+      [
+       "restate",
+       null,
+       null
+      ],
+      [
+       "patch",
+       null,
+       null
+      ],
+      [
+       "random",
+       18,
+       2.0
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "label": "repairs-withdrawal-4",
    "kind": "repairs",
    "minutes": 45,
    "args": {
@@ -16,32 +52,17 @@
      "withdrawal": [
       [
        "push",
-       18,
-       0.5
-      ],
-      [
-       "random",
-       18,
+       25,
        0.5
       ],
       [
        "push",
-       18,
-       1.0
-      ],
-      [
-       "random",
-       18,
+       25,
        1.0
       ],
       [
        "push",
-       18,
-       2.0
-      ],
-      [
-       "random",
-       18,
+       25,
        2.0
       ]
      ]
@@ -49,45 +70,30 @@
    }
   },
   {
-   "label": "repairs-confusion-2",
+   "label": "repairs-withdrawal-5",
    "kind": "repairs",
    "minutes": 45,
    "args": {
     "part": "replies",
     "examples": [
-     "confusion"
+     "withdrawal"
     ],
     "samples": 5,
     "left": {
-     "confusion": [
+     "withdrawal": [
       [
-       "push",
-       18,
+       "random",
+       25,
        0.5
       ],
       [
        "random",
-       18,
-       0.5
-      ],
-      [
-       "push",
-       18,
+       25,
        1.0
       ],
       [
        "random",
-       18,
-       1.0
-      ],
-      [
-       "push",
-       18,
-       2.0
-      ],
-      [
-       "random",
-       18,
+       25,
        2.0
       ]
      ]
@@ -95,9 +101,71 @@
    }
   },
   {
-   "label": "repairs-urine-2",
+   "label": "repairs-cramp-3",
    "kind": "repairs",
    "minutes": 45,
+   "args": {
+    "part": "replies",
+    "examples": [
+     "cramp"
+    ],
+    "samples": 5,
+    "left": {
+     "cramp": [
+      [
+       "push",
+       25,
+       0.5
+      ],
+      [
+       "push",
+       25,
+       1.0
+      ],
+      [
+       "push",
+       25,
+       2.0
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "label": "repairs-cramp-4",
+   "kind": "repairs",
+   "minutes": 45,
+   "args": {
+    "part": "replies",
+    "examples": [
+     "cramp"
+    ],
+    "samples": 5,
+    "left": {
+     "cramp": [
+      [
+       "random",
+       25,
+       0.5
+      ],
+      [
+       "random",
+       25,
+       1.0
+      ],
+      [
+       "random",
+       25,
+       2.0
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "label": "repairs-urine-3",
+   "kind": "repairs",
+   "minutes": 50,
    "args": {
     "part": "replies",
     "examples": [
@@ -107,28 +175,18 @@
     "left": {
      "urine": [
       [
-       "push",
-       18,
-       0.5
-      ],
-      [
        "random",
-       18,
-       0.5
-      ],
-      [
-       "push",
-       18,
-       1.0
-      ],
-      [
-       "random",
-       18,
+       25,
        1.0
       ],
       [
        "push",
-       18,
+       25,
+       2.0
+      ],
+      [
+       "random",
+       25,
        2.0
       ],
       [
@@ -141,38 +199,18 @@
    }
   },
   {
-   "label": "repairs-cramp-2",
+   "label": "repairs-stroke-3",
    "kind": "repairs",
-   "minutes": 60,
+   "minutes": 50,
    "args": {
     "part": "replies",
     "examples": [
-     "cramp",
-     "sugar"
+     "stroke",
+     "confusion"
     ],
     "samples": 5,
     "left": {
-     "cramp": [
-      [
-       "push",
-       18,
-       0.5
-      ],
-      [
-       "random",
-       18,
-       0.5
-      ],
-      [
-       "push",
-       18,
-       1.0
-      ],
-      [
-       "random",
-       18,
-       1.0
-      ],
+     "stroke": [
       [
        "push",
        18,
@@ -184,12 +222,7 @@
        2.0
       ]
      ],
-     "sugar": [
-      [
-       "push",
-       18,
-       2.0
-      ],
+     "confusion": [
       [
        "random",
        18,
