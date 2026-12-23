@@ -14,7 +14,8 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 - Stage 2 generator ready. All 29 local tests pass, including 54 original question–arm combinations, cached prompt parity, replay scope and question sharing.
 - Blind reader code and receipt checks pass locally (32 tests). Two reader models see shuffled reply text only. The audit covers the prior 275 coded replies. Companion checks on 2d0ff933 passed for contract, claims, seal and 23 pages.
 - Stage 1 analysis checks the protected write against all 20 draws, all leader changes and copy/position integrity. All 37 offline tests pass, including threshold equality, negative gaps and erase sign.
+- The scheduler now verifies arms and cross-job overlaps, including reader intervals. It ran without installed packages on the Stage 1 request. All 38 offline checks pass.
 
 ## Jobs and next action
 
-Stage 1 run 51444093595 active. 12 minutes settled, up to 424 pending of 3,000. Next verify all records, then start replies.
+Stage 1 [run 51444093595](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51444093595) active. 12 minutes settled, up to 424 pending of 3,000. Next verify all records, then start replies.

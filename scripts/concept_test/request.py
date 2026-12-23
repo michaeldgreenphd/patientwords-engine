@@ -63,6 +63,33 @@ def matrix(config: Row, spent: int) -> list[Row]:
     return result
 
 
+def check_tasks(jobs: list[Row]) -> None:
+    """Reject invalid or duplicated work before installing or loading any model."""
+    from .inputs import items
+    from .readers import blind, indices
+    from .replies import cells
+
+    seen = set()
+    for job in jobs:
+        group, kind = job["group"], job["kind"]
+        keys = job["items"]
+        if kind == "read":
+            data = read(blind(group))
+            keys = indices(keys, len(data["texts"]))
+        elif kind == "calibrate":
+            keys = [group]
+        else:
+            cases = items(group)
+            available = set(cases if kind == "edits" else cells(cases).values())
+            if set(keys) - available:
+                raise ValueError("Unexpected task ID")
+        for key in keys:
+            task = job["model"], group, kind, key
+            if task in seen:
+                raise ValueError("Repeated task across jobs")
+            seen.add(task)
+
+
 def validate(config: Row) -> list[Row]:
     check_pins()
     jobs = matrix(config, used())
@@ -72,6 +99,7 @@ def validate(config: Row) -> list[Row]:
         checked_lock()
     elif jobs and LOCK.exists():
         raise ValueError("Calibration is already frozen")
+    check_tasks(config["jobs"])
     return jobs
 
 

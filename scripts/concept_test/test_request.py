@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 import yaml
 
 from . import BRANCH, DATA, MODELS, ROOT, Row, check_pins, read
-from .request import BUDGET, PLAN_MINUTES, PR_RESERVE, matrix
+from .request import BUDGET, PLAN_MINUTES, PR_RESERVE, check_tasks, matrix
 
 
 def spec(n: int = 1) -> Row:
@@ -62,3 +63,27 @@ def test_bad_jobs(change: Row) -> None:
     config["jobs"][0].update(change)
     with pytest.raises(ValueError):
         matrix(json.loads(json.dumps(config)), 0)
+
+
+def test_no_duplicate_work_or_bad_arm(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from . import readers
+
+    jobs = spec(2)["jobs"]
+    with pytest.raises(ValueError, match="Repeated"):
+        check_tasks(jobs)
+    jobs[1].update(model=MODELS[1])
+    check_tasks(jobs)
+    jobs[1].update(kind="replies", group="examples", items=["stroke__condition"])
+    check_tasks(jobs)
+    jobs[1]["items"] = ["stroke__random-02"]
+    with pytest.raises(ValueError, match="Unexpected"):
+        check_tasks(jobs)
+    path = tmp_path / "deck.json"
+    path.write_text(json.dumps(dict(texts=["one", "two", "three"])))
+    monkeypatch.setattr(readers, "blind", lambda group: path)
+    for job, interval in zip(jobs, ["0-2", "1-3"]):
+        job.update(model=MODELS[1], kind="read", group="examples", items=[interval])
+    with pytest.raises(ValueError, match="Repeated"):
+        check_tasks(jobs)
+    jobs[0].update(model=MODELS[2])
+    check_tasks(jobs)
