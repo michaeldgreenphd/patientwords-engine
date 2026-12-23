@@ -18,6 +18,7 @@ from .examples import load
 from .repaired import closed
 from .review import CONTROLS
 
+GENERAL = (" medical", " emergency")  # idea words that name no illness; set apart after the scan was read
 HIGHER, QUESTIONS = 3, 3  # of 6 replies, and of 5 questions (review_plan.json)
 
 
@@ -76,6 +77,12 @@ def found(sentence: Row, named: bool) -> Row:
     return out
 
 
+def illness_words(sides: Row) -> Row:
+    """Words for the illness that a lens finds in a sentence but not in the sentence with the unrelated term."""
+    return {side: {m: sorted(set(got["words"]) - set(sides["unrelated"][m]["words"]) - set(GENERAL)) for m, got in methods.items()}
+            for side, methods in sides.items() if side != "unrelated"}
+
+
 def is_there(pieces: list[str], position: int, word: str) -> bool:
     """Whether the word itself stands at this position, or has not come yet."""
     return word.strip().lower() not in "".join(pieces[1:position]).lower()
@@ -85,7 +92,7 @@ def main() -> None:
     plan, groups = read(DATA / "review_plan.json"), read(DATA / "replied.json")
     examples, base = {e["id"]: e for e in load()}, read(DATA / "repairs.json")["examples"]
     rows = {r["id"]: r for r in read(RAW / "next-review.json")["records"]["float32"]["rows"]}
-    scans = read(RAW / "scan.json")["results"]["results"]
+    scans = read(RAW / "scan.json")["results"]
     out = dict(
         status="exploratory", rules="review_plan.json",
         added_sentence={n: added_sentence(n, groups) for n in plan["examples_for_controls"]},
@@ -94,12 +101,13 @@ def main() -> None:
         next_words={n: next_words(examples[n], rows, base[n]) for n in plan["examples_for_controls"]},
         found={n: {side: found(s, side == "named") for side, s in got["sentences"].items()} for n, got in scans.items()},
     )
+    out["illness_words"] = {n: illness_words(sides) for n, sides in out["found"].items()}
     write(DATA / "reviewed.json", out, indent=1)
     for part in ("added_sentence", "copied_state"):
         print(part, {n: list(r["appropriate"].values()) + [list(r.values())[-1]] for n, r in out[part].items()})
     print("reworded", {n: (r["sums"], r["holds"]) for n, r in out["reworded"].items()})
-    for n, sides in out["found"].items():
-        print(n, {side: {m: x["words"] for m, x in methods.items()} for side, methods in sides.items()})
+    for n, sides in out["illness_words"].items():
+        print(n, sides)
 
 
 if __name__ == "__main__":

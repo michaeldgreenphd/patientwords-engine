@@ -38,3 +38,8 @@ def test_words_of_the_sentence_itself_do_not_count():
     assert got["words"] == [" brain"] and got["places"] == [[" so", 6, " brain", 12]]
     assert got["own_words_later"] == [[" so", 6, " stroke", 10]]
     assert "own_words_later" not in reviewed.found(sentence, named=False)["jacobian"]
+
+
+def test_words_that_the_unrelated_sentence_also_brings_do_not_count_as_the_illness():
+    sides = dict(medical=dict(logit=dict(words=[" angina", " heart", " medical"])), everyday=dict(logit=dict(words=[" heart"])), unrelated=dict(logit=dict(words=[" heart"])))
+    assert reviewed.illness_words(sides) == dict(medical=dict(logit=[" angina"]), everyday=dict(logit=[]))
