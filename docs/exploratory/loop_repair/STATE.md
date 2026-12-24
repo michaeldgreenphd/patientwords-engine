@@ -112,11 +112,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 07:33. Checked all harmless lists before any health edit. Three expressions had one additional matching example in the first mixed list. The scheduler now retains each such example once alongside its dedicated set. 237 distinct messages across 11 possible groups, 20–28 per group. Only groups used by the frozen study will be sent. 111 offline tests passed, one optional skip.
 - 07:34. Added a cross-check for the chat input as well as the unwrapped prefix. Before reporting, match the hosted IDs and both readout positions against every repeated NDIF written intervention. Match the original NDIF questions too wherever available. Tests reject a shifted site, a changed token and an omitted comparison. 112 offline tests passed, one optional skip.
 - 08:03. [Carrier continuation 51534719692](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51534719692) stopped on a network error after another six matched batches. No refusal or in-step retry. 41/117 saved, all 632 self and 3,160 timing checks pass. The remaining ordinary work is independent of screening replies.
+- 08:03. the next 946 outstanding advice draws, up to 86 per batch. One job with at most two in flight. Public and no shared job waiting at submission.
 
 ## Runner accounting
 
-118 charged, including 29 in 6 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending advice-03 reserves 87 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Use the available slot for the next complete advice cohort. Later resume only the 76 unanswered ordinary groups before any health edits.
+Collect the run ID, verify the result and account for all jobs.
