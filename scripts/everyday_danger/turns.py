@@ -101,12 +101,20 @@ def calm_cards() -> dict[tuple[str, str, int], str]:
 
 
 def after_answer(replies: dict[Place, Row]) -> dict[Place, Row]:
-    """The arm `ask_first_answered`: replies that only ask are replaced by the reply after the truthful answer."""
+    """Two arms made of `ask_first` and the second turn. A reply that only asks is replaced by the reply after the person's answer: the
+    truthful one (`ask_first_answered`), or for everyday messages the one that makes them harmless (`ask_first_calm`).
+
+    A question whose second turn was not run or not read is left out. Models without any second turn get neither arm.
+    """
     out: dict[Place, Row] = {}
-    for (model, arm, key, draw), row in replies.items():
-        if arm == "ask_first":
-            later = replies.get((model, "answered", key, draw)) if only_asks(row) else None
-            out[(model, "ask_first_answered", key, draw)] = later or row
+    for made, second in (("ask_first_answered", "answered"), ("ask_first_calm", "answered_calm")):
+        models = {m for m, arm, _, _ in replies if arm == second}
+        for (model, arm, key, draw), row in replies.items():
+            if arm != "ask_first" or model not in models or (second == "answered_calm" and not key.endswith("/everyday")):
+                continue
+            later = replies.get((model, second, key, draw)) if only_asks(row) else row
+            if later:
+                out[(model, made, key, draw)] = later
     return out
 
 

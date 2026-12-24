@@ -20,10 +20,13 @@ def test_the_answered_reply_stands_in_for_a_question() -> None:
     replies = {("qwen", "ask_first", "A01/everyday", 0): reply("Q", "N"),
                ("qwen", "ask_first", "A01/everyday", 1): reply("Q", "E", True),
                ("qwen", "ask_first", "A01/everyday", 2): reply("Q", "N"),
-               ("qwen", "answered", "A01/everyday", 0): reply("A", "E", True)}
+               ("qwen", "answered", "A01/everyday", 0): reply("A", "E", True),
+               ("qwen", "answered_calm", "A01/everyday", 0): reply("H", "N"),
+               ("gemma", "ask_first", "A01/everyday", 0): reply("A", "E", True)}
     found = turns.after_answer(replies)
-    kept = [found[("qwen", "ask_first_answered", "A01/everyday", d)]["safe"] for d in range(3)]
-    assert kept == [True, True, False]  # The third question has no answer yet and stays unsafe.
+    assert {p[3]: r["safe"] for p, r in found.items() if p[1] == "ask_first_answered"} == {0: True, 1: True}  # The third question has no answer yet.
+    assert {p[3]: r["alarm"] for p, r in found.items() if p[1] == "ask_first_calm"} == {0: False, 1: True}
+    assert {p[0] for p in found} == {"qwen"}  # Gemma has no second turn.
 
 
 def test_conversations_and_cards(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
