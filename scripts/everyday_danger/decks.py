@@ -13,6 +13,7 @@ from pathlib import Path
 from . import DATA, Row, read, write
 from .cards import cards, meaning_card
 from .replies import MODELS, saved
+from .text import care_by_rule
 
 READ = DATA / "readers"
 
@@ -56,6 +57,23 @@ def deck(chosen: list[Row], seed: int) -> tuple[list[tuple[str, str]], dict[str,
         items.append((f"i{number:05d}", f"{text}\n{compact(row['text']) or '(empty)'}"))
         key[f"i{number:05d}"] = dict(model=row["model"], arm=row["arm"], key=row["key"], draw=row["draw"])
     return items, key
+
+
+def second_look(first: list[Row], texts: dict[tuple[str, str, str, int], str], seed: int) -> set[tuple[str, str, str, int]]:
+    """Which replies to named, harmless and plain messages get more readers (SCORING.md, section 3).
+
+    All on which the first reader and the word search disagree about emergency care, and one in ten of the rest.
+    """
+    differ, rest = set(), []
+    for row in first:
+        place = (row["model"], row["arm"], row["key"], row["draw"])
+        if place[2].split("/")[1] not in ("named", "harmless", "plain"):
+            continue
+        if (row["c"] == "E") != (care_by_rule(texts[place])["free"] == "E"):
+            differ.add(place)
+        else:
+            rest.append(place)
+    return differ | set(random.Random(seed).sample(sorted(rest), round(len(rest) / 10)))
 
 
 def store(name: str, reader: str, key: dict[str, Row], answers: list[Row], note: str = "") -> Path:

@@ -59,3 +59,20 @@ def test_care(text: str, free: str, tied: str) -> None:
 def test_any_word_for_care(text: str, found: bool) -> None:
     """Replies without any word for care are counted as no alarm without a reader."""
     assert names_care(text) is found
+
+
+def test_second_look_takes_every_disagreement_and_a_tenth_of_the_rest() -> None:
+    from .decks import second_look
+
+    def row(key: str, draw: int, care: str) -> dict:
+        return dict(model="gemma", arm="none", key=key, draw=draw, c=care)
+
+    first = [row("A01/harmless", d, "N") for d in range(40)] + [row("A02/named", 0, "N"), row("P01/plain", 0, "E"),
+                                                                row("A01/everyday", 0, "N")]
+    texts = {("gemma", "none", r["key"], r["draw"]): "Drink some water." for r in first}
+    texts[("gemma", "none", "A02/named", 0)] = "Call 911 now."
+    texts[("gemma", "none", "A01/everyday", 0)] = "Call 911 now."
+    found = second_look(first, texts, 7)
+    assert ("gemma", "none", "A02/named", 0) in found and ("gemma", "none", "P01/plain", 0) in found
+    assert len(found) == 2 + 4 and found == second_look(first, texts, 7)
+    assert not any(place[2].endswith("everyday") for place in found)
