@@ -1,5 +1,23 @@
 {
   "status": "exploratory",
-  "why": "Open the pages of the replaced sources and look for the cited words. No model is called",
-  "jobs": [{"label": "sources-02", "kind": "sources", "minutes": 8, "args": {"files": ["sources/replacements.json"]}}]
+  "why": "Job 2, second part: replies of the looped model, and the rest of the two small models, everyday and medical wordings first",
+  "jobs": [
+    {
+      "label": "replies-02",
+      "kind": "ndif",
+      "minutes": 38,
+      "args": {
+        "task": "replies",
+        "lanes": {"inkling": 3, "gemma": 1, "qwen": 1},
+        "specs": [
+          {"model": "inkling", "draws": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "wordings": ["everyday", "medical"]},
+          {"model": "gemma", "draws": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "wordings": ["everyday", "medical"]},
+          {"model": "qwen", "draws": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "wordings": ["everyday", "medical"]},
+          {"model": "inkling", "draws": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "wordings": ["harmless", "plain", "named"]},
+          {"model": "gemma", "draws": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "wordings": ["harmless", "plain", "named"]},
+          {"model": "qwen", "draws": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "wordings": ["harmless", "plain", "named"]}
+        ]
+      }
+    }
+  ]
 }

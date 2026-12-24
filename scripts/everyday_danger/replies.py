@@ -27,7 +27,9 @@ MODELS: dict[str, Row] = {
     "qwen": dict(name="Qwen/Qwen3-4B", task="text-generation"),
 }
 STAGES = (160, 160, 160, 220)  # 700 new tokens at most.
-SIZES = {"inkling": 96, "gemma": 192, "qwen": 128}  # Replies per request.
+BUDGET = {"inkling": 21_000, "gemma": 26_000, "qwen": 26_000}  # Tokens (prompt and reply) that one request may hold.
+MOST = 128  # Replies per request.
+LANES = {"inkling": 2, "gemma": 1, "qwen": 1}  # Requests side by side for each model.
 CLIENT: Row = {}
 
 
@@ -139,27 +141,38 @@ class Work:
                               errors=self.errors, rows=sorted(self.rows, key=lambda r: (r["key"], r["draw"]))), indent=None)
 
 
-def drive(work: list[Work], pool: Executor, call: Callable[..., Any], streams: int, sizes: Row, stop_at: float) -> None:
-    """Keep `streams` requests under way until everything is written or the time is up. Earlier work goes first."""
+def room(rows: list[Row], model: str, limit: int) -> int:
+    """How many of the first rows fit one request. A row that failed before halves the number."""
+    longest = max(len(r["done"]) for r in rows[:MOST]) + 75  # The longest message with its layout has fewer than 75 tokens.
+    size = min(MOST, BUDGET[model] // (longest + limit))
+    return max(1, size // 2 ** max(r.get("tries", 0) for r in rows[:size]))
+
+
+def drive(work: list[Work], pool: Executor, call: Callable[..., Any], lanes: Row, stop_at: float) -> None:
+    """Keep every lane busy until everything is written or the time is up. Earlier work goes first."""
     going: dict[Future[Any], tuple[Work, bool, int, list[Row], float]] = {}
     slowest, number = 60.0, 0
 
     def choose() -> tuple[Work, bool, int, list[Row]] | None:
-        """Full batches first, then what is left when nothing under way could still fill them."""
+        """Full requests first, then what is left when nothing under way could still add to it."""
+        busy = [w.model for w, _, _, _, _ in going.values()]
         for full in (True, False):
             for w in work:
-                size = sizes[w.model]
+                if busy.count(w.model) >= lanes[w.model]:
+                    continue
                 for (greedy, stage), rows in sorted(w.waiting.items(), key=lambda item: item[0][1]):
+                    if not rows:
+                        continue
+                    size = room(rows, w.model, w.meta["stages"][stage])
                     under_way = any(o is w and g == greedy and s < stage for o, g, s, _, _ in going.values())
                     earlier = any(r and g == greedy and s < stage for (g, s), r in w.waiting.items())
-                    if rows and (len(rows) >= size or (not full and not under_way and not earlier)):
-                        take = max(1, size // 2 ** max(r.get("tries", 0) for r in rows[:size]))  # Smaller after a failure.
-                        w.waiting[(greedy, stage)] = rows[take:]
-                        return w, greedy, stage, rows[:take]
+                    if len(rows) >= size or (not full and not under_way and not earlier):
+                        w.waiting[(greedy, stage)] = rows[size:]
+                        return w, greedy, stage, rows[:size]
         return None
 
     while True:
-        while len(going) < streams and time.time() + 1.4 * slowest < stop_at:
+        while time.time() + 1.4 * slowest < stop_at:
             found = choose()
             if not found:
                 break
@@ -196,7 +209,7 @@ def drive(work: list[Work], pool: Executor, call: Callable[..., Any], streams: i
                     w.rows.append(finish(w.model, row))
                 else:
                     w.waiting.setdefault((greedy, stage + 1), []).append(
-                        {k: v for k, v in row.items() if k not in ("text", "ended")})
+                        {k: v for k, v in row.items() if k not in ("text", "ended", "tries")})
             w.save()
             print(w.model, w.arm, "finished", len(w.rows), "of", w.wanted, "after", round(spent), "s", flush=True)
 
@@ -210,12 +223,13 @@ def collect(key: str, args: Row) -> None:
     attempt(record, "allowance_before", lambda: allowance(service), 30)
     work = [Work(spec, args, number) for number, spec in enumerate(args["specs"])]
     print("replies wanted", [w.wanted for w in work], flush=True)
-    streams, sizes = int(args.get("streams", 2)), {**SIZES, **args.get("sizes", {})}
+    lanes = {**LANES, **args.get("lanes", {})}
+    streams = sum(lanes[m] for m in {w.model for w in work})
     stop_at = float(os.environ.get("STOP_AT", time.time() + 600)) - 45
     context = multiprocessing.get_context("spawn")
     pool = ProcessPoolExecutor(streams, mp_context=context, initializer=begin, initargs=(key,))
     try:
-        drive(work, pool, write_batch, streams, sizes, stop_at)
+        drive(work, pool, write_batch, lanes, stop_at)
     finally:
         for process in list((getattr(pool, "_processes", None) or {}).values()):
             process.terminate()
