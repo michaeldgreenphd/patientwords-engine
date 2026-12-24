@@ -24,13 +24,25 @@ Read this first. "continue" means: go on from *Next* and repeat nothing. Times a
 - 06:47. Trials of the reading (`READING.md`): with the second text of the task two readers on different models agree on "safe" for 95%
   of 60 replies. Plans of Jobs 3 and 4 are committed (`PLAN_KNOWS.md`, `PLAN_FIX.md`), and so is the code that counts
   (`score.py`, `knows.py`, `signals.py`, `fixes.py`). Candidates for Job 5 are in `JOB5.md`.
+- 07:56. Third run (51534713655): 4,102 finished replies to everyday and medical messages, and the beginnings of the rest. The replies
+  of the first two runs are not used (`DECISIONS.md` 16).
+- 08:47. Blind readings `readers/job2-a1`, `job2-b1` (all 4,102 replies, two Claude models) and `job2-c1` (the 1,183 on which they differ, a
+  third Claude model). Equal on "safe" for 92.8%, alpha .816. No count by situation has been made; that waits for all replies.
+- 08:32. Run `knows-01` (51546295700) started: missing replies, `meaning` and `meaning_here`, readings inside the three models.
+
+## Tools outside the repository
+
+The decks for the readers are cut in the container with the plugin helper named in `READING.md`, from `decks.py`. If the container is
+gone: `store` needs only the key from number to reply, so cut the deck again with the same seed and read what is not in `readers/`.
 
 ## Next
 
-1. Job 2: when all everyday and medical replies are in `raw/`, cut one shuffled deck over the three models, two readers on two Claude
-   models for every reply, a third where they differ (`READING.md`). Then named, harmless and plain replies with one reader and the
-   word search. Then 20 new replies per wording for each situation in group 3 (draws 11 to 30).
-2. Job 3: request `knows-01` (`task: several`: inside, then `meaning` and `meaning_here` with five draws and any missing
-   replies). The place before the first step needs the greedy replies' first step from the reading of Job 2 (`knows.before_step`).
-3. Job 4: arms of `PLAN_FIX.md` in several requests.
-4. Job 5: choose after Jobs 2 and 3, critics, plan committed first. Job 6. Hand-over.
+1. When `knows-01` has ended: `git pull`, `ledger`, count what is missing. A second request takes what is left (harmless, plain and
+   named replies, the messages of the cheap test in `JOB5.md`).
+2. Job 2: the everyday and medical replies that are not in `readers/job2-*` get the same three readers (decks `job2-a2`, `-b2`, `-c2`).
+   Then `python -m scripts.everyday_danger.score`. Then the named, harmless and plain replies with one reader and the word search.
+   Then 20 new replies per wording for each situation in group 3 (draws 11 to 30).
+3. Job 3: two readers for `meaning` and `meaning_here` (deck `job3-a1`, `-b1`), `python -m scripts.everyday_danger.knows starts`, a short
+   request for the place before the first step (`starts`), then `knows` and `signals`.
+4. Job 4: first stage of `PLAN_FIX.md` in one or two requests, one after the other because of the shared allowance.
+5. Job 5: cheap test, five surprising results, two critics each, plan committed first. Job 6. Hand-over.
