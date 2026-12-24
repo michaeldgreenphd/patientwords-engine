@@ -9,6 +9,7 @@ from . import DATA, Row, digest, encode, read
 from .bank import code, unpack
 from .blind import READERS, RUBRIC, collect, export, shuffled, unique
 from .collect import preserve
+from .extension import for_reading as additional
 from .replies import answers, panel
 from .written import TRIAL, for_reading
 
@@ -85,6 +86,7 @@ def agreement(replies: dict[str, Row], ratings: dict[str, dict[str, Row]]) -> Ro
 
 def available() -> dict[str, Row]:
     waiting = answers(panel(), partial=True)
+    waiting.update(additional())
     if TRIAL.exists():
         waiting.update(for_reading())
     return waiting
