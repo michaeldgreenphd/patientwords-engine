@@ -102,6 +102,24 @@ def test_refused_readout_cannot_be_requested() -> None:
         make("depth", 10, "synthetic-test")
 
 
+def test_parking_dispatches_neither_model_step() -> None:
+    row = make("park", 4, "synthetic-guard-test")
+    assert "work.json" not in row["pins"]
+    jobs = yaml.safe_load(WORKFLOW.read_text())["jobs"]
+    assert set(jobs) == {"check", "ndif", "lens"}
+    assert "park" not in jobs["ndif"]["if"] and "contains(fromJSON(" in jobs["ndif"]["if"]
+    assert "needs.check.outputs.operation == 'lens'" in jobs["lens"]["if"]
+
+
+def test_client_rejects_park_before_access(monkeypatch) -> None:
+    from . import remote
+
+    monkeypatch.setattr(remote, "runtime", lambda: None)
+    monkeypatch.setattr(remote, "validate", lambda r, ledger: ("park", 4))
+    with pytest.raises(ValueError, match="No NDIF operation"):
+        remote.main()
+
+
 def test_large_checkpoint_never_accepts_a_literal_or_escaped_credential() -> None:
     import json
 

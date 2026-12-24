@@ -9,7 +9,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from . import DATA, ROOT, Row, digest, encode, read
-from .collect import cost, hash_bytes
+from .collect import check_artifact, cost, hash_bytes
 from .request import BUDGET, CHECK, PR_RESERVE
 from .work import runs
 
@@ -83,10 +83,9 @@ def ledger(check_git: bool = False) -> Row:
     for r in receipts:
         request(r, prefix, DATA, check_git)
         total += minutes(r)
+        check_artifact(r)
         if r["conclusion"] != "success":
             failures += r["minutes"]
-        elif not r["artifact"]:
-            raise ValueError("Success without artifact")
         records[r["id"]] = dict(id=r["id"], commit=r["commit"], nonce=r["nonce"],
                                 operation=r["operation"], minutes=r["minutes"], conclusion=r["conclusion"],
                                 artifact=bool(r["artifact"]))

@@ -38,3 +38,18 @@ def test_archive_and_preservation(tmp_path):
     preserve(path, raw)
     with pytest.raises(ValueError):
         preserve(path, b"other")
+
+
+def test_check_only_is_allowed_only_when_parked() -> None:
+    from .collect import check_artifact
+
+    jobs = [dict(name="check", conclusion="success"), dict(name="ndif", conclusion="skipped")]
+    parked = dict(jobs=jobs, operation="park", conclusion="success", artifact=None)
+    check_artifact(parked)
+    with pytest.raises(ValueError):
+        check_artifact(dict(parked, operation="advice"))
+    with pytest.raises(ValueError):
+        check_artifact(dict(parked, artifact={"unexpected": True}))
+    jobs[-1]["conclusion"] = "success"
+    with pytest.raises(ValueError):
+        check_artifact(parked)

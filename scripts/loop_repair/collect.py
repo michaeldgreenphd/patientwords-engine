@@ -69,6 +69,16 @@ def cost(job: Row) -> Row:
                 minutes=0 if job["conclusion"] == "skipped" else max(1, math.ceil(seconds / 60)))
 
 
+def check_artifact(receipt: Row) -> None:
+    """Parking may run the public request guard only. No client, credential or output."""
+    if receipt["operation"] == "park":
+        active = [j["name"] for j in receipt["jobs"] if j["conclusion"] != "skipped"]
+        if active != ["check"] or receipt["artifact"] is not None:
+            raise ValueError("Unexpected activity while parked")
+    elif receipt["conclusion"] == "success" and not receipt["artifact"]:
+        raise ValueError("Missing measurement")
+
+
 def collect(run: int, archive_path: Path | None = None) -> None:
     base = f"runs/{run}"
     info = json.loads(api(base))
@@ -112,8 +122,7 @@ def collect(run: int, archive_path: Path | None = None) -> None:
             preserve(folder / "measurements.json", body)
         else:
             preserve(folder / "measurements.json.gz", gzip.compress(body, mtime=0))
-    if info["conclusion"] == "success" and not receipt["artifact"]:
-        raise ValueError("Missing measurement")
+    check_artifact(receipt)
     path = DATA / "runs.json"
     ledger = read(path)
     existing = [item for item in ledger["runs"] if item["id"] == run]

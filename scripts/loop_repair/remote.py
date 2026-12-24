@@ -170,6 +170,8 @@ def main() -> int:
     runtime()
     request = read(REQUEST)
     op, _ = validate(request, read(DATA / "runs.json"))
+    if op not in ("probe", "ordinary", "screen", "advice", "copy", "written"):
+        raise ValueError("No NDIF operation")
     key = os.environ.pop("NDIF_API_KEY", "").strip()
     presence = "present" if key else "absent"
     print(presence, flush=True)
