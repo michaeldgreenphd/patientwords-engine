@@ -16,6 +16,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:21. ordinary fact batch with two reply modes. Public and no waiting run at submission.
 - 04:24. [Ordinary batch 51508292840](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51508292840) complete. All 12 facts returned for unwrapped, greedy and sampled runs. Token round trips and alignment passed. 22 advertised deployments under main, resolving the Hub to 5703cc202c340ac1bfcaa761345d5fd4cfc1d21c. Server weights have no independent SHA in the response. No health prompts in these two checks.
 - 04:25. Matched 403 ranked rows (361 distinct pairs) to 40 sets of action guidance, before inspecting Inkling's screen. Linked each intended action in guidance.json and fixed cue removal and additional meaning sets in frames.json. Keep additions of facts and disputed readings identifiable. Count access as supplemental, not a wording-only loss.
+- 04:28. Sealed the [input inventory](INVENTORY.md), covering all 959 ranks and 15 sourced terms. 2,151 distinct inputs, 1,162 distinct pairs, 499 with a source and questions. Upstream b8f29b75 now has 47 complete core rows. Reserved 427 upstream completions and 27 question sets. Twelve offline checks passed, including the insertion vs. rewritten question.
 
 ## Runner accounting
 
@@ -23,4 +24,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Build and test the exact prompt and question inventory. Reserve the neighbouring job's records.
+Run only the 1,724 unreserved screen inputs after a queue check.
