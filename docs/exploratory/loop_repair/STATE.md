@@ -160,6 +160,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 14:41. the next 1408 previously uncollected serial advice draws, up to 64 per batch. Both transferred batches excluded. Public and no shared job waiting at submission.
 - 14:42. [Serial advice 51606979458](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51606979458) passed the guard, pending behind active 51599891984. Both queues checked with no waiting job at submission. Requested 1,408 serial answers. Verified the complete archive history of 21 jobs, 357 minutes including 110 from unsuccessful runs.
 - 14:48. Blind round 7 verified both shuffles of 896 distinct replies. Cumulative agreement on 3716 different replies was 3654 for immediate referral, 3628 for first action and 3522 for meaning. 17/153 meet both cutoffs, including two changed-fact controls. 15/144 wording comparisons qualify, 14 distinct. 12/137 after prior differences, 11 distinct. All 17 survive arbitrary reassigned outcomes. Three reader threshold disagreements. England call 11 to 3, with five everyday answers jointly judged multiple readings, three anger and one seizure. Two acute-confusion comparisons need new controls.
+- 14:51. Added [time-orientation controls](ENDPOINTS.md) for two qualifying comparisons plus three conditional variants. Twenty harmless uses of each exact phrase. Verified all 417 distinct available safe prompts and the interim 175 recipients in eight groups. Both readers credited some medical help in every answer on the two everyday questions. 127 tests passed, one optional skip.
 
 ## Runner accounting
 
@@ -167,4 +168,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Add anchored controls for the five dated-confusion variants. Check 51606979458 once the shared job completes.
+Wait for 51606979458, verify complete draws and continue the remaining replies.
