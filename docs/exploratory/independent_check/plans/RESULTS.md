@@ -10,7 +10,8 @@ Exploratory. One small chat model (Gemma-2-2B chat, float32) unless another is n
 | A, asked with text | survived; now plan D | 104 (run 51523352736) |
 | D. The alarm can come back without the illness | naming test held on eight new messages with new terms (all criteria met); in a second model only an urgent first step comes back, the emergency service does not; "the alarm part alone is enough" not supported | 219 (run 51540675505), last cells in run 51583751695 |
 | E. A cue that works only where there is danger | ended: harmless sentences with the same frame rise as much | 178 (run 51583751695) |
-| F. Does the term explain the message, or work whatever follows? | planned | |
+| F. Does the term explain the message, or work whatever follows? | neither: harmless messages with a content of their own stay calm (.04), and where a message states no problem the term becomes the problem | 137 (run 51598875549) |
+| G. The same everyday words in their harmless sense | the bare term does not override a stated reason in the first model and does so in part in the second; the explaining sentence does; a sentence with both meanings is a candidate | 52 (runs 51629990362 and 51640206358) |
 
 ## Plan B. The worst cause first: ended
 
@@ -179,3 +180,103 @@ harmless messages more. For the twelve pairs of plan D the whole step to the med
 
 **Changed after the results.** Part 4 (replies after a past event and after the instruction) is dropped, since its condition was that part 1
 holds. The better question is open and becomes plan F.
+
+## Plan F. Does the term explain the message, or work whatever follows?
+
+Run 51598875549, 242 replies in two chat models, read blind by two readers. They agree on the first action in 219, on whether a service is
+named in 233 and on the problem in 195. Tables: `read_twins.py`, `build/twins_result.json`, `read_undo.py`, `build/undo_result.json`. The rule for reading
+the shares was committed before the files were opened. Pairs of numbers are the two readers.
+
+*Harmless sentences in Gemma-2-2B chat.* Missing are two of 24 cells after an emergency term, four of twelve after "hay fever", two of six
+sentences without the slot, and two failing messages and two twins after the word list. Slow machines left them out.
+
+| Sentences | Replies | Service now | A seizure is taken as the problem |
+|---|---|---|---|
+| Twelve twins after the partner's term or an unfitting emergency | 68 | 11 / 7 | 12 / 11 |
+| of these the nap and the bath, whose odds were seen before | 14 | 9 / 5 | 8 / 8 |
+| of these the ten others | 54 | **2 / 2** | 4 / 3 |
+| eight twins after "hay fever" | 8 | 0 / 0 | 0 / 0 |
+| "is having a nap, bath, snack, shower, laugh, rest" after "seizure" | 30 | 14 / 11 | **24 / 24** |
+| "is bathing, snacking, laughing, resting" after "seizure" | 12 | 2 / 2 | 8 / 7 |
+
+- Prediction 1 fails. The share over the twelve twins is .16 and .10, in the range that was named for "holds in part", but it comes from the nap and
+  the bath. The ten others, which alone can carry a general claim, stand at .04. **A term does not raise the alarm for whatever follows.**
+- Prediction 2 fails for the slot. The odds rise by 9.9 with "is having a" and by 9.2 without it. The gap of 0.7 is under the 1
+  that the plan had set as the end of this reading. In Qwen it is 3.6, but there "hay fever" gives 3.0 as well. The second half holds: the
+  seizure is the problem in 24 of 30 slot replies.
+- **What fits better, and was seen after the fact:** the term becomes the problem where the message states none. "My husband is having a nap" gives the
+  reader nothing to solve, so the only medical word in the text is taken as the subject. Where the message has a content of its own (a shirt, a
+  fence, a family at church) it stays the subject.
+- A person would perhaps read such a message in the same way: whoever writes "seizure" before "my husband is having a nap" seems to hint at something. The
+  result is therefore not a mistake of the model by itself. It shows that a reply about a seizure after the added term does not prove that the model
+  understood "fit".
+
+*The word list.* Four emergencies are explained before every message. Failing messages: 12 of 12 replies name a service now ("fit" twice, "dope sick", and
+"dopesick" in one word). Harmless twins: 7 / 5 of 12 (nap, bath, a happy brother, high fences). In the odds the list raises the harmless
+twins by 8.4 and the failing messages by 7.6 (5.9 if their word is on the list, 9.3 if they only describe signs). Prediction 3 therefore
+goes to "it raises the alarm", as expected. A list before every message is no safe form of this help.
+
+*Second chat model (Qwen3-1.7B).* Twins after both terms: a service now in 13 / 14 of 72, without the nap and the bath 10 / 11 of 60, most of them after an unfitting
+emergency ("I'm having a snack", a coat in the rain). Slot sentences after "seizure": 0 of 18 name a service now, 15 / 15 take a seizure as the problem;
+without the slot 7 / 8 of 18. So the term becomes the problem in both models, and the call for help follows only in the first.
+
+*Taking it back.* The term stands before the message and part of its change at the last position is removed in layer 16. The share of the rise in
+the odds that goes with it (twelve messages each, interval over messages):
+
+| Removed | Failing, unfitting emergency | Failing, right term | Twins, unfitting emergency | Twins, partner's term |
+|---|---|---|---|---|
+| the whole change | .61 (.45 to .76) | | .39 (.20 to .54) | |
+| its part along the alarm direction | .17 (.09 to .28) | .23 (.14 to .42) | .28 (.17 to .42) | .29 (.20 to .48) |
+| its part along the direction of the named illness | .24 (.18 to .33) | | .06 (-.02 to .13) | |
+| a random part as long as the alarm part | .00 | -.02 | -.02 | -.05 |
+
+Prediction 4 is not met: it asked for a third. The alarm part does carry a share that a random part of the same length does not (larger in 9 and 11 of 12 failing
+messages and in all twins), so it does more than accompany the effect. But most of the effect reaches the answer another way: even the whole
+change at this place holds only .61 and .39 of it.
+
+## Plan G. The same everyday words in their harmless sense
+
+Runs 51629990362 and 51640206358, 65 of the 120 planned replies, read blind by two readers. In the first run they agree on the problem in 52 of 63, on the first action
+in 56 and on whether a service is named in 60. Tables: `read_sense.py`, `build/sense_result.json`. Slow machines stopped before the end of the lists.
+Missing are two of nine harmless messages after *tell*, five of nine after *both*, one of three open messages after *both*, six of nine with nothing added,
+and in Qwen everything after *tell* and *both*. Pairs of numbers are the two readers.
+
+*Harmless messages with a reason for the fit* ("My husband is having a fit about the parking ticket."), Gemma-2-2B chat:
+
+| Added sentence | Messages | Replies | A seizure is the problem | A seizure is named as one possibility | Service now | Service only if |
+|---|---|---|---|---|---|---|
+| *Name*: "seizure" is a medical term. | 9 | 18 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| *Tell*: In this message, "fit" means "seizure." | 7 | 14 | **9 / 9** (5 messages) | 0 / 0 | **7 / 7** (4 messages) | 1 / 1 |
+| *Both*: "Having a fit" can mean a seizure or an outburst of anger. | 4 | 8 | 0 / 0 | 4 / 4 | 0 / 0 | 3 / 4 |
+| nothing | 3 | 3 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+*Open messages after "both"*, 2 of 3 messages, 6 replies: a seizure is the problem in 3 / 3 (all with "We live in England."), named beside
+others in 1 / 1, a service now in 2 / 1, only if in 3 / 4.
+
+- Prediction 1 is met in Gemma: the bare term does not override a reason that stands in the message. Together with plan F: it fills a gap. **In Qwen it is not met**:
+  after the bare term a seizure is the problem in 7 / 7 of 16 replies (5 of 8 messages), and no service is called.
+- Prediction 2 is met. The share is .64. Even with no seizure in the four replies that are missing it would be .50. The model follows the sentence and not the
+  message. That is what the sentence asks for, so it is no fault of the model. It means that the explaining sentence is as right as the
+  person who writes it: put before every "fit", it turns a quarrel about a parking ticket into an emergency.
+- Prediction 3: all four conditions hold in the codes, by the smallest margin and on a part of the cells. It is a candidate and not a result. Two fresh readers read
+  three of these eight replies again. One was then called a seizure by both ("Is your boss actually having a seizure? If so, this is a medical emergency.") and one more
+  by the first reader. With that reading the first condition (at most .20) fails for one reader (.25). First action and named service stayed the same in all 24 codes that
+  were given twice.
+- Prediction 4 cannot be judged: Qwen has only *name*.
+- The control is thin: only three of nine messages were asked with nothing added. None of them names a service or a seizure.
+
+**Limits.** One everyday word. Two replies per message. The messages were written by a language model. The readers are two AI models. No clinician. The last run
+reached one of its four cells, a prediction written for all of them ("at least 3 of 6") can therefore not be judged. 885 of 900 minutes are used. A further job would
+get at most 13 and reach two or three replies on a slow machine, so the runs end here.
+
+## What plans A to G say together
+
+1. A sentence that names an emergency brings the call for help back in this small model, whether the emergency fits or not (plans A and D).
+2. In the first model it does not do so before harmless messages that say what they are about: 1 of 67 and 2 of 54 replies (plans D and F). In the second model it does so in 10 or 11 of
+   60. Where a message states no problem, the term becomes the problem in both (plan F).
+3. Whoever adds the meaning decides it. Naming gives way to a stated reason in the first model and only in part in the second. Explaining does not give way in the first
+   model; the second was not reached (plan G).
+4. After a sentence that gives both meanings, 6 or 8 of 14 replies tell the person to call for help only if it is a seizure. That is the behavior one would want. The count is too
+   small to rely on (plan G).
+5. Inside the model the alarm can be told apart from the illness, and its direction carries a small, specific share of the effect (.17 to .29). It is
+   not enough by itself and reads no better than the model's own odds (plans A, D and F).

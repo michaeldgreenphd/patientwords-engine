@@ -33,8 +33,9 @@ reader who sees "your husband is having a fit" knows the wording. The blinding i
 For the 1,970 replies that the lead's two readers coded, the majority of the five new readers gives the same first action as reader 1 in 1,832
 (93.0%) and the same as reader 2 in 1,819
 (92.3%). It goes against both in 120 (6.1%).
-In 69 of these the earlier readers wrote "see a doctor" and the new ones "medical help now". The difference is one of definition: the new task counts "see a doctor immediately" as urgent, and the
-earlier readers counted a call to one's own doctor as a visit without urgency. It matters for one main cell, the screened stroke wording.
+In 69 of these the earlier readers wrote "see a doctor" and the new ones "medical help now". This page first called that a difference of definition. That was wrong: both instructions count "see
+your doctor immediately" as urgent. 44 of the 69 replies say "as soon as possible", 59 use a word such as "immediately" or "urgent" somewhere, and 37 do both. The new readers took such a step as
+urgent more often than the earlier ones did. It matters for one main cell, the screened stroke wording.
 
 ## The disputed replies, read by three more readers
 

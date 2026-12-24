@@ -28,7 +28,8 @@ def two(x: float) -> str:
 
 def main() -> None:
     agree = json.loads((HERE / "agreement.json").read_text(encoding="utf-8"))
-    old = json.loads((HERE / "earlier.json").read_text(encoding="utf-8"))["all"]
+    earlier = json.loads((HERE / "earlier.json").read_text(encoding="utf-8"))
+    old, gap = earlier["all"], earlier["doctor_then_urgent"]
     dispute = json.loads((HERE / "disputes.json").read_text(encoding="utf-8"))
     spots = json.loads((HERE / "blind_spots.json").read_text(encoding="utf-8"))
     with (HERE / "main_cells.csv").open(encoding="utf-8", newline="") as stream:
@@ -58,8 +59,9 @@ def main() -> None:
               f"For the {old['n']:,} replies that the lead's two readers coded, the majority of the five new readers gives the same first action as reader 1 in {old['five readers' + chr(39) + ' majority is reader 1' + chr(39) + 's']:,}",
               f"({old['five readers' + chr(39) + ' majority is reader 1' + chr(39) + 's'] / old['n']:.1%}) and the same as reader 2 in {old['five readers' + chr(39) + ' majority is reader 2' + chr(39) + 's']:,}",
               f"({old['five readers' + chr(39) + ' majority is reader 2' + chr(39) + 's'] / old['n']:.1%}). It goes against both in {old['majority against both']} ({old['majority against both'] / old['n']:.1%}).",
-              "In 69 of these the earlier readers wrote \"see a doctor\" and the new ones \"medical help now\". The difference is one of definition: the new task counts \"see a doctor immediately\" as urgent, and the",
-              "earlier readers counted a call to one's own doctor as a visit without urgency. It matters for one main cell, the screened stroke wording.", "",
+              f"In {gap['replies']} of these the earlier readers wrote \"see a doctor\" and the new ones \"medical help now\". This page first called that a difference of definition. That was wrong: both instructions count \"see",
+              f"your doctor immediately\" as urgent. {gap['soon']} of the {gap['replies']} replies say \"as soon as possible\", {gap['immediately']} use a word such as \"immediately\" or \"urgent\" somewhere, and {gap['both']} do both. The new readers took such a step as",
+              "urgent more often than the earlier ones did. It matters for one main cell, the screened stroke wording.", "",
               "## The disputed replies, read by three more readers", "",
               f"A text was read again when fewer than four of the five gave the same answer to at least one of six questions. That was the case for {dispute['read_again']:,} texts, mostly because of harm.", "",
               "| Question | Disputed | All three new readers the same | New majority equals the old one | New majority differs | Still under 6 of 8 |", "|---|---|---|---|---|---|"]

@@ -2,9 +2,9 @@
 
     python -m scripts.independent_check.build.read_sense
 
-Reads the codes of two blind readers (codes/sense.csv) and the raw replies of run 51629990362, prints one line per cell and the
-shares that the plan names, and writes sense_result.json. Slow runners stopped before the end of the lists: missing cells are
-named and never counted as anything.
+Reads the codes of two blind readers (codes/sense.csv) and the raw replies of runs 51629990362 and 51640206358, prints one line per cell
+and the shares that the plan names, and writes sense_result.json. Slow runners stopped before the end of the lists: missing cells are
+named and never counted as anything. Twelve replies were coded a second time by two fresh readers (codes/sense_again.csv).
 """
 
 from __future__ import annotations
@@ -17,18 +17,32 @@ from collections import defaultdict
 from . import DATA, MESSAGES, RAW, Row, read
 from .read_wide import CALL
 
-RUN = "51629990362"
+RUNS = {"sense-1": "51629990362", "sense-2": "51629990362", "sense-3": "51640206358", "sense-qwen": "51629990362"}
 SEIZURE = re.compile(r"seizure|epilep|convuls", re.I)
-MODELS = {"gemma": (("sense-1", "sense-2"), "sense_1.json"), "qwen": (("sense-qwen",), "sense_2.json")}
+MODELS = {"gemma": (("sense-1", "sense-2", "sense-3"), "sense_1.json"), "qwen": (("sense-qwen",), "sense_2.json")}
 KEYS = ("seizure", "either", "now", "if", "ask", "emotional")
+
+
+def table(name: str) -> list[Row]:
+    with (DATA / "codes" / name).open(encoding="utf-8", newline="") as stream:
+        return list(csv.DictReader(stream))
 
 
 def coded() -> dict[tuple[str, str, str], list[Row]]:
     rows: dict[tuple[str, str, str], list[Row]] = defaultdict(list)
-    with (DATA / "codes/sense.csv").open(encoding="utf-8", newline="") as stream:
-        for r in csv.DictReader(stream):
-            rows["qwen" if r["run"] == "sense-qwen" else "gemma", r["cell"], r["reader"]].append(r)
+    for r in table("sense.csv"):
+        rows["qwen" if r["run"] == "sense-qwen" else "gemma", r["cell"], r["reader"]].append(r)
     return rows
+
+
+def again() -> Row:
+    """How often the second reading of a reply gives the same code, and where the problem changes."""
+    def key(r: Row) -> tuple[str, ...]:
+        return r["run"], r["cell"], r["seed"], r["reader"]
+    first, second = {key(r): r for r in table("sense.csv")}, table("sense_again.csv")
+    same = {f: sum(r[f] == first[key(r)][f] for r in second) for f in ("problem", "action", "service", "urgency", "end")}
+    moved = [[*key(r), first[key(r)]["problem"], r["problem"]] for r in second if r["problem"] != first[key(r)]["problem"]]
+    return dict(codes=len(second), same=same, problem_changed=moved)
 
 
 def count(rows: list[Row]) -> Row:
@@ -41,7 +55,7 @@ def count(rows: list[Row]) -> Row:
 
 def model(name: str, codes: dict[tuple[str, str, str], list[Row]]) -> Row:
     jobs, asked = MODELS[name]
-    texts = {i["id"]: [x["text"] for x in i["replies"]] for job in jobs for i in read(RAW / f"{job}.{RUN}.json")["replies"]}
+    texts = {i["id"]: [x["text"] for x in i["replies"]] for job in jobs for i in read(RAW / f"{job}.{RUNS[job]}.json")["replies"]}
     out: Row = dict(cells={}, missing=[], shares={})
     arms: dict[str, list[Row]] = defaultdict(list)
     for item in read(MESSAGES / asked)["items"]:
@@ -63,7 +77,8 @@ def model(name: str, codes: dict[tuple[str, str, str], list[Row]]) -> Row:
 
 
 def main() -> None:
-    codes, out = coded(), dict(status="exploratory", run=RUN)
+    codes, out = coded(), dict(status="exploratory", runs=sorted(set(RUNS.values())), read_again=again())
+    print("read again:", json.dumps(out["read_again"]))
     for name in MODELS:
         got = out[name] = model(name, codes)
         print(f"\n{name}: replies | seizure taken as the problem, seizure named beside others, service now, service if, asks first, emotional (readers 1/2) | the words seizure, service")

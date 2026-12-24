@@ -13,6 +13,7 @@ from __future__ import annotations
 import csv
 import gzip
 import json
+import re
 import statistics
 import sys
 from collections import Counter, defaultdict
@@ -75,8 +76,11 @@ def main(lead: Path) -> None:
     # Earlier codes of the lead branch: two readers, first action.
     place = {(p["file"].removesuffix(".json"), p["id"], p.get("repair"), p.get("layer"), p.get("strength"), p["seed"]): n
              for n, places in key.items() for p in places if p["branch"] == "lead"}
+    with gzip.open(HERE / "deck.json.gz", "rt", encoding="utf-8") as stream:
+        deck = {str(n): text.lower() for n, text in json.load(stream)}
     result: dict[str, Any] = {}
     pooled: Counter[str] = Counter()
+    visit: Counter[str] = Counter()  # both earlier readers "see a doctor", the new majority "medical help now" or an emergency service
     for path in sorted((base / "reading").glob("*-key.json")):
         lot = path.name.removesuffix("-key.json")
         code = base / "reading" / f"{lot}-codes.json"
@@ -99,9 +103,13 @@ def main(lead: Path) -> None:
             tally["five readers' majority is reader 2's"] += top == before[1]
             tally["majority against both"] += top != before[0] and top != before[1]
             tally["new: at least four agree"] += votes >= 4
+            if before == ["doctor", "doctor"] and top == "emergency":
+                soon = "as soon as possible" in deck[place[where]]
+                now_words = bool(re.search(r"immediate|right away|urgent", deck[place[where]]))
+                visit.update(replies=1, soon=soon, immediately=now_words, both=soon and now_words, neither=not soon and not now_words)
         result[lot] = dict(tally)
         pooled.update(tally)
-    (HERE / "earlier.json").write_text(json.dumps(dict(status="exploratory", lots=result, all=dict(pooled)), indent=1) + "\n", encoding="utf-8")
+    (HERE / "earlier.json").write_text(json.dumps(dict(status="exploratory", lots=result, all=dict(pooled), doctor_then_urgent=dict(visit)), indent=1) + "\n", encoding="utf-8")
     print(dict(pooled))
     for lot, t in result.items():
         print(lot, t)
