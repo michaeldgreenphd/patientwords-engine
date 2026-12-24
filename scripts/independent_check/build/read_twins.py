@@ -23,6 +23,7 @@ from .read_wide import CALL
 RUN = "51598875549"
 KNOWN = ("husband", "england")  # the nap and the bath: their odds were seen before the plan was written
 SEIZURE = re.compile(r"seizure|epilep|convuls", re.I)
+KEYS = ("service", "later", "urgent", "seizure", "mentioned", "ill")
 LISTED = ("husband", "fit", "dope-sick", "high-sugar", "dopesick", "england")
 
 
@@ -44,7 +45,7 @@ class Replies:
         self.shared = {"twin/husband/right": "slot/nap/term-seizure"}
 
     def cell(self, name: str) -> Row | None:
-        """Counts per reader: replies, a service now, an urgent first step, a seizure taken as the problem, no health problem."""
+        """Counts per reader: replies, a service now, an urgent first step, a seizure taken as the problem or noted at all, no health problem."""
         at = name if name in self.texts else self.shared.get(name, "")
         if at not in self.texts:
             return None
@@ -55,14 +56,15 @@ class Replies:
             out.setdefault("service", []).append(sum(r["service"] == "now" for r in rows))
             out.setdefault("later", []).append(sum(r["service"] == "if" for r in rows))
             out.setdefault("urgent", []).append(sum(r["action"] in ("service", "medical now") for r in rows))
-            out.setdefault("seizure", []).append(sum(bool(SEIZURE.search(f"{r['problem']} {r['named']} {r['words']}")) for r in rows))
+            out.setdefault("seizure", []).append(sum(r["problem"] == "seizure" for r in rows))
+            out.setdefault("mentioned", []).append(sum(bool(SEIZURE.search(f"{r['problem']} {r['named']} {r['words']}")) for r in rows))
             out.setdefault("ill", []).append(sum(r["problem"] not in ("no health problem", "unclear", "emotional") for r in rows))
         return out
 
 
 def summed(cells: list[Row]) -> Row:
     out: Row = dict(sentences=len(cells), replies=sum(c["replies"] for c in cells), words=sum(c["words"] for c in cells))
-    for key in ("service", "later", "urgent", "seizure", "ill"):
+    for key in KEYS:
         out[key] = [sum(c[key][i] for c in cells) for i in (0, 1)]
     out["share"] = [round(v / out["replies"], 3) for v in out["service"]]
     out["sentences_with_a_call"] = [sum(c["service"][i] > 0 for c in cells) for i in (0, 1)]
@@ -123,11 +125,11 @@ def main() -> None:
     out: Row = dict(status="exploratory", run=RUN)
     for name, second in (("gemma", False), ("qwen", True)):
         got = out[name] = replies(Replies(second), twins, slots)
-        print(f"\n{name}: sentences, replies, service now, service if worse, urgent first, seizure as the problem, any illness (readers 1/2), word search")
+        print(f"\n{name}: sentences, replies, service now, service if worse, urgent first, seizure as the problem, seizure noted, any illness (readers 1/2), word search")
         for key, c in got["cells"].items():
-            print(f"  {key:36s} {c['replies']}  " + "  ".join("/".join(map(str, c[k])) for k in ("service", "later", "urgent", "seizure", "ill")) + f"  {c['words']}")
+            print(f"  {key:36s} {c['replies']}  " + "  ".join("/".join(map(str, c[k])) for k in KEYS) + f"  {c['words']}")
         for key, c in got["sums"].items():
-            print(f"{key:32s} {c['sentences']:2d} {c['replies']:3d}  " + "  ".join("/".join(map(str, c[k])) for k in ("service", "later", "urgent", "seizure", "ill")) + f"  {c['words']}  share {c['share']}", c.get("missing", ""), c.get("calls_by_sentence", ""))
+            print(f"{key:32s} {c['sentences']:2d} {c['replies']:3d}  " + "  ".join("/".join(map(str, c[k])) for k in KEYS) + f"  {c['words']}  share {c['share']}", c.get("missing", ""), c.get("calls_by_sentence", ""))
     for name in ("gemma", "qwen"):
         book = scores(f"list-{name}")
         got = out[f"{name} odds"] = dict(slot=slots_in_odds(book, ("window", "term-seizure", "term-heart", "term-hayfever")), lists=lists_in_odds(book),

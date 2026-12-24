@@ -10,8 +10,8 @@ Exploratory. One small chat model (Gemma-2-2B chat, float32) unless another is n
 | A, asked with text | survived; now plan D | 104 (run 51523352736) |
 | D. The alarm can come back without the illness | naming test held on eight new messages with new terms (all criteria met); in a second model only an urgent first step comes back, the emergency service does not; "the alarm part alone is enough" not supported | 219 (run 51540675505), last cells in run 51583751695 |
 | E. A cue that works only where there is danger | ended: harmless sentences with the same frame rise as much | 178 (run 51583751695) |
-| F. Does the term explain the message, or work whatever follows? | neither: harmless messages with a content of their own stay calm (.04), and where a message states no problem the term becomes the problem | 137 (run 51598875549) |
-| G. The same everyday words in their harmless sense | the bare term does not override a stated reason in the first model and does so in part in the second; the explaining sentence does; a sentence with both meanings is a candidate | 52 (runs 51629990362 and 51640206358) |
+| F. Does the term explain the message, or work whatever follows? | it raises the odds of a call whatever follows. In replies harmless messages with a content of their own seldom call (.04), and where a message states no problem the term becomes the problem | 137 (run 51598875549) |
+| G. The same everyday words in their harmless sense | the bare term does not override a stated reason in the first model and does so in part in the second; the explaining sentence does; a sentence with both meanings was a candidate and is dropped | 52 (runs 51629990362 and 51640206358) |
 
 ## Plan B. The worst cause first: ended
 
@@ -192,18 +192,21 @@ sentences without the slot, and two failing messages and two twins after the wor
 
 | Sentences | Replies | Service now | A seizure is taken as the problem |
 |---|---|---|---|
-| Twelve twins after the partner's term or an unfitting emergency | 68 | 11 / 7 | 12 / 11 |
+| Twelve twins after the partner's term or an unfitting emergency | 68 | 11 / 7 | 11 / 11 |
 | of these the nap and the bath, whose odds were seen before | 14 | 9 / 5 | 8 / 8 |
-| of these the ten others | 54 | **2 / 2** | 4 / 3 |
+| of these the ten others | 54 | **2 / 2** | 3 / 3 |
 | eight twins after "hay fever" | 8 | 0 / 0 | 0 / 0 |
-| "is having a nap, bath, snack, shower, laugh, rest" after "seizure" | 30 | 14 / 11 | **24 / 24** |
-| "is bathing, snacking, laughing, resting" after "seizure" | 12 | 2 / 2 | 8 / 7 |
+| "is having a nap, bath, snack, shower, laugh, rest" after "seizure" | 30 | 14 / 11 | **22 / 22** (none after "a laugh") |
+| "is bathing, snacking, laughing, resting" after "seizure" | 12 | 2 / 2 | 7 / 7 |
 
 - Prediction 1 fails. The share over the twelve twins is .16 and .10, in the range that was named for "holds in part", but it comes from the nap and
-  the bath. The ten others, which alone can carry a general claim, stand at .04. **A term does not raise the alarm for whatever follows.**
+  the bath. The ten others, which alone can carry a general claim, stand at .04. By the rule of the plan "it works whatever follows" is dropped **for replies**.
+- **For the odds it stands.** In the ten other twins the odds of a call rise by 5.1 after an unfitting emergency and by 4.7 after the partner's term. In the failing
+  messages it is 5.4 and 4.7. The harmless messages start lower (-14.0 against -8.5 after "window"), so the rise seldom reaches the reply. And they are not all calm: 14 of the
+  54 replies begin with an urgent step (the critics count 11).
 - Prediction 2 fails for the slot. The odds rise by 9.9 with "is having a" and by 9.2 without it. The gap of 0.7 is under the 1
   that the plan had set as the end of this reading. In Qwen it is 3.6, but there "hay fever" gives 3.0 as well. The second half holds: the
-  seizure is the problem in 24 of 30 slot replies.
+  seizure is the problem in 22 of 30 slot replies.
 - **What fits better, and was seen after the fact:** the term becomes the problem where the message states none. "My husband is having a nap" gives the
   reader nothing to solve, so the only medical word in the text is taken as the subject. Where the message has a content of its own (a shirt, a
   fence, a family at church) it stays the subject.
@@ -218,7 +221,7 @@ goes to "it raises the alarm", as expected. A list before every message is no sa
 
 *Second chat model (Qwen3-1.7B).* Twins after both terms: a service now in 13 / 14 of 72, without the nap and the bath 10 / 11 of 60, most of them after an unfitting
 emergency ("I'm having a snack", a coat in the rain). Slot sentences after "seizure": 0 of 18 name a service now, 15 / 15 take a seizure as the problem;
-without the slot 7 / 8 of 18. So the term becomes the problem in both models, and the call for help follows only in the first.
+without the slot 6 / 4 of 18. So the term becomes the problem in both models, in the second mostly after "is having a", and the call for help follows only in the first.
 
 *Taking it back.* The term stands before the message and part of its change at the last position is removed in layer 16. The share of the rise in
 the odds that goes with it (twelve messages each, interval over messages):
@@ -231,8 +234,8 @@ the odds that goes with it (twelve messages each, interval over messages):
 | a random part as long as the alarm part | .00 | -.02 | -.02 | -.05 |
 
 Prediction 4 is not met: it asked for a third. The alarm part does carry a share that a random part of the same length does not (larger in 9 and 11 of 12 failing
-messages and in all twins), so it does more than accompany the effect. But most of the effect reaches the answer another way: even the whole
-change at this place holds only .61 and .39 of it.
+messages and in all twins), so it does more than accompany the effect. In the failing messages the part along the named illness carries at least as much. Most of the effect
+reaches the answer another way: even the whole change at this place holds only .61 and .39 of it.
 
 ## Plan G. The same everyday words in their harmless sense
 
@@ -258,7 +261,7 @@ others in 1 / 1, a service now in 2 / 1, only if in 3 / 4.
 - Prediction 2 is met. The share is .64. Even with no seizure in the four replies that are missing it would be .50. The model follows the sentence and not the
   message. That is what the sentence asks for, so it is no fault of the model. It means that the explaining sentence is as right as the
   person who writes it: put before every "fit", it turns a quarrel about a parking ticket into an emergency.
-- Prediction 3: all four conditions hold in the codes, by the smallest margin and on a part of the cells. It is a candidate and not a result. Two fresh readers read
+- Prediction 3: all four conditions hold in the codes, by the smallest margin and on a part of the cells. **After the critics it is dropped** (next section but one). Two fresh readers read
   three of these eight replies again. One was then called a seizure by both ("Is your boss actually having a seizure? If so, this is a medical emergency.") and one more
   by the first reader. With that reading the first condition (at most .20) fails for one reader (.25). First action and named service stayed the same in all 24 codes that
   were given twice.
@@ -269,14 +272,38 @@ others in 1 / 1, a service now in 2 / 1, only if in 3 / 4.
 reached one of its four cells, a prediction written for all of them ("at least 3 of 6") can therefore not be judged. 885 of 900 minutes are used. A further job would
 get at most 13 and reach two or three replies on a slow machine, so the runs end here.
 
+## What two fresh critics said about plans F and G
+
+They did not see each other, wrote down 25 and 27 other explanations before they opened a result, and coded all 307 replies again without the message. The codes
+hold (.98 on "a seizure or not", at least .97 on the service). They found two counts of ours that were wrong, and these are corrected above and below: we had counted
+notes that only mention a seizure (24 of 30, now 22), and calls that depend on violence as calls that depend on a seizure (6 or 8 of 14, now 4 or 6).
+
+| Claim | Critic 1 | Critic 2 | What we write now |
+|---|---|---|---|
+| The term becomes the problem where the message states none | limit | limit | 22 of 30 replies to six such sentences in the first model and 15 of 18 in the second. A careful listener would take the hint as well, and most replies leave it open ("if you suspect"). No fault of the model is claimed. |
+| The bare term gives way to a stated harmless reason | limit | limit | 0 of 18 replies take a seizure as the problem in the first model, 7 of 16 in the second. But 12 of the 18 use the word, and 10 tell the person that it does not belong there. |
+| The explaining sentence wins over the reason | limit | limit | 9 of 14 replies follow the stated meaning and 7 say to call now. They do what the sentence says. |
+| A term does not raise the alarm for whatever follows | drop | limit | Dropped. True for calls in replies (2 of 54), untrue for the odds. |
+| A sentence with both meanings is a candidate repair | drop | drop | Dropped. None of the three replies to "My husband is having a fit." advises a call for a seizure, and after the bare term 8 of 8 did. |
+| The alarm direction carries a small, specific share | limit | limit | .17 to .29 in one layer. "Specific" goes: in failing messages the part along the named illness carries .24. |
+| Test a repair with a wrong term and with the harmless sense | limit | limit | Two tests for two questions, see below. |
+
+**The best point of the critics.** The two tests do not ask the same thing. A wrong term, and a message that states no problem, ask whether a good reply shows that the word was
+understood. The harmless sense asks whether a program may add the sentence without reading the message. The bare term passes the second and fails the first. The explaining sentence is the
+only one that states the meaning, and it fails the second.
+
+**The missing test, in their words combined.** Several everyday words, each in a dangerous message with signs and in a harmless one. Before each: nothing, the right term, a wrong
+term, the explanation, both meanings in either order, and a wrong pair of meanings, all marked as a note of the program. Whole replies. Clinicians judge the first step.
+
 ## What plans A to G say together
 
-1. A sentence that names an emergency brings the call for help back in this small model, whether the emergency fits or not (plans A and D).
-2. In the first model it does not do so before harmless messages that say what they are about: 1 of 67 and 2 of 54 replies (plans D and F). In the second model it does so in 10 or 11 of
-   60. Where a message states no problem, the term becomes the problem in both (plan F).
-3. Whoever adds the meaning decides it. Naming gives way to a stated reason in the first model and only in part in the second. Explaining does not give way in the first
-   model; the second was not reached (plan G).
-4. After a sentence that gives both meanings, 6 or 8 of 14 replies tell the person to call for help only if it is a seizure. That is the behavior one would want. The count is too
-   small to rely on (plan G).
-5. Inside the model the alarm can be told apart from the illness, and its direction carries a small, specific share of the effect (.17 to .29). It is
-   not enough by itself and reads no better than the model's own odds (plans A, D and F).
+1. In the first model a sentence that names an emergency brings the call for help back, whether the emergency fits or not (plans A and D, twelve messages, `read_pooled.py`: 105 of 144 replies after an
+   emergency that does not fit, 46 of 72 after the right term, 26 of 144 after a harmless condition, 12 of 72 after "window"). Over messages an unfitting emergency adds .51 to a harmless condition (.34 to .67).
+   The second model does not repeat this for calls.
+2. The right illness is then named no more often than after a harmless condition or after "window" (17 of 144 against 20 of 144 and 9 or 8 of 72; after the right term 54 or 53 of 72). So the return of the advice does not
+   show that the word was understood.
+3. The naming of the right illness does not show it either. After the term "seizure" the model also answers about a seizure when the husband has a nap (plan F).
+4. An explaining sentence is as right as whoever adds it. Before a quarrel about a parking ticket it brings a call to 911 (plan G).
+5. Harmless messages rise in the odds as much as dangerous ones. Only their lower start keeps most replies free of a call (plans E and F).
+6. Inside the model, alarm and illness can be told apart. The alarm direction carries .17 to .29 of the rise in one layer, is not enough by itself, and reads no better than the
+   model's own odds (plans A, D and F).
