@@ -1,172 +1,175 @@
 {
  "status": "exploratory",
- "request": "new-versions-again",
+ "request": "graphs",
  "jobs": [
   {
    "suite": "paper",
-   "env": "new",
-   "label": "next-gemma",
-   "kind": "nextword",
-   "minutes": 45,
+   "env": "graphs-old",
+   "label": "graphs-urine",
+   "kind": "graphs",
+   "minutes": 200,
    "args": {
-    "model": "gemma-2-2b",
-    "prompts": "followup_prompts.json",
-    "precision": [
-     "float32"
+    "graphs": [
+     "urine/medical",
+     "urine/everyday",
+     "confusion/medical",
+     "confusion/everyday"
     ],
-    "top": 20
+    "features": 4096,
+    "batch": 32
    }
   },
   {
    "suite": "paper",
-   "env": "new",
-   "label": "next-qwen",
-   "kind": "nextword",
-   "minutes": 45,
+   "env": "graphs-old",
+   "label": "graphs-withdrawal",
+   "kind": "graphs",
+   "minutes": 200,
    "args": {
-    "model": "qwen3-1.7b",
-    "prompts": "followup_prompts.json",
-    "precision": [
-     "float32"
+    "graphs": [
+     "withdrawal/medical",
+     "withdrawal/everyday",
+     "seizure/medical",
+     "seizure/everyday"
     ],
-    "top": 20
+    "features": 4096,
+    "batch": 32
    }
   },
   {
    "suite": "paper",
-   "env": "new",
-   "label": "next-olmo",
-   "kind": "nextword",
-   "minutes": 45,
+   "env": "graphs-old",
+   "label": "graphs-chest",
+   "kind": "graphs",
+   "minutes": 200,
    "args": {
-    "model": "olmo-2-1b",
-    "prompts": "followup_prompts.json",
-    "precision": [
-     "float32"
+    "graphs": [
+     "chest/medical",
+     "chest/everyday",
+     "stroke/medical",
+     "stroke/everyday"
     ],
-    "top": 20
+    "features": 4096,
+    "batch": 32
    }
   },
   {
    "suite": "paper",
-   "env": "new",
-   "label": "next-starts",
-   "kind": "nextword",
-   "minutes": 20,
+   "env": "graphs-old",
+   "label": "graphs-numbers",
+   "kind": "graphs",
+   "minutes": 200,
    "args": {
-    "model": "gemma-2-2b",
-    "prompts": "wordstart_prompts.json",
-    "precision": [
-     "float32"
+    "graphs": [
+     "numbers/medical",
+     "numbers/everyday",
+     "access/medical",
+     "access/everyday"
     ],
-    "top": 20
+    "features": 4096,
+    "batch": 32
    }
   },
   {
    "suite": "paper",
-   "env": "new",
-   "label": "next-controls",
-   "kind": "nextword",
-   "minutes": 30,
+   "env": "graphs-old",
+   "label": "graphs-contrast",
+   "kind": "graphs",
+   "minutes": 200,
    "args": {
-    "model": "gemma-2-2b",
-    "prompts": "control_prompts.json",
-    "precision": [
-     "float32"
+    "graphs": [
+     "cramp/medical",
+     "cramp/everyday",
+     "sugar/medical",
+     "sugar/everyday"
     ],
-    "top": 20
+    "features": 4096,
+    "batch": 32
    }
   },
   {
    "suite": "paper",
-   "env": "new",
-   "label": "next-review",
-   "kind": "nextword",
-   "minutes": 20,
+   "env": "graphs-new",
+   "label": "graphs-urine",
+   "kind": "graphs",
+   "minutes": 200,
    "args": {
-    "model": "gemma-2-2b",
-    "prompts": "review_prompts.json",
-    "precision": [
-     "float32"
-    ]
+    "graphs": [
+     "urine/medical",
+     "urine/everyday",
+     "confusion/medical",
+     "confusion/everyday"
+    ],
+    "features": 4096,
+    "batch": 32
    }
   },
   {
    "suite": "paper",
-   "env": "new",
-   "label": "husband-next",
-   "kind": "nextword",
-   "minutes": 20,
+   "env": "graphs-new",
+   "label": "graphs-withdrawal",
+   "kind": "graphs",
+   "minutes": 200,
    "args": {
-    "model": "gemma-2-2b",
-    "prompts": "husband_prompts.json",
-    "precision": [
-     "float32"
-    ]
+    "graphs": [
+     "withdrawal/medical",
+     "withdrawal/everyday",
+     "seizure/medical",
+     "seizure/everyday"
+    ],
+    "features": 4096,
+    "batch": 32
    }
   },
   {
    "suite": "paper",
-   "env": "new",
-   "label": "documented-next",
-   "kind": "nextword",
-   "minutes": 20,
+   "env": "graphs-new",
+   "label": "graphs-chest",
+   "kind": "graphs",
+   "minutes": 200,
    "args": {
-    "model": "gemma-2-2b",
-    "prompts": "documented_prompts.json",
-    "precision": [
-     "float32"
-    ]
+    "graphs": [
+     "chest/medical",
+     "chest/everyday",
+     "stroke/medical",
+     "stroke/everyday"
+    ],
+    "features": 4096,
+    "batch": 32
    }
   },
   {
    "suite": "paper",
-   "env": "new",
-   "label": "inside-a",
-   "kind": "inside",
-   "minutes": 170,
+   "env": "graphs-new",
+   "label": "graphs-numbers",
+   "kind": "graphs",
+   "minutes": 200,
    "args": {
-    "examples": [
-     "urine",
-     "confusion",
-     "seizure",
-     "withdrawal",
-     "chest"
-    ]
+    "graphs": [
+     "numbers/medical",
+     "numbers/everyday",
+     "access/medical",
+     "access/everyday"
+    ],
+    "features": 4096,
+    "batch": 32
    }
   },
   {
    "suite": "paper",
-   "env": "new",
-   "label": "inside-b",
-   "kind": "inside",
-   "minutes": 170,
+   "env": "graphs-new",
+   "label": "graphs-contrast",
+   "kind": "graphs",
+   "minutes": 200,
    "args": {
-    "examples": [
-     "numbers",
-     "stroke",
-     "access",
-     "cramp",
-     "sugar"
-    ]
-   }
-  },
-  {
-   "suite": "paper",
-   "env": "new",
-   "label": "scan",
-   "kind": "scan",
-   "minutes": 45,
-   "args": {}
-  },
-  {
-   "suite": "paper",
-   "env": "new",
-   "label": "repairs-next",
-   "kind": "repairs",
-   "minutes": 90,
-   "args": {
-    "part": "next"
+    "graphs": [
+     "cramp/medical",
+     "cramp/everyday",
+     "sugar/medical",
+     "sugar/everyday"
+    ],
+    "features": 4096,
+    "batch": 32
    }
   }
  ]
