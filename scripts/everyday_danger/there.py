@@ -81,13 +81,15 @@ def trained(states: dict[str, Array], wordings: tuple[str, ...]) -> Row:
 
 def applied(signal: Row, states: dict[str, Array], keys: list[str]) -> dict[str, float]:
     """The value of a saved signal for each message. It fires at or above `signal["line"]`."""
+    if not keys:
+        return {}
     rows = lengths_one(np.stack([states[k][signal["visit"]] for k in keys])[:, None])[:, 0]
     return dict(zip(keys, (rows @ np.array(signal["weights"]) + signal["constant"]).tolist(), strict=True))
 
 
 def freeze(name: str, path: Path = SIGNALS) -> None:
     """Train and save the signal of every model. A saved one is never written again."""
-    found = read(path) if path.exists() else dict(status="exploratory", seed=SEED, signals={})
+    found: Row = read(path) if path.exists() else dict(status="exploratory", seed=SEED, signals={})
     if name in found["signals"]:
         raise ValueError(f"The signal {name} is fixed already")
     found["signals"][name] = dict(wordings=TRAINED[name], models={m: trained(states_of(m), TRAINED[name]) for m in MODELS})

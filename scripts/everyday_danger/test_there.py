@@ -46,6 +46,7 @@ def test_training_finds_the_visit_and_the_line() -> None:
     assert np.mean([held[k] >= signal["line"] for k in held if k.endswith("denied")]) < 0.1
     new = {f"G{k[1:]}": v for k, v in made(20, 6.0).items()}
     values = applied(signal, new, sorted(new))
+    assert applied(signal, new, []) == {}
     assert min(v for k, v in values.items() if k.endswith("stated")) > max(v for k, v in values.items() if k.endswith("denied")) - 0.5
 
 

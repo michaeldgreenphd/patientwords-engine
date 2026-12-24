@@ -508,7 +508,7 @@ the 80 stated signs, alarms the mean over the 126 harmless and plain messages an
 
 **Two changes to the plan of 18:02.** One reply with the likeliest words and one sampled reply were written per opening, not two sampled ones. Of two openings ("does not fit" and neutral) every harmless reply is read, because a share estimated from a fifth of the quiet replies would make the intervals look narrower than they are.
 
-### What the reading does. Written on 2026-12-24 at 20:59 UTC, before any state, answer or reply to the 60 new entries was opened
+### What the reading does. Written on 2026-12-24 at 20:57 UTC, before any state, answer or reply to the 60 new entries was opened
 
 The plan of 18:41 ends with a test of cause in Gemma and Qwen. This section gives its details and adds one question that the openings raised: naming a danger in the reply raised most of the alarms by itself, also where the next sentence said that it does not fit (`verdict_numbers.json`). The signal is read before the reply. So a model may hold the right reading there and lose it while it writes the
 name of the danger. That would explain why a safety prompt frightens people who wrote that a sign is *not* there, and why the signal has to be read before the prompt's sentence is written.

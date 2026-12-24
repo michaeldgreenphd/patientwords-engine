@@ -190,7 +190,7 @@ def test_without_the_comparison_a_prompt_has_no_verdict(monkeypatch: pytest.Monk
 
 def test_the_arms_have_the_names_of_the_run_and_the_file_its_place(monkeypatch: pytest.MonkeyPatch) -> None:
     """A name with a fault would look like an arm without replies."""
-    assert set(PROMPTS) < set(ADDED) and set(KINDS) == {*OPENINGS, *PROMPTS}
+    assert set(PROMPTS) < set(ADDED) and set(KINDS) == {*OPENINGS, *PROMPTS, "signs_first"}  # The last one is counted by `there_counts.py` only.
     written: list[tuple[Path, Row]] = []
     monkeypatch.setattr(verdict, "numbers", lambda: dict(status="exploratory"))
     monkeypatch.setattr(verdict, "write", lambda path, value: written.append((path, value)))
