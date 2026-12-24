@@ -9,11 +9,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 - 04:08. Froze [the plan](PLAN.md), sourced inventory, meaning and comparison words, reader rules, twelve ordinary facts and 37 harmless messages before any request. Baseline checks 219 passed, three non-push workflows skipped. Ruff passed. The unchanged Petri artifact-expiry test failed on its 23 December timestamp.
 - 04:11. Implemented the isolated access check and fixed the secret inventory wording for the optional owner-authorized name. All 50 client wheels pinned by hash. actionlint 1.7.9, 5 new and 71 existing checks passed, three non-push skips. No request file yet.
+- 04:11. neutral access probe after verifying public visibility and both queues. No waiting NDIF job.
 
 ## Runner accounting
 
-No requests or runner jobs yet. 0 of 1,500 minutes. Count each started job up to the next minute, failures included. Recheck visibility, branch and the other branch's queue first. Do not queue behind a waiting job. Keep NDIF in `ndif-inkling`.
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending access-01 reserves 15 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Check both queues and public status, reserve 15 minutes and request the neutral probe.
+Collect the run ID, verify the result and account for all jobs.
