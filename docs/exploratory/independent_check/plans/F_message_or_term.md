@@ -61,3 +61,23 @@ What would be good news for the repair: calm replies to all twins after the righ
 
 Minutes: 696 of 900 used before. This run reserves 191 and 13 for the two small jobs around it. The lists begin with the cells
 that matter most, because a slow runner stops before the end.
+
+## Added 2026-12-24, 14:30 UTC: how the shares will be read
+
+The run has ended and its files are in the repository, but nobody has opened them. Two fresh critics who tried to explain the naming
+result away had not seen them either. Both asked for this section.
+
+1. *Share of calls for help over the twelve twins* (72 replies after the partner's term or an unfitting emergency; both readers):
+   at most .05, the term does not act on replies where the message holds no danger, and "it works whatever follows" is dropped for
+   replies. Above .05 and below .10, a few false alarms, no support for the alarm reading. From .10 to .30, the alarm reading holds in part. Above
+   .30, the term works whatever follows, and naming a term is unsafe as a general help. The failing messages of the earlier tests
+   stand at .74 (106 of 144 replies after an unfitting emergency by the readers' codes).
+2. *Nap and bath* were known to rise in the odds. The share is therefore given with and without them, and only the other ten twins can carry
+   a general claim.
+3. *The unit is the message.* Counts over replies are given beside counts of messages with at least one call.
+4. *The harmless term before the twins* has one reply per sentence. That is too few to compare shares, so the comparison of terms on
+   twins comes from the odds, and replies only show whether calls happen at all.
+5. *What this run cannot show* (from the critics): whether the same everyday words in a harmless sense ("My toddler is having a
+   fit because I took the tablet away.") also get the call after a term, and whether a right illness after the right term is recognition or
+   an echo of the term. The first is the most important missing test. It is run next if the unused minutes allow it.
+
