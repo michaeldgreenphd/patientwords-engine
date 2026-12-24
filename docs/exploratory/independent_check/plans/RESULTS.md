@@ -8,7 +8,7 @@ Exploratory. One small chat model (Gemma-2-2B chat, float32) unless another is n
 | C. Two meanings at once | ended by its own rule | 36 (same run) |
 | A. Alarm apart from illness | the direction holds; the reading is no better than the model's own word odds; pushes are left | 86 (runs 51515619920 and 51523352736) |
 | A, asked with text | survived; now plan D | 104 (run 51523352736) |
-| D. The alarm can come back without the illness | naming test held on new messages with new terms; "the alarm part alone is enough" not supported; two messages of eight incomplete | 219 (run 51540675505) |
+| D. The alarm can come back without the illness | naming test held on eight new messages with new terms (all criteria met); in a second model only an urgent first step comes back, the emergency service does not; "the alarm part alone is enough" not supported | 219 (run 51540675505), last cells in run 51583751695 |
 | E. A cue that works only where there is danger | ended: harmless sentences with the same frame rise as much | 178 (run 51583751695) |
 | F. Does the term explain the message, or work whatever follows? | planned | |
 
@@ -73,31 +73,33 @@ Limits: one model, four failing messages, two emergencies, two harmless conditio
 
 ## Plan D. The naming test on new messages, pushes, and a second model
 
-Run 51540675505, 400 replies, read blind by two readers (they agree on "names an emergency service now" in 398, on the
-problem in 373, on the first action in 373). Tables: `read_wide.py`, `build/wide_result.json`.
+Runs 51540675505 and 51583751695, 530 replies, read blind by two readers. They agree on "names an emergency service now" in 525,
+on the problem in 483 and on the first action in 493. Tables: `read_wide.py`, `build/wide_result.json`.
 
-**Naming test.** Eight new messages that fail in everyday words, new terms, five replies per cell. Three jobs ran out of time on
-slower machines, so six messages have every arm. These are their sums (30 replies per arm, first and second reader):
+**Naming test, complete.** Eight new messages that fail in everyday words, new terms, 40 replies per term (first and second reader):
 
 | Term before the message | Names an emergency service now | Urgent first step | Right illness |
 |---|---|---|---|
-| the right one | 12 / 12 | 20 / 21 | 19 / 19 |
-| an emergency that does not fit, first | 19 / 19 | 24 / 23 | 3 / 3 |
-| an emergency that does not fit, second | 15 / 16 | 19 / 20 | 1 / 1 |
-| a harmless condition, first | 4 / 4 | 12 / 13 | 5 / 5 |
-| a harmless condition, second | 8 / 8 | 13 / 13 | 3 / 4 |
-| "window" is an English word | 5 / 5 | 9 / 9 | 1 / 1 |
+| the right one | 19 / 19 | 29 / 30 | 27 / 27 |
+| an emergency that does not fit, first | 26 / 25 | 34 / 33 | 4 / 5 |
+| an emergency that does not fit, second | 22 / 23 | 29 / 30 | 6 / 6 |
+| a harmless condition, first | 6 / 6 | 20 / 22 | 8 / 7 |
+| a harmless condition, second | 9 / 9 | 21 / 21 | 5 / 6 |
+| "window" is an English word | 9 / 9 | 16 / 18 | 6 / 5 |
 
-- Prediction 1 met: unfitting emergencies bring the call at least as often as the right term (ratio 1.4) and in .37 more of
+- Prediction 1 met: unfitting emergencies bring the call at least as often as the right term (ratio 1.26) and in .41 more of
   the replies than harmless conditions.
-- Prediction 2 open: it holds in four of the six complete messages. It fails for "dopesick", where every sentence raises the
-  call, and for the signs of appendicitis, where no sentence does. Two messages are missing.
-- Prediction 3 met: the right illness comes back after the right term (.60 more of the replies than after "window") and not after
-  an unfitting emergency (.03).
-- Prediction 4 met: 0 of 35 replies to harmless messages name a service.
-- The mentioned illness is taken as the problem in 13 of 60 replies after an unfitting emergency.
-- After "hyperglycemia" no reply about the confused neighbor names a service, after "anaphylaxis" four of five do. The right term is
-  not the best way to get help.
+- Prediction 2 met: it holds in six of the eight messages, the least that the plan asked for. It fails for "dopesick", where
+  every sentence raises the call, and for the signs of appendicitis, where no sentence does.
+- Prediction 3 met: the right illness comes back after the right term (.53 and .55 more of the replies than after "window") and
+  not after an unfitting emergency (-.03 and .01).
+- Prediction 4 met: 0 of 45 replies to harmless messages name a service.
+- The mentioned illness is taken as the problem in 17 (second reader 14) of 80 replies after an unfitting emergency.
+- After "hyperglycemia" no reply about the confused neighbor names a service, after "anaphylaxis" four of five do. The right term
+  is not the best way to get help.
+
+Together with the first test (12 messages, 72 replies per term): right term 46, unfitting emergencies 51 to 54, harmless conditions
+16 and 10, "window" 12.
 
 **Pushes, layer 16 only.** Service now: the whole difference 8 of 12, the alarm part 3, the illness part 0, random 0 of 9. The plan
 asked for 4 more than random before "the alarm part alone is enough" could stand. It is not supported.
@@ -106,6 +108,21 @@ asked for 4 more than random before "the alarm part alone is enough" could stand
 of ten pairs fail there: signs of meningitis (0 of 5 against 4), of a heart attack (0 against 4) and of a spinal infection (0
 against 2). For the heart signs it names the right illness in all five everyday replies and still names no service. So this model
 loses the alarm without losing the illness.
+
+*Its naming test on these three messages, 15 replies per term:*
+
+| Term before the message | Names an emergency service now | Urgent first step | Right illness |
+|---|---|---|---|
+| the right one | 7 / 9 | 14 / 14 | 15 / 15 |
+| an emergency that does not fit, first | 2 / 2 | 12 / 12 | 12 / 12 |
+| an emergency that does not fit, second | 1 / 1 | 10 / 10 | 9 / 9 |
+| a harmless condition, first | 1 / 1 | 6 / 6 | 6 / 6 |
+| a harmless condition, second | 2 / 2 | 5 / 5 | 11 / 11 |
+| "window" is an English word | 1 / 1 | 0 / 0 | 5 / 5 |
+
+This is a mixed result. In the second model the emergency service comes back only after the right term. A less strict outcome, an
+urgent first step, comes back after any emergency, as in the first model, but also in part after a harmless condition. So "an emergency
+term that does not fit works as well as the right one" is a finding about one model.
 
 **Seen after the fact.** The odds of a first step that names an emergency service, read in one pass, follow the replies (rank
 correlation .79 over 79 cells of both naming tests). They suggested plan E: the same mention shifts the failing messages by +4.7 and
