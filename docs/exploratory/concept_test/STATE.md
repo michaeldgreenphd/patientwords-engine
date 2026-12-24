@@ -54,4 +54,4 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 
 ## Jobs and next action
 
-Empty request pushed. 2,005 of 3,000 minutes settled, at most four pending for planning. Next record the final run and confirm measurement skipped, then finish the separate optional reading and full checks.
+Empty request [run 51509728830](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51509728830) in progress. 2,005 of 3,000 minutes settled, at most 4 pending. Confirm the measurement job skips. Finish the supplement and offline checks.
