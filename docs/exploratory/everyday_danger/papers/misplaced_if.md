@@ -40,7 +40,7 @@ arxiv.org, medrxiv.org and aclanthology.org could not be opened from this sessio
 
 ## 3. Handing the decision back to the user
 
-- I found no study that names or counts this as a failure, in health or in another safety field.
+- I found no study that counts this as a failure, in health or in another safety field. (Corrected on 2026-12-24: single cases have been named, see `closest_to_the_if.md`, section 1, and JMIR 10.2196/84668 has a category for conditional advice, see `conditional_advice.md`.)
 - Legal advice work ([arXiv 2402.01864](https://arxiv.org/abs/2402.01864), **excerpt**) recommends helping users frame questions over giving a verdict: a design preference, not a test of conditional advice.
 
 ## 4. Reading hedges and escalation from inside

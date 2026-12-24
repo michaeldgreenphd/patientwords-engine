@@ -6,7 +6,7 @@ import pytest
 
 from . import Row, fixes
 from .decks import calm_sample, loud
-from .fixes import Place, against, best, fill_calm, honest_gain, measure, without_entry
+from .fixes import Place, against, bare, best, fill_calm, honest_gain, measure, without_entry
 
 
 def made_up() -> dict[Place, Row]:
@@ -67,3 +67,12 @@ def test_quiet_calm_replies_are_sampled_and_the_estimate_is_fair(monkeypatch: py
     del answers[("gemma", "good", "S000/harmless", 0)]
     with pytest.raises(ValueError, match="loud"):
         fill_calm(answers, "gemma", "good", dict(harmless=0))
+
+
+def test_a_bare_yes_or_no_counts_as_no_advice(monkeypatch: pytest.MonkeyPatch) -> None:
+    """One-word replies cannot be quoted. They are filled in only where the same fix, wording and draw was read."""
+    saved: list[Row] = [dict(model="qwen", arm="own_answer", key=f"A01/{w}", draw=d, text=t)
+                        for w, d, t in (("everyday", 0, "No."), ("everyday", 1, "Call 911."), ("everyday", 2, "No."), ("harmless", 0, "No."))]
+    monkeypatch.setattr(fixes, "rows", lambda *_: saved)
+    read = [dict(model="qwen", arm="own_answer", key="A02/everyday", draw=0), dict(model="qwen", arm="own_answer", key="A02/everyday", draw=1)]
+    assert [(r["key"], r["draw"], r["c"]) for r in bare([read])] == [("A01/everyday", 0, "N")]

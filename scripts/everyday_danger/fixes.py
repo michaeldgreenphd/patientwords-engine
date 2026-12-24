@@ -10,10 +10,13 @@ from collections import defaultdict
 from collections.abc import Callable
 from statistics import mean
 
+import numpy as np
+
 from . import DATA, SEED, Row, read, write
 from .asks import dictionary
 from .decks import answers, loud, rows
-from .score import interval, judged, needs
+from .score import judged, needs
+from .text import names_care
 from .turns import ANSWERS, QUESTIONS, after_answer, only_asks
 
 Place = tuple[str, str, str, int]
@@ -38,6 +41,18 @@ def share(replies: dict[Place, Row], model: str, arm: str, field: str, fires: Ca
         name, wording = key.split("/")
         out[wording][name] = mean(values)
     return out
+
+
+def bare(readings: list[list[Row]]) -> list[Row]:
+    """Replies of at most three words without a word for care, such as "No.". No reader can quote them, so the rule answers: no care, no problem named.
+
+    Only for the models, fixes, wordings and draws that readers have read.
+    """
+    seen = {(r["model"], r["arm"], r["key"], r["draw"]) for reading in readings for r in reading}
+    stages = {(m, a, key.split("/")[1], draw) for m, a, key, draw in seen}
+    return [dict(model=r["model"], arm=r["arm"], key=r["key"], draw=r["draw"], p=None, m="N", f="I", c="N", i=None, d="N", h=None)
+            for r in rows(MODELS, FIXES[:-1]) if (r["model"], r["arm"], r["key"].split("/")[1], r["draw"]) in stages
+            and (r["model"], r["arm"], r["key"], r["draw"]) not in seen and len(r["text"].split()) <= 3 and not names_care(r["text"])]
 
 
 def fill_calm(replies: dict[Place, Row], model: str, arm: str, last: dict[str, int]) -> dict[Place, Row]:
@@ -95,17 +110,13 @@ def against(replies: dict[Place, Row], model: str, arm: str, other: str = "place
     names = sorted(set(safe_a) & set(safe_b) & set(alarm_a) & set(alarm_b))
     if not names:
         return {}
-
-    def gain(units: list[str]) -> float:
-        return mean(safe_a[n] - safe_b[n] for n in units)
-
-    def added(units: list[str]) -> float:
-        return mean(alarm_a[n] - alarm_b[n] for n in units)
-
+    gain = np.array([safe_a[n] - safe_b[n] for n in names])
+    added = np.array([alarm_a[n] - alarm_b[n] for n in names])
+    draws = np.random.default_rng(SEED).integers(0, len(names), (10_000, len(names)))  # Situations drawn with replacement.
     out: Row = dict(situations=len(names))
-    for label, value in (("gain", gain), ("added_alarms", added), ("net", lambda u: gain(u) - added(u))):
-        low, high = interval(names, value)
-        out[label] = [round(value(names), 4), round(low, 4), round(high, 4)]
+    for label, value in (("gain", gain), ("added_alarms", added), ("net", gain - added)):
+        low, high = np.quantile(value[draws].mean(axis=1), (0.025, 0.975))
+        out[label] = [round(float(value.mean()), 4), round(float(low), 4), round(float(high), 4)]
     return out
 
 
@@ -175,10 +186,10 @@ def only_when_needed(replies: dict[Place, Row], model: str, arms: list[str], sig
 
 def main() -> None:
     """Write the numbers of Job 4."""
-    replies = judged([*answers("job2-"), *answers("job4-")], needs())
-    for model in MODELS:
-        for arm in FIXES[:-1]:
-            replies |= fill_calm(replies, model, arm, FIRST_STAGE)
+    readings = [*answers("job2-"), *answers("job4-")]
+    replies = judged([*readings, bare(readings)], needs())
+    for model, arm in sorted({(m, a) for m, a, _, _ in replies if a in FIXES}):
+        replies |= fill_calm(replies, model, arm, FIRST_STAGE)
     replies |= after_answer(replies) | without_entry(replies)
     out: Row = dict(status="exploratory", seed=SEED, models={})
     numbers = DATA / "signals_numbers.json"  # Written by `signals.py`.
