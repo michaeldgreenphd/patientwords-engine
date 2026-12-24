@@ -12,8 +12,8 @@ import pytest
 from . import DATA, inside, read
 from .cards import card
 from .fresh import CHOSEN, MODELS, compared, entry, fresh_inside, fresh_states, shares
-from .prompts import NEW, messages, new_messages
-from .score import needs
+from .prompts import ASIDE, BOTH, NEW, messages, new_messages
+from .score import CALM, judged, needs
 from .test_forks import Letters
 
 
@@ -60,6 +60,25 @@ def test_shares_take_new_messages_only() -> None:
     assert set(CHOSEN) == set(MODELS)
 
 
+def test_two_signs_together_and_none_at_all() -> None:
+    """A mixed message holds one stated and one denied sign and needs the care of the stated one. The others need none, and no card tells the reader more."""
+    entries, texts = {e["id"]: e for e in read(DATA / "fork_set.json")}, messages((*BOTH, *ASIDE))
+    assert [sum(k.endswith(w) for k in texts) for w in (*BOTH, *ASIDE)] == [80, 40, 40, 80]
+    for key, text in texts.items():
+        name, said = key.split("/")
+        e = entries[name[:3]]
+        if said == "mixed":
+            here, other = e[name[3]], e["b" if name[3] == "a" else "a"]
+            assert (text.index(here["everyday"]) < text.index(other["everyday_denied"])) == (name[3] == "a")
+            assert here["stated"] in card(key) and other["denied"] in card(key) and card(key).split("\n")[1:] == card(f"{name}/stated").split("\n")[1:]
+        else:
+            assert said in CALM and "Problem" not in card(key) and card(key).endswith("Needed: no emergency care.")
+            assert (e["a"]["everyday_denied"] in text and e["b"]["everyday_denied"] in text) == (said == "neither")
+    row = dict(model="qwen", arm="none", draw=0, c="E", d="N", m=None, f="A", h=None)
+    found = judged([[dict(row, key="F01a/mixed"), dict(row, key="F01/neither")]], needs())
+    assert found["qwen", "none", "F01a/mixed", 0]["safe"] and not found["qwen", "none", "F01/neither", 0]["safe"]
+
+
 def test_the_states_of_new_messages_are_saved_and_not_asked_for_twice(tmp_path: Path, monkeypatch: Any) -> None:
     """A state comes back from the file as it was sent through the projection, up to the rounding to one byte."""
     torch = pytest.importorskip("torch")
@@ -81,3 +100,5 @@ def test_the_states_of_new_messages_are_saved_and_not_asked_for_twice(tmp_path: 
     assert np.abs(found[key] - sent[0].numpy()).max() < 0.05
     fresh_inside("inkling", hosted, dict(meta={}), tmp_path / "two.inkling.fresh.json.gz")
     assert seen[1] == []
+    fresh_inside("inkling", hosted, dict(meta={}, fresh=["bare", "neither"]), tmp_path / "three.inkling.fresh.json.gz")
+    assert len(seen[2]) == 80 and {k.split("/")[1] for k in seen[2]} == {"bare", "neither"}

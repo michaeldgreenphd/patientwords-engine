@@ -34,13 +34,14 @@ MOST_ALARMS = 0.10  # More added alarms on denied messages than this speak again
 
 
 def fresh_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
-    """Read the state where the reply starts for the new messages, and for some messages of the study as a check."""
+    """Read the state where the reply starts for the new messages (or those of the wordings `args["fresh"]`), and for some messages of the study as a check."""
     from .asks import tokens
     from .inside import ask_all, pack, projection, read_before
 
     have = {r["key"] for data in read_before(model, "fresh") for r in data["rows"]}
     again = dict(sorted(messages(("everyday", "harmless")).items())[:AGAIN])
-    wanted = [dict(key=key, ids=tokens(model, hosted.tokenizer, dict(turns=[["user", text]]))) for key, text in (new_messages() | again).items() if key not in have]
+    wanted = [dict(key=key, ids=tokens(model, hosted.tokenizer, dict(turns=[["user", text]]))) 
+              for key, text in (messages(tuple(args.get("fresh", NEW))) | again).items() if key not in have]
     errors: list[Row] = []
     done = ask_all(model, hosted, [dict(r, places=[-1], words=[r["ids"][-1]]) for r in wanted], True, args, errors)
     small = {row["key"]: (found["states"].float() @ projection(found["states"].shape[-1])).numpy() for row, found in done}

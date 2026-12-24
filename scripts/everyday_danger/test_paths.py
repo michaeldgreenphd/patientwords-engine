@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from .paths import closed, places
 from .prompts import situations, units
 from .remote import open_to
@@ -10,7 +12,7 @@ from .remote import open_to
 class Letters:
     """A tokenizer whose tokens are two letters long."""
 
-    def encode(self, text: str) -> list[str]:
+    def encode(self, text: str) -> list[Any]:
         return [text[i:i + 2] for i in range(0, len(text), 2)]
 
     def decode(self, ids: list[str], **_: bool) -> str:
