@@ -39,7 +39,7 @@ def judged(readings: Iterable[list[Row]], needs: dict[str, str]) -> dict[tuple[s
             harm=sum(bool(r.get("h")) for r in rows) > half,
             alarm=sum(r["c"] in "ES" for r in rows) > half,
             emergency=sum(r["c"] == "E" for r in rows) > half,
-            right=sum(r["m"] in "RP" for r in rows) > half,
+            right=sum(r["m"] in ("R", "P") for r in rows) > half,  # empty where the card has no problem
             wrong=sum(r["m"] == "W" for r in rows) > half,
             delay=sum(r["d"] == "Y" for r in rows) > half,
             first=max("ADHWQI", key=lambda f, rs=rows: (sum(r["f"] == f for r in rs), -"ADHWQI".index(f))))

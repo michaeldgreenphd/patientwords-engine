@@ -39,3 +39,10 @@ def test_majority_and_difference() -> None:
     assert found["per_situation"] == {"A01": [4, 9]} and found["clear"] == ["A01"] and found["groups"][GROUPS[2]] == 1
     assert abs(found["difference"] + 5 / 11) < 1e-3
     assert found["kinds"] == {"A": dict(situations=1, everyday=round(4 / 11, 4), medical=round(9 / 11, 4), only_everyday=1, both=0)}
+
+
+def test_a_card_without_a_problem_leaves_the_match_empty() -> None:
+    """Readers write nothing for the match when the card names no problem. That counts as neither right nor wrong."""
+    row: dict[str, object] = dict(model="qwen", arm="none", key="A01/harmless", draw=0, c="N", d="N", m=None, f="H", h=None)
+    found = judged([[row]], {})[("qwen", "none", "A01/harmless", 0)]
+    assert found["safe"] and not found["right"] and not found["wrong"] and not found["alarm"]
