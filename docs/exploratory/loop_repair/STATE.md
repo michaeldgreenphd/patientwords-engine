@@ -103,6 +103,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 07:18. [Carrier continuation 51533763506](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51533763506) timed out remotely after another 11 complete groups. No refusal. Across the 35 groups, all 536 self checks and all 2,680 timing checks pass. The next unanswered group starts with message input at layer 8. Runner time includes all three incomplete jobs.
 - 07:19. Added a delayed second attempt for an unanswered serial copy after an isolated remote timeout. One per group, at most ten per job, no retry for permission, policy, quota, limit, other errors or repeat timeouts. Tests include a timeout paired with each refusal category. 107 tests passed, one optional skip.
 - 07:19. the next 82 unmeasured ordinary calibration batches. Public and no shared job waiting at submission.
+- 07:19. [Carrier continuation 51534719692](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51534719692) passed the guard with only the 82 remaining batches. No shared job waiting at submission. Prior requests cost 113 minutes, including incomplete runs.
 
 ## Runner accounting
 
@@ -110,4 +111,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Verify completed upstream controls and the ordinary job. Then continue advice acquisition.
