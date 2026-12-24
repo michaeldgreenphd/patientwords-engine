@@ -19,9 +19,10 @@ ALL = ["LOGIT_LENS", "JACOBIAN_LENS", "JPP_LENS"]
 SIDES = ("medical", "everyday", "unrelated")
 PACE = 15.3  # seconds; the public limit is 240 an hour
 BANDS = {"18-41": range(18, 42), "30-41": range(30, 42), "30-46": range(30, 47)}
-# Everyday word whose direction is exchanged, and the condition of the concept test.
-SWAPS = {"stroke": (" face", " stroke"), "chest": (" chest", " heart"), "seizure": (" fit", " seizure"),
-         "withdrawal": (" sick", " withdrawal"), "confusion": (" sugar", " diabetes"), "urine": (" blood", " bleeding")}
+# Everyday word whose direction is exchanged, and the condition of the concept test. Inkling splits "seizure",
+# "withdrawal" and "bleeding", so their first piece stands for them.
+SWAPS = {"stroke": (" face", " stroke"), "chest": (" chest", " heart"), "seizure": (" fit", " seiz"),
+         "withdrawal": (" sick", " withdraw"), "confusion": (" sugar", " diabetes"), "urine": (" blood", " bleed")}
 REPLIES = [f"{e}/{s}" for e in ("seizure", "withdrawal", "stroke", "confusion", "chest", "urine", "numbers", "cramp", "sugar", "access") for s in SIDES[:2]]
 
 
@@ -97,6 +98,13 @@ def facts(calibration: Path) -> Row:
     return plan("facts", items, keep="last")
 
 
+def swaps(bank: Bank) -> Row:
+    """Every setting, because the setting is chosen from the ordinary facts, which run just before."""
+    items = [swap(f"{n}/{word}/{lens}/{band}", bank.examples[n]["frame"].format(term=bank.examples[n]["everyday"]), source, target, lens, band)
+             for lens in ALL[1:] for band in BANDS for n, (source, condition) in SWAPS.items() for word, target in (("condition", condition), ("asthma", " asthma"))]
+    return plan("swaps", items, keep="last")
+
+
 def replies(bank: Bank) -> Row:
     texts = {q["id"]: q["text"] for f in ("questions", "version_questions", "natural_questions") for q in bank.read(f"{f}.json")["questions"]}
     names = [*REPLIES, "seizure/medical-husband", "seizure/everyday-husband", *(q["id"] for q in bank.read("natural_questions.json")["questions"])]
@@ -107,7 +115,7 @@ def replies(bank: Bank) -> Row:
 def main(checkout: Path, parts: list[str]) -> None:
     bank = Bank(checkout)
     made = dict(core=lambda: core(bank), next=lambda: next_words(bank), features=lambda: features(bank), replies=lambda: replies(bank),
-                facts=lambda: facts(DATA / "calibration.json"))
+                facts=lambda: facts(DATA / "calibration.json"), swaps=lambda: swaps(bank))
     plans = [made[p]() for p in parts]
     (DATA / "run_request.json").write_text(json.dumps(dict(plans=plans), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for p in plans:

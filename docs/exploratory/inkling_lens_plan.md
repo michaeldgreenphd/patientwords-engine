@@ -77,3 +77,13 @@ models can come from size, chat training or looping. This run cannot separate th
 
 - The everyday wording gives the same leading word and the same advice in Inkling: the effect is then a matter of
   small models. That is reported in the same place as any example that keeps it.
+
+## Changes
+
+- 2026-12-24, 03:50 UTC, after the next words of about half of the original sentences had been seen and before
+  any swap was sent. Inkling splits "seizure", "withdrawal" and "bleeding", and the swap takes single pieces. The
+  first piece (" seiz", " withdraw", " bleed") stands for the word, as the rule for detection already does. The
+  sentences are read under all six settings, because the hosted route takes one request at a time; the setting is
+  still chosen from the ordinary facts alone.
+- 2026-12-24, same time. The first save of the answers cut rows at line-separator characters inside the text and
+  lost some. The runner kept the full rows, and the saver was corrected.

@@ -84,7 +84,7 @@ def send(plan: dict[str, Any], folder: Path) -> None:
             row["answer" if status == 200 else "error"] = slim(plan["path"], answer, plan.get("keep", "all")) if status == 200 else answer
             stream.write(json.dumps(row, ensure_ascii=False) + "\n")
             stream.flush()
-            failed = 0 if status == 200 else failed + 1
+            failed = failed + 1 if status in RETRY or not status else 0  # a refused request is an answer, not an outage
             print(number, "of", len(plan["items"]), item["id"], status, round(time.time() - clock, 1), "s", flush=True)
             if failed >= 5:
                 raise SystemExit("Five failures in a row; stopping")
