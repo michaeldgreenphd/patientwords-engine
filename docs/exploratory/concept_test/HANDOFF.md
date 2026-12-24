@@ -111,6 +111,18 @@ Under the first rule the condition's 5 and 4 gains came with 6 and 5 drops, resp
 
 **Quality of the readings.** Across all nine questions, 441/594 replies hit the limit and none met the old repetition test. Among the six main questions 300/396 hit the limit. Readers agreed on the first action for 462/594 replies (κ 0.656), 415/531 distinct texts (κ 0.650) and 300/396 main replies (κ 0.432). These are separate denominators. Agreement with each earlier model-made action label set on 275 replies was 199 and 201 for Gemma (κ 0.581, 0.591), 221 and 222 for Qwen (κ 0.709, 0.714). Neither earlier set is a clinical reference. The cap can hide later advice, especially a service name.
 
+**Separate re-reading on #219.** The [target branch at 488f3bc7](https://github.com/michaeldgreenphd/patientwords-engine/blob/488f3bc7b7286972094d71e656d150fdb4f90c0c/docs/exploratory/wording_examples/DECISIONS.md) reports a fresh model-made reading in entry 64. Its [recount](https://github.com/michaeldgreenphd/patientwords-engine/blob/488f3bc7b7286972094d71e656d150fdb4f90c0c/data/exploratory/wording_examples/concept.json) uses the same three CSV hashes for the original calibration, Stage 1 and the added check. I verified identical prompts, seeds and text for all 264 edited replies. Its readers agreed on 254 first actions. Both gave stricter totals of 29, 28, 28 and 52 out of 66 for condition, asthma, random and whole copy. These are totals, separate from our same-seed recovery counts. No external judgment entered our scores or selection. To check that separate count in a checkout with the target commit, run
+
+```sh
+git show 488f3bc7b7286972094d71e656d150fdb4f90c0c:data/exploratory/wording_examples/replied.json |
+python -c 'import json, sys
+d = json.load(sys.stdin)
+print(d["concept_agreement"])
+for key in ("write condition", "write asthma", "write random", "copy at all layers"):
+    values = [r["appropriate"] for r in d["concept"] if r["repair"] == key]
+    print(key, list(map(sum, zip(*values))))'
+```
+
 To retrieve one full saved text from the repository root, change the row selector in this offline example. The same approach works on reply rows in Stage 3.
 
 ```python
