@@ -193,8 +193,12 @@ def room(rows: list[Row], model: str, limit: int) -> int:
 
 
 def drive(work: list[Work], pool: Executor, call: Callable[..., Any], lanes: Row, stop_at: float,
-          enough: Callable[[], bool] = lambda: True) -> None:
-    """Keep every lane busy until everything is written, the time is up or the allowance is used. Earlier work goes first."""
+          enough: Callable[[], bool] = lambda: True, pause: float = 0) -> None:
+    """Keep every lane busy until everything is written or the time is up. Earlier work goes first.
+
+    When the allowance must be left to others, no request begins. With a `pause` (seconds) the job then waits until older
+    use no longer counts; without one it ends.
+    """
     going: dict[Future[Any], tuple[Work, bool, int, list[Row], float, int]] = {}
     times: dict[str, list[float]] = {w.model: [] for w in work}
     number, spent_all = 0, False
@@ -206,8 +210,6 @@ def drive(work: list[Work], pool: Executor, call: Callable[..., Any], lanes: Row
 
     def choose() -> tuple[Work, bool, int, list[Row]] | None:
         """Full requests first, then what is left when nothing under way could still add to it."""
-        if spent_all or not enough():
-            return None
         busy = [w.model for w, *_ in going.values()]
         for full in (True, False):
             for w in work:
@@ -225,14 +227,19 @@ def drive(work: list[Work], pool: Executor, call: Callable[..., Any], lanes: Row
         return None
 
     while True:
-        while found := choose():
+        allowed = not spent_all and enough()
+        while allowed and (found := choose()):
             w, greedy, stage, rows = found
             number += 1
             seed = None if greedy else SEED + number
             w.flying[number] = (stage, rows)
             future = pool.submit(call, w.model, rows, w.meta["stages"][stage], seed)
             going[future] = (w, greedy, stage, rows, time.time(), number)
+            allowed = enough()
         if not going:
+            if pause and not allowed and not spent_all and time.time() + 60 < stop_at and any(any(w.waiting.values()) for w in work):
+                time.sleep(pause)
+                continue
             break
         done, _ = wait(going, timeout=max(1.0, stop_at - time.time()), return_when=FIRST_COMPLETED)
         if not done:
@@ -248,8 +255,9 @@ def drive(work: list[Work], pool: Executor, call: Callable[..., Any], lanes: Row
                 w.errors.append(dict(stage=stage, rows=len(rows), seconds=round(spent), tries=rows[0].get("tries", 0),
                                      error=clean(f"{type(error).__name__}: {error}")[-500:]))
                 print("request failed", w.model, w.arm, len(rows), flush=True)
-                if SPENT in str(error):  # Not the fault of these rows, and no other request would get through.
-                    spent_all = True
+                if SPENT in str(error):  # Not the fault of these rows, and no other request would get through now.
+                    spent_all = not pause
+                    time.sleep(pause)
                     w.waiting.setdefault((greedy, stage), []).extend(rows)
                     w.save()
                     continue
@@ -286,7 +294,7 @@ def collect(key: str, args: Row) -> None:
     context = multiprocessing.get_context("spawn")
     pool = ProcessPoolExecutor(streams, mp_context=context, initializer=begin, initargs=(key,))
     try:
-        drive(work, pool, write_batch, lanes, stop_at, leaves_enough(service, args.get("reserve", RESERVE)))
+        drive(work, pool, write_batch, lanes, stop_at, leaves_enough(service, args.get("reserve", RESERVE)), pause=20)
     finally:
         for process in list((getattr(pool, "_processes", None) or {}).values()):
             process.terminate()

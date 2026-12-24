@@ -161,3 +161,26 @@ def test_tasks_side_by_side(tmp_path: Path) -> None:
 
 
 ORIGINAL, ORIGINAL_BEGUN = replies.saved, replies.begun
+
+
+def test_a_job_waits_until_older_use_no_longer_counts(tmp_path: Path, monkeypatch: Any) -> None:
+    """With a pause the job goes on when the allowance comes back, also after a refusal, and writes everything."""
+    monkeypatch.setattr(replies, "saved", lambda model, arm, folder=tmp_path: {})
+    monkeypatch.setattr(replies, "begun", lambda model, arm, folder=tmp_path: {})
+    spec = dict(model="gemma", draws=[0, 1], wordings=["everyday"], stages=[8, 8, 8])
+    looks, calls = [], []
+
+    def enough() -> bool:
+        looks.append(1)
+        return len(looks) % 3 == 0
+
+    def once_refused(model: str, rows: list[dict[str, Any]], limit: int, seed: int | None) -> Any:
+        calls.append(len(rows))
+        if len(calls) == 2:
+            raise RuntimeError("Runtime limit reached")
+        return fake(model, rows, limit, None)
+
+    work = replies.Work(spec, dict(output=str(tmp_path), label="one", meta={}))
+    with ThreadPoolExecutor(1) as pool:
+        replies.drive([work], pool, once_refused, dict(gemma=1), time.time() + 1000, enough, pause=0.01)
+    assert len(work.rows) == work.wanted == 172 and not any(work.waiting.values()) and len(work.errors) == 1

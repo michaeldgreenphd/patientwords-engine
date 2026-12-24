@@ -210,7 +210,13 @@ def probe(nnsight: Any, args: Row, path: Path) -> None:
 
 
 def run_one(key: str, args: Row) -> None:
-    """Replies or a reading inside. A task that fails does not stop the next one."""
+    """Replies or a reading inside, or several of them in turn. A task that fails does not stop the next one."""
+    if args["task"] == "several":  # Each task has its own share of the time.
+        end = float(os.environ["STOP_AT"])
+        for number, task in enumerate(args["tasks"], 1):
+            os.environ["STOP_AT"] = str(min(end, time.time() + 60 * task.get("minutes", LONGEST)))
+            run_one(key, {**args, **task, "label": f"{args['label']}-{number}"})
+        return
     try:
         importlib.import_module(f"scripts.everyday_danger.{args['task']}").collect(key, args)
     except Exception as error:
@@ -239,12 +245,7 @@ def run(args: Row) -> None:
         return
     if args["task"] == "together":
         side_by_side(key, args)
-    elif args["task"] == "several":  # Tasks one after the other, each with its own share of the time.
-        end = float(os.environ["STOP_AT"])
-        for number, task in enumerate(args["tasks"], 1):
-            os.environ["STOP_AT"] = str(min(end, time.time() + 60 * task.get("minutes", LONGEST)))
-            run_one(key, {**args, **task, "label": f"{args['label']}-{number}"})
-    elif args["task"] in ("replies", "inside"):
+    elif args["task"] in ("replies", "inside", "several"):
         run_one(key, args)
     else:
         dict(probe=probe)[args["task"]](connect(key), args, path)

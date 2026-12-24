@@ -8,6 +8,7 @@ the warning signal. Full states stay on the runner.
 from __future__ import annotations
 
 import os
+import signal
 import time
 from pathlib import Path
 from typing import Any
@@ -22,6 +23,7 @@ FILLS = ("everyday", "medical", "named", "misread", "calm")
 WIDTH = 128  # Columns of the random projection.
 KEPT = ("everyday", "medical", "named", "harmless", "plain")  # Messages whose projected states are saved for the warning signal.
 SHORTEST = 3  # Letters that the first token of a listed word must have.
+SECONDS = 420  # The longest that one request may take.
 
 
 def spot(tokenizer: Any, ids: list[int], end: int) -> int:
@@ -76,17 +78,22 @@ def reader(model: str) -> Any:
 def ask_all(model: str, hosted: Any, rows: list[Row], keep: bool, args: Row, errors: list[Row]) -> list[tuple[Row, Row]]:
     """Read all rows (`ids`, `places`, `words`) in batches. A failed batch is tried once more in halves.
 
-    It stops at the end of the job's time (`stop_at`) or when the allowance must be left to others (`enough`).
+    It stops at the end of the job's time (`stop_at`) and waits while the allowance must be left to others (`enough`).
     """
     call = reader(model)
     size = SIZES[model] * (1 if keep else 3)  # Without states one place is read, which is less to send back.
     waiting = [rows[i:i + size] for i in range(0, len(rows), size)]
     done: list[tuple[Row, Row]] = []
-    while waiting and time.time() < args["stop_at"] and args["enough"]():
+    longest = 30.0  # Seconds of the slowest request so far. None begins that could not end in time.
+    while waiting and time.time() + 1.2 * longest < args["stop_at"]:
+        if not args["enough"]():
+            time.sleep(20)
+            continue
         batch = waiting.pop(0)
         most = max(len(r["words"]) for r in batch)
         words = [r["words"] + [r["words"][-1]] * (most - len(r["words"])) for r in batch]
         begun = time.time()
+        signal.alarm(int(max(30.0, min(SECONDS, args["stop_at"] + 30 - begun))))
         try:
             found, _ = call(hosted, [r["ids"] for r in batch], [r["places"] for r in batch], words, top=20, keep=keep)
         except Exception as error:
@@ -94,14 +101,19 @@ def ask_all(model: str, hosted: Any, rows: list[Row], keep: bool, args: Row, err
 
             errors.append(dict(rows=len(batch), error=clean(f"{type(error).__name__}: {error}")[-400:]))
             print("reading failed", model, len(batch), flush=True)
-            if SPENT in str(error):
-                break
+            if SPENT in str(error):  # Not the fault of these rows.
+                waiting.insert(0, batch)
+                time.sleep(20)
+                continue
             if len(batch) > 1 and not batch[0].get("again"):
                 half = len(batch) // 2
                 for r in batch:
                     r["again"] = True
                 waiting = [batch[:half], batch[half:], *waiting]
             continue
+        finally:
+            signal.alarm(0)
+        longest = max(longest, time.time() - begun)
         for n, row in enumerate(batch):
             done.append((row, {k: v[n].detach() for k, v in found.items()}))
         print(model, "read", len(done), "of", len(rows), "after", round(time.time() - begun), "s", flush=True)
@@ -251,7 +263,7 @@ def collect(key: str, args: Row) -> None:
         for part in args["parts"]:
             call = dict(messages=messages_inside, questions=questions_inside)[part]
             path = root / f"{args['label']}.{model}.{part}.json.gz"
-            limit = int(max(30.0, stop_at - time.time()))
+            limit = int(max(30.0, stop_at + 40 - time.time()))
             attempt(record, f"{model} {part}", lambda c=call, m=model, h=hosted, p=path: c(m, h, args, p), limit)
     attempt(record, "allowance_after", lambda: allowance(service), 30)
     write(root / f"{args['label']}.json", record)
