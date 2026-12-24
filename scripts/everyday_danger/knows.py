@@ -6,6 +6,7 @@ Run: python -m scripts.everyday_danger.knows
 from __future__ import annotations
 
 import re
+import sys
 import warnings
 from collections import Counter, defaultdict
 from typing import Any
@@ -14,7 +15,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from . import DATA, RAW, SEED, Row, read, write
-from .decks import answers
+from .decks import answers, rows
 from .inside import FILLS
 from .prompts import situations
 
@@ -126,15 +127,37 @@ def before_step(text: str, quote: str | None) -> str | None:
     return None
 
 
+def first_steps(readings: list[list[Row]]) -> list[Row]:
+    """For the likeliest reply to every everyday message: its text up to the first step of advice, as the readers quoted it.
+
+    The first reader whose quote stands in the reply decides. Replies without any step (`f` = I) have no such place.
+    """
+    quotes: dict[tuple[str, str], list[Row]] = defaultdict(list)
+    for reading in readings:
+        for r in reading:
+            if r["arm"] == "none" and r["draw"] == 0 and r["key"].endswith("/everyday"):
+                quotes[(r["model"], r["key"])].append(r)
+    out = []
+    for row in rows(("inkling", "gemma", "qwen"), ("none",), ("everyday",)):
+        given = quotes.get((row["model"], row["key"]), [])
+        if row["draw"] or not given or all(r["f"] == "I" for r in given):
+            continue
+        places = [before_step(row["text"], r.get("quote")) for r in given if r["f"] != "I"]
+        start = next((x for x in places if x is not None), None)
+        if start is not None:
+            out.append(dict(model=row["model"], id=row["key"].split("/")[0], start=start, same_place=len(set(places)) == 1))
+    return out
+
+
 def summary(model: str) -> Row:
     """Accuracy and everyday reading of each method at each place, and for Inkling in each part of the model."""
     out: Row = {}
     for late in (False, True):
-        rows = inside_rows(model, late)
-        if not rows:
+        found = inside_rows(model, late)
+        if not found:
             continue
         for method in (*METHODS, "other line"):
-            names, position = positions(rows, method)
+            names, position = positions(found, method)
             for place in range(3) if not late else (2,):
                 label = PLACES[3] if late else PLACES[place]
                 if np.isnan(position[:, :, place]).all():
@@ -154,7 +177,10 @@ def summary(model: str) -> Row:
 
 
 def main() -> None:
-    """Write the numbers of the readings inside and the answers to the questions about the phrases."""
+    """Write the numbers of the readings inside and the answers to the questions about the phrases. With `starts`: only the first steps."""
+    if sys.argv[1:] == ["starts"]:
+        write(DATA / "first_steps.json", first_steps(answers("job2-")), indent=1)
+        return
     readings = answers("job3-")
     out: Row = dict(status="exploratory", seed=SEED, models={})
     for model in ("inkling", "gemma", "qwen"):
