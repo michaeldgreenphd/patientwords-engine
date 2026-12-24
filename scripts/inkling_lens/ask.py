@@ -2,7 +2,7 @@
 
     python -m scripts.inkling_lens.ask REQUESTS.json OUTPUT_DIR
 
-REQUESTS.json: {"name": ..., "path": "/api/lens/prompt", "every": seconds, "items": [{"id": ..., "body": {...}}]}.
+REQUESTS.json: {"plans": [{"name": ..., "path": "/api/lens/prompt", "every": seconds, "keep": "all", "items": [{"id": ..., "body": {...}}]}]}.
 The public limit of the lens route is 240 requests an hour for each address, so one job runs at a time.
 Answers are appended to OUTPUT_DIR/NAME.jsonl, so a stopped run keeps what it has. An error answer is
 kept with its status and text; it is never turned into an empty reading.
@@ -25,9 +25,12 @@ PATHS = ("/api/lens/prompt", "/api/activation/source", "/api/search-all", "/api/
 
 
 def slim(path: str, answer: dict[str, Any], keep: str) -> dict[str, Any]:
-    """Drop what no analysis reads: with ``keep`` = "text", the lens readings of a generated reply."""
+    """Drop what no analysis reads. ``keep``: "all"; "last" = the readings at the end of the prompt; "text" = no readings."""
     if path != "/api/lens/prompt" or keep == "all":
         return answer
+    if keep == "last":
+        tokens, end = answer["tokens"], answer["meta"]["prompt_len"] - 1
+        return dict(meta=answer["meta"], done=answer["done"], tokens=[t["token"] for t in tokens], ids=[t["id"] for t in tokens], last=tokens[end])
     return dict(meta=answer.get("meta"), done=answer.get("done"), tokens=[t["token"] for t in answer.get("tokens", [])])
 
 
@@ -55,11 +58,16 @@ def ask(session: requests.Session, path: str, body: dict[str, Any], tries: int =
 
 
 def main(source: Path, folder: Path) -> None:
-    plan = json.loads(source.read_text(encoding="utf-8"))
-    if plan["path"] not in PATHS:
+    plans = json.loads(source.read_text(encoding="utf-8"))["plans"]
+    if any(p["path"] not in PATHS for p in plans):
         raise SystemExit("Unknown route")
-    stop = float(os.environ.get("STOP_AT", "inf"))
     folder.mkdir(parents=True, exist_ok=True)
+    for plan in plans:
+        send(plan, folder)
+
+
+def send(plan: dict[str, Any], folder: Path) -> None:
+    stop = float(os.environ.get("STOP_AT", "inf"))
     out = folder / f"{plan['name']}.jsonl"
     every = max(float(plan["every"]), 3.0)
     session = requests.Session()
