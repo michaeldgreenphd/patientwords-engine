@@ -360,6 +360,7 @@ def main(argv=None):
     aborted = None
     outage = None
     consecutive_failures = 0
+    served = False  # the endpoint has answered at least once; an error found before a call says nothing about it
 
     def flush(partial_reason=None):
         # Flushed after every pair so a job-timeout or crash still lands the
@@ -397,7 +398,7 @@ def main(argv=None):
                 # 2026-07-28 each lost 60 measured pairs to a bare raise on one
                 # poisoned prompt), unless failures run consecutively - then the
                 # endpoint itself is down and we stop, keeping what landed.
-                if results or responses or errors:
+                if served:
                     pair_error = f"{side}: {err}"
                     break
                 probe = {"model": args.model, "supported": False,
@@ -409,7 +410,7 @@ def main(argv=None):
                 print(f"model {args.model}: {probe['detail']}")
                 return 0
             if unsupported:
-                if results or responses or errors:
+                if served:
                     # F-H09 (audit 1, 2026-07-17): a mid-batch 4xx is an anomaly,
                     # not a capability verdict (same contract as jlens_steer.py).
                     # Keep the measured pairs, stop, leave the probe alone.
@@ -423,6 +424,7 @@ def main(argv=None):
                 print(f"model {args.model} not served by the lens endpoint: {unsupported}")
                 return 0
             responses[side] = response
+            served = True
             if args.save_raw:
                 save_raw(out_dir, index, side, response)
         if aborted:
@@ -451,9 +453,10 @@ def main(argv=None):
     else:
         reason = None
     flush(partial_reason=reason)
-    probe = {"model": args.model, "supported": True, "pairs_measured": len(results),
-             "checked_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-    (out_dir / "jlens_probe.json").write_text(json.dumps(probe, indent=1) + "\n", encoding="utf-8")
+    if served:  # with no answer at all, support stays unknown and an earlier probe stays as it is
+        probe = {"model": args.model, "supported": True, "pairs_measured": len(results),
+                 "checked_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        (out_dir / "jlens_probe.json").write_text(json.dumps(probe, indent=1) + "\n", encoding="utf-8")
     print(f"-> {out_dir / f'jlens_summary.{part}.json'} ({len(results)} pairs, {len(errors)} errors)")
     # Per-pair errors and outage stops are loud (red run in Actions) - but only
     # after the data is on disk. The 4xx mid-batch stop keeps its F-H09

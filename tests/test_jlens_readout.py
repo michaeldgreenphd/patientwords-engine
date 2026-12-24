@@ -602,3 +602,30 @@ def test_another_lens_is_never_read_as_the_requested_one():
                 "tokens": [{"results": [{"type": "LOGIT_LENS", "top_tokens": [[" tgt"]]}]}]}
     assert jlens.depth_profile(response, "tgt", 8, "JACOBIAN_LENS")[0] == []
     assert jlens.depth_profile(response, "tgt", 8, "LOGIT_LENS")[1] == "ok"
+
+
+def test_a_too_long_prompt_is_no_evidence_that_the_model_is_served(tmp_path, monkeypatch):
+    """It is found before any call, so a refusal of the next pair is still the first answer of the endpoint."""
+    import sys
+    import types
+
+    class Refuses:
+        headers = {}
+
+        def post(self, *a, **k):
+            return types.SimpleNamespace(status_code=404, text="model not found")
+
+    monkeypatch.setitem(sys.modules, "requests", _fake_requests_module(lambda: Refuses()))
+    monkeypatch.setenv("NEURONPEDIA_API_KEY", "test-key")
+    path = _pairs_file(tmp_path, 2)
+    pairs = json.loads(path.read_text(encoding="utf-8"))
+    pairs[0]["bottom_prompt"] = "x" * 1025
+    path.write_text(json.dumps(pairs), encoding="utf-8")
+    out = tmp_path / "refused"
+    assert jlens.main(["--pairs", str(path), "--model", "nope-1b", "--out", str(out)]) == 0
+    assert json.loads((out / "jlens_probe.json").read_text(encoding="utf-8"))["supported"] is False
+
+    path.write_text(json.dumps(pairs[:1]), encoding="utf-8")
+    out = tmp_path / "all-too-long"
+    assert jlens.main(["--pairs", str(path), "--model", "nope-1b", "--out", str(out)]) == 1
+    assert not (out / "jlens_probe.json").exists()
