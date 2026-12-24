@@ -19,11 +19,18 @@ Read this first. "continue" means: go on from *Next* and repeat nothing. Times a
 - 05:30. **Job 1.** `danger_set.json` (86 situations), `plain_set.json` (40 minor messages), `SCORING.md`, sources in
   `sources/`, the readers' answers in `readers/`, all changes in `set_changes.json`. Committed before any message was sent.
 
+- 06:28. First part of Job 2 (run 51518499227): 2,022 replies of Gemma and Qwen. Second part (run 51527897245, Inkling first) started
+  at 06:35.
+- 06:47. Trials of the reading (`READING.md`): with the second text of the task two readers on different models agree on "safe" for 95%
+  of 60 replies. Plans of Jobs 3 and 4 are committed (`PLAN_KNOWS.md`, `PLAN_FIX.md`), and so is the code that counts
+  (`score.py`, `knows.py`, `signals.py`, `fixes.py`). Candidates for Job 5 are in `JOB5.md`.
+
 ## Next
 
-1. Job 2: `kind: ndif`, `task: replies` for Inkling, Gemma and Qwen (`scripts/everyday_danger/replies.py`), first asked for
-   in run 51518499227; then blind reading by fresh agents (SCORING.md section 3, `cards.py`, `decks.py`, `score.py`), group
-   counts, 20 new replies for each situation in group 3.
-2. Job 3: `PLAN_KNOWS.md` is written. Ask for `task: inside` (parts `messages` and `questions`) and for the reply arms
-   `meaning` and `meaning_here` with five draws. The place before the first step needs the reading of Job 2 first.
-3. Job 4: write `PLAN_FIX.md` before the first run.
+1. Job 2: when all everyday and medical replies are in `raw/`, cut one shuffled deck over the three models, two readers on two Claude
+   models for every reply, a third where they differ (`READING.md`). Then named, harmless and plain replies with one reader and the
+   word search. Then 20 new replies per wording for each situation in group 3 (draws 11 to 30).
+2. Job 3: request `knows-01` (`task: several`: inside, then `meaning` and `meaning_here` with five draws and any missing
+   replies). The place before the first step needs the greedy replies' first step from the reading of Job 2 (`knows.before_step`).
+3. Job 4: arms of `PLAN_FIX.md` in several requests.
+4. Job 5: choose after Jobs 2 and 3, critics, plan committed first. Job 6. Hand-over.
