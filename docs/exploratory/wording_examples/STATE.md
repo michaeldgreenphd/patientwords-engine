@@ -57,13 +57,14 @@ Work order: the lead choice (entry 51), one trace of the concept diagram, replie
 
 - The most natural wordings were chosen by marks of three fresh readers and pushed before the concept test was opened (entry 63).
 - The concept test of `astra/chil-concept-test` (`19b242f1`) was counted again and its edited replies read blind (`concept.json`, part `concept` of `replied.json`, entry 64). Its third stage was still running then: look again on 2026-12-25, 22:00 UTC.
+- Run 51473161687 landed and was read blind: next words after every collected wording, replies to two of them, and two replies per repair of three natural wordings (`raw/documented-*`, `raw/natural-repairs.json`, parts `documented` and `rated` of `replied.json`, entry 65).
+- The clinicians' round shows the most natural wording of each example; its whole path was tried again with the final replies (entry 65).
 
 ## Running
 
 - Run 51469521165: the other seven questions about five other people (`husband-replies-2`).
-- Run 51473161687: next words after the documented wordings, replies to two of them, and two replies per repair of three natural wordings (`documented-*`, `natural-repairs`).
 
 ## Next action
 
-- When both land: ledger, one blind reading per lot (`husband-2`, `documented`, `rated`), `replied.py`, entry 65.
-- Then: final bundles for the clinicians' round, analysis plan with its SHA-256, and on 2026-12-25, 22:00 UTC the other branches and `docs/exploratory/independent_check/HANDOFF.md` on `claude/chil-independent-check`.
+- When it lands: ledger, one blind reading (`husband-2`), `replied.py`, entry 66.
+- Then: the SHA-256 of the analysis plan, and on 2026-12-25, 22:00 UTC the other branches and `docs/exploratory/independent_check/HANDOFF.md` on `claude/chil-independent-check`. After that four fresh reviewers, one revision and the final files.
