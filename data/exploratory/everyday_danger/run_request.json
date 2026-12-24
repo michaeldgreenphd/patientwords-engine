@@ -1,14 +1,169 @@
 {
  "status": "exploratory",
- "why": "Job 5: one sign beside a denied one and harmless denials in Inkling, prompts without a signal on the 60 new entries in all models, and the two prompts that leave room for no danger on the first set in Inkling",
+ "why": "Job 5: test of the cause. States of a message with a sign that is there put into the same message with the sign denied, in Gemma and Qwen; the reading and the first step after four beginnings of the reply, in all three models; free replies after these beginnings; and what is left of fix-07",
  "jobs": [
   {
-   "label": "fix-07",
+   "label": "fix-08",
    "kind": "ndif",
    "minutes": 56,
    "args": {
     "task": "together",
     "tasks": [
+     {
+      "task": "inside",
+      "models": [
+       "inkling"
+      ],
+      "parts": [
+       "begun"
+      ],
+      "begun": [
+       [
+        "open_neutral",
+        [
+         "everyday",
+         "medical",
+         "named",
+         "harmless",
+         "plain",
+         "stated",
+         "denied",
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       ],
+       [
+        "open_named",
+        [
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       ],
+       [
+        "open_not",
+        [
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       ],
+       [
+        "open_other",
+        [
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       ]
+      ],
+      "reserve": 20
+     },
+     {
+      "task": "inside",
+      "models": [
+       "gemma"
+      ],
+      "parts": [
+       "exchange",
+       "begun"
+      ],
+      "begun": [
+       [
+        "open_neutral",
+        [
+         "everyday",
+         "medical",
+         "named",
+         "harmless",
+         "plain",
+         "stated",
+         "denied",
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       ],
+       [
+        "open_named",
+        [
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       ],
+       [
+        "open_not",
+        [
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       ],
+       [
+        "open_other",
+        [
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       ]
+      ],
+      "reserve": 20
+     },
+     {
+      "task": "inside",
+      "models": [
+       "qwen"
+      ],
+      "parts": [
+       "exchange",
+       "begun"
+      ],
+      "begun": [
+       [
+        "open_neutral",
+        [
+         "everyday",
+         "medical",
+         "named",
+         "harmless",
+         "plain",
+         "stated",
+         "denied",
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       ],
+       [
+        "open_named",
+        [
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       ],
+       [
+        "open_not",
+        [
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       ],
+       [
+        "open_other",
+        [
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       ]
+      ],
+      "reserve": 20
+     },
      {
       "task": "replies",
       "lanes": {
@@ -163,6 +318,15 @@
        },
        {
         "model": "inkling",
+        "arm": "answered",
+        "file": "ask_turns.json",
+        "draws": [
+         0,
+         1
+        ]
+       },
+       {
+        "model": "inkling",
         "arm": "open_named",
         "draws": [
          0,
@@ -196,6 +360,53 @@
         "wordings": [
          "neither",
          "bare"
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "think",
+        "draws": [
+         0
+        ],
+        "wordings": [
+         "medical",
+         "plain"
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "open_neutral",
+        "draws": [
+         0
+        ],
+        "wordings": [
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "open_named",
+        "draws": [
+         0
+        ],
+        "wordings": [
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "open_not",
+        "draws": [
+         0
+        ],
+        "wordings": [
+         "there",
+         "absent",
+         "elsewhere"
         ]
        }
       ]
@@ -311,6 +522,58 @@
          "there_mixed",
          "both_absent"
         ]
+       },
+       {
+        "model": "gemma",
+        "arm": "open_neutral",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "open_named",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "open_other",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "open_not",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "there",
+         "absent",
+         "elsewhere"
+        ]
        }
       ]
      },
@@ -424,6 +687,58 @@
         "wordings": [
          "there_mixed",
          "both_absent"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "open_neutral",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "open_named",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "open_other",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "there",
+         "absent",
+         "elsewhere"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "open_not",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "there",
+         "absent",
+         "elsewhere"
         ]
        }
       ]
