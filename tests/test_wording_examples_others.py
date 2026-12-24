@@ -29,7 +29,8 @@ def test_losses_are_counted_over_models(tmp_path):
     source = tmp_path / others.SOURCE
     source.mkdir(parents=True)
     clear = dict(inkling=["A14"], gemma=["A14", "A15", "Z1"], qwen=["A14", "A15"])
-    (source / "job2_numbers.json").write_text(json.dumps(dict(main=dict(models={m: dict(situations=86, clear=c) for m, c in clear.items()}))))
+    (source / "job2_numbers.json").write_text(json.dumps(dict(main=dict(models={m: dict(situations=86, clear=c, per_situation={k: [1, 11] for k in others.CHOSEN}) for m, c in clear.items()}))))
     got = others.losses(tmp_path)
     assert (got["situations"], got["in_one"], got["in_two"], got["in_all"]) == (86, 3, 2, 1)
     assert got["chosen"]["ball"] == 3 and got["chosen"]["headache"] == 0
+    assert got["by_model"] == dict(inkling=1, gemma=3, qwen=2) and got["safe"]["ball"]["qwen"] == [1, 11]

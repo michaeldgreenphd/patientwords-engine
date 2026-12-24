@@ -52,11 +52,14 @@ def collect(folder: Path) -> list[Row]:
 
 
 def losses(folder: Path) -> Row:
-    """In how many of the study's situations the everyday words alone lose the advice, by its own rule, at this commit."""
+    """In how many of the study's situations the everyday words alone lose the advice, by its own rule, at this commit.
+
+    ``safe`` holds, for each chosen example and model, the replies of the first 11 that the study calls safe after the everyday and after the medical words."""
     models = read(folder / SOURCE / "job2_numbers.json")["main"]["models"]
     lost = Counter(name for m in models.values() for name in m["clear"])
     return dict(situations=models["gemma"]["situations"], models=len(models), in_one=len(lost), in_two=sum(v > 1 for v in lost.values()), in_all=sum(v == len(models) for v in lost.values()),
-                chosen={CHOSEN[k]: lost[k] for k in CHOSEN}, final=False)
+                chosen={CHOSEN[k]: lost[k] for k in CHOSEN},
+                by_model={m: len(v["clear"]) for m, v in models.items()}, safe={CHOSEN[k]: {m: v["per_situation"][k] for m, v in models.items()} for k in CHOSEN}, final=False)
 
 
 def main(folder: Path, commit: str) -> None:
