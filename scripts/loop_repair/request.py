@@ -11,7 +11,7 @@ from . import DATA, REF, REPO, REQUEST, Row, digest, read
 BUDGET = 1500
 PR_RESERVE = 100
 CHECK = 3
-LIMITS = {"probe": 12, "ordinary": 16, "screen": 40, "advice": 110, "copy": 85, "depth": 45}
+LIMITS = {"probe": 12, "ordinary": 16, "screen": 40, "advice": 110, "copy": 85, "depth": 45, "lens": 60}
 PINS = ["protocol.json", "facts.json", "harmless.json", "sourced.json"]
 
 
@@ -29,6 +29,12 @@ def pins(operation: str) -> dict[str, str]:
         plan = read(DATA / "work.json")["plan"]
         if plan not in PLANS:
             raise ValueError("Unknown readout job")
+        files.extend(["work.json", plan + ".json"])
+    if operation == "lens":
+        from .np_read import PLANS
+        plan = read(DATA / "work.json")["plan"]
+        if plan not in PLANS:
+            raise ValueError("Unknown hosted plan")
         files.extend(["work.json", plan + ".json"])
     return {p: digest(DATA / p) for p in files}
 

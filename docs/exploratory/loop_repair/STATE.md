@@ -28,11 +28,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:41. Fixed 56 active-state settings on 12 non-health facts, four control donors or changes per setting, and tie-breaks before calibration. 42 matched batches planned. 22 checks passed. No factual or health repair result has been used to choose a site.
 - 04:43. Sealed the blind scoring form. Two independent shuffles, exact-string deduplication, no arm or prompt field. Tested threshold boundaries, mismatched and missing ratings. 25 offline tests and Ruff pass. No study replies graded yet.
 - 04:45. Prepared three NDIF readouts at two positions per visit with an end-to-output check. Kept the 12 original and seven additional unique fact prompts. Twenty-seven offline tests passed. Verified 236 of 279 upstream next completions from 00d81faa, with the remaining requests still in progress.
+- 04:47. [Screen 51509818632](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51509818632) succeeded. All 1,724 unreserved inputs, 72 batches, 540.7 s in generation, no unresolved words. All generated first IDs equal argmax. 28 differ from top-k's first entry. Added a separate credential-free job within the same workflow to obtain missing lens readings only. Verified all 43 stored observations against its parser. 83 checks passed, three non-push workflows skipped.
 
 ## Runner accounting
 
-12 used across three completed runs. Screen 51509818632 reserves 43 plus possible pending time. Hold ≥100 for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+24 minutes used, including 3 failed. 1,476 left including ≥100 held back for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Collect screen 51509818632. Then calibrate the copies and readouts and verify the final guided prompts.
+Calibrate copies on ordinary facts. Complete selection when the last of the 279 upstream next rows arrives.

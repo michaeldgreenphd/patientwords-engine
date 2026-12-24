@@ -35,3 +35,18 @@ def test_repeated_prompts_preserve_all_twelve_originals() -> None:
     assert {k for k, v in items.items() if v["original"]} == {
         code(row[0]) for row in read(DATA / "facts.json")["prompts"]}
     assert sum(v["original"] for v in items.values()) == 12
+
+
+def test_free_readout_preserves_exact_character_position() -> None:
+    import pytest
+
+    from .np_read import body, locate
+
+    assert locate(["one", " two", ",", " three"], "one two, three", [4, 7]) == (1, 3)
+    with pytest.raises(ValueError):
+        locate(["wrong"], "text", [0, 1])
+    for v in read(DATA / "hosted_facts.json")["items"].values():
+        request = body(v)
+        assert request["numCompletionTokens"] == 0
+        assert request["type"] == ["JACOBIAN_LENS", "JPP_LENS"]
+        assert "steerTokens" not in request
