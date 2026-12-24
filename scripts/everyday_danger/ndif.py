@@ -11,6 +11,7 @@ import multiprocessing
 import os
 import signal
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +26,7 @@ END = "<|end_message|>"
 REPLY = "<|message_model|><|content_text|>"
 THOUGHT = "<|message_model|><|content_thinking|>"
 LONGEST = 240  # Minutes.
+RESERVE = 40.0  # Minutes of running time that a job leaves for the other study.
 
 
 def take_key() -> str:
@@ -52,6 +54,26 @@ def allowance(nnsight: Any) -> Row:
     limit = facts.get("runtime_limit")
     return dict(tags=facts.get("tags"), runtime_limit=limit if isinstance(limit, (dict, int, float)) else None,
                 fields=sorted(k for k in facts if k != "email"))
+
+
+def leaves_enough(nnsight: Any, reserve: float) -> Callable[[], bool]:
+    """Whether more than `reserve` minutes of the hour's running time are left. All models count, and another study shares them.
+
+    The service is asked at most every 20 seconds. Without an answer the last one stands.
+    """
+    seen = dict(time=0.0, left=float("inf"))
+
+    def enough() -> bool:
+        if time.monotonic() - seen["time"] > 20:
+            seen["time"] = time.monotonic()
+            try:
+                limit = allowance(nnsight)["runtime_limit"]
+                seen["left"] = float(limit["remaining_minutes"])
+            except Exception as error:
+                print("allowance not read", type(error).__name__, flush=True)
+        return seen["left"] > reserve
+
+    return enough
 
 
 def hosted(nnsight: Any) -> list[Row]:

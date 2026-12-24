@@ -129,7 +129,7 @@ def load(model: str) -> tuple[dict[str, Row], dict[str, Array]]:
     rows, states = {}, {}
     for path in sorted(RAW.glob(f"*.{model}.messages.json.gz")):
         data = read(path)
-        if data["meta"]["places"][-1] != "reply start":
+        if data["meta"]["places"][-1] != "reply start" or not data["rows"]:
             continue
         rows.update({r["key"]: r for r in data["rows"]})
         states.update(unpack(path.with_name(path.name.replace(".json.gz", ".npz"))))

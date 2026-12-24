@@ -29,6 +29,7 @@ def test_every_reply_is_written_once(tmp_path: Path, monkeypatch: Any) -> None:
     """Stages, failures and a second job together give each message and draw exactly once."""
     monkeypatch.setattr(replies, "MOST", 40)
     monkeypatch.setattr(replies, "saved", lambda model, arm, folder=tmp_path: ORIGINAL(model, arm, tmp_path))
+    monkeypatch.setattr(replies, "begun", lambda model, arm, folder=tmp_path: ORIGINAL_BEGUN(model, arm, tmp_path))
     spec = dict(model="inkling", draws=[0, 1, 2], wordings=["everyday", "plain"], stages=[8, 8, 8])
     first = replies.Work(spec, dict(output=str(tmp_path), label="one", meta={}))
     total = len(messages(["everyday", "plain"])) * 3
@@ -116,6 +117,41 @@ def test_several_tasks_go_on_after_a_failure(tmp_path: Path, monkeypatch: Any) -
     assert [s[:2] for s in seen] == [("k", "mix-1"), ("k", "mix-2")]
     assert abs(seen[0][2] - 300) < 3 and abs(seen[1][2] - 1200) < 3
     assert read(tmp_path / "mix-1.failed.json")["error"] == "RuntimeError: no answer"
+
+
+def test_a_used_allowance_ends_the_job_without_blame(tmp_path: Path, monkeypatch: Any) -> None:
+    """When the service refuses because the hour is used up, or the reserve is reached, nothing is lost and no try is counted."""
+    monkeypatch.setattr(replies, "saved", lambda model, arm, folder=tmp_path: {})
+    monkeypatch.setattr(replies, "begun", lambda model, arm, folder=tmp_path: {})
+    spec = dict(model="gemma", draws=[0, 1, 2], wordings=["everyday"], stages=[8, 8, 8])
+    calls = []
+
+    def refuse(model: str, rows: list[dict[str, Any]], limit: int, seed: int | None) -> Any:
+        calls.append(len(rows))
+        if len(calls) > 1:
+            raise RuntimeError("Failed to send request: Runtime limit reached: your account gets 120 min of model time")
+        return fake(model, rows, limit, None)
+
+    work = replies.Work(spec, dict(output=str(tmp_path), label="one", meta={}))
+    with ThreadPoolExecutor(1) as pool:
+        replies.drive([work], pool, refuse, dict(gemma=1), time.time() + 1000)
+    open_rows = [r for rows in work.waiting.values() for r in rows]
+    assert len(calls) == 2 and len(open_rows) + len(work.rows) == work.wanted and not work.left
+    assert not any(r.get("tries") for r in open_rows)
+    second = replies.Work(spec, dict(output=str(tmp_path), label="two", meta={}))
+    with ThreadPoolExecutor(1) as pool:
+        replies.drive([second], pool, fake, dict(gemma=1), time.time() + 1000, lambda: False)
+    assert not second.rows and not second.requests
+
+
+def test_the_reserve_is_read_from_the_service(monkeypatch: Any) -> None:
+    """More than the reserve must be left. A failed question keeps the last answer."""
+    given = iter([dict(runtime_limit=dict(remaining_minutes=50.0)), dict(runtime_limit=dict(remaining_minutes=39.0))])
+    clock = iter([100.0, 100.0, 105.0, 130.0, 130.0, 160.0, 160.0])
+    monkeypatch.setattr(ndif, "allowance", lambda service: next(given))
+    monkeypatch.setattr(ndif.time, "monotonic", lambda: next(clock))
+    enough = ndif.leaves_enough(None, 40.0)
+    assert [enough() for _ in range(4)] == [True, True, False, False]
 
 
 def test_tasks_side_by_side(tmp_path: Path) -> None:

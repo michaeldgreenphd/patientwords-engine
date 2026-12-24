@@ -32,6 +32,7 @@ BUDGET = {"inkling": 21_000, "gemma": 26_000, "qwen": 26_000}  # Tokens (prompt 
 MOST = 128  # Replies per request.
 LANES = {"inkling": 2, "gemma": 1, "qwen": 2}  # Requests side by side for each model.
 UNUSED = ("replies-01.", "replies-02.")  # These two jobs lost their unfinished replies, so what they kept is too short on average.
+SPENT = "Runtime limit reached"  # The service's refusal when the hour's running time is used up.
 CLIENT: Row = {}
 
 
@@ -191,11 +192,12 @@ def room(rows: list[Row], model: str, limit: int) -> int:
     return max(1, size // 2 ** max(r.get("tries", 0) for r in rows[:size]))
 
 
-def drive(work: list[Work], pool: Executor, call: Callable[..., Any], lanes: Row, stop_at: float) -> None:
-    """Keep every lane busy until everything is written or the time is up. Earlier work goes first."""
+def drive(work: list[Work], pool: Executor, call: Callable[..., Any], lanes: Row, stop_at: float,
+          enough: Callable[[], bool] = lambda: True) -> None:
+    """Keep every lane busy until everything is written, the time is up or the allowance is used. Earlier work goes first."""
     going: dict[Future[Any], tuple[Work, bool, int, list[Row], float, int]] = {}
     times: dict[str, list[float]] = {w.model: [] for w in work}
-    number = 0
+    number, spent_all = 0, False
 
     def enough_time(model: str) -> bool:
         """Whether a request of this model can still end: four of five earlier ones took less than the time assumed."""
@@ -204,6 +206,8 @@ def drive(work: list[Work], pool: Executor, call: Callable[..., Any], lanes: Row
 
     def choose() -> tuple[Work, bool, int, list[Row]] | None:
         """Full requests first, then what is left when nothing under way could still add to it."""
+        if spent_all or not enough():
+            return None
         busy = [w.model for w, *_ in going.values()]
         for full in (True, False):
             for w in work:
@@ -244,6 +248,11 @@ def drive(work: list[Work], pool: Executor, call: Callable[..., Any], lanes: Row
                 w.errors.append(dict(stage=stage, rows=len(rows), seconds=round(spent), tries=rows[0].get("tries", 0),
                                      error=clean(f"{type(error).__name__}: {error}")[-500:]))
                 print("request failed", w.model, w.arm, len(rows), flush=True)
+                if SPENT in str(error):  # Not the fault of these rows, and no other request would get through.
+                    spent_all = True
+                    w.waiting.setdefault((greedy, stage), []).extend(rows)
+                    w.save()
+                    continue
                 w.waiting.setdefault((greedy, stage), []).extend(dict(r, tries=r.get("tries", 0) + 1) for r in rows if r.get("tries", 0) < 2)
                 w.left.extend(dict(r, stage=stage) for r in rows if r.get("tries", 0) >= 2)
                 w.save()
@@ -264,7 +273,7 @@ def drive(work: list[Work], pool: Executor, call: Callable[..., Any], lanes: Row
 
 def collect(key: str, args: Row) -> None:
     """Entry point: the request names models, arms, messages and draws."""
-    from .ndif import allowance, attempt, connect
+    from .ndif import RESERVE, allowance, attempt, connect, leaves_enough
 
     record: Row = dict(meta=args["meta"])
     service = connect(key)
@@ -277,7 +286,7 @@ def collect(key: str, args: Row) -> None:
     context = multiprocessing.get_context("spawn")
     pool = ProcessPoolExecutor(streams, mp_context=context, initializer=begin, initargs=(key,))
     try:
-        drive(work, pool, write_batch, lanes, stop_at)
+        drive(work, pool, write_batch, lanes, stop_at, leaves_enough(service, args.get("reserve", RESERVE)))
     finally:
         for process in list((getattr(pool, "_processes", None) or {}).values()):
             process.terminate()

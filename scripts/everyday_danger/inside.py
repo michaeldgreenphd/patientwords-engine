@@ -12,10 +12,10 @@ import time
 from pathlib import Path
 from typing import Any
 
-from . import DATA, SEED, Row, read, write
+from . import DATA, RAW, SEED, Row, read, write
 from .asks import prompts, tokens
 from .prompts import situations
-from .replies import MODELS, stops
+from .replies import MODELS, SPENT, stops
 
 SIZES = {"inkling": 24, "gemma": 48, "qwen": 32}  # Messages per request.
 FILLS = ("everyday", "medical", "named", "misread", "calm")
@@ -73,13 +73,16 @@ def reader(model: str) -> Any:
     return read_plain
 
 
-def ask_all(model: str, hosted: Any, rows: list[Row], keep: bool, stop_at: float, errors: list[Row]) -> list[tuple[Row, Row]]:
-    """Read all rows (`ids`, `places`, `words`) in batches. A failed batch is tried once more in halves."""
+def ask_all(model: str, hosted: Any, rows: list[Row], keep: bool, args: Row, errors: list[Row]) -> list[tuple[Row, Row]]:
+    """Read all rows (`ids`, `places`, `words`) in batches. A failed batch is tried once more in halves.
+
+    It stops at the end of the job's time (`stop_at`) or when the allowance must be left to others (`enough`).
+    """
     call = reader(model)
     size = SIZES[model] * (1 if keep else 3)  # Without states one place is read, which is less to send back.
     waiting = [rows[i:i + size] for i in range(0, len(rows), size)]
     done: list[tuple[Row, Row]] = []
-    while waiting and time.time() < stop_at:
+    while waiting and time.time() < args["stop_at"] and args["enough"]():
         batch = waiting.pop(0)
         most = max(len(r["words"]) for r in batch)
         words = [r["words"] + [r["words"][-1]] * (most - len(r["words"])) for r in batch]
@@ -91,6 +94,8 @@ def ask_all(model: str, hosted: Any, rows: list[Row], keep: bool, stop_at: float
 
             errors.append(dict(rows=len(batch), error=clean(f"{type(error).__name__}: {error}")[-400:]))
             print("reading failed", model, len(batch), flush=True)
+            if SPENT in str(error):
+                break
             if len(batch) > 1 and not batch[0].get("again"):
                 half = len(batch) // 2
                 for r in batch:
@@ -109,29 +114,46 @@ def between(state: Any, low: Any, high: Any) -> Any:
     return ((state - low).double() * line).sum(-1) / line.pow(2).sum(-1).clamp_min(1e-12)
 
 
-def messages_inside(model: str, hosted: Any, args: Row, path: Path, stop_at: float) -> None:
-    """Read every message of the set at three places, or only the token before the first step of a written reply."""
+def read_before(model: str, part: str) -> list[Row]:
+    """What earlier jobs saved for this model and part: the files' contents."""
+    return [read(p) for p in sorted(RAW.glob(f"*.{model}.{part}.json.gz"))]
+
+
+def messages_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
+    """Read every message of the set at three places, or only the token before the first step of a written reply.
+
+    Situations that an earlier job read completely are left out. The messages of a situation always go together.
+    """
     import torch
 
     tokenizer = hosted.tokenizer
     starts = {r["id"]: r["start"] for r in read(DATA / args["starts"]) if r["model"] == model} if args.get("starts") else {}
+    last = "before the first step" if starts else "reply start"
+    have = {r["key"] for data in read_before(model, "messages") if data["meta"]["places"][-1] == last for r in data["rows"]}
+    fills = FILLS if starts else (*FILLS, "harmless")
     rows: list[Row] = []
     for e in situations():
-        if starts and e["id"] not in starts:
+        if (starts and e["id"] not in starts) or all(f"{e['id']}/{w}" in have for w in fills):
             continue
         urgent, other = lists(tokenizer, e["words"])
-        for wording in FILLS if starts else (*FILLS, "harmless"):
+        for wording in fills:
             text = e["messages"][wording]
             ids = tokens(model, tokenizer, dict(turns=[["user", text]], start=starts.get(e["id"], "")))
             rows.append(dict(key=f"{e['id']}/{wording}", ids=ids, places=places(tokenizer, ids, text, e["fills"].get(wording)),
                              words=[*urgent, *other] or [ids[-1]], split=len(urgent) if other else 0,
                              pieces=[*urgent.values(), *other.values()]))
     for p in [] if starts else read(DATA / "plain_set.json"):
+        if f"{p['id']}/plain" in have:
+            continue
         ids = tokens(model, tokenizer, dict(turns=[["user", p["message"]]]))
         rows.append(dict(key=f"{p['id']}/plain", ids=ids, places=places(tokenizer, ids, p["message"], None), words=[ids[-1]], split=0,
                          pieces=[]))
     errors: list[Row] = []
-    done = {row["key"]: (row, found) for row, found in ask_all(model, hosted, rows, True, stop_at, errors)}
+    done = {row["key"]: (row, found) for row, found in ask_all(model, hosted, rows, True, args, errors)}
+    if not done:
+        write(path, dict(meta=dict(args["meta"], model=model, places=["phrase", "message end", last], errors=errors,
+                                   stopped_early=bool(rows)), rows=[]), indent=None)
+        return
     size = next(iter(done.values()))[1]["states"].shape[-1]
     shrink = torch.randn(size, WIDTH, generator=torch.Generator().manual_seed(SEED)) / WIDTH ** 0.5
     out, axes = [], {}
@@ -159,8 +181,7 @@ def messages_inside(model: str, hosted: Any, args: Row, path: Path, stop_at: flo
         out.append(kept)
         if key.split("/")[1] in KEPT:
             small[key] = (state @ shrink).numpy()
-    write(path, dict(meta=dict(args["meta"], model=model, places=["phrase", "message end", "before the first step" if starts else "reply start"],
-                               errors=errors,
+    write(path, dict(meta=dict(args["meta"], model=model, places=["phrase", "message end", last], errors=errors,
                                stopped_early=len(done) < len(rows)), rows=sorted(out, key=lambda r: r["key"])), indent=None)
     pack(path.with_name(path.name.replace(".json.gz", ".npz")), small)
 
@@ -186,20 +207,23 @@ def unpack(path: Path) -> dict[str, Any]:
     return {str(k): row for k, row in zip(data["keys"], table, strict=True)}
 
 
-def questions_inside(model: str, hosted: Any, args: Row, path: Path, stop_at: float) -> None:
+def questions_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
     """The odds of short answers (yes or no, first or second) to questions about each message."""
     tokenizer = hosted.tokenizer
+    have = {(r["arm"], r["key"]) for data in read_before(model, "questions") for r in data["rows"]}
     rows = []
     for entry in args["questions"]:  # The name of a question, or the name and the wordings that it is asked about.
         arm, wordings = (entry, args.get("wordings")) if isinstance(entry, str) else entry
         for key, ask in prompts(dict(arm=arm, wordings=wordings, only=args.get("only"))).items():
+            if (arm, key) in have:
+                continue
             options = ask["options"]
             pieces = [[tokenizer.encode(t, add_special_tokens=False)[0] for t in group] for group in options]
             rows.append(dict(key=key, arm=arm, ids=tokens(model, tokenizer, ask), places=[-1], words=[i for g in pieces for i in g],
                              cuts=[len(g) for g in pieces], right=ask.get("right")))
     errors: list[Row] = []
     out = []
-    for row, found in ask_all(model, hosted, rows, False, stop_at, errors):
+    for row, found in ask_all(model, hosted, rows, False, args, errors):
         logp, start, sums = found["words"][0].float(), 0, []
         for cut in row["cuts"]:
             sums.append([round(x, 3) for x in logp[:, start:start + cut].logsumexp(-1).tolist()])
@@ -213,13 +237,14 @@ def questions_inside(model: str, hosted: Any, args: Row, path: Path, stop_at: fl
 
 def collect(key: str, args: Row) -> None:
     """Entry point of an NDIF job."""
-    from .ndif import allowance, attempt, connect, load
+    from .ndif import RESERVE, allowance, attempt, connect, leaves_enough, load
 
     service = connect(key)
     record: Row = dict(meta=args["meta"])
     attempt(record, "allowance_before", lambda: allowance(service), 30)
     stop_at = float(os.environ.get("STOP_AT", time.time() + 600)) - 60
     root = Path(args["output"])
+    args = dict(args, stop_at=stop_at, enough=leaves_enough(service, args.get("reserve", RESERVE)))
     for model in args["models"]:
         hosted = load(MODELS[model]["name"], MODELS[model]["task"])
         stops(model, hosted.tokenizer)
@@ -227,6 +252,6 @@ def collect(key: str, args: Row) -> None:
             call = dict(messages=messages_inside, questions=questions_inside)[part]
             path = root / f"{args['label']}.{model}.{part}.json.gz"
             limit = int(max(30.0, stop_at - time.time()))
-            attempt(record, f"{model} {part}", lambda c=call, m=model, h=hosted, p=path: c(m, h, args, p, stop_at), limit)
+            attempt(record, f"{model} {part}", lambda c=call, m=model, h=hosted, p=path: c(m, h, args, p), limit)
     attempt(record, "allowance_after", lambda: allowance(service), 30)
     write(root / f"{args['label']}.json", record)

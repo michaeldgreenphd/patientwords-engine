@@ -44,3 +44,14 @@ Exploratory study on branch `claude/everyday-danger-repair`. Times are UTC, take
 17. 07:18. NDIF allows 120 minutes of model time in 60 minutes and counts only Inkling (the second run used 73 of them in 26 minutes;
     the first run, with the two small models only, used none). From now on at most two requests to Inkling run side by side, so
     that Codex, which uses the same account, always finds time left.
+18. 08:20. **Entry 17 was wrong: the time of all three models counts.** The third run (51534713655) began with 78 minutes left and used 149
+    minutes of model time in 38 minutes (Inkling 62, Qwen 58, Gemma 29). It ended with nothing left, and the Codex run that started
+    right after it failed after four minutes, perhaps for this reason. From now on every job asks the service how much is left and
+    sends nothing more once 40 minutes remain (`leaves_enough` in `ndif.py`). A refusal for this reason costs no reply a try.
+19. 08:20. About one Inkling request in four took five minutes longer than the others (380 to 430 seconds instead of 65 to 125), in
+    runs with two or three requests side by side. The access check with one request at a time had none. The next runs send one
+    Inkling request at a time, to see whether this ends it. If so, the same replies cost half the allowance.
+20. 08:20. The blind reading started with the 4,102 finished replies to everyday and medical messages. The other 1,574 are longer
+    on average and are read when they are finished. No count by situation is made before all are read.
+21. 08:20. The two readers of every reply are Claude Sonnet 5.6 and Claude Haiku 5.5 agents, about 118 replies each.
+
