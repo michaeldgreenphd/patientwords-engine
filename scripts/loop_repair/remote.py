@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from . import DATA, REQUEST, Row, digest, encode, place, read
-from .generate import ordinary
+from .generate import ordinary, screen
 from .request import runtime, validate
 
 
@@ -195,6 +195,8 @@ def main() -> int:
             probe(model, config["probe"], out, save)
         elif op == "ordinary":
             ordinary(model, out, save)
+        elif op == "screen":
+            screen(model, out, save)
         else:
             raise ValueError("Unexpected operation")
     except (Exception, KeyboardInterrupt) as error:

@@ -94,3 +94,35 @@ def ordinary(model: Any, out: Row, save: Callable) -> None:
         save()
     out.update(outcome="complete", phase="complete")
     save()
+
+
+def screen(model: Any, out: Row, save: Callable) -> None:
+    """Only the unreserved, explicitly pinned raw prefixes. Keep every returned token."""
+    from . import digest
+    from .bank import PATH, unpack
+    from .reserve import reserved
+
+    plan = read(DATA / "screen_plan.json")
+    work = read(DATA / "work.json")
+    keys = work["keys"]
+    size = work["batch_size"]
+    allowed = set(plan["keys"])
+    if (work["operation"] != "screen" or not 1 <= size <= 48 or not keys or len(keys) != len(set(keys))
+            or not set(keys) <= allowed or reserved() & allowed
+            or plan["inventory"] != digest(PATH) or plan["reservation"] != digest(DATA / "reserve.json")):
+        raise ValueError("Invalid screen request")
+    prompts = unpack()["prompts"]
+    out.update(phase="tokenize", batch=size, rows={}, timings=[])
+    save()
+    ids = {k: pieces(model.tokenizer, prompts[k]) for k in keys}
+    out["phase"] = "screen"
+    save()
+    for offset in range(0, len(keys), size):
+        chunk = keys[offset:offset+size]
+        start = time.monotonic()
+        results = invoke(model, [ids[k] for k in chunk], False, 8)
+        out["rows"].update(zip(chunk, results, strict=True))
+        out["timings"].append(round(time.monotonic() - start, 2))
+        save()
+    out.update(outcome="complete", phase="complete")
+    save()

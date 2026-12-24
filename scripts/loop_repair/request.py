@@ -11,8 +11,15 @@ from . import DATA, REF, REPO, REQUEST, Row, digest, read
 BUDGET = 1500
 PR_RESERVE = 100
 CHECK = 3
-LIMITS = {"probe": 12, "ordinary": 16}
+LIMITS = {"probe": 12, "ordinary": 16, "screen": 40}
 PINS = ["protocol.json", "facts.json", "harmless.json", "sourced.json"]
+
+
+def pins(operation: str) -> dict[str, str]:
+    files = PINS.copy()
+    if operation == "screen":
+        files.extend(["frames.json", "guidance.json", "inventory.json.gz", "reserve.json", "screen_plan.json", "work.json"])
+    return {p: digest(DATA / p) for p in files}
 
 
 def runtime() -> None:
@@ -39,7 +46,7 @@ def validate(row: Row, ledger: Row) -> tuple[str, int]:
     minutes = row["minutes"]
     if type(minutes) is not int or not 4 <= minutes <= LIMITS[op]:
         raise ValueError("Unexpected time limit")
-    if row["pins"] != {p: digest(DATA / p) for p in PINS}:
+    if row["pins"] != pins(op):
         raise ValueError("Changed inputs")
     if ledger["status"] != "exploratory" or row["accounted"] != digest(DATA / "runs.json"):
         raise ValueError("Run ledger does not match")
@@ -55,7 +62,7 @@ def validate(row: Row, ledger: Row) -> tuple[str, int]:
 
 def make(operation: str, minutes: int, nonce: str) -> Row:
     row = dict(status="exploratory", operation=operation, minutes=minutes, nonce=nonce,
-               pins={p: digest(DATA / p) for p in PINS}, accounted=digest(DATA / "runs.json"))
+               pins=pins(operation), accounted=digest(DATA / "runs.json"))
     validate(row, read(DATA / "runs.json"))
     return row
 

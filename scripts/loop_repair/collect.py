@@ -92,6 +92,11 @@ def collect(run: int, archive_path: Path | None = None) -> None:
                    request_sha256=identity["request_sha256"], artifact=None)
     folder = DATA / "raw" / str(run)
     preserve(folder / "request.json", source)
+    if "work.json" in config["pins"]:
+        work = subprocess.check_output(["git", "show", f"{sha}:{DATA.relative_to(ROOT)}/work.json"], cwd=ROOT)
+        if hash_bytes(work) != config["pins"]["work.json"]:
+            raise ValueError("Mismatched work list")
+        preserve(folder / "work.json", work)
     listing = json.loads(api(base + "/artifacts?per_page=100"))
     if len(listing["artifacts"]) != listing["total_count"] or listing["total_count"] > 1:
         raise ValueError("Unexpected artifact count")
