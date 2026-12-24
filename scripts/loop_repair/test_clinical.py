@@ -68,6 +68,8 @@ def test_pass_exits_share_exact_inputs_with_the_matching_read() -> None:
 
 
 def test_same_comparisons_with_fewer_separate_calls() -> None:
+    from .sweep import permutation_seed
+
     bank = unpack()
     cases = {k: scenario(bank, k) for k in anchors(bank)}
     layers = [8, 11, 14, 17]
@@ -80,9 +82,14 @@ def test_same_comparisons_with_fewer_separate_calls() -> None:
     assert len(short["groups"]) == 5*18 < len(initial["groups"])
     assert len(all_tasks(short)) == 5*420
     assert sorted(all_tasks(short)) == sorted(all_tasks(initial))
-    for batch in short["groups"].values():
+    for key, batch in short["groups"].items():
         assert len({k for k, _ in batch["tasks"]}) == 1
         assert 4 <= len(batch["tasks"]) <= 24 and len(batch["tasks"]) % 4 == 0
+        seed = permutation_seed(short["groups"], key, 0)
+        assert seed == permutation_seed(short["groups"], batch["original"], 0)
+        if batch["space"]:
+            with pytest.raises(ValueError):
+                permutation_seed({**short["groups"], key: dict(batch, tasks=[])}, key, 0)
     for n in (0, 28):
         with pytest.raises(ValueError):
             sweep_plan(cases, layers, n)

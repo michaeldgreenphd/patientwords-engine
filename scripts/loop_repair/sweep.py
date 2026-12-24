@@ -68,6 +68,16 @@ def continuation(layout: Row, extra: list[int]) -> None:
     layout["ids"] = [x+extra for x in layout["ids"]]
 
 
+def permutation_seed(groups: Row, key: str, part: int) -> int:
+    """The ordinary and appended forms of one clinical group share their permutation."""
+    entry = groups[key]
+    original = entry.get("original", key)
+    if (groups[original].get("space", False) or entry["tasks"] != groups[original]["tasks"]
+            or key != (code("space " + original) if entry.get("space", False) else original)):
+        raise ValueError("Unpaired permutation")
+    return read(RULES)["seed"] ^ int(original[:8], 16) ^ part
+
+
 def run(model: Any, out: Row, save: Callable) -> None:
     work = read(WORK)
     path = plan_path(work["plan"])
@@ -105,7 +115,7 @@ def run(model: Any, out: Row, save: Callable) -> None:
         parts = []
         for idx, chunk in enumerate(blocks(entry["tasks"], work["split"])):
             todo = [(k, s) for k, s in chunk]
-            seed = read(RULES)["seed"] ^ int(group[:8], 16) ^ idx
+            seed = permutation_seed(plan["groups"], group, idx)
             layout = design(data, todo, seed=seed, track=not entry.get("space", False))
             watch = sorted({i for k, s in todo for ids in data[k]["pieces"].values() for i in ids})
             extension = entry.get("space", False)
@@ -138,7 +148,9 @@ def results(name: str, partial: bool = False) -> Iterator[tuple[int, str, Row, R
                 raise ValueError("Duplicate group")
             seen.add(key)
             observed = []
-            for result in parts:
+            for j, result in enumerate(parts):
+                if result["seed"] != permutation_seed(plan["groups"], key, j):
+                    raise ValueError("Unexpected control permutation")
                 observed.extend((k, s) for r in result["rows"] for k, s, a in [r["label"]] if a == "donor")
                 yield run_id, key, d["data"], result
             wanted = [tuple(s) for s in plan["groups"][key]["tasks"]]

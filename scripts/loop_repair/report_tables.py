@@ -54,10 +54,15 @@ def pathways(rows: list[Row]) -> Row:
     primary = {(r["pair"], r["setting"], r["arm"]): r for r in rows if r["endpoint"] == "listed"}
     extra = [r for r in rows if r["endpoint"] == "continuation"]
     agree = 0
+    same = 0
+    deterministic = 0
     for r in extra:
         ref = primary[r["pair"], r["setting"], r["arm"]]
         agree += int(ref["first_id"] == r["first_id"])
-    return dict(extended_arms=len(extra), identical_first_id=agree)
+        same += int(ref["seed"] == r["seed"])
+        deterministic += int(r["arm"] != "random" and ref["first_id"] == r["first_id"])
+    return dict(extended_arms=len(extra), identical_first_id=agree, same_seed=same,
+                nonrandom=sum(r["arm"] != "random" for r in extra), identical_nonrandom=deterministic)
 
 
 def summaries(rows: list[Row]) -> list[Row]:

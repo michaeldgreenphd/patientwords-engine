@@ -165,6 +165,6 @@ def sweep_plan(cases: dict[str, Row], layers: Iterable[int], size: int = 24) -> 
                     key = code("space " + g) if ext else g
                     if key in groups:
                         raise ValueError("Duplicate group")
-                    groups[key] = dict(group, space=ext)
+                    groups[key] = dict(group, space=ext, original=g)
     return dict(status="exploratory", rules=digest(RULES), layers=ordered,
                 cases={k: c["raw"] for k, c in cases.items()}, groups=groups)

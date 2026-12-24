@@ -144,6 +144,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 11:29. the next 1408 previously uncollected serial advice draws, up to 64 per batch. Both transferred batches excluded. Public and no shared job waiting at submission.
 - 11:29. [Serial advice 51575590786](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51575590786) passed the guard, pending behind active 51574819330. No NDIF job was waiting at submission. Requested 1,408 responses in 22 serial calls. 266 minutes charged.
 - 11:33. Rehearsed all 420 clinical settings on integer inputs and a tiny random network, also testing the two-piece continuation. Kept all matched groups intact at up to 24 settings per call. The first rehearsal identified an overstrong expectation at the final layer. Fixed the [test](BOUNDARY.md) to check the copied position there, and both positions at the bank. 120 tests passed, one optional skip. The optional structural test passed separately.
+- 11:34. Paired the random-control permutation across both forms of the call cue before any clinical intervention. Preserved separate request IDs and separate nonrandom agreement. Recomputed all 159 ordinary seeds exactly. 120 offline checks passed, one optional skip. Upstream f86472f45 corrects prose only, with no new readings.
 
 ## Runner accounting
 
@@ -151,4 +152,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Finish the fifth reading while 51575590786 waits for the shared runner.
+Verify both fifth-round ratings and collect 51575590786 when ready.

@@ -27,7 +27,11 @@ def test_check_extension_and_reject_mixed_controls() -> None:
     first = list(islice(copies("fact_plan"), 5))
     b = [dict(r, endpoint="continuation") for r in first]
     b[0]["first_id"] += 1
-    assert pathways(first + b) == dict(extended_arms=5, identical_first_id=4)
+    assert pathways(first + b) == dict(extended_arms=5, identical_first_id=4, same_seed=5,
+                                       nonrandom=4, identical_nonrandom=3)
+    b[-1]["seed"] += 1
+    assert pathways(first + b)["same_seed"] == 4
+    b[-1]["seed"] -= 1
     assert len(list(joined(first + b))) == len(summaries(first + b)) == 2
     with pytest.raises(ValueError):
         list(joined(first[:-1]))
