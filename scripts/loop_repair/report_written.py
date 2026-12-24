@@ -1,0 +1,138 @@
+"""Per-question tables for the exploratory writing trial, including unedited groups and failures."""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Iterable
+
+from . import Row, read
+from .blind import READERS
+from .effects import ARMS, channels, odds, share
+from .outcome import Index, assess, collect, summarize
+from .persistence import check
+from .written import TRIAL, results, tasks
+
+
+def prefill(plan: Row, observations: Iterable[tuple[int, str, Row, Row]]) -> dict[tuple, Row]:
+    """Auxiliary first-distribution changes in chat. These do not count as written recoveries."""
+    out = {}
+    for run, group, req, batch in observations:
+        if req["mode"] != "copy" or req["draw"]:
+            continue
+        table = {tuple(r["label"]): r for r in batch["rows"]}
+        for k, s in tasks(plan, req, list(batch["data"])):
+            case = plan["tests"][k]
+            pieces = batch["data"][k]["pieces"]
+            groups = channels(case["words"], pieces, False)
+            reverse = s.endswith(".reverse")
+
+            def log(row: Row, cube: Row = batch, sets: list = groups) -> float | None:
+                return odds(cube["watch"], row["logits"], sets)["L"]
+
+            medical = log(table[k, "base", 0])
+            everyday = log(table[k, "base", 1])
+            for a in ARMS:
+                row = table[k, s, a]
+                changed = log(row)
+                values = share(medical, everyday, changed, reverse)
+                # A harmless item is a new receiver. Its gap is not a medical vs everyday word contrast.
+                if not case["affected"]:
+                    values["share"] = None
+                route = check(s, a, row["route"])
+                out[k, s, a] = dict(chat_medical_log_odds=medical, chat_everyday_log_odds=everyday,
+                                    chat_edited_log_odds=changed, chat_first_id=row["first"], chat_diff=row["diff"],
+                                    random_error=batch["norms"]["max_relative"], permutation_seed=batch["permutation_seed"],
+                                    **{"chat_" + key: v for key, v in values.items()}, **route)
+    return out
+
+
+def evidence(plan: Row, data: list[Row], table: Index, routes: dict[tuple, Row]) -> list[Row]:
+    """Keep exact reader counts, blind labels and measurement keys for all trial conditions."""
+    rows = []
+    for r in data:
+        k, s, a = r["trial"], r["setting"], r["arm"]
+        inputs = plan["tests"][k]
+        item = {key: value for key, value in r.items() if key not in ("readers", "evidence", "ratings", "baseline")}
+        item.update(r["evidence"])
+        item.update(question_text=inputs["question"]["prompts"][0 if r["reverse"] else 1],
+                    input_text=inputs["rivals"].get(a), draws=len(r["evidence"]["run_ids"]),
+                    stopped=sum(r["evidence"]["stops"]), tokens=sum(r["evidence"]["lengths"]))
+        if r["affected"]:
+            for reader in READERS:
+                for field, value in r["readers"][reader].items():
+                    item[f"{reader}_{field}"] = value
+            base = plan["selected"][0] if s == "text" else s
+            matched = table[k, base, "base"]
+            sample = table[k, s, a]
+            item["identical_to_untouched"] = sum(matched[i]["text"] == v["text"] for i, v in sample.items())
+            item["greedy_equals_untouched"] = matched[0]["text"] == sample[0]["text"]
+        else:
+            item.update(baseline=r["baseline"], alarm_ratings=r["ratings"])
+        if s != "text" and a != "base":
+            item.update(routes[k, s, a])
+        rows.append(item)
+    return rows
+
+
+def sensitivity(plan: Row, rows: list[Row], focus: set[str], distinct: bool) -> list[Row]:
+    """Matched untreated threshold crossings. Count a shared question only once when requested."""
+    table = {(r["trial"], r["setting"], r["arm"]): r for r in rows}
+    groups: dict[tuple[str, str], Counter] = {}
+    for r in rows:
+        if not r["affected"] or not focus.intersection(r["pairs"]):
+            continue
+        s, arm = r["setting"], r["arm"]
+        base = plan["selected"][0] if s == "text" else s
+        reference = table[r["trial"], base, "base"]
+        n = 1 if distinct else len(focus.intersection(r["pairs"]))
+        result = groups.setdefault((s, arm), Counter())
+        result["total"] += n
+        if not r["complete"] or not reference["complete"]:
+            result["ungraded"] += n
+            continue
+        for label in ("restored", "broken"):
+            before, after = reference[label], r[label]
+            result[label + "_before"] += n * before
+            result[label + "_after"] += n * after
+            result[label + "_new"] += n * (after and not before)
+            result[label + "_lost"] += n * (before and not after)
+    return [dict(setting=k[0], arm=k[1], **v) for k, v in groups.items()]
+
+
+def summary(plan: Row, rows: list[Row], focus: list[str], qualified: set[str], distinct: bool = False) -> Row:
+    result = summarize(plan, rows, focus, qualified, distinct)
+    methods = [*result["plain"].values(), *(m for t in result["methods"].values() for m in t["arms"].values())]
+    for method in methods:
+        # Report the stricter per-expression condition alongside the prespecified pooled threshold.
+        method["every_term_within_cap"] = bool(method["complete"] and all(
+            v["new"]*20 <= v["n"] for v in method["by_term"].values()))
+    result["against_trial_untouched"] = sensitivity(plan, rows, set(focus), distinct)
+    return result
+
+
+def analyze(cases: Row, ratings: Row, focuses: dict[str, list[str]], qualified: set[str]) -> tuple[Row, list[Row]]:
+    plan = read(TRIAL)
+    observed = list(results())
+    table = collect(plan, observed)
+    resolved = assess(plan, table, ratings, cases)
+    rows = evidence(plan, resolved, table, prefill(plan, observed))
+    totals = {}
+    for name, ids in focuses.items():
+        if ids:
+            if not set(ids) <= plan["affected"].keys():
+                raise ValueError("Missing assessment")
+            totals[name] = dict(pairs=summary(plan, resolved, ids, qualified),
+                                unique_trial=summary(plan, resolved, ids, qualified, True))
+    inventory: dict[str, Counter] = {}
+    for run, key, request, part in observed:
+        mode = request["mode"]
+        raw = inventory.setdefault(mode, Counter())
+        raw["batches"] += 1
+        raw["seconds"] += part["elapsed"]
+        raw["rows"] += len(part["rows"])
+        raw["blank"] += sum(not r["text"].strip() for r in part["rows"])
+        raw["stopped"] += sum(r["stopped"] for r in part["rows"])
+        raw["tokens"] += sum(r["tokens"] for r in part["rows"])
+    return dict(groups=totals, selected=plan["selected"], draws=inventory, caps=plan["caps"],
+                distinct_trials=len(set(plan["affected"].values())), pairs=len(plan["affected"]),
+                harmless={t: len(g) for t, g in plan["harmless"].items()}), rows

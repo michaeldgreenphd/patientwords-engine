@@ -66,6 +66,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:45. Fixed the [conditional fallback](EXTENSION.md) against 86 scenarios at 6124b643 before the other branch’s first advice job started. Require the same blind grading and keep its separate clinical-card rule identifiable. Upstream 78f696af has 194/297 verified Inkling replies, 130 of the 198 we will reuse.
 - 05:46. Tested a read-only loader for the parallel fallback. All 172 messages matched their frozen templates. No external answers used. Missing draws, unequal duplicates, changed messages and wrong arms fail the checks. 69 offline tests, Ruff and actionlint passed.
 - 05:48. Implemented deterministic tables and a hash manifest over the exploratory data, code, workflow and original input files. Tested round trips of false, zero, missing, quoted multiline and accented text and detection of a changed output. 71 offline tests, Ruff and actionlint passed.
+- 05:50. Added tables for written trials, including all blinded counts, token budgets, contemporaneous unedited answers, reverse copies and separate alarms by expression. First-token changes inside the chat template are supplementary only. Verified both directions and distinct-input counts on artificial rows. 73 offline tests passed.
 
 ## Runner accounting
 
@@ -73,4 +74,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect advice-02 and refresh the cost ledger. The next calibration is not queued while another run is waiting.
+Check the running draw block. Test the bank and local operators on a tiny untrained fixture before asking for the ordinary NDIF comparisons.

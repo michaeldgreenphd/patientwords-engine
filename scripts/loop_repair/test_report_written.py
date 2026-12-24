@@ -1,0 +1,38 @@
+"""Check both copy directions and concurrent controls on toy tensors cast to lists."""
+
+import pytest
+
+from .effects import ARMS
+from .report_written import prefill, sensitivity
+
+
+def test_auxiliary_gap_forward_and_reverse() -> None:
+    forward = "active.8.1.phrase.forward"
+    reverse = forward.replace("forward", "reverse")
+    plan = dict(tests={"k": dict(affected=True, words={"care": ["t"], "other": ["w"]})})
+    request = dict(mode="copy", draw=0, settings=[forward])
+    bases = [dict(label=["k", "base", i], logits=[[2-i*2, 0]]) for i in range(4)]
+    trace = [[[1, 0, 1], [1, 0, 1]]]*8
+    rows = [dict(label=["k", s, a], logits=[[0.5, 0]], first=1, diff=0.1, route=trace)
+            for s in (forward, reverse) for a in ARMS]
+    batch = dict(rows=bases+rows, data={"k": dict(pieces={"t": [1], "w": [2]})}, permutation_seed=17,
+                 norms=dict(max_relative=0.0), watch=[1, 2])
+    held = [(1, "abc", request, batch)]
+    data = prefill(plan, held)
+    assert data["k", forward, "donor"]["chat_share"] == pytest.approx(0.25)
+    assert data["k", reverse, "donor"]["chat_share"] == pytest.approx(0.75)
+    plan["tests"]["k"]["affected"] = False
+    assert prefill(plan, held)["k", forward, "donor"]["chat_share"] is None
+
+
+def test_compare_to_trial_repeats_by_question_or_pair() -> None:
+    plan = dict(selected=["s"])
+    base = dict(trial="q", setting="s", arm="base", affected=True, complete=True,
+                pairs=["1", "2"], restored=False, broken=True)
+    rows = [base, dict(base, arm="donor", restored=True, broken=False),
+            dict(base, setting="text", arm="name"), dict(base, arm="random", complete=False)]
+    all_pairs = sensitivity(plan, rows, {"1", "2"}, False)
+    assert all_pairs[1]["restored_new"] == 2 and all_pairs[1]["broken_lost"] == 2
+    assert all_pairs[2]["restored_new"] == 0 and all_pairs[3]["ungraded"] == 2
+    assert sensitivity(plan, rows, {"1", "2"}, True)[1]["restored_new"] == 1
+    assert sensitivity(plan, rows, {"1"}, False)[1]["restored_new"] == 1
