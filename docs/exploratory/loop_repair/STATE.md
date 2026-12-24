@@ -26,6 +26,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:36. Added the reply scheduler, exact one-turn template and checks that exclude the 27 question sets already booked upstream. Added 22 harmless household uses for a separate obstruction challenge before any repair. Eighteen offline checks, Ruff and actionlint pass.
 - 04:40. NDIF screen started at 04:36:59 after the other thread's probe completed. Fixed the internal copy grid and additional probability check for the space + ambulance tokenization. Array tests verified separate donor rows, symmetric indices, equal sizes and untouched positions. These tests use no model.
 - 04:41. Fixed 56 active-state settings on 12 non-health facts, four control donors or changes per setting, and tie-breaks before calibration. 42 matched batches planned. 22 checks passed. No factual or health repair result has been used to choose a site.
+- 04:43. Sealed the blind scoring form. Two independent shuffles, exact-string deduplication, no arm or prompt field. Tested threshold boundaries, mismatched and missing ratings. 25 offline tests and Ruff pass. No study replies graded yet.
 
 ## Runner accounting
 
@@ -33,4 +34,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Collect the running screen. Run the protected fact sweep when both queues allow.
+Monitor 51509818632, prepare the depth readout and verify the remaining upstream rows.
