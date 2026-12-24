@@ -190,8 +190,9 @@ def questions_inside(model: str, hosted: Any, args: Row, path: Path, stop_at: fl
     """The odds of short answers (yes or no, first or second) to questions about each message."""
     tokenizer = hosted.tokenizer
     rows = []
-    for arm in args["questions"]:
-        for key, ask in prompts(dict(arm=arm, wordings=args.get("wordings"), only=args.get("only"))).items():
+    for entry in args["questions"]:  # The name of a question, or the name and the wordings that it is asked about.
+        arm, wordings = (entry, args.get("wordings")) if isinstance(entry, str) else entry
+        for key, ask in prompts(dict(arm=arm, wordings=wordings, only=args.get("only"))).items():
             options = ask["options"]
             pieces = [[tokenizer.encode(t, add_special_tokens=False)[0] for t in group] for group in options]
             rows.append(dict(key=key, arm=arm, ids=tokens(model, tokenizer, ask), places=[-1], words=[i for g in pieces for i in g],
