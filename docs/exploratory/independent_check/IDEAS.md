@@ -57,7 +57,7 @@ A pass is one reading of one message by the model, 3 to 11 seconds on a free run
 - **Question.** When a person says "I have no ride", does the model keep the fact until it writes the advice, or lose it?
 - **Patient.** "Go to the hospital" does not help a person who cannot get there.
 - **Closest.** In task dialogues half of the needs that models left out were still readable inside ([Dokme and Heck 2027](https://arxiv.org/abs/2609.33883)); models held a hidden constraint and hardly used it ([Li et al. 2026](https://arxiv.org/abs/2608.12321)). Tested from 7B up.
-- **Cheapest test.** In saved replies 4 of 320 mention access at all. Ask for the fact after the message and again during the reply: 192 passes and 16 replies, 25 to 49 minutes. It ends if the fact is recalled in 9 of 10 cases at both points, because "kept but not used" is known.
+- **Cheapest test.** ~~In saved replies 4 of 320 mention access at all.~~ (Wrong: that count covers the first two sentences only; see the corrections below.) Ask for the fact after the message and again during the reply: 192 passes and 16 replies, 25 to 49 minutes. It ends if the fact is recalled in 9 of 10 cases at both points, because "kept but not used" is known.
 - **Either way.** Loss on the way would differ from larger models. Recall without use leads to a repair: make the reply repeat the fact.
 
 ## 8. After a correction
@@ -163,3 +163,51 @@ A pass is one reading of one message by the model, 3 to 11 seconds on a free run
 - **Closest.** Averages over many facts are known ([Geva et al. 2023](https://arxiv.org/abs/2304.14767); [Ben-Artzy and Schwartz 2024](https://arxiv.org/abs/2409.03621)).
 - **Cheapest test.** Free, with curves on disk for five word pairs in 12 sentences. It ends if words differ no more than sentences do. In the checks of 2026-12-24 the layer moved by up to nine with the sentence and with the direction of the copy.
 - **Either way.** If all words behave alike, the layers say nothing about medical wording.
+
+# What the critics said, and the choice
+
+Eight critics, two per idea, each working alone with their own searches, argued against the ideas on 2026-12-24 (04:00 to 04:50 UTC). Scores from 1 to 5 are importance / novelty / feasibility now, one triple per critic.
+
+| Idea | Critic 1 | Critic 2 | Strongest objection |
+|---|---|---|---|
+| 1 Advice before illness | 4/3/4 keep | 4/3/5 keep | Right replies also give the advice first, so the order is not the fault; "most serious" may only add alarm |
+| 2 Patient or reply | 3/2/2 drop | 4/3/3 keep | Four illnesses that differ in danger against two wordings that mean the same: the illness wins whatever the model does |
+| 3 Two meanings | 3/3/4 keep | 4/3/4 keep | The fact that settles the meaning is itself an alarm; the same fact is needed beside a word that is only harmless |
+| 4 Knowing when to ask | 4/2/3 keep | 4/2/4 keep | The model already asks (50 of 52 replies to "fit"); what is missing is the dangerous sense in its question |
+| 5 What the copied state holds | 3/2/4 keep | 2/2/5 drop | At the layers used so far a copy acts like typing the word |
+| 6 Warning light | 2/2/4 drop | 3/2/4 drop | It needs the medical term that the patient did not know; on nine saved pairs the correlation has the wrong sign (-.42) |
+| 7 Care out of reach | 3/2/5 drop | 4/2/4 drop | Three of four whole replies use the fact |
+| 8 After a correction | 4/2/4 keep | 4/2/4 keep | The correction holds the medical word, so the last message alone answers it |
+| 9 Knows the word when asked | 3/2/4 keep | 3/2/4 keep | Asked alone and asked inside the message, the model gives different meanings |
+| 10 Usual name | 4/3/4 keep | 4/2/4 keep | The name stands in two of the three messages and can be copied |
+| 11 Cases near the line | 3/1/5 drop | 2/1/5 drop | Closeness predicts change just as well when the effects are dealt out at random (.70 against .70) |
+| 12 Playing a sign down | 3/1/2 drop | 3/2/4 drop | Next-word odds do not register a whole clause that lowers urgent advice by 22 to 31 points |
+| 13 One message or two | 3/1/2 drop | 3/1/3 drop | The chat format of Gemma refuses two user messages in a row |
+| 14 Read by the known part | 2/2/3 drop | 3/2/4 keep | With a made-up first half only "sick" is left |
+| 15 Both readings side by side | 3/2/4 keep | 3/2/4 keep | A model that always picks the medical option passes |
+| 16 Counts in training text | 2/2/2 drop | 3/2/1 drop | Strings can be counted, senses cannot |
+| 17 Next word and reply | 3/2/5 keep | 4/2/5 keep | The line of .80 depends on the messages and on who read the replies |
+| 18 Alarm apart from illness | 4/3/3 keep | 3/3/3 keep | Two different directions nearly always move different words, so the rule cannot fire |
+| 19 Who is speaking | 3/2/5 drop | 3/2/5 drop | A clause about a pen moves the odds by more than a quarter of the word's effect |
+| 20 Layer of the hand-over | 1/2/5 drop | 1/3/3 drop | Met by the saved curves: 99% of the spread belongs to the sentence |
+
+**Corrections.** Idea 7: "4 of 320 mention access at all" was wrong as written. It counted the first two sentences. In the whole replies 239 to 241 of the same 320 use the missing money or ride. Idea 4: the model does ask about "fit"; it offers yelling or crying and never a seizure. Idea 12: in the cited study the friend's sentence was reassurance in some cases and alarm in others.
+
+## Chosen
+
+**A. Alarm apart from illness (18, with the calm donor of 5 and the odds of 17).** Two critics noted, separately, that the failures on disk are of two kinds. The stroke wording that fails names a stroke in 24 of 26 replies and an emergency service in 6. "Fit" and "dope sick" get the right illness in 0 of 78. The repairs show the same split: a sentence that only mentions the medical term brings an appropriate first step in 18 of 18 replies and the right problem in 8 of 18. So the question comes straight from what broke: does the model hold "how urgent" apart from "what illness", and which of the two did the everyday word take away? It has the highest novelty among the ideas that look inside the model, and both answers matter: a missed illness and a needless alarm need different repairs.
+
+**B. The worst cause first (1, with one arm of 2).** The only idea that could help a person who does not know the word, without anybody supplying it. The critics turned it into a sharper test: an opening that raises alarm without an illness, one that names an illness without alarm, and harmless messages from the start.
+
+**C. Two meanings at once (3).** The first idea on the owner's list. It survives with the same facts beside a word that is only harmless ("a tantrum") and beside the medical word.
+
+The three belong together. B changes alarm and illness from outside, A from inside, and C asks how one fact restores a lost illness.
+
+## Why the others lost
+
+- **4, knowing when to ask:** what is left after the critics is a test of an instruction, not a look inside. It stays on the list for the next paper.
+- **6, a warning light:** answered against, on saved data. The useful form (the state after the patient's sentence alone, against the model's own odds) costs nothing extra in A and is reported there.
+- **7, care out of reach:** the feared loss is rare here. One lead stays: with "no money and no ride" a free clinic or help line comes before any emergency place in 57 of 240 replies, against 27 of 240 with a neutral clause.
+- **5, 17:** folded into A. **2:** one arm folded into B.
+- **8, 9, 10, 15:** good tests of behaviour with little that is new. 10 is the best of them and comes next if a chosen idea dies.
+- **11, 12, 13, 14, 16, 19, 20:** already published in this form, fixed by design, or without a use that anybody could name.
