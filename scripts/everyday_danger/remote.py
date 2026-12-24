@@ -135,11 +135,11 @@ def read_plain(model: Any, ids: list[list[int]], places: list[list[int]], words:
     with model.trace(ids, remote=remote) as tracer:
         states, chosen, tops, values = nnsight.save([]), nnsight.save([]), nnsight.save([]), nnsight.save([])
         for i in range(count):
-            out = text.layers[i].output
-            out = (out[0] if isinstance(out, tuple) else out)[rows, columns]
+            state = text.layers[i].output
+            state = (state[0] if isinstance(state, tuple) else state)[rows, columns]
             if keep:
-                states.append(out.to(torch.float16).cpu())
-            logits = head(norm(out)).float()
+                states.append(state.to(torch.float16).cpu())
+            logits = head(norm(state)).float()
             if cap:
                 logits = cap * torch.tanh(logits / cap)
             logp = logits.log_softmax(-1)
