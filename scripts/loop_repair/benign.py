@@ -26,6 +26,10 @@ def group(term: str) -> str:
 def examples(key: str) -> dict[str, Row]:
     source, field, phrase = configs()["groups"][key]
     records = read(DATA / f"{source}.json")[field]
+    # A few expressions have a single prewritten use in the first mixed file
+    # as well as their own full list. Preserve it exactly once when matched.
+    initial = read(DATA / "harmless.json")["messages"]
+    records = records + [text for text in initial if text not in records]
     out = {}
     for text in records:
         found = re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", text, re.IGNORECASE)

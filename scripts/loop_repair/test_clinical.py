@@ -44,12 +44,18 @@ def test_every_setting_and_separate_bank_and_continuations() -> None:
 
 
 def test_all_harmless_expressions_are_present_before_copy() -> None:
+    import re
+
+    from . import DATA, read
     from .benign import attach, configs, examples
 
     b = unpack()
-    for key in configs()["groups"]:
+    initial = read(DATA / "harmless.json")["messages"]
+    for key, (_, _, phrase) in configs()["groups"].items():
         records = examples(key)
         assert len(records) >= 20
+        matching = {s for s in initial if re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", s, re.IGNORECASE)}
+        assert matching <= {v["text"] for v in records.values()}
         for r in records.values():
             assert r["text"][slice(*r["span"])] == r["phrase"]
     c = scenario(b, anchors(b)[0])
