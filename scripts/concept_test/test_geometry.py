@@ -7,9 +7,28 @@ import pytest
 from scripts.wording_circuits.emergency import inputs
 from scripts.wording_examples.examples import SIDES, load
 
+from . import runtime
 from .geometry import apply_layer
 from .inputs import examples, fallback, sentence
 from .runtime import basis, noise
+
+
+@pytest.mark.parametrize("repeat_drift", [0., 0.00034523])
+def test_an_unstable_self_copy_cannot_pass_by_repeating_the_baseline(
+        monkeypatch: pytest.MonkeyPatch, repeat_drift: float) -> None:
+    torch = pytest.importorskip("torch")
+    baseline = torch.tensor([0., -1.])
+    run = dict(states=[torch.ones(1, 2)], ids=None, logp=baseline)
+    calls = []
+
+    def fake_forward(model: object, ids: object, edits: dict) -> object:
+        calls.append(bool(edits))
+        return (baseline + (0.00034523 if edits else repeat_drift))[None, :]
+
+    monkeypatch.setattr(runtime, "forward", fake_forward)
+    with pytest.raises(ValueError, match="Self-copy.*Clean repeat drift"):
+        runtime.self_check(None, run, [0], [0])
+    assert calls == [True, False]
 
 
 def test_exact_inputs() -> None:

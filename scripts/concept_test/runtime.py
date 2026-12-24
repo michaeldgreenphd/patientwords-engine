@@ -90,9 +90,15 @@ def self_check(model: Model, run: Row, layers: list[int], places: list[int]) -> 
     """Whole-state copy into the same positions must reproduce the complete distribution."""
     pairs = [(p, p) for p in places]
     edits = {i: copier(run["states"][i], pairs) for i in layers}
-    error = float((forward(model, run["ids"], edits)[0] - run["logp"]).abs().max())
-    if error > 1e-5:
-        raise ValueError(f"Self-copy changed log probabilities by {error}")
+    copied = forward(model, run["ids"], edits)[0]
+    error = float((copied - run["logp"]).abs().max())
+    if not error <= 1e-5:
+        # Diagnose the failed check only. Never accept a failed copy using a new baseline.
+        repeat = forward(model, run["ids"], {})[0]
+        drift = float((repeat - run["logp"]).abs().max())
+        difference = float((copied - repeat).abs().max())
+        raise ValueError(f"Self-copy changed log probabilities by {error} at {places}. "
+                         f"Clean repeat drift {drift}, copy vs repeat {difference}")
     return error
 
 
