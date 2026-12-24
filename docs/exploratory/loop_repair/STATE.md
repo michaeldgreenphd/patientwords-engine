@@ -35,6 +35,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:56. Added visit-by-visit scoring for exact and split-word readings, sparse top lists and full distributions. Ties and missing words produce no winner. Reversals across a gap are distinguished from adjacent switches. 31 offline tests passed. Companion contract, site and claim checks passed.
 - 04:57. [Calibration 51512080601](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51512080601) complete. Locked active layer 11 passes 2+3 at the phrase (4/12), layer 8 pass 1 at the end (0/12, all end settings tied). Both failed 6/12. All 672 self controls exact, maximum relative size error 0.104% rounded up. These active-only settings are descriptive. Seal check CLEAN.
 - 04:58. the 12 original facts and seven distinct additional prompts for all three direct readouts. Shared queues checked.
+- 04:59. [Direct lenses 51513532315](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51513532315) running. Fixed a [separate ordinary calibration](CARRIERS.md) for the remaining prespecified components and flanks. 32 tests, Ruff and bitwise regeneration of the primary result pass. All 23 companion pages passed.
 
 ## Runner accounting
 
@@ -42,4 +43,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Collect readouts and confirm their end distributions against the returned model output. Recheck upstream next-word coverage.

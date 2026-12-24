@@ -43,7 +43,7 @@ def facts() -> Row:
 
 
 def plan_path(name: str) -> Path:
-    if name not in ("fact_plan", "internal_plan", "supplement_plan", "repair_plan"):
+    if name not in ("fact_plan", "carriers", "internal_plan", "supplement_plan", "repair_plan"):
         raise ValueError("Unsupported sweep")
     return DATA / (name + ".json")
 

@@ -7,19 +7,22 @@ from collections import defaultdict
 from . import DATA, Row, digest, encode, read
 from .design import RULES, settings
 from .screen import leading
-from .sweep import FACTS, results
+from .sweep import plan_path, results
 
 
 def priority(row: Row) -> tuple:
     return (-row["hits"], len(row["passes"]), row["layer"], row["position"] != "phrase", row["passes"])
 
 
-def evaluate() -> Row:
-    plan = read(FACTS)
+def evaluate(name: str = "fact_plan") -> Row:
+    if name not in ("fact_plan", "carriers"):
+        raise ValueError("Calibration needs an ordinary plan")
+    path = plan_path(name)
+    plan = read(path)
     criteria = read(DATA / "facts.json")
     arms = read(RULES)["arms"]
     observations: dict[str, dict[str, Row]] = defaultdict(dict)
-    for run, group, data, result in results("fact_plan"):
+    for run, group, data, result in results(name):
         for record in result["rows"]:
             k, setting, arm = record["label"]
             if arm != "donor":
@@ -37,7 +40,9 @@ def evaluate() -> Row:
             observations[setting][k] = dict(run=run, group=group, wanted=wanted, original=b, source=leading(source["text"]),
                                              words=words, switches=hits, self_diff=same[1]["diff"],
                                              self_identical=same[1]["ids"] == baseline["ids"])
-    if set(observations) != set(settings("facts")):
+    expected = set(settings("facts")) if name == "fact_plan" else {s for g in plan["groups"].values()
+                                                                    for k, s in g["tasks"]}
+    if set(observations) != expected:
         raise ValueError("Missing settings")
     summary = []
     for setting, rows in observations.items():
@@ -52,7 +57,7 @@ def evaluate() -> Row:
                             by_arm=switches, exact=exact, calibrated=passes_check))
     ranking = sorted(summary, key=priority)
     best = {site: next(x for x in ranking if x["position"] == site) for site in ("phrase", "last")}
-    return dict(status="exploratory", plan=digest(FACTS), best=best, overall=ranking[0],
+    return dict(status="exploratory", plan=digest(path), best=best, overall=ranking[0],
                 settings=ranking, observations=observations)
 
 

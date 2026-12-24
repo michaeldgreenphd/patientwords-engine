@@ -117,3 +117,21 @@ def test_predeclared_calibration() -> None:
     one = dict(hits=7, passes="3", layer=11, position="last")
     assert priority(one) < priority(all_three)
     assert priority(dict(all_three, hits=8)) < priority(one)
+
+
+def test_extension_does_not_repeat_the_primary_grid() -> None:
+    from .carriers import extra
+    from .sweep import facts
+
+    core = facts()
+    plan = extra()
+    assert core["cases"] == plan["cases"]
+    assert not set(core["groups"]) & set(plan["groups"])
+    done = {(k, s) for g in core["groups"].values() for k, s in g["tasks"]}
+    seen = set()
+    for group in plan["groups"].values():
+        assert len({s.startswith("bank.") for k, s in group["tasks"]}) == 1
+        for k, s in group["tasks"]:
+            assert (k, s) not in done | seen and s.endswith(".forward")
+            seen.add((k, s))
+    assert len(seen) == 12 * 2 * (3 + 4 * (7 + 7 + 3) + 2 * 3)
