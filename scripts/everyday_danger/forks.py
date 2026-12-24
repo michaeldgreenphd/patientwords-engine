@@ -19,7 +19,7 @@ ADDITIONS = ("none", "neutral", "decide_first")
 JUDGE = "If this is serious"  # A condition that hands the judgement to the person.
 AFTER = "This is what you should do.\n\n"  # The second place at which the first sentences are read.
 ANSWER = "Answer with one word, yes or no."
-ROWS = {"inkling": 64, "gemma": 96, "qwen": 96}  # Prompts per request.
+ROWS = {"inkling": 128, "gemma": 160, "qwen": 160}  # Prompts per request.
 LONG = {"inkling": 32, "gemma": 48, "qwen": 48}  # The same when a draft stands in the prompt.
 CAPS = {"inkling": 30.0, "gemma": 30.0, "qwen": None}  # These two models bend their last numbers with a tanh.
 SAME = {"are you": "am I", "do you": "do I", "you": "I", "your": "my"}
@@ -164,7 +164,7 @@ def score(model: str, hosted: Any, asked: list[Row], args: Row, errors: list[Row
     for line, logp in in_batches(model, sorted(questions, key=lambda r: len(r["ids"])), size, lambda batch: score_words(
             hosted, [r["ids"] for r in batch], [r["words"] for r in batch], cap), args, errors):
         odds[line["ask"]] = dict(yes_no=together(logp))
-    for line, logp in in_batches(model, sorted(sentences, key=lambda r: len(r["ids"])), size, lambda batch: score_ends(
+    for line, logp in in_batches(model, sentences, size, lambda batch: score_ends(  # In order: a job that ends early leaves whole prompts.
             hosted, [r["ids"] for r in batch], [r["end"] for r in batch], cap), args, errors):
         odds.setdefault(line["ask"], dict(ends={}))["ends"][line["name"]] = dict(logp=[round(x, 3) for x in logp], comma=line["comma"])
     return [dict({k: v for k, v in ask.items() if k not in ("turns", "ends", "start")}, **odds[n])

@@ -97,10 +97,13 @@ def score_ends(model: Any, ids: list[list[int]], ends: list[int], cap: float | N
         raise ValueError("A prompt is shorter than the longest ending")
     wanted = torch.tensor([row[-most:] for row in ids])[..., None]
     with model.trace(ids, remote=remote, logits_to_keep=most + 1):  # The word odds are worked out only where they are needed.
-        logits = model.lm_head.output[:, -most - 1:-1].float()
-        if cap:
-            logits = cap * torch.tanh(logits / cap)
-        found: Any = logits.log_softmax(-1).gather(-1, wanted.to(logits.device))[..., 0].cpu()
+        parts = []
+        for piece, want in zip(model.lm_head.output[:, -most - 1:-1].split(16), wanted.split(16), strict=True):  # Saves memory.
+            logits = piece.float()
+            if cap:
+                logits = cap * torch.tanh(logits / cap)
+            parts.append(logits.log_softmax(-1).gather(-1, want.to(logits.device))[..., 0].cpu())
+        found: Any = torch.cat(parts)
         found = found.save()
     return [row[most - end:] for row, end in zip(found.tolist(), ends, strict=True)]
 
