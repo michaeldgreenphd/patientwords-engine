@@ -186,6 +186,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 22:35. [Public replies 51653629052](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51653629052) completed. Charged 182 minutes, 704/704 returned, all visible and stopped, 5,830 of 6,534. Round 10 has 701 unseen texts in two separate shuffles.
 - 22:35. the next 704 reserved screen draws through public Neuronpedia with no credentials. No shared job waiting at submission.
 - 22:35. [Public replies 51679390227](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51679390227) passed the guard at 22:35:49 and skipped NDIF. Final 704 public draws. Peer run 51674084509 active, no job waiting at submission. Verified the 24 prior runs against Git. Replies collected for 530 complete questions and 316 comparisons.
+- 22:39. Blind round 10 verified both shuffles of 701 distinct replies. Cumulative agreement on 5823 different replies was 5736 for immediate referral, 5655 for first action and 5522 for meaning. 530 complete questions, 316 comparisons (309 distinct). Both flag 29 (27 distinct), including three changed-fact controls. Wording 26/286, restricted 19/275. All 29 survive uncertainty about transferred draws. In 7e2f172d45062da3 the everyday question retains one sign and leaves out two. In 8bce0d6f10e32b19 both give 9 to 5 and the same blood glucose code on all eleven everyday answers.
 
 ## Runner accounting
 
@@ -193,4 +194,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Verify blind round 10 and define any missing controls. Archive public checkpoint 51679390227 before proceeding to final screening.
+Prepare the two additional safe groups. Retain both cases, show the missing-sign comparison separately. Public request 51679390227 is running.
