@@ -92,6 +92,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 06:28. Added the [data guide](DATA.md), with commands, stage keys, arm labels, exact gap arithmetic and a guide to reading missing results. Verified all local study links to date.
 - 06:35. [Carrier calibration 51521945396](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51521945396) timed out during the fifth bank group. Verified four complete groups, 48 comparisons and 240 arms. All self-copies and timing checks passed. Worst random-size error 0.125% rounded up. No access refusal. The first 79 of 84 upstream fact records at c24a5515 are valid.
 - 06:35. the next 113 unmeasured ordinary calibration batches. Public and no shared job waiting at submission.
+- 06:36. [Carrier continuation 51527963914](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51527963914) passed the public check and is pending behind active job 51527897245 in ndif-inkling. Verified all 10 completed runs against their pinned commits and ledger.
 
 ## Runner accounting
 
@@ -99,4 +100,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Collect the next upstream fact checkpoint and the remaining calibration groups. Keep the completed groups intact.
