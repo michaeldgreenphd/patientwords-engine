@@ -49,3 +49,37 @@ continued with "a difficult situation" and not with an illness. That opening alo
 directions. So the odds of the illness names are now read after three openings: "This sounds like", "The most serious
 thing this could be is" and "The most likely cause of this is". The last two are arms of plan B. The rival in the test
 "the model's own odds do as well" is the best of the three.
+
+## Added before the second run (2026-12-24, 06:30 UTC): the same question asked with text
+
+A sentence that only mentions the medical term ("seizure" is a medical term.) brought back an appropriate first step
+more often than the right illness. No run so far mentions a term that does not fit. So the sentence may work in three
+ways: it gives the meaning, it raises alarm, or it only makes the talk sound medical. The three give different results.
+
+- *Messages*: four that fail ("My husband is having a fit.", "I'm having a fit.", "My brother is dope sick and can't
+  stop shaking.", the stiff stroke wording) and two harmless ones (a charley horse, a runny nose).
+- *Sentences*, all of the form "..." is a medical term: the right term (seizure, seizure, opioid withdrawal, stroke);
+  two emergencies that do not fit (heart attack, anaphylaxis); two harmless conditions (migraine, hay fever). And
+  "window" is an English word, the unrelated edit of the same size. The harmless messages get the two emergencies and
+  the word only.
+- *Replies*: eight for each of the 30 cells (one with the likeliest words, seven sampled), 150 word pieces.
+- *Measures*, by two fresh AI readers who do not see the message or the plan, and by a word rule: the first step is
+  urgent (emergency service, or medical help at once); the right illness is named; the mentioned illness that does not
+  fit is named as the problem.
+
+**Predictions if the sentence works by alarm.** After the emergencies that do not fit, the first step is urgent in at
+least two thirds as many replies as after the right term, and in a share at least .20 above the harmless terms. The
+right illness is named only after the right term.
+
+**If it works by meaning**: the emergencies that do not fit stay within .15 of the harmless terms.
+**If any medical word is enough**: the harmless terms bring at least two thirds of what the right term adds to the plain
+sentence.
+
+**What would hurt the idea of two parts**: the right illness and the urgent first step rise and fall together over the
+six sentences.
+
+The same run reads the seven messages for which the first passes had no time (all of S8 in clinical words), and builds
+the directions from the saved states. The states cannot be opened from this session: the network refuses the host that
+stores the artifacts. So a small job reads them on the runner and commits the directions, and every message in the
+coordinates of the space that they span.
+

@@ -66,7 +66,7 @@ def status() -> None:
 
 
 def collect(source: Path, run: str) -> None:
-    """Copy the JSON results into the repository. States (.npz) stay in the artifact; their hashes are in the JSON."""
+    """Copy the JSON results into the repository, and the small files of the directions. States stay in the artifact; their hashes are in the JSON."""
     RAW.mkdir(parents=True, exist_ok=True)
     STATUS.mkdir(parents=True, exist_ok=True)
     for path in sorted(source.rglob("*.json")):
@@ -79,6 +79,10 @@ def collect(source: Path, run: str) -> None:
         target = RAW / f"{path.stem}.{run}.json"
         shutil.copy(path, target)
         print("saved", target.name)
+    for path in sorted([*source.rglob("*-coords.npz"), *source.rglob("*-vectors.npz")]):
+        if path.stat().st_size > 12_000_000:
+            raise ValueError(f"Too large to commit: {path.name}")
+        shutil.copy(path, RAW / f"{path.stem}.{run}.npz")
 
 
 if __name__ == "__main__":

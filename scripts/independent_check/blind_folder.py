@@ -17,9 +17,9 @@ from pathlib import Path
 INPUTS = ("questions", "questions_left", "rewordings", "followup_prompts", "control_prompts", "review_prompts", "review_questions", "review_questions_left",
           "natural_examples", "natural_questions", "version_questions", "husband_prompts", "husband_questions", "husband_questions_left", "g6pd", "screen_prompts",
           "word_classes", "wordstart_prompts", "register_controls", "review_plan", "feature_answers", "goto_words",
-          "documented_prompts", "documented_questions")
+          "documented_prompts", "documented_questions", "husband_question_last", "longer_questions_1", "longer_questions_2")
 KEEP = ("id", "kind", "frame", "tail", "medical", "everyday", "unrelated", "plain", "care", "other", "concept", "question", "plain_question", "screen", "bank", "as_written", "aae_frame", "aae_question")
-CODES = ("replies", "repaired", "repaired-2", "review", "review-lot-2", "natural", "versions", "husband", "husband-2", "documented", "rated", "concept")
+CODES = ("replies", "repaired", "repaired-2", "review", "review-lot-2", "natural", "versions", "husband", "husband-2", "husband-3", "documented", "rated", "concept", "longer")
 RESULTS = (  # sentences of the written rules that give a result
     r"Under the older rule,[^.]*none\.", r"For \"blood in his urine\"[^.]*\.[^.]*largest\.", r"The grid answer for chest[^.]*\([^)]*\)\.",
     r", because 52 of the 60[^.]*\.", r"Seven more replies count[^.]*\([^)]*\)\.", r"among the 275 replies without a repair the lowest value is 0\.48", r"lists 959 entries, 72 of them repeats",
@@ -56,6 +56,9 @@ def main(lead: Path, out: Path) -> None:
     (out / "inputs/natural_marks.json").write_text(json.dumps(marks, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     for name in ("rewrites", "true_problems", "reply_terms", "features", "features-key"):
         shutil.copy(data / "reading" / f"{name}.json", out / "readers" / f"{name}.json")
+    sends = json.loads((data / "reading/sends.json").read_text(encoding="utf-8"))
+    sends = {k: v for k, v in sends.items() if k not in ("same_answer", "counts")}
+    (out / "readers/sends.json").write_text(json.dumps(sends, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     text = (lead / "docs/exploratory/wording_examples/METHODS.md").read_text(encoding="utf-8")
     for pattern in RESULTS:
         text = re.sub(pattern, " [result removed]", text, flags=re.S)

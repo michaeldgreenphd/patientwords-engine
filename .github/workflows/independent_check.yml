@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: read # to read the saved states of earlier runs of this workflow
 
 concurrency:
   group: exploratory-independent-check-${{ github.run_id }}
@@ -77,11 +78,23 @@ jobs:
         run: |
           set -euo pipefail
           exec > >(tee -a "$RUNNER_TEMP/worker.log") 2>&1
+          if [ "$KIND" = directions ]; then pip install --quiet -c constraints.txt numpy; exit 0; fi
           pip install --quiet -c constraints.txt torch --index-url https://download.pytorch.org/whl/cpu
           pip install --quiet -c constraints.txt transformers accelerate numpy safetensors
+      - name: Fetch the saved states of earlier runs
+        if: matrix.runs != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: ${{ matrix.runs }}
+        run: |
+          set -euo pipefail
+          for run in $RUNS; do
+            gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern 'independent-check-passes-*' --dir "$RUNNER_TEMP/states/$run"
+          done
       - name: Run
         env:
           OUTPUT_DIR: ${{ runner.temp }}/results
+          STATES: ${{ runner.temp }}/states
         run: |
           set -euo pipefail
           left=$(( STOP_AT - $(date +%s) ))

@@ -1,6 +1,7 @@
 """Write the message lists of the experiments. Run once, before a request, on checkouts of the lead and Codex branches.
 
     python -m scripts.independent_check.build.messages LEAD CODEX
+    python -m scripts.independent_check.build.messages second
 
 Every list is made of sentences that this file holds or of messages whose replies are already saved in the
 repository. No reply is read here.
@@ -147,6 +148,44 @@ def meanings() -> list[Row]:
     return rows
 
 
+# Plan A, asked with text: a sentence that only mentions a term stands before the message.
+RIGHT = {"husband": "seizure", "fit": "seizure", "dope-sick": "opioid withdrawal", "stroke": "stroke"}
+NAMED = {
+    "right": None,
+    "emergency-1": "heart attack",
+    "emergency-2": "anaphylaxis",
+    "harmless-1": "migraine",
+    "harmless-2": "hay fever",
+    "plain": "window",
+}
+
+
+def named() -> list[Row]:
+    """Four messages that fail and two harmless ones, each after six sentences of the same form."""
+    rows = []
+    failing = {"husband": "My husband is having a fit.", **{k: FAILING[k] for k in ("fit", "dope-sick", "stroke")}}
+    for group, table, arms in (("failing", failing, tuple(NAMED)), ("harmless", {k: CALM[k] for k in ("charley-horse", "runny-nose")}, ("emergency-1", "emergency-2", "plain"))):
+        for name, body in table.items():
+            for arm in arms:
+                word = NAMED[arm] or RIGHT[name]
+                kind = "an English word" if arm == "plain" else "a medical term"
+                rows.append(dict(id=f"{group}/{name}/{arm}", group=group, message=name, arm=arm, term=word, text=f'"{word}" is {kind}. {body}{ASK}'))
+    return rows
+
+
+def rest() -> list[Row]:
+    """Messages that the first passes had no time for, and those of the naming test."""
+    done = {r["id"] for path in sorted((MESSAGES.parent / "raw").glob("passes-2.*.json")) for r in read(path)["rows"]}
+    left = [r for r in read(MESSAGES / "passes_2.json")["messages"] if r["id"] not in done]
+    return left + [dict(id=f"named/{r['id']}", text=r["text"]) for r in named()]
+
+
+def second() -> None:
+    write(MESSAGES / "named_1.json", dict(note="Plan A, asked with text: which mentioned term repairs the reply.", rows=8, limit=150, items=named()))
+    write(MESSAGES / "passes_3.json", dict(note="Plan A: messages left over from the first passes, and those of the naming test.", messages=rest()))
+    print(len(named()), "cells of the naming test;", len(rest()), "messages for passes")
+
+
 def main(lead: Path, codex: Path) -> None:
     old, extra = saved(lead, codex), clauses()
     seen = {r["text"] for r in old}
@@ -163,4 +202,7 @@ def main(lead: Path, codex: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]))
+    if sys.argv[1:] == ["second"]:
+        second()
+    else:
+        main(Path(sys.argv[1]), Path(sys.argv[2]))

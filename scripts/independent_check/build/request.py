@@ -14,7 +14,7 @@ LIMIT = 900  # Approved by the owner on 2026-12-23 for new experiments, failed j
 MOST_JOBS = 8
 LONGEST = 120
 OVERHEAD = 3 + 10  # Limits on the plan and collect jobs.
-KINDS = ("passes", "replies", "smoke")
+KINDS = ("passes", "replies", "smoke", "directions")
 LEDGER = DATA.parent / "minutes.csv"
 
 
@@ -23,6 +23,11 @@ def used() -> int:
         return 0
     with LEDGER.open(encoding="utf-8", newline="") as stream:
         return sum(int(row["minutes"]) for row in csv.DictReader(stream))
+
+
+def runs(item: Row) -> list[str]:
+    """Earlier runs whose saved states a job reads."""
+    return [str(r) for r in item.get("args", {}).get("runs", [])]
 
 
 def jobs(config: Row) -> list[Row]:
@@ -42,6 +47,8 @@ def jobs(config: Row) -> list[Row]:
             raise ValueError("Unsafe label")
         if type(item["minutes"]) is not int or not 5 <= item["minutes"] <= LONGEST:
             raise ValueError("Invalid time limit")
+        if item["kind"] == "directions" and not (runs(item) and all(re.fullmatch(r"[0-9]{6,20}", r) for r in runs(item))):
+            raise ValueError("Directions need the numbers of earlier runs")
     reserved = used() + OVERHEAD + sum(item["minutes"] for item in items)
     if reserved > LIMIT:
         raise ValueError(f"The request could use {reserved} of {LIMIT} minutes")
@@ -73,7 +80,7 @@ def emit(path: Path) -> None:
         raise ValueError("Expected a first attempt on the exploratory branch")
     items = jobs(read(REQUEST))
     lists(items)
-    matrix = [dict(label=i["label"], kind=i["kind"], minutes=i["minutes"]) for i in items]
+    matrix = [dict(label=i["label"], kind=i["kind"], minutes=i["minutes"], runs=" ".join(runs(i))) for i in items]
     with path.open("a", encoding="utf-8") as stream:
         stream.write(f"matrix={json.dumps(matrix)}\ncount={len(matrix)}\n")
     print("jobs", len(matrix), "minutes used before", used(), "reserved", sum(i["minutes"] for i in items))
