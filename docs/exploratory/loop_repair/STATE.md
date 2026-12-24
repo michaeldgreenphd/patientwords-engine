@@ -128,11 +128,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 08:33. Added the full-output check columns and a gate against accidentally joining different batches. The earlier 48 comparisons show 32 identical sets of recorded baseline values, but all 48 pairs of runs were separate. None has an invented within-batch difference. 115 offline tests passed, one optional skip.
 - 08:34. After two network interruptions with the uninformative class “other”, added a closed list of transport failure classes to the ledger. No exception messages or arbitrary class names are retained. No change to retry rules. 116 offline tests passed, one optional skip.
 - 09:14. [Public replies 51545835518](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51545835518) returned 172/172 on first attempts. Exactly 86 at temperature 0 and 86 at 0.7, no blanks or cutoffs. Verified request and archive checksums. Both blind readers have their separate shuffles in round 4. Now 1,074/6,534 responses.
+- 09:14. the next 42 unmeasured ordinary calibration batches. Public and no shared job waiting at submission.
 
 ## Runner accounting
 
-190 charged, including 55 in 8 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending carriers-06 reserves 55 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Continue the remaining 42 ordinary batches while reading proceeds, then collect the other serial replies.
+Collect the run ID, verify the result and account for all jobs.
