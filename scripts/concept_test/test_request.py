@@ -87,8 +87,9 @@ def test_only_appended_citations_can_extend_frozen_examples(tmp_path: Path, monk
 def test_budget() -> None:
     limit = BUDGET - PLAN_MINUTES - PR_RESERVE - 8 * 15
     assert len(matrix(spec(8), limit)) == 8
-    assert matrix(spec(0), limit) == []
-    for count, used in ((8, limit + 1), (9, 0)):
+    empty_limit = BUDGET - PLAN_MINUTES - PR_RESERVE
+    assert matrix(spec(0), empty_limit) == []
+    for count, used in ((8, limit + 1), (9, 0), (0, empty_limit + 1)):
         with pytest.raises(ValueError):
             matrix(spec(count), used)
 

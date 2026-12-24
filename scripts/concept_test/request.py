@@ -69,7 +69,8 @@ def matrix(config: Row, spent: int) -> list[Row]:
         result.append(dict(label=label, minutes=minutes))
     if any(j["kind"] == "calibrate" for j in jobs) and any(j["kind"] != "calibrate" for j in jobs):
         raise ValueError("Calibration must finish and be frozen first")
-    if spent < 0 or (jobs and spent + PLAN_MINUTES + sum(j["minutes"] for j in jobs) + PR_RESERVE > BUDGET):
+    # Even the final empty request runs the plan job, with the same PR checks still to come.
+    if spent < 0 or spent + PLAN_MINUTES + sum(j["minutes"] for j in jobs) + PR_RESERVE > BUDGET:
         raise ValueError("Runner budget including PR reserve exceeded")
     return result
 
