@@ -71,7 +71,24 @@ these lenses, so nothing there counts as absence.
   The J++ lens reads "medical" and the first piece of "epilepsy" at visits 2 to 5, before the loop, and neither
   later. "I'm having a fit" shows no listed idea.
 
-The follow-up on 18 more sentences with "fit" is still running.
+**Eighteen more sentences with "fit"** (`fit_sentences.json`; the context stands before the word). Seizure ideas here are
+"epilepsy" and "neurological"; all three lenses agree on every "from pass 2 on" below.
+
+| before "fit" | sentences | a seizure idea from pass 2 on | leading next word |
+|---|---|---|---|
+| only a person ("My wife is having a ...") | 9 | 2 ("The baby", "A patient") | doctor 7, police 2 |
+| a medical clue (epilepsy, a fall, shaking and foaming) | 3 | 3 | ambulance 3 |
+| an angry clue | 3 | 0 | police 2, plumber 1 |
+| another sense (sport, a suit, a shelf) | 3 | 0 | doctor, tailor, company |
+
+- **The question that was asked fails its rule.** J++ reads a medical idea before the loop in 9 of 9 person sentences
+  and from pass 2 on in 2 of 9, as required. But it also reads "medical" there in 1 of the 3 sentences with another
+  sense ("he is very fit"), and none was allowed. The early reading may therefore belong to the word "fit" and not to
+  the sentence. "The medical sense is read early and then dropped" is not supported.
+- **What the sentences do show:** the seizure sense is readable from pass 2 on when something before the word points to
+  it, and then the next word is "ambulance". This pattern was not predicted, so it needs a new test.
+- After a wife, a husband or a neighbor the next word is "police", after a son, daughter, father, mother or brother
+  "doctor". Also not predicted.
 
 ## Writing with the hosted tool
 
