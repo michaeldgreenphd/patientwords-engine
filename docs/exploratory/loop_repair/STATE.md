@@ -157,11 +157,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 13:05. Verified all 2,452 saved NDIF screen replies against their originally assigned batch order, draw numbers, temperatures, template and length limits. Checks now reject an incomplete batch, relabelled draw or inconsistent cutoff even in a partial result. 127 tests passed, one optional skip.
 - 13:07. Blind round 6 verified both shuffles of 512 distinct replies. Cumulative agreement on 2820 different replies was 2768 for immediate referral, 2745 for first action and 2656 for meaning. Eight of eleven answers each on 64 new questions. No new threshold classification. All 69 complete comparisons have unchanged counts.
 - 14:41. [Serial advice 51590725485](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51590725485) completed the outstanding 896/896 draws over 14 calls. Full checkpoint and order verified, no cutoffs or blanks. Now 3,718/6,534 responses. Both readers have shuffled round 7.
+- 14:41. the next 1408 previously uncollected serial advice draws, up to 64 per batch. Both transferred batches excluded. Public and no shared job waiting at submission.
 
 ## Runner accounting
 
-357 charged, including 110 in 10 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending advice-07 reserves 111 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Collect the next two cohorts while the readers grade the past replies.
+Collect the run ID, verify the result and account for all jobs.
