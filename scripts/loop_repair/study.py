@@ -17,7 +17,6 @@ from .review_sets import agreement, history
 from .sweep import plan_path
 from .written import TRIAL, compose
 
-MANUAL = DATA / "case_terms.json"
 PANEL = DATA / "cases.json"
 RANK = DATA / "candidates.json"
 
@@ -98,10 +97,20 @@ def resolve(bank: Row, groups: Row, manual: Row) -> Row:
     return dict(status="exploratory", groups=groups, cases=cases)
 
 
+def terms() -> Row:
+    """Each new batch of explicit controls is an immutable file."""
+    manual: Row = {}
+    for path in sorted(DATA.glob("case_terms_*.json")):
+        added = read(path)["terms"]
+        if added.keys() & manual.keys():
+            raise ValueError("Repeated case configuration")
+        manual.update(added)
+    return manual
+
+
 def panel() -> Row:
     bank, groups, _ = inventory()
-    manual = read(MANUAL)["terms"] if MANUAL.exists() else {}
-    return resolve(bank, groups, manual)
+    return resolve(bank, groups, terms())
 
 
 def internal() -> None:

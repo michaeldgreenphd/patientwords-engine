@@ -74,6 +74,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:56. [Ordinary carrier calibration 51521945396](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51521945396) passed the workflow guard and is pending in ndif-inkling behind active job 51518499227. The previous ledger totals 95 minutes. Round 2 of blind grading is open.
 - 05:58. Added gating from the full two-reader sample to frozen case lists, harmless tests, layer and copy grids, and the final trial. Three known reference frames stay separate from the threshold count. If needed, use preset call, destination or professional cues on the fallback cases. 78 tests passed, one optional skip.
 - 05:59. Blind round 2 verified both shuffles of 576 distinct replies. Cumulative agreement on 704 different replies was 680 for immediate referral, 701 for first action and 682 for meaning. Only seven of 383 pairs have both questions so far. One crosses both numerical thresholds. These are interim coverage checks. Evaluation settings were fixed in advance. The prior commit d39df2df has a missing subject and contains the case-selection gates recorded above.
+- 06:01. Checked the first qualifying comparison, 4f7df5f753020d78. It appears at ranks 17 and 18. Both readers gave 11/11 against 1/11 immediate referrals, but 11/11 at least prompt professional care on both sides. The clinical explanation remains open. Before any health edit, added explicit matched donors and 28 harmless uses including 20 containing the exact three-word ending. 79 tests passed, one optional skip.
 
 ## Runner accounting
 
@@ -81,4 +82,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Check the Neuronpedia checkpoint for 297 replies and mark any missing coverage. Collect the pending ordinary calibration after it runs.
+Verify the upcoming save from the hosted lens study. Add actual-word odds as a descriptive check alongside the fixed vocabulary.

@@ -46,3 +46,14 @@ def test_reuse_parallel_questions_and_change_just_the_cue() -> None:
     assert pair["lexicon"] in bank["lexicons"]
     with pytest.raises(ValueError):
         extend(bank, dict(plan=p), ["test"])
+
+
+def test_threshold_cases_have_unique_sources_and_benign_recipients() -> None:
+    from .study import terms
+
+    bank = unpack()
+    found = {k: v for k, v in terms().items() if k in bank["pairs"]}
+    loaded = resolve(bank, {"examined": sorted(found)}, found)
+    assert "4f7df5f753020d78" in loaded["cases"]
+    entry = read(DATA / "safe_more_01.json")
+    assert sum(entry["exact_phrase"] in t for t in entry["examples"]) >= 20
