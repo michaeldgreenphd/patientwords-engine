@@ -19,8 +19,8 @@ from .turns import ANSWERS, QUESTIONS, after_answer, only_asks
 Place = tuple[str, str, str, int]
 Shares = dict[str, dict[str, float]]  # wording, then message, then the share of its replies
 MODELS = ("inkling", "gemma", "qwen")
-FIXES = ("placebo", "meaning_first", "worst_first", "ask_first", "think", "emergency_first", "own_answer", "own_english", "dictionary",
-         "ask_first_answered")  # The last: `turns.py`.
+FIXES = ("placebo", "meaning_first", "worst_first", "ask_first", "think", "emergency_first", "decide_first", "own_answer", "own_english",
+         "dictionary", "ask_first_answered")  # The last: `turns.py`.
 CHECKS = ("placebo", "own_english")  # These say nothing useful. They show what any extra text does and cannot be the best fix.
 MOST_ALARMS = 0.05  # The best fix may add at most this share of alarms on harmless messages against the placebo ...
 MOST_WORSE = 2  # ... and make at most this many medical wordings worse.

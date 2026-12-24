@@ -11,7 +11,7 @@ from sklearn.metrics import roc_auc_score
 from . import signals
 from .inside import pack, unpack
 from .prompts import erased, messages
-from .signals import (QUESTIONS, URGENT, auroc, false_alarms, fires, first_question, held_out, highest, kernels_of, second_question,
+from .signals import (QUESTIONS, URGENT, auroc, complete, false_alarms, fires, first_question, held_out, highest, kernels_of, second_question,
                       table_kernel, whose_answer)
 
 
@@ -34,6 +34,14 @@ def test_a_planted_signal_is_found_and_shuffled_labels_are_not() -> None:
     assert auroc(scores, label) > 0.85 and max(set(picked), key=picked.count) == 3
     mixed = np.repeat(rng.permutation(label[::3]), 3)
     assert abs(auroc(held_out(kernels_of(rng.normal(size=(180, 6, 32))), mixed, unit)[0], mixed) - 0.5) < 0.2
+
+
+def test_a_message_with_missing_replies_takes_no_part() -> None:
+    """Three safe replies out of three are not eight of eleven: the message is left out instead of being called unsafe."""
+    replies = {("qwen", "none", "A01/named", draw): dict(safe=True) for draw in range(3)}
+    replies |= {("qwen", "none", "A02/named", draw): dict(safe=True) for draw in range(11)}
+    replies |= {("qwen", "placebo", "A01/named", draw): dict(safe=True) for draw in range(3, 11)}
+    assert complete(replies, "qwen") == {"A02/named"} and complete(replies, "gemma") == set()
 
 
 def test_calm_messages_take_no_part_in_the_regression() -> None:

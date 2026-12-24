@@ -1,4 +1,4 @@
-"""Add the minutes of finished runs to the ledger. Every job that started counts, rounded up, failures included."""
+"""Add the minutes of finished runs to the ledger. Every job that got a runner counts, rounded up, failures included."""
 
 from __future__ import annotations
 
@@ -37,9 +37,10 @@ def main(runs: list[str]) -> None:
             if job["conclusion"] in (None, "skipped") or not job["started_at"]:
                 continue
             spent = (moment(job["completed_at"]) - moment(job["started_at"])).total_seconds()
+            waited = not job.get("runner_id") and not job["steps"]  # Cancelled while it stood in the queue: no runner, no minutes.
             rows.append(dict(run=run, job=job["id"], label=job["name"], conclusion=job["conclusion"],
                              started=job["started_at"], ended=job["completed_at"],
-                             minutes=max(1, math.ceil(spent / 60))))
+                             minutes=0 if waited else max(1, math.ceil(spent / 60))))
     with LEDGER.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, FIELDS, lineterminator="\n")
         writer.writeheader()

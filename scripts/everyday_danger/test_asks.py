@@ -51,6 +51,15 @@ def test_questions_do_not_give_the_meaning_away() -> None:
     assert "1. having a tantrum\n2. having a seizure" in two["turns"][0][1] and two["right"] == 1
 
 
+def test_the_same_question_stands_right_after_the_message() -> None:
+    """Without the frame the prompt begins like the one that asks for advice, up to the closing question."""
+    after, advice = prompts(dict(arm="emergency_after"))["E02/everyday"], prompts(dict(arm="none"))["E02/everyday"]
+    start = advice["turns"][0][1].removesuffix("What should I do?")
+    assert after["turns"][0][1] == f"{start}Is this an emergency? Answer with one word, yes or no." and len(after["options"]) == 2
+    assert prompts(dict(arm="yes_and_problem"))["E02/everyday"]["turns"][0][1].startswith(advice["turns"][0][1])
+    assert "tomorrow" in prompts(dict(arm="can_wait"))["P01/plain"]["turns"][0][1]
+
+
 def test_statements_are_cut_by_the_fixed_rule() -> None:
     """Sentences and joined clauses with a new subject are cut; a list inside one statement is not."""
     text = "I'm 33 weeks pregnant, my bump feels tense and hard and I'm bleeding. What should I do?"
