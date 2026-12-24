@@ -54,3 +54,54 @@ def test_prohibit_repeated_settings_and_final_token_tricks() -> None:
         sample([x, x])
     with pytest.raises(ValueError):
         sample([x.replace("phrase", "last")])
+
+
+def test_same_inputs_for_pending_and_serial_writing(monkeypatch) -> None:
+    import asyncio
+    from types import SimpleNamespace
+
+    from . import read, written
+
+    class BytePieces:
+        def encode(self, text: str, **kwargs: object) -> list[int]:
+            return list(text.encode())
+
+        def decode(self, ids: list[int], **kwargs: object) -> str:
+            return bytes(ids).decode()
+
+        def __call__(self, text: str, **kwargs: object) -> dict:
+            ids = self.encode(text)
+            pos = [i for i, ch in enumerate(text) for _ in ch.encode()]
+            return dict(input_ids=ids, offset_mapping=[(i, i+1) for i in pos])
+
+    def transfer(model, layout, watch, limit, is_chat, sample, seed):
+        assert is_chat
+        return dict(layout=layout, watch=watch, limit=limit, sample=sample, seed=seed)
+
+    def answer(model, ids, sample, limit, is_chat, think, seed):
+        assert is_chat
+        return [dict(sample=sample, limit=limit, think=think, seed=seed, tokens=row) for row in ids]
+
+    async def pending_transfer(*args, **kwargs):
+        return transfer(*args, **kwargs)
+
+    async def pending_answer(*args, **kwargs):
+        return answer(*args, is_chat=True, **kwargs)
+
+    for name, fn in [("observe", transfer), ("overlapping", pending_transfer),
+                     ("invoke", answer), ("visible", pending_answer)]:
+        monkeypatch.setattr(written, name, fn)
+    plan = sample(["active.11.3.phrase.forward", "both.14.12.phrase.forward"])
+    model = SimpleNamespace(tokenizer=BytePieces())
+    out = dict(rows={})
+    keys = list(plan["requests"])
+    asyncio.run(written.pending(model, plan, keys, out, lambda: None))
+    for k, request in plan["requests"].items():
+        record, = out["rows"][k]
+        assert record.pop("elapsed") >= 0
+        if request["mode"] == "copy":
+            seed = read(written.RULES)["seed"] ^ int(k[:8], 16)
+            expected = written.copy_batch(model, plan, request, request["keys"], seed)
+        else:
+            expected = written.rival_batch(model, plan, request, request["items"])
+        assert record == expected

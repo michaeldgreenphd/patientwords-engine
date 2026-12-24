@@ -12,7 +12,7 @@ CHECKPOINTS = [5, 11, 17, 23, 29, 35, 41, 47]
 
 
 def trace(model: Any, layout: Row, watch: list[int], limit: int = 8, sample: bool = False,
-          continuation: bool = False, seed: int | None = None) -> tuple:
+          continuation: bool = False, seed: int | None = None, backend: Any = None) -> tuple:
     """One prefill, then free generation. Each intervention targets a specific occurrence.
 
     The optional continuation supplies a single extra space after the cue. In that
@@ -37,7 +37,7 @@ def trace(model: Any, layout: Row, watch: list[int], limit: int = 8, sample: boo
     if sample:
         import torch
         kwargs.update(temperature=0.7, top_p=0.95, top_k=0)
-    with model.generate(ids, remote=True, **kwargs) as tracer:
+    with model.generate(ids, remote=True, backend=backend, **kwargs) as tracer:
         distances = nnsight.save([])
         records = nnsight.save([])
 
@@ -103,6 +103,8 @@ def trace(model: Any, layout: Row, watch: list[int], limit: int = 8, sample: boo
         selected_logits = probabilities[:, :, watch].save()
         token = scores[:, 0].argmax(-1).save()
         sequence = tracer.result.save()
+    if backend is not None:
+        return ()
     return maximum, selected_logits, unnormalized, token, sequence, records, distances
 
 
@@ -151,8 +153,22 @@ def random_checks(distances: list) -> Row:
 def observe(model: Any, layout: Row, watch: list[int], limit: int = 8, is_chat: bool = False,
             sample: bool = False, continuation: bool = False, seed: int | None = None) -> Row:
     """The only values kept are outputs, selected log probabilities and check statistics."""
-    maximum, logits, raw, choices, sequences, recorded, distances = trace(
-        model, layout, watch, limit, sample, continuation, seed)
+    values = trace(model, layout, watch, limit, sample, continuation, seed)
+    return decode(model, layout, watch, is_chat, sample, continuation, values)
+
+
+async def overlapping(model: Any, layout: Row, watch: list[int], limit: int = 8, is_chat: bool = False,
+                      sample: bool = False, continuation: bool = False, seed: int | None = None) -> Row:
+    """Identical trace. Wait on the current request without blocking another transfer."""
+    from .service_wait import collected
+    names = ("maximum", "selected_logits", "unnormalized", "token", "sequence", "records", "distances")
+    values = await collected(model, trace, names, layout, watch, limit, sample, continuation, seed)
+    return decode(model, layout, watch, is_chat, sample, continuation, values)
+
+
+def decode(model: Any, layout: Row, watch: list[int], is_chat: bool, sample: bool, continuation: bool,
+           values: tuple) -> Row:
+    maximum, logits, raw, choices, sequences, recorded, distances = values
     path = routes(layout, recorded)
     width = max(map(len, layout["ids"]))
     out = []
