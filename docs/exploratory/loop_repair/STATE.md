@@ -44,6 +44,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:04. Reused all 279 upstream next completions at 6ded0b03 and checked 36 still-arriving replies. Locked 187/499 guided changes, 187 distinct unchanged controls (125 same family, 147 same cue, 111 both), 3 supplemental unchanged pairs. The 377 pairs share 584 questions. Need 6,424 replies, of which 198 are reserved in the upstream run. No advice rated.
 - 05:04. greedy and first sampled draws on 64 questions out of the 566 unreserved. Queues checked.
 - 05:08. [First 128 replies 51514477159](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51514477159) in progress. Before reading replies I found explicitly changed facts among the ranked contrasts. Preserved every original match and added [a restricted comparison](SCOPE.md) after checking source metadata and prior ratings. This requires six additional unchanged pairs and ten questions. Total 6,534 replies. Ruff and 37 offline tests passed.
+- 05:10. Added within-batch forward and reverse gap scores, random size and exact self checks. On the first 672 fact copies the self logits and generated IDs match exactly. After float32 probability normalization the worst self difference in log odds is 3.58×10⁻⁷. Store selected raw logits too and cancel the shared normalizer for subsequent runs. Require a margin above 10⁻⁵ for strict odds wins. Ruff and 41 tests passed.
 
 ## Runner accounting
 
@@ -51,4 +52,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Verify receipt, completion lengths and request coverage. Start independent reading of shuffled replies. Keep wording comparisons separate from known changes to facts.
+Collect the first long generation and grade only the independently shuffled files. Continue the no-repeat queue.

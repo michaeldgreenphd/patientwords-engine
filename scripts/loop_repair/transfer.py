@@ -75,11 +75,12 @@ def trace(model: Any, layout: Row, watch: list[int], limit: int = 8, sample: boo
             exchange(layers[23], 23, 0)
         scores = model.output.logits[:, -count:].float()
         maximum = (scores - scores[compare]).abs().amax(dim=(1, 2)).save()
+        unnormalized = scores[:, :, watch].save()
         probabilities = scores.log_softmax(-1)
         selected_logits = probabilities[:, :, watch].save()
         token = scores[:, 0].argmax(-1).save()
         sequence = tracer.result.save()
-    return maximum, selected_logits, token, sequence, distances
+    return maximum, selected_logits, unnormalized, token, sequence, distances
 
 
 def random_checks(distances: list) -> Row:
@@ -99,18 +100,20 @@ def random_checks(distances: list) -> Row:
 def observe(model: Any, layout: Row, watch: list[int], limit: int = 8, is_chat: bool = False,
             sample: bool = False, continuation: bool = False) -> Row:
     """The only values kept are outputs, selected log probabilities and check statistics."""
-    maximum, logits, choices, sequences, distances = trace(model, layout, watch, limit, sample, continuation)
+    maximum, logits, raw, choices, sequences, distances = trace(model, layout, watch, limit, sample, continuation)
     width = max(map(len, layout["ids"]))
     out = []
-    for label, x, diff, values, first, both in zip(layout["labels"], layout["ids"], maximum.tolist(),
-                                                  logits.tolist(), choices.tolist(), sequences.tolist(), strict=True):
+    for label, x, diff, values, scores, first, both in zip(
+        layout["labels"], layout["ids"], maximum.tolist(), logits.tolist(), raw.tolist(),
+        choices.tolist(), sequences.tolist(), strict=True
+    ):
         if both[:width] != [PAD_ID] * (width-len(x)) + x:
             raise ValueError("Unexpected prompt IDs")
         if not sample and not continuation and first != both[width]:
             raise ValueError("First token differs from raw argmax")
         if not math.isfinite(diff) or any(not math.isfinite(v) for row in values for v in row):
             raise ValueError("Non-finite result")
-        record = dict(label=label, diff=diff, logp=values, first=first)
+        record = dict(label=label, diff=diff, logp=values, logits=scores, first=first)
         if is_chat:
             record.update(finish(model.tokenizer, both[width:]))
         else:
