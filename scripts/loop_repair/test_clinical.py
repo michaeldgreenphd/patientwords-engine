@@ -41,3 +41,23 @@ def test_every_setting_and_separate_bank_and_continuations() -> None:
         rows.extend((k, s, g["space"]) for k, s in g["tasks"])
     assert len(set(rows)) == len(rows) == 5*(12+24+2*96)
     assert sum(x[1].endswith(".reverse") for x in rows) == len(rows)//2
+
+
+def test_all_harmless_expressions_are_present_before_copy() -> None:
+    from .benign import attach, configs, examples
+
+    b = unpack()
+    for key in configs()["groups"]:
+        records = examples(key)
+        assert len(records) >= 20
+        for r in records.values():
+            assert r["text"][slice(*r["span"])] == r["phrase"]
+    c = scenario(b, anchors(b)[0])
+    key = c["term"]
+    uses = list(examples(key).values())
+    assert len(uses) >= 20
+    for msg in uses:
+        row = attach(msg, c)
+        assert row["prompts"][1] == msg["text"]
+        for i in (0, 2, 3):
+            assert row["prompts"][i] == c["questions"]["prompts"][i]

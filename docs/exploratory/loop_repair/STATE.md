@@ -51,6 +51,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:14. Validated exact alignment on 70 candidate cases, including two alternative article lengths at the same final piece. Require explicit additional controls where an item lacks a matched donor. Tested separate raw bank, local carrier, opposite direction and space-continuation designs. 43 offline tests and Ruff passed.
 - 05:16. Implemented an activation-only survival check for the pending carrier runs. At visits 5, 11, 17, 23, 29, 35, 41 and 47 record three distances at the phrase and end, to both untouched rows and between them. Require no earlier movement, no backward effect from the final position to the phrase and no self drift. This describes state movement only. No parameter or projection calls. 45 tests and Ruff passed.
 - 05:19. Tested reuse of all available readings for the 70 prospective controls offline. Nine full prompt readouts and 32 end-only records linked at the current checkpoint. For missing positions use no generation, keep earlier saved rows and separately check any incidental duplicates. 46 tests passed.
+- 05:21. Fixed 24 harmless uses of fit, 22 of water and 20 each of crash, falling out, the runs, attack, blackout and funny turn. Use all 166 matched items in the corresponding expression groups if tested. For a repeated term patch only the first occurrence. 47 tests and Ruff passed.
 
 ## Runner accounting
 
@@ -58,4 +59,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Finish the treatment and benign challenge protocols. The first block continues, with the other NDIF thread and the Neuronpedia branch checked at each request.
+Continue the first advice block. Prepare the all-arm written comparison and separate plain rivals.
