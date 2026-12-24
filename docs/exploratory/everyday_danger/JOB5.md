@@ -606,7 +606,7 @@ After the name the signal also tells the messages apart less well (*there* again
 **8. Holding the first reading takes the alarm back: stands in both models, and is a weak repair.** The states of the neutral beginning were put into the beginning that names a danger. Along the signal this takes back .36 [.33, .39] of the added urgency in Gemma and .12 [.10, .15] in Qwen (random .00 and -.01, harmless denial .00 and .00). In messages whose sign is there the same exchange takes back .36 [.31, .42] and .06 [.04, .07]. That is less than half, as the rule asks, but in
 Gemma it is the same share as in the calm messages. So it lowers the urgency in general and does not tell the two kinds of message apart.
 
-### Does the exchange change the written advice? Plan of 2026-12-24, 23:30 UTC, before any of these replies was written
+### Does the exchange change the written advice? Plan of 2026-12-24, 23:05 UTC, before any of these replies was written
 
 Claims 6 and 8 are about the first words after "You should". The plan of 20:57 asks for free replies if one of them stands. Models, layers and directions are those of the table above, and nothing is chosen again. The states are changed once, while the prompt is read. Every word after "You should" is written by the unchanged model.
 
