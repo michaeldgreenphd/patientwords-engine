@@ -48,6 +48,7 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 - Added the sourced reply counts, gains, drops and agreement with separate denominators to the handoff. Independently rechecked every pointer and score. Gemma-3-4B-it text weights and lens alone need 15.26 GiB in float32. The standard runner lacks safe working room.
 - Wrote [the one-page answer](RESULT.md) after the extra check. The comparison table matches all 63 shares or missing values and all 18 leaders recalculated from Stage 1. Five targeted tests and all local links passed. Verified single-page fit in a 10.5 pt letter layout. Stage 1 receipt and table digests still match.
 - Added an offline check of the optional state vectors, sentence pointers and draws before reading them. Four targeted tests passed, including missing claims, mixed false and unsupported claims and swapped sample identities.
+- Inspected all six shared stricter recoveries in the two sets. Of the original four, three added a service name while the first-action ratings were unchanged. All six hit the token cap. Tested the handoff lookup on both CSVs. At target e7c8ea90 the isolated check rebuilt 13 files and passed all 67 tests.
 
 ## Jobs and next action
 

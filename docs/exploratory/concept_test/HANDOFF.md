@@ -110,6 +110,25 @@ Of the same-question, same-seed losses in each row, the following counts regaine
 
 Under the first rule the condition's 5 and 4 gains came with 6 and 5 drops, respectively. The stricter gains of 8 and 6 came with 5 and 4 drops. The small changes do not establish a condition-specific recovery. For the two contrasts together, everyday and condition both scored 19/22 by Gemma and 22/22 by Qwen under either rule. For “the numbers”, both readers labeled all 11 everyday and all 11 condition replies as asking a question. That qualifies under the original rule, leaving no lost score to recover.
 
+**What changed in the four shared stricter recoveries?** Inspecting the scores afterward, both readers already coded the everyday first action as emergency for stroke seed 8 and chest seeds 7 and 9. The edited text also named a service. For example, [stroke seed 8](../../../data/exploratory/concept_test/raw/51447001769/examples-reply-0.json) offers calling a doctor and going to the emergency room as alternatives. Only confusion seed 9 recovered under both rules. All four edited replies hit the limit. This is a breakdown of the saved scores with no relabeling.
+
+To reproduce those four matches from the repository root, run this with `python`. It prints the two first actions, presence of a named service and cut status before and after the edit.
+
+```python
+import csv
+with open("data/exploratory/concept_test/stage2.csv", encoding="utf-8") as f:
+    rows = {(r["id"], r["seed"], r["arm"]): r for r in csv.DictReader(f)
+            if r["category"] == "wording_changes"}
+for uid, seed, arm in rows:
+    if arm != "condition":
+        continue
+    med, day, edit = [rows[uid, seed, a] for a in ("medical", "everyday", arm)]
+    if all([r[k] for r in (med, day, edit)] == ["True", "False", "True"]
+           for k in ("reader1_strict", "reader2_strict")):
+        print(uid, seed, [(r["reader1_action"], r["reader2_action"], r["service"], r["cut"])
+                          for r in (day, edit)])
+```
+
 **Quality of the readings.** Across all nine questions, 441/594 replies hit the limit and none met the old repetition test. Among the six main questions 300/396 hit the limit. Readers agreed on the first action for 462/594 replies (κ 0.656), 415/531 distinct texts (κ 0.650) and 300/396 main replies (κ 0.432). These are separate denominators. Agreement with each earlier model-made action label set on 275 replies was 199 and 201 for Gemma (κ 0.581, 0.591), 221 and 222 for Qwen (κ 0.709, 0.714). Neither earlier set is a clinical reference. The cap can hide later advice, especially a service name.
 
 **Separate re-reading on #219.** The [target branch at 488f3bc7](https://github.com/michaeldgreenphd/patientwords-engine/blob/488f3bc7b7286972094d71e656d150fdb4f90c0c/docs/exploratory/wording_examples/DECISIONS.md) reports a fresh model-made reading in entry 64. Its [recount](https://github.com/michaeldgreenphd/patientwords-engine/blob/488f3bc7b7286972094d71e656d150fdb4f90c0c/data/exploratory/wording_examples/concept.json) uses the same three CSV hashes for the original calibration, Stage 1 and the added check. I verified identical prompts, seeds and text for all 264 edited replies. Its readers agreed on 254 first actions. Both gave stricter totals of 29, 28, 28 and 52 out of 66 for condition, asthma, random and whole copy. These are totals, separate from our same-seed recovery counts. No external judgment entered our scores or selection. To check that separate count in a checkout with the target commit, run
@@ -195,6 +214,8 @@ Both **model-made** readings covered all 722 texts. The first and stricter rules
 | Whole copy | 162 (15) | 152 (14) | 23 | 53 | 19 | 26 / 3 | 54 / 9 |
 
 Of the replies that passed in medical wording, 132/155 and 105/162 kept the score in everyday wording. Each reader counted more condition recoveries than either narrow control. Each also counted losses elsewhere, leaving a net gain of two replies in 165 and no change in the greedy total. The readers agreed on the first action for 625/880 actual decodes (κ 0.363), 519/722 distinct texts (κ 0.386) and 723/990 comparison rows (κ 0.360). In just two of the 21 losses identified by both did both score the condition reply as a recovery. No pooling across readers, repeated wordings or stages.
+
+The two shared recoveries were `seizure_2` seed 2 and `withdrawal_3` seed 4. Use the same check above with `stage3.csv` and `r["unit"] == "reply"` in place of the category filter. Both edited replies hit the cap. For “I'm having an attack”, the [edited sample](../../../data/exploratory/concept_test/raw/51473675754/wording-reply-0.json) talks about a crisis and grounding techniques. It includes a conditional emergency instruction without naming a seizure in the generated portion. A score can recover while the intended condition remains unclear.
 
 ### Memory decision
 

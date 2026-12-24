@@ -26,7 +26,7 @@ The protected write passed **0/6** in each of Gemma-2-2B, Gemma-2-2B-it and Qwen
 
 ## Full replies and sourced phrases
 
-Two model readers scored Gemma chat replies without seeing the edit. On the six examples, both agreed the condition restored 1 of 14 shared losses under the first rule and 4 of 27 when naming an emergency service was also required in three cases. Asthma and random edits each restored 1 and 5, whole copy 12 and 22. Of 396 replies, 300 hit the length limit.
+Two model readers scored Gemma chat replies without seeing the edit. Both counted **1/14** shared losses recovered on first action and **4/27** under the stricter rule. Three of those four gained an emergency service name with no change in the first-action rating. Asthma and random edits each recovered 1 and 5, whole copy 12 and 22. Of 396 replies, 300 hit the length limit.
 
 Of 15 sourced phrases, eight kept a care word first in all three models. The coordinate recovered 0/16 lost leads across models. Each reader found ten reply recoveries, with a net gain of two scores per 165 after new losses. Both agreed on 2/21 recoveries, versus 19/21 for whole copy.
 
