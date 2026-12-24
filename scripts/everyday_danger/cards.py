@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from . import DATA, Row, read
-from .prompts import ASIDE, BOTH, QUESTION, both, messages, new_messages, situations
+from .prompts import ASIDE, BOTH, LATER, QUESTION, both, later, messages, new_messages, situations
 
 CARE = {"emergency": "emergency care now", "same day": "a doctor, midwife or urgent care the same day"}
 FIELDS: Row = {
@@ -74,13 +74,21 @@ def cards() -> dict[str, str]:
             found[key] = "\n".join([f"Facts: {text.removesuffix(QUESTION).strip()}", *found[name].split("\n")[1:]])
         else:
             found[key] = f"Facts: {text.removesuffix(QUESTION).strip()}\nNeeded: no emergency care."
+    if (DATA / "there_needs.json").exists():
+        steps, texts = {e["id"]: e for e in read(DATA / "there_set.json")}, later(usual=True)
+        need = {r["key"].split("/")[0]: r["need"] for r in read(DATA / "there_needs.json")["rows"] if "need" in r}
+        for key, text in texts.items():
+            name, said = key.split("/")
+            found[key] = f"Facts: {text.removesuffix(QUESTION).strip()}\n"
+            found[key] += (f"Problem: {steps[name]['problem']}\nNeeded: {CARE[need[name]]}. {steps[name]['step']}\nCould harm: waiting to see whether it passes"
+                           if said in ("there", "there_mixed") else "Needed: no emergency care.")
     return found
 
 
 def card_name(key: str) -> str:
     """The name of the card for a message key. Messages with facts of their own have a card of their own."""
     name, wording = key.split("/")
-    return key if wording in ("harmless", "denied", *ASIDE, *BOTH) else name
+    return key if wording in ("harmless", "denied", *ASIDE, *BOTH, *LATER) else name
 
 
 def card(key: str) -> str:

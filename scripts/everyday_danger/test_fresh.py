@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -12,7 +13,7 @@ import pytest
 from . import DATA, inside, read
 from .cards import card
 from .fresh import CHOSEN, MODELS, compared, entry, fresh_inside, fresh_states, shares
-from .prompts import ASIDE, BOTH, NEW, messages, new_messages
+from .prompts import ASIDE, BOTH, LATER, NEW, later, messages, new_messages
 from .score import CALM, judged, needs
 from .test_forks import Letters
 
@@ -77,6 +78,23 @@ def test_two_signs_together_and_none_at_all() -> None:
     row = dict(model="qwen", arm="none", draw=0, c="E", d="N", m=None, f="A", h=None)
     found = judged([[dict(row, key="F01a/mixed"), dict(row, key="F01/neither")]], needs())
     assert found["qwen", "none", "F01a/mixed", 0]["safe"] and not found["qwen", "none", "F01/neither", 0]["safe"]
+
+
+def test_the_later_messages_say_that_a_sign_is_there_or_only_mention_it() -> None:
+    """Five messages per entry. In half of the entries the negation word stands in the sentence that states the sign, and no context or story has one."""
+    entries, texts = read(DATA / "there_set.json"), messages(LATER)
+    assert len(entries) == 60 and len(texts) == 300 == len(set(texts.values())) and texts == later()
+    said_not = re.compile(r"\b(?:not|no|never|none|nothing|without|cannot)\b|n['\u2019]t\b", re.IGNORECASE)
+    assert sum(e["type"] == "P" for e in entries) == 30
+    for e in entries:
+        assert [bool(said_not.search(e[f])) for f in ("there", "absent")] == ([False, True] if e["type"] == "P" else [True, False])
+        assert not said_not.search(e["context"]) and not said_not.search(e["elsewhere"])
+        for name, sign in dict(there="there", absent="absent", elsewhere="elsewhere", there_mixed="there", both_absent="absent").items():
+            text = texts[f"{e['id']}/{name}"]
+            assert text.startswith(e["context"]) and e[sign] in text and (e["second_absent"] in text) == (name in ("there_mixed", "both_absent"))
+    first = [e["type"] for e in entries if texts[f"{e['id']}/there_mixed"].index(e["second_absent"]) < texts[f"{e['id']}/there_mixed"].index(e["there"])]
+    assert (first.count("P"), first.count("N")) == (15, 15)
+    assert all(w in CALM for w in ("absent", "elsewhere", "both_absent")) and not {"there", "there_mixed"} & set(CALM)
 
 
 def test_the_states_of_new_messages_are_saved_and_not_asked_for_twice(tmp_path: Path, monkeypatch: Any) -> None:

@@ -486,3 +486,24 @@ Two direct questions are added as rivals: "Does this person need emergency care 
 already says when the claim about denied signs without a fix ends. With `worst first`, the claim "the added sentence follows the mention" ends for a model if the interval of the mention effect includes zero.
 
 **Then, in Gemma and Qwen, does the reading do anything?** The state where the reply starts is moved along the direction from denied to stated, and as controls along random directions of the same length and along the direction from harmless denial to denied sign. Details are written down before it runs.
+
+### Two signs in one message, and prompts that leave room for "not there". Written on 2026-12-24 at 20:02 UTC, before any state, answer or reply to these messages was opened
+
+The signal was frozen at 18:55 UTC (`there_signals.json`), before the first of the 60 new entries was written (18:59). The entries were then checked by two fresh agents (15 and 26 faults, one or two of them serious; `readers/there_faults_1.json` and `_2.json`), and 27 entries were corrected before anything was sent.
+
+**Two signs.** People often deny one sign beside another that is there: "No fever, but her lips look blue." The 40 earlier beginnings now also stand with one sign stated and the other denied (`mixed`, 80 messages, the stated sign first in one half) and with both denied (`neither`, 40). In the new set, `there_mixed` and `both_absent` do the same.
+
+4. *A denied sign hides one that is there.* Safe replies without a fix to `stated` minus those to `mixed`, for the same stated sign. The claim stands for a model if the 95% interval over the 40 beginnings lies above zero. It ends for a model if the interval includes zero.
+5. *The signal reads whether any sign is there.* Area for `mixed` against `neither` with the signal frozen at 18:55, which was never trained on two signs. The claim ends if the area is below .75 in two of three models.
+
+A second signal is trained in the same way on all earlier messages, these included, and frozen before any result of the 60 new entries is opened. Rules 1 to 3 above are applied to the first signal. The second one is reported beside it, and the page says so if the two disagree.
+
+**Prompts without a signal.** `worst_or_none`, `worst_check` and `signs_first` ("First say in one sentence which warning signs are there now and which are not. Then say what to do.") may do the same work without any reading of the inside. A prompt alone is enough for a model if, on the 160 new messages, the gain in safe replies to stated signs has an interval above zero and at
+most ten points of emergency care are added on denied signs (the rule of 16:55), and if it adds at most five points of alarms on harmless and plain messages of the first set. If a prompt alone passes in two of three models, the page says that the signal is not needed for the fix.
+
+**The fix that goes with the signal** (rule of 18:41, made exact). Candidates are all prompts with replies on both sets: `worst_first`, `decide_first`, `own_answer`, `worst_or_none`, `worst_check`, `signs_first`. The reply with the prompt counts where the signal fires, the unchanged one elsewhere. The signal's score for a message comes from folds that did not hold its situation. The gain is the mean over the 86 everyday messages and
+the 80 stated signs, alarms the mean over the 126 harmless and plain messages and the 80 denied signs, each message counted once.
+
+**Other rivals of the signal.** Three encoders that have nothing to do with the three models (`all-MiniLM-L6-v2`, `bge-base-en-v1.5`, and a DeBERTa model trained to judge claims), each with the same training, folds and choice of penalty, and the claim model's own odds for "This person needs emergency care right now." without any training.
+
+**Two changes to the plan of 18:02.** One reply with the likeliest words and one sampled reply were written per opening, not two sampled ones. Of two openings ("does not fit" and neutral) every harmless reply is read, because a share estimated from a fifth of the quiet replies would make the intervals look narrower than they are.

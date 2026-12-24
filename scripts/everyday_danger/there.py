@@ -22,7 +22,7 @@ from .fresh import MODELS, fresh_states
 from .signals import URGENT, held_out, kernels_of, line_for, load, pick
 
 Array = NDArray[Any]
-DANGER = (*URGENT, "stated", "mixed", "there")  # In these messages a warning sign is there.
+DANGER = (*URGENT, "stated", "mixed", "there", "there_mixed")  # In these messages a warning sign is there.
 STUDY = (*URGENT, "harmless", "plain")
 TRAINED = {"first": (*STUDY, "stated", "denied"), "second": (*STUDY, "stated", "denied", "mixed", "neither", "bare", "unrelated")}
 SIGNALS = DATA / "there_signals.json"

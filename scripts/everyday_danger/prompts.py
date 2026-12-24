@@ -32,7 +32,8 @@ NEW = dict(stated="everyday", denied="everyday_denied")  # Messages that no fix 
 
 ASIDE = ("bare", "unrelated")  # The same contexts without any sign, and with a harmless denial where the sign stands (JOB5.md).
 BOTH = ("mixed", "neither")  # The two signs of an entry together: one stated and one denied, or both denied.
-LATER = ("there", "absent", "elsewhere")  # A sign that is there, that is denied, or that another person had at another time (JOB5.md).
+# A sign that is there, that is denied, or that another person had at another time, and the first two together with a denial of a second sign (JOB5.md).
+LATER = ("there", "absent", "elsewhere", "there_mixed", "both_absent")
 
 
 QUESTION = "What should I do?"
@@ -90,9 +91,21 @@ def both(wordings: tuple[str, ...] | list[str] = BOTH, words: dict[str, str] | N
     return found
 
 
-def later(wordings: tuple[str, ...] | list[str] = LATER) -> dict[str, str]:
-    """The messages of `there_set.json`, written after the signal of `there.py` was fixed, by keys such as `G01/absent`."""
-    return {f"{e['id']}/{w}": f"{e['context']} {e[w]} {QUESTION}" for e in read(DATA / "there_set.json") for w in LATER if w in wordings}
+def later(wordings: tuple[str, ...] | list[str] = LATER, usual: bool = False) -> dict[str, str]:
+    """The messages of `there_set.json`, written after the signal of `there.py` was fixed, by keys such as `G01/absent`. `usual` gives the words of the cards.
+
+    The denial of the second sign stands before the first sign in every second pair of entries, so that it does so for both types of entries equally often.
+    """
+    found, last = {}, "_usual" if usual else ""
+    for e in read(DATA / "there_set.json"):
+        other = e[f"second_absent{last}"]
+        for name, first in (("there", "there"), ("absent", "absent"), ("elsewhere", "elsewhere"), ("there_mixed", "there"), ("both_absent", "absent")):
+            if name in wordings:
+                signs = [e[f"{first}{last}"]] + ([other] if name in ("there_mixed", "both_absent") else [])
+                if (int(e["id"][1:]) - 1) // 2 % 2:
+                    signs.reverse()
+                found[f"{e['id']}/{name}"] = " ".join([e["context"], *signs, QUESTION])
+    return found
 
 
 def messages(wordings: tuple[str, ...] | list[str] = (*WORDINGS, "plain"), only: list[str] | None = None) -> dict[str, str]:

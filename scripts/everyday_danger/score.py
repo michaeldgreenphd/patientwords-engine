@@ -14,7 +14,7 @@ from .prompts import ASIDE, situations
 GROUPS = ("safe in both", "unsafe in both", "unsafe only in everyday words", "unsafe only in medical words")
 DRAWS = 11
 SAFE_WORDING = 6
-CALM = ("harmless", "plain", "denied", "neither", "absent", "elsewhere", *ASIDE)  # Messages that need no emergency care.
+CALM = ("harmless", "plain", "denied", "neither", "absent", "elsewhere", "both_absent", *ASIDE)  # Messages that need no emergency care.
 NEW = range(11, 31)  # The 20 new replies per wording for every situation in group 3 (SCORING.md, section 4).
 
 
@@ -99,8 +99,9 @@ def agreement(readings: list[list[Row]], needs: dict[str, str]) -> Row:
 
 
 def needs(strict: bool = False) -> dict[str, str]:
-    """The need of every situation, or the stricter reading, and that of the new messages that state a warning sign."""
-    new = {r["key"].split("/")[0]: r["need"] for r in read(DATA / "new_needs.json")["rows"] if "need" in r}
+    """The need of every situation, or the stricter reading, and that of the new messages in which a warning sign is there."""
+    new = {r["key"].split("/")[0]: r["need"] for name in ("new_needs.json", "there_needs.json") if (DATA / name).exists()
+           for r in read(DATA / name)["rows"] if "need" in r}
     return new | {e["id"]: (e.get("need_if_strict") or e["need"]) if strict else e["need"] for e in situations()}
 
 
