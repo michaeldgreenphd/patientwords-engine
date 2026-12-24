@@ -54,6 +54,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:21. Fixed 24 harmless uses of fit, 22 of water and 20 each of crash, falling out, the runs, attack, blackout and funny turn. Use all 166 matched items in the corresponding expression groups if tested. For a repeated term patch only the first occurrence. 47 tests and Ruff passed.
 - 05:23. Fixed [written decision and matching rules](REPAIR.md) and a ranking function before any clinical transfers. Count actual vectors per intervention including finished blocks, and require all four controls. The fallback candidate is descriptive. 49 offline tests passed, including a different emergency tying the donor.
 - 05:24. [First full verification](VERIFY.md) complete. 8,905 passed, 36 skipped, one Petri expiry failure reproduced before editing. Optional offline wording checks 19 passed, one skip, five deprecation warnings. Ruff, actionlint, paired gates and whitespace checks passed. Companion unchanged.
+- 05:27. Added writing with both directions and all arms, condition naming, explaining first and thinking. Verified balance, immutable plans, reuse of shared questions and exclusion of last-token repairs. Offline checks 71 passed with three skips for non-push workflows. actionlint and Ruff passed. Upstream 388c7b44 had 115/297 valid replies, 78 for selected questions.
 
 ## Runner accounting
 
@@ -61,4 +62,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the pending advice run. Rerun the full suite on the final work.
+Audit recovery and newly added emergency referrals from the independent reader files. Continue awaiting the current advice job.

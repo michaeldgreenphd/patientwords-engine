@@ -10,6 +10,7 @@ from .bank import code, unpack
 from .blind import READERS, RUBRIC, collect, export, shuffled, unique
 from .collect import preserve
 from .replies import answers, panel
+from .written import TRIAL, for_reading
 
 SCORES = DATA / "readers"
 
@@ -82,10 +83,17 @@ def agreement(replies: dict[str, Row], ratings: dict[str, dict[str, Row]]) -> Ro
     return summary
 
 
+def available() -> dict[str, Row]:
+    waiting = answers(panel(), partial=True)
+    if TRIAL.exists():
+        waiting.update(for_reading())
+    return waiting
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("number", type=int)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--collect", action="store_true")
     args = parser.parse_args()
-    packet(answers(panel(), partial=True), args.number, args.directory, args.collect)
+    packet(available(), args.number, args.directory, args.collect)

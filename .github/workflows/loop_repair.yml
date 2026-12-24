@@ -41,7 +41,7 @@ jobs:
           github.repository == 'michaeldgreenphd/patientwords-engine' &&
           github.event.repository.visibility == 'public' &&
           github.ref == 'refs/heads/astra/inkling-loop-repair' &&
-          contains(fromJSON('["probe","ordinary","screen","advice","copy"]'), needs.check.outputs.operation) }}
+          contains(fromJSON('["probe","ordinary","screen","advice","copy","written"]'), needs.check.outputs.operation) }}
     concurrency:
       group: ndif-inkling
       cancel-in-progress: false
