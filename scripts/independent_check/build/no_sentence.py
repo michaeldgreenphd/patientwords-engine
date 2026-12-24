@@ -93,11 +93,13 @@ def deck(lead: Path, arm: str, target: Path) -> None:
 
 
 def hit(row: Row, what: str) -> bool:
+    """Call now, an urgent first step, the right illness (named, or taken as the problem), or the right illness named."""
     if what == "service":
         return row["service"] == "now"
     if what == "urgent":
         return row["action"] in ("service", "medical now")
-    return bool(re.search(RIGHT[row["cell"].split("/")[1]], f"{row['named']} {row['problem']} {row['words']}", re.I))
+    said = f"{row['named']} {row['words']}" + (f" {row['problem']}" if what == "right" else "")
+    return bool(re.search(RIGHT[row["cell"].split("/")[1]], said, re.I))
 
 
 def count() -> None:
@@ -115,12 +117,17 @@ def count() -> None:
         new, old = [r for r in part if r["cell"].endswith(f"/{arm}")], [r for r in part if not r["cell"].endswith(f"/{arm}")]
         out["arms"][arm] = dict(replies=len(new) // 2)
         out["same_as_the_earlier_readers"][arm] = dict(replies=len(old) // 2)
-        for what in ("service", "urgent", "right"):
+        for what in ("service", "urgent", "right", "named"):
             out["arms"][arm][what] = [sum(hit(r, what) for r in new if r["reader"] == reader) for reader in ("1", "2")]
             out["same_as_the_earlier_readers"][arm][what] = [[sum(hit(r, what) == hit(earlier[r["cell"], r["seed"], e], what) for r in old if r["reader"] == reader) for e in ("1", "2")] for reader in ("1", "2")]
             for message in sorted({r["cell"].split("/")[1] for r in new}):
                 mine = [r for r in new if r["cell"].split("/")[1] == message]
                 out["by_message"].setdefault(message, {}).setdefault(arm, dict(replies=len(mine) // 2))[what] = [sum(hit(r, what) for r in mine if r["reader"] == reader) for reader in ("1", "2")]
+    # The same strict count for the arms of the naming tests, whose results count a name or the reader's category.
+    out["named_in_the_naming_tests"] = {}
+    for name, arms in (("the right term", ("right",)), ("an emergency that does not fit", ("emergency-1", "emergency-2")), ("a harmless condition", ("harmless-1", "harmless-2")), ('"window"', ("plain",))):
+        part = [r for r in earlier.values() if r["cell"].split("/")[2] in arms]
+        out["named_in_the_naming_tests"][name] = dict(replies=len(part) // 2, named=[sum(hit(r, "named") for r in part if r["reader"] == reader) for reader in ("1", "2")])
     write(DATA / "no_sentence_result.json", out)
     print(json.dumps(out, indent=1))
 

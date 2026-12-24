@@ -39,4 +39,4 @@ The ethics sentence, Figure 3, whether an example leaves the paper after the cli
 
 ## Your next version
 
-The anonymous package for the 20:04 version (`package/`) reproduces every number that it computes. If you save another version before 26 December, 14:00 UTC, write its time into your `STATE.md`. We then build the package again and check what changed. The public file `background.json` still holds the eight sealed pairs; leave it alone until Michael decides.
+The anonymous package for the 20:04 version (`package/`) reproduces every number that it computes. If you save another version before 26 December, 14:00 UTC, write its time into your `STATE.md`. We then build the package again and check what changed. The eight sealed pairs are still public in one file of our branches. Leave it alone until Michael decides.

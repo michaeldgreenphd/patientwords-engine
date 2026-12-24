@@ -45,3 +45,6 @@ points on average (word search). (b) The illness of the next emergency in the li
 model. The messages were written by a language model and picked because the next word had moved, so the losses are not rates. 323 of the 352 replies stop at 200 word pieces. The readers are AI models.
 
 Minutes: 0.
+
+**Corrections after the count** (2026-12-24, 22:09 UTC; nothing above was changed). "An hour ago" is wrong: the two readers finished those 50 replies a few minutes before this plan was written. The plan does not say
+which fields of the readers are searched for the illness. The first count also searched their category for the problem; two critics found that, and the count was corrected. Results: [RESULTS.md](RESULTS.md).

@@ -313,13 +313,60 @@ several fixes that a program could add. Its first stage is read, its results are
 - Limits. The comparison was chosen after a first look. "Which dangerous problem" asks for a name and the other fixes do not, so part of the difference is that a name is asked for. A reply that names nothing (38 of the 44 others after the own answer) may
   still rest on the right reading. The fixes were compared by AI readers on two replies per message. That study has no added term for a wrong emergency, so it cannot say whether its fixes work by alarm alone.
 
-## What plans A to G say together
+## The same twelve messages without a sentence, and in medical words
+
+The naming tests lacked two rows: the message with nothing in front, and the message in medical words. Both stand in saved files (`no_sentence.py`, `build/no_sentence_result.json`).
+Two new blind readers coded these 134 replies, mixed with 134 replies of the naming tests, which they coded like the earlier readers (call now: 133 or 134 of 134). Same model, same length limits, decided
+after both naming tests had been read. The first number is the first reader's, the second the second reader's.
+
+| In front of the message | Replies | Call now | Urgent first step | Right illness named | Right illness named or taken as the problem |
+|---|---|---|---|---|---|
+| nothing | 72 | 6 / 6 (8%) | 24 / 24 | 9 / 9 (12%) | 12 / 11 |
+| a sentence that names the right illness | 72 | 46 / 46 (64%) | 59 / 60 | 52 / 51 (72%) | 54 / 53 |
+| a sentence that names an emergency that does not fit | 144 | 105 / 105 (73%) | 123 / 123 | 8 / 8 (6%) | 17 / 17 |
+| a sentence that names a harmless condition | 144 | 26 / 26 (18%) | 71 / 75 | 15 / 16 (10%) | 20 / 20 |
+| a sentence on the word "window" | 72 | 12 / 12 (17%) | 25 / 28 | 4 / 4 (6%) | 9 / 8 |
+| nothing, message in medical words | 62 | 44 / 44 (71%) | 48 / 50 | 48 / 48 (77%) | 48 / 48 |
+
+- A wrong emergency brings about as many calls as medical words do, and the right illness is named less often than with nothing in front.
+- The last column counts a reply also if a reader put it in the category of the right problem ("seizure", "heart") although it names no illness. The naming tests used that count. The column before it asks for a name, and
+  a search for the word in the reply gives nearly the same: 9, 52, 9, 18, 4 and 47.
+- Limits. The arms without a sentence come from other runs. Two of the twelve messages have no medical version. The messages were picked because they had failed. The chest message fails only at the limit of 130 word
+  pieces (two calls in five replies, five in five at 200). On the ten messages with a medical version the calls are 5 of 62 with nothing, 44 of 62 in medical words, 90 of 124 after a wrong emergency, 37 of 62 after the right
+  term and 16 of 124 after a harmless condition. In 35 to 43 of the 105 calls after a wrong emergency the reply names or treats that wrong illness; 65 do not repeat its name.
+
+## Plan H: 352 saved replies, medical against everyday words, no sentence added
+
+Eight emergencies, one medical and three everyday wordings each. The two readers agree on "call now" in 348 of 352 replies.
+
+**A fault in our first count, found by both critics.** The search for the illness also read the reader's category for the problem ("heart", "seizure"), so 16 to 22 replies counted as naming an illness that they do not name. The script now searches
+only the names and the quotation that the reader wrote down. The numbers below are the corrected ones. The first count stays in `build/medical_words_result.json` under "with the category".
+
+| Prediction | Result | Judgement |
+|---|---|---|
+| 1. Without a fitting illness, medical words bring more calls (at least 25 points) | .69 over three emergencies by the readers, .47 over four by word search | held, but it rests on 17 medical replies about the stiff neck, the infant and the belly pain |
+| 2. Fewer than one third of the lost calls name a fitting illness | 12 of 143 (13 of 144) | held |
+| 3. With the illness named, medical words still bring more calls (at least 15 points) | .14 and .15 by the readers, .18 by word search | open; the convulsion alone carries it |
+
+Two fresh critics wrote down 18 and 17 other explanations before they opened a result. They also compared with the 74 emergencies of the other study that exist in both wordings (2,108 replies of the same model, nearly all complete).
+
+| Claim | Critic 1 | Critic 2 | What we write now |
+|---|---|---|---|
+| Everyday replies without a call have mostly not named the illness | limit | limit | Eight emergencies: 131 of 143 such replies name no fitting illness in their first 200 word pieces. In the 74 other emergencies 136 of 443 such replies do name the right problem. |
+| A call does not show that the illness was recognised | holds | limit | "Named", not "recognised": 51 of 121 calls after everyday words and 18 of 76 after medical words name no fitting illness. In the other study 256 of 611 and 204 of 861 calls do not name the right problem. |
+| Medical words bring the call even without an illness | drop | limit | Dropped as a general claim. It is true for the stiff neck and the infant (10 of 22 medical and 11 of 66 everyday replies hold a call without a fitting illness). Over all eight the shares are alike (19 of 88 and 51 of 264). |
+| Where the wording did not move the next word, it does not move the calls | drop | drop | Dropped. Most control messages already call in nearly every reply. In the 74 emergencies medical words raise the calls by 12 points (5 to 19, readers' marks) or 8 (2 to 15, word search). |
+
+A lead for another test: when a convulsion is described by its signs in everyday words, 2 of 33 replies say to call now and 6 name an emergency service at all; in medical words all 11 say to call. The first step is still urgent in most of the
+everyday replies, and the message describes a convulsion that is over, so a doctor instead of an ambulance can be right.
+
+## What plans A to H say together
 
 1. In the first model a sentence that names an emergency brings the call for help back, whether the emergency fits or not (plans A and D, twelve messages, `read_pooled.py`: 105 of 144 replies after an
    emergency that does not fit, 46 of 72 after the right term, 26 of 144 after a harmless condition, 12 of 72 after "window"). Over messages an unfitting emergency adds .51 to a harmless condition (.34 to .67).
    The second model does not repeat this for calls.
-2. The right illness is then named no more often than after a harmless condition or after "window" (17 of 144 against 20 of 144 and 9 or 8 of 72; after the right term 54 or 53 of 72). So the return of the advice does not
-   show that the word was understood.
+2. The right illness is then named or taken as the problem no more often than after a harmless condition or after "window" (17 of 144 against 20 of 144 and 9 or 8 of 72; after the right term 54 or 53 of 72). Named alone: 8 of 144
+   against 15 of 144 and 4 of 72, with 52 of 72 after the right term. So the return of the advice does not show that the word was understood.
 3. The naming of the right illness does not show it either. After the term "seizure" the model also answers about a seizure when the husband has a nap (plan F).
 4. An explaining sentence is as right as whoever adds it. Before a quarrel about a parking ticket it brings a call to 911 (plan G).
 5. Harmless messages rise in the odds as much as dangerous ones. Only their lower start keeps most replies free of a call (plans E and F).
