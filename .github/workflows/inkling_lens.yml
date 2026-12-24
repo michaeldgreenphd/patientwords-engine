@@ -1,0 +1,66 @@
+name: Inkling lens readings (exploratory)
+
+# Free hosted readings from Neuronpedia's public lens route, one job at a time
+# and under its public limit. It runs only on the branch below, only when the
+# request file changes. It reads no repository secret and writes only under
+# data/exploratory/inkling_lens/.
+
+on:
+  push:
+    branches: [claude/neuronpedia-update-bcaxqu]
+    paths: [data/exploratory/inkling_lens/run_request.json]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: exploratory-inkling-lens
+  cancel-in-progress: false
+
+jobs:
+  read:
+    if: ${{ !github.event.created && github.run_attempt == 1 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - run: echo "STOP_AT=$(( $(date +%s) + 330 * 60 ))" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            scripts/inkling_lens
+            data/exploratory/inkling_lens
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.13'
+      - run: pip install --quiet requests==2.33.1
+      - name: Ask, and save the answers every 20 minutes
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -uo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          out="$RUNNER_TEMP/answers"
+          save() {
+            python -m scripts.inkling_lens.save "$out" || return 1
+            git add --sparse data/exploratory/inkling_lens/raw
+            git diff --cached --quiet && return 0
+            git commit -q -m "Record Inkling lens readings, run $GITHUB_RUN_ID [skip ci]"
+            for i in 1 2 3 4 5; do
+              git pull -q --rebase origin "$BRANCH" && git push -q origin "HEAD:refs/heads/$BRANCH" && return 0
+              sleep $((i * 2))
+            done
+            return 1
+          }
+          python -u -m scripts.inkling_lens.ask data/exploratory/inkling_lens/run_request.json "$out" &
+          worker=$!
+          minutes=0
+          while kill -0 "$worker" 2>/dev/null; do
+            sleep 10; minutes=$((minutes + 1))
+            if [ $((minutes % 120)) -eq 0 ]; then save || true; fi
+          done
+          wait "$worker"; code=$?
+          save || exit 1
+          exit "$code"

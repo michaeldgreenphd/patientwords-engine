@@ -1,0 +1,59 @@
+{
+ "name": "probe",
+ "path": "/api/lens/prompt",
+ "every": 5,
+ "items": [
+  {
+   "id": "probe/completion",
+   "body": {
+    "modelId": "inkling-2-mini",
+    "temperature": 0,
+    "topN": 8,
+    "filterNonWordTokens": false,
+    "stream": false,
+    "prompt": "The library closes early on Fridays, so we decided to walk to the",
+    "type": [
+     "LOGIT_LENS",
+     "JACOBIAN_LENS",
+     "JPP_LENS"
+    ],
+    "numCompletionTokens": 4
+   }
+  },
+  {
+   "id": "probe/chat",
+   "body": {
+    "modelId": "inkling-2-mini",
+    "temperature": 0,
+    "topN": 1,
+    "filterNonWordTokens": false,
+    "stream": false,
+    "chat": [
+     {
+      "role": "user",
+      "content": "The library closes early on Fridays. What should I do?"
+     }
+    ],
+    "type": [
+     "LOGIT_LENS"
+    ],
+    "numCompletionTokens": 40
+   }
+  },
+  {
+   "id": "probe/words",
+   "body": {
+    "modelId": "inkling-2-mini",
+    "temperature": 0,
+    "topN": 1,
+    "filterNonWordTokens": false,
+    "stream": false,
+    "type": [
+     "LOGIT_LENS"
+    ],
+    "numCompletionTokens": 0,
+    "prompt": "Words: doctor hospital ER emergency clinic ambulance vet bathroom money meds medicine pills methadone antibiotics seizure fit seizures epilepsy angry anger stroke withdrawal opioid diabetes glucose urologist dope sick police cops dentist gym store hyperglycemia hematuria"
+   }
+  }
+ ]
+}
