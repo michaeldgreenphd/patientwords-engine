@@ -22,11 +22,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:31. [Screen 51509395264](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51509395264) failed in generation before saving a batch. Validated 43 upstream core completions by request and ID, plus the 156 next rows currently landed. On two core controls the hosted lens's first candidate differs from the actual generated token. Use actual generations.
 - 04:31. Use the same argmax operator as Transformers, independently retaining top-eight order and the sampled token. This handles tied top-k indices. Added an offline tie example. Categorical failures distinguish length, generation, batch size and tokenization. All 12 tests pass.
 - 04:31. the unmeasured screen in batches of 24 after checking both queues.
+- 04:33. [Screen 51509818632](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51509818632) pending behind the other thread's active neutral probe. Implemented whole-word scoring, uncertainty bounds, matched controls and source membership. Sixteen checks pass. Hosted data have ambulance → police in both call frames and hospital → hospital with the destination cue. Advice is unscored.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending screen-02 reserves 43 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+12 used across three completed runs. Screen 51509818632 reserves 43 plus possible pending time. Hold ≥100 for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Verify the screen. Build internal copy and calibration checks on ordinary facts.
