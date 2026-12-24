@@ -60,6 +60,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:33. Verified 18 identical text inputs for the archived base and instruction-tuned contrast. Prepared [word frequency metadata](BASELINES.md) using an isolated public aggregate table (1,258 English, 88 French entries) before judging alternative explanations. No external text sent for inference. 59 tests passed.
 - 05:35. Built and tested the data-only figure and readout tables. Preserve all three public lenses, both positions, raw and chat prompts, exact words and split proxies, together with gaps between visible wins. Use the smaller reader drop and stable ID to pick one example. No observed curve selected yet. Ruff and 61 offline tests passed.
 - 05:36. Reduced checkpoint size ahead of the larger ordinary calibration. Added the pending group ID to locate interrupted comparisons and tested rejection of literal and JSON-escaped fake credentials. No service or exception text is logged. 62 offline tests and Ruff passed.
+- 05:40. Strengthened the no-early-effect test before collecting trajectories. Physical layer 23 appears at visit 47, so a change as late as 41 would still be early. Tested both flanks, three-pass and receiving-bank locations. 63 tests and Ruff passed.
 
 ## Runner accounting
 
@@ -67,4 +68,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Check completion of the current draw block and the other thread’s waiting job before issuing the next request.
+Collect the current 576 samples. Leave the next NDIF request unqueued while the shared worker has a waiting job.

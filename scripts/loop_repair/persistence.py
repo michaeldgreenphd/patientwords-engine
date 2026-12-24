@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from . import Row
+from . import Row, place
 from .transfer import CHECKPOINTS
 
 
@@ -38,10 +38,21 @@ def summary(series: list, site: int) -> Row:
     return result
 
 
+def visits(setting: str) -> list[int]:
+    """A bank replacement is dated at the start of the receiving pass."""
+    _, layer, passes, _, _ = setting.split(".")
+    physical = int(layer)
+    phases = [f"pass{turn}" for turn in passes] if passes != "0" else ["before", "after"]
+    seen = [v for v in range(48) if place(v)[0] in phases and place(v)[1] == physical]
+    if len(seen) != len(passes):
+        raise ValueError("Invalid pass or physical layer")
+    return seen
+
+
 def check(setting: str, arm: str, series: list) -> Row:
     """No pre-edit change. No self drift. A phrase change may affect the last position later."""
-    _, layer, passes, site, _ = setting.split(".")
-    start = int(layer) if passes == "0" else int(layer) + (int(passes[0])-1)*12
+    site = setting.split(".")[3]
+    start = visits(setting)[0]
     result = {}
     for index, label in enumerate(("phrase", "last")):
         before = path(series, index)

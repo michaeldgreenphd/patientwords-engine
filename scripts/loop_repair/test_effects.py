@@ -79,3 +79,20 @@ def test_nearer_and_persistent_are_distinct() -> None:
     assert point([0, 0, 0])["closer"] is None
     with pytest.raises(ValueError):
         point([1, 3, 1])
+
+
+def test_physical_and_logical_post_loop_locations() -> None:
+    from .persistence import check, visits
+
+    assert visits("active.5.0.phrase.forward") == [5]
+    assert visits("bank.6.23.phrase.forward") == [18, 30]
+    assert visits("blocks.17.123.last.reverse") == [17, 29, 41]
+    last = "active.23.0.last.reverse"
+    assert visits(last) == [47]
+    base, moved = [1, 0, 1], [1, 1, 0]
+    steps = [[base, base]]*7 + [[base, moved]]
+    assert check(last, "donor", steps)["last_unchanged_check"]
+    steps[6] = [base, moved]
+    assert not check(last, "donor", steps)["last_unchanged_check"]
+    with pytest.raises(ValueError):
+        visits("message.23.3.last.reverse")
