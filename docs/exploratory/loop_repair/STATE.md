@@ -121,11 +121,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 08:20. Deleted the overlapping client and blocked it both when scheduling and in the worker. Permanently excluded all 172 requested draw IDs from NDIF, including the unanswered greedy batch. Sealed [their hosted assignment](INVENTORY.md). Only the previously working serial method at 64 or fewer is available for unsubmitted advice. 110 tests passed, one optional skip. The local structural check passed separately.
 - 08:22. Matched the public request and parsing against all 54 upstream greedy and first-sample records, including temperatures, the chat template and exact visible replies. Added per-draw providers and an uncertainty check setting both reassigned outcomes to unknown. The 902 original replies still verify. All 14 receipts match Git. 112 offline tests passed, one optional skip.
 - 08:29. [Ordinary carrier calibration 51543857964](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51543857964) saved 34 more batches before a network error. Neither bounded retry category triggered. No denial. Now 75/117 groups, all 1,176 self checks and all 5,880 timing checks passed. Worst size error below 0.125%.
+- 08:29. 172 unmeasured public advice draws. Same format as upstream, one call at a time. No NDIF credentials. Checked both queues and public visibility.
 
 ## Runner accounting
 
-144 charged, including 55 in 8 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending hosted-advice-01 reserves 60 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Collect the 172 hosted chat draws, then return to the remaining 42 ordinary groups and the untouched serial advice.
+Collect the run ID, verify the result and account for all jobs.
