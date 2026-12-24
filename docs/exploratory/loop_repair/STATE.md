@@ -71,6 +71,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:54. Reconstructed both original blinded reading files byte for byte from saved replies and the shuffle seeds. Added an uncertainty check treating all cutoffs as unknown, and counts for paired changes, unchanged controls and missing observations. The original visible-reply decision remains primary. 75 tests passed, one optional skip.
 - 05:55. [Draws 2–10 51515585479](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51515585479) success. Verified 576/576 new sampled responses, all different and all with a stop token, 103,059 generated pieces. Both blind readers received their separate shuffles of these 576 replies. All 64 questions now have eleven draws. The parallel job started at 05:55:08.
 - 05:55. the remaining components and both flanks on 12 ordinary facts with all controls. No health edits. Confirmed public visibility and no other waiting job.
+- 05:56. [Ordinary carrier calibration 51521945396](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51521945396) passed the workflow guard and is pending in ndif-inkling behind active job 51518499227. The previous ledger totals 95 minutes. Round 2 of blind grading is open.
 
 ## Runner accounting
 
@@ -78,4 +79,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Collect both 576-row reading files, then check for all 297 reserved upstream replies. Verify the new ordinary transfers when the worker returns.
