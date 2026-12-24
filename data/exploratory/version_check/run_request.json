@@ -1,1 +1,40 @@
-{"status": "exploratory", "request": "save-new-versions", "jobs": [], "save_run": 51500291885}
+{
+ "status": "exploratory",
+ "request": "patching-lane",
+ "jobs": [
+  {
+   "suite": "patch",
+   "env": "graphs-old",
+   "label": "patch-qwen",
+   "kind": "patching",
+   "minutes": 100,
+   "args": {
+    "flags": [
+     "--pairs",
+     "data/simulated/pairs_20260711T051145Z.json",
+     "--model",
+     "qwen3-1.7b",
+     "--limit",
+     "3"
+    ]
+   }
+  },
+  {
+   "suite": "patch",
+   "env": "graphs-new",
+   "label": "patch-qwen",
+   "kind": "patching",
+   "minutes": 100,
+   "args": {
+    "flags": [
+     "--pairs",
+     "data/simulated/pairs_20260711T051145Z.json",
+     "--model",
+     "qwen3-1.7b",
+     "--limit",
+     "3"
+    ]
+   }
+  }
+ ]
+}
