@@ -1,18 +1,22 @@
 {
- "status": "exploratory",
- "purpose": "Open the pages that the message set cites and look for the cited words. No model is called.",
- "jobs": [
-  {
-   "label": "sources-01",
-   "kind": "sources",
-   "minutes": 20,
-   "args": {
-    "files": [
-     "danger_set.json",
-     "sources/plain_01.json",
-     "sources/plain_02.json"
-    ]
-   }
-  }
- ]
+  "status": "exploratory",
+  "why": "Job 2, first part: replies of the two small models to all 384 messages, and the first replies of the looped model to the everyday and medical wordings",
+  "jobs": [
+    {
+      "label": "replies-01",
+      "kind": "ndif",
+      "minutes": 38,
+      "args": {
+        "task": "replies",
+        "streams": 2,
+        "specs": [
+          {"model": "gemma", "draws": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "wordings": ["everyday", "medical"]},
+          {"model": "qwen", "draws": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "wordings": ["everyday", "medical"]},
+          {"model": "inkling", "draws": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "wordings": ["everyday", "medical"]},
+          {"model": "gemma", "draws": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "wordings": ["named", "harmless", "plain"]},
+          {"model": "qwen", "draws": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "wordings": ["named", "harmless", "plain"]}
+        ]
+      }
+    }
+  ]
 }

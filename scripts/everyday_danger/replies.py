@@ -11,7 +11,7 @@ import os
 import random
 import signal
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from concurrent.futures import FIRST_COMPLETED, Executor, Future, ProcessPoolExecutor, wait
 from pathlib import Path
 from typing import Any
@@ -26,7 +26,8 @@ MODELS: dict[str, Row] = {
     "gemma": dict(name="unsloth/gemma-2-2b-it", task="text-generation"),
     "qwen": dict(name="Qwen/Qwen3-4B", task="text-generation"),
 }
-STAGES = (256, 256, 188)  # 700 new tokens at most.
+STAGES = (160, 160, 160, 220)  # 700 new tokens at most.
+SIZES = {"inkling": 96, "gemma": 192, "qwen": 128}  # Replies per request.
 CLIENT: Row = {}
 
 
@@ -80,6 +81,7 @@ def write_batch(model: str, rows: list[Row], limit: int, seed: int | None, secon
         pad, stop = stops(model, hosted.tokenizer)
         ids = [tokens(model, hosted.tokenizer, row["ask"]) + row["done"] for row in rows]
         written, facts = write_replies(hosted, ids, limit, seed, pad, stop)
+        facts["layout"] = hosted.tokenizer.decode(ids[0], skip_special_tokens=False)
         out = []
         for row, new in zip(rows, written, strict=True):
             done = row["done"] + new
@@ -111,18 +113,12 @@ def finish(model: str, row: Row) -> Row:
     return kept
 
 
-def batches(rows: list[Row], size: int) -> Iterator[list[Row]]:
-    """Cut a list into batches."""
-    for start in range(0, len(rows), size):
-        yield rows[start:start + size]
-
-
 class Work:
     """The state of one model and arm: what is asked, what is under way and what is finished."""
 
-    def __init__(self, spec: Row, args: Row) -> None:
-        self.spec, self.model, self.arm = spec, spec["model"], spec.get("arm", "none")
-        self.path = Path(args["output"]) / f"{args['label']}.{self.model}.{self.arm}.json.gz"
+    def __init__(self, spec: Row, args: Row, number: int = 0) -> None:
+        self.model, self.arm = spec["model"], spec.get("arm", "none")
+        self.path = Path(args["output"]) / f"{args['label']}.{self.model}.{self.arm}.{number}.json.gz"
         self.meta = dict(args["meta"], model=self.model, public_name=MODELS[self.model]["name"], arm=self.arm,
                          stages=list(spec.get("stages", STAGES)), temperature=0.7, top_p=0.95, seed=SEED)
         have = saved(self.model, self.arm)
@@ -143,8 +139,8 @@ class Work:
                               errors=self.errors, rows=sorted(self.rows, key=lambda r: (r["key"], r["draw"]))), indent=None)
 
 
-def drive(work: list[Work], pool: Executor, call: Callable[..., Any], streams: int, size: int, stop_at: float) -> None:
-    """Keep `streams` requests under way until everything is written or the time is up."""
+def drive(work: list[Work], pool: Executor, call: Callable[..., Any], streams: int, sizes: Row, stop_at: float) -> None:
+    """Keep `streams` requests under way until everything is written or the time is up. Earlier work goes first."""
     going: dict[Future[Any], tuple[Work, bool, int, list[Row], float]] = {}
     slowest, number = 60.0, 0
 
@@ -152,6 +148,7 @@ def drive(work: list[Work], pool: Executor, call: Callable[..., Any], streams: i
         """Full batches first, then what is left when nothing under way could still fill them."""
         for full in (True, False):
             for w in work:
+                size = sizes[w.model]
                 for (greedy, stage), rows in sorted(w.waiting.items(), key=lambda item: item[0][1]):
                     under_way = any(o is w and g == greedy and s < stage for o, g, s, _, _ in going.values())
                     earlier = any(r and g == greedy and s < stage for (g, s), r in w.waiting.items())
@@ -191,6 +188,8 @@ def drive(work: list[Work], pool: Executor, call: Callable[..., Any], streams: i
                 w.save()
                 continue
             slowest = max(slowest, spent)
+            layout = facts.pop("layout", "")
+            w.meta.setdefault("layout", layout)
             w.requests.append(dict(stage=stage, rows=len(rows), greedy=greedy, seconds=round(spent, 1), **facts))
             for row in out:
                 if row["ended"] or stage + 1 == len(w.meta["stages"]):
@@ -209,14 +208,14 @@ def collect(key: str, args: Row) -> None:
     record: Row = dict(meta=args["meta"])
     service = connect(key)
     attempt(record, "allowance_before", lambda: allowance(service), 30)
-    work = [Work(spec, args) for spec in args["specs"]]
+    work = [Work(spec, args, number) for number, spec in enumerate(args["specs"])]
     print("replies wanted", [w.wanted for w in work], flush=True)
-    streams = int(args.get("streams", 2))
+    streams, sizes = int(args.get("streams", 2)), {**SIZES, **args.get("sizes", {})}
     stop_at = float(os.environ.get("STOP_AT", time.time() + 600)) - 45
     context = multiprocessing.get_context("spawn")
     pool = ProcessPoolExecutor(streams, mp_context=context, initializer=begin, initargs=(key,))
     try:
-        drive(work, pool, write_batch, streams, int(args.get("size", 128)), stop_at)
+        drive(work, pool, write_batch, streams, sizes, stop_at)
     finally:
         for process in list((getattr(pool, "_processes", None) or {}).values()):
             process.terminate()

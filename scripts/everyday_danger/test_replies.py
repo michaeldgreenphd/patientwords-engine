@@ -32,13 +32,13 @@ def test_every_reply_is_written_once(tmp_path: Path, monkeypatch: Any) -> None:
     assert first.wanted == total
     first.waiting[(False, 0)] = first.waiting[(False, 0)][:100]  # As if the time had run out.
     with ThreadPoolExecutor(3) as pool:
-        replies.drive([first], pool, fake, 3, 40, time.time() + 1000)
-    data = read(tmp_path / "one.inkling.none.json.gz")
+        replies.drive([first], pool, fake, 3, dict(inkling=40), time.time() + 1000)
+    data = read(tmp_path / "one.inkling.none.0.json.gz")
     assert data["meta"]["finished"] == len(data["rows"]) == 100 + total // 3
     second = replies.Work(spec, dict(output=str(tmp_path), label="two", meta={}))
     assert second.wanted == total - len(data["rows"])
     with ThreadPoolExecutor(3) as pool:
-        replies.drive([second], pool, fake, 3, 40, time.time() + 1000)
+        replies.drive([second], pool, fake, 3, dict(inkling=40), time.time() + 1000)
     everything = ORIGINAL("inkling", "none", tmp_path)
     assert len(everything) == total
     row = next(iter(everything.values()))
