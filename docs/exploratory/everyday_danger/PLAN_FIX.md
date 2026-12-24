@@ -111,7 +111,7 @@ estimated by leaving situations out: pick the best on one half, measure it on th
   (`calm_sample` in `decks.py`, `fill_calm` in `fixes.py`). Reason: among 1,977 such replies of Job 2 without a fix, the word search was silent on 1,932, and readers found
   an alarm in 4 of these. A fix that raises alarms in other words than the search knows would still show up in the fifth. The second stage reads
   every reply to the harmless messages.
-- 2026-12-24, 15:50 UTC, after the first count for Gemma and Qwen, before any reply of Inkling with a fix was read. **What goes into the second stage.** The fix with the largest gain in both small models is
+- 2026-12-24, 15:45 UTC, after the first count for Gemma and Qwen, before any reply of Inkling with a fix was read. **What goes into the second stage.** The fix with the largest gain in both small models is
   `decide first` (Gemma 84.3% safe everyday replies against 69.8% without a fix, Qwen 94.8% against 63.5%), and used only when a signal fires it stays within five points of added alarms. It gets five new replies per everyday, harmless and medical message
   (draws 3 to 7) in all three models. The control for added text is now the neutral sentence (DECISIONS.md, 47): one first-stage round in all models, and draws 3 to 7 in Gemma and Qwen. Rules are applied against the unchanged replies. If Inkling's first stage
   shows another fix with a larger gain, that one gets new replies too.
