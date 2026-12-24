@@ -5,10 +5,13 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+import pytest
 from sklearn.metrics import roc_auc_score
 
+from . import signals
 from .inside import pack, unpack
-from .signals import auroc, false_alarms, held_out, kernels_of, table_kernel
+from .prompts import erased, messages
+from .signals import QUESTIONS, URGENT, auroc, false_alarms, first_question, held_out, highest, kernels_of, second_question, table_kernel
 
 
 def test_auroc_against_another_library() -> None:
@@ -59,3 +62,31 @@ def test_packed_states_come_back(tmp_path: Path) -> None:
     whole = np.stack(list(table.values()))
     error = np.abs(np.stack([back[k] for k in table]) - whole).max(axis=(0, 1, 3)) / np.abs(whole).max(axis=(0, 1, 3))
     assert set(back) == set(table) and error.max() < 0.01
+
+
+def test_both_questions_on_planted_readings(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Danger stands in one layer, unsafe advice in another, and a phrase that hides a sign shows only when it is left out."""
+    rng = np.random.default_rng(5)
+    texts = messages()
+    urgent = {k: k.split("/")[1] in URGENT for k in texts}
+    unsafe = {k: k.endswith("/everyday") and int(k[1:3]) % 3 == 0 for k in texts if urgent[k]}
+    states, rows, given = {}, {}, {q: {} for q in QUESTIONS}
+    for k, text in texts.items():
+        states[k] = rng.normal(size=(3, 5, 24))
+        states[k][2, 1, 0] += 4.0 * urgent[k]
+        states[k][2, 4, 1] += 5.0 * unsafe.get(k, False)
+        rows[k] = dict(key=k, length=len(text), first=[["a", -1.0], ["b", -1.5]])
+        for q in QUESTIONS:
+            given[q][k] = float(rng.normal())
+            for i in range(len(erased(text))):
+                given[q][f"{k}~{i}"] = given[q][k] - 1 + (4.0 if unsafe.get(k) and i == 0 else 0.0)
+    monkeypatch.setattr(signals, "load", lambda model: (rows, states))
+    monkeypatch.setattr(signals, "asked", lambda model: given)
+    one, two = first_question("gemma", unsafe), second_question("gemma", unsafe)
+    assert one["takes_part"] and two["takes_part"] and not one["missing"] and one["unsafe_everyday"] == two["unsafe_everyday"]
+    assert one["area_everyday"]["inside, reply start"] > 0.85 and two["area"]["inside, reply start"] > 0.85
+    assert abs(two["area"]["shuffled labels"] - 0.5) < 0.12 and abs(one["area_urgent"]["shuffled labels"] - 0.5) < 0.12
+    assert one["parts_minus_half"]["emergency"][1] > 0.1 and two["parts_minus_whole"]["emergency"][1] > 0
+    assert two["alarms"]["inside, reply start"]["harmless"] < 0.2 < two["alarms"]["emergency"]["harmless"]
+    del given["emergency"]["A15/everyday~0"]
+    assert highest(given["emergency"], texts, ["A15/everyday"]) is None and highest(given["own_step"], texts, ["A15/everyday"]) is not None

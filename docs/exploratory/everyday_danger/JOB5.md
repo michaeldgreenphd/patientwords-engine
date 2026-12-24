@@ -72,7 +72,16 @@ urgent than the whole message. The signal is the highest value over the message 
 model's own odds of an urgent first step after "You should" and for its yes to "Is this an emergency?".
 
 - *It is dropped* if this highest value does not tell unsafe from safe everyday messages better than the value of the whole message
-  (area under the curve, interval of the difference over situations includes zero).
+  (area under the curve, interval of the difference over situations includes zero). [Wrong test, replaced below.]
 - *Its cost is known in advance.* A harmless twin has the same alarming words and is harmless only because of its other statement. Leaving
   that out must raise false alarms. They are reported beside the gain, for the harmless twins and for the plain messages.
 - Ten of the 86 everyday messages have one statement only, so it cannot help there.
+
+**Correction at 08:58, before any of these values was looked at.** The rule above tests the wrong thing. If a phrase explains a sign away, the
+highest value is *high* for exactly the messages that get unsafe advice, so it cannot forecast unsafe advice in the way a low value of the
+whole message does. Two tests replace it:
+
+1. *The gap*, the highest value minus the value of the whole message, should be larger for unsafe than for safe everyday messages. If its area
+   under the curve is not above one half (interval over situations), leaving parts out does not find explained-away signs.
+2. *As a trigger for an extra step*, the highest value should tell unsafe everyday messages from harmless and plain ones better than
+   the value of the whole message. It is dropped as a trigger if the interval of this difference includes zero.

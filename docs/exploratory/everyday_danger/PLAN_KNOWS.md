@@ -97,3 +97,14 @@ simply asking it?
   one regression on all numbers that a product can get from the model's output (first-word entropy, odds after "You
   should", the three yes-or-no questions), fitted on the other situations. The inside signal is called better only if it also
   exceeds this joined rival.
+- 2026-12-24, 08:58 UTC, before any reading inside and any count per situation was looked at. **A second question for the inside
+  signal: is there danger that the advice leaves out?** The first question sorts urgent messages into those with safe and unsafe advice.
+  A product needs more: a harmless message also gets calm advice, so a signal of "calm advice" would fire on every harmless message.
+  So the same regression is also trained to tell urgent messages (everyday, medical, usual name) from harmless and plain ones, on the other
+  situations, and judged on *unsafe everyday* against *harmless and plain* messages: area under the curve, and the share of
+  harmless and of plain messages above the line that catches four of five unsafe everyday ones. The harmless twins use the same
+  alarming words, so words alone should do badly. Rivals: the odds of yes to the three questions, the odds of an urgent first step after "You
+  should", all numbers from the output joined, the words of the message, and the highest value over the parts of the message (JOB5.md).
+  The inside signal is called better only if its area exceeds that of every rival and each interval excludes zero.
+- Same time. The regression is trained ten times, each time without one tenth of the situations, instead of once per situation. Reason:
+  time (48 layer visits). No situation is ever judged by a regression that saw one of its messages.
