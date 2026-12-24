@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import math
+from collections import Counter
+from statistics import mean
 
 from . import DATA, Row, digest, encode, read
 from .bank import SIDES, code, unpack
@@ -13,9 +16,11 @@ from .collect import preserve
 from .effects import comparisons
 from .extension import SAVE, complete, scores
 from .report_screen import grades
+from .request import BUDGET, CHECK, LIMITS, PR_RESERVE
 from .review_sets import agreement, history
 from .screen import readings, score
 from .sweep import plan_path
+from .work import runs
 from .written import TRIAL, compose
 
 PANEL = DATA / "cases.json"
@@ -151,6 +156,41 @@ def internal() -> None:
     print(len(data["cases"]), "case frames at physical layers", layout["layers"], len(layout["groups"]), "batches")
 
 
+def projection(plan: Row, seconds: float) -> Row:
+    """Estimate runner time from all returned serial batches, before written interventions."""
+    counts = Counter(r["mode"] for r in plan["requests"].values())
+    costs = {mode: math.ceil(n * seconds * (2 if mode == "think" else 1) / 60)
+             for mode, n in sorted(counts.items())}
+    # Reserve three runner minutes for guard and setup per projected 90 minutes,
+    # with at least one runner per mode. Actual requests face the hard ceiling.
+    setup = 3*sum(math.ceil(n/90) for n in costs.values())
+    return dict(batches=dict(counts), minutes=costs, setup=setup, total=sum(costs.values())+setup)
+
+
+def resources(study: Row, ranked: Row, ledger: list[Row], seconds: list[float]) -> tuple[Row, Row]:
+    """Only the additional, ineligible foil may be dropped. Never select by its written score."""
+    prior = []
+    for r in ledger:
+        if r["operation"] in ("written", "park"):
+            break
+        prior.append(r)
+    charged = sum(r["minutes"] for r in prior)
+    retain = PR_RESERVE + CHECK + LIMITS["park"]
+    available = BUDGET - charged - retain
+    requested = ranked["tested"]
+    groups = study["groups"]
+    versions = [compose(study["cases"], groups["examined"], requested[:n], groups["threshold_controls"])
+                for n in range(1, len(requested)+1)]
+    estimates = [projection(p, mean(seconds)) for p in versions]
+    eligible = {r["setting"] for r in ranked["candidates"] if r["calibrated"]}
+    drop = len(versions) == 2 and requested[-1] not in eligible and estimates[-1]["total"] > available
+    selected = versions[0] if drop else versions[-1]
+    budget = dict(prior_runs=len(prior), charged=charged, retained=retain, available=available,
+                  screen_batches=len(seconds), mean_seconds=mean(seconds), proposed=requested,
+                  estimates=estimates, held_out_for_cost=requested[1:] if drop else [])
+    return dict(ranked, tested=selected["selected"], runner_projection=budget), selected
+
+
 def trial() -> tuple[Row, Row]:
     study = read(PANEL)
     if study != panel():
@@ -159,8 +199,8 @@ def trial() -> tuple[Row, Row]:
     ranked = candidates(comparisons("internal_plan"), groups["qualifying"], groups["anchors"], calibration())
     ranked["panel"] = digest(PANEL)
     # The original call and destination references remain descriptive when they fail the threshold.
-    writing = compose(study["cases"], groups["examined"], ranked["tested"], groups["threshold_controls"])
-    return ranked, writing
+    observed = [r["elapsed"] for _, d in runs("advice") for r in d.get("batches", [])]
+    return resources(study, ranked, read(DATA / "runs.json")["runs"], observed)
 
 
 if __name__ == "__main__":

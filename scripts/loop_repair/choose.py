@@ -72,8 +72,8 @@ def candidates(rows: Iterable[Row], qualifying: list[str], fallback: list[str], 
         summary.append(counts(setting, data, certified))
     ranked = sorted(summary, key=order)
     main = ranked[0]
-    # If a multisite candidate was first, always challenge it with a smaller
-    # single-visit transfer. Use only one-component settings of minimum size.
+    # Propose a smaller single-visit challenge. The predeclared runner rule
+    # can omit an additional uncalibrated challenge from written testing.
     other = next((r for r in ranked if r["cost"] == [1, 1, 1, 1]), None)
     test = [main]
     if other and other["setting"] != main["setting"]:

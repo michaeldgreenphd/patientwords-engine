@@ -62,9 +62,19 @@ def test_runtime_guard(monkeypatch, tmp_path) -> None:
         runtime()
 
 
-def test_reservations() -> None:
+@pytest.fixture
+def empty_ledger(monkeypatch):
+    """The audit can run even after there is too little budget to reserve a new job."""
+    from . import request
+
+    ledger = dict(status="exploratory", runs=[])
+    monkeypatch.setattr(request, "read", lambda path: ledger if path == DATA / "runs.json" else read(path))
+    return ledger
+
+
+def test_reservations(empty_ledger) -> None:
     request = make("probe", 12, "synthetic-test")
-    ledger = read(DATA / "runs.json")
+    ledger = empty_ledger
     assert validate(request, ledger) == ("probe", 12)
     for edit in ({"minutes": True}, {"minutes": 13}, {"minutes": 0}, {"url": "anything"}, {"operation": "other"},
                  {"nonce": "a\nx"}, {"pins": {}}, {"accounted": "other"}):
@@ -111,7 +121,7 @@ def test_refused_readout_cannot_be_requested() -> None:
         make("depth", 10, "synthetic-test")
 
 
-def test_parking_dispatches_neither_model_step() -> None:
+def test_parking_dispatches_neither_model_step(empty_ledger) -> None:
     row = make("park", 4, "synthetic-guard-test")
     assert "work.json" not in row["pins"]
     jobs = yaml.safe_load(WORKFLOW.read_text())["jobs"]

@@ -8,6 +8,35 @@ from .clinical import anchors
 from .study import extend, pick, resolve
 
 
+def test_resource_rule_uses_no_writing_results_or_later_minutes() -> None:
+    from .request import BUDGET, CHECK, LIMITS, PR_RESERVE
+    from .study import resources
+
+    bank = unpack()
+    groups = dict(examined=anchors(bank), threshold_controls=[])
+    study = resolve(bank, groups, {})
+    first, small = "both.5.0.phrase.forward", "active.11.3.phrase.forward"
+    rank = dict(tested=[first, small], candidates=[
+        dict(setting=first, calibrated=True), dict(setting=small, calibrated=False)])
+    high, full = resources(study, rank, [], [60, 120])
+    assert high["tested"] == full["selected"] == [first, small]
+    detail = high["runner_projection"]
+    assert detail["mean_seconds"] == 90 and detail["screen_batches"] == 2
+    available = BUDGET - CHECK - LIMITS["park"] - PR_RESERVE
+    assert detail["available"] == available
+    cost = detail["estimates"][-1]["total"]
+    fees = [dict(operation="lens", minutes=available-cost)]
+    assert resources(study, rank, fees, [90])[1]["selected"] == [first, small]
+    fees[0]["minutes"] += 1
+    chosen, plan = resources(study, rank, fees, [90])
+    assert chosen["tested"] == plan["selected"] == [first]
+    assert chosen["runner_projection"]["held_out_for_cost"] == [small]
+    fees.extend([dict(operation="written", minutes=10), dict(operation="park", minutes=1)])
+    assert (chosen, plan) == resources(study, rank, fees, [90])
+    rank["candidates"][1]["calibrated"] = True
+    assert resources(study, rank, fees, [90])[1]["selected"] == [first, small]
+
+
 def test_primary_and_fallback_denominators() -> None:
     m = dict(x=dict(dangerous=True, restricted=True, meets=True), y=dict(dangerous=True, restricted=None, meets=True),
              z=dict(dangerous=None, restricted=None, meets=False))

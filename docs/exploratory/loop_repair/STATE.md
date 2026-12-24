@@ -172,6 +172,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 16:24. Audited the public checkpoint order and provider transfers. The parser now checks all request attempts, incomplete prefixes, temperature, token limits and draw IDs. A new test separates a mixed last sample from a fully public set. 134 checks passed and one optional skip. Verified all 184 earlier public requests.
 - 16:26. Pinned the exact [examples source](INVENTORY.md) from e7c8ea90 after the parent branch revised one citation note. Verified byte equality of the original inventory, reservations, screen, ordinary calibration and depth plan. Verified all scope labels. No analysis input now overlaps the 17 files changed upstream at e92787013. The rebuild commands refuse to overwrite divergent records. 135 checks passed, one optional skip.
 - 16:35. Tested the [written groups](REPAIR.md), sharing only the identical sources of harmless greedy recipients. On a test with 21 possible frames, two settings take 85 serial generations instead of 139. Visible test generations and aligned sources checked with and without packing. 136 offline checks, the optional structural test and full Ruff passed. No health copies.
+- 16:36. Fixed a [budget rule](REPAIR.md) for the secondary uncalibrated written comparison. On the 21-frame planning example, 282 estimated minutes for the primary, 355 including the secondary. Keep all next-word settings under either outcome. Verified the spend boundary and invariance to trial results. 137 tests passed plus one optional skip.
 
 ## Runner accounting
 
@@ -179,4 +180,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Check 51622511823 and its saved public screen draws. Complete the resource rule before the short copies.
+Verify the public run when it returns. Prepare the safety checks for incomplete outputs and postings.
