@@ -67,6 +67,21 @@ itself cannot be repeated word for word, because the readers are language models
 | `job2-b5` | 46 of `job2-a5` | Claude Haiku 5.5 | 16:25 |
 | `job5-b2` | 387 of the 393 of `job5-a2` | Claude Haiku 5.5 | 16:26 to 16:32 |
 | `job2-c5`, `job5-c2` | the 19 and the 142 on which the two differ | Claude Opus 5.6 | 16:37 to 16:40 |
+| `new-need-a`, `new-need-b` | the care that each of the 160 new messages needs (stated and denied signs) | Claude Sonnet 5.6, medium effort; Claude Haiku 5.5 | 16:57 |
+| `job4-a3` | 1,083 replies: replies of the first stage that came late (neutral sentence, Inkling's thinking and dictionary replies) | Claude Sonnet 5.6, medium effort | 17:17 to 17:20 |
+| `job4b-a1`, `job4b-a2`, `new-a1`, `job4-a4` | 3,221, 1,290, 3,990, 443 replies: new replies with the chosen fixes (draws 3 to 7), the check on 160 new messages, late replies | Claude Sonnet 5.6, medium effort | 18:06 to 18:19 |
+| `new-b1`, `job4b-b1`, `job4-b4` | 1,272, 980, 68 replies: second reading of a part of these | Claude Haiku 5.5 | 18:21 to 18:28 |
+| `new-c1`, `job4b-c1`, `job4-c3` | 691, 314, 122 replies: every reply on which the two differ | Claude Opus 5.6 | 18:29 to 18:32 |
+| `new-a2`, `room-a1`, `open-a2` | 810, 1,240, 730 replies: the check, prompts that leave room for "not there", beginnings of a reply | Claude Sonnet 5.6, medium effort | 19:00 to 19:05 |
+| `open-a1`, `there-need-a`, `there-need-b`, `new-b2`, `room-b1`, `open-b2` | 1,989, 509, 434, 283 replies: beginnings of a reply; the care that the 60 new entries need, two readers; second reading | Claude Sonnet 5.6, medium effort; Claude Haiku 5.5 | 19:46 to 19:58 |
+| `new-a3`, `there-need-a2`, `there-need-b2`, `open-a3` | 2,880, 706 replies: the check, corrected new entries, beginnings of a reply | Claude Sonnet 5.6, medium effort | 20:05 to 20:12 |
+| `open-b1`, `new-b3`, `new-c2`, `room-c1`, `new-a4` | 416, 939, 218, 86, 1,440 replies: second and third reading, the check | Claude Haiku 5.5; Claude Opus 5.6; Claude Sonnet 5.6, medium effort | 20:11 to 20:20 |
+| `room-a2`, `new-a5`, `open-b3`, `new-b4`, `job4b-a3` | 911, 943, 77, 375, 1,720 replies: the rest of these decks | Claude Sonnet 5.6, medium effort; Claude Haiku 5.5 | 20:24 to 20:32 |
+| `room-b2`, `new-b5`, `job4b-b2`, `open-c1`, `new-c3` | 236, 306, 451, 295, 335 replies: second and third reading | Claude Haiku 5.5; Claude Opus 5.6 | 20:33 to 20:39 |
+| `new-c4`, `job4b-c2`, `room-c2` | 297, 99, 93 replies: every reply on which the two differ | Claude Opus 5.6 | 20:49 to 20:54 |
+| `there-a1` | 3,192 replies: 3,192 replies to the 60 new entries and to prompts without a signal | Claude Sonnet 5.6, medium effort | 20:59 to 21:12 |
+| `there-b1` | 872 replies: 872 of these: a quarter, and every close case | Claude Haiku 5.5 | 21:06 to 21:14 |
+| `there-c1`, `there-c2` | 402, 2 replies: the 404 on which the two differ | Claude Opus 5.6 | 21:12 to 21:16 |
 
 Two kinds of material were also written and checked by agents who saw no result:
 
