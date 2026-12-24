@@ -34,3 +34,13 @@ Exploratory study on branch `claude/everyday-danger-repair`. Times are UTC, take
     be read again but not made again word for word.
 14. 05:30. Two or three requests run side by side at most, and a job stops after about 35 minutes, so that Codex can
     use the same account.
+15. 06:42. Two readers, not three, read every everyday and medical reply, and a third reads those on which they differ (SCORING.md,
+    Changes). The first text of the reading task was tried on 60 replies, made more exact, and tried on 60 others (READING.md).
+16. 07:18. **The replies of the first two runs are not used.** Both runs ended before all replies were written. Replies are written in
+    stages, and the unfinished ones were thrown away. Long replies were lost more often than short ones, so what is left is not a
+    fair sample (Inkling: 1,081 of about 1,890 replies kept, 158 tokens on average, against 287 in the access check). Unfinished
+    replies are now saved and go on in the next run, and all replies are written again. No reader had seen a counted reply, and no
+    result had been worked out from them. The files stay in `raw/`; the code skips them (`UNUSED` in `replies.py`).
+17. 07:18. NDIF allows 120 minutes of model time in 60 minutes and counts only Inkling (the second run used 73 of them in 26 minutes;
+    the first run, with the two small models only, used none). From now on at most two requests to Inkling run side by side, so
+    that Codex, which uses the same account, always finds time left.

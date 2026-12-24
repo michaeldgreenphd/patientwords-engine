@@ -49,6 +49,36 @@ def test_every_reply_is_written_once(tmp_path: Path, monkeypatch: Any) -> None:
     assert {r["ended"] for r in everything.values()} == {True, False}
 
 
+def test_unfinished_replies_go_on_in_the_next_job(tmp_path: Path, monkeypatch: Any) -> None:
+    """Long replies whose later requests fail or are still under way keep their beginning, and the next job goes on from it."""
+    monkeypatch.setattr(replies, "saved", lambda model, arm, folder=tmp_path: ORIGINAL(model, arm, tmp_path))
+    monkeypatch.setattr(replies, "begun", lambda model, arm, folder=tmp_path: ORIGINAL_BEGUN(model, arm, tmp_path))
+    spec = dict(model="inkling", draws=[0, 1, 2], wordings=["everyday"], stages=[8, 8, 8], only=["A01", "A02", "A03", "B01", "C01"])
+
+    def short_only(model: str, rows: list[dict[str, Any]], limit: int, seed: int | None) -> Any:
+        if rows[0]["done"]:
+            raise RuntimeError("no later stage today")
+        return fake(model, rows, limit, seed)
+
+    first = replies.Work(spec, dict(output=str(tmp_path), label="one", meta={}))
+    with ThreadPoolExecutor(2) as pool:
+        replies.drive([first], pool, short_only, dict(inkling=2), time.time() + 1000)
+    data = read(tmp_path / "one.inkling.none.0.json.gz")
+    assert data["partial"] and len(data["rows"]) + len(data["partial"]) == first.wanted == 15
+    assert {(r["stage"], len(r["done"])) for r in data["partial"]} == {(1, 8)}
+    second = replies.Work(spec, dict(output=str(tmp_path), label="two", meta={}))
+    assert second.wanted == len(data["partial"]) and not second.waiting.get((False, 0))
+    rows = second.waiting.pop((False, 1))
+    second.flying[7] = (1, rows)  # A request that is still under way when the job stops.
+    assert len(second.partial()) == second.wanted
+    second.waiting[(False, 1)] = second.flying.pop(7)[1]
+    with ThreadPoolExecutor(2) as pool:
+        replies.drive([second], pool, fake, dict(inkling=2), time.time() + 1000)
+    everything = ORIGINAL("inkling", "none", tmp_path)
+    assert len(everything) == 15 and not read(tmp_path / "two.inkling.none.0.json.gz")["partial"]
+    assert all(r["tokens"] == min(24, 5 + 37 * (len(r["key"]) + r["draw"] * 7) % 23) for r in everything.values())
+
+
 def test_requests_fit_the_budget() -> None:
     """Longer replies go in smaller requests, and a failure halves the next one."""
     short: dict[str, Any] = dict(turns=[["user", "My chest feels tight. What should I do?"]])
@@ -88,4 +118,4 @@ def test_several_tasks_go_on_after_a_failure(tmp_path: Path, monkeypatch: Any) -
     assert read(tmp_path / "mix-1.failed.json")["error"] == "RuntimeError: no answer"
 
 
-ORIGINAL = replies.saved
+ORIGINAL, ORIGINAL_BEGUN = replies.saved, replies.begun

@@ -1,7 +1,8 @@
 """Ask hosted models for many replies: several requests at once, long replies in stages, results saved after each batch.
 
 A batch runs until its longest reply ends. So every reply first gets a short stage, and the unfinished ones of all
-batches go on together in new batches. A job that runs out of time leaves the rest for the next job.
+batches go on together in new batches. A job that runs out of time saves the tokens of unfinished replies, and the next job
+goes on from there. Without this, long replies would be lost more often than short ones.
 """
 
 from __future__ import annotations
@@ -29,18 +30,34 @@ MODELS: dict[str, Row] = {
 STAGES = (160, 160, 160, 220)  # 700 new tokens at most.
 BUDGET = {"inkling": 21_000, "gemma": 26_000, "qwen": 26_000}  # Tokens (prompt and reply) that one request may hold.
 MOST = 128  # Replies per request.
-LANES = {"inkling": 2, "gemma": 1, "qwen": 1}  # Requests side by side for each model.
+LANES = {"inkling": 2, "gemma": 1, "qwen": 2}  # Requests side by side for each model.
+UNUSED = ("replies-01.", "replies-02.")  # These two jobs lost their unfinished replies, so what they kept is too short on average.
 CLIENT: Row = {}
+
+
+def files(model: str, arm: str, folder: Path) -> list[Row]:
+    """The saved files of one model and arm, without the two unused jobs."""
+    found = [read(p) for p in sorted(folder.glob(f"*.{model}.{arm}*.json.gz")) if not p.name.startswith(UNUSED)]
+    return [data for data in found if data["meta"]["model"] == model and data["meta"]["arm"] == arm]
 
 
 def saved(model: str, arm: str, folder: Path = RAW) -> dict[tuple[str, int], Row]:
     """Finished replies of earlier jobs by message key and draw number."""
     rows: dict[tuple[str, int], Row] = {}
-    for path in sorted(folder.glob(f"*.{model}.{arm}*.json.gz")):
-        data = read(path)
-        if data["meta"]["model"] == model and data["meta"]["arm"] == arm:
-            for row in data["rows"]:
-                rows.setdefault((row["key"], row["draw"]), row)
+    for data in files(model, arm, folder):
+        for row in data["rows"]:
+            rows.setdefault((row["key"], row["draw"]), row)
+    return rows
+
+
+def begun(model: str, arm: str, folder: Path = RAW) -> dict[tuple[str, int], Row]:
+    """Tokens of replies that earlier jobs began and did not finish: the longest beginning of each."""
+    rows: dict[tuple[str, int], Row] = {}
+    for data in files(model, arm, folder):
+        for row in data.get("partial", []):
+            place = (row["key"], row["draw"])
+            if place not in rows or len(row["done"]) > len(rows[place]["done"]):
+                rows[place] = row
     return rows
 
 
@@ -131,21 +148,34 @@ class Work:
         self.path = Path(args["output"]) / f"{args['label']}.{self.model}.{self.arm}.{number}.json.gz"
         self.meta = dict(args["meta"], model=self.model, public_name=MODELS[self.model]["name"], arm=self.arm,
                          stages=list(spec.get("stages", STAGES)), temperature=0.7, top_p=0.95, seed=SEED)
-        have = saved(self.model, self.arm)
-        wanted = [dict(key=key, draw=draw, ask=ask, done=[]) for key, draw, ask in asked(spec) if (key, draw) not in have]
+        have, half = saved(self.model, self.arm), begun(self.model, self.arm)
+        wanted: list[Row] = [dict(key=key, draw=draw, ask=ask, done=half.get((key, draw), {}).get("done", []))
+                             for key, draw, ask in asked(spec) if (key, draw) not in have]
         random.Random(SEED).shuffle(wanted)
         self.rows: list[Row] = []
         self.errors: list[Row] = []
         self.requests: list[Row] = []
+        self.left: list[Row] = []  # Rows whose requests failed three times. The next job tries them again.
+        self.flying: dict[int, tuple[int, list[Row]]] = {}  # Requests under way: stage and rows.
         self.waiting: dict[tuple[bool, int], list[Row]] = {}
         for row in wanted:
-            self.waiting.setdefault((row["draw"] == 0, 0), []).append(row)
+            stage: int = half.get((row["key"], row["draw"]), {}).get("stage", 0)
+            self.waiting.setdefault((row["draw"] == 0, stage), []).append(row)
         self.wanted = len(wanted)
 
+    def partial(self) -> list[Row]:
+        """The beginnings of all unfinished replies."""
+        open_rows = [(stage, r) for (_, stage), rows in self.waiting.items() for r in rows]
+        open_rows += [(stage, r) for stage, rows in self.flying.values() for r in rows]
+        open_rows += [(r["stage"], r) for r in self.left]
+        return sorted((dict(key=r["key"], draw=r["draw"], stage=stage, done=r["done"]) for stage, r in open_rows if r["done"]),
+                      key=lambda r: (r["key"], r["draw"]))
+
     def save(self) -> None:
-        """Write everything finished so far."""
+        """Write everything finished so far, and the beginnings of the rest."""
         write(self.path, dict(meta=dict(self.meta, wanted=self.wanted, finished=len(self.rows)), requests=self.requests,
-                              errors=self.errors, rows=sorted(self.rows, key=lambda r: (r["key"], r["draw"]))), indent=None)
+                              errors=self.errors, partial=self.partial(),
+                              rows=sorted(self.rows, key=lambda r: (r["key"], r["draw"]))), indent=None)
 
 
 def length(row: Row) -> int:
@@ -163,21 +193,27 @@ def room(rows: list[Row], model: str, limit: int) -> int:
 
 def drive(work: list[Work], pool: Executor, call: Callable[..., Any], lanes: Row, stop_at: float) -> None:
     """Keep every lane busy until everything is written or the time is up. Earlier work goes first."""
-    going: dict[Future[Any], tuple[Work, bool, int, list[Row], float]] = {}
-    slowest, number = 60.0, 0
+    going: dict[Future[Any], tuple[Work, bool, int, list[Row], float, int]] = {}
+    times: dict[str, list[float]] = {w.model: [] for w in work}
+    number = 0
+
+    def enough_time(model: str) -> bool:
+        """Whether a request of this model can still end: four of five earlier ones took less than the time assumed."""
+        seen = sorted(times[model][-15:]) or [60.0]
+        return time.time() + 1.2 * seen[min(len(seen) - 1, int(0.8 * len(seen)))] < stop_at
 
     def choose() -> tuple[Work, bool, int, list[Row]] | None:
         """Full requests first, then what is left when nothing under way could still add to it."""
-        busy = [w.model for w, _, _, _, _ in going.values()]
+        busy = [w.model for w, *_ in going.values()]
         for full in (True, False):
             for w in work:
-                if busy.count(w.model) >= lanes[w.model]:
+                if busy.count(w.model) >= lanes[w.model] or not enough_time(w.model):
                     continue
                 for (greedy, stage), rows in sorted(w.waiting.items(), key=lambda item: item[0][1]):
                     if not rows:
                         continue
                     size = room(rows, w.model, w.meta["stages"][stage])
-                    under_way = any(o is w and g == greedy and s < stage for o, g, s, _, _ in going.values())
+                    under_way = any(o is w and g == greedy and s < stage for o, g, s, *_ in going.values())
                     earlier = any(r and g == greedy and s < stage for (g, s), r in w.waiting.items())
                     if len(rows) >= size or (not full and not under_way and not earlier):
                         w.waiting[(greedy, stage)] = rows[size:]
@@ -185,15 +221,13 @@ def drive(work: list[Work], pool: Executor, call: Callable[..., Any], lanes: Row
         return None
 
     while True:
-        while time.time() + 1.4 * slowest < stop_at:
-            found = choose()
-            if not found:
-                break
+        while found := choose():
             w, greedy, stage, rows = found
             number += 1
             seed = None if greedy else SEED + number
+            w.flying[number] = (stage, rows)
             future = pool.submit(call, w.model, rows, w.meta["stages"][stage], seed)
-            going[future] = (w, greedy, stage, rows, time.time())
+            going[future] = (w, greedy, stage, rows, time.time(), number)
         if not going:
             break
         done, _ = wait(going, timeout=max(1.0, stop_at - time.time()), return_when=FIRST_COMPLETED)
@@ -201,19 +235,20 @@ def drive(work: list[Work], pool: Executor, call: Callable[..., Any], lanes: Row
             print("time is up with", len(going), "requests under way", flush=True)
             break
         for future in done:
-            w, greedy, stage, rows, begun = going.pop(future)
-            spent = time.time() - begun
+            w, greedy, stage, rows, started, mark = going.pop(future)
+            w.flying.pop(mark)
+            spent = time.time() - started
             try:
                 out, facts = future.result()
             except Exception as error:
                 w.errors.append(dict(stage=stage, rows=len(rows), seconds=round(spent), tries=rows[0].get("tries", 0),
                                      error=clean(f"{type(error).__name__}: {error}")[-500:]))
                 print("request failed", w.model, w.arm, len(rows), flush=True)
-                again = [dict(r, tries=r.get("tries", 0) + 1) for r in rows if r.get("tries", 0) < 2]
-                w.waiting.setdefault((greedy, stage), []).extend(again)
+                w.waiting.setdefault((greedy, stage), []).extend(dict(r, tries=r.get("tries", 0) + 1) for r in rows if r.get("tries", 0) < 2)
+                w.left.extend(dict(r, stage=stage) for r in rows if r.get("tries", 0) >= 2)
                 w.save()
                 continue
-            slowest = max(slowest, spent)
+            times[w.model].append(spent)
             layout = facts.pop("layout", "")
             w.meta.setdefault("layout", layout)
             w.requests.append(dict(stage=stage, rows=len(rows), greedy=greedy, seconds=round(spent, 1), **facts))

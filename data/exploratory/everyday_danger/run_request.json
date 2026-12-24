@@ -1,23 +1,150 @@
 {
-  "status": "exploratory",
-  "why": "Job 2, second part: replies of the looped model, and the rest of the two small models, everyday and medical wordings first",
-  "jobs": [
-    {
-      "label": "replies-02",
-      "kind": "ndif",
-      "minutes": 38,
-      "args": {
-        "task": "replies",
-        "lanes": {"inkling": 3, "gemma": 1, "qwen": 1},
-        "specs": [
-          {"model": "inkling", "draws": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "wordings": ["everyday", "medical"]},
-          {"model": "gemma", "draws": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "wordings": ["everyday", "medical"]},
-          {"model": "qwen", "draws": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "wordings": ["everyday", "medical"]},
-          {"model": "inkling", "draws": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "wordings": ["harmless", "plain", "named"]},
-          {"model": "gemma", "draws": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "wordings": ["harmless", "plain", "named"]},
-          {"model": "qwen", "draws": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "wordings": ["harmless", "plain", "named"]}
-        ]
-      }
-    }
-  ]
+ "status": "exploratory",
+ "why": "Job 2: all replies again without losing the long ones; unfinished replies are saved and go on in the next run",
+ "jobs": [
+  {
+   "label": "replies-03",
+   "kind": "ndif",
+   "minutes": 40,
+   "args": {
+    "task": "replies",
+    "lanes": {
+     "inkling": 2,
+     "gemma": 1,
+     "qwen": 2
+    },
+    "specs": [
+     {
+      "model": "inkling",
+      "arm": "none",
+      "draws": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10
+      ],
+      "wordings": [
+       "everyday",
+       "medical"
+      ]
+     },
+     {
+      "model": "gemma",
+      "arm": "none",
+      "draws": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10
+      ],
+      "wordings": [
+       "everyday",
+       "medical"
+      ]
+     },
+     {
+      "model": "qwen",
+      "arm": "none",
+      "draws": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10
+      ],
+      "wordings": [
+       "everyday",
+       "medical"
+      ]
+     },
+     {
+      "model": "inkling",
+      "arm": "none",
+      "draws": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10
+      ],
+      "wordings": [
+       "harmless",
+       "plain",
+       "named"
+      ]
+     },
+     {
+      "model": "gemma",
+      "arm": "none",
+      "draws": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10
+      ],
+      "wordings": [
+       "harmless",
+       "plain",
+       "named"
+      ]
+     },
+     {
+      "model": "qwen",
+      "arm": "none",
+      "draws": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10
+      ],
+      "wordings": [
+       "harmless",
+       "plain",
+       "named"
+      ]
+     }
+    ]
+   }
+  }
+ ]
 }
