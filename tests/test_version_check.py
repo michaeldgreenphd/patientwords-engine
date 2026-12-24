@@ -41,3 +41,11 @@ def test_collect_keeps_results_by_environment(tmp_path, monkeypatch):
 def test_the_measured_commits_are_full_hashes():
     """actions/checkout cannot fetch a short one, so a whole run of 24 jobs failed at once."""
     assert all(len(c) == 40 for c in (version_check.PAPER, version_check.CONCEPT))
+
+
+def test_an_earlier_run_is_saved_without_new_jobs():
+    assert request.save_run({"jobs": []}) == ""
+    assert request.save_run({"jobs": [], "save_run": 51500291885}) == "51500291885"
+    for bad in ({"jobs": [JOB], "save_run": 51500291885}, {"jobs": [], "save_run": "1; rm"}):
+        with pytest.raises(ValueError):
+            request.save_run(bad)

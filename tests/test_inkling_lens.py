@@ -27,19 +27,31 @@ def test_a_plan_refuses_repeated_names():
 
 
 def test_an_unfinished_line_is_not_saved(tmp_path, monkeypatch):
-    import gzip
-
     monkeypatch.setattr(save, "RAW", tmp_path / "raw")
-    (tmp_path / "x.jsonl").write_text(json.dumps({"id": 1}) + "\n" + '{"id": 2, "ans', encoding="utf-8")
+    (tmp_path / "x.jsonl").write_text(json.dumps({"id": 1, "status": 200}) + "\n" + '{"id": 2, "ans', encoding="utf-8")
     save.main(tmp_path)
-    assert gzip.decompress((tmp_path / "raw/x.jsonl.gz").read_bytes()).decode().splitlines() == ['{"id": 1}']
+    assert gzip.decompress((tmp_path / "raw/x.jsonl.gz").read_bytes()).decode().splitlines() == ['{"id": 1, "status": 200}']
 
 
 def test_a_line_separator_inside_an_answer_does_not_split_the_row(tmp_path, monkeypatch):
     """splitlines() cut such rows in two and dropped the first half (first study run, 2026-12-24)."""
     monkeypatch.setattr(save, "RAW", tmp_path / "raw")
-    rows = [dict(id="a", text="x\u2028y\x85}"), dict(id="b", text="z")]
+    rows = [dict(id="a", status=200, text="x\u2028y\x85}"), dict(id="b", status=200, text="z")]
     (tmp_path / "core.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
     save.main(tmp_path)
     kept = gzip.decompress((tmp_path / "raw/core.jsonl.gz").read_bytes()).decode("utf-8").rstrip("\n").split("\n")
     assert [json.loads(line) for line in kept] == rows
+
+
+def test_a_second_run_adds_to_the_archive_and_an_error_never_replaces_an_answer(tmp_path, monkeypatch):
+    monkeypatch.setattr(save, "RAW", tmp_path / "raw")
+
+    def land(*rows):
+        (tmp_path / "core.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows) + '{"id": "cut', encoding="utf-8")
+        save.main(tmp_path)
+        text = gzip.decompress((tmp_path / "raw/core.jsonl.gz").read_bytes()).decode("utf-8")
+        return {r["id"]: r for r in map(json.loads, text.split("\n")[:-1])}
+
+    land(dict(id="a", status=200, n=1), dict(id="b", status=500), dict(id="c", status=200, n=1))
+    got = land(dict(id="a", status=500), dict(id="b", status=200, n=2), dict(id="d", status=200, n=2))
+    assert {k: (v["status"], v.get("n")) for k, v in got.items()} == {"a": (200, 1), "b": (200, 2), "c": (200, 1), "d": (200, 2)}

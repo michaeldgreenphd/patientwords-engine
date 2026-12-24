@@ -39,10 +39,19 @@ def matrix(config: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
+def save_run(config: dict[str, Any]) -> str:
+    """An earlier run of this workflow whose artifacts are to be saved, because its own save failed."""
+    run = str(config.get("save_run", ""))
+    if run and (config["jobs"] or not re.fullmatch(r"[0-9]{8,15}", run)):
+        raise ValueError("save_run takes one run number and no jobs")
+    return run
+
+
 if __name__ == "__main__":
     if os.environ.get("GITHUB_REF_NAME") != BRANCH or os.environ.get("GITHUB_RUN_ATTEMPT") != "1":
         raise SystemExit("Expected a first attempt on the exploratory branch")
-    rows = matrix(json.loads(REQUEST.read_text(encoding="utf-8")))
+    config = json.loads(REQUEST.read_text(encoding="utf-8"))
+    rows = matrix(config)
     with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as stream:
-        stream.write(f"matrix={json.dumps(rows)}\ncount={len(rows)}\n")
+        stream.write(f"matrix={json.dumps(rows)}\ncount={len(rows)}\nsave_run={save_run(config)}\n")
     print(len(rows), "jobs,", sum(r["minutes"] for r in rows), "minutes reserved")

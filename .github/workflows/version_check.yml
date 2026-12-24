@@ -29,6 +29,7 @@ jobs:
     outputs:
       matrix: ${{ steps.read.outputs.matrix }}
       count: ${{ steps.read.outputs.count }}
+      save_run: ${{ steps.read.outputs.save_run }}
       paper: ${{ steps.commits.outputs.paper }}
       concept: ${{ steps.commits.outputs.concept }}
     steps:
@@ -133,15 +134,17 @@ jobs:
           retention-days: 30
 
   collect:
-    if: ${{ !github.event.created && github.run_attempt == 1 && always() && needs.plan.result == 'success' && needs.plan.outputs.count != '0' }}
+    if: ${{ !github.event.created && github.run_attempt == 1 && always() && needs.plan.result == 'success' && (needs.plan.outputs.count != '0' || needs.plan.outputs.save_run != '') }}
     needs: [plan, measure]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
+      actions: read  # to read the artifacts of an earlier run
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          ref: ${{ github.ref_name }}  # the tip: another run may have saved since this one started
           fetch-depth: 0
           filter: blob:none
           sparse-checkout: |
@@ -150,6 +153,8 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           path: ${{ runner.temp }}/results
+          run-id: ${{ needs.plan.outputs.save_run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Save the results on this branch
         env:
           BRANCH: ${{ github.ref_name }}

@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from . import DATA, RAW, place
+from . import DATA, RAW, build, place
 from .build import ALL, SIDES, Bank
 
 Row = dict[str, Any]
@@ -194,6 +194,12 @@ def shared(rows: dict[str, Row], name: str, example: Row) -> Row:
     return out
 
 
+def missing(bank: Bank, plans: dict[str, dict[str, Row]]) -> dict[str, list[str]]:
+    """Requests of each plan that have no answer yet: not sent, or refused. They are not negative results."""
+    made = dict(core=build.core, next=build.next_words, features=build.features)
+    return {name: [i["id"] for i in made[name](bank)["items"] if plans[name].get(i["id"], {}).get("status") != 200] for name in plans}
+
+
 def main(checkout: Path) -> None:
     bank, core, more = Bank(checkout), answers("core"), answers("next")
     fired = answers("features")
@@ -213,10 +219,12 @@ def main(checkout: Path) -> None:
             if head == name and tail not in SIDES and value["status"] == 200:
                 row.setdefault("other_sentences", {})[tail] = sentence(value, example, None, {})
         results[name] = row
+    absent = missing(bank, dict(core=core, next=more, features=fired))
     errors = {k: [v["status"], v.get("error")] for k, v in {**core, **more}.items() if v["status"] != 200}
-    (DATA / "results.json").write_text(json.dumps(dict(status="exploratory", errors=errors, pieces=pieces, examples=results), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (DATA / "results.json").write_text(json.dumps(dict(status="exploratory", errors=errors, not_answered=absent, pieces=pieces, examples=results), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("not answered yet:", {k: len(v) for k, v in absent.items()})
     for name, r in results.items():
-        print(name, r["kind"], "keeps" if r.get("keeps_the_change") else "does not keep",
+        print(name, r["kind"], {True: "keeps", False: "does not keep", None: "incomplete"}[r.get("keeps_the_change")],
               {s: (v["leading"], v["kind"], v["care_at_least"], v["other_at_least"]) for s, v in r["sentences"].items()},
               {k: v["visit"] for k, v in r.get("parting", {}).items()})
 
