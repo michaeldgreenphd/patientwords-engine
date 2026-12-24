@@ -54,4 +54,4 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 
 ## Jobs and next action
 
-2,005 of 3,000 minutes used, no active run. Next park the empty request, then record all 40 model-made readings and verify the release.
+Empty request pushed. 2,005 of 3,000 minutes settled, at most four pending for planning. Next record the final run and confirm measurement skipped, then finish the separate optional reading and full checks.
