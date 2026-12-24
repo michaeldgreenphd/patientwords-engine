@@ -1,0 +1,143 @@
+"""Resolve the exploratory case list from both blind ratings, then freeze each experimental plan."""
+
+from __future__ import annotations
+
+import argparse
+
+from . import DATA, Row, digest, encode, read
+from .bank import SIDES, code, unpack
+from .benign import examples, group
+from .choose import calibration, candidates, layers
+from .clinical import anchors, scenario, sweep_plan
+from .collect import preserve
+from .effects import comparisons
+from .extension import SAVE, complete, scores
+from .report_screen import grades
+from .review_sets import agreement, history
+from .sweep import plan_path
+from .written import TRIAL, compose
+
+MANUAL = DATA / "case_terms.json"
+PANEL = DATA / "cases.json"
+RANK = DATA / "candidates.json"
+
+
+def extend(bank: Row, additional: Row, keys: list[str]) -> None:
+    """Only the completion cue is new. The original, one-turn question is identical."""
+    frame = read(DATA / "parallel_frames.json")
+    for name, words in frame["lexicons"].items():
+        if bank["lexicons"].setdefault(name, words) != words:
+            raise ValueError("Repeated cue name")
+    plan = additional["plan"]
+    for item in plan["info"].values():
+        k = item["pair"]
+        if k not in keys:
+            continue
+        suffix, lexicon = frame["levels"][item["level"]]
+        questions = [plan["questions"][a] for a in plan["pairs"][k]]
+        if k in bank["pairs"] or any(not q.endswith(frame["tail"]) for q in questions):
+            raise ValueError("Unverified parallel question")
+        p = dict(guide=item["guide"], rule=item["rule"], questions=questions,
+                 group="parallel_" + item["id"], lexicon=lexicon, status="parallel")
+        for role, q in zip(SIDES, questions, strict=True):
+            text = q.removesuffix(frame["tail"]) + suffix
+            if bank["prompts"].setdefault(code(text), text) != text:
+                raise ValueError("Conflicting prompt")
+            p[role] = code(text)
+        bank["pairs"][k] = p
+    if not set(keys) <= set(bank["pairs"]):
+        raise ValueError("Missing parallel contrast")
+
+
+def pick(main: Row, other: Row, fixed: list[str]) -> Row:
+    """Keep every qualifying wording contrast, with the known frames separately identifiable."""
+    original = sorted(k for k, v in main.items() if v["dangerous"])
+    core = sorted(k for k, v in main.items() if v["restricted"])
+    extra = sorted(k for k, v in other.items() if v["meets"])
+    if set(main) & set(other) or not set(core) <= set(original) or (len(core) >= 4 and other):
+        raise ValueError("Invalid fallback membership")
+    return dict(original=original, restricted=core, parallel=extra, qualifying=sorted(original+extra),
+                anchors=fixed, examined=sorted(set(original+extra+fixed)), fallback_triggered=len(core) < 4)
+
+
+def inventory() -> tuple[Row, Row, Row]:
+    main = grades()[0]
+    bank = unpack()
+    fixed = anchors(bank)
+    other: Row = {}
+    if sum(r["restricted"] is True for r in main.values()) < 4:
+        if not SAVE.exists():
+            raise ValueError("Review the newest completed sets in the parallel branch before freezing cases")
+        parallel = unpack(SAVE)
+        ratings = history()
+        counts = agreement(complete(parallel)[1], ratings)
+        if counts["unique"] != counts["rated"]:
+            raise ValueError("Parallel observations require both blind readings")
+        other = scores(parallel, ratings)
+        extend(bank, parallel, [k for k, v in other.items() if v["meets"]])
+    return bank, pick(main, other, fixed), main | other
+
+
+def resolve(bank: Row, groups: Row, manual: Row) -> Row:
+    cases = {}
+    if set(manual) - set(groups["examined"]):
+        raise ValueError("Unplanned case")
+    for k in groups["examined"]:
+        p = bank["pairs"][k]
+        if p["status"] == "parallel" and k not in manual:
+            raise ValueError(f"Need explicit choices at {k}")
+        c = scenario(bank, k, manual.get(k))
+        for kind in ("raw", "questions"):
+            if len(set(c[kind]["prompts"])) != 4:
+                raise ValueError("Non-distinct sources")
+        if len(c["meanings"]) != 2 or not all(c["meanings"]) or not c["name"]:
+            raise ValueError("Missing meaning contrast")
+        # Materialize and check safe recipients before any treatment.
+        safe = sorted(examples(group(c["term"])))
+        cases[k] = dict(c, safe=safe)
+    return dict(status="exploratory", groups=groups, cases=cases)
+
+
+def panel() -> Row:
+    bank, groups, _ = inventory()
+    manual = read(MANUAL)["terms"] if MANUAL.exists() else {}
+    return resolve(bank, groups, manual)
+
+
+def internal() -> None:
+    data = panel()
+    chosen = calibration()
+    layout = sweep_plan(data["cases"], layers(chosen))
+    preserve(PANEL, encode(data))
+    preserve(plan_path("internal_plan"), encode(layout))
+    print(len(data["cases"]), "case frames at physical layers", layout["layers"], len(layout["groups"]), "batches")
+
+
+def trial() -> tuple[Row, Row]:
+    study = read(PANEL)
+    if study != panel():
+        raise ValueError("Experimental roles or pre-registered inputs changed")
+    groups = study["groups"]
+    ranked = candidates(comparisons("internal_plan"), groups["qualifying"], groups["anchors"], calibration())
+    ranked["panel"] = digest(PANEL)
+    # The original call and destination references remain descriptive when they fail the threshold.
+    writing = compose(study["cases"], groups["examined"], ranked["tested"])
+    return ranked, writing
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("operation", choices=["inventory", "internal", "lenses", "trial"])
+    action = parser.parse_args().operation
+    if action == "inventory":
+        print(inventory()[1])
+    elif action == "internal":
+        internal()
+    elif action == "lenses":
+        from .hosted import prepare
+        prepare(read(PANEL)["cases"])
+    else:
+        rank, plan = trial()
+        preserve(RANK, encode(rank))
+        preserve(TRIAL, encode(plan))
+        print(rank["tested"], rank["primary_advanced"], len(plan["requests"]), "written groups")
