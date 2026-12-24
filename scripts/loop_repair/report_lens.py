@@ -52,7 +52,9 @@ def agreement_window(votes: dict[str, list[bool]]) -> Row:
     return dict(first=first, phase=place(first)[0] if first is not None else None,
                 agreement=sorted(support[first] & support[first+1]) if first is not None else [],
                 first_by_lens={lens: first_twice(row) for lens, row in votes.items()},
-                windows=starts, end=sorted(support[-1]))
+                windows=starts, end=sorted(support[-1]),
+                within_phase=sorted({place(i)[0] for i in starts if place(i)[0] == place(i+1)[0]}),
+                crossing=[i for i in starts if place(i)[0] != place(i+1)[0]])
 
 
 def paired_display(series: list[Row]) -> list[Row]:

@@ -173,6 +173,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 16:26. Pinned the exact [examples source](INVENTORY.md) from e7c8ea90 after the parent branch revised one citation note. Verified byte equality of the original inventory, reservations, screen, ordinary calibration and depth plan. Verified all scope labels. No analysis input now overlaps the 17 files changed upstream at e92787013. The rebuild commands refuse to overwrite divergent records. 135 checks passed, one optional skip.
 - 16:35. Tested the [written groups](REPAIR.md), sharing only the identical sources of harmless greedy recipients. On a test with 21 possible frames, two settings take 85 serial generations instead of 139. Visible test generations and aligned sources checked with and without packing. 136 offline checks, the optional structural test and full Ruff passed. No health copies.
 - 16:36. Fixed a [budget rule](REPAIR.md) for the secondary uncalibrated written comparison. On the 21-frame planning example, 282 estimated minutes for the primary, 355 including the secondary. Keep all next-word settings under either outcome. Verified the spend boundary and invariance to trial results. 137 tests passed plus one optional skip.
+- 16:39. Fixed [pass and reverse checks](DATA.md) before any health copy. Flag windows crossing phase boundaries. Test the smaller advantage over the other emergency and all controls in paired directions. Checked ties, missing reverse observations, changed seeds, failed self, norm and timing checks. 138 checks passed with one optional skip.
 
 ## Runner accounting
 
@@ -180,4 +181,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Verify the public run when it returns. Prepare the safety checks for incomplete outputs and postings.
+Continue 51622511823. Audit missing written results and the staged report pipeline.

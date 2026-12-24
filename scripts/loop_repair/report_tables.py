@@ -65,6 +65,43 @@ def pathways(rows: list[Row]) -> Row:
                 nonrandom=sum(r["arm"] != "random" for r in extra), identical_nonrandom=deterministic)
 
 
+def reciprocity(rows: list[Row]) -> Row:
+    """Add a same-case, two-direction control comparison to each forward measurement."""
+    index = {(r["pair"], r["endpoint"], r["setting"]): r for r in rows}
+    if len(index) != len(rows):
+        raise ValueError("Repeated copy result")
+    counts = dict(paired=0, same_batch=0, measurable=0, both_directions=0, half_gap=0)
+    for r in rows:
+        if r["direction"] != "forward":
+            continue
+        other = r["setting"].removesuffix("forward")+"reverse"
+        back = index.get((r["pair"], r["endpoint"], other))
+        if not back or back["direction"] != "reverse":
+            raise ValueError("Missing reverse copy")
+        pair = [r, back]
+        same = all(r[c] == back[c] for c in ("run", "group", "seed", "gap"))
+        valid = same and all(
+            (x["gap"] or 0) > 0 and x["exact"] and x["random_error"] is not None and x["random_error"] <= 0.01
+            and all(x[a+"_route_valid"] is True or x["endpoint"] == "continuation" for a in ARMS)
+            and all(x[a+"_gain"] is not None for a in ARMS) for x in pair)
+        counts["paired"] += 1
+        counts["same_batch"] += int(same)
+        counts["measurable"] += int(valid)
+        margin = emergency = share = None
+        if valid:
+            share = min(x["donor_share"] for x in pair)
+            emergency = min(x["donor_gain"]-x["different_gain"] for x in pair)
+            margin = min(x["donor_gain"]-max(x[a+"_gain"] for a in ARMS[1:]) for x in pair)
+            counts["both_directions"] += int(margin > 1e-5)
+            counts["half_gap"] += int(margin > 1e-5 and share >= 0.5)
+        r.update(paired_reverse=other, paired_same_batch=same, paired_measurable=valid,
+                 paired_min_share=share, paired_margin_over_emergency=emergency, paired_margin_over_all=margin,
+                 paired_half_and_beats_all=(margin > 1e-5 and share >= 0.5) if valid else None)
+    if counts["paired"]*2 != len(rows):
+        raise ValueError("Unmatched directions")
+    return counts
+
+
 def summaries(rows: list[Row]) -> list[Row]:
     """Keep medians by pass and component separate for each pair, direction and endpoint."""
     result = []
@@ -97,6 +134,7 @@ def grid(name: str, screen: Row | None = None) -> tuple[Row, list[Row]]:
                      "Movement and approach arrays are residual-vector measurements in checkpoint order.")
     if name == "internal_plan":
         meta["by_pass"] = summaries(data)
+        meta["reciprocity"] = reciprocity(entries)
     return meta, entries
 
 

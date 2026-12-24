@@ -7,7 +7,7 @@ import pytest
 from .artifacts import csv_bytes
 from .effects import ARMS
 from .report_copy import copies
-from .report_tables import facts, identify, joined, pathways, series_rows, summaries
+from .report_tables import facts, identify, joined, pathways, reciprocity, series_rows, summaries
 from .trajectory import observed
 
 
@@ -70,3 +70,24 @@ def test_series_keep_hidden_and_displayed_zero_apart() -> None:
     assert row["bound_lead"] == [None] * 48
     with pytest.raises(ValueError):
         list(series_rows([dict(points=readings[1:])]))
+
+
+def test_reciprocity_requires_same_case_controls_and_direction_specific_gains() -> None:
+    def side(role: str) -> dict:
+        return dict(pair="a", endpoint="listed", setting="both.11.1.phrase."+role, direction=role,
+                    run=2, seed=9, group="g", exact=True, random_error=0.0, gap=2.0,
+                    **{a+"_route_valid": True for a in ARMS},
+                    donor_gain=1.0, donor_share=0.5, self_gain=0.0, unrelated_gain=-1,
+                    different_gain=0.5, random_gain=0.2)
+    a, b = side("forward"), side("reverse")
+    assert reciprocity([a, b])["half_gap"] == 1 and a["paired_half_and_beats_all"]
+    assert a["paired_min_share"] == a["paired_margin_over_emergency"] == 0.5
+    assert reciprocity([a, dict(b, different_gain=1.0)])["both_directions"] == 0
+    assert a["paired_half_and_beats_all"] is False
+    assert reciprocity([a, dict(b, random_gain=1.1)])["half_gap"] == 0
+    assert a["paired_margin_over_all"] < 0 < a["paired_margin_over_emergency"]
+    for change in (dict(exact=False), dict(seed=8), dict(random_error=0.02), dict(gap=0), dict(self_route_valid=False)):
+        assert reciprocity([a, dict(b, **change)])["measurable"] == 0
+        assert a["paired_half_and_beats_all"] is None
+    with pytest.raises(ValueError):
+        reciprocity([a])

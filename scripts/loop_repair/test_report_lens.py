@@ -54,6 +54,7 @@ def test_two_successive_majorities_can_disagree_on_the_lenses() -> None:
     result = agreement_window(votes)
     assert result["first"] == 17 and result["phase"] == "pass1"
     assert result["windows"] == [17] and result["agreement"] == ["a", "b"]
+    assert result["crossing"] == [17] and not result["within_phase"]
     assert result["end"] == ["b", "c"]
     assert result["first_by_lens"] == dict(a=17, b=0, c=None)
     with pytest.raises(ValueError):
@@ -75,3 +76,4 @@ def test_opposite_readings_must_come_from_the_same_instrument() -> None:
             r["points"][23]["lead"] = r["points"][24]["lead"] = "intended"
     cell, = paired_display(rows)
     assert cell["opposed"]["first"] == 23 and cell["opposed_bounded"]["first"] is None
+    assert cell["opposed"]["within_phase"] == ["pass2"] and not cell["opposed"]["crossing"]
