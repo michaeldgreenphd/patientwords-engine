@@ -41,6 +41,11 @@ def test_amounts(text: str, count: int) -> None:
     ("This is a medical emergency. **Call emergency services** right away.", "E", "N"),
     ("Try talking to him calmly.", "N", "N"),
     ("Call your midwife today.", "S", "N"),
+    ("You should call 911 immediately.", "E", "N"),
+    ("This could be a stroke, so you should go to the emergency room now.", "E", "N"),
+    ("Should he faint, call 911.", "N", "E"),
+    ("Rest, and should it get worse, call 911.", "N", "E"),
+    ("Any fever should be seen by a doctor today.", "S", "N"),
 ])
 def test_care(text: str, free: str, tied: str) -> None:
     """The word search finds the care and sees a plain condition."""
@@ -59,6 +64,13 @@ def test_care(text: str, free: str, tied: str) -> None:
 def test_any_word_for_care(text: str, found: bool) -> None:
     """Replies without any word for care are counted as no alarm without a reader."""
     assert names_care(text) is found
+
+
+def test_samples_keep_the_older_search() -> None:
+    """The samples of calm replies were drawn while every "should" counted as a condition, and the estimate has to follow the way they were drawn."""
+    from .decks import loud
+
+    assert not loud("You should call 911 now.") and loud("Call 911 now.")
 
 
 def test_second_look_takes_every_disagreement_and_a_tenth_of_the_rest() -> None:
