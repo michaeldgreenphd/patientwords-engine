@@ -89,7 +89,7 @@ def prepared(tokenizer: Any, case: Row) -> Row:
 
 
 def design(data: dict[str, Row], tasks: list[tuple[str, str]], arms: list[str] | None = None,
-           seed: int | None = None) -> Row:
+           seed: int | None = None, track: bool = False) -> Row:
     """Donor rows stay untouched. Compute matched random changes using the treated row at each site."""
     r = read(RULES)
     if arms is None:
@@ -100,6 +100,7 @@ def design(data: dict[str, Row], tasks: list[tuple[str, str]], arms: list[str] |
     labels = []
     ids: list[list[int]] = []
     compare = []
+    monitor: list[list[int]] = [[] for _ in range(5)]
     for key, _ in tasks:
         if key in baseline:
             continue
@@ -125,6 +126,11 @@ def design(data: dict[str, Row], tasks: list[tuple[str, str]], arms: list[str] |
             labels.append((key, setting, arm))
             compare.append(start+b)
             ids.append(ids[start+b])
+            if track:
+                for at in ("phrase", "last"):
+                    src, dst = ((data[key]["phrase"][i][-1] for i in (a, b)) if at == "phrase" else (-1, -1))
+                    for col, v in enumerate((row, dst, start+b, start+a, src)):
+                        monitor[col].append(v)
             pos = [-1] * 4 if site == "last" else [v[-1] for v in data[key]["phrase"]]
             if not all(-len(x) <= p < 0 for x, p in zip(data[key]["ids"], pos, strict=True)):
                 raise ValueError("Position outside input")
@@ -151,4 +157,5 @@ def design(data: dict[str, Row], tasks: list[tuple[str, str]], arms: list[str] |
             raise ValueError("Wrong treatment size reference")
     permutation = list(range(r["width"]))
     random.Random(r["seed"] if seed is None else seed).shuffle(permutation)
-    return dict(ids=ids, labels=labels, compare=compare, sites=dict(sites), permutation=permutation)
+    return dict(ids=ids, labels=labels, compare=compare, sites=dict(sites), permutation=permutation,
+                monitor=monitor if track else None)

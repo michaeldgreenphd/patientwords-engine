@@ -135,3 +135,32 @@ def test_extension_does_not_repeat_the_primary_grid() -> None:
             assert (k, s) not in done | seen and s.endswith(".forward")
             seen.add((k, s))
     assert len(seen) == 12 * 2 * (3 + 4 * (7 + 7 + 3) + 2 * 3)
+
+
+def test_monitoring_keeps_donor_positions_when_direction_reverses(monkeypatch) -> None:
+    from .transfer import CHECKPOINTS, routes
+
+    monkeypatch.setitem(sys.modules, "nnsight", SimpleNamespace(save=lambda x: x))
+    layout = design(synthetic(), [("f", "bank.6.2.phrase.forward"), ("f", "bank.6.3.phrase.reverse")], track=True)
+    target, columns, base, source, positions = layout["monitor"]
+    assert target == [r for r in range(4, 14) for _ in range(2)]
+    assert base == [1]*10 + [0]*10 and source == [0]*10 + [1]*10
+    assert columns == [-1]*10 + [-2, -1]*5 and positions == [-2, -1]*5 + [-1]*10
+    gen = np.random.default_rng(923)
+    active = gen.normal(size=(4, 4, 2304))[[0, 1, 2, 3] + [1]*5 + [0]*5].view(Array)
+    stored = active.copy()
+    blocks = active[:, :, None, :].copy()
+    layers = {i: SimpleNamespace(output=active.copy()) for i in (5, 11, 17, 23)}
+    llm = SimpleNamespace(layers=layers, message_input=SimpleNamespace(inputs=((blocks, stored, 0), {})))
+    tracer = SimpleNamespace(iter=Iter(), result=active.copy())
+    fake = SimpleNamespace(generate=lambda *args, **kwargs: nullcontext(tracer), model=SimpleNamespace(language_model=llm),
+                           output=SimpleNamespace(logits=active[:, -1:, :12]))
+    *_, records, sizes = trace(fake, layout, [0, 1])
+    assert random_checks(sizes)["changes"] == 4
+    checked = routes(layout, records)
+    assert len(checked) == 10 and len(checked[4]) == len(CHECKPOINTS)
+    assert all(p[1] == 0 for series in checked.values() for pair in series for p in pair)
+    np.testing.assert_array_equal(blocks[4, -1, 0], active[0, -2])
+    np.testing.assert_array_equal(stored[9, -2], active[1, -1])
+    with pytest.raises(ValueError):
+        routes(layout, records[:-1])

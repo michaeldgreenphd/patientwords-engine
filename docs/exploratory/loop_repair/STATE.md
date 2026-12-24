@@ -49,6 +49,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:12. draws 2 through 10 on the first 64 questions. Verified prior receipts and both queues.
 - 05:13. [Draws 2–10 51515585479](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51515585479) started. Independently collected 128/128 ratings from each blind reader. Matched the saved scores back to both original shuffles. Readers agreed on immediate emergency referral for 124/128 replies, first action for 127/128 and interpretation for 125/128. Keep disagreements.
 - 05:14. Validated exact alignment on 70 candidate cases, including two alternative article lengths at the same final piece. Require explicit additional controls where an item lacks a matched donor. Tested separate raw bank, local carrier, opposite direction and space-continuation designs. 43 offline tests and Ruff passed.
+- 05:16. Implemented an activation-only survival check for the pending carrier runs. At visits 5, 11, 17, 23, 29, 35, 41 and 47 record three distances at the phrase and end, to both untouched rows and between them. Require no earlier movement, no backward effect from the final position to the phrase and no self drift. This describes state movement only. No parameter or projection calls. 45 tests and Ruff passed.
 
 ## Runner accounting
 
@@ -56,4 +57,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Finish the scripts for pass-to-pass survival and the no-repeat readout joins. Collect the remaining nine draws of the first block.
+Check the distances in the separate ordinary-carrier run after the current advice job. Continue preparing hosted data joins and safe controls.

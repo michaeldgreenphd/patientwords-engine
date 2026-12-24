@@ -60,3 +60,22 @@ def test_self_uses_raw_difference_even_if_normalization_differs() -> None:
     r = measure(k, s, case, data, block, False)
     assert r["arms"]["self"]["gain"] == 0
     assert r["exact"] and not r["beats_all"]
+
+
+def test_nearer_and_persistent_are_distinct() -> None:
+    from .persistence import check, point
+
+    base = [1, 0, 1]
+    exact = [1, 1, 0]
+    sideways = [1, 0.75, 1.25]
+    a = [base, base]
+    data = [a, [exact, base], [exact, exact], a, a, a, a, [sideways, base]]
+    r = check("active.11.1.phrase.forward", "donor", data)
+    assert r["phrase_lost_proximity"] and not r["phrase_returned_exact"]
+    assert r["last_last_closer"] == 17 and r["last_returned_exact"]
+    assert r["phrase_unchanged_check"] and r["last_unchanged_check"]
+    assert not check("active.11.2.phrase.forward", "donor", data)["phrase_unchanged_check"]
+    assert not check("active.11.1.phrase.forward", "self", data)["phrase_unchanged_check"]
+    assert point([0, 0, 0])["closer"] is None
+    with pytest.raises(ValueError):
+        point([1, 3, 1])

@@ -86,7 +86,7 @@ def run(model: Any, out: Row, save: Callable) -> None:
         for idx, chunk in enumerate(blocks(entry["tasks"], work["split"])):
             todo = [(k, s) for k, s in chunk]
             seed = read(RULES)["seed"] ^ int(group[:8], 16) ^ idx
-            layout = design(data, todo, seed=seed)
+            layout = design(data, todo, seed=seed, track=not entry.get("space", False))
             watch = sorted({i for k, s in todo for ids in data[k]["pieces"].values() for i in ids})
             extension = entry.get("space", False)
             if extension:
