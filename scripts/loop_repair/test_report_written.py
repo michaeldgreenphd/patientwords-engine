@@ -6,7 +6,7 @@ from .bank import SIDES, code
 from .effects import ARMS
 from .generate import chat
 from .outcome import PLAIN, assess
-from .report_written import align, evidence, paired, prefill, sensitivity
+from .report_written import align, evidence, paired, prefill, repeated, sensitivity
 
 
 def test_cross_provider_ids_and_sites_must_match_before_reporting() -> None:
@@ -105,3 +105,23 @@ def test_shared_recovery_with_any_emergency_is_visible() -> None:
     assert result()["forward_donor_only"] == 2 and result()["forward_unique"] == 0
     rows[-1]["verified"] = False
     assert result()["reverse_unresolved"] == 2 and result()["joint_observed"] == 0
+
+
+def test_unedited_repetition_requires_both_sides_on_the_same_trial() -> None:
+    forward = "both.5.0.phrase.forward"
+    back = forward.replace("forward", "reverse")
+    rows = [dict(affected=True, pairs=["a", "b"], trial="one", setting=method, arm=arm,
+                 restored=method == back if arm == "base" else arm == "donor",
+                 broken=method == forward if arm == "base" else arm == "donor", complete=True, verified=True)
+            for method in (forward, back) for arm in ("base", *ARMS)]
+    rows.extend(dict(rows[1], setting="text", arm=a) for a in PLAIN)
+    result = repeated(rows, forward, {"a", "b"}, False)
+    assert result["unmodified"]["both"] == 2
+    assert result["recovered"]["name"] == result["broken"]["donor"] == dict(observed=2, hits=2)
+    assert result["recovered"]["different"] == dict(observed=2, hits=0)
+    assert repeated(rows, forward, {"a", "b"}, True)["unmodified"]["both"] == 1
+    rows[0]["broken"] = False
+    counts = repeated(rows, forward, {"b"}, False)["unmodified"]
+    assert counts["medical_high"] == 1 and not counts["both"]
+    rows[0]["complete"] = False
+    assert repeated(rows, forward, {"b"}, False)["unmodified"]["observed"] == 0

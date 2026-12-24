@@ -11,7 +11,7 @@ from .blind import READERS
 from .effects import ARMS, channels, odds, share
 from .generate import chat
 from .hosted import PLAN, combined
-from .outcome import Index, assess, collect, summarize
+from .outcome import PLAIN, Index, assess, collect, summarize
 from .persistence import check
 from .work import runs
 from .written import TRIAL, results, reverse, tasks
@@ -184,6 +184,38 @@ def paired(rows: list[Row], setting: str, focus: set[str], distinct: bool) -> Ro
     return dict(counts=overlap, trials=records)
 
 
+def repeated(rows: list[Row], setting: str, focus: set[str], distinct: bool) -> Row:
+    """Does the unedited pair still clear both screening cutoffs in this generation?"""
+    table = {(r["trial"], r["setting"], r["arm"]): r for r in rows
+             if r["affected"] and focus.intersection(r["pairs"])}
+    backward = reverse(setting)
+    counts = Counter(dict(total=0, observed=0, medical_high=0, everyday_low=0, both=0))
+    recovered = {a: dict(observed=0, hits=0) for a in (*ARMS, *PLAIN)}
+    broken = {a: dict(observed=0, hits=0) for a in ARMS}
+    confirmed = []
+    for trial in sorted({k for k, _, _ in table}):
+        everyday, medical = table[trial, setting, "base"], table[trial, backward, "base"]
+        keys = sorted(focus.intersection(everyday["pairs"]))
+        n = 1 if distinct else len(keys)
+        counts["total"] += n
+        if not (everyday["complete"] and medical["complete"]):
+            continue
+        counts["observed"] += n
+        counts["medical_high"] += n * medical["restored"]
+        counts["everyday_low"] += n * everyday["broken"]
+        if not (medical["restored"] and everyday["broken"]):
+            continue
+        counts["both"] += n
+        confirmed.append(dict(trial=trial, pairs=keys))
+        for tally, direction, label in ((recovered, setting, "restored"), (broken, backward, "broken")):
+            for arm, group in tally.items():
+                item = table[trial, direction if arm in ARMS else "text", arm]
+                if item["complete"] and item["verified"]:
+                    group["observed"] += n
+                    group["hits"] += n * item[label]
+    return dict(unmodified=counts, confirmed=confirmed, recovered=recovered, broken=broken)
+
+
 def summary(plan: Row, rows: list[Row], focus: list[str], qualified: set[str], distinct: bool = False) -> Row:
     result = summarize(plan, rows, focus, qualified, distinct)
     methods = [*result["plain"].values(), *(m for t in result["methods"].values() for m in t["arms"].values())]
@@ -194,6 +226,10 @@ def summary(plan: Row, rows: list[Row], focus: list[str], qualified: set[str], d
     result["against_trial_untouched"] = sensitivity(plan, rows, set(focus), distinct)
     for setting, method in result["methods"].items():
         method["paired"] = paired(rows, setting, set(focus), distinct)
+        method["repeated"] = repeated(rows, setting, set(focus), distinct)
+        method["also_beats_untouched"] = (
+            method["arms"]["donor"]["recovered"] > method["arms"]["base"]["recovered"]
+            if method["complete_and_verified"] else None)
     return result
 
 
