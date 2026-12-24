@@ -96,11 +96,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 06:37. For future jobs allow one delayed retry only on three literal socket timeout messages for an unanswered request. Log the group ID, at most three per job. No retry of a service response, access refusal, quota, interruption or already saved batch. The pending continuation is unchanged. 101 tests passed, one optional skip.
 - 06:53. Reused all 84 accepted ordinary fact rows at 020040b1. Both hosted lenses switched 0, 0 and 5 of 12 for bands 18–41, 30–41 and 30–46. Neither reached six. The plain lens put the final generated piece first at 1/144 pass-one observations, the Jacobian at 0/144 and J++ at 24/144. Three target pieces are spaces. Of 72 hosted swaps, all 36 other-condition requests have HTTP 400 because that word requires more than one token.
 - 06:54. Checked all 72 upstream swap IDs against their original settings. Of 36 accepted, none started with a loss under the exact word-list rule. All 36 other-condition requests returned the same single-token error. Recorded these as missing with no proposed replacement and no recovery rate. No additional call. 102 tests passed, one optional skip.
+- 07:13. [Carrier continuation 51527963914](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51527963914) stopped on a remote timeout at the next active-plus-blocks request. Saved 20 more groups, 24/117 cumulative, with all 360 self checks exact and no invalid timing among 1,800 arms. No refusal. Verified all 11 receipts and the new 80/113 upstream controls at 5ab2b496.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending carriers-02 reserves 73 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+108 charged, including 19 in 4 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Monitor the pending ordinary job and the next 113 upstream control readings.
+Resume the 93 outstanding ordinary groups. Retain the current arms and the saved controls.
