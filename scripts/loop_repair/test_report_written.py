@@ -2,10 +2,33 @@
 
 import pytest
 
-from .bank import code
+from .bank import SIDES, code
 from .effects import ARMS
+from .generate import chat
 from .outcome import PLAIN, assess
-from .report_written import evidence, prefill, sensitivity
+from .report_written import align, evidence, prefill, sensitivity
+
+
+def test_cross_provider_ids_and_sites_must_match_before_reporting() -> None:
+    inputs = ["x", "y"]
+    prompts = [code(chat(p)) for p in inputs]
+    plan = dict(tests={"t": dict(question=dict(prompts=inputs))}, affected=dict(k="t"))
+    data = dict(t=dict(ids=[[1, 2], [1, 3]], phrase=[[-2], [-2]]))
+    runs = [(1, "abc", {"mode": "copy"}, {"data": data})]
+    chat_links = [dict(task="questions", key=k, pair="k", side=s) for k, s in zip(prompts, SIDES, strict=True)]
+    earlier = [(0, {"prompts": {code("x"): [1, 2]}})]
+    table = {k: dict(ids=[1, i], positions=[0, 1]) for i, k in enumerate(prompts, 2)}
+    summary = align(plan, runs, chat_links, table, earlier)
+    assert summary["pair_sides"] == summary["distinct_lens_inputs"] == 2
+    assert summary["original_ndif_questions"] == 1
+    with pytest.raises(ValueError, match="Missing"):
+        align(plan, runs, chat_links[1:], table, earlier)
+    with pytest.raises(ValueError, match="different tokens"):
+        align(plan, runs, chat_links, table, [(0, {"prompts": {code("x"): [2, 1]}})])
+    for bad in (dict(positions=[1, 1]), dict(ids=[1, 2])):
+        altered = {**table, prompts[1]: table[prompts[1]] | bad}
+        with pytest.raises(ValueError, match="chat tokens"):
+            align(plan, runs, chat_links, altered, earlier)
 
 
 def test_auxiliary_gap_forward_and_reverse() -> None:

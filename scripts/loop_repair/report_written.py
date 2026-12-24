@@ -6,12 +6,59 @@ from collections import Counter
 from collections.abc import Iterable
 
 from . import Row, read
-from .bank import code
+from .bank import SIDES, code
 from .blind import READERS
 from .effects import ARMS, channels, odds, share
+from .generate import chat
+from .hosted import PLAN, combined
 from .outcome import Index, assess, collect, summarize
 from .persistence import check
+from .work import runs
 from .written import TRIAL, results, tasks
+
+
+def align(plan: Row, observations: Iterable[tuple[int, str, Row, Row]], links: list[Row],
+          hosted: Row, advice: Iterable[tuple[int, Row]]) -> Row:
+    """Match chat tokens and actual edited positions across copies, lenses and original answers."""
+    earlier = {}
+    for _, data in advice:
+        for k, ids in data.get("prompts", {}).items():
+            if earlier.setdefault(k, ids) != ids:
+                raise ValueError("Changed chat input across screening runs")
+    seen: dict[str, Row] = {}
+    repeated = 0
+    for _, _, req, batch in observations:
+        if req["mode"] != "copy":
+            continue
+        for trial, saved in batch["data"].items():
+            if seen.setdefault(trial, saved) != saved:
+                raise ValueError("Changed inputs in written comparisons")
+            repeated += 1
+    if set(seen) != set(plan["tests"]):
+        raise ValueError("Missing written recipients")
+    matched, prior = set(), set()
+    for link in links:
+        if link["task"] != "questions":
+            continue
+        pair, side = link["pair"], link["side"]
+        trial, arm = plan["affected"][pair], SIDES.index(side)
+        prompt = plan["tests"][trial]["question"]["prompts"][arm]
+        data, observed = seen[trial], hosted[link["key"]]
+        ids = data["ids"][arm]
+        if (code(chat(prompt)) != link["key"] or observed["ids"] != ids
+                or observed["positions"] != [len(ids)+data["phrase"][arm][-1], len(ids)-1]):
+            raise ValueError("Lenses and writing do not use the same chat tokens and sites")
+        q = code(prompt)
+        if q in earlier:
+            if earlier[q] != ids:
+                raise ValueError("Advice and written intervention use different tokens")
+            prior.add(q)
+        matched.add((pair, side))
+    if matched != {(k, s) for k in plan["affected"] for s in SIDES}:
+        raise ValueError("Missing chat alignment check")
+    return dict(trials=len(seen), trial_batches=repeated, pair_sides=len(matched),
+                original_ndif_questions=len(prior),
+                distinct_lens_inputs=len({r["key"] for r in links if r["task"] == "questions"}))
 
 
 def prefill(plan: Row, observations: Iterable[tuple[int, str, Row, Row]]) -> dict[tuple, Row]:
@@ -117,6 +164,7 @@ def summary(plan: Row, rows: list[Row], focus: list[str], qualified: set[str], d
 def analyze(cases: Row, ratings: Row, focuses: dict[str, list[str]], qualified: set[str]) -> tuple[Row, list[Row]]:
     plan = read(TRIAL)
     observed = list(results())
+    alignment = align(plan, observed, read(PLAN)["links"], combined()["table"], runs("advice"))
     table = collect(plan, observed)
     resolved = assess(plan, table, ratings, cases)
     rows = evidence(plan, resolved, table, prefill(plan, observed))
@@ -137,6 +185,6 @@ def analyze(cases: Row, ratings: Row, focuses: dict[str, list[str]], qualified: 
         raw["blank"] += sum(not r["text"].strip() for r in part["rows"])
         raw["stopped"] += sum(r["stopped"] for r in part["rows"])
         raw["tokens"] += sum(r["tokens"] for r in part["rows"])
-    return dict(groups=totals, selected=plan["selected"], draws=inventory, caps=plan["caps"],
+    return dict(groups=totals, selected=plan["selected"], draws=inventory, caps=plan["caps"], alignment=alignment,
                 distinct_trials=len(set(plan["affected"].values())), pairs=len(plan["affected"]),
                 harmless={t: len(g) for t, g in plan["harmless"].items()}), rows
