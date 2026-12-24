@@ -31,7 +31,7 @@ def test_shared_sentence_end_and_token_alignment() -> None:
 def test_every_setting_and_separate_bank_and_continuations() -> None:
     bank = unpack()
     cases = {k: scenario(bank, k) for k in anchors(bank)}
-    plan = sweep_plan(cases, [8, 11, 11])
+    plan = sweep_plan(cases, [8, 11, 11], 16)
     assert len(cases) == 3 and sum(c["extension"] for c in cases.values()) == 2
     assert plan["layers"] == [8, 11]
     rows = []
@@ -50,7 +50,7 @@ def test_pass_exits_share_exact_inputs_with_the_matching_read() -> None:
     key = anchors(bank)[0]
     cases = {key: scenario(bank, key)}
     wanted = settings("bank") + settings("flanks") + settings("middle", 8) + settings("middle", 17)
-    for size in (4, 8, 16):
+    for size in (4, 8, 16, 24):
         plan = sweep_plan(cases, [8, 17], size)
         for extra in (False, True):
             ordered = []
@@ -65,6 +65,27 @@ def test_pass_exits_share_exact_inputs_with_the_matching_read() -> None:
             assert sorted(ordered) == sorted(wanted)
     with pytest.raises(ValueError):
         sweep_plan(cases, [17], 10)
+
+
+def test_same_comparisons_with_fewer_separate_calls() -> None:
+    bank = unpack()
+    cases = {k: scenario(bank, k) for k in anchors(bank)}
+    layers = [8, 11, 14, 17]
+    short = sweep_plan(cases, layers)
+    initial = sweep_plan(cases, layers, 16)
+
+    def all_tasks(plan: dict) -> list:
+        return [(g["space"], k, s) for g in plan["groups"].values() for k, s in g["tasks"]]
+
+    assert len(short["groups"]) == 5*18 < len(initial["groups"])
+    assert len(all_tasks(short)) == 5*420
+    assert sorted(all_tasks(short)) == sorted(all_tasks(initial))
+    for batch in short["groups"].values():
+        assert len({k for k, _ in batch["tasks"]}) == 1
+        assert 4 <= len(batch["tasks"]) <= 24 and len(batch["tasks"]) % 4 == 0
+    for n in (0, 28):
+        with pytest.raises(ValueError):
+            sweep_plan(cases, layers, n)
 
 
 def test_all_harmless_expressions_are_present_before_copy() -> None:

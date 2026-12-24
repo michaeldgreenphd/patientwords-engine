@@ -125,3 +125,38 @@ def test_tiny_random_local_interleaver(monkeypatch) -> None:
                 expected = (response[2][reads]-response[2][writes]).abs().amax(dim=(1, 2))
                 torch.testing.assert_close(observed, expected)
                 assert expected.max().item() < 1e-5
+
+        # Rehearse every clinical batch shape and control on integers. In
+        # particular the largest group mixes multiple sends and receives.
+        from .clinical import sweep_plan
+        plan = sweep_plan({"x": {"raw": {}, "extension": True}}, [8, 11, 14, 17])
+        seen = {}
+        for group in plan["groups"].values():
+            path = group["space"]
+            tasks = group["tasks"]
+            layout = design(inputs, tasks, track=not path)
+            layout["permutation"] = [i for i in layout["permutation"] if i < 32]
+            if path:
+                continuation(layout, [7])
+            values = trace(model, layout, list(range(32)), limit=1, continuation=path)
+            maximum, _, scores, _, _, matched, recorded, distances = values
+            assert maximum[5::5].max().item() == 0
+            for m in matched:
+                for diff, a, b in zip(m, *layout["identities"], strict=True):
+                    label = layout["labels"][a]
+                    if path and label[1].startswith("both.23.0.last."):
+                        # A last-token copy at the closing layer changes that
+                        # position only. A subsequent space retains its context.
+                        torch.testing.assert_close(scores[a, 0], scores[b, 0], atol=1e-5, rtol=1e-5)
+                    else:
+                        assert diff.item() < 1e-5, (label, path, diff.item())
+            assert random_checks(distances)["max_relative"] < 0.0001
+            if path:
+                torch.testing.assert_close(scores[:, 0], seen.pop(tuple(tasks)), atol=1e-5, rtol=1e-5)
+            else:
+                seen[tuple(tasks)] = scores[:, 0]
+                for i, series in routes(layout, recorded).items():
+                    _, setting, arm = layout["labels"][i]
+                    flags = check(setting, arm, series)
+                    assert flags["phrase_unchanged_check"] and flags["last_unchanged_check"]
+        assert not seen

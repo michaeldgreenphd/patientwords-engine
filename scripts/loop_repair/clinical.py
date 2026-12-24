@@ -141,8 +141,10 @@ def readout_plan(cases: dict[str, Row]) -> Row:
     return dict(status="exploratory", items=prompts, links=links)
 
 
-def sweep_plan(cases: dict[str, Row], layers: Iterable[int], size: int = 16) -> Row:
+def sweep_plan(cases: dict[str, Row], layers: Iterable[int], size: int = 24) -> Row:
     """Matched control sets for every position, direction, recipient and pass subset."""
+    if not 1 <= size <= 24:
+        raise ValueError("Invalid comparison group size")
     ordered = sorted(set(layers))
     if not ordered or not set(ordered) <= set(read(RULES)["layers"]):
         raise ValueError("Unknown comparison layers")
