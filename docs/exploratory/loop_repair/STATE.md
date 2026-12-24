@@ -116,11 +116,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 08:04. [Advice cohort 51541659135](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51541659135) started at 08:03:59. The 86 questions are disjoint from the archived assignments. Verified 13 previous receipts against Git. 118 minutes charged, including 29 in unsuccessful runs.
 - 08:05. Covered a literal socket closure during a serial copy under the existing ten-incident timeout cap and delay. No service response matches this exception. Tests reject a refusal, a repeated group, a different operation and an exhausted cap. 113 offline checks passed, one optional skip.
 - 08:16. [Advice cohort 51541659135](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51541659135) returned zero rows. The two outstanding calls ended with sandbox_refusal (sample 1) and timeout (greedy). No raw exception retained. Stop this NDIF request mode. Do not retry the refused operation. The first 704 NDIF draws used the previously successful serial method.
+- 08:17. the next 76 unmeasured ordinary calibration batches. Public and no shared job waiting at submission.
 
 ## Runner accounting
 
-131 charged, including 42 in 7 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending carriers-05 reserves 73 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Check approved coverage for the remaining question sets. Preserve the refusal. Finish the independent ordinary copies before any health edit.
+Collect the run ID, verify the result and account for all jobs.
