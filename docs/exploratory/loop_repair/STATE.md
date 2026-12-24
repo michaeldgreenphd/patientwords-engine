@@ -73,6 +73,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:55. the remaining components and both flanks on 12 ordinary facts with all controls. No health edits. Confirmed public visibility and no other waiting job.
 - 05:56. [Ordinary carrier calibration 51521945396](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51521945396) passed the workflow guard and is pending in ndif-inkling behind active job 51518499227. The previous ledger totals 95 minutes. Round 2 of blind grading is open.
 - 05:58. Added gating from the full two-reader sample to frozen case lists, harmless tests, layer and copy grids, and the final trial. Three known reference frames stay separate from the threshold count. If needed, use preset call, destination or professional cues on the fallback cases. 78 tests passed, one optional skip.
+- 05:59. Blind round 2 verified both shuffles of 576 distinct replies. Cumulative agreement on 704 different replies was 680 for immediate referral, 701 for first action and 682 for meaning. Only seven of 383 pairs have both questions so far. One crosses both numerical thresholds. These are interim coverage checks. Evaluation settings were fixed in advance. The prior commit d39df2df has a missing subject and contains the case-selection gates recorded above.
 
 ## Runner accounting
 
@@ -80,4 +81,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Verify round 2 after both readers finish, then check the external save and the calibration queue.
+Check the Neuronpedia checkpoint for 297 replies and mark any missing coverage. Collect the pending ordinary calibration after it runs.
