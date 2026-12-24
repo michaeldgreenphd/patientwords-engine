@@ -114,3 +114,20 @@ def test_only_two_hosted_draws_are_uncertain_in_mixed_question_check() -> None:
     raw["a/1"]["reassigned"] = False
     with pytest.raises(ValueError):
         providers(["a", "b"], raw)
+
+
+def test_last_sample_vs_entirely_public_question() -> None:
+    import pytest
+
+    from .report_screen import providers
+
+    raw = {f"{q}/{i}": dict(temperature=0.7 if i else 0, reassigned=q == "a" and i == 10,
+                           provider="Neuronpedia" if q == "b" or i == 10 else "NDIF")
+           for q in ("a", "b") for i in range(11)}
+    check = providers(["a", "b"], raw)
+    assert check["reassigned_questions"] == 1
+    assert check["medical_providers_by_draw"] == ["NDIF"]*10 + ["Neuronpedia"]
+    assert check["everyday_reply_provider"] == "Neuronpedia"
+    raw["a/9"], raw["a/10"] = raw["a/10"], raw["a/9"]
+    with pytest.raises(ValueError):
+        providers(["a", "b"], raw)

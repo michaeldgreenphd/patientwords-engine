@@ -169,6 +169,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 16:14. [Public replies 51622511823](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51622511823) started at 16:14:25 with 768 draws. The NDIF job was skipped. Peer run 51618068899 in progress and nothing waiting when submitted.
 - 16:19. Rehearsed the [same short-copy grid](BOUNDARY.md) with groups of at most 96 settings and 16,384 padded prompt pieces. Verified all controls, continuations and new trace shapes on integers. 132 offline checks passed with one optional skip, and the optional network fixture passed separately. Ledger for 22 completed runs verified against Git.
 - 16:22. Froze [two conditional cases](ENDPOINTS.md) and 40 additional harmless uses before seeing any results from 51622511823. Verified all 457 distinct harmless inputs, alignment on 21 possible frames and reuse of nine complete and three partial lens inputs among their 72. 132 checks passed plus one optional skip.
+- 16:24. Audited the public checkpoint order and provider transfers. The parser now checks all request attempts, incomplete prefixes, temperature, token limits and draw IDs. A new test separates a mixed last sample from a fully public set. 134 checks passed and one optional skip. Verified all 184 earlier public requests.
 
 ## Runner accounting
 
@@ -176,4 +177,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Continue public screen 51622511823 and prepare the checks of its 768 assignments.
+Check 51622511823, count only completed draws and score the next batch independently.

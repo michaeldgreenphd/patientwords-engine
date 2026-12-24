@@ -67,3 +67,26 @@ def test_reserved_chat_uses_prior_template_and_only_visible_reply() -> None:
     for wrong in (dict(tokens=[chat("other"), "visible"]), dict(meta=dict(meta, temperature=0))):
         with pytest.raises(ValueError):
             visible_answer(key, body, data | wrong, "stored")
+
+
+def test_public_checkpoint_matches_each_draw_attempt_and_cutoff() -> None:
+    from . import DATA, read
+    from .np_read import verify_returned
+    from .work import runs
+
+    run = 51545835518
+    d = next(d for i, d in runs("lens") if i == run)
+    work = read(DATA / "raw" / str(run) / "work.json")
+    verify_returned(work, d)
+    a, b, *rest = d["attempts"]
+    retry = dict(a, status=503)
+    verify_returned(work, dict(d, attempts=[retry, a, b, *rest]))
+    for wrong in ([dict(a, status=403), a], [retry]*3 + [a], [a, a], [b, a]):
+        with pytest.raises(ValueError):
+            verify_returned(work, dict(d, attempts=wrong))
+    first = a["key"]
+    part = dict(d, rows={first: d["rows"][first]}, attempts=[a, dict(b, status=403)], outcome="incomplete")
+    verify_returned(work, part)
+    for edit in (dict(seed=1), dict(top_p=0.95), dict(temperature=1), dict(stopped=False, tokens=20)):
+        with pytest.raises(ValueError):
+            verify_returned(work, dict(part, rows={first: dict(d["rows"][first], **edit)}))

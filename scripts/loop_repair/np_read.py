@@ -22,6 +22,7 @@ ENDPOINT = "www.neuronpedia.org"
 PACE = 15.4
 PLANS = ("hosted_facts", "hosted_clinical", "hosted_checks", "hosted_advice", "hosted_remaining")
 CAPS = {"hosted_advice": 172, "hosted_remaining": 768}
+TRANSIENT = (0, 429, 500, 502, 503, 504)
 
 
 def question(key: str, item: Row) -> Row:
@@ -46,6 +47,42 @@ def visible_answer(key: str, payload: Row, response: Row, asked: str) -> Row:
     if not 0 <= record["tokens"] <= payload["numCompletionTokens"]:
         raise ValueError("Unexpected generation length")
     return record
+
+
+def verify_returned(work: Row, result: Row) -> None:
+    """Require an ordered, nonduplicated prefix of the original public request."""
+    name = work["plan"]
+    if (name not in PLANS or name != result["plan"]
+            or work["sha256"] != result["sha256"] or work["sha256"] != digest(DATA / f"{name}.json")
+            or result["model"] != read(DATA / "protocol.json")["hosted_id"]):
+        raise ValueError("Changed public task")
+    items = read(DATA / f"{name}.json")["items"]
+    keys = work["keys"]
+    if (not 1 <= len(keys) <= CAPS.get(name, 160) or not set(keys) <= set(items)
+            or len(set(keys)) != len(keys)):
+        raise ValueError("Unknown public question")
+    done = retries = 0
+    attempts = result["attempts"]
+    for i, attempt in enumerate(attempts):
+        if done == len(keys) or keys[done] != attempt["key"]:
+            raise ValueError("Out-of-order public attempt")
+        if attempt["status"] == 200:
+            retries = 0
+            done += 1
+        else:
+            retries += 1
+            if (attempt["status"] not in TRANSIENT or retries >= 3) and i+1 < len(attempts):
+                raise ValueError("Unexpected public retry")
+    if list(result["rows"]) != keys[:done] or (result["outcome"] == "complete" and done != len(keys)):
+        raise ValueError("Missing or reordered public result")
+    if name in CAPS:
+        for k, r in result["rows"].items():
+            b = question(k, items[k])
+            limit = b["numCompletionTokens"]
+            if (r["id"] != k or r["temperature"] != b["temperature"] or r["top_p"] is not None
+                    or r["seed"] is not None or not 0 <= r["tokens"] <= limit
+                    or (r["tokens"] < limit and r["stopped"] is not True)):
+                raise ValueError("Changed public chat conditions")
 
 
 def body(item: Row) -> Row:
@@ -153,7 +190,7 @@ def collect(out: Row, save: Callable) -> None:
                 save()
                 break
             save()
-            if status not in (0, 429, 500, 502, 503, 504) or i == 2:
+            if status not in TRANSIENT or i == 2:
                 return
             time.sleep(30*(i+1))
     out.update(phase="complete", outcome="complete")

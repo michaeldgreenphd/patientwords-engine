@@ -10,6 +10,7 @@ from pathlib import Path
 
 from . import DATA, ROOT, Row, digest, encode, read
 from .collect import check_artifact, cost, hash_bytes
+from .np_read import verify_returned
 from .request import BUDGET, CHECK, PR_RESERVE
 from .work import runs
 
@@ -109,6 +110,9 @@ def ledger(check_git: bool = False) -> Row:
             path = DATA / "raw" / str(ident) / "work.json"
             if path.exists():
                 work = read(path)
+                if op == "lens" and d.get("plan"):
+                    verify_returned(work, d)
+                    row["public_attempts"] = len(d["attempts"])
                 row.update(plan=work.get("plan"), requested=len(work["keys"]),
                            returned=coverage(receipt, d, work, used[op]))
     return dict(status="exploratory", checks="local records", jobs=len(jobs), charged=total,
