@@ -68,6 +68,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:48. Implemented deterministic tables and a hash manifest over the exploratory data, code, workflow and original input files. Tested round trips of false, zero, missing, quoted multiline and accented text and detection of a changed output. 71 offline tests, Ruff and actionlint passed.
 - 05:50. Added tables for written trials, including all blinded counts, token budgets, contemporaneous unedited answers, reverse copies and separate alarms by expression. First-token changes inside the chat template are supplementary only. Verified both directions and distinct-input counts on artificial rows. 73 offline tests passed.
 - 05:52. Rehearsed the carrier operations with a tiny untrained local fixture and numeric inputs. NNsight nested iteration addressed bank reads 0 and 12. All components, both flanks, self, timing, random size and two-piece position checks passed. Default tests 73 passed, one optional skip, then the optional test passed with the pinned client. Ruff and actionlint passed.
+- 05:54. Reconstructed both original blinded reading files byte for byte from saved replies and the shuffle seeds. Added an uncertainty check treating all cutoffs as unknown, and counts for paired changes, unchanged controls and missing observations. The original visible-reply decision remains primary. 75 tests passed, one optional skip.
 
 ## Runner accounting
 
@@ -75,4 +76,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the current draw block and check shared NDIF capacity before dispatching ordinary carrier controls.
+Collect the running samples when available. Verify full and partial yields before scheduling remaining work.

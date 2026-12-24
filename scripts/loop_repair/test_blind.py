@@ -65,3 +65,8 @@ def test_reuse_only_exact_replies_between_rounds(monkeypatch, tmp_path) -> None:
     rounds.packet(later, 2, root, True)
     summary = rounds.agreement(later, rounds.history())
     assert summary["unique"] == summary["rated"] == summary["immediate"] == 3 and summary["total"] == 4
+    assert [v["distinct"] for v in rounds.validate(later)["rounds"]] == [2, 1]
+    with pytest.raises(ValueError):
+        rounds.validate(first)
+    with pytest.raises(ValueError):
+        rounds.validate(later | {"extra": {"text": "not yet scored"}})

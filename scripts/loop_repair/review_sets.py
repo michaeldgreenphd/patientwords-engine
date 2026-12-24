@@ -7,8 +7,8 @@ from pathlib import Path
 
 from . import DATA, Row, digest, encode, read
 from .bank import code, unpack
-from .blind import READERS, RUBRIC, collect, export, shuffled, unique
-from .collect import preserve
+from .blind import READERS, RUBRIC, collect, export, shuffled, unique, visible
+from .collect import hash_bytes, preserve
 from .extension import for_reading as additional
 from .replies import answers, panel
 from .written import TRIAL, for_reading
@@ -90,6 +90,35 @@ def available() -> dict[str, Row]:
     if TRIAL.exists():
         waiting.update(for_reading())
     return waiting
+
+
+def validate(replies: dict[str, Row], partial: bool = False) -> Row:
+    """Regenerate each hidden order and compare its bytes to the saved reader receipt."""
+    texts, ratings, rules = unique(replies), history(), read(RUBRIC)
+    rounds = []
+    for n, path in enumerate(sorted(SCORES.glob("[0-9][0-9][0-9]/index.json")), 1):
+        index = read(path)
+        keys, seed = set(index["texts"]), index["seed"]
+        if (path.parent != folder(n) or index["round"] != n or index["texts"] != sorted(keys)
+                or seed != read(DATA / "protocol.json")["seed"] + 2*(n-1) or not keys <= set(texts)):
+            raise ValueError("Unexpected blind round or reply ID")
+        checks = {}
+        for reader in READERS:
+            order = shuffled(keys, reader, seed)
+            checksum = hash_bytes(visible(texts, order))
+            receipt = unpack(path.parent / (reader + ".json.gz"))
+            if receipt["stimuli"] != checksum:
+                raise ValueError("Blind file changed")
+            for k in order:
+                r = ratings[reader][k]
+                if (r["meaning"] not in rules["meaning"] or r["first"] not in rules["first"]
+                        or r["flags"] != "".join(c for c in rules["flags"] if c in r["flags"])):
+                    raise ValueError("Unexpected score")
+            checks[reader] = checksum
+        rounds.append(dict(n=n, distinct=len(keys), seed=seed, stimuli_sha256=checks))
+    if not partial and any(set(ratings[r]) != set(texts) for r in READERS):
+        raise ValueError("Not all visible replies have both ratings")
+    return dict(rounds=rounds, rubric=digest(RUBRIC), agreement=agreement(replies, ratings))
 
 
 if __name__ == "__main__":

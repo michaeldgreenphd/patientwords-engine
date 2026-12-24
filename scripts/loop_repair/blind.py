@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 from collections import Counter
+from json import dumps
 from pathlib import Path
 
 from . import DATA, Row, digest, read
@@ -31,6 +32,12 @@ def shuffled(keys: set[str], reader: str, seed: int) -> list[str]:
     return order
 
 
+def visible(texts: dict[str, str], order: list[str]) -> bytes:
+    """Reconstruct the blind stimulus list exactly, from reply hashes alone."""
+    lines = [dumps([i, texts[k]], ensure_ascii=False) + "\n" for i, k in enumerate(order, 1)]
+    return "".join(lines).encode()
+
+
 def export(replies: dict[str, Row], folder: Path, seed: int, omit: set[str] | None = None) -> None:
     """Two different orders of all previously unseen, nonempty, exact reply strings."""
     texts = unique(replies)
@@ -39,9 +46,7 @@ def export(replies: dict[str, Row], folder: Path, seed: int, omit: set[str] | No
         order = shuffled(set(texts) - (omit or set()), reader, seed)
         preserve(path / "rules.json", RUBRIC.read_bytes())
         # JSONL with local row numbers only. No case, source, prompt, arm or draw.
-        from json import dumps
-        lines = [dumps([i, texts[k]], ensure_ascii=False) + "\n" for i, k in enumerate(order, 1)]
-        preserve(path / "read.jsonl", "".join(lines).encode())
+        preserve(path / "read.jsonl", visible(texts, order))
     print("distinct", len(order), "of", len(replies), "records")
 
 

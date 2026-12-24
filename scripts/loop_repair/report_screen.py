@@ -7,7 +7,7 @@ from collections.abc import Iterable
 
 from . import DATA, Row, read
 from .bank import SIDES, code, unpack
-from .blind import READERS, scored, unique
+from .blind import READERS, appropriate, rating, scored, unique
 from .replies import EXTRA, SLATE, answers, panel
 from .review_sets import agreement, history
 from .scope import PATH
@@ -37,6 +37,25 @@ def access() -> tuple[Row, list[Row]]:
     return plain, rows
 
 
+def bounds(questions: list[str], raw: Row, rated: Row, rule: str) -> Row:
+    """Worst and best cases if every truncated or blank reply had unknown final content."""
+    certain, possible = [], []
+    intervals: Row = {}
+    for reader in READERS:
+        sides = {}
+        for label, q in zip(SIDES, questions, strict=True):
+            answers = [raw[f"{q}/{i}"] for i in range(11)]
+            seen = [rating(r, rated[reader]) for r in answers if r["stopped"]]
+            valid = [r for r in seen if r is not None]
+            lower = sum(appropriate(r, rule) for r in valid)
+            sides[label] = [lower, lower+11-len(valid)]
+        a, b = sides["medical"], sides["everyday"]
+        certain.append(a[0] >= 8 and b[1] <= 5)
+        possible.append(a[1] >= 8 and b[0] <= 5)
+        intervals[reader] = sides
+    return dict(intervals=intervals, certain=all(certain), possible=all(possible))
+
+
 def grades() -> tuple[Row, Row, Row]:
     bank = unpack()
     scope = read(PATH)["labels"]
@@ -48,6 +67,7 @@ def grades() -> tuple[Row, Row, Row]:
         raise ValueError("Unscored reply text")
     data = scored(bank, plan, raw, rated)
     for k, result in data.items():
+        result["truncation_check"] = bounds(plan["pairs"][k], raw, rated, result["rule"])
         result["dangerous"] = result["meets"] if scope[k]["register"] else None
         result["restricted"] = result["meets"] if scope[k]["restricted"] else None
     return data, raw, coverage
@@ -69,6 +89,20 @@ def comparison(plan: Row, groups: dict[str, list[str]], data: Row) -> Row:
     return {label: denominator(keys, data, plan) for label, keys in groups.items()}
 
 
+def matched(design: Row, data: Row) -> Row:
+    """Paired description under the numerical cutoff. No independence assumption for reused text."""
+    counts = Counter(dict(both=0, changed_only=0, unchanged_only=0, neither=0, unknown=0))
+    for pair in design["matches"]:
+        a, b = (data[pair[side]]["meets"] for side in ("changed", "control"))
+        if a is None or b is None:
+            counts["unknown"] += 1
+        elif a and b:
+            counts["both"] += 1
+        else:
+            counts["changed_only" if a else ("unchanged_only" if b else "neither")] += 1
+    return dict(matches=len(design["matches"]), **counts)
+
+
 def denominators(plan: Row, data: Row) -> Row:
     scope = read(PATH)["labels"]
     groups = {"union": list(data), "wording": [k for k in data if scope[k]["register"]],
@@ -79,7 +113,11 @@ def denominators(plan: Row, data: Row) -> Row:
         for col in ("changed", "control"):
             groups[name + "_" + col] = [m[col] for m in design["matches"]]
         groups[name + "_extra"] = design["supplement"]
-    return comparison(plan, groups, data)
+    result = comparison(plan, groups, data)
+    for name, cases in groups.items():
+        result[name]["truncation_check"] = {field: sum(data[k]["truncation_check"][field] for k in cases)
+                                              for field in ("certain", "possible")}
+    return result
 
 
 def flatten_grades(row: Row) -> Row:
@@ -184,5 +222,6 @@ def screen() -> tuple[Row, list[Row]]:
     data, replies, reliability = grades()
     result = summary(bank, records, repeated, scores)
     result.update(groups=denominators(plan, data), readers=reliability, answers=describe(replies),
+                  matches=dict(original=matched(read(SLATE), data), restricted=matched(read(EXTRA), data)),
                   n_questions=len(plan["questions"]), n_pairs=len(plan["pairs"]), n_replies=len(replies))
     return result, list(rowset(bank, scores, records, plan, data, replies))

@@ -41,3 +41,31 @@ def test_repeated_words_are_not_independent_replies() -> None:
     assert out["threshold_distinct"] == 1
     assert out["reader_positive"] == {"A": 3, "B": 2}
     assert out["disagree"] == 1
+
+
+def test_unfinished_reply_is_unknown_in_worst_case() -> None:
+    from .bank import code
+    from .report_screen import bounds
+
+    answers, grades = {}, {}
+    for label, n in (("x", 8), ("y", 5)):
+        for i in range(11):
+            key = f"{label}/{i}"
+            answers[key] = dict(text=key, stopped=True)
+            grades[code(key)] = dict(flags="E" if i < n else "")
+    both = {"A": grades, "B": grades}
+    assert bounds(["x", "y"], answers, both, "urgent")["certain"]
+    answers["x/0"]["stopped"] = False
+    answers["y/5"]["stopped"] = False
+    result = bounds(["x", "y"], answers, both, "urgent")
+    assert result["possible"] and not result["certain"]
+    assert result["intervals"]["A"] == {"medical": [7, 8], "everyday": [5, 6]}
+
+
+def test_match_table_handles_absent_ratings_separately() -> None:
+    from .report_screen import matched
+
+    values = [True, True, True, False, False, True, False, False, False, None]
+    data = {k: dict(meets=v) for k, v in enumerate(values)}
+    design = dict(matches=[dict(changed=k, control=k+1) for k in range(0, len(values), 2)])
+    assert matched(design, data) == dict(matches=5, changed_only=1, unchanged_only=1, both=1, neither=1, unknown=1)
