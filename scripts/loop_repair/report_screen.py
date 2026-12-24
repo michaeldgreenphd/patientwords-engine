@@ -38,7 +38,7 @@ def access() -> tuple[Row, list[Row]]:
 
 
 def bounds(questions: list[str], raw: Row, rated: Row, rule: str, reassign: bool = False) -> Row:
-    """Treat unfinished replies or the two reassigned draws as unknown, in separate checks."""
+    """Treat unfinished replies or the reassigned draws as unknown, in separate checks."""
     certain, possible = [], []
     intervals: Row = {}
     for reader in READERS:
@@ -89,7 +89,7 @@ def providers(questions: list[str], raw: Row) -> Row:
         sources = {r["provider"] for r in values}
         moved = [i for i, r in enumerate(values) if r.get("reassigned")]
         if moved:
-            if (moved != [0, 1] or any(r["provider"] != ("Neuronpedia" if i in moved else "NDIF")
+            if (moved not in ([0, 1], [10]) or any(r["provider"] != ("Neuronpedia" if i in moved else "NDIF")
                                        for i, r in enumerate(values))):
                 raise ValueError("Unexpected reassigned draws")
             mixed_questions += 1

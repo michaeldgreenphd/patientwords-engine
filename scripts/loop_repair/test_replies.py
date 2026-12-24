@@ -71,7 +71,7 @@ def test_larger_batches_reuse_the_first_cohort_and_preserve_all_draws() -> None:
         cohorts(87)
 
 
-def test_interrupted_groups_are_permanently_excluded_from_ndif(monkeypatch) -> None:
+def test_interrupted_groups_are_permanently_excluded_from_ndif() -> None:
     from . import replies
 
     held = replies.held()
@@ -85,13 +85,23 @@ def test_interrupted_groups_are_permanently_excluded_from_ndif(monkeypatch) -> N
     replies.verify(replies.panel(), requested)
     with pytest.raises(ValueError, match="reserved"):
         replies.verify(replies.panel(), [min(reserved)])
-    with pytest.raises(ValueError, match="serial"):
-        replies.prepare(512, 86)
-    monkeypatch.setattr(replies, "read", lambda path: {"overlap": True, "keys": requested[:3]})
-    monkeypatch.setattr(replies, "panel", lambda: {})
-    monkeypatch.setattr(replies, "verify", lambda plan, keys: None)
-    with pytest.raises(ValueError, match="Unpinned"):
-        replies.advice(None, {}, lambda: None)
+
+
+def test_no_more_unedited_ndif_generation() -> None:
+    from .np_read import question
+    from .replies import HOSTED_ADVICE, REMAINING, remaining
+    from .request import LIMITS
+
+    assert "advice" not in LIMITS
+    plan = remaining()
+    assert read(REMAINING) == plan
+    assert len(plan["items"]) == 2176 and len(plan["mixed"]) == 64
+    assert set(plan["items"]).isdisjoint(read(HOSTED_ADVICE)["items"])
+    for key in plan["mixed"]:
+        assert question(key, plan["items"][key])["temperature"] == 0.7 and draw(key) == 10
+    for draw_id in (-1, 11):
+        with pytest.raises(ValueError):
+            question(f"{code('hi')}/{draw_id}", dict(text="hi", draw=draw_id))
 
 
 def test_serial_cohorts_preserve_each_request_and_finish_partial_groups_first() -> None:

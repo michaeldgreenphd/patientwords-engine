@@ -12,7 +12,6 @@ from typing import Any
 
 from . import DATA, REQUEST, Row, digest, place, read
 from .generate import ordinary, screen
-from .replies import advice
 from .request import runtime, validate
 from .sweep import run as copy_run
 from .written import run as written_run
@@ -187,7 +186,7 @@ def main() -> int:
     runtime()
     request = read(REQUEST)
     op, _ = validate(request, read(DATA / "runs.json"))
-    if op not in ("probe", "ordinary", "screen", "advice", "copy", "written"):
+    if op not in ("probe", "ordinary", "screen", "copy", "written"):
         raise ValueError("No NDIF operation")
     key = os.environ.pop("NDIF_API_KEY", "").strip()
     presence = "present" if key else "absent"
@@ -232,8 +231,6 @@ def main() -> int:
             ordinary(model, out, save)
         elif op == "screen":
             screen(model, out, save)
-        elif op == "advice":
-            advice(model, out, save)
         elif op == "copy":
             copy_run(model, out, save)
         elif op == "written":

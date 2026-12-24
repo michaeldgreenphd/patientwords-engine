@@ -39,3 +39,11 @@ A third interruption of a copy run was labelled only “network”. For future s
 ## Serial generation interruptions
 
 The timeout after 512 answers in 51575590786 required a separate continuation to collect 896. Both lists now verify. For subsequent serial advice and writing requests, starting after 51606979458, allow the same single delayed attempt on an unanswered isolated remote timeout or literal socket loss as in short copies. Limit all such incidents together, including bare socket timeouts, to two per long-form job. Require more than twelve minutes left. Record the affected identifiers and retain the same draw and inputs. No attempt after any denial, limit, other error or success. Exclude explicit execution-time limits too. No overlap. The blocked mode and both transferred draws remain excluded and no earlier setting, reading or grade changes.
+
+## End of NDIF screening
+
+The unedited serial run [51606979458](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51606979458) saved ten groups of 64 and reported a sandbox refusal at the last draw. The code gives no evidence of the cause or required access tier. No retries. Remove the NDIF screen reply operation from the workflow. Keep every returned answer and its originally specified assignment.
+
+The approved public Neuronpedia route takes exactly the [remaining draws](../../../data/exploratory/loop_repair/hosted_remaining.json). Rebuild with `scripts.loop_repair.replies.remaining()`. The first 64 are the interrupted sample 10. The other 2,112 are complete, previously unsubmitted sets for 192 questions. Use the same public settings as for the other 172, including thinking off and temperature 0 or 0.7. Request at most 768 answers per runner, one call at a time and at least 15.4 seconds between starts, no credential. Use `scripts.loop_repair.np_read.prepare("hosted_remaining", size=768)` then 704 twice if complete. Stop at the first unhandled error and keep the individual checkpoints.
+
+Count the 64 new mixed questions in the reassignment sensitivity check along with the earlier 86. Keep the 192 complete public sets distinct. A comparison can have two different providers even if each question is from a single provider. The hosted model build and sampling details can differ. Matching visible templates and recorded temperatures cannot remove that uncertainty.

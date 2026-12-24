@@ -11,8 +11,8 @@ from . import DATA, REF, REPO, REQUEST, Row, digest, read
 BUDGET = 1500
 PR_RESERVE = 100
 CHECK = 3
-LIMITS = {"park": 4, "probe": 12, "ordinary": 16, "screen": 40, "advice": 110,
-          "copy": 85, "lens": 60, "written": 100}
+LIMITS = {"park": 4, "probe": 12, "ordinary": 16, "screen": 40,
+          "copy": 85, "lens": 220, "written": 100}
 PINS = ["protocol.json", "facts.json", "harmless.json", "sourced.json"]
 
 
@@ -20,10 +20,7 @@ def pins(operation: str) -> dict[str, str]:
     files = PINS.copy()
     if operation == "screen":
         files.extend(["frames.json", "guidance.json", "inventory.json.gz", "reserve.json", "screen_plan.json", "work.json"])
-    if operation == "advice":
-        files.extend(["inventory.json.gz", "reserve.json", "selection.json", "restricted.json",
-                      "classification.json", "hosted_advice.json", "work.json"])
-    if operation in ("advice", "written") and read(DATA / "work.json").get("overlap"):
+    if operation == "written" and read(DATA / "work.json").get("overlap"):
         raise ValueError("Overlapping calls are retired")
     if operation == "copy":
         from .sweep import plan_path
@@ -36,6 +33,8 @@ def pins(operation: str) -> dict[str, str]:
         if plan not in PLANS:
             raise ValueError("Unknown hosted plan")
         files.extend(["work.json", plan + ".json"])
+        if plan == "hosted_remaining":
+            files.extend(["reserve.json", "selection.json", "restricted.json", "hosted_advice.json"])
     return {p: digest(DATA / p) for p in files}
 
 

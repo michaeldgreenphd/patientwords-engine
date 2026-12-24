@@ -20,13 +20,14 @@ from .work import WORK, outstanding, schedule
 
 ENDPOINT = "www.neuronpedia.org"
 PACE = 15.4
-PLANS = ("hosted_facts", "hosted_clinical", "hosted_checks", "hosted_advice")
+PLANS = ("hosted_facts", "hosted_clinical", "hosted_checks", "hosted_advice", "hosted_remaining")
+CAPS = {"hosted_advice": 172, "hosted_remaining": 768}
 
 
 def question(key: str, item: Row) -> Row:
     """Use the exact format and sampler of the archived Neuronpedia replies."""
     text, draw = item["text"], item["draw"]
-    if (not text.strip() or "<|" in text or type(draw) is not int or draw not in (0, 1)
+    if (not text.strip() or "<|" in text or type(draw) is not int or not 0 <= draw <= 10
             or key != f"{code(text)}/{draw}"):
         raise ValueError("Unplanned chat draw")
     return dict(modelId=read(DATA / "protocol.json")["hosted_id"], chat=[dict(role="user", content=text)],
@@ -109,7 +110,7 @@ def request(payload: Row) -> tuple[int, Any]:
 
 
 def prepare(name: str, size: int = 120) -> None:
-    if name not in PLANS or not 1 <= size <= (172 if name == "hosted_advice" else 160):
+    if name not in PLANS or not 1 <= size <= CAPS.get(name, 160):
         raise ValueError("Unknown hosted plan")
     path = DATA / (name + ".json")
     schedule("lens", outstanding("lens", list(read(path)["items"]))[:size], plan=name, sha256=digest(path))
@@ -122,12 +123,13 @@ def collect(out: Row, save: Callable) -> None:
     path = DATA / (work["plan"] + ".json")
     questions = read(path)["items"]
     keys = work["keys"]
-    answering = work["plan"] == "hosted_advice"
+    answering = work["plan"] in CAPS
     if answering:
-        from .replies import held
-        if held() != read(path):
+        from .replies import held, remaining
+        expected = held if work["plan"] == "hosted_advice" else remaining
+        if expected() != read(path):
             raise ValueError("Changed draw assignments")
-    if (not keys or len(set(keys)) != len(keys) or len(keys) > (172 if answering else 160)
+    if (not keys or len(set(keys)) != len(keys) or len(keys) > CAPS.get(work["plan"], 160)
             or work["sha256"] != digest(path)):
         raise ValueError("Unverified plan")
     out.update(plan=work["plan"], sha256=work["sha256"], rows={}, attempts=[], phase="chat" if answering else "depth")

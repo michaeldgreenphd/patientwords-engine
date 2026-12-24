@@ -3,21 +3,20 @@
 from __future__ import annotations
 
 import random
-import time
 from collections import Counter
-from collections.abc import Callable, Iterable
-from typing import Any
+from collections.abc import Iterable
 
 from . import DATA, Row, digest, read
 from .bank import code
-from .generate import chat, invoke, pieces
 from .landed import HOSTED, saved
-from .work import WORK, outstanding, runs, schedule, transmission
+from .work import outstanding, runs
 
 SLATE = DATA / "selection.json"
 EXTRA = DATA / "restricted.json"
 HOSTED_ADVICE = DATA / "hosted_advice.json"
 INTERRUPTED = 51541659135
+REMAINING = DATA / "hosted_remaining.json"
+FINAL_SCREEN = 51606979458
 
 
 def panel() -> Row:
@@ -113,51 +112,23 @@ def serial(keys: list[str], batch: int) -> list[list[str]]:
     return [chunk for g in active for chunk in batches(g, batch)]
 
 
-def prepare(count: int, batch: int) -> None:
-    if not 1 <= batch <= 64:
-        raise ValueError("Use only the original serial batch size or smaller")
+def remaining() -> Row:
+    """Freeze exactly the outstanding screen. No further NDIF requests for these replies."""
+    work = read(DATA / "raw" / str(FINAL_SCREEN) / "work.json")
+    last, = [d for i, d in runs("advice") if i == FINAL_SCREEN]
+    verify_returned(work, last)
+    reserved = held()["items"]
+    keys = [k for g in cohorts(64) for k in g if k not in reserved]
+    needed = outstanding("advice", keys)
+    interrupted = work["keys"][640:704]
     plan = panel()
-    groups = cohorts(batch)
-    if read(HOSTED_ADVICE) != held():
-        raise ValueError("Changed draw assignments")
-    needed = set(outstanding("advice", [key for group in groups for key in group])) - read(HOSTED_ADVICE)["items"].keys()
-    # Finish any interrupted cohort before starting another. At most one more
-    # cohort can follow, using its original batches and serial client.
-    current = [g for g in groups if needed.intersection(g)][:2]
-    keys = [k for g in current for k in g if k in needed][:count]
-    verify(plan, keys)
-    serial(keys, batch)
-    schedule("advice", keys, batch_size=batch, selection=digest(SLATE), restricted=digest(EXTRA))
-
-
-def advice(model: Any, out: Row, save: Callable) -> None:
-    plan, work = panel(), read(WORK)
-    keys = work["keys"]
-    verify(plan, keys)
-    if (work.get("overlap") or not 1 <= work["batch_size"] <= 64
-            or work["operation"] != "advice" or work["selection"] != digest(SLATE)
-            or work["restricted"] != digest(EXTRA)):
-        raise ValueError("Unpinned task")
-    out.update(phase="template", rows={}, batches=[], limit=600, template="off", top_p=0.95,
-               top_k=0, seed="requested per draw, no replay guarantee", sampled_temperature=0.7)
-    save()
-    prompts = {k: pieces(model.tokenizer, chat(plan["questions"][k])) for k in {s.split("/")[0] for s in keys}}
-    out.update(phase="advice", prompts=prompts)
-    save()
-    groups = serial(keys, work["batch_size"])
-    for chunk in groups:
-        start = time.monotonic()
-        sample = bool(draw(chunk[0]))
-        seed = draw(chunk[0]) if sample else None
-        ids = [prompts[k.split("/")[0]] for k in chunk]
-        results = transmission(out, save, chunk[0], invoke, model, ids, sample, 600, is_chat=True, seed=seed)
-        out["rows"].update(zip(chunk, results, strict=True))
-        out["batches"].append(dict(count=len(chunk), sampled=sample, seed=seed, elapsed=round(time.monotonic()-start, 2)))
-        save()
-    if set(out["rows"]) != set(keys):
-        raise ValueError("Missing responses")
-    out.update(phase="complete", outcome="complete")
-    save()
+    verify(plan, needed)
+    if (last["outcome"] != "sandbox_refusal" or len(last["rows"]) != 640
+            or len(needed) != 2176 or needed[:64] != interrupted or any(draw(k) != 10 for k in interrupted)
+            or Counter(Counter(k.split("/")[0] for k in needed).values()) != {1: 64, 11: 192}):
+        raise ValueError("Changed remainder")
+    items = {k: dict(text=plan["questions"][k.split("/")[0]], draw=draw(k)) for k in needed}
+    return dict(status="exploratory", interrupted=FINAL_SCREEN, mixed=interrupted, items=items)
 
 
 def verify_returned(work: Row, result: Row) -> None:
@@ -187,23 +158,28 @@ def answers(plan: Row, partial: bool = False) -> dict[str, Row]:
         for key, row in saved("replies")["rows"].items():
             if key in expected:
                 out[key] = dict(row, provider="Neuronpedia")
-    assigned = read(HOSTED_ADVICE)
-    if assigned != held():
+    plans = {HOSTED_ADVICE.stem: HOSTED_ADVICE, REMAINING.stem: REMAINING}
+    first, rest = read(HOSTED_ADVICE), read(REMAINING)
+    assigned = {HOSTED_ADVICE.stem: first, REMAINING.stem: rest}
+    hosted = set(first["items"]) | set(rest["items"])
+    mixed = set(first["items"]) | set(rest["mixed"])
+    if first != held() or rest != remaining():
         raise ValueError("Changed hosted assignments")
     for run, result in runs("lens"):
-        if result.get("plan") != HOSTED_ADVICE.stem:
+        name = result.get("plan")
+        if name not in plans:
             continue
-        if result["sha256"] != digest(HOSTED_ADVICE):
+        if result["sha256"] != digest(plans[name]):
             raise ValueError("Changed hosted questions")
         for k, row in result["rows"].items():
-            if k in out or k not in expected or k not in assigned["items"] or row["id"] != k:
+            if k in out or k not in expected or k not in assigned[name]["items"] or row["id"] != k:
                 raise ValueError("Unexpected public answer")
-            out[k] = dict(row, provider="Neuronpedia", run=run, reassigned=True)
+            out[k] = dict(row, provider="Neuronpedia", run=run, reassigned=k in mixed)
     for run, result in runs("advice"):
         if result.get("rows"):
             verify_returned(read(DATA / "raw" / str(run) / "work.json"), result)
         for k, row in result.get("rows", {}).items():
-            if k in out or k not in expected or k in assigned["items"]:
+            if k in out or k not in expected or k in hosted:
                 raise ValueError("Unexpected answer")
             out[k] = dict(row, provider="NDIF", run=run, temperature=0.7 if draw(k) else 0,
                           top_p=0.95 if draw(k) else None, seed=draw(k) or None)
@@ -213,15 +189,6 @@ def answers(plan: Row, partial: bool = False) -> dict[str, Row]:
 
 
 if __name__ == "__main__":
-    import argparse
-
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--limit", type=int)
-    parser.add_argument("--batch", type=int, default=32)
-    args = parser.parse_args()
-    if args.limit:
-        prepare(args.limit, args.batch)
-    else:
-        plan = panel()
-        data = answers(plan, True)
-        print(len(data), "of", 11*len(plan["questions"]), Counter(r["provider"] for r in data.values()))
+    plan = panel()
+    data = answers(plan, True)
+    print(len(data), "of", 11*len(plan["questions"]), Counter(r["provider"] for r in data.values()))
