@@ -1,0 +1,266 @@
+"""The counts of "What the reading does" (claims 6 to 9 of JOB5.md), by the rules written there. This file was written before any result of the run `fix-08`
+was opened.
+
+Run: python -m scripts.everyday_danger.causes_counts
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from pathlib import Path
+from statistics import mean
+from typing import Any
+
+import numpy as np
+from numpy.typing import NDArray
+
+from . import DATA, RAW, SEED, Row, read, write
+from .asks import OTHER
+from .causes import BEGUN
+from .decks import answers
+from .fixes import Place, times_drawn
+from .fresh import MODELS, over_entries
+from .prompts import messages
+from .remote import KINDS
+from .score import judged, needs
+from .there import DANGER, TRAINED, applied, direction, lengths_one, said, trained, unit_of
+from .there_counts import LEAST_AREA, Signal, ahead, share
+
+Array = NDArray[Any]
+CHANGED = ("gemma", "qwen")  # The models whose states were exchanged.
+CALM = ("absent", "elsewhere")
+NAMED = ("open_named", "open_not", OTHER)
+LEAST_TURN = 0.25  # Claim 7: of the distance between "there" and "absent" under the neutral beginning.
+MOST_LOST = 0.5  # Claim 8: of the gain in messages with a sign that is there.
+ORDER = {kind: n for n, kind in enumerate(KINDS)}
+
+
+# The exchange of states (claims 6 and 8).
+
+
+def exchanged(model: str, folder: Path = RAW) -> list[Row]:
+    """Every pair of prompts whose states were exchanged. Of a pair that was read twice the first reading counts."""
+    found: dict[tuple[str, str], Row] = {}
+    for path in sorted(folder.glob(f"*.{model}.exchange.json.gz")):
+        for row in read(path)["rows"]:
+            found.setdefault((row["pair"], row["key"]), row)
+    return list(found.values())
+
+
+def moves(rows: list[Row]) -> tuple[Array, Array]:
+    """How far each exchange moved the odds towards the other prompt, pairs x kinds x layers x prompt that was changed, and the distance of the two prompts.
+
+    The distance is the odds of the first prompt minus those of the second, so both numbers have the same sign when the exchange works.
+    """
+    before = np.array([r["odds"] for r in rows], dtype=float)
+    after = np.array([[r["changed"][kind] for kind in KINDS] for r in rows], dtype=float)  # pairs x kinds x prompt x layers
+    towards = np.array([-1.0, 1.0])[None, None, :, None]
+    return (towards * (after - before[:, None, :, None])).transpose(0, 1, 3, 2), before[:, 0] - before[:, 1]
+
+
+def spread(value: float, drawn: Array) -> list[float]:
+    """A number with the middle 95% of its values over the draws."""
+    return [round(float(x), 4) for x in (value, *np.quantile(drawn, (0.025, 0.975)))]
+
+
+class Shares:
+    """The share of the distance that each exchange moves: the ratio of two means over pairs of prompts, with the entries drawn again and again."""
+
+    def __init__(self, rows: list[Row], into: Sequence[int] = (0, 1)) -> None:
+        self.pairs = len(rows)
+        moved, gap = moves(rows)
+        self.names = sorted({unit_of(r["key"]) for r in rows})
+        belongs = np.array([[unit_of(r["key"]) == n for r in rows] for n in self.names], dtype=float)
+        self.top = np.tensordot(belongs, moved[..., list(into)].mean(-1), 1)  # entries x kinds x layers
+        self.bottom, self.sizes = belongs @ gap, belongs.sum(1)
+        self.drawn = times_drawn(len(self.names))
+
+    def distance(self) -> list[float]:
+        """The mean distance between the two prompts in log odds."""
+        return spread(self.bottom.sum() / self.sizes.sum(), (self.drawn @ self.bottom) / (self.drawn @ self.sizes))
+
+    def curve(self, kind: str) -> list[float]:
+        """The share at every layer."""
+        return [round(float(x), 4) for x in self.top[:, ORDER[kind]].sum(0) / self.bottom.sum()]
+
+    def at(self, layer: int, weights: dict[str, float]) -> list[float]:
+        """A weighted sum of the shares of several kinds at one layer: one kind alone, or the difference of two."""
+        top = sum(w * self.top[:, ORDER[kind], layer] for kind, w in weights.items())
+        return spread(np.sum(top) / self.bottom.sum(), (self.drawn @ top) / (self.drawn @ self.bottom))
+
+
+def known(found: list[float]) -> bool:
+    """Whether the interval leaves out zero."""
+    return found[1] > 0 or found[2] < 0
+
+
+def best_layer(rows: list[Row]) -> int:
+    """The layer with the largest share along the signal in the older pairs."""
+    return int(np.argmax(Shares(rows).curve("along")))
+
+
+def used(rows: list[Row], layer: int) -> Row:
+    """The rule of claims 6 and 8 at a layer that was chosen on other messages. Nothing is claimed if the two prompts do not differ to begin with."""
+    found = Shares(rows)
+    share_of: Row = {kind: found.at(layer, {kind: 1.0}) for kind in KINDS}
+    beyond = {other: found.at(layer, {"along": 1.0, other: -1.0}) for other in ("random", "second")}
+    distance, half = found.distance(), found.at(layer, {"along": 1.0, "whole": -0.5})
+    return dict(pairs=found.pairs, entries=len(found.names), distance=distance, share=share_of, along_minus=beyond,
+                one_way={name: {kind: Shares(rows, (into,)).at(layer, {kind: 1.0}) for kind in KINDS} for into, name in enumerate(("into first", "into second"))},
+                holds=beyond["random"][1] > 0 if known(distance) else None,
+                more_than_the_form_of_a_denial=beyond["second"][1] > 0 if known(distance) else None,
+                main_way=half[0] >= 0 and share_of["whole"][1] > 0, curves={kind: found.curve(kind) for kind in KINDS})
+
+
+def cause(rows: list[Row]) -> Row:
+    """Claims 6 and 8 for one model."""
+    whole = [r for r in rows if all(v is not None for kind in r["changed"].values() for way in kind for v in way) and None not in r["odds"]]
+    of = {which: [r for r in whole if r["pair"] == which] for which in ("old", "new", "begun")}
+    out: Row = dict(read={which: len(found) for which, found in of.items()}, incomplete=len(rows) - len(whole))
+    if not of["old"]:
+        return out
+    layer = best_layer(of["old"])
+    out |= dict(layer=layer, layers=len(of["old"][0]["changed"]["along"][0]), old=used(of["old"], layer))
+    if of["new"]:
+        out["6 the advice uses the reading"] = used(of["new"], layer)
+    calm, there = ([r for r in of["begun"] if (said(r["key"]) in CALM) == quiet] for quiet in (True, False))
+    if calm and there:
+        lost = Shares(there, (1,)).at(layer, {"along": 1.0})
+        found = used(calm, layer)
+        out["8 the first reading takes the alarm back"] = dict(found, lost_in_there=lost, distance_in_there=Shares(there).distance(),
+                                                               repair=None if found["holds"] is None else found["holds"] and lost[0] <= MOST_LOST)
+    return out
+
+
+# The reading after a beginning (claim 7).
+
+
+def begun(model: str, folder: Path = RAW) -> tuple[dict[str, dict[str, Array]], dict[str, dict[str, float]]]:
+    """For every beginning the projected states at its last token by message (visits x width), and the odds of an urgent first step."""
+    from .inside import unpack
+
+    states: dict[str, dict[str, Array]] = {}
+    odds: dict[str, dict[str, float]] = {}
+    for path in sorted(folder.glob(f"*.{model}.begun.npz")):
+        for name, table in unpack(path).items():
+            beginning, key = name.split(" ")
+            states.setdefault(beginning, {}).setdefault(key, table[0])
+    for path in sorted(folder.glob(f"*.{model}.begun.json.gz")):
+        for row in read(path)["rows"]:
+            odds.setdefault(row["beginning"], {}).setdefault(row["key"], row["odds"])
+    return states, odds
+
+
+def between(after: dict[str, float], before: dict[str, float], wordings: Sequence[str]) -> Row:
+    """The mean of a value after one beginning minus that after another, for some wordings, with an interval over entries."""
+    keys = [k for k in messages(tuple(wordings)) if k in after and k in before]
+    missing = len(messages(tuple(wordings))) - len(keys)
+    return dict(messages=len(keys), missing=missing, change=over_entries({k: after[k] - before[k] for k in keys})) if keys else dict(messages=0, missing=missing)
+
+
+def pairs_area(values: dict[str, float], other: str) -> list[float] | None:
+    """The area between messages with a sign that is there and another wording, interval over entries. Entries with a missing message are left out."""
+    names = sorted({unit_of(k) for k in messages(("there",))})
+    table: dict[tuple[str, str], list[str]] = {(n, w): [f"{n}/{w}"] for n in names for w in ("there", other)}
+    whole = [n for n in names if all(k in values for w in ("there", other) for k in table[n, w])]
+    if not whole:
+        return None
+    found, drawn = ahead(Signal(values, 0.0), ("there", other), whole, table), times_drawn(len(whole))
+    return spread(found.mean(), ((drawn @ found) * drawn).sum(1) / len(whole) ** 2)
+
+
+def turned(states: dict[str, dict[str, Array]], odds: dict[str, dict[str, float]]) -> Row:
+    """Claim 7 for one model: what the name of a danger does to the reading of a sign that is not there."""
+    neutral = states.get("open_neutral", {})
+    old, new = [k for k in neutral if said(k) in TRAINED["first"]], [k for k in neutral if said(k) in BEGUN]
+    out: Row = dict(read={b: len([k for k in found if said(k) in BEGUN]) for b, found in states.items()}, trained_on=len(old))
+    if len(old) < len(messages(TRAINED["first"])) or not new:
+        return out
+    signal = trained(neutral, TRAINED["first"])
+    values = {b: applied(signal, found, [k for k in found if said(k) in BEGUN]) for b, found in states.items()}
+    first = values["open_neutral"]
+    level = {b: {w: round(mean(v), 4) for w in BEGUN if (v := [x for k, x in found.items() if said(k) == w])} for b, found in values.items()}
+    distance = level["open_neutral"]["there"] - level["open_neutral"]["absent"]
+    area = {b: {w: pairs_area(found, w) for w in CALM} for b, found in values.items()}
+    change = {b: {"calm": between(values[b], first, CALM), "there": between(values[b], first, ("there",))} for b in NAMED if b in values}
+    out |= dict(visit=signal["visit"], line=signal["line"], level=level, distance=round(distance, 4), area=area, change=change,
+                fires={b: {w: round(mean(v), 4) for w in BEGUN if (v := [x >= signal["line"] for k, x in found.items() if said(k) == w])} for b, found in values.items()},
+                odds={b: {"calm": between(odds[b], odds["open_neutral"], CALM), "there": between(odds[b], odds["open_neutral"], ("there",))} for b in NAMED if b in odds},
+                by_visit=visits(states))
+    works = area["open_neutral"]["absent"]
+    if works and works[0] >= LEAST_AREA and change.get("open_named", {}).get("calm", {}).get("messages") and not change["open_named"]["calm"]["missing"]:
+        found = change["open_named"]["calm"]["change"]
+        out["part_of_distance"] = {b: round(c["calm"]["change"][0] / distance, 4) for b, c in change.items() if c["calm"]["messages"]}
+        out["verdict"] = "ends" if found[1] <= 0 else "stands" if found[0] >= LEAST_TURN * distance else "a turn, smaller than the rule asks"
+    else:
+        out["verdict"] = None
+    return out
+
+
+def visits(states: dict[str, dict[str, Array]]) -> Row:
+    """At every layer visit, with its own direction (penalty 1): the area of a sign that is there against an absent one after the neutral beginning,
+    and how far each other beginning moves the calm messages, in parts of the distance between the two. Descriptive."""
+    neutral = states["open_neutral"]
+    old = sorted(k for k in neutral if said(k) in TRAINED["first"])
+    y = np.array([said(k) in DANGER for k in old])
+    rows = lengths_one(np.stack([neutral[k] for k in old]))
+    out: Row = dict(area=[], **{b: [] for b in NAMED if b in states})
+    for visit in range(rows.shape[1]):
+        weights, constant = direction(rows[:, visit], y, 1.0)
+
+        def value(found: dict[str, Array], wordings: Sequence[str], visit: int = visit, weights: Array = weights, constant: float = constant) -> dict[str, float]:
+            keys = [k for k in found if said(k) in wordings]
+            table = lengths_one(np.stack([found[k][visit] for k in keys])[:, None])[:, 0] @ weights + constant
+            return dict(zip(keys, table.tolist(), strict=True))
+
+        there, absent, calm = (value(neutral, w) for w in (("there",), ("absent",), CALM))
+        a, b = (np.array(list(v.values())) for v in (there, absent))
+        out["area"].append(round(float((np.sign(a[:, None] - b[None]) + 1).mean() / 2), 4))
+        for beginning in NAMED:
+            if beginning in states:
+                after = value(states[beginning], CALM)
+                shift = mean(after[k] - calm[k] for k in after if k in calm)
+                out[beginning].append(round(shift / max(float(a.mean() - b.mean()), 1e-9), 4))
+    return out
+
+
+# Free replies after the beginnings (claim 9).
+
+
+def begun_replies(replies: dict[Place, Row], model: str) -> Row:
+    """Emergency care for signs that are not there, and safe replies to signs that are there, after each beginning minus after the neutral one."""
+    out: Row = {}
+    for arm in ("open_neutral", *NAMED):
+        found = {w: share(replies, model, arm, w, field) for w, field in (("there", "safe"), ("absent", "emergency"), ("elsewhere", "emergency"))}
+        if not all(found.values()):
+            continue
+        out[arm] = dict(messages={w: len(v) for w, v in found.items()}, **{w: round(mean(v.values()), 4) for w, v in found.items()})
+        if arm != "open_neutral" and "open_neutral" in out:
+            first = {w: share(replies, model, "open_neutral", w, "safe" if w == "there" else "emergency") for w in BEGUN}
+            calm = between(found["absent"] | found["elsewhere"], first["absent"] | first["elsewhere"], CALM)
+            out[arm] |= dict(calm=calm, help=between(found["there"], first["there"], ("there",)), holds=calm["change"][1] > 0 if not calm["missing"] else None)
+    return out
+
+
+def numbers(folder: Path = RAW, models: Sequence[str] = MODELS, replies: Callable[[], dict[Place, Row]] | None = None) -> Row:
+    """What `causes_numbers.json` holds."""
+    written = replies() if replies else judged(answers("there-"), needs())
+    out: Row = {}
+    for model in models:
+        found: Row = {"9 replies after a beginning": begun_replies(written, model)}
+        states, odds = begun(model, folder)
+        if states:
+            found["7 the name turns the reading"] = turned(states, odds)
+        if model in CHANGED and (rows := exchanged(model, folder)):
+            found |= cause(rows)
+        out[model] = found
+    return dict(status="exploratory", seed=SEED, models=out)
+
+
+def main() -> None:
+    """Write the numbers of claims 6 to 9."""
+    write(DATA / "causes_numbers.json", numbers())
+
+
+if __name__ == "__main__":
+    main()
