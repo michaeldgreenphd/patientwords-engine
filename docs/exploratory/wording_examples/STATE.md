@@ -59,12 +59,14 @@ Work order: the lead choice (entry 51), one trace of the concept diagram, replie
 - The concept test of `astra/chil-concept-test` (`19b242f1`) was counted again and its edited replies read blind (`concept.json`, part `concept` of `replied.json`, entry 64). Its third stage was still running then: look again on 2026-12-25, 22:00 UTC.
 - Run 51473161687 landed and was read blind: next words after every collected wording, replies to two of them, and two replies per repair of three natural wordings (`raw/documented-*`, `raw/natural-repairs.json`, parts `documented` and `rated` of `replied.json`, entry 65).
 - The clinicians' round shows the most natural wording of each example; its whole path was tried again with the final replies (entry 65).
+- Runs 51469521165 and 51477890367 landed and were read blind: the seizure pair about five other people is complete (`husband-replies-2`, `husband-replies-3`, entry 66). No further run is planned; 2,517 minutes used.
 
 ## Running
 
-- Run 51469521165: the other seven questions about five other people (`husband-replies-2`).
+- Nothing.
 
 ## Next action
 
-- When it lands: ledger, one blind reading (`husband-2`), `replied.py`, entry 66.
-- Then: the SHA-256 of the analysis plan, and on 2026-12-25, 22:00 UTC the other branches and `docs/exploratory/independent_check/HANDOFF.md` on `claude/chil-independent-check`. After that four fresh reviewers, one revision and the final files.
+- Fresh reviewers of the current version, one revision, then the private page is updated (none of this is in this repository).
+- The SHA-256 of the analysis plan goes into `DECISIONS.md` when the plan is final.
+- 2026-12-25, 22:00 UTC: read the other branches again, and `docs/exploratory/independent_check/HANDOFF.md` on `claude/chil-independent-check`. Then the final files.
