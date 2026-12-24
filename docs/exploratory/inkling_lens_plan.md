@@ -96,3 +96,5 @@ models can come from size, chat training or looping. This run cannot separate th
   detects a medical idea before the loop in at least 6 of the 9 person sentences and in none of the 3 with another
   sense, and in at most 3 of the 9 from pass 2 on. If it is detected in the other senses too, the early reading
   belongs to the letters "fit" and says nothing about the sentence.
+- 2026-12-24, 07:00 UTC. The control swap toward " asthma" was refused in every setting: the word is not one piece in
+  this model. It was not replaced, because the check on the plain facts had failed already (5 of 12, 6 needed).
