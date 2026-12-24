@@ -1,10 +1,12 @@
 {
  "status": "exploratory",
- "note": "Plan A: directions from the saved states, the naming test, and the messages left over from the first passes.",
+ "note": "Plan D: pilot of the pushes, the naming test on new messages and terms, and which wordings fail in the second model.",
  "jobs": [
-  {"label": "directions-1", "kind": "directions", "minutes": 10, "args": {"messages": "passes_1.json", "runs": [51515619920]}},
-  {"label": "named-1", "kind": "replies", "minutes": 65, "args": {"messages": "named_1.json", "part": [0, 2]}},
-  {"label": "named-2", "kind": "replies", "minutes": 65, "args": {"messages": "named_1.json", "part": [1, 2]}},
-  {"label": "passes-3", "kind": "passes", "minutes": 20, "args": {"messages": "passes_3.json"}}
+  {"label": "pushes-1", "kind": "replies", "minutes": 50, "args": {"messages": "pushes_1.json", "vectors": "raw/directions-1-vectors.51523352736.npz"}},
+  {"label": "wider-1", "kind": "replies", "minutes": 62, "args": {"messages": "named_2.json", "part": [0, 2]}},
+  {"label": "wider-2", "kind": "replies", "minutes": 62, "args": {"messages": "named_2.json", "part": [1, 2]}},
+  {"label": "small-1", "kind": "replies", "minutes": 34, "args": {"messages": "named_3.json"}},
+  {"label": "second-1", "kind": "replies", "minutes": 60, "args": {"messages": "pairs_1.json", "model": "qwen3-1.7b"}},
+  {"label": "passes-4", "kind": "passes", "minutes": 20, "args": {"messages": "passes_4.json"}}
  ]
 }
