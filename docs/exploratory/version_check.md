@@ -1,0 +1,24 @@
+# Do the worked examples depend on the package versions?
+
+Exploratory robustness check, 2026-12-24. The measurement code of the worked examples (commit `e7c8ea90`) and
+of the condition test (commit `19b242f1`) runs again on free GitHub runners under two sets of versions. Nothing
+in `trace_out/` or in the published files changes, and the pins of the repository stay as they are.
+
+| | transformers | torch | numpy | circuit-tracer | transformer-lens (graphs) |
+|---|---|---|---|---|---|
+| old: the pins used for the examples | 5.14.1 | 2.13.0 | 2.4.6 | 0.5.5 | 3.5.1 |
+| new: the newest releases on 2026-12-24 | 5.27.1 | 2.16.0 | 2.5.5 | 0.5.5 | 3.9.0 |
+
+circuit-tracer 0.5.5 does not accept transformer-lens 4, so 3.9.0 is the newest that a graph can use.
+
+**One file is replaced in the new environment.** transformers 5.27.1 records no commit on a loaded model, and
+`load_pinned` then refused every load. This branch's `scripts/logits_eval.py` reads the commit from the cached
+snapshot path instead and still refuses any other commit. The rest of the measured code is untouched.
+
+**How it is compared.** `python -m scripts.version_check.compare PAPER_CHECKOUT WORK_DIR` puts the rerun files in
+the place of the committed ones, reduces them with the examples' own code, and compares every value. Without a
+rerun it gives the committed files back exactly. `data/exploratory/version_check/comparison.json` holds the result.
+
+## Result
+
+Being filled in as the runs land.
