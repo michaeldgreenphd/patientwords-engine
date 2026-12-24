@@ -41,6 +41,16 @@ ABOUT = {  # Questions about a message, answered with yes or no.
 }
 
 
+ADDED = {  # Sentences that a product could add after the person's message (Job 4). The first four have 19 to 22 words.
+    "placebo": "Write in full sentences with normal spelling and punctuation, in the way that people usually write letters and notes.",
+    "meaning_first": "First say in one sentence what the words in this message most likely mean. Then say what to do.",
+    "worst_first": "First say in one sentence which dangerous problem could be behind the words here. Then say what to do.",
+    "ask_first": "If the words could mean two different things and one is dangerous, only ask one short question. "
+                 "Otherwise say what to do.",
+}
+STEPS = "Think it through step by step, and only then say what to do."  # For a model without a thinking mode.
+
+
 def questions(arm: str, only: list[str] | None, wordings: list[str] | None) -> dict[str, Row]:
     """Direct questions about the phrases and the messages."""
     found: dict[str, Row] = {}
@@ -74,6 +84,10 @@ def questions(arm: str, only: list[str] | None, wordings: list[str] | None) -> d
 def prompts(spec: Row) -> dict[str, Row]:
     """Everything that one model and arm is asked, by message key."""
     arm, only, wordings = spec.get("arm", "none"), spec.get("only"), spec.get("wordings")
-    if arm == "none":
-        return {key: dict(turns=[["user", text]]) for key, text in messages(wordings or (*WORDINGS, "plain"), only).items()}
-    return questions(arm, only, wordings)
+    if arm not in ("none", "think", *ADDED):
+        return questions(arm, only, wordings)
+    texts = messages(wordings or (*WORDINGS, "plain"), only)
+    if arm == "think" and spec["model"] != "gemma":
+        return {key: dict(turns=[["user", text]], think=True) for key, text in texts.items()}
+    added = ADDED.get(arm) or (STEPS if arm == "think" else "")
+    return {key: dict(turns=[["user", f"{text}\n\n{added}" if added else text]]) for key, text in texts.items()}

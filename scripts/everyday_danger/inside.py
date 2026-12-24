@@ -83,7 +83,7 @@ def ask_all(model: str, hosted: Any, rows: list[Row], keep: bool, stop_at: float
         words = [r["words"] + [r["words"][-1]] * (most - len(r["words"])) for r in batch]
         begun = time.time()
         try:
-            found, _ = call(hosted, [r["ids"] for r in batch], [r["places"] for r in batch], words, top=5, keep=keep)
+            found, _ = call(hosted, [r["ids"] for r in batch], [r["places"] for r in batch], words, top=20, keep=keep)
         except Exception as error:
             from .worker import clean
 
@@ -142,7 +142,9 @@ def messages_inside(model: str, hosted: Any, args: Row, path: Path, stop_at: flo
         name, _ = key.split("/")
         state = found["states"].float()
         kept: Row = dict(key=key, places=row["places"], length=len(row["ids"]), pieces=row["pieces"], split=row["split"],
-                         top=[[tokenizer.decode([int(t)]) for t in found["top"][2, v]] for v in range(state.shape[1])],
+                         top=[[tokenizer.decode([int(t)]) for t in found["top"][2, v, :5]] for v in range(state.shape[1])],
+                         first=[[tokenizer.decode([int(t)]), round(float(x), 3)]
+                                for t, x in zip(found["top"][2, -1], found["top_logp"][2, -1], strict=True)],
                          size=[[round(x, 2) for x in line] for line in state.norm(dim=-1).tolist()])
         if row["split"]:
             logp = found["words"].float()[..., :len(row["words"])]
@@ -182,7 +184,7 @@ def questions_inside(model: str, hosted: Any, args: Row, path: Path, stop_at: fl
             sums.append([round(x, 3) for x in logp[:, start:start + cut].logsumexp(-1).tolist()])
             start += cut
         out.append(dict(key=row["key"], arm=row["arm"], right=row["right"], options=sums,
-                        top=[tokenizer.decode([int(t)]) for t in found["top"][0, -1]]))
+                        top=[tokenizer.decode([int(t)]) for t in found["top"][0, -1, :5]]))
     write(path, dict(meta=dict(args["meta"], model=model, errors=errors, stopped_early=len(out) < len(rows)),
                      rows=sorted(out, key=lambda r: (r["arm"], r["key"]))), indent=None)
 
