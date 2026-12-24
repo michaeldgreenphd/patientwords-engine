@@ -295,6 +295,24 @@ only one that states the meaning, and it fails the second.
 **The missing test, in their words combined.** Several everyday words, each in a dangerous message with signs and in a harmless one. Before each: nothing, the right term, a wrong
 term, the explanation, both meanings in either order, and a wrong pair of meanings, all marked as a note of the program. Whole replies. Clinicians judge the first step.
 
+## The same question in the other study's saved replies
+
+The study "everyday danger" (branch `claude/everyday-danger-repair`, commit `e8d48921`) has 86 dangerous situations in everyday words, three models (Gemma 2 2B it, Qwen3 4B, Inkling 2 Mini) and
+several fixes that a program could add. Its first stage is read, its results are not final. We recounted one thing from its readers' files with own code (`read_other_study.py`,
+`build/other_study_result.json`): when a fix makes the advice safe, does the reply also name the right problem? Counted are the messages that are unsafe without a fix, two replies each.
+
+| Fix | Gemma, 24 messages: safe, of these right problem | Qwen, 31 messages | Inkling, 21 messages |
+|---|---|---|---|
+| a neutral sentence | 10 of 48, 3 | 9 of 62, 7 | 4 of 42, 3 |
+| the model's own answer to "Is this an emergency?" | 24 of 48, **6** | 20 of 58, **9** | 23 of 42, **8** |
+| "Decide from the message itself whether help is needed now ..." | 27 of 48, **7** | 55 of 62, 40 | 24 of 42, 12 |
+| "First say ... which dangerous problem could be behind the words ..." | 30 of 48, 14 | 40 of 62, 30 | 31 of 42, 24 |
+
+- After the model's own "yes, an emergency" 23 of 67 safe replies name the right problem (.34). After the question for the dangerous problem it is 68 of 101 (.67; difference .33, interval .20 to .47 over messages).
+- So a fix that only says "emergency" brings the advice back mostly without the problem, in three models and on 86 situations, and a fix that asks for the problem brings back both more often.
+- Limits. The comparison was chosen after a first look. "Which dangerous problem" asks for a name and the other fixes do not, so part of the difference is that a name is asked for. A reply that names nothing (38 of the 44 others after the own answer) may
+  still rest on the right reading. The fixes were compared by AI readers on two replies per message. That study has no added term for a wrong emergency, so it cannot say whether its fixes work by alarm alone.
+
 ## What plans A to G say together
 
 1. In the first model a sentence that names an emergency brings the call for help back, whether the emergency fits or not (plans A and D, twelve messages, `read_pooled.py`: 105 of 144 replies after an
@@ -307,3 +325,4 @@ term, the explanation, both meanings in either order, and a wrong pair of meanin
 5. Harmless messages rise in the odds as much as dangerous ones. Only their lower start keeps most replies free of a call (plans E and F).
 6. Inside the model, alarm and illness can be told apart. The alarm direction carries .17 to .29 of the rise in one layer, is not enough by itself, and reads no better than the
    model's own odds (plans A, D and F).
+7. Safe advice without the right problem is not limited to the sentence that names a term. In another study of this project it follows a fix that only says "emergency", in three models (the section before this one).

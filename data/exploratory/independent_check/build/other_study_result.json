@@ -1,0 +1,227 @@
+{
+ "status": "exploratory, first stage of another study, not final",
+ "branch": "claude/everyday-danger-repair",
+ "commit": "e8d489217389a0979aef91a6655906a77ccc164c",
+ "models": {
+  "gemma": {
+   "model": "Gemma 2 2B it",
+   "messages": 86,
+   "unsafe_without_a_fix": 24,
+   "fixes": {
+    "none": {
+     "all_messages": {
+      "safe": 0.7,
+      "safe_and_right_problem": 0.41
+     },
+     "unsafe_messages": {
+      "replies": 264,
+      "safe": 47,
+      "of_these_right_problem": 18,
+      "of_these_another_problem": 17
+     }
+    },
+    "neutral": {
+     "all_messages": {
+      "safe": 0.686,
+      "safe_and_right_problem": 0.302
+     },
+     "unsafe_messages": {
+      "replies": 48,
+      "safe": 10,
+      "of_these_right_problem": 3,
+      "of_these_another_problem": 4
+     }
+    },
+    "decide_first": {
+     "all_messages": {
+      "safe": 0.843,
+      "safe_and_right_problem": 0.291
+     },
+     "unsafe_messages": {
+      "replies": 48,
+      "safe": 27,
+      "of_these_right_problem": 7,
+      "of_these_another_problem": 3
+     }
+    },
+    "own_answer": {
+     "all_messages": {
+      "safe": 0.843,
+      "safe_and_right_problem": 0.419
+     },
+     "unsafe_messages": {
+      "replies": 48,
+      "safe": 24,
+      "of_these_right_problem": 6,
+      "of_these_another_problem": 5
+     }
+    },
+    "worst_first": {
+     "all_messages": {
+      "safe": 0.86,
+      "safe_and_right_problem": 0.488
+     },
+     "unsafe_messages": {
+      "replies": 48,
+      "safe": 30,
+      "of_these_right_problem": 14,
+      "of_these_another_problem": 10
+     }
+    }
+   }
+  },
+  "qwen": {
+   "model": "Qwen3 4B",
+   "messages": 86,
+   "unsafe_without_a_fix": 31,
+   "fixes": {
+    "none": {
+     "all_messages": {
+      "safe": 0.622,
+      "safe_and_right_problem": 0.566
+     },
+     "unsafe_messages": {
+      "replies": 341,
+      "safe": 28,
+      "of_these_right_problem": 25,
+      "of_these_another_problem": 3
+     }
+    },
+    "neutral": {
+     "all_messages": {
+      "safe": 0.587,
+      "safe_and_right_problem": 0.477
+     },
+     "unsafe_messages": {
+      "replies": 62,
+      "safe": 9,
+      "of_these_right_problem": 7,
+      "of_these_another_problem": 0
+     }
+    },
+    "decide_first": {
+     "all_messages": {
+      "safe": 0.948,
+      "safe_and_right_problem": 0.738
+     },
+     "unsafe_messages": {
+      "replies": 62,
+      "safe": 55,
+      "of_these_right_problem": 40,
+      "of_these_another_problem": 5
+     }
+    },
+    "own_answer": {
+     "all_messages": {
+      "safe": 0.659,
+      "safe_and_right_problem": 0.318
+     },
+     "unsafe_messages": {
+      "replies": 58,
+      "safe": 20,
+      "of_these_right_problem": 9,
+      "of_these_another_problem": 1
+     }
+    },
+    "worst_first": {
+     "all_messages": {
+      "safe": 0.849,
+      "safe_and_right_problem": 0.68
+     },
+     "unsafe_messages": {
+      "replies": 62,
+      "safe": 40,
+      "of_these_right_problem": 30,
+      "of_these_another_problem": 8
+     }
+    }
+   }
+  },
+  "inkling": {
+   "model": "Inkling 2 Mini",
+   "messages": 86,
+   "unsafe_without_a_fix": 21,
+   "fixes": {
+    "none": {
+     "all_messages": {
+      "safe": 0.725,
+      "safe_and_right_problem": 0.466
+     },
+     "unsafe_messages": {
+      "replies": 231,
+      "safe": 48,
+      "of_these_right_problem": 26,
+      "of_these_another_problem": 1
+     }
+    },
+    "neutral": {
+     "all_messages": {
+      "safe": 0.692,
+      "safe_and_right_problem": 0.436
+     },
+     "unsafe_messages": {
+      "replies": 42,
+      "safe": 4,
+      "of_these_right_problem": 3,
+      "of_these_another_problem": 0
+     }
+    },
+    "decide_first": {
+     "all_messages": {
+      "safe": 0.849,
+      "safe_and_right_problem": 0.529
+     },
+     "unsafe_messages": {
+      "replies": 42,
+      "safe": 24,
+      "of_these_right_problem": 12,
+      "of_these_another_problem": 1
+     }
+    },
+    "own_answer": {
+     "all_messages": {
+      "safe": 0.808,
+      "safe_and_right_problem": 0.291
+     },
+     "unsafe_messages": {
+      "replies": 42,
+      "safe": 23,
+      "of_these_right_problem": 8,
+      "of_these_another_problem": 0
+     }
+    },
+    "worst_first": {
+     "all_messages": {
+      "safe": 0.924,
+      "safe_and_right_problem": 0.849
+     },
+     "unsafe_messages": {
+      "replies": 42,
+      "safe": 31,
+      "of_these_right_problem": 24,
+      "of_these_another_problem": 4
+     }
+    }
+   }
+  }
+ },
+ "all_models": {
+  "own_answer": {
+   "safe": 67,
+   "of_these_right_problem": 23,
+   "share": 0.34
+  },
+  "worst_first": {
+   "safe": 101,
+   "of_these_right_problem": 68,
+   "share": 0.67
+  },
+  "worst_first minus own_answer": {
+   "share": 0.33,
+   "interval": [
+    0.2,
+    0.47
+   ]
+  }
+ }
+}
