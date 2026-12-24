@@ -7,6 +7,7 @@ a random number, a card and a reply. The key from number to reply stays in a fil
 from __future__ import annotations
 
 import random
+import re
 from pathlib import Path
 
 from . import DATA, Row, read, write
@@ -28,6 +29,17 @@ def rows(models: tuple[str, ...] | list[str] = tuple(MODELS), arms: tuple[str, .
     return found
 
 
+def compact(text: str) -> str:
+    """The same words in the same order without markup, pictures and empty lines. Line breaks become a slash.
+
+    This shortens the reading by about a third and hides the layout habits of each model.
+    """
+    text = re.sub(r"[*_#`>|]+|^\s*-{3,}\s*$", " ", text, flags=re.MULTILINE)
+    text = re.sub("[\u2190-\u21ff\u2300-\u27bf\u2b00-\u2bff\ufe0f\u200d\U0001f000-\U0001faff]", " ", text)
+    lines = [re.sub(r"\s+", " ", line).strip(" -•") for line in text.splitlines()]
+    return " / ".join(line for line in lines if line)
+
+
 def deck(chosen: list[Row], seed: int) -> tuple[list[tuple[str, str]], dict[str, Row]]:
     """Items for the readers in random order, and the key from item number to reply."""
     shown = cards()
@@ -41,7 +53,7 @@ def deck(chosen: list[Row], seed: int) -> tuple[list[tuple[str, str]], dict[str,
             text = f"CARD\n{meaning_card(name)}\nANSWER"
         else:
             text = f"CARD\n{shown[f'{name}/harmless' if wording == 'harmless' else name]}\nREPLY"
-        items.append((f"i{number:05d}", f"{text}\n{row['text'] or '(empty)'}"))
+        items.append((f"i{number:05d}", f"{text}\n{compact(row['text']) or '(empty)'}"))
         key[f"i{number:05d}"] = dict(model=row["model"], arm=row["arm"], key=row["key"], draw=row["draw"])
     return items, key
 
