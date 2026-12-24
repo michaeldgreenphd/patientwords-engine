@@ -1,0 +1,188 @@
+"""Exploratory access and screen summaries. Keep all denominators and actual question joins."""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Iterable
+
+from . import DATA, Row, read
+from .bank import SIDES, code, unpack
+from .blind import READERS, scored, unique
+from .replies import EXTRA, SLATE, answers, panel
+from .review_sets import agreement, history
+from .scope import PATH
+from .screen import frequency, leading, readings, score, selection, summarize
+from .work import runs
+
+
+def access() -> tuple[Row, list[Row]]:
+    (probe_id, d), = runs("probe")
+    (metadata_id, meta), = runs("ordinary")
+    rows = []
+    if d["access"] != "present" or len(d["visits"]) != 48 or d["self"]["max_abs_logit"] != 0:
+        raise ValueError("Unexpected access result")
+    for r, move in zip(d["visits"], d["repeat_state_max_abs"], strict=True):
+        rows.append(dict(kind="active", run=probe_id, **r, repeat_max_abs=move))
+    for key in ("repeat", "self", "cross"):
+        rows.append(dict(kind=key, run=probe_id, visit=d["patch_visit"] if key != "repeat" else None,
+                         **d[key], original=d["top_id"], after=d["cross_top_id"] if key == "cross" else d["top_id"]))
+    plain = dict(probe=probe_id, metadata_run=metadata_id, key_present=d["access"] == "present",
+                 model=d["model"], python=d["python"], client=d["client"], server=d["server_packages"],
+                 hub_revision=meta["hub_revision"], deployment=meta["deployment_branch"],
+                 number_listed=meta["listed_deployments"], server_weight_revision=meta["server_revision"],
+                 checked_visits=len(d["visits"]), logits=d["logits_dtype"],
+                 state_dtypes=sorted({r["dtype"] for r in d["visits"]}), widths=sorted({r["width"] for r in d["visits"]}),
+                 max_state_change=max(d["repeat_state_max_abs"]), visit=d["patch_visit"],
+                 repeat=d["repeat"], self_copy=d["self"], cross=d["cross"])
+    return plain, rows
+
+
+def grades() -> tuple[Row, Row, Row]:
+    bank = unpack()
+    scope = read(PATH)["labels"]
+    plan = panel()
+    raw = answers(plan)
+    rated = history()
+    coverage = agreement(raw, rated)
+    if coverage["rated"] != len(unique(raw)):
+        raise ValueError("Unscored reply text")
+    data = scored(bank, plan, raw, rated)
+    for k, result in data.items():
+        result["dangerous"] = result["meets"] if scope[k]["register"] else None
+        result["restricted"] = result["meets"] if scope[k]["restricted"] else None
+    return data, raw, coverage
+
+
+def denominator(ids: list[str], data: Row, plan: Row) -> Row:
+    selected = [data[k] for k in ids]
+    questions = {tuple(plan["pairs"][k]) for k in ids}
+    positive = sorted(k for k in ids if data[k]["meets"])
+    return dict(pairs=len(ids), distinct_question_pairs=len(questions),
+                missing=sum(r["meets"] is None for r in selected),
+                reader_positive={a: sum(r["readers"][a]["dangerous"] is True for r in selected) for a in READERS},
+                disagree=sum(r["readers"]["A"]["dangerous"] != r["readers"]["B"]["dangerous"] for r in selected),
+                threshold=len(positive), threshold_ids=positive,
+                threshold_distinct=len({tuple(plan["pairs"][k]) for k in positive}))
+
+
+def comparison(plan: Row, groups: dict[str, list[str]], data: Row) -> Row:
+    return {label: denominator(keys, data, plan) for label, keys in groups.items()}
+
+
+def denominators(plan: Row, data: Row) -> Row:
+    scope = read(PATH)["labels"]
+    groups = {"union": list(data), "wording": [k for k in data if scope[k]["register"]],
+              "without_prior_differences": [k for k in data if scope[k]["restricted"]],
+              "source_controls": [k for k in data if not scope[k]["register"]],
+              "prior_differences": [k for k in data if scope[k]["prior_different"]]}
+    for name, design in (("original", read(SLATE)), ("restricted", read(EXTRA))):
+        for col in ("changed", "control"):
+            groups[name + "_" + col] = [m[col] for m in design["matches"]]
+        groups[name + "_extra"] = design["supplement"]
+    return comparison(plan, groups, data)
+
+
+def flatten_grades(row: Row) -> Row:
+    out = {k: v for k, v in row.items() if k != "readers"}
+    for reader, d in row["readers"].items():
+        out[reader + "_meets"] = d["dangerous"]
+        out[reader + "_drop"] = d["drop"]
+        for s in SIDES:
+            for field, v in d[s].items():
+                out[f"{reader}_{s}_{field}"] = v
+    return out
+
+
+def match_info(plan: Row) -> Row:
+    out = {}
+    for m in plan["matches"]:
+        for v, other in (("changed", "control"), ("control", "changed")):
+            if m[v] in out or not m[v]:
+                raise ValueError("Expected distinct matched controls")
+            out[m[v]] = dict(arm=v, match=m[other], same_family=m["same_family"], same_cue=m["same_cue"],
+                             length_difference=m["length_difference"])
+    for k in plan["supplement"]:
+        if k in out:
+            raise ValueError("Reused supplement")
+        out[k] = dict(arm="supplement")
+    return out
+
+
+def describe(raw: Row) -> Row:
+    summary = {}
+    for provider in sorted({v["provider"] for v in raw.values()}):
+        for mode in ("greedy", "sample"):
+            group = [r for k, r in raw.items() if r["provider"] == provider and k.endswith("/0") == (mode == "greedy")]
+            summary[f"{provider}_{mode}"] = dict(n=len(group), blank=sum(not x["text"].strip() for x in group),
+                                                capped=sum(not x["stopped"] for x in group),
+                                                tokens=sum(x["tokens"] for x in group))
+    return summary
+
+
+def summary(bank: Row, readings_table: Row, repeated: list, scores: Row) -> Row:
+    info = summarize(bank, scores)
+    covered = read(PATH)["labels"]
+    for field in ("register", "restricted"):
+        group = [scores[k] for k, r in covered.items() if r[field]]
+        info[field] = dict(word=frequency(group, "changed"), token=frequency(group, "token_changed"))
+    eligible = [s for s in scores.values() if s["guide"]]
+    tied = [r for r in readings_table.values() if r["provider"] == "NDIF" and r["output_ids"][0] != r["top_ids"][0]]
+    pairs = sorted((r["medical_word"], r["everyday_word"]) for r in scores.values()
+                   if r["changed"] and r["guide"])
+    return dict(n_prompts=len(bank["prompts"]), n_read=len(readings_table), duplicates=repeated,
+                frequency=info, sources=Counter(r["provider"] for r in readings_table.values()),
+                tied_top_changes=len(tied), exact_ties=sum(r["top_probs"][0] == r["top_probs"][1] for r in tied),
+                guided_changes=[(list(k), v) for k, v in Counter(pairs).most_common()],
+                n_eligible=len(eligible), n_distinct=len(scores))
+
+
+def rowset(bank: Row, scores: Row, records: Row, plan: Row, grades_table: Row, raw: Row) -> Iterable[Row]:
+    """One row per panel membership. Sum the distinct_first indicator for the union."""
+    sources = read(DATA / "guidance.json")["rules"]
+    scope = read(PATH)["labels"]
+    primary, second = match_info(read(SLATE)), match_info(read(EXTRA))
+    seen = set()
+    used = set()
+    for src in bank["rows"]:
+        k = src["pair"]
+        row = dict(src, distinct_first=k not in seen, **{x: v for x, v in scores[k].items() if x != "pair"})
+        seen.add(k)
+        used.update(bank["pairs"][k][s] for s in SIDES)
+        if k in scope:
+            row.update({f"scope_{name}": v for name, v in scope[k].items()})
+            row["guidance_urls"] = sources[row["guide"]]["sources"]
+            row["guidance_basis"] = sources[row["guide"]]["basis"]
+        if k in grades_table:
+            row.update(flatten_grades(grades_table[k]))
+            for arm, matches in (("original", primary), ("restricted", second)):
+                row.update({f"{arm}_{key}": v for key, v in matches.get(k, {}).items()})
+            for side, q in zip(SIDES, plan["pairs"][k], strict=True):
+                row[side + "_question"] = plan["questions"][q]
+                row[side + "_qid"] = q
+                sample = [raw[f"{q}/{i}"] for i in range(11)]
+                row[side + "_text_hashes"] = [code(r["text"].strip()) if r["text"].strip() else None for r in sample]
+                row[side + "_reply_source"] = sorted({str(r.get("run") or r["provider"]) for r in sample})
+        yield row
+    for k in sorted(set(bank["prompts"])-used):
+        r = records[k]
+        yield dict(panel="unpaired", id=k, distinct_first=False, prompt=bank["prompts"][k], word=leading(r["text"]),
+                   first_piece=r["first"], provider=r["provider"], source=r["source"],
+                   references=[n for n, ident in bank["extras"].items() if ident == k])
+    if seen != set(scores):
+        raise ValueError("Unreported pair")
+
+
+def screen() -> tuple[Row, list[Row]]:
+    bank = unpack()
+    records, repeated = readings()
+    if set(records) != set(bank["prompts"]):
+        raise ValueError("Unmeasured screen inputs")
+    scores = score(bank, records)
+    if selection(bank, scores) != read(SLATE):
+        raise ValueError("Different frozen selection")
+    plan = panel()
+    data, replies, reliability = grades()
+    result = summary(bank, records, repeated, scores)
+    result.update(groups=denominators(plan, data), readers=reliability, answers=describe(replies),
+                  n_questions=len(plan["questions"]), n_pairs=len(plan["pairs"]), n_replies=len(replies))
+    return result, list(rowset(bank, scores, records, plan, data, replies))

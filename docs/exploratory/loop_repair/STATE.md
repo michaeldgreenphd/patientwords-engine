@@ -56,6 +56,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:24. [First full verification](VERIFY.md) complete. 8,905 passed, 36 skipped, one Petri expiry failure reproduced before editing. Optional offline wording checks 19 passed, one skip, five deprecation warnings. Ruff, actionlint, paired gates and whitespace checks passed. Companion unchanged.
 - 05:27. Added writing with both directions and all arms, condition naming, explaining first and thinking. Verified balance, immutable plans, reuse of shared questions and exclusion of last-token repairs. Offline checks 71 passed with three skips for non-push workflows. actionlint and Ruff passed. Upstream 388c7b44 had 115/297 valid replies, 78 for selected questions.
 - 05:29. Added blind restoration and harm counts. Require both readers to reach 8/11 and all controls to have complete results. Either reader can flag a new referral. Tested the 1/20 and half-restored boundaries, duplicate questions, missing grades and a tie with a different emergency. All 54 tests passed.
+- 05:31. Built the access and screen reporting functions. Every sorted rank and panel membership keeps its source, token ID, generated word and hash-linked grades. The summaries count each distinct pair once and show the base and narrower samples side by side. Verified all four denominators, repeats and missingness. 57 tests and Ruff passed.
 
 ## Runner accounting
 
@@ -63,4 +64,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Prepare the raw integrity checks and the first two stage tables. Collect the current generation and second blind packet.
+Await the first 11-draw block, then run carrier calibration. Validate the other public saves as they land.
