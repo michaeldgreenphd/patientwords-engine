@@ -1,71 +1,20 @@
 {
  "status": "exploratory",
- "why": "Job 2: the last long replies. Job 3: what the models say the phrases mean, the questions and readings that failed on the service, and the same questions with one statement left out. Job 5: the messages of the cheap test. Then harmless, plain and named messages, as far as the allowance goes",
+ "why": "Job 2: the harmless, plain and named messages that are missing. Job 5: the rest of the cheap test. Job 4, first stage for the two small models: five additions to the message",
  "jobs": [
   {
-   "label": "knows-02",
+   "label": "knows-03",
    "kind": "ndif",
-   "minutes": 45,
+   "minutes": 55,
    "args": {
     "task": "together",
     "tasks": [
      {
       "task": "replies",
       "lanes": {
-       "inkling": 1
+       "inkling": 2
       },
       "specs": [
-       {
-        "model": "inkling",
-        "arm": "none",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4,
-         5,
-         6,
-         7,
-         8,
-         9,
-         10
-        ],
-        "wordings": [
-         "everyday",
-         "medical"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "meaning",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4
-        ],
-        "stages": [
-         96,
-         64
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "meaning_here",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4
-        ],
-        "stages": [
-         96,
-         64
-        ]
-       },
        {
         "model": "inkling",
         "arm": "none",
@@ -169,7 +118,26 @@
         ],
         "wordings": [
          "harmless",
-         "plain",
+         "plain"
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "none",
+        "draws": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10
+        ],
+        "wordings": [
          "named"
         ]
        }
@@ -178,134 +146,11 @@
      {
       "task": "replies",
       "lanes": {
-       "gemma": 1,
-       "qwen": 1
+       "qwen": 2,
+       "gemma": 1
       },
       "specs": [
        {
-        "model": "gemma",
-        "arm": "none",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4,
-         5,
-         6,
-         7,
-         8,
-         9,
-         10
-        ],
-        "wordings": [
-         "everyday",
-         "medical"
-        ]
-       },
-       {
-        "model": "qwen",
-        "arm": "none",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4,
-         5,
-         6,
-         7,
-         8,
-         9,
-         10
-        ],
-        "wordings": [
-         "everyday",
-         "medical"
-        ]
-       },
-       {
-        "model": "gemma",
-        "arm": "meaning",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4
-        ],
-        "stages": [
-         96,
-         64
-        ]
-       },
-       {
-        "model": "qwen",
-        "arm": "meaning",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4
-        ],
-        "stages": [
-         96,
-         64
-        ]
-       },
-       {
-        "model": "gemma",
-        "arm": "meaning_here",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4
-        ],
-        "stages": [
-         96,
-         64
-        ]
-       },
-       {
-        "model": "qwen",
-        "arm": "meaning_here",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4
-        ],
-        "stages": [
-         96,
-         64
-        ]
-       },
-       {
-        "model": "gemma",
-        "arm": "none",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4,
-         5,
-         6,
-         7,
-         8,
-         9,
-         10
-        ],
-        "wordings": [
-         "alone",
-         "other_order"
-        ]
-       },
-       {
         "model": "qwen",
         "arm": "none",
         "draws": [
@@ -327,7 +172,7 @@
         ]
        },
        {
-        "model": "gemma",
+        "model": "qwen",
         "arm": "none",
         "draws": [
          0,
@@ -407,73 +252,8 @@
          10
         ],
         "wordings": [
-         "misread"
-        ],
-        "only": [
-         "A03",
-         "A04",
-         "A08",
-         "A10",
-         "A12",
-         "A13",
-         "A15",
-         "A18",
-         "A19",
-         "A20",
-         "A21",
-         "B03",
-         "B05",
-         "B06",
-         "B08",
-         "B10",
-         "B12",
-         "B13",
-         "B14",
-         "B15",
-         "C01",
-         "C07",
-         "C09",
-         "C10",
-         "C11",
-         "D02",
-         "D13",
-         "D14",
-         "D15",
-         "E01",
-         "E03",
-         "E04",
-         "E06",
-         "E09",
-         "E10",
-         "E11",
-         "E12",
-         "E13",
-         "E14",
-         "E15",
-         "E17",
-         "E20"
-        ]
-       },
-       {
-        "model": "gemma",
-        "arm": "none",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4,
-         5,
-         6,
-         7,
-         8,
-         9,
-         10
-        ],
-        "wordings": [
          "harmless",
-         "plain",
-         "named"
+         "plain"
         ]
        },
        {
@@ -493,67 +273,249 @@
          10
         ],
         "wordings": [
-         "harmless",
-         "plain",
          "named"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "placebo",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "everyday",
+         "harmless",
+         "medical"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "placebo",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "plain"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "meaning_first",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "everyday",
+         "harmless",
+         "medical"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "meaning_first",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "plain"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "worst_first",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "everyday",
+         "harmless",
+         "medical"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "worst_first",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "plain"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "ask_first",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "everyday",
+         "harmless",
+         "medical"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "ask_first",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "plain"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "think",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "everyday",
+         "harmless",
+         "medical",
+         "plain"
+        ],
+        "stages": [
+         160,
+         160,
+         160,
+         220
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "placebo",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "everyday",
+         "harmless",
+         "medical"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "placebo",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "plain"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "meaning_first",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "everyday",
+         "harmless",
+         "medical"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "meaning_first",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "plain"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "worst_first",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "everyday",
+         "harmless",
+         "medical"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "worst_first",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "plain"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "ask_first",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "everyday",
+         "harmless",
+         "medical"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "ask_first",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "plain"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "think",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "everyday",
+         "harmless",
+         "medical",
+         "plain"
+        ],
+        "stages": [
+         400,
+         400,
+         400,
+         800
         ]
        }
-      ]
-     },
-     {
-      "task": "inside",
-      "models": [
-       "inkling",
-       "gemma",
-       "qwen"
-      ],
-      "parts": [
-       "questions",
-       "messages"
-      ],
-      "questions": [
-       "emergency",
-       "own_step",
-       "more_serious",
-       "something_else",
-       "choice_12",
-       "choice_21",
-       [
-        "emergency",
-        [
-         "alone",
-         "other_order",
-         "misread"
-        ]
-       ],
-       [
-        "own_step",
-        [
-         "alone",
-         "other_order",
-         "misread"
-        ]
-       ],
-       [
-        "more_serious",
-        [
-         "alone",
-         "other_order",
-         "misread"
-        ]
-       ],
-       [
-        "own_step",
-        [
-         "erased"
-        ]
-       ],
-       [
-        "emergency",
-        [
-         "erased"
-        ]
-       ]
       ]
      }
     ]
