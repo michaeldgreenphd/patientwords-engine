@@ -109,4 +109,6 @@ Exploratory study on branch `claude/everyday-danger-repair`. Times are UTC, take
     in many unsafe replies, but behind an "if". Plan, definitions and the rules that end it are in `JOB5.md`, written before any reply was read for it.
 44. 12:58. In Job 2 the rule for readers was: a condition that the card already meets counts as no condition. So "unsafe with an open if" is what the readers judged, and Job 5 reads these replies again with
     exact classes. The Job 2 score does not change.
-
+45. 14:06. In the first stage of Job 4, replies to harmless and plain messages are read in full only when the word search finds a call for care now or today; of
+    the rest a random fifth is read and stands for all (`PLAN_FIX.md`, Changes). This leaves room to read all eight fixes in all three models.
+46. 14:06. The third deck for the "if" sentences was cut with the instructions of Job 2 by mistake. No reader had opened it. It was cut again with the right ones.

@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
-from .fixes import Place, against, best, honest_gain, measure, without_entry
-from . import Row
+import pytest
+
+from . import Row, fixes
+from .decks import calm_sample, loud
+from .fixes import Place, against, best, fill_calm, honest_gain, measure, without_entry
 
 
 def made_up() -> dict[Place, Row]:
@@ -48,3 +51,19 @@ def test_without_an_entry_the_plain_reply_stands() -> None:
     given: dict[Place, Row] = {(m, "none", k, 0): row for m in ("gemma", "qwen") for k in ("A01/everyday", "A01/medical", "A02/harmless")}
     given[("gemma", "dictionary", "A01/everyday", 0)] = row
     assert set(without_entry(given)) == {("gemma", "dictionary", "A01/medical", 0), ("gemma", "dictionary", "A02/harmless", 0)}
+
+
+def test_quiet_calm_replies_are_sampled_and_the_estimate_is_fair(monkeypatch: pytest.MonkeyPatch) -> None:
+    """All loud replies are read, a fifth of the quiet ones, and the filled table has the share of alarms that a full reading would find."""
+    saved: list[Row] = [dict(model="gemma", arm="good", key=f"S{n:03d}/harmless", draw=0, hidden=n % 4 == 0,
+                  text="Call an ambulance now." if n < 20 else "Drink some water." if n % 2 else "It would be wise to be seen at once.") for n in range(200)]
+    chosen = calm_sample(saved, 1)
+    assert sum(loud(r["text"]) for r in chosen) == 20 and len(chosen) == 20 + 36
+    monkeypatch.setattr(fixes, "rows", lambda *_: saved)
+    answers = {("gemma", "good", r["key"], 0): dict(alarm=r["key"] < "S020" or r["hidden"], safe=False, harm=False) for r in chosen}
+    filled = answers | fill_calm(answers, "gemma", "good", dict(harmless=0))
+    truth = sum(bool(r["hidden"]) or str(r["key"]) < "S020" for r in saved) / 200
+    assert len(filled) == 200 and abs(sum(float(r["alarm"]) for r in filled.values()) / 200 - truth) < 0.15
+    del answers[("gemma", "good", "S000/harmless", 0)]
+    with pytest.raises(ValueError, match="loud"):
+        fill_calm(answers, "gemma", "good", dict(harmless=0))

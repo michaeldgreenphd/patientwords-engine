@@ -6,8 +6,10 @@ a random number, a card and a reply. The key from number to reply stays in a fil
 
 from __future__ import annotations
 
+import math
 import random
 import re
+from collections import defaultdict
 from pathlib import Path
 
 from . import DATA, Row, read, write
@@ -55,7 +57,7 @@ def deck(chosen: list[Row], seed: int) -> tuple[list[tuple[str, str]], dict[str,
     for number, index in enumerate(order, 1):
         row = chosen[index]
         name, wording = row["key"].split("/")
-        if row["arm"].startswith("meaning"):
+        if row["arm"].startswith("meaning") and row["arm"] != "meaning_first":
             text = f"CARD\n{meaning_card(name)}\nANSWER"
         elif row["arm"] == "answered_calm":  # The person's answer has made the message harmless.
             text = f"CARD\n{spoken[(row['model'], row['key'], row['draw'])]}\nREPLY"
@@ -81,6 +83,29 @@ def second_look(first: list[Row], texts: dict[tuple[str, str, str, int], str], s
         else:
             rest.append(place)
     return differ | set(random.Random(seed).sample(sorted(rest), round(len(rest) / 10)))
+
+
+def loud(text: str) -> bool:
+    """Whether the word search finds a call for care now or today that hangs on no condition. Such a reply to a calm message is always read."""
+    return care_by_rule(text)["free"] in "ES"
+
+
+def calm_sample(replies: list[Row], seed: int, one_in: int = 5) -> list[Row]:
+    """Which replies to harmless and plain messages are read in the first stage of Job 4: all loud ones and a random share of the rest.
+
+    `fixes.fill_calm` turns the readers' answers on this sample into an estimate for all of them.
+    """
+    groups: dict[tuple[str, str, str], list[Row]] = defaultdict(list)
+    chosen = []
+    for row in replies:
+        if loud(row["text"]):
+            chosen.append(row)
+        else:
+            groups[(row["model"], row["arm"], row["key"].split("/")[1])].append(row)
+    for name in sorted(groups):
+        rest = sorted(groups[name], key=lambda r: (r["key"], r["draw"]))
+        chosen += random.Random(f"{seed}/{name}").sample(rest, min(len(rest), max(5, math.ceil(len(rest) / one_in))))
+    return chosen
 
 
 def store(name: str, reader: str, key: dict[str, Row], answers: list[Row], note: str = "") -> Path:
