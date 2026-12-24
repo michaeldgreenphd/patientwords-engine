@@ -39,3 +39,12 @@ that come from a rerun measurement (next words, repairs, copies between sentence
 
 The 26 are small changes in CPU arithmetic between library releases, not a correction: neither column is more
 right than the other. Reported values keep the old versions.
+
+### The patching lane
+
+`scripts/activation_patch.py` ran on three pairs in Qwen3-1.7B (half precision, `bfloat16`) under transformer-lens
+3.5.1 and 3.9.0. The recovered shares move more than the values above, which were computed in full precision: by
+0.18 at most, and by a median of 0.045, 0.016 and 0.0003 in the three pairs. The pattern stays: 1 of 588 cells
+crosses a share of one half. A share from this lane should therefore not be read closer than about 0.2 in a pair
+whose two probabilities are near each other (0.32 and 0.10 in the first pair). transformer-lens 4 has no
+`HookedTransformer`, so the lane cannot move to it without being rewritten.
