@@ -100,3 +100,17 @@ def test_refused_readout_cannot_be_requested() -> None:
     assert '"depth"' not in WORKFLOW.read_text()
     with pytest.raises(KeyError):
         make("depth", 10, "synthetic-test")
+
+
+def test_large_checkpoint_never_accepts_a_literal_or_escaped_credential() -> None:
+    import json
+
+    from .remote import checkpoint
+
+    dummy = 'this "string" is deliberately fake'
+    for bad in ({"field": [dummy]}, {dummy: 1}):
+        with pytest.raises(ValueError, match="^Unsafe checkpoint$"):
+            checkpoint(bad, dummy)
+    expected = {"rows": {"1": ["two", 0.5]}}
+    blob = checkpoint(expected, dummy)
+    assert b"\n" not in blob and json.loads(blob) == expected

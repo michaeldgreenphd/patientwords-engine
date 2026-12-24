@@ -80,8 +80,11 @@ def run(model: Any, out: Row, save: Callable) -> None:
             prepared_case["vocabulary"] = vocabulary(tokenizer, contrast)
     out.update(data=data, phase="copy")
     save()
-    for group in keys:
+    for group_idx, group in enumerate(keys):
         entry = plan["groups"][group]
+        out["next_group"] = group
+        if not group_idx:
+            save()
         parts = []
         for idx, chunk in enumerate(blocks(entry["tasks"], work["split"])):
             todo = [(k, s) for k, s in chunk]
@@ -102,6 +105,7 @@ def run(model: Any, out: Row, save: Callable) -> None:
                              continuation=extension)
             parts.append(dict(result, elapsed=round(time.monotonic()-start, 2), seed=seed))
         out["rows"][group] = parts
+        out["next_group"] = keys[group_idx+1] if group_idx+1 < len(keys) else None
         save()
     out.update(outcome="complete", phase="complete")
     save()

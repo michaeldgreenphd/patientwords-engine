@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import platform
 import re
@@ -9,7 +10,7 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
-from . import DATA, REQUEST, Row, digest, encode, place, read
+from . import DATA, REQUEST, Row, digest, place, read
 from .generate import ordinary, screen
 from .replies import advice
 from .request import runtime, validate
@@ -157,6 +158,14 @@ def load_model(config: Row, out: Row) -> Any:
     return model
 
 
+def checkpoint(out: Row, key: str) -> bytes:
+    """Compact large matched grids. Reject a credential even if JSON would escape it."""
+    payload = json.dumps(out, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
+    if key and (key.encode() in payload or json.dumps(key, ensure_ascii=False)[1:-1].encode() in payload):
+        raise ValueError("Unsafe checkpoint")
+    return payload
+
+
 def main() -> int:
     runtime()
     request = read(REQUEST)
@@ -174,9 +183,7 @@ def main() -> int:
                     python=platform.python_version(), client={k: version(k) for k in ("torch", "nnsight", "transformers")})
 
     def save() -> None:
-        payload = encode(out)
-        if key and (key.encode() in payload or key in str(out)):
-            raise ValueError("Unsafe checkpoint")
+        payload = checkpoint(out, key)
         tmp = path.with_suffix(".tmp")
         tmp.write_bytes(payload)
         tmp.replace(path)

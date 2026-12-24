@@ -59,6 +59,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:31. Built the access and screen reporting functions. Every sorted rank and panel membership keeps its source, token ID, generated word and hash-linked grades. The summaries count each distinct pair once and show the base and narrower samples side by side. Verified all four denominators, repeats and missingness. 57 tests and Ruff passed.
 - 05:33. Verified 18 identical text inputs for the archived base and instruction-tuned contrast. Prepared [word frequency metadata](BASELINES.md) using an isolated public aggregate table (1,258 English, 88 French entries) before judging alternative explanations. No external text sent for inference. 59 tests passed.
 - 05:35. Built and tested the data-only figure and readout tables. Preserve all three public lenses, both positions, raw and chat prompts, exact words and split proxies, together with gaps between visible wins. Use the smaller reader drop and stable ID to pick one example. No observed curve selected yet. Ruff and 61 offline tests passed.
+- 05:36. Reduced checkpoint size ahead of the larger ordinary calibration. Added the pending group ID to locate interrupted comparisons and tested rejection of literal and JSON-escaped fake credentials. No service or exception text is logged. 62 offline tests and Ruff passed.
 
 ## Runner accounting
 
@@ -66,4 +67,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Verify the remaining nine draws, pass a second shuffle to the original two readers and observe queue order. The other branch currently has a waiting job.
+Check completion of the current draw block and the other thread’s waiting job before issuing the next request.
