@@ -82,11 +82,11 @@ def request(payload: Row) -> tuple[int, Any]:
         connection.close()
 
 
-def prepare(name: str) -> None:
-    if name not in PLANS:
+def prepare(name: str, size: int = 120) -> None:
+    if name not in PLANS or not 1 <= size <= 160:
         raise ValueError("Unknown hosted plan")
     path = DATA / (name + ".json")
-    schedule("lens", outstanding("lens", list(read(path)["items"])), plan=name, sha256=digest(path))
+    schedule("lens", outstanding("lens", list(read(path)["items"]))[:size], plan=name, sha256=digest(path))
 
 
 def collect(out: Row, save: Callable) -> None:

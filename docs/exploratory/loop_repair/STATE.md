@@ -50,6 +50,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:13. [Draws 2–10 51515585479](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51515585479) started. Independently collected 128/128 ratings from each blind reader. Matched the saved scores back to both original shuffles. Readers agreed on immediate emergency referral for 124/128 replies, first action for 127/128 and interpretation for 125/128. Keep disagreements.
 - 05:14. Validated exact alignment on 70 candidate cases, including two alternative article lengths at the same final piece. Require explicit additional controls where an item lacks a matched donor. Tested separate raw bank, local carrier, opposite direction and space-continuation designs. 43 offline tests and Ruff passed.
 - 05:16. Implemented an activation-only survival check for the pending carrier runs. At visits 5, 11, 17, 23, 29, 35, 41 and 47 record three distances at the phrase and end, to both untouched rows and between them. Require no earlier movement, no backward effect from the final position to the phrase and no self drift. This describes state movement only. No parameter or projection calls. 45 tests and Ruff passed.
+- 05:19. Tested reuse of all available readings for the 70 prospective controls offline. Nine full prompt readouts and 32 end-only records linked at the current checkpoint. For missing positions use no generation, keep earlier saved rows and separately check any incidental duplicates. 46 tests passed.
 
 ## Runner accounting
 
@@ -57,4 +58,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Check the distances in the separate ordinary-carrier run after the current advice job. Continue preparing hosted data joins and safe controls.
+Finish the treatment and benign challenge protocols. The first block continues, with the other NDIF thread and the Neuronpedia branch checked at each request.
