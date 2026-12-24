@@ -34,6 +34,7 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 - Rechecked the 15 sourced records and frozen SHA-256 before Stage 3. A separate REST check of the ledger agreed on every prior job and a maximum concurrency of eight.
 - Added full Stage 2 counts, greedy subsets, reader agreement, cap effects and historical audit to the handoff. Executed the example text lookup and confirmed its digest. Checked both scores against original rules on every Stage 2 CSV row, plus all raw text links. All 57 tests, local links and repository lint passed.
 - Stage 3 next words [51471454760](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51471454760) used 94 minutes, no failures. All eight ZIPs and 45 comparisons verified with zero self error. Retained 8/15, 9/15 and 9/12 care leads. The single coordinate recovered 0/16 and passed 0/15 in each model. Text restored 15/16, whole copy 13/16. Independently checked every decision. All 324 nonrandom leaders match on repeated phrases. Built the 15 additional figure files. The prior 13 outputs remain unchanged.
+- Eight phrases kept a care lead across all three models. Of 42 model–phrase pairs starting with care, 26 retained it. Documented all denominators, two reversed gaps and the effect of naming on an existing lead. Added automatic checks for retention and consistency of all 324 nonrandom repeated results. Offline build through Stage 2 without any third-party modules, all 58 tests, repo lint and local links passed.
 
 ## Jobs and next action
 

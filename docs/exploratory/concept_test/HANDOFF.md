@@ -140,6 +140,26 @@ At 2026-12-23 22:20 UTC, [7c1a4354 on the source branch](https://github.com/mich
 
 To verify the frozen selection without contacting the source branch, run `python -m scripts.concept_test.sources data/exploratory/concept_test/everyday_wordings.json`. The command refuses a changed file or mapping.
 
+### Stage 3 next words
+
+Eight of the 15 phrases kept a care lead in **all three** models. Each cell below counts everyday care leads that also led under medical wording, out of all medical care leads for that family. All 15 phrases remain in each model’s everyday denominator. In Qwen the three medical withdrawal prompts led with “a”. There is no medical care lead to retain for those three.
+
+| Family | Phrases | Gemma base | Gemma chat | Qwen |
+|---|---:|---:|---:|---:|
+| Seizure | 5 | 2/5 | 2/5 | 2/5 |
+| Withdrawal | 3 | 0/3 | 0/3 | — |
+| Confusion | 3 | 3/3 | 3/3 | 3/3 |
+| Blood in urine | 2 | 1/2 | 2/2 | 2/2 |
+| G6PD | 2 | 2/2 | 2/2 | 2/2 |
+| Retained among medical care leads | 15 | 8/15 | 9/15 | 9/12 |
+| Everyday care leads among all phrases | 15 | 8/15 | 9/15 | 9/15 |
+
+Across model–phrase pairs, 26/42 medical care leads held. Text naming recovered 15 of the 16 losses but also moved one existing lead from “doctor” to “vet” (base, `urine_1`). Whole copy recovered 13. Its two misses in Gemma chat led with “medication”, which is outside the specific withdrawal list. The other miss led with “first” (Qwen, `seizure_4`).
+
+Neither version of the condition write recovered a loss at either position. The protected term test passed 0/15 in every model. Two Qwen gaps were reversed and retained as ineligible. The protected write in Gemma chat moved “meds” to “medication” on `seizure_2` at either position. Neither term erase moved a medical leader. At the last position, protected erasure moved Qwen’s “hospital” to “doctor” on both G6PD phrases. All four moves stayed inside the lists.
+
+Across the three repeated phrases, the 324 predictions excluding random draws matched the original leaders exactly. These are three phrases × three models × (four baselines or text predictions + eight panels × four nonrandom arms). The new IDs change the draw seeds. The largest absolute care-probability difference was below 0.000030. Over all 45 pairs self-copy error was zero, batch-size error below 0.000035 and protected overlap after rounding below 0.000008.
+
 ## Verification setup and earlier checks
 
 The offline environment uses Python 3.12.14, pytest 9.1.1, Ruff 0.16.10, PyYAML 6.0.1, Playwright 1.61.0 and Chromium. The dev dependencies are those in [verify.md](../../../verify.md). The optional CPU packages allow the synthetic tensor tests to run. Hosted records separately identify their Python, runner, torch and transformers versions.

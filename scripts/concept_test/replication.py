@@ -63,3 +63,17 @@ def prior_replies(rows: list[Row]) -> Row:
     return dict(n=len(subset), same_text=len(same), greedy=sum(r["seed"] is None for r in subset),
                 greedy_same=sum(r["seed"] is None for r in same),
                 sha256={str(p.relative_to(ROOT)): digest(p) for p in sources})
+
+
+def repeated_phrases(original: list[Row], sourced: list[Row]) -> Row:
+    """Identical inputs run again under a new ID. The ID enters each random draw's seed."""
+    repeated = [uid for uid, case in items("wordings").items() if case["repeats_everyday"]]
+
+    def key(r: Row) -> tuple:
+        return (r["model"], r["family"], r.get("site"), r.get("operation"), r.get("version"), r["arm"])
+
+    first = {key(r): r for r in original}
+    matched = [r for r in sourced if r["id"] in repeated and not r["arm"].startswith("random-")]
+    return dict(phrases=repeated, excluded="random draws use different ID-derived seeds", n=len(matched),
+                same_leader=sum(r["leader_id"] == first[key(r)]["leader_id"] for r in matched),
+                max_care_p_difference=max(abs(r["care_p"] - first[key(r)]["care_p"]) for r in matched))

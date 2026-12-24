@@ -21,7 +21,7 @@ from scripts.wording_examples.minutes import load
 from . import DATA, LEDGER, REPO, Row, check_pins, digest, read
 from .inputs import items
 from .local_write import analyze as added_check
-from .replication import prior_next, prior_replies
+from .replication import prior_next, prior_replies, repeated_phrases
 from .request import BUDGET, used
 from .scoring import READERS, analyze
 from .tables import calibration, next_words
@@ -137,7 +137,8 @@ def build(through: int = 3) -> dict[str, bytes]:
         worker="python -u -m scripts.concept_test.worker",
         procedure="docs/exploratory/concept_test/PLAN.md",
         random_seed=read(DATA / "words.json")["seed"], shuffle_seed=read(DATA / "readers.json")["seed"],
-        verification=dict(next_words=prior_next(figures, one), replies=prior_replies(two)),
+        verification=dict(next_words=prior_next(figures, one), replies=prior_replies(two),
+                          repeated_phrases=repeated_phrases(one, three)),
         stage0=dict(table="stage0.csv", rows=len(zero), **lock),
         stage1=dict(table="stage1.csv", rows=len(one), models=edits, checks=checks),
         added_after_stage1=local_results,

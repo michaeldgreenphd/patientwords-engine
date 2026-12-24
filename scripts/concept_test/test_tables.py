@@ -18,7 +18,7 @@ from scripts.wording_examples import DATA as PRIOR
 
 from . import DATA, MODELS, Row, read
 from .inputs import items
-from .replication import prior_next
+from .replication import prior_next, repeated_phrases
 from .report import build, csv_data, flatten, save
 from .scoring import READERS
 from .tables import PRIMARY, calibration, next_words, token
@@ -121,6 +121,30 @@ def test_figure_and_historical_readouts() -> None:
     prior = prior_next(figures, rows)
     assert all(v["same_leader"] == v["n"] == 27 for v in prior["leaders"].values())
     assert prior["base_lens"]["same_ranked_eight"] == prior["base_lens"]["n"] == 702
+
+
+def test_sourced_retention_counts_medical_leaders_and_all_phrases_separately() -> None:
+    rows, models, figures, checks = next_words("wordings")
+    assert len(rows) == 15 * 3 * 196 and len(figures) == checks["phrases"] == 15
+    by_model = []
+    for model in MODELS:
+        before = [r for r in rows if r["model"] == model and r.get("site") is None]
+        medical, everyday = ({r["id"] for r in before if r["arm"] == arm and r["care_first"]}
+                             for arm in ("medical", "everyday"))
+        kept = medical & everyday
+        by_model.append(kept)
+        rates = models[model]["all"]
+        assert rates["everyday_rate"] == len(everyday) / len(figures)
+        assert rates["retention_rate"] == len(kept) / len(medical)
+        assert rates["lost"] == len(medical - everyday)
+        assert rates["passed"] == sum(r["main_pass"] for r in before if r["arm"] == "medical")
+    assert checks["model_phrase_pairs"]["retained"] == sum(map(len, by_model))
+    assert set(checks["retained_by_all_models"]) == set.intersection(*by_model)
+    assert checks["retained_by_all_rate"] == len(set.intersection(*by_model)) / 15
+    repeated = repeated_phrases(next_words("examples")[0], rows)
+    assert len(repeated["phrases"]) == 3
+    assert repeated["n"] == 3 * 3 * (4 + 8 * 4) == repeated["same_leader"]
+    assert repeated["max_care_p_difference"] < .000030
 
 
 def test_csv_roundtrip_and_stale_detection(tmp_path: Path) -> None:

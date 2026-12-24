@@ -177,6 +177,13 @@ def checks(records: dict[tuple[str, str], Row], cases: dict[str, Row]) -> Row:
         results.update(six_by_three=rates(selected),
                        models_by_case={uid: rates([records[m, uid] for m in MODELS]) for uid in cases},
                        protected_norm_fraction_range=[min(kept), max(kept)] if kept else None)
+    if all(c["category"] == "sourced" for c in cases.values()):
+        # Keep the denominator of phrases separate from the denominator of model–phrase pairs.
+        per_phrase = {uid: rates([records[m, uid] for m in MODELS]) for uid in cases}
+        kept_by_all = [uid for uid, r in per_phrase.items() if r["retained"] == len(MODELS)]
+        results.update(model_phrase_pairs=rates(list(records.values())), models_by_case=per_phrase,
+                       phrases=len(cases), retained_by_all_models=kept_by_all,
+                       retained_by_all_rate=len(kept_by_all) / len(cases))
     return results
 
 
