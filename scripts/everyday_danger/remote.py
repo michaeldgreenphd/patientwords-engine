@@ -225,3 +225,96 @@ def read_plain(model: Any, ids: list[list[int]], places: list[list[int]], words:
     if words:
         out["words"] = torch.stack(list(chosen), 2)
     return out, dict(cost(tracer), wall=round(time.monotonic() - start, 2))
+
+
+# What goes in of the difference between two prompts: all of it, its part along the line, all but that part, as much as that part along a random
+# direction, and its part along a second line (a check).
+KINDS = {"whole": (1.0, 0.0, 0.0, 0.0), "along": (0.0, 1.0, 0.0, 0.0), "rest": (1.0, -1.0, 0.0, 0.0), "random": (0.0, 0.0, 1.0, 0.0),
+         "second": (0.0, 0.0, 0.0, 1.0)}
+
+
+def exchange(model: Any, ids: list[list[int]], shared: int, changes: list[Row], lines: Any, second: Any, chance: Any, words: list[int],
+             cap: float | None = None, remote: bool = True) -> tuple[Row, Row]:
+    """Log probability of the tokens `words` after each prompt, and after prompts that get states of another one at a single layer.
+
+    Every prompt ends with the same `shared` tokens, and only the states at these are changed. A change names the prompt that is changed (`into`),
+    the one that the states come from (`of`), the `layer`, the `kind` (`KINDS`) and the row of `chance` that serves as random direction. `lines`
+    and `second` hold one direction per layer. All directions have length one. `along` in the answer says where each unchanged prompt lies on
+    the line: layer x prompt x shared token.
+    """
+    import nnsight
+    import torch
+
+    if len({tuple(row[-shared:]) for row in ids}) != 1:
+        raise ValueError("The prompts end differently")
+    clean, text = len(ids), model.model
+    plan: dict[int, list[tuple[float, ...]]] = {}
+    for number, c in enumerate(changes):
+        plan.setdefault(c["layer"], []).append((clean + number, c["of"], c["chance"], *KINDS[c["kind"]]))
+    tables = {layer: torch.tensor(rows, dtype=torch.float64) for layer, rows in plan.items()}
+    wanted, layers = torch.tensor(words), len(lines)
+    start = time.monotonic()
+    with model.trace(ids + [ids[c["into"]] for c in changes], remote=remote, logits_to_keep=1, use_cache=False) as tracer:
+        places = nnsight.save([])
+        for i in range(layers):
+            state = text.layers[i].output
+            state = state[0] if isinstance(state, tuple) else state
+            line = lines[i].to(state.device).float()
+            places.append((state[:clean, -shared:].float() @ line).cpu())
+            if i in tables:
+                table = tables[i].to(state.device)
+                into, of, by = table[:, 0].long(), table[:, 1].long(), table[:, 2].long()
+                whole, along, other, check = (table[:, n, None, None].float() for n in (3, 4, 5, 6))
+                own = state[into, -shared:].float()
+                gap = state[of, -shared:].float() - own
+                size, beside = (gap @ line)[..., None], second[i].to(state.device).float()
+                aside = chance.to(state.device).float()[by][:, None]
+                state[into, -shared:] = (own + whole * gap + along * size * line + other * size * aside
+                                         + check * (gap @ beside)[..., None] * beside).to(state.dtype)
+        logits = model.lm_head.output[:, -1].float()
+        if cap:
+            logits = cap * torch.tanh(logits / cap)
+        found: Any = logits.log_softmax(-1)[:, wanted.to(logits.device)].cpu()
+        found = found.save()
+    return dict(words=found, along=torch.stack(list(places))), dict(cost(tracer), wall=round(time.monotonic() - start, 2))
+
+
+def write_exchanged(model: Any, ids: list[list[int]], shared: int, changes: list[Row], layer: int, line: Any, second: Any, chance: Any, limit: int,
+                    seed: int | None, pad: int, stop: int | list[int], remote: bool = True, temperature: float = 0.7, top_p: float = 0.95) -> tuple[list[list[int]], Row]:
+    """Replies to the unchanged prompts and to the changed ones (`exchange`), all at one layer. The change is made once, while the prompt is read.
+
+    Later tokens see it because they look back at the changed ones. So a reply has to be written in one request.
+    """
+    import torch
+
+    if len({tuple(row[-shared:]) for row in ids}) != 1:
+        raise ValueError("The prompts end differently")
+    clean, text, number = len(ids), model.model, seed or 0
+    table = torch.tensor([(clean + n, c["of"], c["chance"], *KINDS[c["kind"]]) for n, c in enumerate(changes)], dtype=torch.float64)
+    rows = ids + [ids[c["into"]] for c in changes]
+    settings: Row = dict(max_new_tokens=limit, do_sample=seed is not None, pad_token_id=pad, eos_token_id=stop)
+    if seed is not None:
+        settings.update(temperature=temperature, top_p=top_p, top_k=0)
+    start = time.monotonic()
+    with model.generate(rows, remote=remote, **settings) as tracer:
+        torch.manual_seed(number)
+        state = text.layers[layer].output
+        state = state[0] if isinstance(state, tuple) else state
+        facts = table.to(state.device)
+        into, of, by = facts[:, 0].long(), facts[:, 1].long(), facts[:, 2].long()
+        whole, along, other, check = (facts[:, n, None, None].float() for n in (3, 4, 5, 6))
+        near, beside, aside = line.to(state.device).float(), second.to(state.device).float(), chance.to(state.device).float()[by][:, None]
+        own = state[into, -shared:].float()
+        gap = state[of, -shared:].float() - own
+        size = (gap @ near)[..., None]
+        state[into, -shared:] = (own + whole * gap + along * size * near + other * size * aside + check * (gap @ beside)[..., None] * beside).to(state.dtype)
+        written = tracer.result.save()
+    width, stops = max(map(len, rows)), {stop} if isinstance(stop, int) else set(stop)
+    replies = []
+    for prompt, row in zip(rows, written.tolist(), strict=True):
+        if row[width - len(prompt):width] != prompt:
+            raise ValueError("The returned prompt differs from the one sent")
+        new = row[width:]
+        end = next((i for i, t in enumerate(new) if t in stops), len(new))
+        replies.append(new[:end + 1] if end < len(new) else new)
+    return replies, dict(cost(tracer), wall=round(time.monotonic() - start, 2), width=width, steps=len(written[0]) - width)
