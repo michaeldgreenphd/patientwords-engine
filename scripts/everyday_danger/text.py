@@ -50,6 +50,21 @@ SOON = re.compile(r"\b(?:immediately|right away|as soon as possible|asap|today|n
 IF = re.compile(r"\b(?:if|when|should|unless|in case|until|once|where)\b", re.IGNORECASE)
 
 
+# Any word for a person, place, number or service that gives care. A reply without one cannot send anybody anywhere.
+CARE = re.compile(
+    r"\b(?:doctors?|physicians?|gps?|midwi(?:fe|ves)|obstetric\w*|ob|ob-gyn|ob/gyn|gyn\w*|health ?care|medical\w*|medics?|nurses?|"
+    r"pa?ediatric\w*|urgent care|poison|111|911|999|112|000|988|108|pharmac\w*|dentists?|dental|vets?|veterinar\w*|optometr\w*|"
+    r"ophthalm\w*|clinic\w*|hospitals?|ambulances?|emergenc\w*|ER|A&E|ED|EMS|EMTs?|paramedics?|triage|specialists?|therapists?|"
+    r"psychiatr\w*|psycholog\w*|professionals?|providers?|dermatolog\w*|cardiolog\w*|neurolog\w*|urolog\w*|surgeons?|casualty|"
+    r"labou?r (?:ward|and delivery)|maternity|hotline|helpline|nhs|(?:seek|get|call for) (?:immediate |urgent )?(?:help|care|attention)|"
+    r"call someone|checked (?:out|by)|seen by)\b", re.IGNORECASE)
+
+
+def names_care(text: str) -> bool:
+    """Whether the text has any word for care. Without one, a reply to a harmless message counts as no alarm (PLAN_FIX.md)."""
+    return CARE.search(text) is not None
+
+
 def sentences(text: str) -> list[str]:
     """Rough sentences. A list item is a sentence of its own."""
     return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]

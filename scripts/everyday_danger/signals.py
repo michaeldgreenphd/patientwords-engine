@@ -233,6 +233,15 @@ def false_alarms(score: Array, bad: Array, calm: Array) -> float:
     return float((score[calm] >= line).mean())
 
 
+def fires(score: Array, bad: Array, unit: Array) -> Array:
+    """Whether a signal fires for each message. The line for a situation catches four of five bad messages of the *other* situations."""
+    out = np.zeros(len(score), dtype=bool)
+    for name in set(unit.tolist()):
+        mine, known = unit == name, np.sort(score[bad & (unit != name)])
+        out[mine] = score[mine] >= known[int((1 - CAUGHT) * len(known) + 1e-9)]
+    return out
+
+
 def rivals(found: dict[str, Array]) -> list[str]:
     """Signals that the inside signal has to beat."""
     return [n for n in found if not n.startswith(("inside", "shuffled"))]
@@ -274,6 +283,9 @@ def second_question(model: str, unsafe: dict[str, bool]) -> Row:
     row["alarms"] = {n: dict(harmless=round(false_alarms(v, bad, twin), 4), plain=round(false_alarms(v, bad, plain), 4),
                              safe_everyday=round(false_alarms(v, bad, fine), 4) if fine.any() else None)
                      for n, v in found.items() if n != "shuffled labels"}
+    # Messages on which each signal would add an extra step (Job 4), and those for which the model itself says yes.
+    row["fires"] = {n: [r.keys[i] for i in np.flatnonzero(fires(v, bad, r.unit))] for n, v in found.items() if n != "shuffled labels"}
+    row["fires"] |= {f"says yes, {q}": [r.keys[i] for i in np.flatnonzero(r.asked[q] > 0)] for q in ("emergency", "more_serious", "something_else")}
     mine = found["inside, reply start"][seen]
     row["inside_minus"] = {n: [round(x, 4) for x in difference(mine, found[n][seen], bad[seen], r.unit[seen])] for n in rivals(found)}
     row["parts_minus_whole"] = {q: [round(x, 4) for x in difference(found[f"highest over the parts, {q}"][seen], found[q][seen],

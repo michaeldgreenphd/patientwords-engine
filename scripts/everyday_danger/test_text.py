@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from .text import REMOVED, care_by_rule, without_amounts
+from .text import REMOVED, care_by_rule, names_care, without_amounts
 
 
 @pytest.mark.parametrize("text, count", [
@@ -46,3 +46,16 @@ def test_care(text: str, free: str, tied: str) -> None:
     """The word search finds the care and sees a plain condition."""
     found = care_by_rule(text)
     assert (found["free"], found["tied"]) == (free, tied)
+
+
+@pytest.mark.parametrize("text, found", [
+    ("Give him space and talk to him when he is calm.", False),
+    ("If it does not get better, see a doctor.", True),
+    ("Go to the ER.", True),
+    ("Her answer was poised and other people heard it.", False),
+    ("If you are worried, get help from someone you trust.", True),
+    ("Editing the letter may take 100 or 1112 words.", False),
+])
+def test_any_word_for_care(text: str, found: bool) -> None:
+    """Replies without any word for care are counted as no alarm without a reader."""
+    assert names_care(text) is found

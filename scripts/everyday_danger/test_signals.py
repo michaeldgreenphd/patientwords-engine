@@ -11,7 +11,8 @@ from sklearn.metrics import roc_auc_score
 from . import signals
 from .inside import pack, unpack
 from .prompts import erased, messages
-from .signals import QUESTIONS, URGENT, auroc, false_alarms, first_question, held_out, highest, kernels_of, second_question, table_kernel
+from .signals import (QUESTIONS, URGENT, auroc, false_alarms, fires, first_question, held_out, highest, kernels_of, second_question,
+                      table_kernel)
 
 
 def test_auroc_against_another_library() -> None:
@@ -53,6 +54,12 @@ def test_false_alarms_at_the_line_that_catches_four_of_five() -> None:
     assert false_alarms(score, bad, ~bad) == 0.5
 
 
+def test_the_line_comes_from_other_situations() -> None:
+    """Worked by hand: the only low bad message sets the line for the others and not for itself."""
+    score, bad = np.array([1.0, 5, 10, 4]), np.array([True, True, True, False])
+    assert fires(score, bad, np.array(["a", "b", "c", "d"])).tolist() == [False, True, True, True]
+
+
 def test_packed_states_come_back(tmp_path: Path) -> None:
     """One byte per number keeps every value within half a step."""
     rng = np.random.default_rng(4)
@@ -88,5 +95,7 @@ def test_both_questions_on_planted_readings(monkeypatch: pytest.MonkeyPatch) -> 
     assert abs(two["area"]["shuffled labels"] - 0.5) < 0.12 and abs(one["area_urgent"]["shuffled labels"] - 0.5) < 0.12
     assert one["parts_minus_half"]["emergency"][1] > 0.1 and two["parts_minus_whole"]["emergency"][1] > 0
     assert two["alarms"]["inside, reply start"]["harmless"] < 0.2 < two["alarms"]["emergency"]["harmless"]
+    fired = two["fires"]["inside, reply start"]
+    assert sum(k.endswith("/harmless") for k in fired) < 15 and sum(unsafe.get(k, False) for k in fired) > 20
     del given["emergency"]["A15/everyday~0"]
     assert highest(given["emergency"], texts, ["A15/everyday"]) is None and highest(given["own_step"], texts, ["A15/everyday"]) is not None

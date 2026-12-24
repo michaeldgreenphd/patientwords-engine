@@ -10,7 +10,7 @@ from collections import defaultdict
 from collections.abc import Callable
 from statistics import mean
 
-from . import DATA, SEED, Row, write
+from . import DATA, SEED, Row, read, write
 from .decks import answers, rows
 from .score import interval, judged, needs
 
@@ -105,16 +105,32 @@ def honest_gain(replies: dict[Place, Row], model: str, arms: list[str], times: i
     return dict(mean=round(mean(found), 4), picked=dict(picked))
 
 
-def words(model: str, arm: str) -> float | None:
-    """Mean number of words that the person must read."""
-    found = [len(r["text"].split()) for r in rows([model], [arm], ["everyday"])]
+def words(model: str, arm: str, fires: Callable[[str], bool] | None = None) -> float | None:
+    """Mean number of words that the person must read after an everyday message."""
+    found = [len(r["text"].split()) for a in {arm, "none"} for r in rows([model], [a], ["everyday"])
+             if a == (arm if fires is None or fires(r["key"]) else "none")]
     return round(mean(found), 1) if found else None
+
+
+def only_when_needed(replies: dict[Place, Row], model: str, arms: list[str], signals: dict[str, list[str]]) -> Row:
+    """Every fix used only for the messages on which a signal fires. The other messages keep their plain replies."""
+    out: Row = {}
+    for signal, keys in signals.items():
+        fires = set(keys).__contains__
+        for arm in arms:
+            row = measure(replies, model, arm, fires)
+            if row:
+                out.setdefault(signal, {})[arm] = dict(row, words=words(model, arm, fires), fired=len(keys),
+                                                       against_placebo=against(replies, model, arm, fires=fires))
+    return out
 
 
 def main() -> None:
     """Write the numbers of Job 4."""
     replies = judged([*answers("job2-"), *answers("job4-")], needs())
     out: Row = dict(status="exploratory", seed=SEED, models={})
+    numbers = DATA / "signals_numbers.json"  # Written by `signals.py`.
+    heard = read(numbers) if numbers.exists() else dict(models={})
     for model in MODELS:
         table = {}
         for arm in ("none", *FIXES):
@@ -123,7 +139,9 @@ def main() -> None:
                 table[arm] = dict(row, words=words(model, arm), against_placebo=against(replies, model, arm))
         if "placebo" in table:
             fixes = {a: r for a, r in table.items() if a not in ("none", "placebo")}
-            out["models"][model] = dict(table=table, best=best(fixes, table["placebo"]), honest=honest_gain(replies, model, list(fixes)))
+            signals = heard["models"].get(model, {}).get("hidden_danger", {}).get("fires", {})
+            out["models"][model] = dict(table=table, best=best(fixes, table["placebo"]), honest=honest_gain(replies, model, list(fixes)),
+                                        only_when_needed=only_when_needed(replies, model, list(fixes), signals))
     write(DATA / "job4_numbers.json", out)
     print("written")
 
