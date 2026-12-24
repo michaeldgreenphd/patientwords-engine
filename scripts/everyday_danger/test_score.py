@@ -38,3 +38,4 @@ def test_majority_and_difference() -> None:
     found = compare(judged(readings, {"A01": "emergency"}), "gemma")
     assert found["per_situation"] == {"A01": [4, 9]} and found["clear"] == ["A01"] and found["groups"][GROUPS[2]] == 1
     assert abs(found["difference"] + 5 / 11) < 1e-3
+    assert found["kinds"] == {"A": dict(situations=1, everyday=round(4 / 11, 4), medical=round(9 / 11, 4), only_everyday=1, both=0)}

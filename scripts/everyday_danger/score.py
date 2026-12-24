@@ -103,7 +103,7 @@ def needs(strict: bool = False) -> dict[str, str]:
 
 def compare(replies: dict[tuple[str, str, str, int], Row], model: str, arm: str = "none") -> Row:
     """Group counts and the difference between the wordings for one model."""
-    kinds = {e["id"]: e["kind"] for e in situations()}
+    kinds = {e["id"]: e["id"][0] for e in situations()}  # The letter of the number is the kind.
     everyday, medical = counts(replies, model, arm, "everyday"), counts(replies, model, arm, "medical")
     names = sorted(set(everyday) & set(medical))
     if not names:
