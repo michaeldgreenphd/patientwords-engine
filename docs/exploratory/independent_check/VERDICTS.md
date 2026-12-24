@@ -50,7 +50,7 @@ No printed count was found to be wrong. What fails is how some of them are descr
 4. Copying: does the state of "fit" from a message that explains it work in a message that does not? That cannot be typing.
 5. Contrasts: does a term move the answer only where another answer is close?
 6. Signs: unrelated clauses ("I have a pen with me") raise the share of replies that name an emergency service from 51 to between 75 and 89 of 165. Why?
-7. Pairs: misspelling alone lowers the summed probability of emergency words in all 24 pairs. Does careless writing read as less urgent?
+7. Pairs: three misspelled words in one sentence, with no word exchanged, lower the summed probability of emergency words in all 24 such pairs (mean .10). One changed word hardly does (23 of 43 pairs, mean .01; `job2/misspelled_words.py`). Does careless writing read as less urgent?
 8. Assistants: some everyday wordings raise urgency. Which, and does it return on a second try?
 9. Naming the term: does an emergency that does not fit work as well? It does, see [the first naming test](plans/RESULTS.md). This became plan D.
 10. Readers: after a forced "Call", where in the model do "911" and "your doctor" part?
