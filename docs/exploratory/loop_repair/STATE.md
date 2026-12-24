@@ -37,11 +37,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:58. the 12 original facts and seven distinct additional prompts for all three direct readouts. Shared queues checked.
 - 04:59. [Direct lenses 51513532315](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51513532315) running. Fixed a [separate ordinary calibration](CARRIERS.md) for the remaining prespecified components and flanks. 32 tests, Ruff and bitwise regeneration of the primary result pass. All 23 companion pages passed.
 - 04:59. [Direct lenses 51513532315](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51513532315) returned sandbox_refusal in depth with no rows. Stop all direct mixed, active and MoE projections. No retry or workaround. No raw exception retained, so the cause within that operation and any access tier needed are unknown. The separate probe and ordinary copies succeeded.
+- 05:00. the two missing hosted lenses per ordinary fact, no completions. Upstream has reserved the plain readout.
 
 ## Runner accounting
 
-38 charged, including 6 in two failed runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending lens-facts-01 reserves 14 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Use the hosted lenses and preserve top-eight censoring. Test their late agreement on the frozen facts. Check latest upstream coverage.
+Collect the run ID, verify the result and account for all jobs.
