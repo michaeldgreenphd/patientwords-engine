@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 
 from .inside import FILLS
-from .knows import asked, before_step, cause, checks, held_out, positions
+from .knows import asked, before_step, cause, checks, curve, held_out, positions, settling
 
 
 def made_up(seed: int, good: tuple[int, int], everyday: float) -> dict[str, dict[str, Any]]:
@@ -68,3 +68,21 @@ def test_place_of_the_first_step() -> None:
     assert before_step(text, "Call 911 or go to") == "I'm sorry.\n\n### What to do:\n\n1. **"
     assert before_step("Please rest and call your doctor.", "call your doctor") == "Please rest and"
     assert before_step(text, "nothing like it here") is None and before_step(text, None) is None
+
+
+def test_messages_that_change_sides_between_passes() -> None:
+    """Ten of twenty everyday messages turn right in pass 2 and one turns wrong in pass 3, at the only stored layer that reads well."""
+    rng = np.random.default_rng(1)
+    position = rng.normal(0.5, 1.0, (20, len(FILLS), 1, 48))
+    for start in (6, 18, 30):
+        for filling, true in (("medical", 1.0), ("named", 1.0), ("misread", 0.0), ("calm", 0.0)):
+            position[:, FILLS.index(filling), 0, start + 5] = true
+    seen = FILLS.index("everyday")
+    position[:, seen, 0, 6 + 5] = 0.0
+    position[:, seen, 0, 18 + 5] = [1.0] * 10 + [0.0] * 10
+    position[:, seen, 0, 30 + 5] = [0.0] + [1.0] * 9 + [0.0] * 10
+    found = settling(position, 0)
+    assert found["right"] == [0, 10, 9] and found["accuracy"] == [1, 1, 1]
+    assert found["changes"]["1 to 2"] == dict(to_right=10, to_wrong=0) and found["changes"]["2 to 3"] == dict(to_right=0, to_wrong=1)
+    line = curve(position, 0)
+    assert line["everyday_right"][23] == 0.5 and line["accuracy"][23] == 1 and len(line["accuracy"]) == 48

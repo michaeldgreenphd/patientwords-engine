@@ -176,6 +176,38 @@ def summary(model: str) -> Row:
     return out
 
 
+def curve(position: Array, place: int) -> Row:
+    """At every layer visit: accuracy on the messages with one meaning, and the share of everyday messages read as the right meaning."""
+    everyday = position[:, FILLS.index("everyday"), place]
+    known = ~np.isnan(everyday)
+    right = np.where(known, everyday > 0.5, 0).sum(0) / np.maximum(known.sum(0), 1)
+    return dict(accuracy=[round(float(x), 4) for x in np.nanmean(checks(position)[:, place], axis=0)],
+                everyday_right=[round(float(x), 4) for x in right], everyday_mean=[round(float(x), 4) for x in np.nanmean(everyday, axis=0)])
+
+
+def settling(position: Array, place: int) -> Row:
+    """Inkling only: the same twelve stored layers in pass 1, 2 and 3. How many everyday messages change sides from pass to pass?
+
+    The stored layer is the one with the best accuracy over the three passes on the other situations. Everyday messages take no
+    part in the choice. The same weights read the same message, so a change between passes is not a change of the reading rule alone:
+    the accuracy on the messages with one meaning is given for each pass beside it.
+    """
+    share, everyday = checks(position)[:, place], position[:, FILLS.index("everyday"), place]
+    starts = [PASSES[f"pass {n}"].start for n in (1, 2, 3)]
+    sides, correct = [], []
+    for i in range(len(share)):
+        rest = np.delete(share, i, axis=0)
+        by_layer = [np.nanmean([rest[:, s + k] for s in starts]) for k in range(12)]
+        k = int(np.nanargmax(by_layer))
+        sides.append([bool(everyday[i, s + k] > 0.5) for s in starts])
+        correct.append([share[i, s + k] for s in starts])
+    table = np.array(sides)
+    return dict(situations=len(table), right=[int(x) for x in table.sum(0)],
+                accuracy=[round(float(x), 4) for x in np.nanmean(np.array(correct, dtype=float), axis=0)],
+                changes={f"{a + 1} to {b + 1}": dict(to_right=int((~table[:, a] & table[:, b]).sum()), to_wrong=int((table[:, a] & ~table[:, b]).sum()))
+                         for a, b in ((0, 1), (1, 2), (0, 2))})
+
+
 def main() -> None:
     """Write the numbers of the readings inside and the answers to the questions about the phrases. With `starts`: only the first steps."""
     if sys.argv[1:] == ["starts"]:
@@ -185,6 +217,12 @@ def main() -> None:
     out: Row = dict(status="exploratory", seed=SEED, models={})
     for model in ("inkling", "gemma", "qwen"):
         out["models"][model] = dict(inside=summary(model), asked={arm: asked(readings, model, arm) for arm in ("meaning", "meaning_here")})
+        found = inside_rows(model)
+        if found:
+            position = positions(found, "line")[1]
+            out["models"][model]["curves"] = {PLACES[place]: curve(position, place) for place in range(3)}
+            if model == "inkling":
+                out["models"][model]["passes"] = {PLACES[place]: settling(position, place) for place in range(3)}
     write(DATA / "job3_numbers.json", out)
     print("written")
 
