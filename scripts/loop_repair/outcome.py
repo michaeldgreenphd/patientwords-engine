@@ -108,7 +108,7 @@ def assess(plan: Row, table: Index, ratings: Row, cases: dict[str, Row]) -> list
         if positive != bool(ids):
             raise ValueError("Affected prompt mapping mismatch")
         info = dict(trial=key, affected=positive, pairs=ids, reference=item["reference"],
-                    expression=item["expression"], question=code(item["question"]["prompts"][1]))
+                    expression=item["expression"])
         conditions = [(s, arm) for s in plan["selected"] for arm in ("base", *ARMS)]
         if positive:
             conditions += [(reverse(s), arm) for s in plan["selected"] for arm in ("base", *ARMS)]
@@ -119,8 +119,10 @@ def assess(plan: Row, table: Index, ratings: Row, cases: dict[str, Row]) -> list
             if set(rows) != set(range(expected)):
                 raise ValueError("Unmatched draws")
             base = table[key, first if setting == "text" else setting, "base"]
-            detail: Row = dict(info, setting=setting, arm=arm, reverse=setting.endswith(".reverse"),
-                               evidence=stamp(rows))
+            reverse_copy = setting.endswith(".reverse")
+            recipient = item["question"]["prompts"][0 if reverse_copy else 1]
+            detail: Row = dict(info, setting=setting, arm=arm, reverse=reverse_copy,
+                               question=code(recipient), evidence=stamp(rows))
             if positive:
                 rules = {cases[k]["rule"] for k in ids}
                 if len(rules) != 1:

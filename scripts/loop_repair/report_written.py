@@ -6,6 +6,7 @@ from collections import Counter
 from collections.abc import Iterable
 
 from . import Row, read
+from .bank import code
 from .blind import READERS
 from .effects import ARMS, channels, odds, share
 from .outcome import Index, assess, collect, summarize
@@ -57,6 +58,9 @@ def evidence(plan: Row, data: list[Row], table: Index, routes: dict[tuple, Row])
         item.update(question_text=inputs["question"]["prompts"][0 if r["reverse"] else 1],
                     input_text=inputs["rivals"].get(a), draws=len(r["evidence"]["run_ids"]),
                     stopped=sum(r["evidence"]["stops"]), tokens=sum(r["evidence"]["lengths"]))
+        if code(item["question_text"]) != item["question"]:
+            raise ValueError("Question ID does not match the recipient")
+        item["input_id"] = code(item["input_text"] or item["question_text"])
         if r["affected"]:
             for reader in READERS:
                 for field, value in r["readers"][reader].items():

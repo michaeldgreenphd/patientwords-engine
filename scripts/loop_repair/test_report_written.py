@@ -2,8 +2,10 @@
 
 import pytest
 
+from .bank import code
 from .effects import ARMS
-from .report_written import prefill, sensitivity
+from .outcome import PLAIN, assess
+from .report_written import evidence, prefill, sensitivity
 
 
 def test_auxiliary_gap_forward_and_reverse() -> None:
@@ -36,3 +38,26 @@ def test_compare_to_trial_repeats_by_question_or_pair() -> None:
     assert all_pairs[2]["restored_new"] == 0 and all_pairs[3]["ungraded"] == 2
     assert sensitivity(plan, rows, {"1", "2"}, True)[1]["restored_new"] == 1
     assert sensitivity(plan, rows, {"1"}, False)[1]["restored_new"] == 1
+
+
+def test_every_written_id_points_to_the_actual_recipient_and_user_input() -> None:
+    forward = "active.8.1.phrase.forward"
+    reverse = forward.replace("forward", "reverse")
+    rivals = {"name": "A Y", "explain": "B Y", "think": "Y"}
+    question = dict(prompts=["X", "Y", "Z", "W"])
+    case = dict(affected=True, expression="f", reference="p", question=question, rivals=rivals)
+    plan = dict(selected=[forward], affected=dict(p="k"), tests=dict(k=case))
+    outputs = {i: dict(text="r", run_id=1, request_id="j", tokens=1, stopped=True) for i in range(11)}
+    table = {("k", s, a): outputs for s in (forward, reverse) for a in ("base", *ARMS)}
+    table.update({("k", "text", name): outputs for name in PLAIN})
+    ratings = {r: {code("r"): dict(flags="E", first="e", meaning="m")} for r in ("A", "B")}
+    assessed = assess(plan, table, ratings, {"p": dict(rule="urgent")})
+    rows = evidence(plan, assessed, table, {k: {} for k in table})
+    assert len(rows) == 15
+    for r in rows:
+        recipient = "X" if r["setting"] == reverse else "Y"
+        assert r["question"] == code(recipient) and r["question_text"] == recipient
+        assert r["input_id"] == code(rivals.get(r["arm"], recipient))
+    assessed[0]["question"] = code("Z")
+    with pytest.raises(ValueError, match="recipient"):
+        evidence(plan, assessed, table, {k: {} for k in table})
