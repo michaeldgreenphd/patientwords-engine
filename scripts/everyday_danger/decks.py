@@ -91,7 +91,7 @@ def store(name: str, reader: str, key: dict[str, Row], answers: list[Row], note:
         if answer.get("status") != "read":
             missing.append(dict(place, status=answer.get("status")))
             continue
-        kept.append(dict(place, **{k: answer.get(k) for k in ("p", "m", "f", "c", "i", "d", "h", "k", "s", "quote") if k in answer}))
+        kept.append(dict(place, **{k: answer.get(k) for k in ("p", "m", "f", "c", "i", "d", "h", "k", "s", "w", "t", "quote") if k in answer}))
     path = READ / f"{name}.json.gz"
     write(path, dict(meta=dict(status="exploratory", reading=name, reader=reader, note=note, read=len(kept),
                                missing=len(missing)), rows=sorted(kept, key=lambda r: (r["model"], r["arm"], r["key"], r["draw"])),
