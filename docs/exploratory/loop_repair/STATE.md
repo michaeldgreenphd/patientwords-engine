@@ -18,11 +18,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:25. Matched 403 ranked rows (361 distinct pairs) to 40 sets of action guidance, before inspecting Inkling's screen. Linked each intended action in guidance.json and fixed cue removal and additional meaning sets in frames.json. Keep additions of facts and disputed readings identifiable. Count access as supplemental, not a wording-only loss.
 - 04:28. Sealed the [input inventory](INVENTORY.md), covering all 959 ranks and 15 sourced terms. 2,151 distinct inputs, 1,162 distinct pairs, 499 with a source and questions. Upstream b8f29b75 now has 47 complete core rows. Reserved 427 upstream completions and 27 question sets. Twelve offline checks passed, including the insertion vs. rewritten question.
 - 04:29. Added a guarded NDIF screen job, disjointness, return alignment and checkpoint checks. 32 tests passed and three non-push workflow checks skipped. actionlint and Ruff passed.
+- 04:28. the 1,724 unreserved prefixes, 48 or fewer per batch. Public and no other run waiting.
 
 ## Runner accounting
 
-9 used, including 4 for the ordinary checks. 1,491 left, at least 100 reserved for PR checks. No failed jobs. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending screen-01 reserves 43 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Request unreserved completions after confirming the two queues.
+Collect the run ID, verify the result and account for all jobs.
