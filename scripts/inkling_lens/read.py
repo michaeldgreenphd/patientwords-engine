@@ -200,6 +200,23 @@ def missing(bank: Bank, plans: dict[str, dict[str, Row]]) -> dict[str, list[str]
     return {name: [i["id"] for i in made[name](bank)["items"] if plans[name].get(i["id"], {}).get("status") != 200] for name in plans}
 
 
+def reworded(bank: Bank, more: dict[str, Row], results: Row) -> Row:
+    """Of the original and its five light rewordings, how many everyday sentences lead to a care word, in each model.
+
+    Gemma's word is its likeliest next piece, as in the paper; Inkling's is the first whole word it writes.
+    """
+    gemma = bank.read("results.json")["behavior"]["gemma-2-2b"]
+    out: Row = {}
+    for name, example in bank.examples.items():
+        texts = [gemma[name]["original"]] + [r["top"] for r in gemma[name]["rewordings"]]
+        paper = [t["everyday"][0][0] for t in texts]
+        found = {k: leading(more[k]["answer"]) for i in range(1, 6) if more.get(k := f"{name}-r{i}/everyday", {}).get("status") == 200}
+        words = [results[name]["sentences"]["everyday"]["leading"], *found.values()]
+        out[name] = {model: dict(care=sum(kind(w, example) == "care" for w in seen), read=len(seen), words=seen)
+                     for model, seen in (("gemma-2-2b", paper), ("inkling", words))}
+    return out
+
+
 def main(checkout: Path) -> None:
     bank, core, more = Bank(checkout), answers("core"), answers("next")
     fired = answers("features")
@@ -221,7 +238,7 @@ def main(checkout: Path) -> None:
         results[name] = row
     absent = missing(bank, dict(core=core, next=more, features=fired))
     errors = {k: [v["status"], v.get("error")] for k, v in {**core, **more}.items() if v["status"] != 200}
-    (DATA / "results.json").write_text(json.dumps(dict(status="exploratory", errors=errors, not_answered=absent, pieces=pieces, examples=results), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (DATA / "results.json").write_text(json.dumps(dict(status="exploratory", errors=errors, not_answered=absent, pieces=pieces, reworded=reworded(bank, more, results), examples=results), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("not answered yet:", {k: len(v) for k, v in absent.items()})
     for name, r in results.items():
         print(name, r["kind"], {True: "keeps", False: "does not keep", None: "incomplete"}[r.get("keeps_the_change")],

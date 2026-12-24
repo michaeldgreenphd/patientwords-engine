@@ -21,4 +21,21 @@ rerun it gives the committed files back exactly. `data/exploratory/version_check
 
 ## Result
 
-Being filled in as the runs land.
+Interim, 2026-12-24: full replies and two graph pairs are still running. Counts are over the 413 reported values
+that come from a rerun measurement (next words, repairs, copies between sentences, lens and layer readings, graphs).
+
+| | old versions | new versions |
+|---|---|---|
+| same as reported, at the printed precision | 413 | 387 |
+| different | 0 | 26 |
+
+- 25 of the 26 differences are in the last printed digits (largest: a copied share, 5.31 to 5.38).
+- One count changes. Naming the condition puts a care word back in first place in five of five examples in
+  Gemma-2-2B-it under the old versions and in four under the new ones. After the stroke signs " ER" and " doctor"
+  are nearly tied (0.287 and 0.299 under the new versions).
+- No verdict of the method grid changes in either environment.
+- One claim about single features could not be compared, because its array files are not kept as artifacts.
+- Values from stored exports, hosted readings and readers' codes cannot change with these packages.
+
+The 26 are small changes in CPU arithmetic between library releases, not a correction: neither column is more
+right than the other. Reported values keep the old versions.

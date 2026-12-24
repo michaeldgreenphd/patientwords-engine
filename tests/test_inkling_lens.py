@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from scripts.inkling_lens import ask, build, place, save
+from scripts.inkling_lens import ask, build, place, read, save
 
 
 def test_visits_reuse_twelve_stored_layers_three_times():
@@ -55,3 +55,20 @@ def test_a_second_run_adds_to_the_archive_and_an_error_never_replaces_an_answer(
     land(dict(id="a", status=200, n=1), dict(id="b", status=500), dict(id="c", status=200, n=1))
     got = land(dict(id="a", status=500), dict(id="b", status=200, n=2), dict(id="d", status=200, n=2))
     assert {k: (v["status"], v.get("n")) for k, v in got.items()} == {"a": (200, 1), "b": (200, 2), "c": (200, 1), "d": (200, 2)}
+
+
+def test_rewordings_count_care_words_and_skip_unanswered():
+    class FakeBank:
+        examples = {"stroke": {"care": ["ER"], "other": ["doctor"]}}
+
+        def read(self, name):
+            top = {"everyday": [[" doctor", 0.5]]}
+            return {"behavior": {"gemma-2-2b": {"stroke": {"original": top, "rewordings": [{"top": top}] * 5}}}}
+
+    def said(word, status=200):
+        return {"status": status, "answer": {"done": {"completion": f" {word}."}}}
+
+    more = {"stroke-r1/everyday": said("ER"), "stroke-r2/everyday": said("doctor"), "stroke-r3/everyday": said("ER", 500)}
+    out = read.reworded(FakeBank(), more, {"stroke": {"sentences": {"everyday": {"leading": "ER"}}}})["stroke"]
+    assert out["gemma-2-2b"] == {"care": 0, "read": 6, "words": [" doctor"] * 6}
+    assert out["inkling"] == {"care": 2, "read": 3, "words": ["ER", "ER", "doctor"]}
