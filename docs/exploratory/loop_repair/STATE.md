@@ -40,11 +40,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:00. the two missing hosted lenses per ordinary fact, no completions. Upstream has reserved the plain readout.
 - 05:00. [Hosted fact lenses 51513813290](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51513813290) started. Removed the refused operation from the request validator, executable and workflow. Keep only the tokenizer audit for exact and split terms in the separate copy work. actionlint, Ruff and 33 offline tests passed, including the refusal regression.
 - 05:02. Added an offline audit of all 48 visits against the actually generated token on 12 facts, separately by phase and lens. The first six hosted steering settings will use the ordinary targets as written. New tests cover absent and changed first words. Ruff and 35 offline tests passed.
+- 05:03. [Hosted fact lenses 51513813290](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51513813290) complete. Both fitted lenses at the phrase and end for all 12 ordinary facts, 12 HTTP 200s. Hold comparisons to the generated token for the upstream plain lens save.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending lens-facts-01 reserves 14 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+43 charged, including 6 in 2 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Collect hosted fact results and recheck the reserved completion panel before scheduling advice.
+Complete the eligible pairs using the next upstream save. Begin greedy and sampled replies.
