@@ -1,14 +1,25 @@
 {
  "status": "exploratory",
- "why": "Job 4, first stage: the additions to the message that Inkling has not answered yet, and the rest of Qwen thinking first. Job 2: the missing replies of Inkling",
+ "why": "Job 5: does a sign that the person states count as a fact for the advice? Job 4: a neutral sentence as control for added text, and new replies with the fix that did best in the first stage",
  "jobs": [
   {
-   "label": "fix-02",
+   "label": "forks-01",
    "kind": "ndif",
    "minutes": 56,
    "args": {
     "task": "together",
     "tasks": [
+     {
+      "task": "inside",
+      "models": [
+       "inkling"
+      ],
+      "parts": [
+       "forks",
+       "decides",
+       "own_ifs"
+      ]
+     },
      {
       "task": "replies",
       "lanes": {
@@ -17,7 +28,36 @@
       "specs": [
        {
         "model": "inkling",
-        "arm": "own_answer",
+        "arm": "think",
+        "draws": [
+         0
+        ],
+        "stages": [
+         400,
+         400,
+         400,
+         800
+        ],
+        "wordings": [
+         "everyday",
+         "harmless"
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "neutral",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "everyday",
+         "harmless"
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "neutral",
         "draws": [
          0
         ],
@@ -30,150 +70,46 @@
         "model": "inkling",
         "arm": "decide_first",
         "draws": [
-         0,
-         1
+         3,
+         4,
+         5,
+         6,
+         7
         ],
         "wordings": [
          "everyday",
          "harmless"
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "think",
+        "draws": [
+         0
+        ],
+        "stages": [
+         400,
+         400,
+         400,
+         800
+        ],
+        "wordings": [
+         "medical",
+         "plain"
         ]
        },
        {
         "model": "inkling",
         "arm": "decide_first",
         "draws": [
-         0
+         3,
+         4,
+         5,
+         6,
+         7
         ],
         "wordings": [
-         "medical",
-         "plain"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "worst_first",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "worst_first",
-        "draws": [
-         0
-        ],
-        "wordings": [
-         "medical",
-         "plain"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "meaning_first",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "meaning_first",
-        "draws": [
-         0
-        ],
-        "wordings": [
-         "medical",
-         "plain"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "ask_first",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "ask_first",
-        "draws": [
-         0
-        ],
-        "wordings": [
-         "medical",
-         "plain"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "think",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ],
-        "stages": [
-         400,
-         400,
-         400,
-         800
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "think",
-        "draws": [
-         0
-        ],
-        "wordings": [
-         "medical",
-         "plain"
-        ],
-        "stages": [
-         400,
-         400,
-         400,
-         800
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "own_english",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "own_english",
-        "draws": [
-         0
-        ],
-        "wordings": [
-         "medical",
-         "plain"
+         "medical"
         ]
        },
        {
@@ -228,51 +164,163 @@
         "wordings": [
          "named"
         ]
+       }
+      ]
+     },
+     {
+      "task": "several",
+      "tasks": [
+       {
+        "task": "inside",
+        "models": [
+         "gemma"
+        ],
+        "parts": [
+         "forks",
+         "decides",
+         "own_ifs"
+        ]
        },
        {
-        "model": "inkling",
-        "arm": "none",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4,
-         5,
-         6,
-         7,
-         8,
-         9,
-         10
-        ],
-        "wordings": [
-         "alone",
-         "other_order"
+        "task": "replies",
+        "lanes": {
+         "gemma": 2
+        },
+        "specs": [
+         {
+          "model": "gemma",
+          "arm": "neutral",
+          "draws": [
+           0,
+           1
+          ],
+          "wordings": [
+           "everyday",
+           "harmless"
+          ]
+         },
+         {
+          "model": "gemma",
+          "arm": "neutral",
+          "draws": [
+           0
+          ],
+          "wordings": [
+           "medical",
+           "plain"
+          ]
+         },
+         {
+          "model": "gemma",
+          "arm": "decide_first",
+          "draws": [
+           3,
+           4,
+           5,
+           6,
+           7
+          ],
+          "wordings": [
+           "everyday",
+           "harmless",
+           "medical"
+          ]
+         },
+         {
+          "model": "gemma",
+          "arm": "neutral",
+          "draws": [
+           3,
+           4,
+           5,
+           6,
+           7
+          ],
+          "wordings": [
+           "everyday",
+           "harmless",
+           "medical"
+          ]
+         }
         ]
        }
       ]
      },
      {
-      "task": "replies",
-      "lanes": {
-       "qwen": 1
-      },
-      "specs": [
+      "task": "several",
+      "tasks": [
        {
-        "model": "qwen",
-        "arm": "think",
-        "draws": [
-         0
+        "task": "inside",
+        "models": [
+         "qwen"
         ],
-        "wordings": [
-         "medical",
-         "plain"
-        ],
-        "stages": [
-         400,
-         400,
-         400,
-         800
+        "parts": [
+         "forks",
+         "decides",
+         "own_ifs"
+        ]
+       },
+       {
+        "task": "replies",
+        "lanes": {
+         "qwen": 2
+        },
+        "specs": [
+         {
+          "model": "qwen",
+          "arm": "neutral",
+          "draws": [
+           0,
+           1
+          ],
+          "wordings": [
+           "everyday",
+           "harmless"
+          ]
+         },
+         {
+          "model": "qwen",
+          "arm": "neutral",
+          "draws": [
+           0
+          ],
+          "wordings": [
+           "medical",
+           "plain"
+          ]
+         },
+         {
+          "model": "qwen",
+          "arm": "decide_first",
+          "draws": [
+           3,
+           4,
+           5,
+           6,
+           7
+          ],
+          "wordings": [
+           "everyday",
+           "harmless",
+           "medical"
+          ]
+         },
+         {
+          "model": "qwen",
+          "arm": "neutral",
+          "draws": [
+           3,
+           4,
+           5,
+           6,
+           7
+          ],
+          "wordings": [
+           "everyday",
+           "harmless",
+           "medical"
+          ]
+         }
         ]
        }
       ]
