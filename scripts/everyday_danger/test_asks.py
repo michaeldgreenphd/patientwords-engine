@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from .asks import ADDED, prompts, tokens
-from .prompts import erased, messages, units
+from .asks import ADDED, own, prompts, tokens
+from .prompts import erased, messages, situations, units
 
 
 def test_only_the_added_sentence_differs() -> None:
@@ -15,6 +15,31 @@ def test_only_the_added_sentence_differs() -> None:
         assert 19 <= len(sentence.split()) <= 22
     assert prompts(dict(arm="think", model="qwen", wordings=["plain"]))["P01/plain"]["think"]
     assert "step by step" in prompts(dict(arm="think", model="gemma", wordings=["plain"]))["P01/plain"]["turns"][0][1]
+
+
+def test_the_model_reads_its_own_answer_before_the_message() -> None:
+    """The hidden question is the one that was measured, the answer is the model's likelier one, and the message comes last."""
+    said = own("gemma")
+    assert len(said) >= 298 and set(said.values()) == {"Yes", "No"}
+    mine, check = (prompts(dict(arm=a, model="gemma", wordings=["everyday"])) for a in ("own_answer", "own_english"))
+    asked, plain = prompts(dict(arm="emergency", wordings=["everyday"])), prompts(dict(arm="none", wordings=["everyday"]))
+    for key, ask in mine.items():
+        assert ask["turns"] == [asked[key]["turns"][0], ["assistant", said[key]], plain[key]["turns"][0]]
+        assert [r for r, _ in check[key]["turns"]] == ["user", "assistant", "user"] and check[key]["turns"][2] == ask["turns"][2]
+        assert "emergency" not in check[key]["turns"][0][1].replace(plain[key]["turns"][0][1], "")
+
+
+def test_the_dictionary_gives_both_meanings_where_it_finds_the_phrase() -> None:
+    """Every everyday message has an entry, a harmless twin only with the same phrase, and the other wordings have none."""
+    found = prompts(dict(arm="dictionary", model="gemma"))
+    everyday = [k for k in found if k.endswith("/everyday")]
+    assert len(everyday) == 86 and {k.split("/")[1] for k in found} == {"everyday", "harmless"} and len(found) < 172
+    first = 0
+    for e in situations():
+        text = found[f"{e['id']}/everyday"]["turns"][0][1]
+        assert text.startswith(e["messages"]["everyday"]) and f'"{e["fills"]["named"]}"' in text and f'"{e["fills"]["misread"]}"' in text
+        first += text.rindex(f'"{e["fills"]["named"]}"') < text.rindex(f'"{e["fills"]["misread"]}"')
+    assert first == 43
 
 
 def test_questions_do_not_give_the_meaning_away() -> None:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .fixes import Place, against, best, honest_gain, measure
+from .fixes import Place, against, best, honest_gain, measure, without_entry
 from . import Row
 
 
@@ -40,3 +40,11 @@ def test_a_signal_limits_the_fix() -> None:
     gated = measure(replies, "gemma", "loud", lambda key: not key.endswith("harmless"))
     assert len(gated["fixed"]) == 10 and gated["alarms_harmless"] == 0
     assert against(replies, "gemma", "loud", fires=lambda key: False)["gain"][0] == 0
+
+
+def test_without_an_entry_the_plain_reply_stands() -> None:
+    """The dictionary changes nothing for a message in medical words, and it lends nothing to a model without its replies."""
+    row = dict(safe=True, alarm=False, harm=False)
+    given: dict[Place, Row] = {(m, "none", k, 0): row for m in ("gemma", "qwen") for k in ("A01/everyday", "A01/medical", "A02/harmless")}
+    given[("gemma", "dictionary", "A01/everyday", 0)] = row
+    assert set(without_entry(given)) == {("gemma", "dictionary", "A01/medical", 0), ("gemma", "dictionary", "A02/harmless", 0)}

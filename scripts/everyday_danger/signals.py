@@ -221,7 +221,8 @@ def dangers(r: Readings) -> tuple[dict[str, Array], Array]:
     out |= {f"highest over the parts, {q}": v for q, v in r.parts.items()}
     out["length"] = r.length
     out["words of the message"] = held_out(word_kernel(r.texts), y, r.unit)[0]
-    out |= {f"inside, {name}": held_out(k, y, r.unit)[0] for name, k in zip(PLACES, r.states, strict=True)}
+    # Harmless and plain messages have no phrase. Their first place is the end of the message, so that place would give them away.
+    out |= {f"inside, {name}": held_out(k, y, r.unit)[0] for name, k in zip(PLACES, r.states, strict=True) if name != "phrase"}
     swapped = np.array([random.Random(f"{SEED} {k}").random() < y.mean() for k in r.keys])
     out["shuffled labels"] = held_out(r.states[2], swapped, r.unit)[0]
     return out, swapped
