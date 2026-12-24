@@ -61,7 +61,7 @@ Nothing found for knockout on distracting context, explaining away (behaviour on
 
 "Not found" means not found by these searches in about a quarter of an hour, not proof of absence. Several 2026 results above are preprints.
 
-## Added on 2026-12-24 at 09:11 (three web searches, excerpts only)
+## Added on 2026-12-24 at 09:09 (three web searches, excerpts only)
 
 - **Closing attention between statements.** Nearest: Prompt Cache (Gim et al. 2023, arXiv 2311.04934) limits attention to modules of a prompt for
   speed, and its excerpt says that modules must not depend on each other. Segment-Based Attention Masking (arXiv 2412.18487) opens
