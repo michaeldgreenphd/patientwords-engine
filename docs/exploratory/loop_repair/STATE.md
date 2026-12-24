@@ -81,6 +81,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 06:07. Linked all 72 planned external swaps to the stored unedited prompt IDs. Built a read-only comparison, to be used only when the archived trials and ordinary facts are available. Those swaps lack the full controls and cannot qualify as a repair. 85 tests passed, one optional skip.
 - 06:09. For the remaining 512 questions, [grouped the same draws](INVENTORY.md) into six cohorts to reduce the number of queued calls from 88 to 66. Tested exact preservation of the first 704 IDs, 6,336 unique planned NDIF responses and the reserved-question exclusion. 86 tests passed, one optional skip.
 - 06:10. Before grading the other seven infant contrasts, fixed the same unrelated and other-emergency donors and meaning lists as on the first. Added 20 harmless comparisons per extra receiving word. Unselected configurations never enter an edit plan. Tested all eight sets and the eligibility restriction. 86 tests passed, one optional skip.
+- 06:11. Reused the complete new upstream save at abe268de. Verified 297/297 chat replies and matched 198 to 18 study questions. None were blank or truncated. Added 196 new distinct texts to blind round 3. Both archived completion files still match byte for byte. No additional request.
 
 ## Runner accounting
 
@@ -88,4 +89,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Check the newest upstream reply archive for a complete 297 rows. Keep only selected questions in the blind reading.
+Verify both new blind reading files. Then check the ordinary calibration and the next batch of upstream facts.
