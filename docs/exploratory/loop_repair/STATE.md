@@ -45,11 +45,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:04. greedy and first sampled draws on 64 questions out of the 566 unreserved. Queues checked.
 - 05:08. [First 128 replies 51514477159](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51514477159) in progress. Before reading replies I found explicitly changed facts among the ranked contrasts. Preserved every original match and added [a restricted comparison](SCOPE.md) after checking source metadata and prior ratings. This requires six additional unchanged pairs and ten questions. Total 6,534 replies. Ruff and 37 offline tests passed.
 - 05:10. Added within-batch forward and reverse gap scores, random size and exact self checks. On the first 672 fact copies the self logits and generated IDs match exactly. After float32 probability normalization the worst self difference in log odds is 3.58×10⁻⁷. Store selected raw logits too and cancel the shared normalizer for subsequent runs. Require a margin above 10⁻⁵ for strict odds wins. Ruff and 41 tests passed.
+- 05:12. [First advice 51514477159](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51514477159) success. 128 distinct replies, all with a stop token and none blank. Two independent blind readers received only the rubric and differently shuffled text, stripped of prompt, case, draw and arm identifiers. Added same-frame donor comparisons for anticipated ambiguities before grading.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending advice-01 reserves 35 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+51 charged, including 6 in 2 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Collect the first long generation and grade only the independently shuffled files. Continue the no-repeat queue.
+Complete draws 2–10 of the first block. Verify both reader files by row hash and shuffle.
