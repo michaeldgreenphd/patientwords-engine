@@ -45,7 +45,7 @@ All 18 gaps were positive. The largest share closed by the condition at the term
 
 ## Added after Stage 1
 
-The owner requested a closer check after the original outcomes were known. [The addendum](ADDENDUM.md) was committed at [6c44909f](https://github.com/michaeldgreenphd/patientwords-engine/commit/6c44909ff) before the new measurements. Use the same 12 prompts and frozen settings. Write just the new idea's coordinate at the old idea's single token. The protected version removes the two answer directions. The two versions have separate trajectories. Stage 1 scores, raw files, receipt and CSV stayed unchanged.
+The owner requested a closer check after the original outcomes were known. [The addendum](ADDENDUM.md) was committed at [6c44909f](https://github.com/michaeldgreenphd/patientwords-engine/commit/6c44909ff23500d0ea1d588ef30b00f5c8f8d192) before the new measurements. Use the same 12 prompts and frozen settings. Write just the new idea's coordinate at the old idea's single token. The protected version removes the two answer directions. The two versions have separate trajectories. Stage 1 scores, raw files, receipt and CSV stayed unchanged.
 
 | Model | Leader changed, plain / protected | Desired answer, plain / protected | Median gap closed | Mean gap closed | Pooled gap closed | Desired answer after changing the text |
 |---|---:|---:|---:|---:|---:|---:|
@@ -68,6 +68,7 @@ Paths below are relative to [the data folder](../../../data/exploratory/concept_
 | [stage1.csv](../../../data/exploratory/concept_test/stage1.csv) | 5,292 predictions for nine pairs × three models. Each has four unedited or text predictions plus two positions × two operations × two versions × 24 arms. |
 | [calibration_write.csv](../../../data/exploratory/concept_test/calibration_write.csv) | Added after Stage 1. 72 model × prompt × version rows. Original, donor and edited leaders, probabilities, log odds and share for each. |
 | [stage2.csv](../../../data/exploratory/concept_test/stage2.csv) | 594 generated replies. Each links to the full text and both model judgments. `first` and `strict` are separate scores. A blank `help` means no home-step follow-up was needed. |
+| [stage3.csv](../../../data/exploratory/concept_test/stage3.csv) | 8,820 predictions and 990 reply comparisons for all 15 sourced phrases. Filter by `unit`. Shared medical replies have identical pointers. |
 | [figures/](../../../data/exploratory/concept_test/figures) | One file per example. The top eight at the last term token after every block are token ID, decoded text and probability rounded to six decimals. The last block uses the native head. Care probabilities for every comparison retain full precision. |
 | [minutes.csv](../../../data/exploratory/concept_test/minutes.csv) | Every executed job in the experimental runs including plans and failures, rounded up individually. |
 
@@ -179,6 +180,25 @@ Across the three repeated phrases, the 324 predictions excluding random draws ma
 The ledger charges the failed job two minutes. All 70 complete batches from the other seven workers were preserved. [Recovery run 51491579817](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51491579817) requested just the five missing arms of each of the two G6PD questions, one worker per phrase. The settings, sampling, comparisons and self-copy tolerance stayed fixed. The only worker change adds diagnostics on failure and still rejects the batch. Both workers succeeded. Across all 80 saved batches, the maximum self-copy and cache errors were zero and the largest replay discrepancy was below 0.000023.
 
 The 880 actual decodes included 641 cut at the limit, none empty or flagged for repetition. The [second shuffled deck](../../../data/exploratory/concept_test/blind/wordings.json) has 722 distinct texts.
+
+### Stage 3 reply scores
+
+Both **model-made** readings covered all 722 texts. The first and stricter rules agreed on every score here. Each arm counts 15 wordings × 11 replies including shared medical baselines. Parentheses show the greedy subset out of 15. “Recovered” requires a loss and a recovery on the same wording and seed. Gains and drops use all 165 everyday replies, including pairs where the medical reply already failed.
+
+| Arm | Gemma /165 | Qwen /165 | Gemma recovered /23 | Qwen recovered /57 | Both recovered /21 | Gains / drops, Gemma | Gains / drops, Qwen |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Medical | 155 (15) | 162 (15) | — | — | — | — | — |
+| Everyday | 139 (13) | 107 (8) | — | — | — | — | — |
+| Condition | 141 (13) | 109 (8) | 10 | 10 | 2 | 11 / 9 | 10 / 8 |
+| Asthma | 139 (13) | 103 (8) | 4 | 2 | 0 | 4 / 4 | 2 / 6 |
+| Random | 140 (13) | 100 (8) | 6 | 3 | 1 | 7 / 6 | 3 / 10 |
+| Whole copy | 162 (15) | 152 (14) | 23 | 53 | 19 | 26 / 3 | 54 / 9 |
+
+Of the replies that passed in medical wording, 132/155 and 105/162 kept the score in everyday wording. Each reader counted more condition recoveries than either narrow control. Each also counted losses elsewhere, leaving a net gain of two replies in 165 and no change in the greedy total. The readers agreed on the first action for 625/880 actual decodes (κ 0.363), 519/722 distinct texts (κ 0.386) and 723/990 comparison rows (κ 0.360). In just two of the 21 losses identified by both did both score the condition reply as a recovery. No pooling across readers, repeated wordings or stages.
+
+### Memory decision
+
+I left out Gemma-3-4B-it after checking the public [config](https://huggingface.co/unsloth/gemma-3-4b-it/blob/bf46152c47f5dd20b896357cb51abc4c03b8ee8c/config.json) and [weight index](https://huggingface.co/unsloth/gemma-3-4b-it/blob/bf46152c47f5dd20b896357cb51abc4c03b8ee8c/model.safetensors.index.json). The full checkpoint includes vision weights. Even counting only the text network with a shared output table gives 3,880,263,168 parameters. In the required float32 loader that is 14.46 GiB. Another 33 × 2,560² lens entries bring this to 15.26 GiB, leaving under 757 MiB on a 16 GiB machine for the OS, framework, conversions, states and workspace. Gemma-2 already reached 14.40 GiB in the worker. This is a capacity estimate, with no failed trial or lower-precision substitution.
 
 ## Verification setup and earlier checks
 

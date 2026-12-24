@@ -45,6 +45,7 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 - Stage 3 readers [51499936043](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51499936043) used 260 minutes. All 1,444 judgments verified. Recomputed first and stricter scores and every pointer on the 990 comparison rows. Each model reader counted ten recoveries on 23 and 57 losses respectively. Both agreed on 2/21 for the condition and 19/21 for whole copy. The first complete build reproduced 31 outputs and all 113 data checksums. Stage 1 hashes still match.
 - After dfa33c1f completed Stages 0–3, found the public Strongich verbalizer for the exact Qwen3-1.7B base. Checked model metadata, non-gated safetensors, upstream extraction and embedding code, and tokenized the prompt with its neighbors [29, 151655, 522]. Fixed [the supplement rules](SUPPLEMENT.md), all file digests, the four original states and ten draws each before inference.
 - Implemented the optional CPU worker with pinned checksums for every file and its 108-token prompt. All 65 offline tests passed, including synthetic one-slot injection, stop handling and Stage 3 reply checks against raw codes. The request validates without installed packages.
+- Added the sourced reply counts, gains, drops and agreement with separate denominators to the handoff. Independently rechecked every pointer and score. Gemma-3-4B-it text weights and lens alone need 15.26 GiB in float32. The standard runner lacks safe working room.
 
 ## Jobs and next action
 
