@@ -16,11 +16,37 @@ from .transfer import observe
 from .work import WORK, outstanding, runs, schedule, transmission
 
 FACTS = DATA / "fact_plan.json"
+MAX_SETTINGS = 96
+MAX_PREFILL = 16384
 
 
 def blocks(seq: list, size: int) -> Iterator[list]:
     for i in range(0, len(seq), size):
         yield seq[i:i+size]
+
+
+def clinical_width(ids: list[list[int]], limit: int) -> int:
+    """Allow for left padding, all controls, and the extra space in either version."""
+    if (type(limit) is not int or not 4 <= limit <= MAX_SETTINGS or limit % 4
+            or len(ids) != 4 or not all(ids)):
+        raise ValueError("Invalid paired trace dimensions")
+    rows = MAX_PREFILL // (max(map(len, ids)) + 1)
+    width = min(limit, ((rows-4)//20)*4)
+    if width < 4:
+        raise ValueError("Cannot keep the pass boundary together")
+    return width
+
+
+def check_parts(entry: Row, parts: list[Row], data: Row, limit: int) -> None:
+    """Verify the actual trace boundaries, including extra positions and all five arms."""
+    key, = {k for k, s in entry["tasks"]}
+    width = clinical_width(data[key]["ids"], limit)
+    arms = read(RULES)["arms"]
+    for part, tasks in zip(parts, blocks(entry["tasks"], width), strict=True):
+        expected = [[key, "base", i] for i in range(4)] + [[k, s, a] for k, s in tasks for a in arms]
+        if (len(tasks) % 4 or expected != [r["label"] for r in part["rows"]]
+                or any(("route" in r) == entry["space"] for r in part["rows"][4:])):
+            raise ValueError("Incorrect clinical batch or trajectory")
 
 
 def batches(tasks: list[tuple[str, str]], size: int, contexts: int = 4) -> dict[str, Row]:
@@ -83,11 +109,12 @@ def run(model: Any, out: Row, save: Callable) -> None:
     path = plan_path(work["plan"])
     plan = read(path)
     keys = work["keys"]
-    if work["plan"] == "internal_plan" and work["split"] % 4:
+    clinical = work["plan"] == "internal_plan"
+    if clinical and work["split"] % 4:
         raise ValueError("Splitting would separate matched exits from entries")
     if (work["operation"] != "copy" or work["sha256"] != digest(path) or plan["rules"] != digest(RULES)
             or not keys or len(set(keys)) != len(keys) or not set(keys) <= set(plan["groups"])
-            or not 1 <= work["split"] <= 24):
+            or not 1 <= work["split"] <= (MAX_SETTINGS if clinical else 24)):
         raise ValueError("Invalid copy request")
     out.update(plan=work["plan"], sha256=digest(path), phase="prepare", rows={})
     save()
@@ -113,7 +140,11 @@ def run(model: Any, out: Row, save: Callable) -> None:
         if not group_idx:
             save()
         parts = []
-        for idx, chunk in enumerate(blocks(entry["tasks"], work["split"])):
+        width = work["split"]
+        if clinical:
+            key, = {k for k, s in entry["tasks"]}
+            width = clinical_width(data[key]["ids"], width)
+        for idx, chunk in enumerate(blocks(entry["tasks"], width)):
             todo = [(k, s) for k, s in chunk]
             seed = permutation_seed(plan["groups"], group, idx)
             layout = design(data, todo, seed=seed, track=not entry.get("space", False))
@@ -147,6 +178,9 @@ def results(name: str, partial: bool = False) -> Iterator[tuple[int, str, Row, R
             if key in seen:
                 raise ValueError("Duplicate group")
             seen.add(key)
+            if name == "internal_plan":
+                work = read(DATA / "raw" / str(run_id) / "work.json")
+                check_parts(plan["groups"][key], parts, d["data"], work["split"])
             observed = []
             for j, result in enumerate(parts):
                 if result["seed"] != permutation_seed(plan["groups"], key, j):

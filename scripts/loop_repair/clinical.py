@@ -9,7 +9,7 @@ from . import DATA, Row, digest, read
 from .bank import SIDES, code
 from .design import RULES, settings, writers
 from .generate import chat
-from .sweep import batches
+from .sweep import MAX_SETTINGS, batches
 
 DONORS = DATA / "donors.json"
 
@@ -141,9 +141,9 @@ def readout_plan(cases: dict[str, Row]) -> Row:
     return dict(status="exploratory", items=prompts, links=links)
 
 
-def sweep_plan(cases: dict[str, Row], layers: Iterable[int], size: int = 24) -> Row:
+def sweep_plan(cases: dict[str, Row], layers: Iterable[int], size: int = MAX_SETTINGS) -> Row:
     """Matched control sets for every position, direction, recipient and pass subset."""
-    if not 1 <= size <= 24:
+    if type(size) is not int or not 1 <= size <= MAX_SETTINGS:
         raise ValueError("Invalid comparison group size")
     ordered = sorted(set(layers))
     if not ordered or not set(ordered) <= set(read(RULES)["layers"]):
@@ -157,6 +157,9 @@ def sweep_plan(cases: dict[str, Row], layers: Iterable[int], size: int = 24) -> 
         if set(together+rest) != set(parts[0]+parts[-1]) or len(set(together)) != len(together):
             raise ValueError("Missing or repeated middle comparison")
         parts[0], parts[-1] = together, rest
+        if size >= len(parts[1]) + len(rest):
+            # Non-bank settings can share all four unmodified inputs.
+            parts[1].extend(parts.pop())
     groups = {}
     for k, case in sorted(cases.items()):
         for part in parts:
