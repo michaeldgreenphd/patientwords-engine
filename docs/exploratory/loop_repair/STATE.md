@@ -90,11 +90,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 06:25. Boundary software check passed on all 32 output logits of a tiny local model with random parameters. Sends 1, 2 and 1+2 match reads 2, 3 and 2+3 for the four deterministic arms. Both closing-layer predictions passed. The study will check the same comparisons on the saved Inkling outputs. 99 offline tests, the separate optional test, Ruff and actionlint passed.
 - 06:27. Extended the tables with separate conditional, first-aid and professional-care counts. For every written method report bounds if blanks or cutoffs hide the final advice or an alarm. These checks keep the original decision intact. 100 tests passed, one optional skip.
 - 06:28. Added the [data guide](DATA.md), with commands, stage keys, arm labels, exact gap arithmetic and a guide to reading missing results. Verified all local study links to date.
+- 06:35. [Carrier calibration 51521945396](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51521945396) timed out during the fifth bank group. Verified four complete groups, 48 comparisons and 240 arms. All self-copies and timing checks passed. Worst random-size error 0.125% rounded up. No access refusal. The first 79 of 84 upstream fact records at c24a5515 are valid.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending carriers-01 reserves 73 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+100 charged, including 11 in 3 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Check the new upstream checkpoint and shared job, then collect the calibration after it finishes.
+Resume the 113 outstanding ordinary groups only. The shared job 51518499227 has finished.
