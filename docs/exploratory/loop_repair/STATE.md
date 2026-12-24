@@ -69,11 +69,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:50. Added tables for written trials, including all blinded counts, token budgets, contemporaneous unedited answers, reverse copies and separate alarms by expression. First-token changes inside the chat template are supplementary only. Verified both directions and distinct-input counts on artificial rows. 73 offline tests passed.
 - 05:52. Rehearsed the carrier operations with a tiny untrained local fixture and numeric inputs. NNsight nested iteration addressed bank reads 0 and 12. All components, both flanks, self, timing, random size and two-piece position checks passed. Default tests 73 passed, one optional skip, then the optional test passed with the pinned client. Ruff and actionlint passed.
 - 05:54. Reconstructed both original blinded reading files byte for byte from saved replies and the shuffle seeds. Added an uncertainty check treating all cutoffs as unknown, and counts for paired changes, unchanged controls and missing observations. The original visible-reply decision remains primary. 75 tests passed, one optional skip.
+- 05:55. [Draws 2–10 51515585479](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51515585479) success. Verified 576/576 new sampled responses, all different and all with a stop token, 103,059 generated pieces. Both blind readers received their separate shuffles of these 576 replies. All 64 questions now have eleven draws. The parallel job started at 05:55:08.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending advice-02 reserves 68 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+95 charged, including 6 in 2 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Collect the running samples when available. Verify full and partial yields before scheduling remaining work.
+Queue the ordinary carrier calibration now that the waiting job has started.
