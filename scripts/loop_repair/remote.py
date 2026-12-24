@@ -26,7 +26,13 @@ def reason(error: BaseException) -> str:
         ("unavailable", ("503", "502", "not deployed", "not hosted", "not running", "no deployment", "unavailable")),
         ("python_version", ("python version", "python-version")),
         ("tokenization", ("token roundtrip", "prompt ids")),
-        ("generation", ("unexpected generation", "generate()")),
+        ("generation_length", ("unexpected output length",)),
+        ("generation_argmax", ("first token differs from raw argmax",)),
+        ("max_batch", ("batch size", "batch_size", "batch limit")),
+        ("max_tokens", ("too many tokens", "token limit")),
+        ("keyword", ("unexpected keyword", "not used by the model")),
+        ("cuda", ("cuda error",)),
+        ("refused_operation", ("unsupported operation", "not supported")),
         ("version", ("version", "incompatible", "mismatch")),
         ("missing_dependency", ("importerror", "modulenotfound", "requires the", "requires you to install")),
         ("out_of_memory", ("out of memory", "outofmemory")),
@@ -201,6 +207,10 @@ def main() -> int:
             raise ValueError("Unexpected operation")
     except (Exception, KeyboardInterrupt) as error:
         out["outcome"] = reason(error)
+        out["exception"] = next((s for s in (
+            "RuntimeError", "RemoteException", "RemoteError", "ValueError", "TypeError", "AttributeError",
+            "KeyError", "IndexError", "KeyboardInterrupt", "ConnectionError", "TimeoutError", "AssertionError",
+        ) if type(error).__name__ == s), "other")
         save()
         return 1
     return int(out["outcome"] != "complete")

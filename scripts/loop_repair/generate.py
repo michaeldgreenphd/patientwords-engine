@@ -39,15 +39,16 @@ def finish(tokenizer: Any, ids: list[int], think: bool = False) -> Row:
     return dict(text=text, tokens=stop, stopped=stop < len(ids))
 
 
-def generated(model: Any, ids: list[list[int]], settings: Row) -> tuple[Any, Any, Any]:
+def generated(model: Any, ids: list[list[int]], settings: Row) -> tuple[Any, Any, Any, Any]:
     """Read the first distribution and generated IDs, no weights."""
     with model.generate(ids, remote=True, **settings) as tracer:
         logits = model.output.logits[:, -1]
         prob, token = logits.float().softmax(-1).topk(8)
+        greedy = logits.argmax(-1).save()
         top_probs = prob.save()
         top_ids = token.save()
         sequences = tracer.result.save()
-    return top_ids, top_probs, sequences
+    return top_ids, top_probs, greedy, sequences
 
 
 def invoke(model: Any, ids: list[list[int]], sample: bool, limit: int,
@@ -57,20 +58,24 @@ def invoke(model: Any, ids: list[list[int]], sample: bool, limit: int,
     if sample:
         settings.update(temperature=0.7, top_p=0.95, top_k=0)
     width = max(map(len, ids))
-    top_ids, probs, sequences = generate(model, ids, settings)
+    top_ids, probs, greedy, sequences = generate(model, ids, settings)
     outputs = []
-    for x, idx, prob, both in zip(ids, top_ids.tolist(), probs.tolist(), sequences.tolist(), strict=True):
+    for x, idx, prob, argmax, both in zip(
+        ids, top_ids.tolist(), probs.tolist(), greedy.tolist(), sequences.tolist(), strict=True
+    ):
         if both[:width] != [PAD_ID] * (width - len(x)) + x:
             raise ValueError("Unexpected prompt IDs")
         new = both[width:]
-        if not 1 <= len(new) <= limit or (not sample and new[0] != idx[0]):
-            raise ValueError("Unexpected generation")
+        if not 1 <= len(new) <= limit:
+            raise ValueError("Unexpected output length")
+        if not sample and new[0] != argmax:
+            raise ValueError("First token differs from raw argmax")
         if is_chat:
             result = finish(model.tokenizer, new, think)
         else:
             result = dict(input_ids=x, output_ids=new, text=model.tokenizer.decode(new, skip_special_tokens=False),
                           first=model.tokenizer.decode([new[0]], skip_special_tokens=False),
-                          top_ids=idx, top_probs=prob, top=[model.tokenizer.decode([i]) for i in idx])
+                          argmax=argmax, top_ids=idx, top_probs=prob, top=[model.tokenizer.decode([i]) for i in idx])
         outputs.append(result)
     return outputs
 

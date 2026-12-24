@@ -20,6 +20,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:29. Added a guarded NDIF screen job, disjointness, return alignment and checkpoint checks. 32 tests passed and three non-push workflow checks skipped. actionlint and Ruff passed.
 - 04:28. the 1,724 unreserved prefixes, 48 or fewer per batch. Public and no other run waiting.
 - 04:31. [Screen 51509395264](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51509395264) failed in generation before saving a batch. Validated 43 upstream core completions by request and ID, plus the 156 next rows currently landed. On two core controls the hosted lens's first candidate differs from the actual generated token. Use actual generations.
+- 04:31. Use the same argmax operator as Transformers, independently retaining top-eight order and the sampled token. This handles tied top-k indices. Added an offline tie example. Categorical failures distinguish length, generation, batch size and tokenization. All 12 tests pass.
 
 ## Runner accounting
 
@@ -27,4 +28,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Tighten the alignment diagnostic and start with a smaller batch. No trust denial reported.
+Retry the unmeasured screen in batches of 24.

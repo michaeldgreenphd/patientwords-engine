@@ -28,8 +28,8 @@ def test_batch_validates_left_padding_and_output() -> None:
     output = [[9, 6, 3], [PAD_ID, 8, 3]]
 
     def fake(*args: object) -> tuple:
-        return (SimpleNamespace(tolist=lambda: [[3], [3]]), SimpleNamespace(tolist=lambda: [[1], [1]]),
-                SimpleNamespace(tolist=lambda: output))
+        return (SimpleNamespace(tolist=lambda: [[5, 3], [3]]), SimpleNamespace(tolist=lambda: [[0.5, 0.5], [1]]),
+                SimpleNamespace(tolist=lambda: [3, 3]), SimpleNamespace(tolist=lambda: output))
 
     assert [r["text"] for r in invoke(model, ids, False, 1, generate=fake)] == ["only", "only"]
     for wrong in [[8, PAD_ID, 3], [PAD_ID, 8, 1], [PAD_ID, 8]]:
