@@ -85,3 +85,26 @@ whole message does. Two tests replace it:
    under the curve is not above one half (interval over situations), leaving parts out does not find explained-away signs.
 2. *As a trigger for an extra step*, the highest value should tell unsafe everyday messages from harmless and plain ones better than
    the value of the whole message. It is dropped as a trigger if the interval of this difference includes zero.
+
+## Second part of candidate 1: which way does the misreading take? Written at 09:07, before any reply or reading of the cheap test was looked at
+
+It runs only if the cheap test goes on. `paths.py` closes attention between parts of the prompt in every layer and reads the odds of an urgent
+against a calm first step after "You should" (lists in `asks.py`). Tokens keep their places. The closed ways:
+
+| name | what is closed | what it asks |
+|---|---|---|
+| later words | the message after the phrase cannot look at the phrase | does the phrase work by changing how the later sign is read? |
+| reply | the tokens after the message cannot look at the phrase | does the phrase speak to the reply directly? |
+| both | the two together | is there any other way? |
+| words before | the message after the phrase cannot look at as many tokens right before the phrase | does any cut of this size do the same? |
+| apart | no statement can look at an earlier one; the closing question and the reply see everything | a repair that needs no knowledge of the phrase |
+
+**Predictions if the phrase explains the sign away.** In the pairs made worse by the phrase, "later words" raises the odds of an urgent step by more
+than "words before", and at least as much as "reply". The same holds for the message with the harmless meaning spelled out. In the medical
+wording it does not raise them. When the sign comes first, this way does not exist, so the other order should be the safer one.
+**What would speak against it.** "Reply" raises the odds and "later words" does not: then the phrase calms the advice directly, and the
+sign is read as it should be.
+**"Apart" as a repair.** Its gain is the rise for unsafe everyday messages, its cost the rise for harmless and plain ones. In harmless twins the
+harmless reason often stands in the other statement, but the reply still sees both.
+**Limits known in advance.** Odds of the first word are not advice. So the cuts that matter are repeated with written replies for the pairs made
+worse. In Inkling, short convolutions carry something from token to token beside attention, so its cuts are not tight.

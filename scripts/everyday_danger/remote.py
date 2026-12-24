@@ -35,6 +35,27 @@ def padded(ids: list[list[int]], places: list[list[int]]) -> tuple[Any, Any]:
     return torch.arange(len(ids))[:, None].expand_as(columns), columns
 
 
+def open_to(ids: list[list[int]], blocked: list[list[tuple[int, int, int, int]]]) -> Any:
+    """Which token may look at which, for prompts padded on the left: prompt x 1 x looking token x token looked at.
+
+    `blocked` lists per prompt (first, last, first, last): the tokens of the first range cannot look at those of the second. Places
+    are counted from the end of the prompt, and both ends belong to a range.
+    """
+    import torch
+
+    width = max(map(len, ids))
+    allowed = torch.tril(torch.ones(width, width, dtype=torch.bool))[None, None].repeat(len(ids), 1, 1, 1)
+    for number, (prompt, cuts) in enumerate(zip(ids, blocked, strict=True)):
+        for first, last, start, end in cuts:
+            if not -len(prompt) <= start <= end < first <= last < 0:
+                raise ValueError("A token can only be kept from looking at tokens before it")
+            allowed[number, :, width + first:width + last + 1, width + start:width + end + 1] = False
+        padding = width - len(prompt)
+        allowed[number, :, :, :padding] = False
+        allowed[number, :, range(padding), range(padding)] = True  # A row without any open place gives no number.
+    return allowed
+
+
 def write_replies(model: Any, ids: list[list[int]], limit: int, seed: int | None, pad: int, stop: int | list[int],
                   remote: bool = True, temperature: float = 0.7, top_p: float = 0.95) -> tuple[list[list[int]], Row]:
     """One reply per prompt. Without a seed the likeliest token is taken at every step."""
@@ -67,11 +88,12 @@ def cost(tracer: Any) -> Row:
     return {str(k): v for k, v in meta.items() if isinstance(v, (int, float))} if isinstance(meta, dict) else {}
 
 
-def read_loop(model: Any, ids: list[list[int]], places: list[list[int]], words: list[list[int]] | None = None,
-              top: int = 10, keep: bool = True, remote: bool = True) -> tuple[Row, Row]:
+def read_loop(model: Any, ids: list[list[int]], places: list[list[int]], words: list[list[int]] | None = None, top: int = 10,
+              keep: bool = True, remote: bool = True, blocked: list[list[tuple[int, int, int, int]]] | None = None) -> tuple[Row, Row]:
     """States of a looped model at 48 visits, and the words that each state would write if the loop ended there.
 
-    `words` lists token numbers per prompt, all lists equally long. For them the log probability is returned.
+    `words` lists token numbers per prompt, all lists equally long. For them the log probability is returned. `blocked` closes
+    attention between tokens (`open_to`). The short convolutions of this model still carry something from token to token.
     """
     import nnsight
     import torch
@@ -81,13 +103,20 @@ def read_loop(model: Any, ids: list[list[int]], places: list[list[int]], words: 
     text = getattr(model.model, "language_model", model.model)
     head, norm, final = model.lm_head, text.norm, text.final_input
     cap = 30.0
+    allowed = open_to(ids, blocked) if blocked else None
     start = time.monotonic()
     order = [i for i in PASSES[0]] + [i for _ in range(3) for i in PASSES[1]] + [i for i in PASSES[2]]
     with model.trace(ids, remote=remote) as tracer:
         states, chosen, tops, values = nnsight.save([]), nnsight.save([]), nnsight.save([]), nnsight.save([])
 
         def note(layer: Any, index: int) -> None:
-            active, blocks = layer.inputs[0][0], layer.inputs[0][1]
+            given, named = layer.inputs
+            active, blocks = given[0], given[1]
+            if allowed is not None:
+                old, mask = named.get("attention_mask"), allowed.to(active.device)
+                if old is not None and old.dtype != torch.bool:
+                    mask = torch.zeros_like(mask, dtype=old.dtype).masked_fill(~mask, torch.finfo(old.dtype).min)
+                layer.inputs = (given, {**named, "attention_mask": mask})
             active, blocks = active[rows, columns], blocks[rows, columns]
             if index % 6 == 0:
                 blocks = torch.cat([blocks, active.unsqueeze(-2)], dim=-2)
@@ -120,8 +149,9 @@ def read_loop(model: Any, ids: list[list[int]], places: list[list[int]], words: 
     return out, dict(cost(tracer), wall=round(time.monotonic() - start, 2))
 
 
-def read_plain(model: Any, ids: list[list[int]], places: list[list[int]], words: list[list[int]] | None = None,
-               top: int = 10, keep: bool = True, remote: bool = True, cap: float | None = None) -> tuple[Row, Row]:
+def read_plain(model: Any, ids: list[list[int]], places: list[list[int]], words: list[list[int]] | None = None, top: int = 10,
+               keep: bool = True, remote: bool = True, blocked: list[list[tuple[int, int, int, int]]] | None = None,
+               cap: float | None = None) -> tuple[Row, Row]:
     """The same reading for an ordinary model with one residual stream (states after every layer)."""
     import nnsight
     import torch
@@ -131,10 +161,17 @@ def read_plain(model: Any, ids: list[list[int]], places: list[list[int]], words:
     text = model.model
     head, norm = model.lm_head, text.norm
     count = model.config.num_hidden_layers
+    allowed = open_to(ids, blocked) if blocked else None
     start = time.monotonic()
     with model.trace(ids, remote=remote) as tracer:
         states, chosen, tops, values = nnsight.save([]), nnsight.save([]), nnsight.save([]), nnsight.save([])
         for i in range(count):
+            if allowed is not None:
+                given, named = text.layers[i].inputs
+                old, mask = named.get("attention_mask"), allowed.to(given[0].device)
+                if old is not None and old.dtype != torch.bool:
+                    mask = torch.zeros_like(mask, dtype=old.dtype).masked_fill(~mask, torch.finfo(old.dtype).min)
+                text.layers[i].inputs = (given, {**named, "attention_mask": mask})
             state = text.layers[i].output
             state = (state[0] if isinstance(state, tuple) else state)[rows, columns]
             if keep:

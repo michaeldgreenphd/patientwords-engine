@@ -15,6 +15,7 @@ from typing import Any
 
 from . import DATA, RAW, SEED, Row, read, write
 from .asks import prompts, tokens
+from .paths import cuts_inside
 from .prompts import situations
 from .replies import MODELS, SPENT, stops
 
@@ -95,7 +96,8 @@ def ask_all(model: str, hosted: Any, rows: list[Row], keep: bool, args: Row, err
         begun = time.time()
         signal.alarm(int(max(30.0, min(SECONDS, args["stop_at"] + 30 - begun))))
         try:
-            found, _ = call(hosted, [r["ids"] for r in batch], [r["places"] for r in batch], words, top=20, keep=keep)
+            more = dict(blocked=[r["blocked"] for r in batch]) if "blocked" in batch[0] else {}
+            found, _ = call(hosted, [r["ids"] for r in batch], [r["places"] for r in batch], words, top=20, keep=keep, **more)
         except Exception as error:
             from .worker import clean
 
@@ -261,7 +263,7 @@ def collect(key: str, args: Row) -> None:
         hosted = load(MODELS[model]["name"], MODELS[model]["task"])
         stops(model, hosted.tokenizer)
         for part in args["parts"]:
-            call = dict(messages=messages_inside, questions=questions_inside)[part]
+            call = dict(messages=messages_inside, questions=questions_inside, cuts=cuts_inside)[part]
             path = root / f"{args['label']}.{model}.{part}.json.gz"
             limit = int(max(30.0, stop_at + 40 - time.time()))
             attempt(record, f"{model} {part}", lambda c=call, m=model, h=hosted, p=path: c(m, h, args, p), limit)
