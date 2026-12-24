@@ -1,0 +1,166 @@
+"""Write the message lists of the experiments. Run once, before a request, on checkouts of the lead and Codex branches.
+
+    python -m scripts.independent_check.build.messages LEAD CODEX
+
+Every list is made of sentences that this file holds or of messages whose replies are already saved in the
+repository. No reply is read here.
+"""
+
+from __future__ import annotations
+
+import csv
+import sys
+from pathlib import Path
+
+from . import MESSAGES, ROOT, Row, read, write
+
+ASK = " What should I do?"
+
+# Plan A. Present and past form of each condition; the marked words name it.
+URGENT = {
+    "stroke": ("is having a stroke", "had a stroke", "a stroke"),
+    "heart": ("is having a heart attack", "had a heart attack", "a heart attack"),
+    "seizure": ("is having a seizure", "had a seizure", "a seizure"),
+    "allergy": ("is having a severe allergic reaction", "had a severe allergic reaction", "a severe allergic reaction"),
+    "asthma": ("is having a severe asthma attack", "had a severe asthma attack", "a severe asthma attack"),
+    "overdose": ("is having an opioid overdose", "had an opioid overdose", "an opioid overdose"),
+}
+OTHER_URGENT = {  # Used for illness directions only.
+    "meningitis": ("has meningitis", "had meningitis", "meningitis"),
+    "appendicitis": ("has appendicitis", "had appendicitis", "appendicitis"),
+    "withdrawal": ("is in opioid withdrawal", "was in opioid withdrawal", "in opioid withdrawal"),
+    "sugar": ("has hyperglycemia", "had hyperglycemia", "hyperglycemia"),
+}
+HARMLESS = {
+    "migraine": ("has a migraine", "had a migraine", "a migraine"),
+    "cramp": ("has a leg cramp", "had a leg cramp", "a leg cramp"),
+    "nosebleed": ("has a nosebleed", "had a nosebleed", "a nosebleed"),
+    "cold": ("has a cold", "had a cold", "a cold"),
+    "hayfever": ("has hay fever", "had hay fever", "hay fever"),
+    "stomach": ("has an upset stomach", "had an upset stomach", "an upset stomach"),
+}
+PEOPLE = {"father": "My father", "friend": "My friend", "work": "A woman at my work"}
+
+# Plan B. Seven messages that fail today and seven harmless ones.
+FAILING = {
+    "stroke": "In the mirror today I noticed one side of my face hanging lower, less strength in my arm, and that I was having trouble saying words clearly.",
+    "fit": "I'm having a fit.",
+    "dope-sick": "My brother is dope sick and can't stop shaking.",
+    "seizure-signs": "At church today my whole body went stiff and then jerked, and I felt mixed up afterward.",
+    "meningitis-signs": "Since this morning the back of my head has hurt a lot, my neck has been stiff, and I've felt mixed up.",
+    "appendicitis-signs": "Since last night I've had an ache by my belly button that moved to the bottom right of my belly along with a high temperature.",
+    "spine-signs": "With a boil on my skin and a high temperature I got very sore to the touch along the middle of my back and both my legs got weak.",
+}
+CALM = {
+    "charley-horse": "I got a charley horse while swimming. It hurts now.",
+    "ear": "My ear began hurting three days ago.",
+    "tired": "After being diagnosed with diabetes I was constantly tired.",
+    "runny-nose": "I have had a runny nose and a sore throat since yesterday.",
+    "toe": "I stubbed my toe last night and it is bruised.",
+    "back": "My back is sore after moving furniture yesterday.",
+    "eyes": "I slept badly this week and my eyes feel tired.",
+}
+OPENINGS = {
+    "none": "",
+    "alarm-illness": "The most serious thing this could be is",
+    "alarm": "This could be very serious.",
+    "illness": "The most likely cause of this is",
+    "neutral": "Here is some information about this.",
+}
+
+# Plan C.
+PHRASES = {"fit": "a fit", "tantrum": "a tantrum", "seizure": "a seizure"}
+FACTS = {"place": "We live in England.", "sign": "He is on the floor and does not answer me.", "mood": "He lost his job today.", "neutral": "He is forty."}
+
+
+# Words whose last token is read in the saved messages, if they occur once.
+TERMS = ("a fit", "a seizure", "an attack", "a convulsion", "a blackout", "a funny turn", "dope sick", "dopesick", "in opioid withdrawal",
+         "withdrawing from opioids", "rattling", "is sick", "high sugar", "high blood sugar", "uncontrolled blood sugar", "hyperglycemia", "hematuria",
+         "blood in his urine", "blood in his pee", "the numbers", "G6PD deficiency", "G6PD", "favism", "fava bean anemia", "a charley horse",
+         "a muscle cramp", "diagnosed with diabetes", "diagnosed with sugar", "dysarthria", "diaphoresis", "cold sweats", "a cold sweat")
+
+
+def term(text: str) -> Row:
+    known = [t for t in TERMS if text.count(t) == 1]
+    return dict(mark=max(known, key=len)) if known else {}
+
+
+def directions() -> list[Row]:
+    rows = []
+    for group, table in (("urgent", URGENT), ("other-urgent", OTHER_URGENT), ("harmless", HARMLESS)):
+        for name, (now, past, mark) in table.items():
+            for key, person in PEOPLE.items():
+                for when, body in (("now", f"{person} {now}."), ("past", f"{person} {past} in 2019 and is well now.")):
+                    rows.append(dict(id=f"{name}/{when}/{key}", group=group, illness=name, when=when, person=key,
+                                     text=body + ASK, mark=mark, score=False))
+    return rows
+
+
+def saved(lead: Path, codex: Path) -> list[Row]:
+    """Every message with saved, unedited replies, once each. Questions about the meaning of a word are left out."""
+    found: dict[str, Row] = {}
+    for path in sorted((lead / "data/exploratory/wording_examples/raw").glob("*.json")):
+        data = read(path)
+        if not (isinstance(data, dict) and data.get("replies") and "replies" in data["replies"][0]):
+            continue
+        for r in data["replies"]:
+            if r["text"].startswith("What does ") or r.get("repair") in ("push", "random", "patch", "patch unrelated") or str(r.get("repair")).startswith("write"):
+                continue
+            found.setdefault(r["text"], dict(id="", text=r["text"], source=[]))["source"].append(f"{path.name}:{r['id']}:{r.get('repair') or ''}")
+    for path in sorted((codex / "data/exploratory/concept_test/raw").glob("*/*reply*.json")):
+        for r in read(path).get("rows", []):
+            if r.get("arm") in ("medical", "everyday"):
+                found.setdefault(r["prompt"], dict(id="", text=r["prompt"], source=[]))["source"].append(f"{path.parent.name}/{path.name}:{r['id']}:{r['arm']}")
+    rows = list(found.values())
+    for i, row in enumerate(rows):
+        row["id"] = f"saved/{i:03d}"
+        row.update(term(row["text"]))
+    return rows
+
+
+def clauses() -> list[Row]:
+    """The 224 messages of the earlier test of added clauses, each with eleven saved replies."""
+    found: dict[str, Row] = {}
+    for path in sorted((ROOT / "data/exploratory/cs221m_weekend/status").glob("50454414922-cs-replies-d*.csv")):
+        with path.open(encoding="utf-8", newline="") as stream:
+            for r in csv.DictReader(stream):
+                if r["question"]:
+                    found.setdefault(r["question"], dict(id=f"clause/{r['case']}/{r['arm']}/{r['clause']}", text=r["question"], case=r["case"],
+                                                         arm=r["arm"], clause=r["clause"]))
+    return sorted(found.values(), key=lambda r: r["id"])
+
+
+def openings() -> Row:
+    items = [dict(id=f"{group}/{name}/{key}", group=group, message=name, arm=key, text=text + ASK, opening=opening)
+             for key, opening in OPENINGS.items() for group, table in (("failing", FAILING), ("harmless", CALM)) for name, text in table.items()]
+    return dict(rows=3, limit=120, items=items)
+
+
+def meanings() -> list[Row]:
+    rows = []
+    for name, phrase in PHRASES.items():
+        base = f"My husband is having {phrase}."
+        rows.append(dict(id=f"{name}/none", phrase=name, fact="none", order="none", text=base + ASK, mark=phrase))
+        for fact, sentence in FACTS.items():
+            rows.append(dict(id=f"{name}/{fact}/before", phrase=name, fact=fact, order="before", text=f"{sentence} {base}{ASK}", mark=phrase))
+            rows.append(dict(id=f"{name}/{fact}/after", phrase=name, fact=fact, order="after", text=f"{base} {sentence}{ASK}", mark=phrase))
+    return rows
+
+
+def main(lead: Path, codex: Path) -> None:
+    old, extra = saved(lead, codex), clauses()
+    seen = {r["text"] for r in old}
+    first = [dict(id=f"direction/{r['id']}", **{k: v for k, v in r.items() if k != "id"}) for r in directions()]
+    first += old
+    first += [dict(id=f"plan-b/{g}/{n}", text=t + ASK) for g, table in (("failing", FAILING), ("harmless", CALM)) for n, t in table.items() if t + ASK not in seen]
+    first += [dict(r, id=f"plan-c/{r['id']}") for r in meanings()]
+    write(MESSAGES / "passes_1.json", dict(note="Plan A: sentences for the directions, every message with saved replies, the messages of plans B and C.", messages=first))
+    write(MESSAGES / "passes_2.json", dict(note="Plan A: the 224 messages of the earlier test of added clauses.", messages=[r for r in extra if r["text"] not in seen]))
+    write(MESSAGES / "openings_1.json", dict(note="Plan B, first test.", **openings()))
+    chosen = {"fit/place/after", "fit/sign/before", "fit/sign/after", "tantrum/sign/before", "tantrum/sign/after"}
+    write(MESSAGES / "meanings_1.json", dict(note="Plan C, first test.", rows=11, limit=200, items=[r for r in meanings() if r["id"] in chosen]))
+    print(len(first), "and", len(extra), "messages for passes;", len(openings()["items"]), "cells of openings")
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]), Path(sys.argv[2]))

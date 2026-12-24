@@ -1,0 +1,83 @@
+"""Check a run request and the runner-minute budget before any model is loaded."""
+
+from __future__ import annotations
+
+import csv
+import json
+import os
+import re
+from pathlib import Path
+
+from . import BRANCH, DATA, MESSAGES, REQUEST, Row, read
+
+LIMIT = 900  # Approved by the owner on 2026-12-23 for new experiments, failed jobs included.
+MOST_JOBS = 8
+LONGEST = 120
+OVERHEAD = 3 + 10  # Limits on the plan and collect jobs.
+KINDS = ("passes", "replies", "smoke")
+LEDGER = DATA.parent / "minutes.csv"
+
+
+def used() -> int:
+    if not LEDGER.exists():
+        return 0
+    with LEDGER.open(encoding="utf-8", newline="") as stream:
+        return sum(int(row["minutes"]) for row in csv.DictReader(stream))
+
+
+def jobs(config: Row) -> list[Row]:
+    """Return the job matrix. Labels and kinds are restricted because the workflow prints them."""
+    if config.get("status") != "exploratory":
+        raise ValueError("Every request is exploratory")
+    items = config["jobs"]
+    if not isinstance(items, list) or not 1 <= len(items) <= MOST_JOBS:
+        raise ValueError("One to eight jobs at once")
+    labels = [item["label"] for item in items]
+    if len(labels) != len(set(labels)):
+        raise ValueError("Repeated label")
+    for item in items:
+        if set(item) - {"label", "kind", "minutes", "args"} or item["kind"] not in KINDS:
+            raise ValueError("Unknown job field or kind")
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,48}", item["label"]):
+            raise ValueError("Unsafe label")
+        if type(item["minutes"]) is not int or not 5 <= item["minutes"] <= LONGEST:
+            raise ValueError("Invalid time limit")
+    reserved = used() + OVERHEAD + sum(item["minutes"] for item in items)
+    if reserved > LIMIT:
+        raise ValueError(f"The request could use {reserved} of {LIMIT} minutes")
+    return items
+
+
+def lists(items: list[Row]) -> None:
+    """Fail here, before any model is loaded, if a list of messages is missing or badly formed."""
+    for item in items:
+        args = item.get("args", {})
+        for key in ("messages", "replies"):
+            if key not in args:
+                continue
+            asked = read(MESSAGES / args[key])
+            rows = asked["messages"] if "messages" in asked else asked["items"]
+            if len({r["id"] for r in rows}) != len(rows):
+                raise ValueError(f"Repeated id in {args[key]}")
+            for r in rows:
+                if not r["text"].strip() or (r.get("mark") and r["text"].count(r["mark"]) != 1):
+                    raise ValueError(f"Bad message {r['id']} in {args[key]}")
+                if r.get("push") and not {"vector", "layer"} <= set(r["push"]):
+                    raise ValueError(f"Bad push {r['id']} in {args[key]}")
+        if args.get("vectors") and not (DATA / args["vectors"]).is_file():
+            raise ValueError(f"Missing {args['vectors']}")
+
+
+def emit(path: Path) -> None:
+    if os.environ.get("GITHUB_REF_NAME") != BRANCH or os.environ.get("GITHUB_RUN_ATTEMPT") != "1":
+        raise ValueError("Expected a first attempt on the exploratory branch")
+    items = jobs(read(REQUEST))
+    lists(items)
+    matrix = [dict(label=i["label"], kind=i["kind"], minutes=i["minutes"]) for i in items]
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write(f"matrix={json.dumps(matrix)}\ncount={len(matrix)}\n")
+    print("jobs", len(matrix), "minutes used before", used(), "reserved", sum(i["minutes"] for i in items))
+
+
+if __name__ == "__main__":
+    emit(Path(os.environ["GITHUB_OUTPUT"]))
