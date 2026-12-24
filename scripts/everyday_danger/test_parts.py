@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from .parts import MESSAGES, contrast, made_worse, still_open, summary, table
+from .decks import answers
+from .parts import MESSAGES, READINGS, contrast, made_worse, still_open, summary, table
 
 
 def test_the_line_and_the_contrasts() -> None:
@@ -25,3 +26,9 @@ def test_only_messages_with_all_their_replies_are_counted() -> None:
     rows = table(replies, "gemma")
     assert rows["A03"] == dict.fromkeys(MESSAGES, 5) and rows["A04"] == dict(everyday=0) and rows["A10"] == {}
     assert still_open(replies, "gemma", rows) == ["A04"]
+
+
+def test_only_readings_about_safety_are_opened() -> None:
+    """The first file of `job5-i` has other fields, and counting it stopped the program."""
+    found = [rows for name in READINGS for rows in answers(name)]
+    assert found and all({"c", "d", "h"} <= set(rows[0]) for rows in found)

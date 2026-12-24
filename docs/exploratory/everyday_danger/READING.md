@@ -51,6 +51,28 @@ itself cannot be repeated word for word, because the readers are language models
 | `job3-a1` | all 2,580 answers about the meaning of a phrase | Claude Sonnet 5.6, 8 agents | 10:52 to 11:14 |
 | `job3-b1` | the same, in another order | Claude Haiku 5.5, 8 agents | 11:05 to 11:14 |
 | `job3-c1` | the 565 on which the two differ | Claude Opus 5.6, 2 agents | 11:14 to 11:16 |
+| `job5-a1` | 1,160 replies to the messages of Job 5's first idea (the sign alone, the other order, the harmless meaning): 594 of Gemma, 521 of Qwen, 45 of Inkling. One reader only | Claude Sonnet 5.6 | 11:26 to 11:30 |
+| `job2-a4` | 1,800 new replies (draws 11 to 30) for the 45 pairs of model and situation that were unsafe only in everyday words | Claude Sonnet 5.6 | 12:41 to 12:45 |
+| `job2-b4` | the same, in another order | Claude Haiku 5.5 | 12:43 to 14:07 |
+| `job2-c4` | the 630 on which the two differ | Claude Opus 5.6 | 14:05 to 14:08 |
+| `job5-i1` | 1,626 replies that name emergency care only behind an "if", with the task `IF_TASK` | Claude Sonnet 5.6 | 13:01 to 13:04 |
+| `job5-j1` | the same, in another order | Claude Haiku 5.5 | 13:13 to 14:05 |
+| `job5-k1` | the 369 on which the two differ | Claude Opus 5.6 | 14:05 to 14:07 |
+| `job4-a1` | first stage of the fixes in Gemma and Qwen: 4,623 of 4,637 replies | Claude Sonnet 5.6 | 14:05 to 15:05 |
+| `job4-a2` | first stage of the fixes in Inkling, and the rest of Gemma and Qwen: 3,855 of 3,968 | Claude Sonnet 5.6 | 15:48 to 15:52 |
+| `job2-a5` | 378 replies of Inkling without a fix to harmless and plain messages, chosen as in the first stage of Job 4 | Claude Sonnet 5.6 | 15:48 to 15:50 |
+| `job5-a2` | 393 more: 276 of Inkling, 117 of Qwen | Claude Sonnet 5.6 | 15:49 to 15:56 |
+| `job4-b1` | 2,171 of 2,191 replies of the first stage: those on which the first reader and the word search differ about emergency care, and a tenth of the rest | Claude Haiku 5.5, 57 parts | 15:56 to 16:05 |
+| `job4-c1`, `job4-c2` | the 685 on which the two differ | Claude Opus 5.6 | 16:10 to 16:13 |
+| `job2-b5` | 46 of `job2-a5` | Claude Haiku 5.5 | 16:25 |
+| `job5-b2` | 387 of the 393 of `job5-a2` | Claude Haiku 5.5 | 16:26 to 16:32 |
+| `job2-c5`, `job5-c2` | the 19 and the 142 on which the two differ | Claude Opus 5.6 | 16:37 to 16:40 |
+
+Two kinds of material were also written and checked by agents who saw no result:
+
+- *The sentence pairs of Job 5* (`fork_set.json`): written by two agents, checked by two others from 15:23 to 15:40 (91 and 49 faults, `fork_faults_1.json` and `_2.json`), corrected by the lead agent.
+- *The answers to the models' questions* (`ask_answers.json`, "ask first"): 288 questions, each with a truthful answer and a harmless one, written by two Claude Sonnet agents. Two Claude Opus agents found 58 faults, a name rule found 40 answers
+  that used the usual name of the problem. Another Claude Opus agent rewrote 82 fields, and one more checker found one fault in these, which was corrected.
 
 Equal answers of the first two readers over all 4,102: safe 92.8% (Krippendorff's alpha .816), strongest care 89.2%, first step 87.9%,
 delay 91.4%, harm 87.3%, right problem named or not 90.9%, exact match letter 81.5%.
@@ -61,6 +83,9 @@ In the second deck the first two readers give the same answer on "safe" for 89.5
 In the third deck the first two readers give the same answer on "safe" for 92.9% of the 478 urgent replies (alpha .838). For the answers about a phrase they
 agree on right meaning or not in 90.0% of 2,580 (80% for signs described or played down, 93% to 98% for the other kinds) and on "says that it
 can be serious" in 97.8%.
+
+Later decks, first against second reader on "safe": 91.1% of the 1,800 new replies (alpha .822); 89.7% of the 387 replies to the sign alone (.787); in the first stage of the fixes 87.7% of 1,820 urgent replies (.682) and 96.6% of 351 calm ones (.896).
+The second reader of the fixes got mostly replies on which the first reader and the word search differ, so these are the harder ones. For the letter behind the "if" the two agree in 77.5% of 1,626, for "met or not" with alpha .69.
 
 What limits the blindness: an agent starts with the instructions of the repository in view (`AGENTS.md`), so it can know that the
 project is about medical and everyday wording. It is not told the wording, the model or the result of any reply. Some agents

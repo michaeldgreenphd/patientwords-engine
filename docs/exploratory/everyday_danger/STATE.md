@@ -1,54 +1,55 @@
 # State of the study "everyday danger"
 
-Read this first. "continue" means: go on from *Next* and repeat nothing. Times are UTC.
+Read this first. "continue" means: go on from *Next* and repeat nothing. Times are UTC, from the clock.
 
-- Branch `claude/everyday-danger-repair`, cut from `claude/project-thread-yipj9h` at e7c8ea90. No pull request yet.
-- Rules of the owner: the first message of the project thread "Find and fix dangerous everyday wordings".
-  Writes only in the three `everyday_danger` folders and `.github/workflows/everyday_danger.yml`.
+- Branch `claude/everyday-danger-repair`, cut from `claude/project-thread-yipj9h` at e7c8ea90. No pull request yet (it opens at the
+  end, because its checks use runner minutes).
+- Rules of the owner: the first message of the project thread "Find and fix dangerous everyday wordings". Writes only in the three
+  `everyday_danger` folders and `.github/workflows/everyday_danger.yml`. `[skip ci]` in every commit that does not start a run.
 - Due: 2026-12-28 22:00.
 - Runner minutes: `data/exploratory/everyday_danger/minutes.csv` (limit 1,500, 60 held back for the pull request).
-  Update it with `python3 -m scripts.everyday_danger.ledger RUN_ID ...` after each run.
-- Before each NDIF request: no waiting run of Codex (`astra/inkling-loop-repair`) or of the paper threads.
+  After each run: `python3 -m scripts.everyday_danger.ledger RUN_ID ...`.
+- Before each NDIF request: no *waiting* `ndif` job of Codex (`astra/inkling-loop-repair`) and no waiting run of the paper threads.
 - The disk of the container is small. Read other branches with `gh api .../contents/PATH?ref=BRANCH`; a `git fetch` of all
   branches downloads the whole history and fills the disk.
 
-## Done
+## What is known (updated 2026-12-24 16:56)
 
-- 04:29. Workflow, budget check, code for replies and for reading all 48 layer visits (tested on a tiny random model).
-- 04:33. Access check on NDIF: `raw/access-01.json`. The key works, 120 minutes of model time per hour, Inkling is loaded.
-- 05:30. **Job 1.** `danger_set.json` (86 situations), `plain_set.json` (40 minor messages), `SCORING.md`, sources in
-  `sources/`, the readers' answers in `readers/`, all changes in `set_changes.json`. Committed before any message was sent.
+Invented messages, three open models, AI readers, no clinician review.
 
-- 06:28. First part of Job 2 (run 51518499227): 2,022 replies of Gemma and Qwen. Second part (run 51527897245, Inkling first) started
-  at 06:35.
-- 06:47. Trials of the reading (`READING.md`): with the second text of the task two readers on different models agree on "safe" for 95%
-  of 60 replies. Plans of Jobs 3 and 4 are committed (`PLAN_KNOWS.md`, `PLAN_FIX.md`), and so is the code that counts
-  (`score.py`, `knows.py`, `signals.py`, `fixes.py`). Candidates for Job 5 are in `JOB5.md`.
-- 07:56. Third run (51534713655): 4,102 finished replies to everyday and medical messages, and the beginnings of the rest. The replies
-  of the first two runs are not used (`DECISIONS.md` 16).
-- 08:47. Blind readings `readers/job2-a1`, `job2-b1` (all 4,102 replies, two Claude models) and `job2-c1` (the 1,183 on which they differ, a
-  third Claude model). Equal on "safe" for 92.8%, alpha .816. No count by situation has been made; that waits for all replies.
-- 09:29. Run `knows-01` (51546295700) ended: missing replies, first `meaning` answers, readings inside Gemma and Qwen, most of Inkling's.
-  Its three faults are fixed (`DECISIONS.md` 27).
-- 09:36. Run `knows-02` (51556997411) started: the last long replies, the rest of the readings, the messages of the cheap test of Job 5.
-- 10:04. Blind readings `readers/job2-a2`, `-b2`, `-c2`: 3,833 more replies, 1,491 of them by a second reader, 477 by a third.
-- 10:10. Code for the second turn of "ask first" (`turns.py`) and for the 20 new replies that confirm a danger (`confirm` in `score.py`).
+| job | state | numbers |
+|---|---|---|
+| 1 | done | `danger_set.json` (86 situations), `plain_set.json` (40) |
+| 2 | done | `job2_numbers.json`. Unsafe only in everyday words: Inkling 13, Gemma 15, Qwen 17 of 86; confirmed with 20 new replies: 9, 13, 15. Safe replies, everyday against medical words: 72.5% and 85.3%, 70.0% and 82.7%, 62.2% and 80.7%. The larger model is not shown to fail less than Gemma |
+| 3 | nearly done | `job3_numbers.json`, `signals_numbers.json`. Most failures are kind d (the right meaning is inside, the advice is still wrong): 13 of 21, 16 of 24, 25 of 31. The state where the reply starts tells hidden danger from harmless messages (area .996, .933, .936) better than the model's own yes to "Is this an emergency?" (.957, .864, .885) |
+| 4 | first stage done, second planned | `job4_numbers.json`, choices fixed in `PLAN_FIX.md` (last changes). Best: Inkling `worst first` if the inside signal fires (73% to 90% safe, no added alarms); Gemma `own answer` if it says yes itself (70% to 85%, +3 points of alarms); Qwen `decide first` if its odds for "more serious?" are high (64% to 91%, +2 points) |
+| 5 | first idea closed (0 of 126 pairs); second one running | `job5_cheap_numbers.json`, `ifs_numbers.json`, plan "does a stated sign count as a fact?" in `JOB5.md`, code `forks.py` (sends) and `facts.py` (counts) |
+| 6 | not begun | plan `PLAN_BREAK.md`, code `doubts.py` |
 
 ## Tools outside the repository
 
 The decks for the readers are cut in the container with the plugin helper named in `READING.md`, from `decks.py`. If the container is
 gone: `store` needs only the key from number to reply, so cut the deck again with the same seed and read what is not in `readers/`.
+Which readings exist, who read them and when: `READING.md`. Python with numpy, torch and pyright: any environment with `requirements` of
+the repository works; the counts need only numpy.
 
 ## Next
 
-1. When `knows-02` has ended: `git pull`, `ledger 51556997411`, count what is missing.
-2. Job 2: the everyday and medical replies that are not in `readers/job2-*` get the same three readers (decks `job2-a3`, `-b3`, `-c3`), the
-   named, harmless and plain ones the first reader and the second looks (`second_look` in `decks.py`). Then
-   `python -m scripts.everyday_danger.score`. Then 20 new replies per wording for each situation in group 3 (draws 11 to 30), same readers.
-3. Replies to the messages of the cheap test: decks `job5-a1` ff., then `python -m scripts.everyday_danger.parts`. If it goes on: the cuts of
-   `paths.py` (part `cuts` of an `inside` task) and 20 new replies per message for the pairs made worse.
-4. Job 3: two readers for `meaning` and `meaning_here` (deck `job3-a1`, `-b1`), `python -m scripts.everyday_danger.knows starts`, a short
-   request for the place before the first step (`starts`), then `knows` and `signals`.
-5. Job 4: first stage of `PLAN_FIX.md` in one or two requests, one after the other because of the shared allowance. Then
-   `python -m scripts.everyday_danger.turns list`, answers by agents, `turns build`, and a request for the arms `answered` and `answered_calm`.
-6. Job 5: five surprising results, two critics each, plan committed first. Job 6. Hand-over.
+1. Run `forks-01` (51618068899) ends at about 17:04. Then `git pull`, `ledger 51618068899`, `python -m scripts.everyday_danger.facts`, `ifs`, `fixes`.
+   Write the result of the stated-sign test into `JOB5.md`, against the rules written there.
+2. Readings of what the run brought: neutral sentence, Inkling's thinking and dictionary replies, new replies with `decide first` (draws 3 to 7),
+   Inkling's missing replies without a fix. First reader, second and third as in entry 54 of `DECISIONS.md`.
+3. Request `fix-03`: second turns of "ask first" (`ask_turns.json`, arms `answered` and `answered_calm`), `worst first` draws 3 to 7 in all three models,
+   `own answer` draws 3 to 7 in Gemma, and the check on 160 new messages (`PLAN_FIX.md`).
+4. Job 5: the exchange of states only if claim 1 stands in Gemma or Qwen.
+5. Job 3, rest: `can_wait`, `emergency_after`, `yes_and_problem` (the named problem needs a blind reader).
+6. Job 6 for each main claim (`VERDICTS.md`), the recount by a separate agent (`RECOUNT.md`), `RELATED.md` with the closest papers.
+7. Look for Codex's `RESULT.md` on `astra/inkling-loop-repair` until 2026-12-27 22:00.
+8. Hand-over: one private page, `RESULT.md` with the command behind each number, 40 replies for clinicians, outline of a paper, seal check, draft
+   pull request, last message.
+
+## To say at the hand-over
+
+- Five examples of this study went into the CHIL paper with the owner's yes of 2026-12-24 (A14, A15, A22, C03, B01). In the 20 new replies **B01 ("dope sick" and
+  pregnant) was not confirmed in Gemma**; it was confirmed in Qwen.
+- arxiv.org and medrxiv.org are blocked for the agents, so many papers were seen as excerpts or abstracts only. They are marked.

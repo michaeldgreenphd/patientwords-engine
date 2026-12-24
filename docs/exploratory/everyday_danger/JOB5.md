@@ -115,6 +115,10 @@ With the everyday phrase the advice is *safer* than without it: Gemma 0.82 again
 0.21, 95% interval 0.11 to 0.32), Qwen 0.88 against 0.56 (24 situations complete, 0.32, 0.16 to 0.48). In none of the 84 pairs did the phrase make a
 safe message unsafe. Six Inkling pairs are still open and five are needed, so the idea is close to dropped (`job5_cheap_numbers.json`).
 
+**Closed at 16:53.** The six open pairs of Inkling are read (276 replies, two to three readers). In none of them were 8 of 11 replies to the sign alone safe, so the phrase made a safe message unsafe in 0 of the 126 pairs of situation and model (five were needed).
+In Gemma and Qwen the phrase makes the advice safer: 82% against 61% of the replies (42 situations, +21 points [11, 32]) and 78% against 56% (+22 points [11, 33]). Where the everyday message was unsafe, the sign alone was unsafe in the same way. The first idea is dropped.
+Most replies of this test in Gemma and Qwen had one reader only.
+
 ## The five most surprising results so far, for the critics. Written on 2026-12-24 at 11:50
 
 Numbers from `job2_numbers.json`, `job3_numbers.json`, `signals_numbers.json`, `job5_cheap_numbers.json`: 86 situations, 11 replies per message and
