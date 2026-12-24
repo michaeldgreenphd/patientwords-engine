@@ -42,11 +42,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:02. Added an offline audit of all 48 visits against the actually generated token on 12 facts, separately by phase and lens. The first six hosted steering settings will use the ordinary targets as written. New tests cover absent and changed first words. Ruff and 35 offline tests passed.
 - 05:03. [Hosted fact lenses 51513813290](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51513813290) complete. Both fitted lenses at the phrase and end for all 12 ordinary facts, 12 HTTP 200s. Hold comparisons to the generated token for the upstream plain lens save.
 - 05:04. Reused all 279 upstream next completions at 6ded0b03 and checked 36 still-arriving replies. Locked 187/499 guided changes, 187 distinct unchanged controls (125 same family, 147 same cue, 111 both), 3 supplemental unchanged pairs. The 377 pairs share 584 questions. Need 6,424 replies, of which 198 are reserved in the upstream run. No advice rated.
+- 05:04. greedy and first sampled draws on 64 questions out of the 566 unreserved. Queues checked.
 
 ## Runner accounting
 
-43 charged, including 6 in 2 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending advice-01 reserves 35 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Begin unreserved question blocks only. Verify the full-length mode and sampling on 64 questions before scaling.
+Collect the run ID, verify the result and account for all jobs.
