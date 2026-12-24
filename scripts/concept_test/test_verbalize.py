@@ -8,7 +8,8 @@ import pytest
 
 from . import MODELS, Row
 from .request import check_tasks, matrix
-from .verbalize import inject, protocol, samples, vector_hash
+from .supplement import attach, totals
+from .verbalize import PIN, inject, protocol, samples, vector_hash
 
 
 def test_only_original_source_states() -> None:
@@ -51,3 +52,21 @@ def test_preserve_cut_empty_and_ended_samples() -> None:
     for wrong in (draws[:2], [[], *draws[:2]], [*draws[:2], [1, 2]]):
         with pytest.raises(ValueError):
             samples(decoder, wrong, config)
+
+
+def test_count_claims_and_overlapping_samples_separately() -> None:
+    draws = [dict(id="a", sample=i, source=f"raw/{i}", sha256=str(i), ended=i != 2) for i in (1, 2, 3)]
+    entries = [dict(row, grounded=[], false=[], unsupported=[]) for row in draws]
+    entries[0].update(false=["one", "two"], unsupported=["three"])
+    entries[1].update(no_claim_reason="empty")
+    entries[2].update(grounded=["four"], unsupported=["five"])
+    review = dict(status="exploratory", scoring="model-made", reader="Codex", protocol_sha256=PIN, rows=entries)
+    info = totals(attach(review, draws))
+    assert info["claims"] == dict(total=5, false=2, unsupported=2, grounded=1)
+    assert info["samples_with"] == dict(false=1, unsupported=2, grounded=1)
+    assert info["samples"] == 3 and info["ended"] == 2 and info["cut"] == info["no_claim"] == 1
+    assert info["samples_with_false_and_unsupported"] == 1
+    for change in (dict(source="wrong"), dict(sample=2), dict(sha256="wrong"), dict(grounded=["one"]),
+                   dict(false=[], unsupported=[]), dict(no_claim_reason="empty")):
+        with pytest.raises(ValueError):
+            attach(dict(review, rows=[dict(entries[0], **change), *entries[1:]]), draws)
