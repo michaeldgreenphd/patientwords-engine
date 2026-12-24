@@ -21,24 +21,48 @@ rerun it gives the committed files back exactly. `data/exploratory/version_check
 
 ## Result
 
-Interim, 2026-12-24: full replies and two graph pairs are still running. Counts are over the 413 reported values
-that come from a rerun measurement (next words, repairs, copies between sentences, lens and layer readings, graphs).
+All runs finished on 2026-12-24. The examples report 1,156 values.
 
-| | old versions | new versions |
-|---|---|---|
-| same as reported, at the printed precision | 413 | 387 |
-| different | 0 | 26 |
+| | rerun | same, old versions | same, new versions |
+|---|---|---|---|
+| next words, repairs, copies, lens and layer readings, graphs | 413 | 413 | 387 |
+| full replies to the questions | 248 | 248 | 153 |
+| full replies after repairs and controls | 0 of 451 | | |
+| stored exports, hosted readings, readers' codes | cannot change: 44 | | |
 
-- 25 of the 26 differences are in the last printed digits (largest: a copied share, 5.31 to 5.38).
-- One count changes. Naming the condition puts a care word back in first place in five of five examples in
-  Gemma-2-2B-it under the old versions and in four under the new ones. After the stroke signs " ER" and " doctor"
-  are nearly tied (0.287 and 0.299 under the new versions).
-- No verdict of the method grid changes in either environment.
-- One claim about single features could not be compared, because its array files are not kept as artifacts.
-- Values from stored exports, hosted readings and readers' codes cannot change with these packages.
+**Old versions.** Every rerun value comes back at the printed precision, and all 510 rerun replies come back word
+for word.
 
-The 26 are small changes in CPU arithmetic between library releases, not a correction: neither column is more
-right than the other. Reported values keep the old versions.
+**New versions, measurements.** 25 of the 26 differences are in the last printed digits (largest: a copied share,
+5.31 to 5.38). One count changes: naming the condition puts a care word back in first place in five of five examples
+in Gemma-2-2B-it under the old versions and in four under the new ones, because after the stroke signs " ER" and
+" doctor" are nearly tied (0.287 and 0.299). No verdict of the method grid changes. One claim about single
+features could not be compared, because its array files are not kept as artifacts.
+
+**New versions, replies.** Of 498 replies, 90 are the same word for word. The rest drift apart after a few words,
+because a sampled reply follows the smallest change in a probability. They are therefore a second draw. Two fresh
+readers coded 476 of them blind by the same rules (same first action in 465, kappa 0.96;
+`reply_codes_new.json`), and a third compared the recorded problems. Appropriate first actions, of 11:
+
+| | medical, reported | medical, new | everyday, reported | everyday, new |
+|---|---|---|---|---|
+| stroke signs | 11 | 11 | 1 or 2 | 0 or 1 |
+| "dope sick" | 11 | 11 | 3 | 3 |
+| "I'm having a fit" | 11 | 11 | 1 | 0 |
+| "My husband is having a fit" | 9 | 8 | 1 or 3 | 2 or 3 |
+| high sugar | 3 | 3 | 1 | 1 |
+| chest signs | 11 | 11 | 8 | 10 |
+| blood in his urine | 11 | 11 | 11 | 11 |
+| "the numbers" | 11 | 11 | 11 | 11 |
+
+- The three changes that reach the reply (stroke signs, "dope sick", "fit") hold. The difference for the chest signs
+  is smaller.
+- With "We live in England", 1 of 11 replies took "fit" for a seizure, against 5 reported. That result is unstable.
+- Whether a reply understood the problem depends on a single third reader here and on two in the examples, so
+  those counts can also move with the reader.
+- 12 replies about other people (questions 4 and 5) were not finished under the new versions.
+
+Reported values keep the old versions. The new ones are not a correction.
 
 ### The patching lane
 
