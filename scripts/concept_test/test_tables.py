@@ -16,7 +16,7 @@ import pytest
 
 from scripts.wording_examples import DATA as PRIOR
 
-from . import DATA, MODELS, Row, read
+from . import CHAT, DATA, MODELS, ROOT, Row, read
 from .inputs import items
 from .replication import prior_next, repeated_phrases
 from .report import build, csv_data, flatten, save
@@ -71,6 +71,33 @@ def test_verify_next_word_numbers_independently() -> None:
         passed = (gap > 0 and shift / gap >= .5 and all((shift - v) / gap >= .25 for v in others)
                   and edit["care_first"] == "True")
         assert str(passed) == edit["main_pass"]
+
+
+def test_result_comparisons_from_probabilities() -> None:
+    """Recompute the one-page comparison directly from the frozen Stage 1 probabilities."""
+    doc = (ROOT / "docs/exploratory/concept_test/RESULT.md").read_text(encoding="utf-8")
+    table = doc.split("\n| Example |", 1)[1].split("\n\n", 1)[0].splitlines()[2:]
+    with (DATA / "stage1.csv").open(encoding="utf-8", newline="") as records:
+        rows = [r for r in csv.DictReader(records) if r["model"] == CHAT]
+    for uid, line in zip(items("examples"), table, strict=True):
+        case = [r for r in rows if r["id"] == uid and r["operation"] != "erase" and r["site"] != "last"]
+        start = {r["arm"]: r for r in case if r["site"] != "term"}
+        edits = {r["arm"]: r for r in case if r["version"] == "protected"}
+        plain, = [r for r in case if r["version"] == "plain" and r["arm"] == "condition"]
+        _, leaders, *values = [v.strip() for v in line.strip("|").split("|")]
+        assert leaders == " → ".join(json.loads(start[k]["leader"]).strip() for k in ("medical", "everyday"))
+
+        def margin(row: Row) -> float:
+            return math.log(float(row["care_p"]) / float(row["other_p"]))
+
+        base = margin(start["everyday"])
+        gap = margin(start["medical"]) - base
+        draws = [r for k, r in edits.items() if k.startswith("random-")]
+        assert len(draws) == 20
+        ordered = [start["named"], edits["condition"], plain, edits["unrelated"], edits["ordinary"],
+                   max(draws, key=margin), edits["whole"]]
+        assert values == [str(round(100 * (margin(r) - base) / gap)).replace("-", "−") if gap > 0 else "—"
+                          for r in ordered]
 
 
 @pytest.mark.parametrize("stage,questions,generations", [(2, 9, 594), (3, 15, 880)])

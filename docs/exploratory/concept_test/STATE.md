@@ -46,7 +46,8 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 - After dfa33c1f completed Stages 0–3, found the public Strongich verbalizer for the exact Qwen3-1.7B base. Checked model metadata, non-gated safetensors, upstream extraction and embedding code, and tokenized the prompt with its neighbors [29, 151655, 522]. Fixed [the supplement rules](SUPPLEMENT.md), all file digests, the four original states and ten draws each before inference.
 - Implemented the optional CPU worker with pinned checksums for every file and its 108-token prompt. All 65 offline tests passed, including synthetic one-slot injection, stop handling and Stage 3 reply checks against raw codes. The request validates without installed packages.
 - Added the sourced reply counts, gains, drops and agreement with separate denominators to the handoff. Independently rechecked every pointer and score. Gemma-3-4B-it text weights and lens alone need 15.26 GiB in float32. The standard runner lacks safe working room.
+- Wrote [the one-page answer](RESULT.md) after the extra check. The comparison table matches all 63 shares or missing values and all 18 leaders recalculated from Stage 1. Five targeted tests and all local links passed. Verified single-page fit in a 10.5 pt letter layout. Stage 1 receipt and table digests still match.
 
 ## Jobs and next action
 
-Optional Qwen verbalizer [run 51508116747](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51508116747) in progress. 1,994 of 3,000 minutes settled, at most 94 pending. Verify all four states and 40 descriptions. Finish the sourced reply table and one-page answer.
+Optional Qwen verbalizer [run 51508116747](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51508116747) in progress. 1,994 of 3,000 minutes settled, at most 94 pending. Next check the archive, read each sample against its sentence, park the request and verify the release.
