@@ -142,6 +142,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 10:36. Verified [the ordinary results](CALIBRATION.md) against original donor outputs. In the two best in-loop phrase settings, 10 of the 11 target switches also had the exact target on the unedited donor. All three selected settings still clear six under this stricter check. All 2,520 self-copies exact. 119 tests passed, one optional skip.
 - 11:29. [Serial advice 51566598884](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51566598884) returned 1,236/1,236 over 20 serial calls. No blanks or cutoffs. Verified the archive against its recorded checksum. Both readers have fresh shuffles of all 1,236 for round 5. Now 2,310/6,534 responses.
 - 11:29. the next 1408 previously uncollected serial advice draws, up to 64 per batch. Both transferred batches excluded. Public and no shared job waiting at submission.
+- 11:29. [Serial advice 51575590786](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51575590786) passed the guard, pending behind active 51574819330. No NDIF job was waiting at submission. Requested 1,408 responses in 22 serial calls. 266 minutes charged.
 
 ## Runner accounting
 
@@ -149,4 +150,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Validate the fifth reading and verify each new case’s controls while acquisition continues.
