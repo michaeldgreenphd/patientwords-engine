@@ -56,6 +56,35 @@ def test_prohibit_repeated_settings_and_final_token_tricks() -> None:
         sample([x.replace("phrase", "last")])
 
 
+def test_smaller_or_larger_groups_preserve_all_draws_and_controls(monkeypatch) -> None:
+    from . import written
+
+    plan = sample(["both.5.0.phrase.forward", "active.11.3.phrase.forward"])
+    # Include enough independent integer trial IDs to reach both old and new limits.
+    affected = next(i for i in plan["tests"].values() if i["affected"])
+    for i in range(30):
+        plan["tests"][f"other{i}"] = dict(affected, rivals={
+            name: f"trial {i} {name}" for name in ("think", "name", "explain")})
+
+    def ledger(widths: dict) -> tuple[dict, Counter]:
+        monkeypatch.setattr(written, "SIZES", widths)
+        calls = build(plan)
+        draws = Counter()
+        for r in calls.values():
+            if r["mode"] == "copy":
+                edits = tasks(plan, r, r["keys"])
+                assert len(edits)*5 + 4*len(r["keys"]) <= widths["copy"]
+                draws.update((k, s, r["draw"]) for k, s in edits)
+            else:
+                assert len(r["items"]) <= widths[r["mode"]]
+                draws.update((k, n, r["draw"]) for item in r["items"] for k, n in item["links"])
+        return calls, draws
+
+    new, draws = ledger(SIZES)
+    old, earlier = ledger({"copy": 64, "plain": 64, "think": 16})
+    assert draws == earlier and len(new) < len(old)
+
+
 def test_fixed_inputs_for_serial_writing(monkeypatch) -> None:
     from types import SimpleNamespace
 

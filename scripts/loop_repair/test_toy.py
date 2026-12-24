@@ -160,3 +160,21 @@ def test_tiny_random_local_interleaver(monkeypatch) -> None:
                     flags = check(setting, arm, series)
                     assert flags["phrase_unchanged_check"] and flags["last_unchanged_check"]
         assert not seen
+
+        # Four independent recipients in the largest two-method writing
+        # group. Copy only on prefill, then allow a second token unedited.
+        from .written import SIZES, reverse
+        for selected in ("both.5.0.phrase.forward", "blocks.14.23.phrase.forward"):
+            questions = {str(i): inputs["x"] for i in range(4)}
+            tasks = [(k, s) for k in questions for f in (selected, "active.11.3.phrase.forward")
+                     for s in (f, reverse(f))]
+            for draw in (0, 1):
+                layout = design(questions, tasks, track=not draw)
+                layout["permutation"] = [i for i in layout["permutation"] if i < 32]
+                assert len(layout["ids"]) == SIZES["copy"]
+                values = trace(model, layout, [1, 2], limit=2, sample=bool(draw), seed=draw or None)
+                for i, (_, _, arm) in enumerate(layout["labels"]):
+                    if arm == "self":
+                        assert values[0][i].item() == 0
+                        if not draw:
+                            assert torch.equal(values[4][i], values[4][layout["compare"][i]])

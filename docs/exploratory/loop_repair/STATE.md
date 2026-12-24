@@ -147,6 +147,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 11:34. Paired the random-control permutation across both forms of the call cue before any clinical intervention. Preserved separate request IDs and separate nonrandom agreement. Recomputed all 159 ordinary seeds exactly. 120 offline checks passed, one optional skip. Upstream f86472f45 corrects prose only, with no new readings.
 - 11:36. Added a [within-question check](DATA.md) of whether a different emergency recovers the very same messages as the intended source. Also count unique successes against all controls and the unedited repeat, in both directions. No change to the pooled rule. 121 tests passed, one optional skip.
 - 11:37. Blind round 5 verified both shuffles of 1236 distinct replies. Cumulative agreement on 2308 different replies was 2257 for immediate referral, 2244 for first action and 2182 for meaning. Interim 9/69 comparisons meet both readers’ rule, eight distinct question pairs. Seven are in the restricted set, six distinct. The two other losses use disputed water wording. All nine remain under arbitrary outcomes on the reassigned draws. Verified 74 prewritten safe prompts for the current terms. The England question set is incomplete.
+- 11:39. Fixed [writing group sizes](REPAIR.md) before any clinical copy. Checked the same planned draws and controls with earlier smaller groups. Greedy and sampled test runs of 96 rows on an untrained local network retained self equality. 122 tests passed with one optional skip, which passed separately. Verified all 19 prior runs against their pushes.
 
 ## Runner accounting
 
@@ -154,4 +155,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect serial advice 51575590786 and finish the remaining 384 questions before freezing the cases.
+Check the outcome of 51575590786, send its replies to the two readers and continue the remaining serial work.

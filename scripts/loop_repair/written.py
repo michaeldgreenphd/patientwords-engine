@@ -17,7 +17,9 @@ from .transfer import observe
 from .work import WORK, outstanding, runs, schedule, transmission
 
 TRIAL = DATA / "written_plan.json"
-SIZES = {"copy": 64, "plain": 64, "think": 16}
+# At most four affected questions with two transfers and all controls, as
+# many matched rows as the ordinary copies. Only a single call is in flight.
+SIZES = {"copy": 96, "plain": 64, "think": 24}
 CAPS = {"copy": 600, "plain": 600, "think": 2048}
 
 
