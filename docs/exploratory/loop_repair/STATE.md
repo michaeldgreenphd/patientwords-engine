@@ -15,6 +15,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:21. Pinned the client's Hub lookup to the pre-recorded digest, corrected case matching for published deployments and added batched generation checks on the frozen facts. The off prefix matches Neuronpedia's neutral probe, including the final text header. Nine offline tests and actionlint pass.
 - 04:21. ordinary fact batch with two reply modes. Public and no waiting run at submission.
 - 04:24. [Ordinary batch 51508292840](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51508292840) complete. All 12 facts returned for unwrapped, greedy and sampled runs. Token round trips and alignment passed. 22 advertised deployments under main, resolving the Hub to 5703cc202c340ac1bfcaa761345d5fd4cfc1d21c. Server weights have no independent SHA in the response. No health prompts in these two checks.
+- 04:25. Matched 403 ranked rows (361 distinct pairs) to 40 sets of action guidance, before inspecting Inkling's screen. Linked each intended action in guidance.json and fixed cue removal and additional meaning sets in frames.json. Keep additions of facts and disputed readings identifiable. Count access as supplemental, not a wording-only loss.
 
 ## Runner accounting
 
@@ -22,4 +23,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Complete the source-to-prompt map and seal eligibility.
+Build and test the exact prompt and question inventory. Reserve the neighbouring job's records.
