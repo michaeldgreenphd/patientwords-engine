@@ -38,6 +38,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:59. [Direct lenses 51513532315](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51513532315) running. Fixed a [separate ordinary calibration](CARRIERS.md) for the remaining prespecified components and flanks. 32 tests, Ruff and bitwise regeneration of the primary result pass. All 23 companion pages passed.
 - 04:59. [Direct lenses 51513532315](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51513532315) returned sandbox_refusal in depth with no rows. Stop all direct mixed, active and MoE projections. No retry or workaround. No raw exception retained, so the cause within that operation and any access tier needed are unknown. The separate probe and ordinary copies succeeded.
 - 05:00. the two missing hosted lenses per ordinary fact, no completions. Upstream has reserved the plain readout.
+- 05:00. [Hosted fact lenses 51513813290](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51513813290) started. Removed the refused operation from the request validator, executable and workflow. Keep only the tokenizer audit for exact and split terms in the separate copy work. actionlint, Ruff and 33 offline tests passed, including the refusal regression.
 
 ## Runner accounting
 
@@ -45,4 +46,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Collect the two missing lenses on each fact and check whether the reserved completion panel has landed.

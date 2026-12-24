@@ -11,7 +11,7 @@ from . import DATA, REF, REPO, REQUEST, Row, digest, read
 BUDGET = 1500
 PR_RESERVE = 100
 CHECK = 3
-LIMITS = {"probe": 12, "ordinary": 16, "screen": 40, "advice": 110, "copy": 85, "depth": 45, "lens": 60}
+LIMITS = {"probe": 12, "ordinary": 16, "screen": 40, "advice": 110, "copy": 85, "lens": 60}
 PINS = ["protocol.json", "facts.json", "harmless.json", "sourced.json"]
 
 
@@ -24,12 +24,6 @@ def pins(operation: str) -> dict[str, str]:
     if operation == "copy":
         from .sweep import plan_path
         files.extend(["copy_rules.json", "work.json", plan_path(read(DATA / "work.json")["plan"]).name])
-    if operation == "depth":
-        from .depth import PLANS
-        plan = read(DATA / "work.json")["plan"]
-        if plan not in PLANS:
-            raise ValueError("Unknown readout job")
-        files.extend(["work.json", plan + ".json"])
     if operation == "lens":
         from .np_read import PLANS
         plan = read(DATA / "work.json")["plan"]

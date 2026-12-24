@@ -9,6 +9,7 @@ from typing import Any
 
 from . import DATA, Row, digest, encode, read
 from .bank import code
+from .depth import vocabulary
 from .design import RULES, cases_facts, design, prepared, settings
 from .generate import pieces
 from .transfer import observe
@@ -71,6 +72,12 @@ def run(model: Any, out: Row, save: Callable) -> None:
     tokenizer = model.tokenizer
     used = {k for g in keys for k, _ in plan["groups"][g]["tasks"]}
     data = {k: prepared(tokenizer, c) for k, c in plan["cases"].items() if k in used}
+    # Record split-word status without another inference or any model parameters.
+    for k, prepared_case in data.items():
+        case = plan["cases"][k]
+        if "meanings" in case or work["plan"] == "carriers":
+            contrast = case.get("meanings") or [case["other"], case["care"]]
+            prepared_case["vocabulary"] = vocabulary(tokenizer, contrast)
     out.update(data=data, phase="copy")
     save()
     for group in keys:

@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from math import exp, fsum, isfinite
+from math import fsum, isfinite
 from typing import Any
 
 from . import Row, place
-from .depth import DEPTH, POSITIONS
+from .depth import POSITIONS
 
 
 def first_twice(seen: Sequence[bool]) -> int | None:
@@ -55,23 +55,8 @@ def observed(visit: int, top: list[Any], probs: list[float], words: list[set], f
                 mass=mass, seen=seen, lead=leader(*mass), full=full, top=top[0])
 
 
-def direct(record: Row, kind: str, site: str, form: str) -> list[Row]:
-    offset = POSITIONS.index(site)*len(DEPTH) + DEPTH.index(kind)
-    words = [set(v) for v in record["vocabulary"][form]]
-    points = []
-    for visit, entries in enumerate(record["visits"]):
-        top, logp, selected = entries[offset]
-        table = dict(zip(record["selected"], selected, strict=True))
-        full = [fsum(exp(table[i]) for i in side) if side else None for side in words]
-        point = observed(visit, top, list(map(exp, logp)), words, full)
-        point["top_id"] = point["top"]
-        point["top"] = record["decoded"][str(point["top"])]
-        points.append(point)
-    return points
-
-
 def text_sets(record: Row, form: str) -> list[set[str]]:
-    """Determine eligible display strings from the exact same tokenizer as the direct read."""
+    """Determine eligible display strings from the tokenizer pinned for the copy runs."""
     forms = record["vocabulary"]["forms"]
     result = []
     for entries in record["vocabulary"][form]:

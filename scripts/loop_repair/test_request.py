@@ -91,3 +91,12 @@ def test_error_categories_disclose_no_messages() -> None:
                            ("Untrusted request", "sandbox_refusal"), ("401 Unauthorized", "authentication"),
                            ("quota", "quota"), ("", "other")]:
         assert reason(Exception(message + " sensitive-string")) == label
+
+
+def test_refused_readout_cannot_be_requested() -> None:
+    from .request import LIMITS
+
+    assert "depth" not in LIMITS
+    assert '"depth"' not in WORKFLOW.read_text()
+    with pytest.raises(KeyError):
+        make("depth", 10, "synthetic-test")
