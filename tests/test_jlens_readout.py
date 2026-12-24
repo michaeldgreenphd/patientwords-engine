@@ -568,3 +568,37 @@ def test_insights_refuses_empty_census(tmp_path, monkeypatch, capsys):
     assert rc == 3
     assert "refused" in capsys.readouterr().out
     assert out.read_text() == "{\"n_pairs\": 42}"
+
+
+def test_a_prompt_longer_than_the_route_takes_is_an_error_and_not_an_unserved_model(tmp_path, monkeypatch):
+    """The route answers 400 to a prompt over 1,024 characters. Sent first, it recorded the model as not served."""
+    sent = []
+
+    class Session:
+        headers = {}
+
+        def post(self, *a, **k):
+            sent.append(k["json"]["prompt"])
+            return _ok_response()
+
+    import sys
+    monkeypatch.setitem(sys.modules, "requests", _fake_requests_module(lambda: Session()))
+    monkeypatch.setenv("NEURONPEDIA_API_KEY", "test-key")
+    path = _pairs_file(tmp_path, 2)
+    pairs = json.loads(path.read_text(encoding="utf-8"))
+    pairs[0]["bottom_prompt"] = "x" * 1025
+    path.write_text(json.dumps(pairs), encoding="utf-8")
+    out = tmp_path / "out"
+    assert jlens.main(["--pairs", str(path), "--model", "maybe-1b", "--out", str(out)]) == 1
+    assert sent == [pairs[1]["top_prompt"], pairs[1]["bottom_prompt"]]
+    summary = json.loads((out / "jlens_summary.part_01.json").read_text(encoding="utf-8"))
+    assert [e["index"] for e in summary["errors"]] == [1]
+    assert [r["index"] for r in summary["results"]] == [2]
+    assert json.loads((out / "jlens_probe.json").read_text(encoding="utf-8"))["supported"] is True
+
+
+def test_another_lens_is_never_read_as_the_requested_one():
+    response = {"meta": {"layers_by_type": {"LOGIT_LENS": [0]}},
+                "tokens": [{"results": [{"type": "LOGIT_LENS", "top_tokens": [[" tgt"]]}]}]}
+    assert jlens.depth_profile(response, "tgt", 8, "JACOBIAN_LENS")[0] == []
+    assert jlens.depth_profile(response, "tgt", 8, "LOGIT_LENS")[1] == "ok"

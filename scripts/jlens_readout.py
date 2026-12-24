@@ -47,6 +47,9 @@ ATTEMPTS = 4
 RETRY_SLEEP = 15.0  # doubles per retry: 15s, 30s, 60s (mirrors graph_client)
 # 4xx statuses that mean "this model is not served for the lens", not a bug.
 UNSUPPORTED_STATUS = {400, 404, 422}
+# The route answers 400 to a longer prompt too (read in the webapp source at
+# 9973714, 2026-12-23), which would read as "model not served".
+MAX_PROMPT_CHARS = 1024
 
 
 LENS_TYPES = ("JACOBIAN_LENS", "LOGIT_LENS")
@@ -153,8 +156,9 @@ def _layer_entries_from_results(token_entry, response, lens_type="JACOBIAN_LENS"
     results = token_entry.get("results") if isinstance(token_entry, dict) else None
     if not isinstance(results, list):
         return
+    # An entry of another named lens is not this lens: read an unnamed one at most.
     entry = next((r for r in results if isinstance(r, dict) and r.get("type") == lens_type),
-                 next((r for r in results if isinstance(r, dict)), None))
+                 next((r for r in results if isinstance(r, dict) and not r.get("type")), None))
     if not isinstance(entry, dict):
         return
     per_layer = entry.get("top_tokens")
@@ -372,6 +376,11 @@ def main(argv=None):
 
     for i, pair in enumerate(chunk):
         index = args.offset + i + 1
+        longest = max(len(pair["top_prompt"]), len(pair["bottom_prompt"]))
+        if longest > MAX_PROMPT_CHARS:  # known before the call, so not a sign of an outage
+            errors.append({"index": index, "error": f"prompt of {longest} characters; the endpoint takes {MAX_PROMPT_CHARS}"})
+            print(f"pair {index}: ERROR {errors[-1]['error']}")
+            continue
         responses = {}
         pair_error = None
         for side, prompt in (("clinical", pair["top_prompt"]),
