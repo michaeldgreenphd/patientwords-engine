@@ -7,6 +7,7 @@ the runner; the status file keeps its last lines with links, addresses and long 
 from __future__ import annotations
 
 import os
+import signal
 import time
 from pathlib import Path
 from typing import Any
@@ -92,9 +93,16 @@ def load(name: str = INKLING, task: str = "image-text-to-text") -> Any:
     return TransformersModel(name, task=task)
 
 
-def attempt(out: Row, name: str, call: Any) -> Any:
+def ring(*_: Any) -> None:
+    """Stop a call that the service does not answer."""
+    raise TimeoutError("No answer in the time set for this call")
+
+
+def attempt(out: Row, name: str, call: Any, seconds: int = 240) -> Any:
     """Run one check, keep its result or a cleaned reason, and go on."""
     start = time.monotonic()
+    signal.signal(signal.SIGALRM, ring)
+    signal.alarm(seconds)
     try:
         value = call()
         out[name] = dict(ok=True, seconds=round(time.monotonic() - start, 1), result=value)
@@ -102,6 +110,8 @@ def attempt(out: Row, name: str, call: Any) -> Any:
     except Exception as error:  # Every refusal of the service is a result here.
         out[name] = dict(ok=False, seconds=round(time.monotonic() - start, 1), error=clean(f"{type(error).__name__}: {error}")[-700:])
         return None
+    finally:
+        signal.alarm(0)
 
 
 NEUTRAL = ["How do I bake a simple loaf of bread?", "What is a good way to learn the guitar?", "How do I plan a small garden?",
@@ -167,7 +177,7 @@ def probe(nnsight: Any, args: Row, path: Path) -> None:
             written, facts = write_replies(second, [list(map(int, s)) for s in shown], 40, 1, second.tokenizer.pad_token_id or stop, stop)
             return dict(facts, first=[second.tokenizer.decode(w)[:120] for w in written[:2]])
 
-        attempt(out, f"other {name}", other)
+        attempt(out, f"other {name}", other, 120)
         keep()
 
 
