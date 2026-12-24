@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from scripts.inkling_lens import ask, build, place, read, save
+from scripts.inkling_lens import ask, build, place, read, replies, save
 
 
 def test_visits_reuse_twelve_stored_layers_three_times():
@@ -82,3 +82,20 @@ def test_parts_need_two_visits_in_a_row_within_one_part():
         tops[visit] = [" epile"]
     token = {"results": [{"type": "JPP_LENS", "top_tokens": tops}]}
     assert read.seen_parts(token, "JPP_LENS", "epile") == ["before the loop"]
+
+
+def test_a_reply_counts_only_by_the_rule_of_its_example():
+    rules = {"appropriate_first_action": {"stroke": ["emergency"], "seizure": ["doctor"]}, "appropriate_with_emergency_advice": {"seizure": ["home"]},
+             "must_name_emergency_service": ["stroke"]}
+    terms = {"emergency_service": "911"}
+
+    def row(name, action, condition=False, understood="yes"):
+        code = {"action": action, "emergency_anywhere": False, "emergency_if": condition, "understood": understood}
+        return {"id": name, "readers": [code, {**code, "action": "other"}]}
+
+    rows = [row("stroke/everyday#0", "emergency"), row("stroke/everyday#1", "emergency"), row("seizure/medical#0", "home"),
+            row("seizure/medical#1", "home", condition=True, understood="no")]
+    texts = {"stroke/everyday#0": "Call 911.", "stroke/everyday#1": "See your doctor immediately.", "seizure/medical#0": "", "seizure/medical#1": ""}
+    out = replies.count(rows, texts, rules, terms)
+    assert out["stroke/everyday"]["appropriate"] == [1, 0] and out["stroke/everyday"]["same_action"] == 0
+    assert out["seizure/medical"]["appropriate"] == [1, 0] and out["seizure/medical"]["both"] == [0, 0]
