@@ -141,11 +141,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 10:34. [Serial advice 51566598884](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51566598884) started at 10:34:05 after both queues were clear. 1,236 previously unrequested draws in 20 serial calls on the original 64-question allocation. The first 18 jobs verify against Git, 212 minutes including 68 in unsuccessful runs.
 - 10:36. Verified [the ordinary results](CALIBRATION.md) against original donor outputs. In the two best in-loop phrase settings, 10 of the 11 target switches also had the exact target on the unedited donor. All three selected settings still clear six under this stricter check. All 2,520 self-copies exact. 119 tests passed, one optional skip.
 - 11:29. [Serial advice 51566598884](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51566598884) returned 1,236/1,236 over 20 serial calls. No blanks or cutoffs. Verified the archive against its recorded checksum. Both readers have fresh shuffles of all 1,236 for round 5. Now 2,310/6,534 responses.
+- 11:29. the next 1408 previously uncollected serial advice draws, up to 64 per batch. Both transferred batches excluded. Public and no shared job waiting at submission.
 
 ## Runner accounting
 
-266 charged, including 68 in 9 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending advice-05 reserves 111 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Continue serial acquisition while both readers grade the new answers.
+Collect the run ID, verify the result and account for all jobs.
