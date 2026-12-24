@@ -24,3 +24,23 @@ def test_first_valid_read_is_retained_when_second_call_fills_other_sites() -> No
         combine(plan, prior, {"b": dict(result, ids=[4])})
     with pytest.raises(ValueError):
         combine(plan, prior, {"a": result, "b": result})
+
+
+def test_ambiguous_word_uses_same_term_site_and_all_visits() -> None:
+    from . import DATA, read
+    from .bank import code, unpack
+    from .hosted import SOURCE, prior
+
+    data = unpack(SOURCE)["rows"]
+    queries = {k: v["item"] for k, v in data.items()}
+    assert len(queries) == 18 and set(prior(queries, parts=())["full"]) == set(queries)
+    expected = read(DATA / "protocol.json")["lenses"]
+    for k, r in data.items():
+        assert code(r["item"]["text"]) == k
+        assert r["reading"]["ids"] == r["result"]["input_ids"]
+        assert len(r["reading"]["readings"]) == 2
+        for point in r["reading"]["readings"]:
+            assert set(point) == set(expected)
+            assert all(len(a) == len(b) == 48 for a, b in point.values())
+    moved = {k: dict(v, span=[0, 1]) for k, v in queries.items()}
+    assert not prior(moved, parts=())["full"]

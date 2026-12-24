@@ -106,6 +106,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 07:19. [Carrier continuation 51534719692](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51534719692) passed the guard with only the 82 remaining batches. No shared job waiting at submission. Prior requests cost 113 minutes, including incomplete runs.
 - 07:21. Completed [the screen](INVENTORY.md) with 113/113 controls at e8c79422. All six reused archive checksums still match. All eight repeated readings agree on word and first token. 2,151 inputs (1,724 NDIF, 427 hosted). First words differ in 354/1,162 distinct pairs (30.46%), 280/959 ranks, 262/887 distinct ranked, 11/15 sourced, 4/10 worked, 187/499 guided. No missing word. The selected sample remains identical. The other branch started its next shared job at 07:19:31, one second before ours entered the pending slot.
 - 07:22. Extended the single-process wait option to the eventual written comparisons. Confirmed the named numerical returns on the local fixture for all components. Compared serial and delayed delivery on the same synthetic plan, every input and seed matched. 108 tests passed and the optional fixture passed separately.
+- 07:28. Reused the complete 18-context panel from 78abe2cd, nine changes of person and three each with medical, anger and other cues. Verified the token IDs, phrase position and all 48 visits under all three lenses. Prior generation checksums still match. 109 offline tests passed, one optional skip.
 
 ## Runner accounting
 
@@ -113,4 +114,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Verify the 18 context records when saved, and the 82 remaining ordinary groups after the shared slot opens.
+Check the shared NDIF job after the parallel run, then confirm remaining carrier coverage.
