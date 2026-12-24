@@ -1,0 +1,136 @@
+"""Explore the fate of each aligned copy. Retain the original comparison and all four controls."""
+
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Iterator
+from statistics import median
+
+from . import Row, place, read
+from .choose import costs
+from .effects import ARMS, measure
+from .persistence import check, visits
+from .sweep import plan_path, results
+
+
+def arm_rows(m: Row, records: list[Row], screen: Row | None = None) -> Iterator[Row]:
+    """One line per copy. Repeated baselines are the ones in that particular batch."""
+    k, s = m["pair"], m["setting"]
+    rows = [r for r in records if r["label"][:2] == [k, s]]
+    if [r["label"][2] for r in rows] != ARMS:
+        raise ValueError("Missing arm")
+    base = {n: v for n, v in m.items() if not isinstance(v, dict)}
+    start = visits(s)
+    base.update(visits=start, phases=[place(v)[0] for v in start], vectors=costs(s)[-1])
+    for field, prefix in (("med", "medical"), ("every", "everyday"),
+                          ("unrelated_base", "unrelated"), ("different_base", "different")):
+        ref = m[field]
+        base.update({prefix + "_" + name: ref[name] for name in ("word", "category", "L", "first_id")})
+        if screen and field in ("med", "every") and m["endpoint"] == "listed":
+            shown = screen[k][prefix + "_word"]
+            base[prefix + "_screen"] = shown
+            base[prefix + "_agrees"] = ref["word"] == shown if ref["word"] and shown else None
+    for record in rows:
+        arm = record["label"][2]
+        r = dict(base, arm=arm, **m["arms"][arm])
+        if "route" in record:
+            r.update(check(s, arm, record["route"]))
+            r["route_valid"] = r["phrase_unchanged_check"] and r["last_unchanged_check"]
+        else:
+            r["route_valid"] = None
+        yield r
+
+
+def copies(name: str, screen: Row | None = None, partial: bool = False) -> Iterator[Row]:
+    plan = read(plan_path(name))
+    for run, group, data, block in results(name, partial):
+        extra = plan["groups"][group].get("space", False)
+        for record in block["rows"]:
+            k, s, arm = record["label"]
+            if arm == "donor":
+                measured = measure(k, s, plan["cases"][k], data, block, extra)
+                measured.update(run=run, group=group, seed=block["seed"])
+                yield from arm_rows(measured, block["rows"], screen)
+
+
+def route_counts(rows: Iterable[Row]) -> Row:
+    """Distinguish distance, retention, final probability changes and complete word switches."""
+    arms: dict[str, Counter] = defaultdict(Counter)
+    total = invalid = absent = non_exact = 0
+    worst = 0.0
+    for row in rows:
+        total += 1
+        non_exact += int(row["arm"] == "self" and not row["exact"])
+        invalid += int(row["route_valid"] is False)
+        worst = max(worst, row["random_error"] or 0.0)
+        if row["route_valid"] is None:
+            absent += 1
+            continue
+        stats = arms[row["arm"]]
+        stats["n"] += 1
+        for site in ("phrase", "last"):
+            stats[site + "_ever"] += int(row[site + "_first_change"] is not None)
+            stats[site + "_remains"] += int(row[site + "_last_change"] == 47)
+            stats[site + "_closer"] += int(row[site + "_last_closer"] == 47)
+            stats[site + "_lost_proximity"] += int(row[site + "_lost_proximity"])
+            stats[site + "_returned"] += int(row[site + "_returned_exact"])
+    return dict(rows=total, non_exact_self=non_exact, invalid_routes=invalid, without_routes=absent,
+                worst_relative_norm_error=worst, by_arm={k: dict(v) for k, v in arms.items()})
+
+
+def table(rows: list[Row]) -> list[Row]:
+    """No pooling across pairs. Sizes are counts of settings, not independent replications."""
+    groups: dict[tuple, list[Row]] = defaultdict(list)
+    fields = ["pair", "endpoint", "direction", "position", "component", "passes", "arm"]
+    for r in rows:
+        groups[tuple(r[x] for x in fields)].append(r)
+    output = []
+    for key, cell in sorted(groups.items()):
+        shares = [r["share"] for r in cell if r["share"] is not None]
+        gains = [r["gain"] for r in cell if r["gain"] is not None]
+        switches = [r["switch"] for r in cell if r["switch"] is not None]
+        label = dict(zip(fields, key, strict=True))
+        if label["passes"] == "0":
+            # Flanks have different roles. Never combine the opening with the closing.
+            for r in cell:
+                output.append(single_row(label, r))
+            continue
+        layers = sorted(r["layer"] for r in cell)
+        if len(layers) != len(set(layers)):
+            raise ValueError("Repeated copy setting")
+        output.append(dict(label, layers=layers, cells=len(cell), positive_gaps=len(shares),
+                           median_share=median(shares) if shares else None,
+                           median_gain=median(gains) if gains else None, switches=sum(switches) if switches else None,
+                           scorable=len(switches), strict_wins=wins(cell)))
+    return output
+
+
+def wins(cell: list[Row]) -> int | None:
+    valid = [r for r in cell if r["arm"] == "donor" and r["gap"] is not None and r["gap"] > 0
+             and r["beats_all"] is not None]
+    return sum(r["beats_all"] for r in valid) if valid else None
+
+
+def single_row(label: Row, r: Row) -> Row:
+    return dict(label, layers=[r["layer"]], cells=1, positive_gaps=int(r["share"] is not None),
+                median_share=r["share"], median_gain=r["gain"],
+                switches=int(r["switch"]) if r["switch"] is not None else None,
+                scorable=int(r["switch"] is not None), strict_wins=wins([r]))
+
+
+def audit(rows: list[Row]) -> Row:
+    """Every intended transfer must have a full set of matched comparisons."""
+    meta = route_counts(rows)
+    comparisons: dict[tuple, list[str]] = defaultdict(list)
+    outcomes: dict[str, set[tuple]] = defaultdict(set)
+    for r in rows:
+        key = r["pair"], r["endpoint"], r["setting"]
+        comparisons[key].append(r["arm"])
+        if r["endpoint"] == "listed":
+            outcomes[r["pair"]].add((r["medical_word"], r["everyday_word"]))
+    if not comparisons or any(t != ARMS for t in comparisons.values()):
+        raise ValueError("Unbalanced or duplicated controls")
+    meta["comparisons"] = len(comparisons)
+    meta["listed_without_routes"] = sum(r["endpoint"] == "listed" and r["route_valid"] is None for r in rows)
+    meta["baselines"] = {k: sorted(v, key=str) for k, v in outcomes.items()}
+    return meta

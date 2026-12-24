@@ -62,6 +62,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:36. Reduced checkpoint size ahead of the larger ordinary calibration. Added the pending group ID to locate interrupted comparisons and tested rejection of literal and JSON-escaped fake credentials. No service or exception text is logged. 62 offline tests and Ruff passed.
 - 05:40. Strengthened the no-early-effect test before collecting trajectories. Physical layer 23 appears at visit 47, so a change as late as 41 would still be early. Tested both flanks, three-pass and receiving-bank locations. 63 tests and Ruff passed.
 - 05:41. Verified the hashes, work lists, exact ledger prefix, saved payloads and rounded job times against all eight completed pushes with `python -m scripts.loop_repair.validation --git`. 51 minutes including six in unsuccessful runs. Tested refusal of duplicate acquisitions after partial saves. 65 tests, Ruff and actionlint passed.
+- 05:43. Built the per-copy tables. Recovered all 3,360 active-state and control rows from the first calibration, each with its own matched baselines, including nonpositive and missing gaps. Summaries keep the two flanks separate. 67 offline tests, Ruff and actionlint passed.
 
 ## Runner accounting
 
@@ -69,4 +70,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect advice-02. Check the other branch’s queued job before requesting carrier controls.
+Collect the current draw block and finish the ordinary-carrier calibration once the shared queue clears.
