@@ -1,0 +1,168 @@
+name: Version check (exploratory)
+
+# Reruns the paper's own measurement code under two sets of package versions.
+# It runs only on the branch below, only when its own request file changes. It
+# reads no repository secret, calls no paid service and writes only under
+# data/exploratory/version_check/.
+
+on:
+  push:
+    branches: [claude/neuronpedia-update-bcaxqu]
+    paths: [data/exploratory/version_check/run_request.json]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: exploratory-version-check-${{ github.run_id }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plan:
+    if: ${{ !github.event.created && github.run_attempt == 1 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.read.outputs.matrix }}
+      count: ${{ steps.read.outputs.count }}
+      paper: ${{ steps.commits.outputs.paper }}
+      concept: ${{ steps.commits.outputs.concept }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/version_check
+            data/exploratory/version_check
+      - id: read
+        run: python -m scripts.version_check.request
+      - id: commits
+        run: |
+          python - >> "$GITHUB_OUTPUT" <<'EOF'
+          from scripts.version_check import CONCEPT, PAPER
+          print(f"paper={PAPER}\nconcept={CONCEPT}")
+          EOF
+
+  measure:
+    if: ${{ !github.event.created && github.run_attempt == 1 && needs.plan.outputs.count != '0' }}
+    needs: plan
+    # A free standard four-core Linux runner in this public repository.
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.minutes }}
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      LABEL: ${{ matrix.label }}
+      KIND: ${{ matrix.kind }}
+      SUITE: ${{ matrix.suite }}
+      ENVIRONMENT: ${{ matrix.env }}
+      MINUTES: ${{ matrix.minutes }}
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_PROGRESS_BARS: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      MALLOC_ARENA_MAX: '2'
+    steps:
+      - name: Leave three minutes to save results
+        run: echo "STOP_AT=$(( $(date +%s) + MINUTES * 60 - 180 ))" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: here
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/version_check
+            data/exploratory/version_check
+      - name: Check out the measured commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: measured
+          ref: ${{ matrix.suite == 'concept' && needs.plan.outputs.concept || needs.plan.outputs.paper }}
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            medlang_circuits
+            data/exploratory
+            data/simulated/pairs_20260711T051145Z.json
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the packages of this environment
+        env:
+          PINS: here/data/exploratory/version_check/${{ matrix.pins }}
+        run: |
+          set -euo pipefail
+          pip install --quiet -c "$PINS" torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet -c "$PINS" transformers accelerate numpy safetensors
+          if [[ "$KIND" == graphs ]]; then
+            pip install --quiet -c "$PINS" circuit-tracer==0.5.5
+          fi
+          if [[ "$SUITE" == patch ]]; then
+            pip install --quiet -c "$PINS" transformer-lens
+          fi
+          pip check || true
+      - name: Add swap for the large models
+        if: matrix.kind == 'graphs' || matrix.suite == 'patch'
+        run: |
+          sudo fallocate -l 24G /mnt/swapfile && sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile && sudo swapon /mnt/swapfile
+          free -h
+      - name: Run
+        env:
+          OUTPUT_DIR: ${{ runner.temp }}/results
+          PYTHONPATH: ${{ github.workspace }}/here
+        run: |
+          set -euo pipefail
+          left=$(( STOP_AT - $(date +%s) ))
+          timeout --signal=INT --kill-after=20s "${left}s" python -u -m scripts.version_check.worker measured
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: ${{ matrix.env }}__${{ matrix.label }}
+          path: ${{ runner.temp }}/results
+          if-no-files-found: error
+          retention-days: 30
+
+  collect:
+    if: ${{ !github.event.created && github.run_attempt == 1 && always() && needs.plan.result == 'success' && needs.plan.outputs.count != '0' }}
+    needs: [plan, measure]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            scripts/version_check
+            data/exploratory/version_check
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: ${{ runner.temp }}/results
+      - name: Save the results on this branch
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          python -m scripts.version_check.collect "$RUNNER_TEMP/results"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --sparse data/exploratory/version_check/raw
+          git diff --cached --quiet && exit 0
+          git commit -m "Record version check run $GITHUB_RUN_ID [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "$BRANCH" && git push origin "HEAD:refs/heads/$BRANCH" && exit 0
+            sleep $((i * 2))
+          done
+          exit 1
