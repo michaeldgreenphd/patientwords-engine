@@ -10,6 +10,7 @@ from . import DATA, Row, read
 
 END = "<|end_message|>"
 REPLY = "<|message_model|><|content_text|>"
+THINKING = "<|message_model|><|content_thinking|>"
 PAD_ID = 199999
 STOP_ID = 200006
 
@@ -33,10 +34,23 @@ def finish(tokenizer: Any, ids: list[int], think: bool = False) -> Row:
     """Only visible text. Never write scratch content from a thinking-on run."""
     stop = ids.index(STOP_ID) if STOP_ID in ids else len(ids)
     text = tokenizer.decode(ids[:stop], skip_special_tokens=False)
+    headers = {}
     if think:
-        text = text.rsplit(REPLY, 1)[1] if REPLY in text else ""
+        # The template separates a thinking message from an answer with END.
+        # A text marker embedded in an unfinished thinking message cannot
+        # identify a visible answer. Retain only indicators and visible text.
+        headers = dict(thinking_header=False, answer_header=False)
+        messages, text = text.split(END), ""
+        for message in messages:
+            message = message.lstrip()
+            if message.startswith(THINKING):
+                headers["thinking_header"] = True
+            if message.startswith(REPLY):
+                headers["answer_header"] = True
+                text = message.removeprefix(REPLY)
+                break
     text = text.partition(END)[0].partition("<|")[0]
-    return dict(text=text, tokens=stop, stopped=stop < len(ids))
+    return dict(text=text, tokens=stop, stopped=stop < len(ids), **headers)
 
 
 def generated(model: Any, ids: list[list[int]], settings: Row) -> tuple:

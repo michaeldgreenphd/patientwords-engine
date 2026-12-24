@@ -182,6 +182,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 19:34. Tightened [verification](REPAIR.md) before any health copy. Preserve the forward recovery totals, require a complete reverse control panel including self as well. This enforces the original veto for failed controls. Tests cover a failed reverse self, missing data and unequal denominators. 140 checks passed plus one optional skip. At 5,126 replies, 466 complete questions and 260 complete comparisons await final grading.
 - 19:37. Blind round 9 verified both shuffles of 766 distinct replies. Cumulative agreement on 5122 different replies was 5037 for immediate referral, 4969 for first action and 4858 for meaning. 466 complete questions, 260 comparisons (254 distinct question pairs). Both readers flag 23, including three changed-fact controls. Wording 20/235 (19 distinct losses), restricted 16/227. All 23 survive the reassigned-draw uncertainty check. On 6252133f79dce369 immediate referrals went from 11 to 0 for both readers although they found some professional care in all 22 replies. On 1398696672860fbb both give 11 to 1 on the seizure rule and disagree on all eleven everyday interpretation codes. Preserve both judgments.
 - 19:38. Fixed [neck controls](ENDPOINTS.md) with the same medical endpoint as the earlier description and 20 new safe messages. 477 unique harmless inputs available across 23 groups. Preliminary check on 23 numerical losses gave 22 written trials, 78 lens inputs including nine complete and five partial repeats, 135 short-copy groups. 140 checks passed plus one optional skip.
+- 19:40. Checked [message boundaries](DATA.md) against the pinned template and added indicators for thinking, direct answers and missing visible answers to the planned rival. Tests cover a text marker inside an unfinished thinking section. No earlier text was reprocessed. 141 checks passed and one optional test skipped.
 
 ## Runner accounting
 
@@ -189,4 +190,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Verify the public job 51653629052, then obtain two independent readings of its new replies and collect the remaining assignments.
+Monitor public run 51653629052. Archive its verified checkpoint, then obtain both blind readings and collect the remaining assignments.

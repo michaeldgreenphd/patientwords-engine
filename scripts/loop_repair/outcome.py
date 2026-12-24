@@ -102,9 +102,12 @@ def alarm(before: Row, after: Row, ratings: Row) -> Row:
 
 def stamp(rows: dict[int, Row]) -> Row:
     ordered = [rows[k] for k in sorted(rows)]
+    headers = {}
+    if any("thinking_header" in r or "answer_header" in r for r in ordered):
+        headers = {name: [r[name] for r in ordered] for name in ("thinking_header", "answer_header")}
     return dict(text_ids=[code(r["text"].strip()) if r["text"].strip() else None for r in ordered],
                 run_ids=[r["run_id"] for r in ordered], group_ids=[r["request_id"] for r in ordered],
-                stops=[r["stopped"] for r in ordered], lengths=[r["tokens"] for r in ordered])
+                stops=[r["stopped"] for r in ordered], lengths=[r["tokens"] for r in ordered], **headers)
 
 
 def assess(plan: Row, table: Index, ratings: Row, cases: dict[str, Row]) -> list[Row]:

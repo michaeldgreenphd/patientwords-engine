@@ -261,6 +261,14 @@ def analyze(cases: Row, ratings: Row, focuses: dict[str, list[str]], qualified: 
         raw["blank"] += sum(not r["text"].strip() for r in part["rows"])
         raw["stopped"] += sum(r["stopped"] for r in part["rows"])
         raw["tokens"] += sum(r["tokens"] for r in part["rows"])
+        if mode == "think":
+            for r in part["rows"]:
+                if (type(r["thinking_header"]) is not bool or type(r["answer_header"]) is not bool
+                        or (r["text"] and not r["answer_header"])):
+                    raise ValueError("Invalid thinking response")
+                raw["thinking_header"] += r["thinking_header"]
+                raw["answer_header"] += r["answer_header"]
+                raw["thinking_then_visible"] += r["thinking_header"] and bool(r["text"].strip())
     return dict(groups=totals, selected=plan["selected"], draws=inventory, caps=plan["caps"], alignment=alignment,
                 distinct_trials=len(set(plan["affected"].values())), pairs=len(plan["affected"]),
                 harmless={t: len(g) for t, g in plan["harmless"].items()}), rows
