@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from . import DATA, REQUEST, Row, digest, encode, place, read
+from .depth import run as depth_run
 from .generate import ordinary, screen
 from .replies import advice
 from .request import runtime, validate
@@ -209,6 +210,8 @@ def main() -> int:
             advice(model, out, save)
         elif op == "copy":
             copy_run(model, out, save)
+        elif op == "depth":
+            depth_run(model, out, save)
         else:
             raise ValueError("Unexpected operation")
     except (Exception, KeyboardInterrupt) as error:
