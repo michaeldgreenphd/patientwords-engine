@@ -13,6 +13,7 @@ from . import DATA, REQUEST, Row, digest, encode, place, read
 from .generate import ordinary, screen
 from .replies import advice
 from .request import runtime, validate
+from .sweep import run as copy_run
 
 
 def reason(error: BaseException) -> str:
@@ -206,6 +207,8 @@ def main() -> int:
             screen(model, out, save)
         elif op == "advice":
             advice(model, out, save)
+        elif op == "copy":
+            copy_run(model, out, save)
         else:
             raise ValueError("Unexpected operation")
     except (Exception, KeyboardInterrupt) as error:

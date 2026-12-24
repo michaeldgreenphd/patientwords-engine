@@ -25,6 +25,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:33. [Screen 51509818632](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51509818632) pending behind the other thread's active neutral probe. Implemented whole-word scoring, uncertainty bounds, matched controls and source membership. Sixteen checks pass. Hosted data have ambulance → police in both call frames and hospital → hospital with the destination cue. Advice is unscored.
 - 04:36. Added the reply scheduler, exact one-turn template and checks that exclude the 27 question sets already booked upstream. Added 22 harmless household uses for a separate obstruction challenge before any repair. Eighteen offline checks, Ruff and actionlint pass.
 - 04:40. NDIF screen started at 04:36:59 after the other thread's probe completed. Fixed the internal copy grid and additional probability check for the space + ambulance tokenization. Array tests verified separate donor rows, symmetric indices, equal sizes and untouched positions. These tests use no model.
+- 04:41. Fixed 56 active-state settings on 12 non-health facts, four control donors or changes per setting, and tie-breaks before calibration. 42 matched batches planned. 22 checks passed. No factual or health repair result has been used to choose a site.
 
 ## Runner accounting
 
@@ -32,4 +33,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Implement calibration ranking and run it on the ordinary facts once the runner slot opens. Verify screen 51509818632.
+Collect the running screen. Run the protected fact sweep when both queues allow.

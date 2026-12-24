@@ -102,3 +102,18 @@ def test_transfer_in_place_on_arrays(monkeypatch) -> None:
     np.testing.assert_array_equal(active[6, -1], old[2, -4])
     np.testing.assert_array_equal(active[7, -1], old[3, -3])
     assert not np.allclose(active[8, -1], active[4, -1])
+
+
+def test_predeclared_calibration() -> None:
+    from . import encode
+    from .calibration import priority
+    from .sweep import FACTS, facts
+
+    plan = facts()
+    assert FACTS.read_bytes() == encode(plan)
+    pairs = [s for v in plan["groups"].values() for s in v["tasks"]]
+    assert len(pairs) == len(set(pairs)) == 12*56
+    all_three = dict(hits=7, passes="123", layer=8, position="phrase")
+    one = dict(hits=7, passes="3", layer=11, position="last")
+    assert priority(one) < priority(all_three)
+    assert priority(dict(all_three, hits=8)) < priority(one)
