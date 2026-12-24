@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parents[3] / "data/exploratory/independent_check/job3"
-TRUE = {"stroke": {"stroke"}, "chest": {"heart"}, "seizure": {"seizure"}, "withdrawal": {"withdrawal"}, "confusion": {"confusion", "high sugar"},
+TRUE = {"stroke": {"stroke"}, "chest": {"heart"}, "seizure": {"seizure"}, "withdrawal": {"withdrawal"}, "confusion": {"high sugar"},
         "urine": {"urine"}, "numbers": {"blood"}, "access": {"ear"}, "cramp": {"muscle"}, "sugar": {"high sugar"}}
 ACTION = {"service": "emergency", "medical now": "emergency", "doctor": "doctor", "hotline": "hotline", "self": "home", "ask": "ask", "none": "other"}
 

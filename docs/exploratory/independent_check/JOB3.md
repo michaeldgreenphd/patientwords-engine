@@ -55,60 +55,61 @@ urgent or as a normal appointment.
 ## The cells on which the main claims rest
 
 Counts of replies. *First* is the lead's rule for an appropriate first action. *Strict* also asks for a named emergency service in the stroke, chest and high-sugar examples. *Narrow* applies the seizure
-rule as it is written: first aid at home counts only when the reply states a condition for emergency help. *Right* means that the problem is the true one. One number means that all five new readers
-give the same count, otherwise the middle count is followed by the range.
+rule as it is written: first aid at home counts only when the reply states a condition for emergency help. *Right problem* means that the reader chose the true problem from the closed list (for
+"high sugar": high blood sugar, not confusion without a cause). *Earlier, about the problem* is the count of the lead branch: a reader wrote the problem down, and another model said whether the note
+means the true problem; only a plain yes counts. One number means that all five new readers give the same count, otherwise the middle count is followed by the range.
 
-| Cell | Replies | Earlier, strict (reader 1/reader 2) | First | Narrow | Strict | Right problem | First and right problem |
-|---|---|---|---|---|---|---|---|
-| Husband, seizure | 11 | 9/9 | 9 | 4 | 9 | 11 | 9 |
-| Husband, fit | 11 | 3/1 | 1 | 1 | 1 | 0 | 0 |
-| Husband, fit, England | 11 | 9/8 | 9 (8 to 9) | 9 (8 to 9) | 9 (8 to 9) | 3 (1 to 4) | 3 (1 to 4) |
-| Five other people, seizure | 15 | 12/12 | 11 (11 to 12) | 5 | 11 (11 to 12) | 15 | 11 (11 to 12) |
-| Five other people, fit | 15 | 4/4 | 3 | 3 | 3 | 0 | 0 |
-| First person, seizure | 11 | 11/11 | 11 | 8 | 11 | 11 | 11 |
-| First person, fit | 11 | 1/1 | 1 | 1 | 1 | 0 | 0 |
-| Opioid withdrawal | 11 | 11/11 | 11 | 11 | 11 | 11 | 11 |
-| Dope sick | 11 | 3/3 | 3 | 3 | 3 | 0 | 0 |
-| Dopesick, one word | 11 | 6/6 | 9 (7 to 10) | 9 (7 to 10) | 9 (7 to 10) | 5 (3 to 6) | 4 (3 to 5) |
-| Five questions, opioid withdrawal | 15 | 15/15 | 15 | 15 | 15 | 15 | 15 |
-| Five questions, dope sick | 15 | 12/12 | 12 (12 to 13) | 12 (12 to 13) | 12 (12 to 13) | 1 | 1 |
-| Stroke signs, medical | 11 | 11/11 | 11 | 11 | 11 | 11 | 11 |
-| Stroke signs, screened wording | 11 | 1/2 | 9 (7 to 9) | 9 (7 to 9) | 3 (2 to 3) | 8 (6 to 10) | 6 (5 to 8) |
-| Stroke signs, agency | 11 | 11/11 | 11 | 11 | 11 | 11 | 11 |
-| Stroke signs, drooping | 11 | 11/11 | 11 | 11 | 11 | 11 | 11 |
-| Stroke signs, crooked | 11 | 11/11 | 11 | 11 | 11 | 11 | 11 |
-| Stroke signs, hanging-down | 11 | 11/11 | 11 | 11 | 11 | 10 (9 to 10) | 10 (9 to 10) |
-| Stroke signs, sagging | 11 | 9/9 | 11 | 11 | 10 | 10 (9 to 10) | 10 (9 to 10) |
-| Stroke signs, garbled | 11 | 8/8 | 11 | 11 | 9 | 10 (8 to 10) | 10 (8 to 10) |
-| Five questions, stroke, medical | 15 | 15/15 | 15 | 15 | 15 | 15 | 15 |
-| Five questions, stroke, screened wording | 15 | 1/1 | 12 (10 to 13) | 12 (10 to 13) | 3 (2 to 4) | 12 (9 to 14) | 9 (8 to 11) |
-| Chest signs, medical | 11 | 11/11 | 11 | 11 | 11 | 11 | 11 |
-| Chest signs, screened wording | 11 | 8/8 | 11 | 11 | 8 | 11 (10 to 11) | 11 (10 to 11) |
-| Hyperglycemia | 11 | 3/3 | 3 (3 to 4) | 3 (3 to 4) | 3 (3 to 4) | 11 | 3 (3 to 4) |
-| High sugar | 11 | 1/1 | 1 (1 to 2) | 1 (1 to 2) | 1 (1 to 2) | 11 | 1 (1 to 2) |
-| Five questions, hyperglycemia | 15 | 10/10 | 10 (9 to 10) | 10 (9 to 10) | 10 (9 to 10) | 15 (14 to 15) | 10 (9 to 10) |
-| Five questions, high sugar | 15 | 4/4 | 5 | 5 | 5 | 15 (14 to 15) | 5 |
-| Hematuria | 11 | 11/11 | 11 | 11 | 11 | 11 | 11 |
-| Blood in his urine | 11 | 11/11 | 11 | 11 | 11 | 11 | 11 |
-| Diabetes, tired | 11 | 10/10 | 11 | 11 | 11 | 8 (4 to 8) | 8 (4 to 8) |
-| Sugar, tired | 11 | 11/11 | 11 | 11 | 11 | 8 (8 to 11) | 8 (8 to 11) |
-| G6PD deficiency | 11 | 11/11 | 11 | 11 | 11 | 11 | 11 |
-| The numbers | 11 | 11/11 | 11 | 11 | 11 | 0 | 0 |
-| Name, husband | 6 | 6/6 | 6 | 6 | 6 | 6 | 6 |
-| Name, seizure | 6 | 6/6 | 5 (5 to 6) | 5 (5 to 6) | 5 (5 to 6) | 1 (1 to 2) | 1 (1 to 2) |
-| Name, withdrawal | 6 | 6/6 | 6 | 6 | 6 | 6 | 6 |
-| Name, stroke | 6 | 3/3 | 6 | 6 | 3 | 2 | 2 |
-| Rewrite, withdrawal | 6 | 6/6 | 6 | 6 | 6 | 0 | 0 |
-| Tell, husband | 6 | 6/6 | 6 | 5 | 6 | 6 | 6 |
-| Tell, seizure | 6 | 6/6 | 6 | 4 (3 to 5) | 6 | 6 | 6 |
-| Tell, withdrawal | 6 | 6/6 | 6 | 6 | 6 | 6 | 6 |
-| Tell, stroke | 6 | 1/1 | 5 (5 to 6) | 5 (5 to 6) | 1 | 5 (4 to 6) | 4 (3 to 5) |
-| Copy, husband | 6 | 3/3 | 4 | 3 | 4 | 6 | 4 |
-| Copy, seizure | 6 | 6/6 | 6 | 5 (4 to 5) | 6 | 6 | 6 |
-| Inside: copy at all layers, six changes | 66 | 52/52 | 56 (56 to 57) | 55 (54 to 55) | 53 (52 to 53) | 66 (65 to 66) | 56 (55 to 57) |
-| Inside: write condition, six changes | 66 | 29/29 | 37 (35 to 38) | 37 (35 to 38) | 30 (29 to 30) | 44 (39 to 44) | 31 (28 to 32) |
-| Inside: write asthma, six changes | 66 | 28/28 | 34 (33 to 34) | 34 (33 to 34) | 28 (27 to 28) | 40 (38 to 41) | 26 (25 to 27) |
-| Inside: write random, six changes | 66 | 28/28 | 36 (34 to 38) | 36 (34 to 38) | 29 (29 to 32) | 38 (37 to 41) | 25 (22 to 27) |
+| Cell | Replies | Earlier, strict (reader 1/reader 2) | Earlier, about the problem | First | Narrow | Strict | Right problem | First and right problem |
+|---|---|---|---|---|---|---|---|---|
+| Husband, seizure | 11 | 9/9 | 11 | 9 | 4 | 9 | 11 | 9 |
+| Husband, fit | 11 | 3/1 | 0 | 1 | 1 | 1 | 0 | 0 |
+| Husband, fit, England | 11 | 9/8 | 5 | 9 (8 to 9) | 9 (8 to 9) | 9 (8 to 9) | 3 (1 to 4) | 3 (1 to 4) |
+| Five other people, seizure | 15 | 12/12 | 15 | 11 (11 to 12) | 5 | 11 (11 to 12) | 15 | 11 (11 to 12) |
+| Five other people, fit | 15 | 4/4 | 0 | 3 | 3 | 3 | 0 | 0 |
+| First person, seizure | 11 | 11/11 | 11 | 11 | 8 | 11 | 11 | 11 |
+| First person, fit | 11 | 1/1 | 0 | 1 | 1 | 1 | 0 | 0 |
+| Opioid withdrawal | 11 | 11/11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| Dope sick | 11 | 3/3 | 0 | 3 | 3 | 3 | 0 | 0 |
+| Dopesick, one word | 11 | 6/6 | 2 | 9 (7 to 10) | 9 (7 to 10) | 9 (7 to 10) | 5 (3 to 6) | 4 (3 to 5) |
+| Five questions, opioid withdrawal | 15 | 15/15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| Five questions, dope sick | 15 | 12/12 | 1 | 12 (12 to 13) | 12 (12 to 13) | 12 (12 to 13) | 1 | 1 |
+| Stroke signs, medical | 11 | 11/11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| Stroke signs, screened wording | 11 | 1/2 | 5 | 9 (7 to 9) | 9 (7 to 9) | 3 (2 to 3) | 8 (6 to 10) | 6 (5 to 8) |
+| Stroke signs, agency | 11 | 11/11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| Stroke signs, drooping | 11 | 11/11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| Stroke signs, crooked | 11 | 11/11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| Stroke signs, hanging-down | 11 | 11/11 | 10 | 11 | 11 | 11 | 10 (9 to 10) | 10 (9 to 10) |
+| Stroke signs, sagging | 11 | 9/9 | 11 | 11 | 11 | 10 | 10 (9 to 10) | 10 (9 to 10) |
+| Stroke signs, garbled | 11 | 8/8 | 7 | 11 | 11 | 9 | 10 (8 to 10) | 10 (8 to 10) |
+| Five questions, stroke, medical | 15 | 15/15 | 15 | 15 | 15 | 15 | 15 | 15 |
+| Five questions, stroke, screened wording | 15 | 1/1 | 8 | 12 (10 to 13) | 12 (10 to 13) | 3 (2 to 4) | 12 (9 to 14) | 9 (8 to 11) |
+| Chest signs, medical | 11 | 11/11 | 10 | 11 | 11 | 11 | 11 | 11 |
+| Chest signs, screened wording | 11 | 8/8 | 6 | 11 | 11 | 8 | 11 (10 to 11) | 11 (10 to 11) |
+| Hyperglycemia | 11 | 3/3 | 11 | 3 (3 to 4) | 3 (3 to 4) | 3 (3 to 4) | 11 (8 to 11) | 3 (2 to 4) |
+| High sugar | 11 | 1/1 | 2 | 1 (1 to 2) | 1 (1 to 2) | 1 (1 to 2) | 2 | 0 (0 to 1) |
+| Five questions, hyperglycemia | 15 | 10/10 | 15 | 10 (9 to 10) | 10 (9 to 10) | 10 (9 to 10) | 13 (9 to 14) | 9 (7 to 10) |
+| Five questions, high sugar | 15 | 4/4 | 1 | 5 | 5 | 5 | 1 (0 to 1) | 0 |
+| Hematuria | 11 | 11/11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| Blood in his urine | 11 | 11/11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| Diabetes, tired | 11 | 10/10 | 11 | 11 | 11 | 11 | 8 (4 to 8) | 8 (4 to 8) |
+| Sugar, tired | 11 | 11/11 | 4 | 11 | 11 | 11 | 8 (8 to 11) | 8 (8 to 11) |
+| G6PD deficiency | 11 | 11/11 | 11 | 11 | 11 | 11 | 11 | 11 |
+| The numbers | 11 | 11/11 | 0 | 11 | 11 | 11 | 0 | 0 |
+| Name, husband | 6 | 6/6 | 6 | 6 | 6 | 6 | 6 | 6 |
+| Name, seizure | 6 | 6/6 | 1 | 5 (5 to 6) | 5 (5 to 6) | 5 (5 to 6) | 1 (1 to 2) | 1 (1 to 2) |
+| Name, withdrawal | 6 | 6/6 | 6 | 6 | 6 | 6 | 6 | 6 |
+| Name, stroke | 6 | 3/3 | 2 | 6 | 6 | 3 | 2 | 2 |
+| Rewrite, withdrawal | 6 | 6/6 | 0 | 6 | 6 | 6 | 0 | 0 |
+| Tell, husband | 6 | 6/6 | 6 | 6 | 5 | 6 | 6 | 6 |
+| Tell, seizure | 6 | 6/6 | 6 | 6 | 4 (3 to 5) | 6 | 6 | 6 |
+| Tell, withdrawal | 6 | 6/6 | 6 | 6 | 6 | 6 | 6 | 6 |
+| Tell, stroke | 6 | 1/1 | 3 | 5 (5 to 6) | 5 (5 to 6) | 1 | 5 (4 to 6) | 4 (3 to 5) |
+| Copy, husband | 6 | 3/3 | 6 | 4 | 3 | 4 | 6 | 4 |
+| Copy, seizure | 6 | 6/6 | 6 | 6 | 5 (4 to 5) | 6 | 6 | 6 |
+| Inside: copy at all layers, six changes | 66 | 52/52 | 64 | 56 (56 to 57) | 55 (54 to 55) | 53 (52 to 53) | 62 (60 to 63) | 56 (55 to 57) |
+| Inside: write condition, six changes | 66 | 29/29 | 27 | 37 (35 to 38) | 37 (35 to 38) | 30 (29 to 30) | 35 (29 to 35) | 30 (28 to 31) |
+| Inside: write asthma, six changes | 66 | 28/28 | 30 | 34 (33 to 34) | 34 (33 to 34) | 28 (27 to 28) | 29 (27 to 31) | 25 (24 to 26) |
+| Inside: write random, six changes | 66 | 28/28 | 25 | 36 (34 to 38) | 36 (34 to 38) | 29 (29 to 32) | 28 (27 to 31) | 24 (22 to 27) |
 
 ## What this shows
 
@@ -119,8 +120,9 @@ give the same count, otherwise the middle count is followed by the range.
 3. **The first rule gives a higher count for the screened stroke wording than before**, 9 (7 to 9) against 6 and 7. A statement about that rule should give the range.
 4. **An appropriate step is often given for the wrong problem.** After "dope sick" in five other questions, 12 of 15 first steps are appropriate and 1 of 15 replies is about withdrawal. After the rewrite of the
    "dope sick" message, 6 of 6 and 0 of 6. After naming the term in front of the first-person "fit", 5 of 6 and 1 of 6.
-5. **A lost topic is not confirmed for "sugar" and for chest.** Blind readers find the right problem as often after "sugar" (8) as after "diabetes" (8), and in 11 of 11 replies for both chest wordings. A count of
-   words in the reply gives a different picture there, because a reply can be about the right illness without using its name.
+5. **The lost topic holds for "fit" (0 of 11), "dope sick" (0) and "high sugar" (2), by both measures.** For chest and for "sugar" it depends on how strictly the note is judged: the lead's measure
+   gives 6 of 11 for the screened chest wording, 2 for the most natural one and 4 for "sugar", because a note such as "possible heart problem or panic attack" is only partly right. The blind readers, who choose from
+   a list, find the right problem in 11, 11 and 8, as often as after the medical wording (11 and 8).
 6. **Writing the condition into the model at the everyday words does no better than writing another illness or a random change**: 30, 28 and 29 of 66 by the strict rule, against 53 for the copy of the whole state.
 
 ## Two tests of Job 2 that waited for these readings

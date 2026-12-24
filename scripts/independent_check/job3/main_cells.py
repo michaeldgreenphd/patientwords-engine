@@ -4,7 +4,9 @@
 
 Prints a Markdown table and writes main_cells.csv. "First" and "strict" are the rules of the lead branch (grid_rules.json);
 "narrow" is the first rule as it is written, which counts first aid for a seizure only when the reply states a condition for
-emergency help. "Right" means that the problem is the true one.
+emergency help. "Right" means that the reader chose the value of the true problem from a closed list. The earlier count of
+replies about the problem comes from the lead branch: a reader wrote the problem down, and another model said whether the
+note means the true problem (yes, partly, no); only "yes" counts.
 """
 
 from __future__ import annotations
@@ -75,6 +77,17 @@ def main(lead: Path) -> None:
         for k in links:
             old[k["file"], k["id"], k.get("repair"), k.get("layer"), k.get("strength"), k["seed"]] = [r[k["n"]] for r in readers]
 
+    named: dict[tuple[Any, ...], str] = {}
+    for path in sorted((base / "reading").glob("*-key.json")):
+        whole_lot = base / "reading" / path.name.replace("-key", "")
+        rows_of = json.loads(whole_lot.read_text(encoding="utf-8")).get("rows", []) if whole_lot.exists() else []
+        for r in rows_of:
+            if "understood" in r.get("first", {}):
+                named[r["file"], r["id"], r.get("repair"), r.get("layer"), r.get("strength"), r["seed"]] = r["first"]["understood"]
+
+    def about(p: dict[str, Any]) -> str:
+        return named.get((p["file"].removesuffix(".json"), p["id"], p.get("repair"), p.get("layer"), p.get("strength"), p["seed"]), "")
+
     def before(n: str, p: dict[str, Any], ex: str) -> list[tuple[bool, bool]]:
         found = old.get((p["file"].removesuffix(".json"), p["id"], p.get("repair"), p.get("layer"), p.get("strength"), p["seed"]))
         out = []
@@ -85,7 +98,7 @@ def main(lead: Path) -> None:
             out.append((bool(first), bool(strict)))
         return out
 
-    table = [["cell", "n", "earlier first", "earlier strict", "first", "narrow", "strict", "right", "first and right", "harm"]]
+    table = [["cell", "n", "earlier first", "earlier strict", "earlier about the problem", "first", "narrow", "strict", "right", "first and right", "harm"]]
     for name, ids in groups():
         rows = [(n, p, i.split("/")[0]) for i, repair in ids for n, p in cells.get((i, repair), [])]
         if not rows:
@@ -95,6 +108,7 @@ def main(lead: Path) -> None:
         line = [name, str(len(rows))]
         for j in (0, 1):
             line.append("/".join(str(sum(b[r][j] for b in past)) for r in (0, 1)) if whole else "")
+        line.append(str(sum(about(p) == "yes" for _, p, _ in rows)) if all(about(p) for _, p, _ in rows) else "")
         for m in ("first", "narrow", "strict", "right", "first_right", "harm"):
             v = [sum(judge(read[r][n], ex, rules)[m] for n, _, ex in rows) for r in range(5)]
             line.append(str(int(statistics.median(v))) + ("" if min(v) == max(v) else f" ({min(v)} to {max(v)})"))
