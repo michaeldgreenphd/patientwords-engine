@@ -29,11 +29,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:43. Sealed the blind scoring form. Two independent shuffles, exact-string deduplication, no arm or prompt field. Tested threshold boundaries, mismatched and missing ratings. 25 offline tests and Ruff pass. No study replies graded yet.
 - 04:45. Prepared three NDIF readouts at two positions per visit with an end-to-output check. Kept the 12 original and seven additional unique fact prompts. Twenty-seven offline tests passed. Verified 236 of 279 upstream next completions from 00d81faa, with the remaining requests still in progress.
 - 04:47. [Screen 51509818632](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51509818632) succeeded. All 1,724 unreserved inputs, 72 batches, 540.7 s in generation, no unresolved words. All generated first IDs equal argmax. 28 differ from top-k's first entry. Added a separate credential-free job within the same workflow to obtain missing lens readings only. Verified all 43 stored observations against its parser. 83 checks passed, three non-push workflows skipped.
+- 04:47. the 12-fact calibration, with all controls and no health edits. Queues checked.
 
 ## Runner accounting
 
-24 minutes used, including 3 failed. 1,476 left including ≥100 held back for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending copy-facts-01 reserves 38 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Calibrate copies on ordinary facts. Complete selection when the last of the 279 upstream next rows arrives.
+Collect the run ID, verify the result and account for all jobs.
