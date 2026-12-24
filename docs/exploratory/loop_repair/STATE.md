@@ -165,6 +165,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 16:09. [Serial advice 51606979458](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51606979458) saved 640 replies from ten serial batches and returned sandbox_refusal (RemoteError) on the next, at sample 10 for 64 questions. No retries. Stop the NDIF screen-reply operation. No specific cause or tier was retained. Both readers have round 8. 4,358/6,534 responses in hand. None blank or cut short in this run.
 - 16:13. Froze the [last 2,176 assignments](INVENTORY.md) against every saved draw. Removed unedited NDIF screen generation from the workflow. Single public requests only, without credentials. Confirmed the upstream branch merged as [221](https://github.com/michaeldgreenphd/patientwords-engine/pull/221) at the previously checked f86472f45. 130 offline tests passed, one optional skip.
 - 16:14. the next 768 reserved screen draws through public Neuronpedia with no credentials. No shared job waiting at submission.
+- 16:14. Blind round 8 verified both shuffles of 640 distinct replies. Cumulative agreement on 4356 different replies was 4282 for immediate referral, 4240 for first action and 4144 for meaning. Ten draws arrived for each of 64 new questions. No new complete comparisons. Still 17 of 153, 15 of 144 wording losses and 12 of 137 after restrictions.
 
 ## Runner accounting
 
@@ -172,4 +173,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Check public 51622511823. Recover its individual checkpoints and send only new replies for blind scoring.
