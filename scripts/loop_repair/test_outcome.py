@@ -3,7 +3,7 @@
 import pytest
 
 from .bank import code
-from .outcome import ARMS, alarm, decision, steps, totals
+from .outcome import ARMS, alarm, decision, steps, totals, uncertainty
 
 
 def ratings() -> dict:
@@ -32,6 +32,19 @@ def test_missing_cannot_restore() -> None:
     del rows[10]
     with pytest.raises(ValueError):
         steps(rows, ratings(), "urgent")
+
+
+def test_bounds_keep_unfinished_replies_in_the_denominator() -> None:
+    rows = {i: {"text": "y" if i < 8 else "n", "stopped": i != 7} for i in range(11)}
+    affected = steps(rows, ratings(), "urgent")
+    assert affected["restored"] and affected["restoration_possible"] and not affected["restoration_certain"]
+    assert affected["readers"]["A"]["prompt_care"] == 8
+    assert affected["readers"]["A"]["urgent_if_unfinished_unknown"] == [7, 8]
+    cases = [dict(affected, affected=True, pairs=["a", "b"], expression="t")]
+    good = dict(affected=False, expression="t", new=True, alarm_observed=True)
+    cases += [good, dict(good, new=None, alarm_observed=False), dict(good, new=False)]
+    assert uncertainty(cases, {"a", "b"}, False) == dict(recovered=[0, 2], broken=[0, 0], new_alarms=[1, 2])
+    assert uncertainty(cases, {"a", "b"}, True)["recovered"] == [0, 1]
 
 
 def test_denominators_and_false_alarm_cap() -> None:

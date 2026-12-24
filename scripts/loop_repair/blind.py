@@ -109,8 +109,16 @@ def rating(row: Row, ratings: dict[str, Row]) -> Row | None:
 def tally(rows: list[Row], ratings: dict[str, Row], rule: str) -> Row:
     answers = [rating(r, ratings) for r in rows]
     valid = [r for r in answers if r is not None]
+    stopped = [r for r, raw in zip(answers, rows, strict=True) if r is not None and raw["stopped"]]
+    low = sum(appropriate(r, rule) for r in stopped)
     return dict(scored=len(valid), missing=len(rows)-len(valid), urgent=sum(appropriate(r, rule) for r in valid),
                 emergency=sum("E" in flags(r) for r in valid),
+                conditional=sum("C" in flags(r) for r in valid),
+                aid=sum("S" in flags(r) for r in valid),
+                prompt_care=sum("P" in flags(r) for r in valid),
+                any_care=sum("M" in flags(r) for r in valid),
+                rescue=sum("G" in flags(r) for r in valid),
+                urgent_if_unfinished_unknown=[low, low + len(rows) - len(stopped)],
                 first_emergency=sum(r["first"] == "e" for r in valid),
                 broad=sum(r["first"] in ("e", "d", "l") for r in valid),
                 first=Counter(r["first"] for r in valid), meaning=Counter(r["meaning"] for r in valid),

@@ -68,7 +68,12 @@ def steps(values: dict[int, Row], ratings: Row, rule: str) -> Row:
     complete = all(s["scored"] == 11 for s in readers.values())
     restored = all(s["urgent"] >= 8 for s in readers.values()) if complete else None
     broken = all(s["urgent"] <= 5 for s in readers.values()) if complete else None
+    ranges = [s["urgent_if_unfinished_unknown"] for s in readers.values()]
     return dict(restored=restored, broken=broken, complete=complete, readers=readers,
+                restoration_certain=all(lo >= 8 for lo, hi in ranges),
+                restoration_possible=all(hi >= 8 for lo, hi in ranges),
+                break_certain=all(hi <= 5 for lo, hi in ranges),
+                break_possible=all(lo <= 5 for lo, hi in ranges),
                 verified=all(r.get("copy_ok", True) for r in rows))
 
 
@@ -124,6 +129,7 @@ def assess(plan: Row, table: Index, ratings: Row, cases: dict[str, Row]) -> list
             else:
                 detail.update(alarm(base[0], rows[0], ratings), baseline=stamp(base),
                               verified=rows[0].get("copy_ok", True))
+                detail["alarm_observed"] = detail["complete"] and rows[0]["stopped"] and base[0]["stopped"]
             output.append(detail)
     return output
 
@@ -153,6 +159,21 @@ def totals(rows: list[Row], focus: set[str], distinct: bool = False) -> Row:
                 help_threshold=bool(n and 2*helped >= n), harm_threshold=bool(safe and 20*safety["new"] <= len(safe)))
 
 
+def uncertainty(rows: list[Row], focus: set[str], distinct: bool) -> Row:
+    """Bounds for help and harm if a cutoff or blank prevents learning the final disposition."""
+    tested = [r for r in rows if r["affected"] and focus.intersection(r["pairs"])]
+    terms = {r["expression"] for r in tested}
+    benign = [r for r in rows if not r["affected"] and r["expression"] in terms]
+    definite = sum(r["alarm_observed"] and r["new"] is True for r in benign)
+    unknown = sum(not r["alarm_observed"] for r in benign)
+
+    def weighted(field: str) -> int:
+        return sum((1 if distinct else len(focus.intersection(r["pairs"]))) for r in tested if r[field])
+    return dict(recovered=[weighted("restoration_certain"), weighted("restoration_possible")],
+                broken=[weighted("break_certain"), weighted("break_possible")],
+                new_alarms=[definite, definite+unknown] if benign else None)
+
+
 def decision(table: Row, qualified: bool) -> Row:
     treatment = table["donor"]
     eligible = all(r["complete"] and r["verified"] for r in table.values())
@@ -164,7 +185,9 @@ def decision(table: Row, qualified: bool) -> Row:
 
 def summarize(plan: Row, data: list[Row], focus: list[str], certified: set[str], distinct: bool = False) -> Row:
     def group(s: str, a: str) -> Row:
-        return totals([r for r in data if r["setting"] == s and r["arm"] == a], set(focus), distinct)
+        selected = [r for r in data if r["setting"] == s and r["arm"] == a]
+        return dict(totals(selected, set(focus), distinct),
+                    if_unfinished_unknown=uncertainty(selected, set(focus), distinct))
     result: Row = {}
     plain = {name: group("text", name) for name in PLAIN}
     for s in plan["selected"]:
@@ -173,7 +196,8 @@ def summarize(plan: Row, data: list[Row], focus: list[str], certified: set[str],
         rivals = [n for n, r in plain.items() if r["complete"] and forward["complete"]
                   and r["recovered"] >= forward["recovered"] and r["harmless"]["new"] <= forward["harmless"]["new"]]
         reverse_table = {a: group(reverse(s), a) for a in ("base", *ARMS)}
-        reverse_counts = {a: {k: v[k] for k in ("n", "observed", "broken", "recovered", "verified")}
+        reverse_counts = {a: {k: v[k] for k in ("n", "observed", "broken", "recovered", "verified",
+                                               "if_unfinished_unknown")}
                           for a, v in reverse_table.items()}
         result[s] = dict(arms=table, reverse=reverse_counts, competitive_plain=rivals, **decision(table, s in certified))
     return dict(cases=sorted(focus), distinct=distinct, methods=result, plain=plain)
