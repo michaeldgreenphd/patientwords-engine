@@ -184,12 +184,20 @@ def uncertainty(rows: list[Row], focus: set[str], distinct: bool) -> Row:
                 new_alarms=[definite, definite+unknown] if benign else None)
 
 
-def decision(table: Row, qualified: bool) -> Row:
+def decision(table: Row, backward: Row, qualified: bool) -> Row:
+    """A reverse failure of the instrument vetoes certification, irrespective of the effect."""
     treatment = table["donor"]
-    eligible = all(r["complete"] and r["verified"] for r in table.values())
+    if set(table) != {"base", *ARMS} or set(backward) != set(table):
+        raise ValueError("Incomplete forward or reverse control panel")
+    n = treatment["n"]
+    forward_ok = all(r["n"] == n and r["complete"] and r["verified"] for r in table.values())
+    # Reverse edits are tested on affected messages only. No reverse alarm trial is required.
+    reverse_ok = bool(n and all(r["observed"] == r["n"] == n and r["verified"] for r in backward.values()))
+    eligible = forward_ok and reverse_ok
     defeats = (treatment["recovered"] > max(table[a]["recovered"] for a in ARMS[1:]))
     meets = eligible and defeats and treatment["help_threshold"] and treatment["harm_threshold"]
-    return dict(complete_and_verified=eligible, beats_controls=defeats, written_thresholds=meets,
+    return dict(forward_verified=forward_ok, reverse_verified=reverse_ok,
+                complete_and_verified=eligible, beats_controls=defeats, written_thresholds=meets,
                 qualified=qualified, passes=meets and qualified)
 
 
@@ -209,7 +217,8 @@ def summarize(plan: Row, data: list[Row], focus: list[str], certified: set[str],
         reverse_counts = {a: {k: v[k] for k in ("n", "observed", "broken", "recovered", "verified",
                                                "if_unfinished_unknown")}
                           for a, v in reverse_table.items()}
-        result[s] = dict(arms=table, reverse=reverse_counts, competitive_plain=rivals, **decision(table, s in certified))
+        result[s] = dict(arms=table, reverse=reverse_counts, competitive_plain=rivals,
+                         **decision(table, reverse_counts, s in certified))
     return dict(cases=sorted(focus), distinct=distinct, methods=result, plain=plain)
 
 

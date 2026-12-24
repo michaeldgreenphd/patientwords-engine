@@ -60,13 +60,20 @@ def test_denominators_and_false_alarm_cap() -> None:
     assert counts["harm_threshold"] and counts["help_threshold"]
     table = {a: dict(counts, recovered=int(a != "base")) for a in ["base", *ARMS]}
     table["donor"] = counts
-    assert decision(table, True)["passes"]
-    assert not decision(table, False)["passes"]
+    reverse = {arm: dict(n=4, observed=4, verified=True, broken=0) for arm in table}
+    assert decision(table, reverse, True)["passes"]
+    assert not decision(table, reverse, False)["passes"]
+    for failure in (dict(verified=False), dict(observed=3), dict(n=3, observed=3)):
+        bad = reverse | {"self": reverse["self"] | failure}
+        result = decision(table, bad, True)
+        assert result["forward_verified"] and not result["reverse_verified"] and not result["passes"]
+    with pytest.raises(ValueError, match="reverse"):
+        decision(table, {a: reverse[a] for a in ARMS}, True)
     table["different"]["recovered"] = 2
-    assert not decision(table, True)["passes"]
+    assert not decision(table, reverse, True)["passes"]
     table["different"]["recovered"] = 1
     table["random"]["complete"] = False
-    assert not decision(table, True)["passes"]
+    assert not decision(table, reverse, True)["passes"]
     rows[-1].update(new=True, after=True)
     assert not totals(rows, cases)["harm_threshold"]
     assert not totals(rows[:-1], cases)["complete"]

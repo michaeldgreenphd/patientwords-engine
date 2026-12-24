@@ -179,6 +179,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 19:32. [Public replies 51622511823](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51622511823) completed after 199 minutes charged. Checked 768 of 768 replies, all visible and stopped. Total 5,126 of 6,534. Both readers have separate shuffles of the 766 unseen texts in round 9.
 - 19:33. the next 704 reserved screen draws through public Neuronpedia with no credentials. No shared job waiting at submission.
 - 19:33. [Public replies 51653629052](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51653629052) passed the guard at 19:33:15 and skipped NDIF. 704 draws. Peer 51648433607 in progress, no job waiting at submission. Verified 23 completed runs against Git.
+- 19:34. Tightened [verification](REPAIR.md) before any health copy. Preserve the forward recovery totals, require a complete reverse control panel including self as well. This enforces the original veto for failed controls. Tests cover a failed reverse self, missing data and unequal denominators. 140 checks passed plus one optional skip. At 5,126 replies, 466 complete questions and 260 complete comparisons await final grading.
 
 ## Runner accounting
 
@@ -186,4 +187,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect blind round 9 and check all returned draw numbers. Verify the public checkpoint and archive before the last group.
+Verify the ninth blind reading round. Public job 51653629052 started at 19:33:18.
