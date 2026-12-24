@@ -146,6 +146,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 11:33. Rehearsed all 420 clinical settings on integer inputs and a tiny random network, also testing the two-piece continuation. Kept all matched groups intact at up to 24 settings per call. The first rehearsal identified an overstrong expectation at the final layer. Fixed the [test](BOUNDARY.md) to check the copied position there, and both positions at the bank. 120 tests passed, one optional skip. The optional structural test passed separately.
 - 11:34. Paired the random-control permutation across both forms of the call cue before any clinical intervention. Preserved separate request IDs and separate nonrandom agreement. Recomputed all 159 ordinary seeds exactly. 120 offline checks passed, one optional skip. Upstream f86472f45 corrects prose only, with no new readings.
 - 11:36. Added a [within-question check](DATA.md) of whether a different emergency recovers the very same messages as the intended source. Also count unique successes against all controls and the unedited repeat, in both directions. No change to the pooled rule. 121 tests passed, one optional skip.
+- 11:37. Blind round 5 verified both shuffles of 1236 distinct replies. Cumulative agreement on 2308 different replies was 2257 for immediate referral, 2244 for first action and 2182 for meaning. Interim 9/69 comparisons meet both readers’ rule, eight distinct question pairs. Seven are in the restricted set, six distinct. The two other losses use disputed water wording. All nine remain under arbitrary outcomes on the reassigned draws. Verified 74 prewritten safe prompts for the current terms. The England question set is incomplete.
 
 ## Runner accounting
 
@@ -153,4 +154,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the fifth blind round and prepare the controls for any additional cases.
+Collect serial advice 51575590786 and finish the remaining 384 questions before freezing the cases.
