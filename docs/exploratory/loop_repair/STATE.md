@@ -184,11 +184,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 19:38. Fixed [neck controls](ENDPOINTS.md) with the same medical endpoint as the earlier description and 20 new safe messages. 477 unique harmless inputs available across 23 groups. Preliminary check on 23 numerical losses gave 22 written trials, 78 lens inputs including nine complete and five partial repeats, 135 short-copy groups. 140 checks passed plus one optional skip.
 - 19:40. Checked [message boundaries](DATA.md) against the pinned template and added indicators for thinking, direct answers and missing visible answers to the planned rival. Tests cover a text marker inside an unfinished thinking section. No earlier text was reprocessed. 141 checks passed and one optional test skipped.
 - 22:35. [Public replies 51653629052](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51653629052) completed. Charged 182 minutes, 704/704 returned, all visible and stopped, 5,830 of 6,534. Round 10 has 701 unseen texts in two separate shuffles.
+- 22:35. the next 704 reserved screen draws through public Neuronpedia with no credentials. No shared job waiting at submission.
 
 ## Runner accounting
 
-775 charged, including 147 in 11 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending public-advice-04 reserves 199 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Launch the last 704 public draws after checking the queue and verify the next two sets of ratings.
+Collect the run ID, verify the result and account for all jobs.
