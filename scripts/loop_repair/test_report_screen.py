@@ -89,6 +89,24 @@ def test_provider_label_is_independent_of_first_word_source() -> None:
         providers(["a", "b"], raw | {"a/1": raw["b/1"]})
 
 
+def test_match_quality_keeps_cross_family_controls_and_missing_scores() -> None:
+    import pytest
+
+    from .report_screen import match_quality
+
+    for plan, expected in ((read(SLATE), [111, 14, 36, 26]), (read(EXTRA), [100, 9, 34, 19])):
+        values = {k: dict(meets=None) for k in plan["pairs"]}
+        first = plan["matches"][0]
+        values[first["changed"]]["meets"] = False
+        values[first["control"]]["meets"] = True
+        table = match_quality(plan, values)
+        assert [row["matches"] for row in table["by_match"].values()] == expected
+        assert table["unknown"] == sum(expected)-1 and table["unchanged_only"] == 1
+        first["same_family"] = None
+        with pytest.raises(ValueError, match="partition"):
+            match_quality(plan, values)
+
+
 def test_only_two_hosted_draws_are_uncertain_in_mixed_question_check() -> None:
     import pytest
 

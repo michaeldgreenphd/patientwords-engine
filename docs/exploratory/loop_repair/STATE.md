@@ -175,6 +175,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 16:36. Fixed a [budget rule](REPAIR.md) for the secondary uncalibrated written comparison. On the 21-frame planning example, 282 estimated minutes for the primary, 355 including the secondary. Keep all next-word settings under either outcome. Verified the spend boundary and invariance to trial results. 137 tests passed plus one optional skip.
 - 16:39. Fixed [pass and reverse checks](DATA.md) before any health copy. Flag windows crossing phase boundaries. Test the smaller advantage over the other emergency and all controls in paired directions. Checked ties, missing reverse observations, changed seeds, failed self, norm and timing checks. 138 checks passed with one optional skip.
 - 16:41. Added a [repeat of both thresholds](DATA.md) on contemporaneous unedited trial rows. Retain every case in the decision. Separately count the same-case returns and reverse losses on those that recur. Tests cover different denominators, incomplete replies and an untreated recovery. 139 checks passed, one optional skip.
+- 16:44. Checked [control matches](SCOPE.md) without changing assignments. Of 187 original and 162 restricted matches, 111 and 100 share both symptom family and cue. Preserve totals within and across the four match categories, including missing grades. 140 tests passed, one optional skip. Ruff and actionlint passed.
 
 ## Runner accounting
 
@@ -182,4 +183,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Check 51622511823 and account for the full public prefix. Verify service interruptions remain visible and fail closed.
+Verify the next public checkpoint from 51622511823. Grade new replies independently, record the charge, then collect what remains.

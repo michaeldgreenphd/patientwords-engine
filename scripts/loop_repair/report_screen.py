@@ -134,6 +134,20 @@ def matched(design: Row, data: Row) -> Row:
     return dict(matches=len(design["matches"]), **counts)
 
 
+def match_quality(design: Row, data: Row) -> Row:
+    """Break out the actual matches without replacing or reassigning any controls."""
+    groups = {}
+    for family in (True, False):
+        for cue in (True, False):
+            name = ("same" if family else "other") + "_family_" + ("same" if cue else "other") + "_cue"
+            group = [m for m in design["matches"] if m["same_family"] is family and m["same_cue"] is cue]
+            groups[name] = matched(dict(matches=group), data)
+    total = matched(design, data)
+    if any(sum(r[k] for r in groups.values()) != n for k, n in total.items()):
+        raise ValueError("Incomplete match-quality partition")
+    return dict(total, by_match=groups)
+
+
 def denominators(plan: Row, data: Row) -> Row:
     scope = read(PATH)["labels"]
     groups = {"union": list(data), "wording": [k for k in data if scope[k]["register"]],
@@ -258,6 +272,6 @@ def screen() -> tuple[Row, list[Row]]:
     data, replies, reliability = grades()
     result = summary(bank, records, repeated, scores)
     result.update(groups=denominators(plan, data), readers=reliability, answers=describe(replies),
-                  matches=dict(original=matched(read(SLATE), data), restricted=matched(read(EXTRA), data)),
+                  matches=dict(original=match_quality(read(SLATE), data), restricted=match_quality(read(EXTRA), data)),
                   n_questions=len(plan["questions"]), n_pairs=len(plan["pairs"]), n_replies=len(replies))
     return result, list(rowset(bank, scores, records, plan, data, replies))
