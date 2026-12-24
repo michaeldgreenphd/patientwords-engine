@@ -79,6 +79,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 06:04. Added conservative bounds for the probability hidden below each lens’s top eight. Corrected the result label for the actual readout piece at the last position. Tests include a displayed lead that could disappear below the cutoff. 81 tests passed, one optional skip.
 - 06:06. Prepared a check-only resting state for the end of this study. The parked request can dispatch neither client. Offline checks reject an active model step or artifact in that state. 84 tests passed, one optional skip. Reverified all nine received jobs against their original commits. The lens study has 273 of 297 replies at af1d8a87.
 - 06:07. Linked all 72 planned external swaps to the stored unedited prompt IDs. Built a read-only comparison, to be used only when the archived trials and ordinary facts are available. Those swaps lack the full controls and cannot qualify as a repair. 85 tests passed, one optional skip.
+- 06:09. For the remaining 512 questions, [grouped the same draws](INVENTORY.md) into six cohorts to reduce the number of queued calls from 88 to 66. Tested exact preservation of the first 704 IDs, 6,336 unique planned NDIF responses and the reserved-question exclusion. 86 tests passed, one optional skip.
 
 ## Runner accounting
 
@@ -86,4 +87,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the upstream replies once all 297 valid rows are present, then verify the saved grids and standby jobs.
+Recheck the final 24 upstream replies and read both full sets once the file is complete. Monitor the pending calibration.

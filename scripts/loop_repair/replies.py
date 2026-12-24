@@ -47,7 +47,7 @@ def request_order(questions: Iterable[str], seed: int = 20261224) -> list[str]:
 
 
 def batches(keys: list[str], size: int) -> list[list[str]]:
-    if type(size) is not int or not 1 <= size <= 64:
+    if type(size) is not int or not 1 <= size <= 86:
         raise ValueError("Unexpected batch size")
     out = []
     for seed in range(11):
@@ -66,14 +66,24 @@ def verify(plan: Row, keys: list[str]) -> None:
         raise ValueError("Invalid or already reserved request")
 
 
-def prepare(count: int, batch: int) -> None:
+def cohorts(batch: int) -> list[list[str]]:
+    """Keep the initial block and the old shuffle fixed. Put additional controls at the end."""
+    if type(batch) is not int or not 1 <= batch <= 86:
+        raise ValueError("Unexpected cohort size")
     plan = panel()
-    # Complete eleven draws within shuffled blocks so each checkpoint can be graded blind.
     ids = sorted(read(SLATE)["new"])
     random.Random(20261224).shuffle(ids)
     ids.extend(sorted(set(plan["new"])-set(ids)))
-    order = [key for i in range(0, len(ids), batch) for key in request_order(ids[i:i+batch])]
-    keys = outstanding("advice", order)[:count]
+    return [request_order(ids[:64]), *[request_order(ids[i:i+batch]) for i in range(64, len(ids), batch)]]
+
+
+def prepare(count: int, batch: int) -> None:
+    plan = panel()
+    groups = cohorts(batch)
+    needed = set(outstanding("advice", [key for group in groups for key in group]))
+    # Finish any interrupted cohort before starting another.
+    current = next((g for g in groups if needed.intersection(g)), [])
+    keys = [k for k in current if k in needed][:count]
     verify(plan, keys)
     schedule("advice", keys, batch_size=batch, selection=digest(SLATE), restricted=digest(EXTRA))
 

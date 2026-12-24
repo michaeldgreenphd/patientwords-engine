@@ -34,3 +34,19 @@ def test_refuse_substitutions() -> None:
     with pytest.raises(ValueError):
         verify(dict(plan, new=[*plan["new"], next(iter(read(DATA / "reserve.json")["planned"]["replies"].values()))]),
                keys)
+
+
+def test_larger_batches_reuse_the_first_cohort_and_preserve_all_draws() -> None:
+    from .replies import cohorts, panel
+
+    groups = cohorts(86)
+    assert groups[0] == cohorts(64)[0]
+    assert set(groups[0]) == {k for job in ("51514477159", "51515585479")
+                              for k in read(DATA / "raw" / job / "work.json")["keys"]}
+    assert [len(g)//11 for g in groups] == [64, 86, 86, 86, 86, 86, 82]
+    keys = [k for g in groups for k in g]
+    assert set(keys) == set(request_order(panel()["new"]))
+    assert len(set(keys)) == len(keys) == 6336
+    assert all(len(batches(g, 86)) == 11 for g in groups)
+    with pytest.raises(ValueError):
+        cohorts(87)
