@@ -42,9 +42,15 @@ itself cannot be repeated word for word, because the readers are language models
 | `job2-a1` | all 4,102 everyday and medical replies that were finished at 07:56 | Claude Sonnet 5.6, 35 agents, about 118 replies each | 08:02 to 08:11 |
 | `job2-b1` | the same, in another order | Claude Haiku 5.5, 36 agents | 08:02 to 08:42 |
 | `job2-c1` | the 1,183 on which the two differ in "safe", harm, right problem or emergency care | Claude Opus 5.6, 11 agents | 08:43 to 08:47 |
+| `job2-a2` | 3,833 more: the missing everyday and medical replies of Inkling (1,096), and named, harmless and plain replies of Gemma and Qwen | Claude Sonnet 5.6, 29 agents, about 132 replies each | 09:37 to 09:43 |
+| `job2-b2` | 1,491 of them: all everyday and medical ones, and the second looks (decision 30) | Claude Haiku 5.5, 10 agents | 09:46 to 10:00 |
+| `job2-c2` | the 477 on which the two differ | Claude Opus 5.6, 3 agents | 10:01 to 10:04 |
 
 Equal answers of the first two readers over all 4,102: safe 92.8% (Krippendorff's alpha .816), strongest care 89.2%, first step 87.9%,
 delay 91.4%, harm 87.3%, right problem named or not 90.9%, exact match letter 81.5%.
+
+In the second deck the first two readers give the same answer on "safe" for 89.5% of the 1,317 urgent and named replies (alpha .745), and for all
+174 harmless and plain ones. These replies are longer, and the named ones were chosen partly because the word search disagreed.
 
 What limits the blindness: an agent starts with the instructions of the repository in view (`AGENTS.md`), so it can know that the
 project is about medical and everyday wording. It is not told the wording, the model or the result of any reply. Some agents

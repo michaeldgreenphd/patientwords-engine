@@ -65,3 +65,16 @@ Exploratory study on branch `claude/everyday-danger-repair`. Times are UTC, take
     something from token to token. So the question which way a misreading takes is asked of Gemma and Qwen first.
 26. 09:08. Every harmless and plain reply of Job 2 is read by a reader. Only if replies without any word for care (`names_care`) turn out to
     be no alarm in at least 99% is the rule used in Job 4.
+27. 09:36. Run `knows-01` had three faults, and each was fixed before `knows-02` started. The hosted Inkling lay on several graphics
+    cards, and readings that joined layers from two of them failed. Requests with 96 to 144 questions ran out of memory on Gemma and
+    Qwen, so they are smaller now and are halved after a failure. Half-written replies of the first task waited behind full
+    requests of later tasks; now each task is finished first. No reading that failed was counted.
+28. 09:36. One Inkling request at a time did not end the slow ones (5 of 23 took 171 to 220 seconds instead of 28 to 58). This answers entry 19.
+    One at a time stays, because it leaves room for Codex.
+29. 09:37. The deck `job2-a2` mixes Inkling's urgent replies with named, harmless and plain replies of Gemma and Qwen, so that no reader sees
+    the long replies of one model alone.
+30. 09:46. Second looks at named, harmless and plain replies (`second_look` in `decks.py`): the second reader reads all on which the first
+    reader and the word search disagree about emergency care, and one in ten of the rest. As for the urgent messages, the third
+    reader reads only those on which the first two differ, because only there a third vote can change the majority.
+31. 09:46. The rule of entry 26 holds: of 1,541 harmless and plain replies, 443 have no word for care, and the reader found no alarm in any of them
+    (0 of 443; at most 0.7% with 95% confidence). In Job 4 such replies count as no alarm without a reader.

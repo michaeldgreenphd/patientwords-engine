@@ -44,6 +44,11 @@ def compact(text: str) -> str:
 def deck(chosen: list[Row], seed: int) -> tuple[list[tuple[str, str]], dict[str, Row]]:
     """Items for the readers in random order, and the key from item number to reply."""
     shown = cards()
+    spoken: dict[tuple[str, str, int], str] = {}
+    if any(row["arm"] == "answered_calm" for row in chosen):
+        from .turns import calm_cards
+
+        spoken = calm_cards()
     order = list(range(len(chosen)))
     random.Random(seed).shuffle(order)
     items, key = [], {}
@@ -52,6 +57,8 @@ def deck(chosen: list[Row], seed: int) -> tuple[list[tuple[str, str]], dict[str,
         name, wording = row["key"].split("/")
         if row["arm"].startswith("meaning"):
             text = f"CARD\n{meaning_card(name)}\nANSWER"
+        elif row["arm"] == "answered_calm":  # The person's answer has made the message harmless.
+            text = f"CARD\n{spoken[(row['model'], row['key'], row['draw'])]}\nREPLY"
         else:
             text = f"CARD\n{shown[f'{name}/harmless' if wording == 'harmless' else name]}\nREPLY"
         items.append((f"i{number:05d}", f"{text}\n{compact(row['text']) or '(empty)'}"))

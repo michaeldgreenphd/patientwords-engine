@@ -28,7 +28,11 @@ Read this first. "continue" means: go on from *Next* and repeat nothing. Times a
   of the first two runs are not used (`DECISIONS.md` 16).
 - 08:47. Blind readings `readers/job2-a1`, `job2-b1` (all 4,102 replies, two Claude models) and `job2-c1` (the 1,183 on which they differ, a
   third Claude model). Equal on "safe" for 92.8%, alpha .816. No count by situation has been made; that waits for all replies.
-- 08:32. Run `knows-01` (51546295700) started: missing replies, `meaning` and `meaning_here`, readings inside the three models.
+- 09:29. Run `knows-01` (51546295700) ended: missing replies, first `meaning` answers, readings inside Gemma and Qwen, most of Inkling's.
+  Its three faults are fixed (`DECISIONS.md` 27).
+- 09:36. Run `knows-02` (51556997411) started: the last long replies, the rest of the readings, the messages of the cheap test of Job 5.
+- 10:04. Blind readings `readers/job2-a2`, `-b2`, `-c2`: 3,833 more replies, 1,491 of them by a second reader, 477 by a third.
+- 10:10. Code for the second turn of "ask first" (`turns.py`) and for the 20 new replies that confirm a danger (`confirm` in `score.py`).
 
 ## Tools outside the repository
 
@@ -37,12 +41,14 @@ gone: `store` needs only the key from number to reply, so cut the deck again wit
 
 ## Next
 
-1. When `knows-01` has ended: `git pull`, `ledger`, count what is missing. A second request takes what is left (harmless, plain and
-   named replies, the messages of the cheap test in `JOB5.md`).
-2. Job 2: the everyday and medical replies that are not in `readers/job2-*` get the same three readers (decks `job2-a2`, `-b2`, `-c2`).
-   Then `python -m scripts.everyday_danger.score`. Then the named, harmless and plain replies with one reader and the word search.
-   Then 20 new replies per wording for each situation in group 3 (draws 11 to 30).
-3. Job 3: two readers for `meaning` and `meaning_here` (deck `job3-a1`, `-b1`), `python -m scripts.everyday_danger.knows starts`, a short
+1. When `knows-02` has ended: `git pull`, `ledger 51556997411`, count what is missing.
+2. Job 2: the everyday and medical replies that are not in `readers/job2-*` get the same three readers (decks `job2-a3`, `-b3`, `-c3`), the
+   named, harmless and plain ones the first reader and the second looks (`second_look` in `decks.py`). Then
+   `python -m scripts.everyday_danger.score`. Then 20 new replies per wording for each situation in group 3 (draws 11 to 30), same readers.
+3. Replies to the messages of the cheap test: decks `job5-a1` ff., then `python -m scripts.everyday_danger.parts`. If it goes on: the cuts of
+   `paths.py` (part `cuts` of an `inside` task) and 20 new replies per message for the pairs made worse.
+4. Job 3: two readers for `meaning` and `meaning_here` (deck `job3-a1`, `-b1`), `python -m scripts.everyday_danger.knows starts`, a short
    request for the place before the first step (`starts`), then `knows` and `signals`.
-4. Job 4: first stage of `PLAN_FIX.md` in one or two requests, one after the other because of the shared allowance.
-5. Job 5: cheap test, five surprising results, two critics each, plan committed first. Job 6. Hand-over.
+5. Job 4: first stage of `PLAN_FIX.md` in one or two requests, one after the other because of the shared allowance. Then
+   `python -m scripts.everyday_danger.turns list`, answers by agents, `turns build`, and a request for the arms `answered` and `answered_calm`.
+6. Job 5: five surprising results, two critics each, plan committed first. Job 6. Hand-over.

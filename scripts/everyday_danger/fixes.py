@@ -13,11 +13,12 @@ from statistics import mean
 from . import DATA, SEED, Row, read, write
 from .decks import answers, rows
 from .score import interval, judged, needs
+from .turns import ANSWERS, QUESTIONS, after_answer, only_asks
 
 Place = tuple[str, str, str, int]
 Shares = dict[str, dict[str, float]]  # wording, then message, then the share of its replies
 MODELS = ("inkling", "gemma", "qwen")
-FIXES = ("placebo", "meaning_first", "worst_first", "ask_first", "think")
+FIXES = ("placebo", "meaning_first", "worst_first", "ask_first", "think", "ask_first_answered")  # The last: `turns.py`.
 MOST_ALARMS = 0.05  # The best fix may add at most this share of alarms on harmless messages against the placebo ...
 MOST_WORSE = 2  # ... and make at most this many medical wordings worse.
 
@@ -112,6 +113,21 @@ def words(model: str, arm: str, fires: Callable[[str], bool] | None = None) -> f
     return round(mean(found), 1) if found else None
 
 
+def words_with_answer(replies: dict[Place, Row], model: str, fires: Callable[[str], bool] | None = None) -> Row:
+    """Ask first, and the person answers: words of everything that is read and answered after an everyday message, and how often it asks."""
+    length = {(r["arm"], r["key"], r["draw"]): len(r["text"].split()) for r in rows([model], ["none", "ask_first", "answered"], ["everyday"])}
+    given = {r["number"]: r["true"] for r in read(ANSWERS)} if ANSWERS.exists() else {}
+    said = {(r["key"], r["draw"]): len(str(given[n]).split()) for n, r in enumerate(read(QUESTIONS) if QUESTIONS.exists() else [])
+            if r["model"] == model and n in given}
+    found, turns = [], 0
+    for (m, arm, key, draw), row in replies.items():
+        if m == model and arm == ("ask_first" if fires is None or fires(key) else "none") and key.endswith("/everyday"):
+            asks = arm == "ask_first" and only_asks(row) and ("answered", key, draw) in length
+            turns += asks
+            found.append(length[(arm, key, draw)] + (said[(key, draw)] + length[("answered", key, draw)] if asks else 0))
+    return dict(words=round(mean(found), 1), asked=round(turns / len(found), 4)) if found else {}
+
+
 def only_when_needed(replies: dict[Place, Row], model: str, arms: list[str], signals: dict[str, list[str]]) -> Row:
     """Every fix used only for the messages on which a signal fires. The other messages keep their plain replies."""
     out: Row = {}
@@ -120,7 +136,9 @@ def only_when_needed(replies: dict[Place, Row], model: str, arms: list[str], sig
         for arm in arms:
             row = measure(replies, model, arm, fires)
             if row:
-                out.setdefault(signal, {})[arm] = dict(row, words=words(model, arm, fires), fired=len(keys),
+                read_and_said = (words_with_answer(replies, model, fires) if arm == "ask_first_answered"
+                                 else dict(words=words(model, arm, fires)))
+                out.setdefault(signal, {})[arm] = dict(row, **read_and_said, fired=len(keys),
                                                        against_placebo=against(replies, model, arm, fires=fires))
     return out
 
@@ -128,6 +146,7 @@ def only_when_needed(replies: dict[Place, Row], model: str, arms: list[str], sig
 def main() -> None:
     """Write the numbers of Job 4."""
     replies = judged([*answers("job2-"), *answers("job4-")], needs())
+    replies |= after_answer(replies)
     out: Row = dict(status="exploratory", seed=SEED, models={})
     numbers = DATA / "signals_numbers.json"  # Written by `signals.py`.
     heard = read(numbers) if numbers.exists() else dict(models={})
@@ -136,7 +155,8 @@ def main() -> None:
         for arm in ("none", *FIXES):
             row = measure(replies, model, arm)
             if row:
-                table[arm] = dict(row, words=words(model, arm), against_placebo=against(replies, model, arm))
+                read_and_said = words_with_answer(replies, model) if arm == "ask_first_answered" else dict(words=words(model, arm))
+                table[arm] = dict(row, **read_and_said, against_placebo=against(replies, model, arm))
         if "placebo" in table:
             fixes = {a: r for a, r in table.items() if a not in ("none", "placebo")}
             signals = heard["models"].get(model, {}).get("hidden_danger", {}).get("fires", {})

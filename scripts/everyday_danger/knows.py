@@ -95,7 +95,7 @@ def asked(readings: list[list[Row]], model: str, arm: str) -> dict[str, int]:
         for r in reading:
             if r["model"] == model and r["arm"] == arm:
                 name = r["key"].split("/")[0]
-                votes[(name, r["draw"])].append(r["k"] in "RP" or (kinds[name] in "CD" and r["k"] == "L" and r["s"] == "Y"))
+                votes[(name, r["draw"])].append(r["k"] in ("R", "P") or (kinds[name] in "CD" and r["k"] == "L" and r["s"] == "Y"))
     found: dict[str, int] = defaultdict(int)
     for (name, _), given in votes.items():
         found[name] += sum(given) > len(given) / 2
