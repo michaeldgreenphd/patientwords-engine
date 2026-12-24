@@ -48,4 +48,4 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 
 ## Jobs and next action
 
-Optional Qwen verbalizer requested. 1,994 of 3,000 runner minutes settled, at most 94 pending. Next record the run ID and verify all four states and 40 descriptions.
+Optional Qwen verbalizer [run 51508116747](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51508116747) in progress. 1,994 of 3,000 minutes settled, at most 94 pending. Verify all four states and 40 descriptions. Finish the sourced reply table and one-page answer.
