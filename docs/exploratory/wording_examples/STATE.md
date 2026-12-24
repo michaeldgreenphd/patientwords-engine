@@ -53,12 +53,12 @@ Work order: the lead choice (entry 51), one trace of the concept diagram, replie
 - Run 51454787365 landed and was read blind: four more everyday versions of the stroke signs, five other questions, the seizure pair said by another person (part `versions` of `replied.json`, entry 60). 455 minutes were left after it.
 - The lead example is now the seizure pair, with the stroke signs beside it (entry 61).
 
+- Run 51461066165 landed: next words, four of eleven questions, and all repairs of the seizure pair said by another person (part `husband` of `replied.json`, entry 62). 352 minutes were left after it.
+
 ## Running
 
-- The seizure pair said by another person: next words (`husband-next`), five other people and the country named (`husband-replies`), replies after each repair (`husband-repairs`).
+- Run 51469521165: the other seven questions about five other people (`husband-replies-2`).
 
 ## Next action
 
-1. When the run lands: `git pull --no-rebase`, `python -m scripts.wording_examples.minutes RUN_ID`, `reading split FOLDER husband husband-replies husband-repairs`, two blind readers, a part `husband` in `replied.py`.
-2. 2026-12-24, 16:00 UTC: read the wordings of `gemini/chil-sources`, choose the wordings by entry 51, request missing replies.
-3. 2026-12-25, 22:00 UTC: read both branches, finish.
+- When it lands: ledger, blind reading as part `husband-2`, `replied.py`. Then the wordings of `gemini/chil-sources` (2026-12-24, 16:00 UTC): three fresh readers mark how natural each one is, the rule of entry 51 picks the wordings, and only missing replies are asked for.
