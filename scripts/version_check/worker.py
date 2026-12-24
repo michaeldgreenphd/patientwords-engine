@@ -4,7 +4,7 @@
 
 The pinned commit's own worker measures and writes. This file hands it the job, and records the
 installed packages and the processor, because both can move a number. One file of the checkout is
-replaced, in the "new" environment only: this branch's model loader, which can still confirm the
+replaced, where the newest transformers would otherwise refuse the load: this branch's model loader, which can still confirm the
 pinned commit under transformers 5.27.1. The loader is otherwise identical.
 """
 
@@ -62,7 +62,7 @@ def main() -> None:
     packages = {d.metadata["Name"]: d.version for d in importlib.metadata.distributions()}
     start = time.time()
     environ = dict(os.environ, PYTHONPATH=str(checkout))
-    replaced = LOADER if env == "new" else None
+    replaced = LOADER if env == "new" or (env, job["suite"]) == ("graphs-new", "patch") else None
     if replaced:  # transformers 5.27.1 records no commit on a loaded model, and the paper's loader then refuses it
         shutil.copyfile(Path(__file__).resolve().parents[2] / replaced, checkout / replaced)
     if job["suite"] == "paper":
