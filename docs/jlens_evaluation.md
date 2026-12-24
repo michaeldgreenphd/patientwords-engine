@@ -157,6 +157,29 @@ under patient phrasing) already exhibit the depth classes the design
 anticipated. Multi-wordpiece targets match by prefix (MIN_PREFIX_CHARS=4),
 mirroring the behavioral path's first-wordpiece measurement.
 
+## 5c. Update 2026-12-23: looped models, a third lens and the public limit
+
+Neuronpedia released its Inkling 2 Mini tools on 2026-12-23
+(https://www.neuronpedia.org/blog/looped-transformers) and made that model its default. What this
+means here, read from the webapp source at commit `9973714`:
+
+- **Nothing breaks.** Every request of this repository names its model, so the new default changes no
+  result. Gemma-2-2B stays served for graphs and lenses.
+- **Inkling 2 Mini has no attribution graphs** and no transcoders. The graph route takes only
+  gemma-2-2b, gemma-3-4b-it, qwen3-4b and qwen3-1.7b.
+- **Lens types.** `type` now also takes `JPP_LENS` (J++), for a few models; Gemma-2-2B has none. The
+  study lane (`jlens_readout.py`) stays on the two lenses it was validated with.
+- **Limits.** The lens route answers without a key, 240 requests an hour for each address. A prompt may
+  hold 1,024 characters; `jlens_readout.py` now records a longer one as an error of that pair.
+- **Layers are visits.** Inkling runs 24 stored layers as 48 visits: 0-5 once, 6-17 three times, 18-23
+  once. A number from it names its visit and never stands beside a Gemma layer.
+- **Hosted graphs.** Neuronpedia moved its graph server to a newer circuit-tracer on 2026-12-18. The drift
+  sentinel is the check on that. `graph_client.py` leaves `sourceSetName` out, so the server's own default
+  applies; naming `gemmascope-transcoder-16k` would fix it in place, but it changes a measurement request
+  and waits for the owner.
+
+Exploratory readings of Inkling: `docs/exploratory/inkling_lens_plan.md`.
+
 ## 6. Gated plan (HISTORICAL - J0/J1 retired by the hosted endpoint per 5b; J2 implemented and running; J3/J4 remain gated)
 
 - **J0 verify (free, next CI touch):** from a runner with open egress — list

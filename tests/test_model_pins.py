@@ -134,9 +134,10 @@ def test_check_resolved_revision_refuses_other_and_missing_commits():
 
 # --- fakes ------------------------------------------------------------------------------------------------------------
 
-def _fake_transformers(monkeypatch, commit, top_commit=None):
+def _fake_transformers(monkeypatch, commit, top_commit=None, cached=None):
     """A transformers stand-in recording every from_pretrained call; the model's config resolves to `commit`,
-    and AutoConfig (the top-level config, read only when the model's config has no hash) to `top_commit`."""
+    and AutoConfig (the top-level config, read only when the model's config has no hash) to `top_commit`.
+    `cached` is the snapshot directory that holds config.json, read when neither config has a hash."""
     calls = []
 
     class _Config:
@@ -161,9 +162,21 @@ def _fake_transformers(monkeypatch, commit, top_commit=None):
     fake.AutoTokenizer = _Tok
     fake.AutoModelForCausalLM = _Model
     fake.AutoConfig = _Config
+    hub = types.ModuleType("transformers.utils.hub")
+
+    def cached_file(repo, name, **kw):
+        assert name == "config.json" and kw["local_files_only"] is True
+        if cached is None:
+            raise OSError("not in the cache")
+        return f"/cache/models--org--composite/snapshots/{cached}/{name}"
+
+    hub.cached_file = cached_file
+    hub.extract_commit_hash = lambda path, prior: path and path.split("/snapshots/")[1].split("/")[0]
     fake_torch = types.ModuleType("torch")
     fake_torch.bfloat16 = "bf16"
     monkeypatch.setitem(sys.modules, "transformers", fake)
+    monkeypatch.setitem(sys.modules, "transformers.utils", types.ModuleType("transformers.utils"))
+    monkeypatch.setitem(sys.modules, "transformers.utils.hub", hub)
     monkeypatch.setitem(sys.modules, "torch", fake_torch)
     return calls
 
@@ -205,6 +218,19 @@ def test_narrowed_text_config_reads_the_commit_from_the_top_level_config(monkeyp
 @pytest.mark.parametrize("top", [None, OTHER_SHA])
 def test_narrowed_text_config_without_a_matching_top_level_commit_is_refused(monkeypatch, top):
     _fake_transformers(monkeypatch, None, top_commit=top)
+    with pytest.raises(le.RevisionMismatchError):
+        le.load_pinned("org/composite", APERTUS_LANDED)
+
+
+def test_a_release_that_records_no_hash_is_checked_against_the_cached_snapshot(monkeypatch):
+    """transformers 5.27.1 sets `_commit_hash` on no config, so every pinned load was refused."""
+    _fake_transformers(monkeypatch, None, cached=APERTUS_LANDED)
+    _, _, resolved = le.load_pinned("org/composite", APERTUS_LANDED)
+    assert resolved == APERTUS_LANDED
+
+
+def test_a_cached_snapshot_of_another_commit_is_refused(monkeypatch):
+    _fake_transformers(monkeypatch, None, cached=OTHER_SHA)
     with pytest.raises(le.RevisionMismatchError):
         le.load_pinned("org/composite", APERTUS_LANDED)
 

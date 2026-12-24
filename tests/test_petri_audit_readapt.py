@@ -311,7 +311,7 @@ def test_cli_readapt_plan_writes_the_plan_or_refuses_by_name_and_writes_nothing(
     _landed_sidecar(runs)
     params, listing, journal, out = (tmp_path / n for n in ("params.json", "listing.json", "journal.jsonl", "plan.json"))
     framework.write_json(params, _params())
-    framework.write_json(listing, _listing())
+    framework.write_json(listing, _listing(_artifact(expires_at="2999-12-23T00:10:40Z")))  # the command reads the real clock
     journal.write_text("".join(json.dumps(e) + "\n" for e in _journal_entries()), encoding="utf-8")
     argv = ["readapt-plan", "--params-file", str(params), "--listing", str(listing), "--runs-dir", str(runs),
             "--journal", str(journal), "--readapt-run-id", "5555", "--readapt-run-attempt", "1",

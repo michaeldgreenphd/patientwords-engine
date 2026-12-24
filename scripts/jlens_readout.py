@@ -47,6 +47,9 @@ ATTEMPTS = 4
 RETRY_SLEEP = 15.0  # doubles per retry: 15s, 30s, 60s (mirrors graph_client)
 # 4xx statuses that mean "this model is not served for the lens", not a bug.
 UNSUPPORTED_STATUS = {400, 404, 422}
+# The route answers 400 to a longer prompt too (read in the webapp source at
+# 9973714, 2026-12-23), which would read as "model not served".
+MAX_PROMPT_CHARS = 1024
 
 
 LENS_TYPES = ("JACOBIAN_LENS", "LOGIT_LENS")
@@ -153,8 +156,9 @@ def _layer_entries_from_results(token_entry, response, lens_type="JACOBIAN_LENS"
     results = token_entry.get("results") if isinstance(token_entry, dict) else None
     if not isinstance(results, list):
         return
+    # An entry of another named lens is not this lens: read an unnamed one at most.
     entry = next((r for r in results if isinstance(r, dict) and r.get("type") == lens_type),
-                 next((r for r in results if isinstance(r, dict)), None))
+                 next((r for r in results if isinstance(r, dict) and not r.get("type")), None))
     if not isinstance(entry, dict):
         return
     per_layer = entry.get("top_tokens")
@@ -356,6 +360,7 @@ def main(argv=None):
     aborted = None
     outage = None
     consecutive_failures = 0
+    served = False  # the endpoint has answered at least once; an error found before a call says nothing about it
 
     def flush(partial_reason=None):
         # Flushed after every pair so a job-timeout or crash still lands the
@@ -372,6 +377,11 @@ def main(argv=None):
 
     for i, pair in enumerate(chunk):
         index = args.offset + i + 1
+        longest = max(len(pair["top_prompt"]), len(pair["bottom_prompt"]))
+        if longest > MAX_PROMPT_CHARS:  # known before the call, so not a sign of an outage
+            errors.append({"index": index, "error": f"prompt of {longest} characters; the endpoint takes {MAX_PROMPT_CHARS}"})
+            print(f"pair {index}: ERROR {errors[-1]['error']}")
+            continue
         responses = {}
         pair_error = None
         for side, prompt in (("clinical", pair["top_prompt"]),
@@ -388,7 +398,7 @@ def main(argv=None):
                 # 2026-07-28 each lost 60 measured pairs to a bare raise on one
                 # poisoned prompt), unless failures run consecutively - then the
                 # endpoint itself is down and we stop, keeping what landed.
-                if results or responses or errors:
+                if served:
                     pair_error = f"{side}: {err}"
                     break
                 probe = {"model": args.model, "supported": False,
@@ -400,7 +410,7 @@ def main(argv=None):
                 print(f"model {args.model}: {probe['detail']}")
                 return 0
             if unsupported:
-                if results or responses or errors:
+                if served:
                     # F-H09 (audit 1, 2026-07-17): a mid-batch 4xx is an anomaly,
                     # not a capability verdict (same contract as jlens_steer.py).
                     # Keep the measured pairs, stop, leave the probe alone.
@@ -414,6 +424,7 @@ def main(argv=None):
                 print(f"model {args.model} not served by the lens endpoint: {unsupported}")
                 return 0
             responses[side] = response
+            served = True
             if args.save_raw:
                 save_raw(out_dir, index, side, response)
         if aborted:
@@ -442,9 +453,10 @@ def main(argv=None):
     else:
         reason = None
     flush(partial_reason=reason)
-    probe = {"model": args.model, "supported": True, "pairs_measured": len(results),
-             "checked_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-    (out_dir / "jlens_probe.json").write_text(json.dumps(probe, indent=1) + "\n", encoding="utf-8")
+    if served:  # with no answer at all, support stays unknown and an earlier probe stays as it is
+        probe = {"model": args.model, "supported": True, "pairs_measured": len(results),
+                 "checked_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        (out_dir / "jlens_probe.json").write_text(json.dumps(probe, indent=1) + "\n", encoding="utf-8")
     print(f"-> {out_dir / f'jlens_summary.{part}.json'} ({len(results)} pairs, {len(errors)} errors)")
     # Per-pair errors and outage stops are loud (red run in Actions) - but only
     # after the data is on disk. The 4xx mid-batch stop keeps its F-H09

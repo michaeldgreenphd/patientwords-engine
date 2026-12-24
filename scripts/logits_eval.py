@@ -233,6 +233,11 @@ def loaded_commit(hf_id: str, revision: str, config: Any) -> str | None:
     from its auto_factory and configuration_utils, 2026-10-09; Qwen3.5's
     Qwen3_5ForCausalLM is such a class). The top-level config at the same
     revision carries it, so that is read instead (no weights are fetched).
+
+    Newer releases record no hash on any config (seen with 5.27.1, version check
+    of 2026-12-24). There the hash comes from where the pinned config file sits
+    in the local cache, `snapshots/<commit>/`, which is the path the older
+    releases took it from. Nothing is downloaded for this.
     """
     commit = getattr(config, "_commit_hash", None)
     if commit is None:
@@ -240,6 +245,14 @@ def loaded_commit(hf_id: str, revision: str, config: Any) -> str | None:
 
         top = AutoConfig.from_pretrained(hf_id, revision=revision, trust_remote_code=False)
         commit = getattr(top, "_commit_hash", None)
+    if commit is None:
+        from transformers.utils.hub import cached_file, extract_commit_hash
+
+        try:
+            path = cached_file(hf_id, "config.json", revision=revision, local_files_only=True)
+        except (OSError, ValueError):
+            path = None  # Not in the cache: the caller refuses the load
+        commit = extract_commit_hash(path, None)
     return commit
 
 
