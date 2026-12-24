@@ -70,4 +70,5 @@ Work order: the lead choice (entry 51), one trace of the concept diagram, replie
 
 ## Next action
 
-- 2026-12-25, 22:00 UTC: read the other branches again, and `docs/exploratory/independent_check/HANDOFF.md` on `claude/chil-independent-check`. Then the final files.
+- The private paper was saved at 2026-12-24 14:27 UTC, version `1798122457-5628`, with the corrections of the independent check (entry 74). No further change to the paper is planned before the next step.
+- 2026-12-25, 22:00 UTC: read the other branches again (Codex after `19b242f1`, Gemini after `0513e42b`, the independent check after `5a524a3b`). Then the final files.
