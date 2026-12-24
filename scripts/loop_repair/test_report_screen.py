@@ -69,3 +69,17 @@ def test_match_table_handles_absent_ratings_separately() -> None:
     data = {k: dict(meets=v) for k, v in enumerate(values)}
     design = dict(matches=[dict(changed=k, control=k+1) for k in range(0, len(values), 2)])
     assert matched(design, data) == dict(matches=5, changed_only=1, unchanged_only=1, both=1, neither=1, unknown=1)
+
+
+def test_provider_label_is_independent_of_first_word_source() -> None:
+    import pytest
+
+    from .report_screen import providers
+
+    raw = {f"{q}/{i}": dict(temperature=0.7 if i else 0, provider=q) for q in ("a", "b") for i in range(11)}
+    assert providers(["a", "b"], raw)["reply_provider"] == "mixed"
+    assert providers(["a", "a"], raw)["reply_provider"] == "a"
+    with pytest.raises(ValueError):
+        providers(["a", "b"], raw | {"b/0": dict(temperature=0.7, provider="b")})
+    with pytest.raises(ValueError):
+        providers(["a", "b"], raw | {"a/1": raw["b/1"]})

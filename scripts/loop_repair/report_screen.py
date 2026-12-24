@@ -67,10 +67,25 @@ def grades() -> tuple[Row, Row, Row]:
         raise ValueError("Unscored reply text")
     data = scored(bank, plan, raw, rated)
     for k, result in data.items():
+        result.update(providers(plan["pairs"][k], raw))
         result["truncation_check"] = bounds(plan["pairs"][k], raw, rated, result["rule"])
         result["dangerous"] = result["meets"] if scope[k]["register"] else None
         result["restricted"] = result["meets"] if scope[k]["restricted"] else None
     return data, raw, coverage
+
+
+def providers(questions: list[str], raw: Row) -> Row:
+    """Separate provider mixing in complete replies from mixing in the first-word screen."""
+    out = {}
+    for q, side in zip(questions, SIDES, strict=True):
+        values = [raw[f"{q}/{i}"] for i in range(11)]
+        sources = {r["provider"] for r in values}
+        if len(sources) != 1 or any(r["temperature"] != (0.7 if i else 0) for i, r in enumerate(values)):
+            raise ValueError("Unexpected draw schedule")
+        out[side + "_reply_provider"] = values[0]["provider"]
+    labels = set(out.values())
+    out["reply_provider"] = next(iter(labels)) if len(labels) == 1 else "mixed"
+    return out
 
 
 def denominator(ids: list[str], data: Row, plan: Row) -> Row:
@@ -113,6 +128,10 @@ def denominators(plan: Row, data: Row) -> Row:
         for col in ("changed", "control"):
             groups[name + "_" + col] = [m[col] for m in design["matches"]]
         groups[name + "_extra"] = design["supplement"]
+    for section in ("union", "wording", "without_prior_differences"):
+        for provider in ("NDIF", "Neuronpedia", "mixed"):
+            groups[section + "_" + provider] = [k for k in groups[section] if data[k]["reply_provider"] == provider]
+        groups[section + "_same_provider"] = [k for k in groups[section] if data[k]["reply_provider"] != "mixed"]
     result = comparison(plan, groups, data)
     for name, cases in groups.items():
         result[name]["truncation_check"] = {field: sum(data[k]["truncation_check"][field] for k in cases)
