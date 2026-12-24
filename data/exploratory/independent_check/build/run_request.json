@@ -1,12 +1,14 @@
 {
  "status": "exploratory",
- "note": "Plan D: pilot of the pushes, the naming test on new messages and terms, and which wordings fail in the second model.",
+ "note": "Plan E: does a cue that says nothing about the message bring the alarm only where there is danger? And the missing cells of plan D.",
  "jobs": [
-  {"label": "pushes-1", "kind": "replies", "minutes": 50, "args": {"messages": "pushes_1.json", "vectors": "raw/directions-1-vectors.51523352736.npz"}},
-  {"label": "wider-1", "kind": "replies", "minutes": 62, "args": {"messages": "named_2.json", "part": [0, 2]}},
-  {"label": "wider-2", "kind": "replies", "minutes": 62, "args": {"messages": "named_2.json", "part": [1, 2]}},
-  {"label": "small-1", "kind": "replies", "minutes": 34, "args": {"messages": "named_3.json"}},
-  {"label": "second-1", "kind": "replies", "minutes": 60, "args": {"messages": "pairs_1.json", "model": "qwen3-1.7b"}},
-  {"label": "passes-4", "kind": "passes", "minutes": 20, "args": {"messages": "passes_4.json"}}
+  {"label": "cues-1", "kind": "passes", "minutes": 36, "args": {"messages": "cues_1.json", "base": "base/", "part": [0, 2], "vectors": "raw/directions-1-vectors.51523352736.npz"}},
+  {"label": "cues-2", "kind": "passes", "minutes": 36, "args": {"messages": "cues_1.json", "base": "base/", "part": [1, 2], "vectors": "raw/directions-1-vectors.51523352736.npz"}},
+  {"label": "cues-qwen", "kind": "passes", "minutes": 34, "args": {"messages": "cues_1.json", "base": "base/", "model": "qwen3-1.7b"}},
+  {"label": "steered-1", "kind": "steered", "minutes": 30, "args": {"messages": "steered_1.json", "part": [0, 2], "vectors": "raw/directions-1-vectors.51523352736.npz"}},
+  {"label": "steered-2", "kind": "steered", "minutes": 30, "args": {"messages": "steered_1.json", "part": [1, 2], "vectors": "raw/directions-1-vectors.51523352736.npz"}},
+  {"label": "routes-1", "kind": "steered", "minutes": 18, "args": {"messages": "routes_1.json"}},
+  {"label": "named-rest", "kind": "replies", "minutes": 36, "args": {"messages": "named_4.json"}},
+  {"label": "second-2", "kind": "replies", "minutes": 32, "args": {"messages": "second_2.json", "model": "qwen3-1.7b"}}
  ]
 }
