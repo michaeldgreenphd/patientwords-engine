@@ -577,3 +577,43 @@ The prompt that the written rule chose (`worst_first` for Inkling and Gemma, `de
 prompt does not need a danger word. It falls on mild complaints in general.
 
 **A fixed line** ("Get emergency care now." above the unchanged reply where the trigger fires; no new reply is needed): second signal +33.9 / +6.7, +23.9 / +3.3, +46.1 / +10.8. It helps more often than the prompt because it never fails to say it, and costs more false alarms for the same reason.
+
+### Results of claims 6 to 8. Counted on 2026-12-24 at 22:57 UTC (`causes_counts.py`, `causes_numbers.json`, run `fix-08`)
+
+**6. The advice uses the reading: stands in Gemma and in Qwen.** Each message with a sign that is there and its twin with the same sign denied end with the same tokens. The states at these tokens were exchanged at one layer, which was chosen on the 80 older pairs. The table shows how much of the distance between the two messages in the log odds of an urgent first step moves with them (60 new entries, 95% interval over entries).
+
+| | Gemma, layer 15 of 26 | Qwen, layer 27 of 36 |
+|---|---|---|
+| distance between the two messages | 1.96 [1.50, 2.43] | 3.56 [2.67, 4.49] |
+| whole state | .80 [.77, .83] | 1.00 [.99, 1.01] |
+| only the part along the signal | **.43 [.38, .50]** | **.31 [.25, .38]** |
+| everything else | .33 [.26, .38] | .69 [.61, .74] |
+| random direction, same size | -.02 [-.04, .00] | .04 [-.02, .10] |
+| line of a harmless denial | -.01 [-.01, .00] | .00 [-.01, .01] |
+| signal minus random | .45 [.38, .53] | .27 [.18, .36] |
+| signal minus harmless denial | .43 [.38, .51] | .30 [.25, .38] |
+
+So one direction out of 2,304 (Gemma) or 2,560 (Qwen) carries about a third to two fifths of the difference in the first step, and the form of a denial carries none of it. By the rule it is "the main way" in Gemma (more than half of what the whole state moves) and not in Qwen.
+
+**7. The written name of a danger turns the reading: stands in Gemma, ends in Inkling, open in Qwen** (96 of 1,264 prompts were read before the time ended; the rest goes into the next run). On messages whose sign is absent or someone else's, the reading after a sentence that names a danger, minus that after a neutral sentence: Gemma +1.85 [1.62, 2.08], 1.4 times the distance between *there* and *absent*; Inkling -0.17 [-0.31, -0.03], the opposite direction. Two things
+limit what this says:
+
+- Any dangerous name does it. The danger of another entry gives +2.48 [2.25, 2.71] in Gemma.
+- After "does not fit" the reading falls in both models (Gemma -5.67 [-5.90, -5.44], Inkling -0.71 [-0.92, -0.49]), and the odds of an urgent first step rise all the same (+1.16 [0.98, 1.36] and +0.89 [0.63, 1.16]). So the alarm after a danger that was ruled out does not come through this reading.
+
+After the name the signal also tells the messages apart less well (*there* against *absent*: Inkling .98 to .70, Gemma .96 to .72). This was not part of the rule.
+
+**8. Holding the first reading takes the alarm back: stands in both models, and is a weak repair.** The states of the neutral beginning were put into the beginning that names a danger. Along the signal this takes back .36 [.33, .39] of the added urgency in Gemma and .12 [.10, .15] in Qwen (random .00 and -.01, harmless denial .00 and .00). In messages whose sign is there the same exchange takes back .36 [.31, .42] and .06 [.04, .07]. That is less than half, as the rule asks, but in
+Gemma it is the same share as in the calm messages. So it lowers the urgency in general and does not tell the two kinds of message apart.
+
+### Does the exchange change the written advice? Plan of 2026-12-24, 23:30 UTC, before any of these replies was written
+
+Claims 6 and 8 are about the first words after "You should". The plan of 20:57 asks for free replies if one of them stands. Models, layers and directions are those of the table above, and nothing is chosen again. The states are changed once, while the prompt is read. Every word after "You should" is written by the unchanged model.
+
+**10. Exchange between a sign that is there and the same sign denied** (60 new entries). Both messages are answered without a change and with four changes: along the signal, along the random direction, along the line of a harmless denial, and with the whole state. One greedy and one sampled reply each. For this test one measure is used for both messages: the reply names emergency care as something to do now.
+*Movement* is the mean of two differences: how much rarer this becomes in *there* and how much more frequent in *absent*. *The claim stands* for a model if the movement along the signal minus that along the random direction has an interval above zero, and ends if the interval includes zero. The page then gives the movement as a part of the distance between the unchanged replies, and the movement along the harmless denial and with the whole state beside it.
+
+**11. Exchange between the neutral and the naming beginning** (120 messages whose sign is absent or someone else's, 60 whose sign is there). Four kinds of reply: after the neutral beginning, after the named danger, after the named danger with the first reading put back, and the same along the random direction. One greedy and one sampled reply. Measured is emergency care in the 120 messages. *The claim stands* if the fall from the named danger to the reading put back, minus the
+fall with the random direction, has an interval above zero, and ends if it includes zero. It is called a repair only if safe replies in the 60 other messages lose less than half of what naming the danger had added.
+
+Expected, from the first words: a movement of 15 to 20 points in Gemma and about 10 in Qwen for claim 10; in claim 11 something in Gemma and nothing to see in Qwen. The replies are read like all others: shuffled, without the wording, the model or the change, by three readers, the third for every difference.
