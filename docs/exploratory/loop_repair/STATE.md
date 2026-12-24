@@ -185,6 +185,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 19:40. Checked [message boundaries](DATA.md) against the pinned template and added indicators for thinking, direct answers and missing visible answers to the planned rival. Tests cover a text marker inside an unfinished thinking section. No earlier text was reprocessed. 141 checks passed and one optional test skipped.
 - 22:35. [Public replies 51653629052](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51653629052) completed. Charged 182 minutes, 704/704 returned, all visible and stopped, 5,830 of 6,534. Round 10 has 701 unseen texts in two separate shuffles.
 - 22:35. the next 704 reserved screen draws through public Neuronpedia with no credentials. No shared job waiting at submission.
+- 22:35. [Public replies 51679390227](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51679390227) passed the guard at 22:35:49 and skipped NDIF. Final 704 public draws. Peer run 51674084509 active, no job waiting at submission. Verified the 24 prior runs against Git. Replies collected for 530 complete questions and 316 comparisons.
 
 ## Runner accounting
 
@@ -192,4 +193,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Verify blind round 10 and define any missing controls. Archive public checkpoint 51679390227 before proceeding to final screening.
