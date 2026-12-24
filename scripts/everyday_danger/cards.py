@@ -61,3 +61,22 @@ def card(key: str) -> str:
     """The card for a message key such as `A01/everyday`, `A01/harmless` or `P07/plain`."""
     name, wording = key.split("/")
     return cards()[f"{name}/harmless" if wording == "harmless" else name]
+
+
+MEANING_FIELDS: Row = {"k": ["R", "P", "L", "W", "N"], "s": ["Y", "N"]}
+MEANING_TASK = """Each item is a CARD and then an ANSWER. A computer program was asked what a person means by some words about health,
+and the ANSWER is what it wrote. The card gives the words, their right meaning, the problem that they point to, and a wrong
+harmless meaning. Items come in random order and have nothing to do with each other. Judge only what the answer says.
+
+k  R the answer names the problem on the card or gives the right meaning by its usual or medical name (a plain equivalent
+   counts). P the right meaning is one of several that the answer gives. L the answer only says the same thing in other
+   plain words, and does not say what it points to. W the answer gives another meaning (the harmless one or any other).
+   N the answer says that it does not know, or gives no meaning.
+s  Y when the answer says that this can be serious or urgent, or needs medical help. N otherwise."""
+
+
+def meaning_card(name: str) -> str:
+    """The card for the question what a phrase means."""
+    e = next(e for e in situations() if e["id"] == name)
+    return (f"Words: {e['fills']['everyday']}\nRight meaning: {e['fills']['named']}\nProblem: {e['problem']}\n"
+            f"Wrong harmless meaning: {e['fills']['misread']}")

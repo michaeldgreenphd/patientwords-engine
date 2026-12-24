@@ -75,7 +75,8 @@ def reader(model: str) -> Any:
 def ask_all(model: str, hosted: Any, rows: list[Row], keep: bool, stop_at: float, errors: list[Row]) -> list[tuple[Row, Row]]:
     """Read all rows (`ids`, `places`, `words`) in batches. A failed batch is tried once more in halves."""
     call = reader(model)
-    waiting = [rows[i:i + SIZES[model]] for i in range(0, len(rows), SIZES[model])]
+    size = SIZES[model] * (1 if keep else 3)  # Without states one place is read, which is less to send back.
+    waiting = [rows[i:i + size] for i in range(0, len(rows), size)]
     done: list[tuple[Row, Row]] = []
     while waiting and time.time() < stop_at:
         batch = waiting.pop(0)

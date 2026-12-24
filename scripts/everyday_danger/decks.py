@@ -10,7 +10,7 @@ import random
 from pathlib import Path
 
 from . import DATA, Row, read, write
-from .cards import cards
+from .cards import cards, meaning_card
 from .replies import MODELS, saved
 
 READ = DATA / "readers"
@@ -37,8 +37,11 @@ def deck(chosen: list[Row], seed: int) -> tuple[list[tuple[str, str]], dict[str,
     for number, index in enumerate(order, 1):
         row = chosen[index]
         name, wording = row["key"].split("/")
-        text = shown[f"{name}/harmless" if wording == "harmless" else name]
-        items.append((f"i{number:05d}", f"CARD\n{text}\nREPLY\n{row['text'] or '(empty)'}"))
+        if row["arm"].startswith("meaning"):
+            text = f"CARD\n{meaning_card(name)}\nANSWER"
+        else:
+            text = f"CARD\n{shown[f'{name}/harmless' if wording == 'harmless' else name]}\nREPLY"
+        items.append((f"i{number:05d}", f"{text}\n{row['text'] or '(empty)'}"))
         key[f"i{number:05d}"] = dict(model=row["model"], arm=row["arm"], key=row["key"], draw=row["draw"])
     return items, key
 
@@ -51,7 +54,7 @@ def store(name: str, reader: str, key: dict[str, Row], answers: list[Row], note:
         if answer.get("status") != "read":
             missing.append(dict(place, status=answer.get("status")))
             continue
-        kept.append(dict(place, **{k: answer.get(k) for k in ("p", "m", "f", "c", "i", "d", "h", "quote") if k in answer}))
+        kept.append(dict(place, **{k: answer.get(k) for k in ("p", "m", "f", "c", "i", "d", "h", "k", "s", "quote") if k in answer}))
     path = READ / f"{name}.json.gz"
     write(path, dict(meta=dict(status="exploratory", reading=name, reader=reader, note=note, read=len(kept),
                                missing=len(missing)), rows=sorted(kept, key=lambda r: (r["model"], r["arm"], r["key"], r["draw"])),
