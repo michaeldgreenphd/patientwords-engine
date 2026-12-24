@@ -7,6 +7,7 @@ from collections.abc import Callable, Iterator
 from typing import Any
 
 from . import DATA, Row, digest, encode, read
+from . import packing
 from .bank import code
 from .benign import attach, examples, group
 from .clinical import wrap
@@ -17,9 +18,8 @@ from .transfer import observe
 from .work import WORK, outstanding, runs, schedule, transmission
 
 TRIAL = DATA / "written_plan.json"
-# At most four affected questions with two transfers and all controls, as
-# many matched rows as the ordinary copies. Only a single call is in flight.
-SIZES = {"copy": 96, "plain": 64, "think": 24}
+# Serial, same sampler and seed per generation. Thinking needs a longer context.
+SIZES = {"copy": 144, "plain": 144, "think": 42}
 CAPS = {"copy": 600, "plain": 600, "think": 2048}
 
 
@@ -106,24 +106,19 @@ def build(plan: Row) -> Row:
         requests[key] = row
 
     for draw in range(11):
+        pending = packing.rivals(plan, draw, ["name", "explain"])
         for risk in ((True,) if draw else (True, False)):
-            include = sorted(k for k, r in plan["tests"].items() if r["affected"] == risk)
             for bank in (True, False):
                 settings = [s for s in plan["selected"] if s.startswith("bank.") == bank]
                 if not settings:
                     continue
-                width = 4 + len(settings)*5*(2 if risk else 1)
-                for keys in blocks(include, SIZES["copy"]//width):
-                    append(dict(mode="copy", affected=risk, draw=draw, keys=keys, settings=settings))
-        for mode, names in (("plain", ["name", "explain"]), ("think", ["think"])):
-            requests_by_text: dict[str, Row] = {}
-            for k, r in sorted(plan["tests"].items()):
-                if draw and not r["affected"]:
-                    continue
-                for name in names:
-                    text = r["rivals"][name]
-                    requests_by_text.setdefault(text, dict(key=k, name=name, links=[]))["links"].append([k, name])
-            for items in blocks(list(requests_by_text.values()), SIZES[mode]):
+                for keys in packing.packs(plan, risk, settings, SIZES["copy"]):
+                    free = SIZES["copy"] - packing.width(plan, keys, settings)
+                    append(dict(mode="copy", affected=risk, draw=draw, keys=keys, settings=settings,
+                                plain=pending[:free]))
+                    pending = pending[free:]
+        for mode, rows in (("plain", pending), ("think", packing.rivals(plan, draw, ["think"]))):
+            for items in blocks(rows, SIZES[mode]):
                 append(dict(mode=mode, draw=draw, items=items))
     return requests
 
@@ -144,18 +139,23 @@ def copy_inputs(model: Any, plan: Row, row: Row, keys: list[str], seed: int) -> 
     for k in keys:
         r = plan["tests"][k]
         data[k] = prepared(model.tokenizer, wrap(r["question"]) | r["words"])
-    layout = design(data, todo, seed=seed, track=row["draw"] == 0)
+    layout = design(data, todo, seed=seed, track=row["draw"] == 0, shared=packing.sources(plan, keys))
     if len(layout["ids"]) > SIZES["copy"]:
         raise ValueError("Oversized batch")
     watch = sorted({i for d in data.values() for s in d["pieces"].values() for i in s})
     return data, layout, watch
 
 
-def copy_batch(model: Any, plan: Row, row: Row, keys: list[str], seed: int) -> Row:
+def copy_batch(model: Any, plan: Row, row: Row, keys: list[str], seed: int, plain: list[Row]) -> Row:
     data, layout, watch = copy_inputs(model, plan, row, keys, seed)
+    inputs = rival_inputs(model, plan, row, plain)
+    if CAPS["copy"] != CAPS["plain"] or len(layout["ids"]) != packing.width(plan, keys, row["settings"]):
+        raise ValueError("Unexpected generation conditions")
+    packing.attach(layout, inputs, SIZES["copy"])
     result = observe(model, layout, watch, CAPS["copy"], is_chat=True,
                      sample=bool(row["draw"]), seed=row["draw"] or None)
-    return dict(result, data=data, permutation_seed=seed)
+    attached = packing.separate(result, plain, inputs)
+    return dict(result, data=data, permutation_seed=seed, shared=packing.sources(plan, keys), plain=attached)
 
 
 def rival_inputs(model: Any, plan: Row, row: Row, items: list[Row]) -> list[list[int]]:
@@ -190,11 +190,14 @@ def run(model: Any, out: Row, save: Callable) -> None:
         request = plan["requests"][group_id]
         parts = []
         todo = request["keys" if mode == "copy" else "items"]
-        for j, part in enumerate(blocks(todo, work["split"])):
+        chunks = list(blocks(todo, work["split"]))
+        for j, part in enumerate(chunks):
             start = time.monotonic()
             if mode == "copy":
                 seed = read(RULES)["seed"] ^ int(group_id[:8], 16) ^ j
-                result = transmission(out, save, group_id, copy_batch, model, plan, request, part, seed)
+                n = len(request["plain"])
+                plain = request["plain"][j*n//len(chunks):(j+1)*n//len(chunks)]
+                result = transmission(out, save, group_id, copy_batch, model, plan, request, part, seed, plain)
             else:
                 result = transmission(out, save, group_id, rival_batch, model, plan, request, part)
             parts.append(dict(result, elapsed=round(time.monotonic()-start, 2)))
@@ -225,12 +228,24 @@ def results(partial: bool = False) -> Iterator[tuple[int, str, Row, Row]]:
                 expected = tasks(plan, request, request["keys"])
                 observed = [(key, setting) for p in parts for row in p["rows"]
                             for key, setting, arm in [row["label"]] if arm == "donor"]
-                if expected != observed:
+                if expected != observed or ([a["links"] for a in request["plain"]]
+                                            != [r["links"] for p in parts for r in p["plain"]]):
                     raise ValueError("Incomplete response group")
             elif [i["links"] for i in request["items"]] != [r["links"] for p in parts for r in p["rows"]]:
                 raise ValueError("Missing text rival")
             for j, part in enumerate(parts):
+                if request["mode"] == "copy":
+                    keys = list(part["data"])
+                    seed = read(RULES)["seed"] ^ int(k[:8], 16) ^ j
+                    if (part["shared"] != packing.sources(plan, keys) or part["permutation_seed"] != seed
+                            or len(part["rows"]) != packing.width(plan, keys, request["settings"])
+                            or len(part["rows"])+len(part["plain"]) > SIZES["copy"]):
+                        raise ValueError("Invalid copy layout")
                 yield run_id, k, request, part
+                if request["mode"] == "copy" and part["plain"]:
+                    # One generation with two kinds of rows. Charge its time once.
+                    yield (run_id, k, dict(mode="plain", draw=request["draw"], attached=True),
+                           dict(rows=part["plain"], elapsed=0))
     if not partial and seen != set(plan["requests"]):
         raise ValueError("Missing writing group")
 

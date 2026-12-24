@@ -118,14 +118,18 @@ def prepared(tokenizer: Any, case: Row) -> Row:
 
 
 def design(data: dict[str, Row], tasks: list[tuple[str, str]], arms: list[str] | None = None,
-           seed: int | None = None, track: bool = False) -> Row:
+           seed: int | None = None, track: bool = False, shared: dict[str, str] | None = None) -> Row:
     """Donor rows stay untouched. Compute matched random changes using the treated row at each site."""
     r = read(RULES)
     if arms is None:
         arms = r["arms"]
     if set(arms) - set(r["arms"]) or arms[0] != "donor" or len(arms) != len(set(arms)):
         raise ValueError("Invalid controls")
-    baseline = {}
+    shared = shared or {}
+    if shared and (not set(shared) <= {k for k, _ in tasks} or any(
+            not s.endswith(".phrase.forward") for _, s in tasks)):
+        raise ValueError("Shared donor rows require a forward writing trial")
+    baseline: dict[str, list[int]] = {}
     labels = []
     ids: list[list[int]] = []
     compare = []
@@ -133,8 +137,16 @@ def design(data: dict[str, Row], tasks: list[tuple[str, str]], arms: list[str] |
     for key, _ in tasks:
         if key in baseline:
             continue
-        baseline[key] = len(ids)
+        baseline[key] = []
         for i, tokens in enumerate(data[key]["ids"]):
+            if key in shared and i != 1:
+                ref = shared[key]
+                if (ref in shared or ref not in baseline or tokens != data[ref]["ids"][i]
+                        or data[key]["phrase"][i] != data[ref]["phrase"][i]):
+                    raise ValueError("Unequal shared sources")
+                baseline[key].append(baseline[ref][i])
+                continue
+            baseline[key].append(len(ids))
             compare.append(len(ids))
             labels.append((key, "base", i))
             ids.append(tokens)
@@ -146,19 +158,19 @@ def design(data: dict[str, Row], tasks: list[tuple[str, str]], arms: list[str] |
                 or setting not in grid([layer], [kind], [site], [direction])
                 or kind not in ("active", "blocks", "both", "message", "bank")):
             raise ValueError("Unknown copy")
-        start = baseline[key]
+        base = baseline[key]
         a, b = (0, 1) if direction == "forward" else (1, 0)
         treated = len(ids)
         for arm in arms:
             origin = {"donor": a, "self": b, "unrelated": 2, "different": 3, "random": a}[arm]
             row = len(ids)
             labels.append((key, setting, arm))
-            compare.append(start+b)
-            ids.append(ids[start+b])
+            compare.append(base[b])
+            ids.append(ids[base[b]])
             if track:
                 for at in ("phrase", "last"):
                     src, dst = ((data[key]["phrase"][i][-1] for i in (a, b)) if at == "phrase" else (-1, -1))
-                    for col, v in enumerate((row, dst, start+b, start+a, src)):
+                    for col, v in enumerate((row, dst, base[b], base[a], src)):
                         monitor[col].append(v)
             pos = [-1] * 4 if site == "last" else [v[-1] for v in data[key]["phrase"]]
             if not all(-len(x) <= p < 0 for x, p in zip(data[key]["ids"], pos, strict=True)):
@@ -172,7 +184,7 @@ def design(data: dict[str, Row], tasks: list[tuple[str, str]], arms: list[str] |
                         selectors[6].append(row)
                         selectors[7].append(pos[b])
                     else:
-                        for col, v in enumerate((row, pos[b], start+origin, pos[origin])):
+                        for col, v in enumerate((row, pos[b], base[origin], pos[origin])):
                             selectors[col].append(v)
                         if arm == "donor" and "random" in arms:
                             selectors[4].append(len(selectors[0])-1)

@@ -34,10 +34,18 @@ def collect(plan: Row, observed: Iterable[tuple[int, str, Row, Row]]) -> Index:
             continue
         bases = {(k, pos): r for r in batch["rows"] for k, s, pos in [r["label"]] if s == "base"}
         pairs = list(dict.fromkeys(k for k, i in bases))
+        shared = batch.get("shared", {})
+        for k, ref in shared.items():
+            if draw or plan["tests"][k]["affected"] or ref in shared:
+                raise ValueError("Invalid shared source")
+            for role in (0, 2, 3):
+                if (k, role) in bases or (ref, role) not in bases:
+                    raise ValueError("Unexpected source reuse")
+                bases[k, role] = bases[ref, role]
         if not set(pairs) <= set(request["keys"]) or len(bases) != 4*len(pairs):
             raise ValueError("Incomplete source response set")
         expected = tasks(plan, request, pairs)
-        if len(batch["rows"]) != 4*len(pairs) + len(ARMS)*len(expected):
+        if len(batch["rows"]) + 3*len(shared) != 4*len(pairs) + len(ARMS)*len(expected):
             raise ValueError("Wrong number of written comparisons")
         for k, setting in expected:
             base = bases[k, 0 if setting.endswith(".reverse") else 1]

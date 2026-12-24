@@ -161,20 +161,49 @@ def test_tiny_random_local_interleaver(monkeypatch) -> None:
                     assert flags["phrase_unchanged_check"] and flags["last_unchanged_check"]
         assert not seen
 
-        # Four independent recipients in the largest two-method writing
+        # Independent recipients in the largest two-method writing
         # group. Copy only on prefill, then allow a second token unedited.
         from .written import SIZES, reverse
         for selected in ("both.5.0.phrase.forward", "blocks.14.23.phrase.forward"):
-            questions = {str(i): inputs["x"] for i in range(4)}
+            questions = {str(i): inputs["x"] for i in range(SIZES["copy"]//24)}
             tasks = [(k, s) for k in questions for f in (selected, "active.11.3.phrase.forward")
                      for s in (f, reverse(f))]
             for draw in (0, 1):
                 layout = design(questions, tasks, track=not draw)
                 layout["permutation"] = [i for i in layout["permutation"] if i < 32]
-                assert len(layout["ids"]) == SIZES["copy"]
+                assert len(layout["ids"]) == 24*len(questions)
                 values = trace(model, layout, [1, 2], limit=2, sample=bool(draw), seed=draw or None)
                 for i, (_, _, arm) in enumerate(layout["labels"]):
                     if arm == "self":
                         assert values[0][i].item() == 0
                         if not draw:
                             assert torch.equal(values[4][i], values[4][layout["compare"][i]])
+
+        # Sharing the three identical donor rows across harmless recipients
+        # must preserve every intervention, trajectory and independent rival.
+        from .packing import attach
+        cases = {k: dict(ids=[inputs["x"]["ids"][0], [1, j, 4, 5, 6], *inputs["x"]["ids"][2:]],
+                         phrase=[[-4]]*4) for j, k in enumerate(("a", "b", "c"), 10)}
+        assignments = [(k, s) for k in cases for s in ("both.5.0.phrase.forward", "active.11.3.phrase.forward")]
+        refs = []
+        extras = [[1, 20, 4, 5, 6], [1, 21, 4, 5, 6]]
+        for shared in ({}, {"b": "a", "c": "a"}):
+            layout = design(cases, assignments, seed=10, track=True, shared=shared)
+            layout["permutation"] = [i for i in layout["permutation"] if i < 32]
+            attach(layout, extras, SIZES["copy"])
+            out = trace(model, layout, list(range(32)), limit=2)
+            trail = routes(layout, out[6])
+            refs.append({label: (out[2][i], out[4][i], trail.get(i))
+                         for i, label in enumerate(layout["labels"])})
+        separate, joined = refs
+        assert len(separate) == len(joined)+6
+        for label, (scores, sequence, path) in joined.items():
+            expected, text, old_path = separate[label]
+            torch.testing.assert_close(scores, expected, atol=1e-5, rtol=1e-5)
+            assert torch.equal(sequence, text)
+            if path is not None:
+                torch.testing.assert_close(torch.tensor(path), torch.tensor(old_path), atol=1e-5, rtol=1e-5)
+            if label[0] == "plain":
+                assert path is None
+        old = generated(model, extras, parameters(False, 2, None))[-1]
+        assert torch.equal(old, out[4][-2:])

@@ -77,7 +77,7 @@ def prefill(plan: Row, observations: Iterable[tuple[int, str, Row, Row]]) -> dic
             def log(row: Row, cube: Row = batch, sets: list = groups) -> float | None:
                 return odds(cube["watch"], row["logits"], sets)["L"]
 
-            medical = log(table[k, "base", 0])
+            medical = log(table[batch.get("shared", {}).get(k, k), "base", 0])
             everyday = log(table[k, "base", 1])
             for a in ARMS:
                 row = table[k, s, a]
@@ -217,7 +217,9 @@ def analyze(cases: Row, ratings: Row, focuses: dict[str, list[str]], qualified: 
     for run, key, request, part in observed:
         mode = request["mode"]
         raw = inventory.setdefault(mode, Counter())
-        raw["batches"] += 1
+        raw["batches"] += int(not request.get("attached"))
+        raw["in_copy_batches"] += len(part["rows"]) if request.get("attached") else 0
+        raw["source_rows_reused"] += 3*len(part.get("shared", {}))
         raw["seconds"] += part["elapsed"]
         raw["rows"] += len(part["rows"])
         raw["blank"] += sum(not r["text"].strip() for r in part["rows"])

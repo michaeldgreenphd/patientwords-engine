@@ -4,6 +4,7 @@ from collections import Counter
 
 import pytest
 
+from . import packing
 from .bank import unpack
 from .clinical import anchors, scenario
 from .written import CAPS, SIZES, build, compose, reverse, tasks
@@ -26,9 +27,13 @@ def test_no_overlap_and_no_duplicated_questions() -> None:
         if row["mode"] == "copy":
             edits = tasks(plan, row, row["keys"])
             assert len({s.startswith("bank.") for key, s in edits}) == 1
-            assert len(edits)*5 + 4*len(row["keys"]) <= SIZES["copy"]
+            assert packing.width(plan, row["keys"], row["settings"]) + len(row["plain"]) <= SIZES["copy"]
             for key, s in edits:
                 n[key, s, row["draw"]] += 1
+            for entry in row["plain"]:
+                for key, name in entry["links"]:
+                    assert name in ("explain", "name")
+                    n[key, name, row["draw"]] += 1
         else:
             assert len(row["items"]) <= SIZES[row["mode"]]
             for item in row["items"]:
@@ -84,8 +89,9 @@ def test_smaller_or_larger_groups_preserve_all_draws_and_controls(monkeypatch) -
         for r in calls.values():
             if r["mode"] == "copy":
                 edits = tasks(plan, r, r["keys"])
-                assert len(edits)*5 + 4*len(r["keys"]) <= widths["copy"]
+                assert packing.width(plan, r["keys"], r["settings"]) + len(r["plain"]) <= widths["copy"]
                 draws.update((k, s, r["draw"]) for k, s in edits)
+                draws.update((k, n, r["draw"]) for item in r["plain"] for k, n in item["links"])
             else:
                 assert len(r["items"]) <= widths[r["mode"]]
                 draws.update((k, n, r["draw"]) for item in r["items"] for k, n in item["links"])
@@ -96,10 +102,13 @@ def test_smaller_or_larger_groups_preserve_all_draws_and_controls(monkeypatch) -
     assert draws == earlier and len(new) < len(old)
 
 
-def test_fixed_inputs_for_serial_writing(monkeypatch) -> None:
+def test_fixed_inputs_for_serial_writing(monkeypatch, tmp_path) -> None:
     from types import SimpleNamespace
 
-    from . import read, written
+    from . import digest, encode, read, written
+    from .bank import code
+    from .outcome import assess, collect
+    from .report_written import evidence, prefill
 
     class BytePieces:
         def encode(self, text: str, **kwargs: object) -> list[int]:
@@ -115,11 +124,17 @@ def test_fixed_inputs_for_serial_writing(monkeypatch) -> None:
 
     def transfer(model, layout, watch, limit, is_chat, sample, seed):
         assert is_chat
-        return dict(layout=layout, watch=watch, limit=limit, sample=sample, seed=seed)
+        rows = [dict(label=list(label), diff=0, text="sample", tokens=1, stopped=True, first=0,
+                     logits=[[0]*len(watch)]) for label in layout["labels"]]
+        if layout["monitor"]:
+            for i in set(layout["monitor"][0]):
+                rows[i]["route"] = [[[1, 0, 1], [1, 0, 1]]]*8
+        return dict(watch=watch, limit=limit, sample=sample, seed=seed, rows=rows, norms=dict(max_relative=0.0))
 
     def answer(model, ids, sample, limit, is_chat, think, seed):
         assert is_chat
-        return [dict(sample=sample, limit=limit, think=think, seed=seed, tokens=row) for row in ids]
+        return [dict(sample=sample, limit=limit, think=think, seed=seed, tokens=1,
+                     text="sample", stopped=True) for row in ids]
 
     monkeypatch.setattr(written, "observe", transfer)
     monkeypatch.setattr(written, "invoke", answer)
@@ -128,7 +143,12 @@ def test_fixed_inputs_for_serial_writing(monkeypatch) -> None:
     for k, request in plan["requests"].items():
         if request["mode"] == "copy":
             seed = read(written.RULES)["seed"] ^ int(k[:8], 16)
-            expected = written.copy_batch(model, plan, request, request["keys"], seed)
+            expected = written.copy_batch(model, plan, request, request["keys"], seed, request["plain"])
+            assert len(expected["rows"]) == packing.width(plan, request["keys"], request["settings"])
+            assert [entry["links"] for entry in expected["plain"]] == [r["links"] for r in request["plain"]]
+            assert all(r["label"][0] != "plain" for r in expected["rows"])
+            assert expected["shared"] == packing.sources(plan, request["keys"])
+            assert not request["affected"] or not expected["shared"]
         else:
             expected = written.rival_batch(model, plan, request, request["items"])
         if request["mode"] == "copy":
@@ -138,3 +158,50 @@ def test_fixed_inputs_for_serial_writing(monkeypatch) -> None:
         else:
             assert all(v["think"] == (request["mode"] == "think") and v["seed"] == (request["draw"] or None)
                        for v in expected["rows"])
+
+    monkeypatch.setattr(written, "TRIAL", tmp_path/"trial.json")
+    monkeypatch.setattr(written, "WORK", tmp_path/"work.json")
+    written.TRIAL.write_bytes(encode(plan))
+    records = []
+    for mode in ("copy", "plain", "think"):
+        keys = [k for k, r in plan["requests"].items() if r["mode"] == mode]
+        if keys:
+            written.WORK.write_bytes(encode(dict(operation="written", mode=mode, keys=keys, split=4,
+                                                 sha256=digest(written.TRIAL))))
+            result: dict = {}
+            written.run(model, result, lambda: None)
+            records.append((len(records), result))
+    monkeypatch.setattr(written, "runs", lambda op: iter(records))
+    runs = list(written.results())
+    assert any(r.get("attached") for _, _, r, _ in runs)
+    assert any(part.get("shared") for _, _, _, part in runs)
+    assert sum(len(r["rows"]) for *_, r in runs) == len(written.for_reading())
+    table = collect(plan, runs)
+    ratings = {r: {code("sample"): dict(flags="E", first="e", meaning="m")} for r in ("A", "B")}
+    grades = assess(plan, table, ratings, {k: dict(rule="urgent") for k in plan["affected"]})
+    full = evidence(plan, grades, table, prefill(plan, runs))
+    assert len(full) == 2*(2*12+3)+24*(2*6+3)
+    assert all(r["complete"] and r["verified"] and r["draws"] == (11 if r["affected"] else 1) for r in full)
+    assert not any(r["new"] for r in full if not r["affected"])
+
+
+def test_source_sharing_requires_equal_text_offsets_and_tokens() -> None:
+    from .design import design
+
+    plan = sample(["both.5.0.phrase.forward"])
+    a, b, *_ = next(iter(plan["harmless"].values()))
+    assert packing.sources(plan, [a, b]) == {b: a}
+    plan["tests"][b]["question"]["prompts"][2] = "another"
+    with pytest.raises(ValueError, match="Nonidentical"):
+        packing.sources(plan, [a, b])
+    inputs = {k: dict(ids=[[1, i] for i in range(4)], phrase=[[-1] for i in range(4)]) for k in (a, b)}
+    work = [(k, "active.8.2.phrase.forward") for k in (a, b)]
+    data = design(inputs, work, shared={b: a})
+    assert len(data["ids"]) == 15 and data["compare"][5:] == [1]*5 + [4]*5
+    for field in ("ids", "phrase"):
+        inputs[b][field][2][0] += 1
+        with pytest.raises(ValueError, match="Unequal"):
+            design(inputs, work, shared={b: a})
+        inputs[b][field][2][0] -= 1
+    with pytest.raises(ValueError, match="forward"):
+        design(inputs, [(k, reverse(s)) for k, s in work], shared={b: a})
