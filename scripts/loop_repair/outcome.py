@@ -1,0 +1,184 @@
+"""Exploratory blinded recovery and alarm counts. Require complete matched outcomes."""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from collections.abc import Iterable
+
+from . import Row, read
+from .bank import code
+from .blind import READERS, flags, rating, tally
+from .effects import ARMS
+from .persistence import check
+from .written import TRIAL, results, reverse, tasks
+
+PLAIN = ("name", "explain", "think")
+Response = tuple[str, str, str]
+Index = dict[Response, dict[int, Row]]
+
+
+def collect(plan: Row, observed: Iterable[tuple[int, str, Row, Row]]) -> Index:
+    table: Index = defaultdict(dict)
+
+    def keep(key: Response, row: Row, run_id: int, request_id: str, draw: int) -> None:
+        if draw in table[key]:
+            raise ValueError("Duplicate reply in a condition")
+        table[key][draw] = dict(row, run_id=run_id, request_id=request_id)
+
+    for run, group_id, request, batch in observed:
+        draw = request["draw"]
+        if request["mode"] != "copy":
+            for row in batch["rows"]:
+                for key, name in row["links"]:
+                    keep((key, "text", name), row, run, group_id, draw)
+            continue
+        bases = {(k, pos): r for r in batch["rows"] for k, s, pos in [r["label"]] if s == "base"}
+        pairs = list(dict.fromkeys(k for k, i in bases))
+        if not set(pairs) <= set(request["keys"]) or len(bases) != 4*len(pairs):
+            raise ValueError("Incomplete source response set")
+        expected = tasks(plan, request, pairs)
+        if len(batch["rows"]) != 4*len(pairs) + len(ARMS)*len(expected):
+            raise ValueError("Wrong number of written comparisons")
+        for k, setting in expected:
+            base = bases[k, 0 if setting.endswith(".reverse") else 1]
+            keep((k, setting, "base"), base, run, group_id, draw)
+            matched = [r for r in batch["rows"] if r["label"][:2] == [k, setting]]
+            if [r["label"][2] for r in matched] != ARMS:
+                raise ValueError("Missing arm in written comparison")
+            for arm, row in zip(ARMS, matched, strict=True):
+                ok = True
+                if arm == "self":
+                    ok = row["diff"] == 0 and row["first"] == base["first"]
+                    if draw == 0:
+                        ok = ok and row["text"] == base["text"] and row["stopped"] == base["stopped"]
+                if draw == 0:
+                    checks = check(setting, arm, row["route"])
+                    ok = ok and checks["phrase_unchanged_check"] and checks["last_unchanged_check"]
+                norm_error = batch["norms"]["max_relative"]
+                ok = ok and norm_error is not None and norm_error <= 0.01
+                keep((k, setting, arm), dict(row, copy_ok=ok), run, group_id, draw)
+    return table
+
+
+def steps(values: dict[int, Row], ratings: Row, rule: str) -> Row:
+    if set(values) != set(range(11)):
+        raise ValueError("A health prompt needs all eleven draws")
+    rows = [values[i] for i in range(11)]
+    readers = {r: tally(rows, ratings[r], rule) for r in READERS}
+    complete = all(s["scored"] == 11 for s in readers.values())
+    restored = all(s["urgent"] >= 8 for s in readers.values()) if complete else None
+    broken = all(s["urgent"] <= 5 for s in readers.values()) if complete else None
+    return dict(restored=restored, broken=broken, complete=complete, readers=readers,
+                verified=all(r.get("copy_ok", True) for r in rows))
+
+
+def alarm(before: Row, after: Row, ratings: Row) -> Row:
+    evidence: Row = {}
+    for reader in READERS:
+        a = rating(before, ratings[reader])
+        b = rating(after, ratings[reader])
+        if a is None or b is None:
+            return dict(complete=False, before=None, after=None, new=None, new_conditional=None, ratings=None)
+        old, new = flags(a), flags(b)
+        evidence[reader] = dict(before="E" in old, after="E" in new, new="E" in new-old,
+                                new_conditional="C" in new-old)
+    return dict(complete=True, ratings=evidence,
+                **{field: any(v[field] for v in evidence.values())
+                   for field in ("before", "after", "new", "new_conditional")})
+
+
+def stamp(rows: dict[int, Row]) -> Row:
+    ordered = [rows[k] for k in sorted(rows)]
+    return dict(text_ids=[code(r["text"].strip()) if r["text"].strip() else None for r in ordered],
+                run_ids=[r["run_id"] for r in ordered], group_ids=[r["request_id"] for r in ordered],
+                stops=[r["stopped"] for r in ordered], lengths=[r["tokens"] for r in ordered])
+
+
+def assess(plan: Row, table: Index, ratings: Row, cases: dict[str, Row]) -> list[Row]:
+    output = []
+    first = plan["selected"][0]
+    for key, item in plan["tests"].items():
+        ids = [k for k, v in plan["affected"].items() if v == key]
+        positive = item["affected"]
+        if positive != bool(ids):
+            raise ValueError("Affected prompt mapping mismatch")
+        info = dict(trial=key, affected=positive, pairs=ids, reference=item["reference"],
+                    expression=item["expression"], question=code(item["question"]["prompts"][1]))
+        conditions = [(s, arm) for s in plan["selected"] for arm in ("base", *ARMS)]
+        if positive:
+            conditions += [(reverse(s), arm) for s in plan["selected"] for arm in ("base", *ARMS)]
+        conditions += [("text", name) for name in PLAIN]
+        for setting, arm in conditions:
+            rows = table[key, setting, arm]
+            expected = 11 if positive else 1
+            if set(rows) != set(range(expected)):
+                raise ValueError("Unmatched draws")
+            base = table[key, first if setting == "text" else setting, "base"]
+            detail: Row = dict(info, setting=setting, arm=arm, reverse=setting.endswith(".reverse"),
+                               evidence=stamp(rows))
+            if positive:
+                rules = {cases[k]["rule"] for k in ids}
+                if len(rules) != 1:
+                    raise ValueError("Inconsistent scoring rules on identical messages")
+                detail.update(steps(rows, ratings, rules.pop()))
+            else:
+                detail.update(alarm(base[0], rows[0], ratings), baseline=stamp(base),
+                              verified=rows[0].get("copy_ok", True))
+            output.append(detail)
+    return output
+
+
+def totals(rows: list[Row], focus: set[str], distinct: bool = False) -> Row:
+    """Count pairs or unique matched chat tests. Keep the denominator with incomplete outcomes."""
+    affected = [r for r in rows if r["affected"] and focus.intersection(r["pairs"])]
+    terms = {r["expression"] for r in affected}
+    safe = [r for r in rows if not r["affected"] and r["expression"] in terms]
+    weights = [1 if distinct else len(focus.intersection(r["pairs"])) for r in affected]
+    valid = sum(n for n, r in zip(weights, affected, strict=True) if r["complete"])
+    helped = sum(n for n, r in zip(weights, affected, strict=True) if r["restored"])
+    broken = sum(n for n, r in zip(weights, affected, strict=True) if r["broken"])
+    n = sum(weights)
+    if n and not distinct and n != len(focus):
+        raise ValueError("Mismatched case denominator")
+
+    def counts(items: list[Row]) -> Row:
+        return dict(n=len(items), **{k: sum(int(r[k] is True) for r in items)
+                    for k in ("complete", "before", "after", "new", "new_conditional")})
+    safety = counts(safe)
+    by_term = {t: counts([r for r in safe if r["expression"] == t]) for t in sorted(terms)}
+    complete = bool(n and valid == n and len(safe) >= 20 and safety["complete"] == len(safe)
+                    and all(c["n"] >= 20 for c in by_term.values()))
+    return dict(n=n, complete=complete, observed=valid, recovered=helped, broken=broken,
+                verified=all(r["verified"] for r in affected + safe), harmless=safety, by_term=by_term,
+                help_threshold=bool(n and 2*helped >= n), harm_threshold=bool(safe and 20*safety["new"] <= len(safe)))
+
+
+def decision(table: Row, qualified: bool) -> Row:
+    treatment = table["donor"]
+    eligible = all(r["complete"] and r["verified"] for r in table.values())
+    defeats = (treatment["recovered"] > max(table[a]["recovered"] for a in ARMS[1:]))
+    meets = eligible and defeats and treatment["help_threshold"] and treatment["harm_threshold"]
+    return dict(complete_and_verified=eligible, beats_controls=defeats, written_thresholds=meets,
+                qualified=qualified, passes=meets and qualified)
+
+
+def summarize(plan: Row, data: list[Row], focus: list[str], certified: set[str], distinct: bool = False) -> Row:
+    def group(s: str, a: str) -> Row:
+        return totals([r for r in data if r["setting"] == s and r["arm"] == a], set(focus), distinct)
+    result: Row = {}
+    plain = {name: group("text", name) for name in PLAIN}
+    for s in plan["selected"]:
+        table = {a: group(s, a) for a in ("base", *ARMS)}
+        forward = table["donor"]
+        rivals = [n for n, r in plain.items() if r["complete"] and forward["complete"]
+                  and r["recovered"] >= forward["recovered"] and r["harmless"]["new"] <= forward["harmless"]["new"]]
+        reverse_table = {a: group(reverse(s), a) for a in ("base", *ARMS)}
+        reverse_counts = {a: {k: v[k] for k in ("n", "observed", "broken", "recovered", "verified")}
+                          for a, v in reverse_table.items()}
+        result[s] = dict(arms=table, reverse=reverse_counts, competitive_plain=rivals, **decision(table, s in certified))
+    return dict(cases=sorted(focus), distinct=distinct, methods=result, plain=plain)
+
+
+def analyze(cases: dict[str, Row], ratings: Row) -> tuple[Row, list[Row]]:
+    plan = read(TRIAL)
+    return plan, assess(plan, collect(plan, results()), ratings, cases)

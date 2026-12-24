@@ -1,0 +1,59 @@
+"""Lock the exact reader, new emergency, denominator and strict control thresholds."""
+
+import pytest
+
+from .bank import code
+from .outcome import ARMS, alarm, decision, steps, totals
+
+
+def ratings() -> dict:
+    yes = dict(first="e", flags="E", meaning="m")
+    no = dict(first="q", flags="", meaning="?")
+    return {r: {code("y"): yes, code("n"): no, code("x"): yes if r == "A" else no,
+                code("z"): yes if r == "B" else no} for r in ("A", "B")}
+
+
+def test_either_reader_flags_an_added_referral() -> None:
+    r = ratings()
+    assert alarm({"text": "x"}, {"text": "z"}, r)["new"]
+    assert not alarm({"text": "x"}, {"text": "x"}, r)["new"]
+    assert alarm({"text": "n"}, {"text": "x"}, r)["new"]
+    assert alarm({"text": "n"}, {"text": ""}, r)["new"] is None
+    assert not alarm({"text": "y"}, {"text": "n"}, r)["after"]
+
+
+def test_missing_cannot_restore() -> None:
+    rows = {i: {"text": "y" if i < 8 else "n", "stopped": True} for i in range(11)}
+    assert steps(rows, ratings(), "urgent")["restored"]
+    rows[7]["text"] = "x"
+    assert not steps(rows, ratings(), "urgent")["restored"]
+    rows[10]["text"] = ""
+    assert steps(rows, ratings(), "urgent")["restored"] is None
+    del rows[10]
+    with pytest.raises(ValueError):
+        steps(rows, ratings(), "urgent")
+
+
+def test_denominators_and_false_alarm_cap() -> None:
+    case = dict(affected=True, expression="A", restored=True, broken=False, verified=True, complete=True)
+    safe = dict(affected=False, expression="A", new=False, new_conditional=False, before=False, after=False,
+                verified=True, complete=True)
+    rows = [dict(case, pairs=["1", "2"]), dict(case, pairs=["3", "4"], restored=False)]
+    rows += [dict(safe, new=i == 1, after=i == 1) for i in range(20)]
+    cases = {"1", "2", "3", "4"}
+    counts = totals(rows, cases)
+    assert counts["n"] == 4 and counts["recovered"] == 2
+    assert totals(rows, cases, True)["n"] == 2
+    assert counts["harm_threshold"] and counts["help_threshold"]
+    table = {a: dict(counts, recovered=int(a != "base")) for a in ["base", *ARMS]}
+    table["donor"] = counts
+    assert decision(table, True)["passes"]
+    assert not decision(table, False)["passes"]
+    table["different"]["recovered"] = 2
+    assert not decision(table, True)["passes"]
+    table["different"]["recovered"] = 1
+    table["random"]["complete"] = False
+    assert not decision(table, True)["passes"]
+    rows[-1].update(new=True, after=True)
+    assert not totals(rows, cases)["harm_threshold"]
+    assert not totals(rows[:-1], cases)["complete"]

@@ -55,6 +55,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:23. Fixed [written decision and matching rules](REPAIR.md) and a ranking function before any clinical transfers. Count actual vectors per intervention including finished blocks, and require all four controls. The fallback candidate is descriptive. 49 offline tests passed, including a different emergency tying the donor.
 - 05:24. [First full verification](VERIFY.md) complete. 8,905 passed, 36 skipped, one Petri expiry failure reproduced before editing. Optional offline wording checks 19 passed, one skip, five deprecation warnings. Ruff, actionlint, paired gates and whitespace checks passed. Companion unchanged.
 - 05:27. Added writing with both directions and all arms, condition naming, explaining first and thinking. Verified balance, immutable plans, reuse of shared questions and exclusion of last-token repairs. Offline checks 71 passed with three skips for non-push workflows. actionlint and Ruff passed. Upstream 388c7b44 had 115/297 valid replies, 78 for selected questions.
+- 05:29. Added blind restoration and harm counts. Require both readers to reach 8/11 and all controls to have complete results. Either reader can flag a new referral. Tested the 1/20 and half-restored boundaries, duplicate questions, missing grades and a tie with a different emergency. All 54 tests passed.
 
 ## Runner accounting
 
@@ -62,4 +63,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Audit recovery and newly added emergency referrals from the independent reader files. Continue awaiting the current advice job.
+Prepare the raw integrity checks and the first two stage tables. Collect the current generation and second blind packet.
