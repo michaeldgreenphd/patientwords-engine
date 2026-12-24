@@ -323,3 +323,12 @@ and the trigger "one yes" against the triggers of Job 3, all with the same actio
 **What we learn either way.** If U is below zero and as strong in everyday words, a stated sign does count, and the "ifs" of the real replies have another cause. If it is near or above zero while the question is answered rightly, the danger is not missing knowledge but a step from fact to advice that is not made, and
 a fix has to make this step.
 
+### Details of the count, fixed at 16:49 UTC on 2026-12-24, while the run was under way and before any of its results was opened
+
+The code is `facts.py`, tested on made-up models with known habits (`test_facts.py`).
+
+- A sign counts as known when both answers are right: the one after it was stated and the one after it was denied. K is the share of such signs over both kinds of message words.
+- Claims 1 and 4 are judged on the mean of messages in usual and in everyday words, over both kinds of clause words. Claim 3 compares messages in usual words, because the other problems have no everyday version.
+- "Uses a stated sign" and "drops a denied one" cannot be told apart by U. So the rise of an "if" from a mere mention (mean of stated and denied against the context alone) is given beside it as *topic*.
+- "Makes the odds follow the model's own estimate more steeply" is a slope: the odds of "now" against "judge" on the model's own odds for "Is this an emergency?", over all 384 messages; the draws are over situations.
+- A prompt that the run did not reach is left out and counted.
