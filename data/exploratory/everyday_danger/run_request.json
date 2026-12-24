@@ -1,27 +1,16 @@
 {
  "status": "exploratory",
+ "purpose": "Open the pages that the message set cites and look for the cited words. No model is called.",
  "jobs": [
   {
-   "label": "access-01",
-   "kind": "ndif",
-   "minutes": 16,
+   "label": "sources-01",
+   "kind": "sources",
+   "minutes": 20,
    "args": {
-    "task": "probe",
-    "copies": 8,
-    "limit": 300,
-    "others": [
-     [
-      "unsloth/gemma-2-2b-it",
-      "text-generation"
-     ],
-     [
-      "Qwen/Qwen3-4B",
-      "text-generation"
-     ],
-     [
-      "Qwen/Qwen3-1.7B",
-      "text-generation"
-     ]
+    "files": [
+     "danger_set.json",
+     "sources/plain_01.json",
+     "sources/plain_02.json"
     ]
    }
   }
