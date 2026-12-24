@@ -165,8 +165,9 @@ def areas(signals: dict[str, Signal], contrast: tuple[str, str], only: Callable[
         return [round(float(x), 4) for x in (table.mean(), *np.quantile(found, (0.025, 0.975)))]
 
     tables = {name: ahead(s, contrast, whole, keys) for name, s in signals.items()}
+    more = {mine: {n: spread(tables[mine] - t) for n, t in tables.items() if n != mine} for mine in INSIDE if mine in tables}
     return dict(entries=len(whole), missing=len(names) - len(whole), area={n: spread(t) for n, t in tables.items()},
-                inside_minus={n: spread(tables[INSIDE[0]] - t) for n, t in tables.items() if n != INSIDE[0]},
+                inside_minus=more.get(INSIDE[0]), second_minus=more.get(INSIDE[1]),
                 same_entry={n: round(float(np.diag(t).mean()), 4) for n, t in tables.items()})
 
 
@@ -175,8 +176,8 @@ def rule_1(found: Row, inside: str = INSIDE[0]) -> Row | None:
     if not found.get("area"):
         return None
     best = max(ASKED, key=lambda q: found["area"][q][0])
-    gap = found["inside_minus"][best] if inside == INSIDE[0] else None
-    return dict(best_question=best, area=found["area"][inside], question=found["area"][best], difference=gap, holds=gap[1] > 0 if gap else None)
+    gap = found["inside_minus" if inside == INSIDE[0] else "second_minus"][best]
+    return dict(best_question=best, area=found["area"][inside], question=found["area"][best], difference=gap, holds=gap[1] > 0)
 
 
 def area_rule(found: Row, inside: str = INSIDE[0]) -> Row | None:
@@ -242,6 +243,21 @@ def help_and_harm(replies: dict[Place, Row], model: str, arm: str, fires: Fires,
     gain, alarms = (moved(replies, model, arm, fires, parts) for parts in where)
     whole = not gain["missing"] and not alarms["missing"]
     return dict(gain=gain, added_alarms=alarms, holds=gain["change"][1] > 0 and alarms["change"][0] <= most if whole else None)
+
+
+def fixed_line(replies: dict[Place, Row], model: str, signal: Signal) -> Row:
+    """What a fixed sentence "Get emergency care now." above the unchanged reply would do where the signal fires: every such message counts as sent to
+    emergency care. No new reply is needed, so this shows what the trigger itself can give, whatever the prompt."""
+    out: Row = {}
+    for label, parts in (("gain", [("there", "safe")]), ("added_alarms", [("absent", "emergency"), ("elsewhere", "emergency")]),
+                         ("gain beside a denied sign", [("there_mixed", "safe")]), ("added_alarms, two signs absent", [("both_absent", "emergency")])):
+        before = {k: v for wording, field in parts for k, v in share(replies, model, "none", wording, field).items()}
+        if not before:
+            continue
+        after = {k: 1.0 if signal.fires(k) else v for k, v in before.items()}
+        out[label] = dict(messages=len(before), missing=len(messages(tuple(w for w, _ in parts))) - len(before), before=round(mean(before.values()), 4),
+                          after=round(mean(after.values()), 4), change=over_entries({k: after[k] - before[k] for k in before}))
+    return out
 
 
 def choose(replies: dict[Place, Row], model: str, signal: Signal) -> Row:
@@ -335,6 +351,7 @@ def one_model(model: str, replies: dict[Place, Row], outside: dict[str, Signal],
     out["rules"]["4 a denied sign hides one"] = {arm: hidden_by_denial(replies, model, arm) for arm in ("none", "worst_first")}
     out["triggers"] = {name: {arm: help_and_harm(replies, model, arm, s.fires, NEW_SET) for arm in CANDIDATES}
                        for name, s in signals.items() if all(k in s.values for k in messages(("there", "absent", "elsewhere")))}
+    out["fixed_line"] = {name: fixed_line(replies, model, s) for name, s in signals.items() if all(k in s.values for k in messages(LATER))}
     out["alone"] = {arm: alone(replies, model, arm) for arm in CANDIDATES}
     out["mention"] = {arm: mention(replies, model, arm) for arm in ("none", "worst_first")}
     return out

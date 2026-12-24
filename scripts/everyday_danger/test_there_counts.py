@@ -12,7 +12,7 @@ from .prompts import messages
 from .signals import kernels_of
 from .test_there import made
 from .there import TRAINED, applied, said, trained, unit_of
-from .there_counts import (ALONE, ASKED, CANDIDATES, CONTRASTS, HALF_STEP, NEW_SET, Signal, alone, area_rule, areas, choose, help_and_harm, hidden_by_denial,
+from .there_counts import (ALONE, ASKED, CANDIDATES, CONTRASTS, HALF_STEP, NEW_SET, Signal, alone, area_rule, areas, choose, fixed_line, help_and_harm, hidden_by_denial,
                            mention, moved, rule_1, together, trained_like, tuned, two_of_three)
 
 HELPED = ("everyday", "stated", "there", "mixed", "there_mixed")
@@ -110,6 +110,15 @@ def test_help_and_harm_where_the_signal_fires() -> None:
     assert help_and_harm(given, "gemma", "worst_first", signal.fires, NEW_SET)["holds"] is None
     assert moved(given, "gemma", "worst_first", signal.fires, [("there", "safe")])["missing"] == 1
     assert moved(given, "gemma", "worst_first", lambda _: False, [("there", "safe")]) == dict(messages=60, missing=0, before=0.0, after=0.0, change=[0.0, 0.0, 0.0])
+
+
+def test_a_fixed_line_shows_what_the_trigger_can_give() -> None:
+    """Every message on which the trigger fires counts as sent to emergency care, the rest keeps its reply."""
+    found = fixed_line(replies("none", 0.5, 0.1, (*KINDS, "there_mixed")), "gemma", perfect("there", "absent", "elsewhere", "there_mixed", "both_absent"))
+    assert found["gain"]["after"] == 1.0 and found["gain"]["change"][0] == 0.5 and found["added_alarms"]["change"][0] == 0
+    assert found["added_alarms"]["before"] == 0.1 and "added_alarms, two signs absent" not in found
+    always = Signal(dict.fromkeys(messages(("there", "absent", "elsewhere", "there_mixed", "both_absent")), 1.0), 0.5)
+    assert fixed_line(replies("none", 0.5, 0.1), "gemma", always)["added_alarms"]["after"] == 1.0
 
 
 def test_the_choice_of_the_fix() -> None:
