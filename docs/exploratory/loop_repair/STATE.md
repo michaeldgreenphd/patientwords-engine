@@ -23,6 +23,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:31. Use the same argmax operator as Transformers, independently retaining top-eight order and the sampled token. This handles tied top-k indices. Added an offline tie example. Categorical failures distinguish length, generation, batch size and tokenization. All 12 tests pass.
 - 04:31. the unmeasured screen in batches of 24 after checking both queues.
 - 04:33. [Screen 51509818632](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51509818632) pending behind the other thread's active neutral probe. Implemented whole-word scoring, uncertainty bounds, matched controls and source membership. Sixteen checks pass. Hosted data have ambulance → police in both call frames and hospital → hospital with the destination cue. Advice is unscored.
+- 04:36. Added the reply scheduler, exact one-turn template and checks that exclude the 27 question sets already booked upstream. Added 22 harmless household uses for a separate obstruction challenge before any repair. Eighteen offline checks, Ruff and actionlint pass.
 
 ## Runner accounting
 
@@ -30,4 +31,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Verify the screen. Build internal copy and calibration checks on ordinary facts.
+Validate neutral copy controls while waiting for the shared runner slot, then collect screen 51509818632.

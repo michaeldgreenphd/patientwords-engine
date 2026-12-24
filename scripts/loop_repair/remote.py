@@ -11,6 +11,7 @@ from typing import Any
 
 from . import DATA, REQUEST, Row, digest, encode, place, read
 from .generate import ordinary, screen
+from .replies import advice
 from .request import runtime, validate
 
 
@@ -203,6 +204,8 @@ def main() -> int:
             ordinary(model, out, save)
         elif op == "screen":
             screen(model, out, save)
+        elif op == "advice":
+            advice(model, out, save)
         else:
             raise ValueError("Unexpected operation")
     except (Exception, KeyboardInterrupt) as error:

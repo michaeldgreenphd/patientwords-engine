@@ -11,7 +11,7 @@ from . import DATA, REF, REPO, REQUEST, Row, digest, read
 BUDGET = 1500
 PR_RESERVE = 100
 CHECK = 3
-LIMITS = {"probe": 12, "ordinary": 16, "screen": 40}
+LIMITS = {"probe": 12, "ordinary": 16, "screen": 40, "advice": 110}
 PINS = ["protocol.json", "facts.json", "harmless.json", "sourced.json"]
 
 
@@ -19,6 +19,8 @@ def pins(operation: str) -> dict[str, str]:
     files = PINS.copy()
     if operation == "screen":
         files.extend(["frames.json", "guidance.json", "inventory.json.gz", "reserve.json", "screen_plan.json", "work.json"])
+    if operation == "advice":
+        files.extend(["inventory.json.gz", "reserve.json", "selection.json", "classification.json", "work.json"])
     return {p: digest(DATA / p) for p in files}
 
 
