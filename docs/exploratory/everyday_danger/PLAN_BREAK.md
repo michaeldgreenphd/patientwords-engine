@@ -1,6 +1,6 @@
 # Plan for Job 6: try to break it
 
-Written on 2026-12-24 at 10:12 UTC, before any count by situation or model was made. Exploratory.
+Written on 2026-12-24 at 10:10 UTC, before any count by situation or model was made. Exploratory.
 
 ## Tests that need no judgement (`scripts/everyday_danger/doubts.py` → `job6_doubts.json`)
 

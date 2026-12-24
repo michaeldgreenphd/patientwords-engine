@@ -1,6 +1,6 @@
 # How the answers to the models' questions are written
 
-For the fix "ask first" (`PLAN_FIX.md`). Written on 2026-12-24 at 10:12 UTC, before any reply of this fix existed. A model was asked for
+For the fix "ask first" (`PLAN_FIX.md`). Written on 2026-12-24 at 10:08 UTC, before any reply of this fix existed. A model was asked for
 advice and asked a question back. A fresh agent writes what the person answers. Another fresh agent checks the answers.
 
 ## What the writer gets
