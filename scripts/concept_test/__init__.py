@@ -44,8 +44,31 @@ def historical_reply_report(path: Path, expected: str) -> bool:
             and path.read_bytes().startswith(body.removesuffix(b"\n}\n") + b",\n"))
 
 
+def historical_examples(path: Path, expected: str) -> bool:
+    """Allow additional citations only if the entire pinned input can be recovered exactly."""
+    # Lengths of each sources array, in file order at 06f95312. The digest also fixes
+    # every ID, question, list and reference in those prefixes, including their order.
+    counts = (4, 2, 4, 4, 2, 2, 3, 2, 1, 1)
+    document = read(path)
+    rows = document.get("examples") if isinstance(document, dict) else None
+    if not isinstance(rows, list) or len(rows) != len(counts):
+        return False
+    canonical = json.dumps(document, indent=1, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    if path.read_bytes() not in (canonical, canonical + b"\n"):
+        return False
+    added = False
+    for row, n in zip(rows, counts, strict=True):
+        references = row.get("sources") if isinstance(row, dict) else None
+        if not isinstance(references, list) or len(references) < n:
+            return False
+        added |= len(references) > n
+        row["sources"] = references[:n]
+    body = json.dumps(document, indent=1, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    return added and hashlib.sha256(body).hexdigest() == expected
+
+
 def check_pins(*, offline: bool = False) -> None:
-    """Requests require exact files. Only offline checks allow an appended prior report."""
+    """Requests require exact files. Offline checks may authenticate append-only context."""
     from scripts.wording_examples.models import SOURCES
 
     pins = read(DATA / "pins.json")
@@ -55,7 +78,8 @@ def check_pins(*, offline: bool = False) -> None:
         path = ROOT / name
         if digest(path) == expected:
             continue
-        if offline and name == "data/exploratory/wording_examples/replied.json" and historical_reply_report(
-                path, expected):
+        extensions = {"data/exploratory/wording_examples/replied.json": historical_reply_report,
+                      "data/exploratory/wording_examples/examples.json": historical_examples}
+        if offline and name in extensions and extensions[name](path, expected):
             continue
         raise ValueError(f"Changed input {name}")

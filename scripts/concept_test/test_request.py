@@ -61,6 +61,29 @@ def test_appended_report_does_not_change_the_pinned_history(tmp_path: Path, monk
         check_pins(offline=True)
 
 
+def test_only_appended_citations_can_extend_frozen_examples(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    name = "data/exploratory/wording_examples/examples.json"
+    pins = read(DATA / "pins.json")
+    pins["sha256"] = {name: pins["sha256"][name]}
+    document = read(ROOT / name)
+    row = document["examples"][2]
+    row["sources"].append({"name": "additional reference"})
+    write(tmp_path / "pins.json", pins)
+    write(tmp_path / name, document, indent=1)
+    monkeypatch.setattr(__package__ + ".ROOT", tmp_path)
+    monkeypatch.setattr(__package__ + ".DATA", tmp_path)
+    check_pins(offline=True)
+    with pytest.raises(ValueError, match="Changed input"):
+        check_pins()
+    for field in ("frame", "question", "care", "sources"):
+        original = row[field]
+        row[field] = (["altered", *original[1:]] if isinstance(original, list) else original + "!")
+        write(tmp_path / name, document, indent=1)
+        with pytest.raises(ValueError, match="Changed input"):
+            check_pins(offline=True)
+        row[field] = original
+
+
 def test_budget() -> None:
     limit = BUDGET - PLAN_MINUTES - PR_RESERVE - 8 * 15
     assert len(matrix(spec(8), limit)) == 8
