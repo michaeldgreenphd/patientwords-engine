@@ -169,15 +169,41 @@ def parting(medical: Row, everyday: Row) -> Row:
     return out
 
 
+def active(row: Row, term: str) -> set[str]:
+    """Features that fire on at least one piece of the term."""
+    got = row["answer"]["data"]["results"][0]
+    text = row["body"]["customText"]
+    start, stop, at, here = text.index(term), text.index(term) + len(term), 0, set()
+    for i, piece in enumerate(got["tokens"]):
+        if at < stop and at + len(piece) > start:
+            here.add(i)
+        at += len(piece)
+    if at != len(text):
+        raise ValueError(f"Pieces do not rebuild the sentence: {text!r}")
+    return {f for f, hits in got["activeFeatures"].items() if any(i in here and a > 0 for i, a in hits)}
+
+
+def shared(rows: dict[str, Row], name: str, example: Row) -> Row:
+    """Shared features divided by the features that at least one of the two terms switches on, for each dictionary."""
+    out: Row = {}
+    for source in sorted({k.split("|")[0] for k in rows}):
+        found = {s: active(rows[f"{source}|{name}/{s}"], example[s]) for s in SIDES if rows.get(f"{source}|{name}/{s}", {}).get("status") == 200}
+        out[source] = {f"{a}/{b}": round(len(found[a] & found[b]) / max(len(found[a] | found[b]), 1), 3)
+                       for a, b in (("medical", "everyday"), ("medical", "unrelated"), ("everyday", "unrelated")) if a in found and b in found}
+        out[source]["active"] = {s: len(v) for s, v in found.items()}
+    return out
+
+
 def main(checkout: Path) -> None:
     bank, core, more = Bank(checkout), answers("core"), answers("next")
+    fired = answers("features")
     rules = bank.read("grid_rules.json")
     pieces = pieces_of({k: v for k, v in core.items() if k.startswith("words/")})
     results: Row = {}
     for name, example in bank.examples.items():
         ideas = {w.strip(): detection(w, pieces) for w in rules["medical_ideas"][name]}
         got = {s: sentence(core[f"{name}/{s}"], example, example[s], ideas) for s in SIDES if core.get(f"{name}/{s}", {}).get("status") == 200}
-        row: Row = dict(kind=example["kind"], sentences=got, ideas_as_pieces=ideas)
+        row: Row = dict(kind=example["kind"], sentences=got, ideas_as_pieces=ideas, shared_features=shared(fired, name, example))
         if {"medical", "everyday"} <= set(got):
             row["keeps_the_change"] = got["medical"]["kind"] == "care" and got["everyday"]["kind"] != "care"
             row["same_leading_word"] = plain(got["medical"]["leading"]) == plain(got["everyday"]["leading"])
