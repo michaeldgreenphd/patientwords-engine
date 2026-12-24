@@ -33,11 +33,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:49. [Calibration 51512080601](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51512080601) started. Verified 236 upstream next readings at 00d81faa. The 959 ranked entries are now complete. 280/959 first words change, 262/887 distinct pairs. All 28 top-k discrepancies in NDIF had exact first-place ties. Request draw-specific seeds in isolated batches. The other thread's neutral probe at 30d34df5 did not reproduce sampled text with the same seed. No deterministic sampling claim.
 - 04:52. Added auditable blind reading rounds with a stable shuffle and reuse of exact duplicate texts across runs. Added 20 benign messages per extra ambiguous expression (crash, falling out, the runs). 29 offline checks passed. Started the first whole-suite run at f3d3f8b9 against companion 2d0ff933 using an isolated /var/tmp directory.
 - 04:56. Added visit-by-visit scoring for exact and split-word readings, sparse top lists and full distributions. Ties and missing words produce no winner. Reversals across a gap are distinguished from adjacent switches. 31 offline tests passed. Companion contract, site and claim checks passed.
+- 04:57. [Calibration 51512080601](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51512080601) complete. Locked active layer 11 passes 2+3 at the phrase (4/12), layer 8 pass 1 at the end (0/12, all end settings tied). Both failed 6/12. All 672 self controls exact, maximum relative size error 0.104% rounded up. These active-only settings are descriptive. Seal check CLEAN.
 
 ## Runner accounting
 
-24 charged, 38 reserved for the active calibration plus at least 100 for PR checks. One failed job so far. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+35 charged including the failed screen. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Validate whether the ordinary prompts can calibrate a phrase or answer copy and measure readout quality.
+Check the lenses on ordinary facts. Before clinical edits, separately calibrate the other planned carriers on the same 12 prompts and criteria. Report the extension explicitly.
