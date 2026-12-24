@@ -55,10 +55,15 @@ Work order: the lead choice (entry 51), one trace of the concept diagram, replie
 
 - Run 51461066165 landed: next words, four of eleven questions, and all repairs of the seizure pair said by another person (part `husband` of `replied.json`, entry 62). 352 minutes were left after it.
 
+- The most natural wordings were chosen by marks of three fresh readers and pushed before the concept test was opened (entry 63).
+- The concept test of `astra/chil-concept-test` (`19b242f1`) was counted again and its edited replies read blind (`concept.json`, part `concept` of `replied.json`, entry 64). Its third stage was still running then: look again on 2026-12-25, 22:00 UTC.
+
 ## Running
 
 - Run 51469521165: the other seven questions about five other people (`husband-replies-2`).
+- Run 51473161687: next words after the documented wordings, replies to two of them, and two replies per repair of three natural wordings (`documented-*`, `natural-repairs`).
 
 ## Next action
 
-- When it lands: ledger, blind reading as part `husband-2`, `replied.py`. Then the wordings of `gemini/chil-sources` (2026-12-24, 16:00 UTC): three fresh readers mark how natural each one is, the rule of entry 51 picks the wordings, and only missing replies are asked for.
+- When both land: ledger, one blind reading per lot (`husband-2`, `documented`, `rated`), `replied.py`, entry 65.
+- Then: final bundles for the clinicians' round, analysis plan with its SHA-256, and on 2026-12-25, 22:00 UTC the other branches and `docs/exploratory/independent_check/HANDOFF.md` on `claude/chil-independent-check`.
