@@ -63,6 +63,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:40. Strengthened the no-early-effect test before collecting trajectories. Physical layer 23 appears at visit 47, so a change as late as 41 would still be early. Tested both flanks, three-pass and receiving-bank locations. 63 tests and Ruff passed.
 - 05:41. Verified the hashes, work lists, exact ledger prefix, saved payloads and rounded job times against all eight completed pushes with `python -m scripts.loop_repair.validation --git`. 51 minutes including six in unsuccessful runs. Tested refusal of duplicate acquisitions after partial saves. 65 tests, Ruff and actionlint passed.
 - 05:43. Built the per-copy tables. Recovered all 3,360 active-state and control rows from the first calibration, each with its own matched baselines, including nonpositive and missing gaps. Summaries keep the two flanks separate. 67 offline tests, Ruff and actionlint passed.
+- 05:45. Fixed the [conditional fallback](EXTENSION.md) against 86 scenarios at 6124b643 before the other branch’s first advice job started. Require the same blind grading and keep its separate clinical-card rule identifiable. Upstream 78f696af has 194/297 verified Inkling replies, 130 of the 198 we will reuse.
 
 ## Runner accounting
 
@@ -70,4 +71,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the current draw block and finish the ordinary-carrier calibration once the shared queue clears.
+Collect the current draw block and issue the blind reader files. Wait for the other queued job to start before dispatching the ordinary calibration.
