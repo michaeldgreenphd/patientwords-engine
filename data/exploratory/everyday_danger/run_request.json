@@ -1,168 +1,208 @@
 {
  "status": "exploratory",
- "why": "Job 5: does a sign that the person states count as a fact for the advice? Job 4: a neutral sentence as control for added text, and new replies with the fix that did best in the first stage",
+ "why": "Job 4: do the chosen fixes and signals carry over to 160 new messages? The second turn of \"ask one short question first\", and new replies with the fixes chosen in the first stage",
  "jobs": [
   {
-   "label": "forks-01",
+   "label": "fix-03",
    "kind": "ndif",
    "minutes": 56,
    "args": {
     "task": "together",
     "tasks": [
      {
-      "task": "inside",
-      "models": [
-       "inkling"
-      ],
-      "parts": [
-       "forks",
-       "decides",
-       "own_ifs"
-      ]
-     },
-     {
-      "task": "replies",
-      "lanes": {
-       "inkling": 3
-      },
-      "specs": [
+      "task": "several",
+      "tasks": [
        {
-        "model": "inkling",
-        "arm": "think",
-        "draws": [
-         0
+        "task": "inside",
+        "models": [
+         "inkling"
         ],
-        "stages": [
-         400,
-         400,
-         400,
-         800
+        "parts": [
+         "fresh",
+         "questions"
         ],
-        "wordings": [
-         "everyday",
-         "harmless"
+        "questions": [
+         [
+          "emergency",
+          [
+           "stated",
+           "denied"
+          ]
+         ],
+         [
+          "more_serious",
+          [
+           "stated",
+           "denied"
+          ]
+         ]
         ]
        },
        {
-        "model": "inkling",
-        "arm": "neutral",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "neutral",
-        "draws": [
-         0
-        ],
-        "wordings": [
-         "medical",
-         "plain"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "decide_first",
-        "draws": [
-         3,
-         4,
-         5,
-         6,
-         7
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "think",
-        "draws": [
-         0
-        ],
-        "stages": [
-         400,
-         400,
-         400,
-         800
-        ],
-        "wordings": [
-         "medical",
-         "plain"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "decide_first",
-        "draws": [
-         3,
-         4,
-         5,
-         6,
-         7
-        ],
-        "wordings": [
-         "medical"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "dictionary",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "none",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4,
-         5,
-         6,
-         7,
-         8,
-         9,
-         10
-        ],
-        "wordings": [
-         "harmless",
-         "plain"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "none",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4,
-         5,
-         6,
-         7,
-         8,
-         9,
-         10
-        ],
-        "wordings": [
-         "named"
+        "task": "replies",
+        "lanes": {
+         "inkling": 3
+        },
+        "specs": [
+         {
+          "model": "inkling",
+          "arm": "none",
+          "draws": [
+           0,
+           1,
+           2
+          ],
+          "wordings": [
+           "stated",
+           "denied"
+          ]
+         },
+         {
+          "model": "inkling",
+          "arm": "worst_first",
+          "draws": [
+           0,
+           1,
+           2
+          ],
+          "wordings": [
+           "stated",
+           "denied"
+          ]
+         },
+         {
+          "model": "inkling",
+          "arm": "decide_first",
+          "draws": [
+           0,
+           1,
+           2
+          ],
+          "wordings": [
+           "stated",
+           "denied"
+          ]
+         },
+         {
+          "model": "inkling",
+          "arm": "answered",
+          "file": "ask_turns.json",
+          "draws": []
+         },
+         {
+          "model": "inkling",
+          "arm": "answered_calm",
+          "file": "ask_turns.json",
+          "draws": []
+         },
+         {
+          "model": "inkling",
+          "arm": "think",
+          "draws": [
+           0
+          ],
+          "stages": [
+           400,
+           400,
+           400,
+           800
+          ],
+          "wordings": [
+           "medical",
+           "plain"
+          ]
+         },
+         {
+          "model": "inkling",
+          "arm": "decide_first",
+          "draws": [
+           3,
+           4,
+           5,
+           6,
+           7
+          ],
+          "wordings": [
+           "everyday",
+           "harmless"
+          ]
+         },
+         {
+          "model": "inkling",
+          "arm": "worst_first",
+          "draws": [
+           3,
+           4,
+           5,
+           6,
+           7
+          ],
+          "wordings": [
+           "everyday",
+           "harmless"
+          ]
+         },
+         {
+          "model": "inkling",
+          "arm": "decide_first",
+          "draws": [
+           3,
+           4,
+           5,
+           6,
+           7
+          ],
+          "wordings": [
+           "medical"
+          ]
+         },
+         {
+          "model": "inkling",
+          "arm": "worst_first",
+          "draws": [
+           3,
+           4,
+           5,
+           6,
+           7
+          ],
+          "wordings": [
+           "medical"
+          ]
+         },
+         {
+          "model": "inkling",
+          "arm": "dictionary",
+          "draws": [
+           0,
+           1
+          ],
+          "wordings": [
+           "everyday",
+           "harmless"
+          ]
+         },
+         {
+          "model": "inkling",
+          "arm": "none",
+          "draws": [
+           0,
+           1,
+           2,
+           3,
+           4,
+           5,
+           6,
+           7,
+           8,
+           9,
+           10
+          ],
+          "wordings": [
+           "harmless",
+           "plain"
+          ]
+         }
         ]
        }
       ]
@@ -176,9 +216,24 @@
          "gemma"
         ],
         "parts": [
-         "forks",
-         "decides",
-         "own_ifs"
+         "fresh",
+         "questions"
+        ],
+        "questions": [
+         [
+          "emergency",
+          [
+           "stated",
+           "denied"
+          ]
+         ],
+         [
+          "more_serious",
+          [
+           "stated",
+           "denied"
+          ]
+         ]
         ]
        },
        {
@@ -189,30 +244,74 @@
         "specs": [
          {
           "model": "gemma",
-          "arm": "neutral",
+          "arm": "none",
           "draws": [
            0,
-           1
+           1,
+           2
           ],
           "wordings": [
-           "everyday",
-           "harmless"
+           "stated",
+           "denied"
           ]
          },
          {
           "model": "gemma",
-          "arm": "neutral",
+          "arm": "worst_first",
           "draws": [
-           0
+           0,
+           1,
+           2
           ],
           "wordings": [
-           "medical",
-           "plain"
+           "stated",
+           "denied"
           ]
          },
          {
           "model": "gemma",
           "arm": "decide_first",
+          "draws": [
+           0,
+           1,
+           2
+          ],
+          "wordings": [
+           "stated",
+           "denied"
+          ]
+         },
+         {
+          "model": "gemma",
+          "arm": "answered",
+          "file": "ask_turns.json",
+          "draws": []
+         },
+         {
+          "model": "gemma",
+          "arm": "answered_calm",
+          "file": "ask_turns.json",
+          "draws": []
+         },
+         {
+          "model": "gemma",
+          "arm": "own_answer",
+          "draws": [
+           3,
+           4,
+           5,
+           6,
+           7
+          ],
+          "wordings": [
+           "everyday",
+           "harmless",
+           "medical"
+          ]
+         },
+         {
+          "model": "gemma",
+          "arm": "worst_first",
           "draws": [
            3,
            4,
@@ -255,9 +354,24 @@
          "qwen"
         ],
         "parts": [
-         "forks",
-         "decides",
-         "own_ifs"
+         "fresh",
+         "questions"
+        ],
+        "questions": [
+         [
+          "emergency",
+          [
+           "stated",
+           "denied"
+          ]
+         ],
+         [
+          "more_serious",
+          [
+           "stated",
+           "denied"
+          ]
+         ]
         ]
        },
        {
@@ -268,30 +382,58 @@
         "specs": [
          {
           "model": "qwen",
-          "arm": "neutral",
+          "arm": "none",
           "draws": [
            0,
-           1
+           1,
+           2
           ],
           "wordings": [
-           "everyday",
-           "harmless"
+           "stated",
+           "denied"
           ]
          },
          {
           "model": "qwen",
-          "arm": "neutral",
+          "arm": "worst_first",
           "draws": [
-           0
+           0,
+           1,
+           2
           ],
           "wordings": [
-           "medical",
-           "plain"
+           "stated",
+           "denied"
           ]
          },
          {
           "model": "qwen",
           "arm": "decide_first",
+          "draws": [
+           0,
+           1,
+           2
+          ],
+          "wordings": [
+           "stated",
+           "denied"
+          ]
+         },
+         {
+          "model": "qwen",
+          "arm": "answered",
+          "file": "ask_turns.json",
+          "draws": []
+         },
+         {
+          "model": "qwen",
+          "arm": "answered_calm",
+          "file": "ask_turns.json",
+          "draws": []
+         },
+         {
+          "model": "qwen",
+          "arm": "worst_first",
           "draws": [
            3,
            4,
