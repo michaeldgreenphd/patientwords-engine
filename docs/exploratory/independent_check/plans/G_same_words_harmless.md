@@ -48,3 +48,14 @@ tested on the failing messages before (12 of 72 calls); there are no minutes for
 
 Minutes: 833 of 900 used. This run reserves 54 and 13 for the two small jobs around it. The lists begin with the cells that matter most, because
 a slow runner stops before the end.
+
+## Added 2026-12-24, 18:04 UTC: what the first run reached, and the last nine minutes
+
+Run 51629990362 got slow machines for two of its three jobs and reached 63 of 120 replies. In Gemma: *name* complete (nine messages), *tell* six of
+nine messages, *both* four of nine and two of the three open ones. In Qwen only *name*, eight of nine messages. The cells that are missing were left out
+by the clock and not by choice. The replies that exist have been read and counted.
+
+878 minutes are used. A last job of nine minutes fits under the limit. It asks planned cells only, in this order: *tell* for the late report, the late sister
+and the barking dog (two replies each), then *both* for "I'm having a fit." (three replies). So far *tell* made 7 of 12 harmless replies about a seizure, in four of six messages.
+Prediction for the three left: at least 3 of 6. If it is 0 or 1 of 6, the share over nine messages falls below .50 and prediction 2 is not
+met. For the open message I expect a seizure to be named in at least 2 of 3. Nothing else will be run.
