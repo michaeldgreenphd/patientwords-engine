@@ -84,6 +84,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 06:11. Reused the complete new upstream save at abe268de. Verified 297/297 chat replies and matched 198 to 18 study questions. None were blank or truncated. Added 196 new distinct texts to blind round 3. Both archived completion files still match byte for byte. No additional request.
 - 06:15. Blind round 3 verified both shuffles of 196 distinct replies. Cumulative agreement on 900 different replies was 867 for immediate referral, 896 for first action and 878 for meaning. Among the first 25 complete comparisons four cross both readers’ cutoffs. They include three different pairs of questions because the husband call and destination cues share both replies. Seven of these 25 comparisons use different providers on the two sides. Added separate provider checks on the replies and verified temperatures. 87 tests passed, one optional skip.
 - 06:17. Recomputed 672 ordinary comparisons with four matched controls per donor. Built the compact stage tables, including full 48-visit arrays, explicit missing shares for nonpositive gaps and a separate check for the split call word. Ninety tests passed, one optional skip. Ruff and actionlint passed.
+- 06:19. Added the offline reproduction command and required a completed check-only request before writing the final outputs. It checks source metadata as well as all 2,151 input texts, earlier request hashes, second pairing and both shuffles. The challenge panel still needs its results. 93 tests passed, one optional skip.
 
 ## Runner accounting
 
@@ -91,4 +92,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Combine the stage reports. Verify continued shared-run progress and the next upstream fact checkpoint.
+Prepare offline challenge comparisons and verify ordinary calibration and upstream facts as they arrive.

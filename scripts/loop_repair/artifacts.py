@@ -9,7 +9,7 @@ import math
 from collections.abc import Sequence
 from pathlib import Path
 
-from . import BANK, DATA, ROOT, WORKFLOW, Row, digest, encode
+from . import BANK, DATA, ROOT, WORKFLOW, Row, digest, encode, read
 from .collect import hash_bytes, preserve
 
 BUILD = "python -m scripts.loop_repair.report"
@@ -60,7 +60,15 @@ def inputs() -> dict[str, str]:
         if digest(path) != value:
             raise ValueError(f"Input changed in the base bank: {name}")
         paths.append(path)
-    return {str(p.relative_to(ROOT)): digest(p) for p in sorted(paths)}
+    # The secondary eligibility test also reads the original generation metadata.
+    sources = read(DATA / "scope.json")["sources"]
+    for name, value in sources.items():
+        path = ROOT / name
+        if digest(path) != value:
+            raise ValueError(f"Changed contrast source: {name}")
+        paths.append(path)
+    paths.extend([ROOT / "data/exploratory/wording_circuits/cases.json", BANK / "examples.json"])
+    return {str(p.relative_to(ROOT)): digest(p) for p in sorted(set(paths))}
 
 
 def bundle(stages: list[tuple[Row, list[Row]]], figure: Row, provenance: Row) -> dict[str, bytes]:
