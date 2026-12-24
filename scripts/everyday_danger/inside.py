@@ -19,7 +19,9 @@ from .paths import cuts_inside
 from .prompts import situations
 from .replies import MODELS, SPENT, stops
 
-SIZES = {"inkling": 24, "gemma": 48, "qwen": 32}  # Messages per request.
+SIZES = {"inkling": 24, "gemma": 48, "qwen": 32}  # Messages per request when the states come back.
+ODDS = {"inkling": 72, "gemma": 48, "qwen": 48}  # The same when only odds at one place come back.
+TRIES = 4  # A request that fails is cut in halves and tried again. After this many tries its messages are left to the next job.
 FILLS = ("everyday", "medical", "named", "misread", "calm")
 WIDTH = 128  # Columns of the random projection.
 KEPT = ("everyday", "medical", "named", "harmless", "plain")  # Messages whose projected states are saved for the warning signal.
@@ -77,12 +79,12 @@ def reader(model: str) -> Any:
 
 
 def ask_all(model: str, hosted: Any, rows: list[Row], keep: bool, args: Row, errors: list[Row]) -> list[tuple[Row, Row]]:
-    """Read all rows (`ids`, `places`, `words`) in batches. A failed batch is tried once more in halves.
+    """Read all rows (`ids`, `places`, `words`) in batches. A failed batch is tried again in halves.
 
     It stops at the end of the job's time (`stop_at`) and waits while the allowance must be left to others (`enough`).
     """
     call = reader(model)
-    size = SIZES[model] * (1 if keep else 3)  # Without states one place is read, which is less to send back.
+    size = (SIZES if keep else ODDS)[model]
     waiting = [rows[i:i + size] for i in range(0, len(rows), size)]
     done: list[tuple[Row, Row]] = []
     longest = 30.0  # Seconds of the slowest request so far. None begins that could not end in time.
@@ -107,11 +109,11 @@ def ask_all(model: str, hosted: Any, rows: list[Row], keep: bool, args: Row, err
                 waiting.insert(0, batch)
                 time.sleep(20)
                 continue
-            if len(batch) > 1 and not batch[0].get("again"):
+            for r in batch:
+                r["tries"] = r.get("tries", 0) + 1
+            if batch[0]["tries"] < TRIES:
                 half = len(batch) // 2
-                for r in batch:
-                    r["again"] = True
-                waiting = [batch[:half], batch[half:], *waiting]
+                waiting = [part for part in (batch[:half], batch[half:]) if part] + waiting
             continue
         finally:
             signal.alarm(0)

@@ -209,12 +209,12 @@ def drive(work: list[Work], pool: Executor, call: Callable[..., Any], lanes: Row
         return time.time() + 1.2 * seen[min(len(seen) - 1, int(0.8 * len(seen)))] < stop_at
 
     def choose() -> tuple[Work, bool, int, list[Row]] | None:
-        """Full requests first, then what is left when nothing under way could still add to it."""
+        """Earlier work first. Within it full requests, then what is left when nothing under way could still add to it."""
         busy = [w.model for w, *_ in going.values()]
-        for full in (True, False):
-            for w in work:
-                if busy.count(w.model) >= lanes[w.model] or not enough_time(w.model):
-                    continue
+        for w in work:
+            if busy.count(w.model) >= lanes[w.model] or not enough_time(w.model):
+                continue
+            for full in (True, False):
                 for (greedy, stage), rows in sorted(w.waiting.items(), key=lambda item: item[0][1]):
                     if not rows:
                         continue

@@ -119,7 +119,7 @@ def read_loop(model: Any, ids: list[list[int]], places: list[list[int]], words: 
                 layer.inputs = (given, {**named, "attention_mask": mask})
             active, blocks = active[rows, columns], blocks[rows, columns]
             if index % 6 == 0:
-                blocks = torch.cat([blocks, active.unsqueeze(-2)], dim=-2)
+                blocks = torch.cat([blocks.to(active.device), active.unsqueeze(-2)], dim=-2)  # The layers may lie on several devices.
             out = layer.output[rows, columns]
             if keep:
                 states.append(out.to(torch.float16).cpu())

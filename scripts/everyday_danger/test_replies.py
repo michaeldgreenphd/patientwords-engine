@@ -80,6 +80,25 @@ def test_unfinished_replies_go_on_in_the_next_job(tmp_path: Path, monkeypatch: A
     assert all(r["tokens"] == min(24, 5 + 37 * (len(r["key"]) + r["draw"] * 7) % 23) for r in everything.values())
 
 
+def test_leftovers_of_earlier_work_go_before_full_requests_of_later_work(tmp_path: Path, monkeypatch: Any) -> None:
+    """Fifteen replies that never fill a request are all finished before the first request of the next arm."""
+    monkeypatch.setattr(replies, "saved", lambda model, arm, folder=tmp_path: {})
+    monkeypatch.setattr(replies, "begun", lambda model, arm, folder=tmp_path: {})
+    few = dict(model="gemma", draws=[0, 1, 2], wordings=["everyday"], stages=[8, 8, 8], only=["A01", "A02", "A03", "B01", "C01"])
+    work = [replies.Work(few, dict(output=str(tmp_path), label="one", meta={}), 0),
+            replies.Work(dict(model="gemma", draws=[1, 2], wordings=["harmless"], stages=[8, 8, 8]), dict(output=str(tmp_path), label="one", meta={}), 1)]
+    seen: list[str] = []
+
+    def note(model: str, rows: list[dict[str, Any]], limit: int, seed: int | None) -> Any:
+        seen.append(rows[0]["key"].split("/")[1])
+        return fake(model, rows, limit, seed)
+
+    with ThreadPoolExecutor(1) as pool:
+        replies.drive(work, pool, note, dict(gemma=1), time.time() + 1000)
+    assert len(work[0].rows) == 15 and len(work[1].rows) == 172
+    assert seen == sorted(seen)  # "everyday" before "harmless"
+
+
 def test_requests_fit_the_budget() -> None:
     """Longer replies go in smaller requests, and a failure halves the next one."""
     short: dict[str, Any] = dict(turns=[["user", "My chest feels tight. What should I do?"]])
