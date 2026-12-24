@@ -35,7 +35,7 @@ def joined(rows: list[Row]) -> Iterator[Row]:
                 raise ValueError("Controls use a different batch or baseline")
             arm = r["arm"]
             for k in ("L", "gain", "share", "switch", "word", "category", "first_id", "max_abs",
-                      "choice_edited_L", "choice_gain", "choice_share", "route_valid"):
+                      "choice_edited_L", "choice_gain", "choice_share", "route_valid", "peer_max_abs"):
                 item[arm + "_" + k] = r.get(k)
             if r["route_valid"] is None:
                 continue

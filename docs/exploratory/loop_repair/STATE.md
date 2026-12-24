@@ -125,6 +125,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 08:29. [Public replies 51545835518](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51545835518) started at 08:29:34 after passing the guard. The NDIF step is skipped. Requested only the 172 missing draws previously set aside, with a minimum 15.4 seconds between requests. All 15 earlier receipts verify against Git, 144 minutes including 55 in unsuccessful runs.
 - 08:31. Observed a mismatch between runs of the same unmodified facts. Of the first 192 boundary comparisons, 189 agreed on first ID. All three disagreements shared a change in the original answer. Before any clinical edit, fixed a [same-batch test](BOUNDARY.md) to remove this possible confound. Preserve all ordinary calibration settings and outcomes.
 - 08:32. Placed bank read, matching two-state write and each single-state write together for the health grid, including all controls. Verified identical setting membership at three batch sizes. On an untrained local model the paired outputs matched within 0.00001 over all 32 logits in all 120 checks covering both directions, positions, pass boundaries and continuation modes. 114 offline tests passed, one optional skip, and the optional check passed separately.
+- 08:33. Added the full-output check columns and a gate against accidentally joining different batches. The earlier 48 comparisons show 32 identical sets of recorded baseline values, but all 48 pairs of runs were separate. None has an invented within-batch difference. 115 offline tests passed, one optional skip.
 
 ## Runner accounting
 
@@ -132,4 +133,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Add the new within-batch differences to the output tables, then verify the current public reply job.
+Collect and verify public job 51545835518, then run the final 42 ordinary groups.

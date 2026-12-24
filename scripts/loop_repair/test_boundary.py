@@ -41,3 +41,20 @@ def test_closing_comparison_is_reversed_and_output_only() -> None:
     assert d["complete_at_end_first_id"] == d["complete_at_end_log_odds"]["exact"] == 4
     assert equivalent([None, 0, -1e-6, 1e-4])["within_tolerance"] == 2
     assert equivalent([None])["max_error"] is None
+
+
+def test_common_batch_is_distinct_from_independent_ordinary_repetitions() -> None:
+    rows = [arm("bank", 6, "2", "phrase", 1), arm("both", 17, "1", "phrase", 1),
+            arm("blocks", 17, "1", "phrase", 0.5), arm("active", 17, "1", "phrase", 0.25)]
+    for r in rows:
+        r["base_medical_first_id"] = 9
+    assert not analyze(rows)[0]["bank_minus_joint_logits"]["observed"]
+    for a in ARMS:
+        rows[0][a+"_peer_max_abs"] = 0 if a != "random" else 1e-4
+    data = analyze(rows)[0]
+    assert data["same_group"] == data["same_original"] == 1
+    assert data["bank_minus_joint_logits"]["exact"] == 4
+    assert data["bank_minus_joint_logits"]["max_error"] == 1e-4
+    for change in ({"group": "b"}, {"base_medical_first_id": 0}):
+        with pytest.raises(ValueError, match="common baselines"):
+            analyze([rows[0], rows[1] | change, *rows[2:]])

@@ -8,6 +8,7 @@ from statistics import median
 
 from . import Row, place, read
 from .choose import costs
+from .design import writers
 from .effects import ARMS, measure, share
 from .persistence import check, visits
 from .sweep import plan_path, results
@@ -33,6 +34,18 @@ def arm_rows(m: Row, records: list[Row], screen: Row | None = None) -> Iterator[
     for record in rows:
         arm = record["label"][2]
         r = dict(base, arm=arm, **m["arms"][arm])
+        if "peer_max_abs" in record:
+            if s.startswith("bank."):
+                expected = [k, writers(s)[0], arm]
+            elif s.startswith("both.23.0.last."):
+                roles = {"donor": int(s.endswith(".reverse")), "self": int(s.endswith(".forward")),
+                         "unrelated": 2, "different": 3}
+                expected = [k, "base", roles[arm]]
+            else:
+                raise ValueError("Unexpected identity check")
+            if record["peer"] != expected or not any(v["label"] == expected for v in records):
+                raise ValueError("Paired output missing from the same batch")
+            r.update(peer_max_abs=record["peer_max_abs"])
         if "route" in record:
             r.update(check(s, arm, record["route"]))
             r["route_valid"] = r["phrase_unchanged_check"] and r["last_unchanged_check"]
@@ -74,6 +87,9 @@ def copies(name: str, screen: Row | None = None, partial: bool = False) -> Itera
                 measured.update(run=run, group=group, seed=block["seed"])
                 changes = choice_changes(k, s, case.get("choice", []), block) if not extra else {}
                 for row in arm_rows(measured, block["rows"], screen):
+                    needs_peer = s.startswith("bank.") or (s.startswith("both.23.0.last.") and row["arm"] != "random")
+                    if name == "internal_plan" and needs_peer and "peer_max_abs" not in row:
+                        raise ValueError("Missing within-batch output check")
                     yield dict(row, **changes.get(row["arm"], {}))
 
 
