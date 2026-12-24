@@ -149,6 +149,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 11:37. Blind round 5 verified both shuffles of 1236 distinct replies. Cumulative agreement on 2308 different replies was 2257 for immediate referral, 2244 for first action and 2182 for meaning. Interim 9/69 comparisons meet both readers’ rule, eight distinct question pairs. Seven are in the restricted set, six distinct. The two other losses use disputed water wording. All nine remain under arbitrary outcomes on the reassigned draws. Verified 74 prewritten safe prompts for the current terms. The England question set is incomplete.
 - 11:39. Fixed [writing group sizes](REPAIR.md) before any clinical copy. Checked the same planned draws and controls with earlier smaller groups. Greedy and sampled test runs of 96 rows on an untrained local network retained self equality. 122 tests passed with one optional skip, which passed separately. Verified all 19 prior runs against their pushes.
 - 12:14. Expanded [diagnostic coverage](SCOPE.md) before any clinical intervention. Apply the same measurements to any numerical 8/11 versus 5/11 loss on changed facts or other design controls. Keep these separate from wording pairs, candidate selection and the decision. At present all nine losses occur on wording comparisons. 124 tests passed, one optional skip. The 19-run ledger and all pins verified against Git.
+- 12:17. Froze [conditional controls](SCOPE.md) for the five changed-fact comparisons before any had both sides graded. Checked both token sites in the planned prompts, all donor substitutions and 80 more harmless uses across four possible groups. 124 offline tests passed, one optional skip. No health copies yet.
 
 ## Runner accounting
 
@@ -156,4 +157,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Verify 51575590786 when the shared job finishes, then start blind round 6.
+Await 51575590786, now pending behind the other active measurement. Continue only after checking its returned draws and outcome.
