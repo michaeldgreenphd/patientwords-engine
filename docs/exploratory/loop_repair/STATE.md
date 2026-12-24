@@ -19,11 +19,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:28. Sealed the [input inventory](INVENTORY.md), covering all 959 ranks and 15 sourced terms. 2,151 distinct inputs, 1,162 distinct pairs, 499 with a source and questions. Upstream b8f29b75 now has 47 complete core rows. Reserved 427 upstream completions and 27 question sets. Twelve offline checks passed, including the insertion vs. rewritten question.
 - 04:29. Added a guarded NDIF screen job, disjointness, return alignment and checkpoint checks. 32 tests passed and three non-push workflow checks skipped. actionlint and Ruff passed.
 - 04:28. the 1,724 unreserved prefixes, 48 or fewer per batch. Public and no other run waiting.
+- 04:31. [Screen 51509395264](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51509395264) failed in generation before saving a batch. Validated 43 upstream core completions by request and ID, plus the 156 next rows currently landed. On two core controls the hosted lens's first candidate differs from the actual generated token. Use actual generations.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending screen-01 reserves 43 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+12 used, 3 for the failed screen including checks. 1,488 left including ≥100 held back. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Tighten the alignment diagnostic and start with a smaller batch. No trust denial reported.
