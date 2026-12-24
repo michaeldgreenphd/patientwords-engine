@@ -80,16 +80,21 @@ def inside(cases: Row, groups: Row, grades: Row, screened: Row) -> tuple[Stage, 
     winner = report_lens.strongest(groups["qualifying"], grades, groups["anchors"][0])
     full, short, figure = report_lens.analyze(cases, winner, not groups["qualifying"])
     series = list(series_rows(full["series"]))
+    timing_rows = report_lens.paired_display(full["series"])
     summary = dict(layers=chosen, ranked_layers=layers(calibration()), boundary=timing,
                    comparisons=meta, lenses=dict(series=len(short),
                    coincident_reads=full["incidental_checks"], intervals=figure["boundaries"],
                    meaning_order=["intended", "alternative"], roles="raw or questions, phrase or last",
                    first="First of two consecutive displays or leads. Ties have no winner.",
+                   paired_display=timing_rows,
+                   paired_rule="Same two or more lenses at both visits. Opposed requires the intended list "
+                               "on the first input and the alternative on the second, within the same lens.",
                    display="Sum over matching pieces in the top eight. Bounds allow all hidden mass "
                            "on one list and 0.0001 absolute display error per item."),
                    cases={k: dict(terms=v["terms"], lexicon=v["lexicon"], meanings=v["meanings"],
                                   intended_name=v["name"], rule=v["rule"]) for k, v in cases.items()})
-    return (summary, identify("copy", rows) + identify("boundary", matched) + identify("lens", series)), figure
+    return (summary, identify("copy", rows) + identify("boundary", matched) + identify("lens", series)
+            + identify("paired_display", timing_rows)), figure
 
 
 def choices(groups: Row, ranked: Row) -> tuple[dict[str, list[str]], set[str]]:

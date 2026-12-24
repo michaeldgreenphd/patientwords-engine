@@ -150,6 +150,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 11:39. Fixed [writing group sizes](REPAIR.md) before any clinical copy. Checked the same planned draws and controls with earlier smaller groups. Greedy and sampled test runs of 96 rows on an untrained local network retained self equality. 122 tests passed with one optional skip, which passed separately. Verified all 19 prior runs against their pushes.
 - 12:14. Expanded [diagnostic coverage](SCOPE.md) before any clinical intervention. Apply the same measurements to any numerical 8/11 versus 5/11 loss on changed facts or other design controls. Keep these separate from wording pairs, candidate selection and the decision. At present all nine losses occur on wording comparisons. 124 tests passed, one optional skip. The 19-run ledger and all pins verified against Git.
 - 12:17. Froze [conditional controls](SCOPE.md) for the five changed-fact comparisons before any had both sides graded. Checked both token sites in the planned prompts, all donor substitutions and 80 more harmless uses across four possible groups. 124 offline tests passed, one optional skip. No health copies yet.
+- 12:19. 51575590786 started at 12:18:15 after the shared job ended. Added a [compact pass comparison](DATA.md) for the report. Require the same two lenses on adjacent visits and, for opposed readings, on both sides. Keep all individual leads and reversals. Tested changing majorities, a gap, a pass boundary and unlike lenses between sides. 126 tests passed, one optional skip. The new diagnostic controls so far have character spans checked. Actual token IDs are checked at collection.
 
 ## Runner accounting
 
@@ -157,4 +158,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Await 51575590786, now pending behind the other active measurement. Continue only after checking its returned draws and outcome.
+Collect and verify serial job 51575590786, then continue outstanding replies and blind round 6.

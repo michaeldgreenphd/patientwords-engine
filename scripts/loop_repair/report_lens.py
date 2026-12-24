@@ -7,7 +7,7 @@ from .bank import SIDES
 from .depth import POSITIONS
 from .hosted import PLAN, combined
 from .sweep import results
-from .trajectory import course, fitted, text_sets
+from .trajectory import course, first_twice, fitted, text_sets
 
 FORMS = ("exact", "widened")
 
@@ -40,6 +40,48 @@ def phase_summary(points: list[Row]) -> Row:
         d[r["lead"] or "unresolved"] += 1
         d["bound_" + (r["bound_lead"] or "unresolved")] += 1
     return summary
+
+
+def agreement_window(votes: dict[str, list[bool]]) -> Row:
+    """Same two or more lenses must agree at both adjacent visits, including across a pass boundary."""
+    if len(votes) != 3 or any(len(r) != 48 for r in votes.values()):
+        raise ValueError("Incomplete votes")
+    support = [{lens for lens, row in votes.items() if row[i]} for i in range(48)]
+    starts = [i for i in range(47) if len(support[i] & support[i+1]) >= 2]
+    first = starts[0] if starts else None
+    return dict(first=first, phase=place(first)[0] if first is not None else None,
+                agreement=sorted(support[first] & support[first+1]) if first is not None else [],
+                first_by_lens={lens: first_twice(row) for lens, row in votes.items()},
+                windows=starts, end=sorted(support[-1]))
+
+
+def paired_display(series: list[Row]) -> list[Row]:
+    """Describe lead timing without selecting a favorable lens, side, position or form."""
+    groups: dict[tuple, dict[tuple, list[Row]]] = {}
+    keys = ("pair", "task", "site", "form")
+    lenses = read(DATA / "protocol.json")["lenses"]
+    for r in series:
+        cell = groups.setdefault(tuple(r[k] for k in keys), {})
+        label = (r["lens"], r["side"])
+        if label in cell or [p["visit"] for p in r["points"]] != list(range(48)):
+            raise ValueError("Duplicate series or misaligned visits")
+        cell[label] = r["points"]
+    out = []
+    for where, group in sorted(groups.items()):
+        if set(group) != {(lens, side) for lens in lenses for side in SIDES}:
+            raise ValueError("Incomplete visit comparison")
+        row = dict(zip(keys, where, strict=True))
+        for label, role, target in (("medical_intended", "medical", "intended"),
+                                    ("everyday_intended", "everyday", "intended"),
+                                    ("everyday_alternative", "everyday", "alternative")):
+            row[label] = agreement_window({m: [p["lead"] == target for p in group[m, role]] for m in lenses})
+        for label, field in (("opposed", "lead"), ("opposed_bounded", "bound_lead")):
+            row[label] = agreement_window({
+                m: [a[field] == "intended" and b[field] == "alternative"
+                    for a, b in zip(group[m, "medical"], group[m, "everyday"], strict=True)]
+                for m in lenses})
+        out.append(row)
+    return out
 
 
 def plot(series: list[Row], pair: str, case: Row, fallback: bool) -> Row:

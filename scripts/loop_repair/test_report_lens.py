@@ -1,8 +1,10 @@
 """The figure, summaries and table must share the exact same top-eight measurements."""
 
+import pytest
+
 from . import DATA, read
 from .bank import SIDES
-from .report_lens import compute, plot, strongest
+from .report_lens import agreement_window, compute, paired_display, plot, strongest
 
 
 def test_strongest_uses_the_smaller_of_the_two_drops() -> None:
@@ -35,3 +37,41 @@ def test_plot_counts_missing_token_form_separately() -> None:
     assert all(r["phrase_position"] == 0 for r in rows)
     assert {r["piece"] for r in rows if r["site"] == "last"} == {" now"}
     assert {r["token_position"] for r in rows if r["site"] == "last"} == {1}
+    paired = paired_display(rows)
+    assert len(paired) == 8
+    assert all(r["opposed"]["first"] is None for r in paired)
+    assert all(r["everyday_alternative"]["first"] == 0 for r in paired if r["form"] == "widened")
+    assert all(r["everyday_alternative"]["first"] is None for r in paired if r["form"] == "exact")
+    with pytest.raises(ValueError, match="Incomplete"):
+        paired_display(rows[1:])
+    with pytest.raises(ValueError, match="Duplicate"):
+        paired_display(rows + rows[:1])
+
+
+def test_two_successive_majorities_can_disagree_on_the_lenses() -> None:
+    votes = {key: [i in indices for i in range(48)] for key, indices in
+             (("a", [0, 17, 18]), ("b", [0, 1, 17, 18, 47]), ("c", [1, 47]))}
+    result = agreement_window(votes)
+    assert result["first"] == 17 and result["phase"] == "pass1"
+    assert result["windows"] == [17] and result["agreement"] == ["a", "b"]
+    assert result["end"] == ["b", "c"]
+    assert result["first_by_lens"] == dict(a=17, b=0, c=None)
+    with pytest.raises(ValueError):
+        agreement_window(dict(votes, c=[True]))
+
+
+def test_opposite_readings_must_come_from_the_same_instrument() -> None:
+    rows = []
+    for j, lens in enumerate(read(DATA / "protocol.json")["lenses"]):
+        for side in SIDES:
+            value = ("intended" if j < 2 else None) if side == "medical" else ("alternative" if j else None)
+            points = [dict(visit=i, lead=value, bound_lead=None) for i in range(48)]
+            rows.append(dict(pair="p", task="raw", site="phrase", form="exact", lens=lens, side=side, points=points))
+    cell, = paired_display(rows)
+    assert cell["everyday_alternative"]["first"] == 0 and cell["medical_intended"]["first"] == 0
+    assert cell["opposed"]["first"] is None
+    for r in rows:
+        if r["side"] == "medical":
+            r["points"][23]["lead"] = r["points"][24]["lead"] = "intended"
+    cell, = paired_display(rows)
+    assert cell["opposed"]["first"] == 23 and cell["opposed_bounded"]["first"] is None
