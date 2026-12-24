@@ -154,6 +154,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 13:03. [Serial advice 51575590786](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51575590786) saved eight groups with 512 replies before a remote timeout. No access error, blanks or cutoffs. Verified GitHub archive and inputs. Both readers have fresh shuffles in round 6. Now 2,822/6,534 responses. No repeated readings.
 - 13:03. the next 896 previously uncollected serial advice draws, up to 64 per batch. Both transferred batches excluded. Public and no shared job waiting at submission.
 - 13:04. [Serial advice 51590725485](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51590725485) passed its guard. Pending behind active 51587039829, with no job waiting at submission. Its 896 draw IDs equal the remaining suffix of the prior list. Checked 20 saved requests against their pushes. Total 308 minutes, 110 from unsuccessful jobs.
+- 13:05. Verified all 2,452 saved NDIF screen replies against their originally assigned batch order, draw numbers, temperatures, template and length limits. Checks now reject an incomplete batch, relabelled draw or inconsistent cutoff even in a partial result. 127 tests passed, one optional skip.
 
 ## Runner accounting
 
@@ -161,4 +162,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Complete blind round 6. Check the next archive before any further request.
+Complete both readings in round 6 while 51590725485 waits for the shared job.

@@ -160,6 +160,26 @@ def advice(model: Any, out: Row, save: Callable) -> None:
     save()
 
 
+def verify_returned(work: Row, result: Row) -> None:
+    """Require complete batches in the assigned order, even for a partial return."""
+    if (result["template"] != "off" or result["top_p"] != 0.95 or result["top_k"] != 0
+            or result["sampled_temperature"] != 0.7 or result["limit"] != 600 or work.get("overlap")):
+        raise ValueError("Unexpected reply settings")
+    groups = serial(work["keys"], work["batch_size"])
+    done = result["batches"]
+    if (not 0 < len(done) <= len(groups) or (result["outcome"] == "complete" and len(done) != len(groups))
+            or set(result["prompts"]) != {k.split("/")[0] for k in work["keys"]}
+            or list(result["rows"]) != [k for g in groups[:len(done)] for k in g]):
+        raise ValueError("Unexpected batch prefix")
+    for group, entry in zip(groups[:len(done)], done, strict=True):
+        seed = draw(group[0]) or None
+        if entry["count"] != len(group) or entry["seed"] != seed or entry["sampled"] is not bool(seed):
+            raise ValueError("Assigned and returned draw numbers disagree")
+    for row in result["rows"].values():
+        if not 0 <= row["tokens"] <= 600 or row["stopped"] is not (row["tokens"] < 600):
+            raise ValueError("Unexpected reply length")
+
+
 def answers(plan: Row, partial: bool = False) -> dict[str, Row]:
     out = {}
     expected = set(request_order(plan["questions"]))
@@ -180,6 +200,8 @@ def answers(plan: Row, partial: bool = False) -> dict[str, Row]:
                 raise ValueError("Unexpected public answer")
             out[k] = dict(row, provider="Neuronpedia", run=run, reassigned=True)
     for run, result in runs("advice"):
+        if result.get("rows"):
+            verify_returned(read(DATA / "raw" / str(run) / "work.json"), result)
         for k, row in result.get("rows", {}).items():
             if k in out or k not in expected or k in assigned["items"]:
                 raise ValueError("Unexpected answer")

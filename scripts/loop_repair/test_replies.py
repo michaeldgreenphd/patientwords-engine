@@ -36,6 +36,25 @@ def test_refuse_substitutions() -> None:
                keys)
 
 
+def test_serial_checkpoint_never_relabels_a_draw_or_stitches_broken_groups() -> None:
+    from .replies import runs, verify_returned
+
+    run = 51575590786
+    work = read(DATA / "raw" / str(run) / "work.json")
+    received = next(d for i, d in runs("advice") if i == run)
+    verify_returned(work, received)
+    assert len(received["rows"]) == 512 < len(work["keys"])
+    a, b, *rest = received["batches"]
+    for other in (dict(received, outcome="complete"), dict(received, top_p=1.0),
+                  dict(received, batches=[b, a, *rest]), dict(received, batches=[a, dict(b, seed=None), *rest]),
+                  dict(received, rows=dict(reversed(list(received["rows"].items()))))):
+        with pytest.raises(ValueError):
+            verify_returned(work, other)
+    received["rows"][work["keys"][0]]["tokens"] = 601
+    with pytest.raises(ValueError, match="length"):
+        verify_returned(work, received)
+
+
 def test_larger_batches_reuse_the_first_cohort_and_preserve_all_draws() -> None:
     from .replies import cohorts, panel
 
