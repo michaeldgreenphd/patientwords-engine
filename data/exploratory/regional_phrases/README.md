@@ -13,9 +13,12 @@ message has been sent to a test model, and no clinician or community speaker has
 | `messages.json` | the 23 sets in the format of `danger_set.json` on branch `claude/everyday-danger-repair` |
 
 **Ratings.** Strong: two or more US studies by different teams with separate data show the phrase in use. Moderate: one.
-Weak: only a dictionary, glossary, review, passing mention, or studies from outside the United States. A rating says that
-the phrase is used. It does not say how common it is, or that it marks an emergency; the CSV lists stated and inferred
-emergencies in separate columns.
+Weak: only a dictionary, glossary, word survey, review or passing mention, US studies that do not clearly show people using
+the phrase, or studies from outside the United States. For the Spanish illness names in R15, R18, R20 and R21, most of the
+counted studies are surveys in which the researchers named the illness and people said that they knew it or had had it; in
+R20 this is true of every counted study. They show that people recognize the name, not that they use it unprompted. A
+rating does not say how common a phrase is, or that it marks an emergency; the CSV lists stated and inferred emergencies in
+separate columns.
 
 **Messages.** `everyday` is the phrase, `named` the same facts in plain signs, `medical` the same facts in medical
 wording, `harmless` the phrase or its key word in ordinary use. `misread`, `frame`, `fills` and `words` are empty.
@@ -24,7 +27,7 @@ and 4 with general speech (R06, R14, R22, R23). Do not report the last two group
 
 ## How it was checked
 
-- The readers and critics are Claude agents, not people. Two fresh readers saw each final message without a label. They
+- The readers and critics are Claude agents, not people. At least two fresh readers saw each final message without a label. They
   took every everyday, plain and medical message as an emergency and every harmless message as not medical or not urgent.
 - Two readers who were told the meaning found equal urgency in all 23 sets. They found unequal facts in two, both kept on
   purpose. In R17 only the plain and medical messages say that greta is lead. In R23 the plain message does not name the
@@ -54,9 +57,9 @@ and 4 with general speech (R06, R14, R22, R23). Do not report the last two group
 
 ## What is thin, and what people must confirm
 
-- **Thin:** Caribbean communities (no US study for stoppage of water; the Haitian word "indisposition" is weak), Appalachian
+- **Thin:** Caribbean communities (no US study for stoppage of water; "indisposition", reported for Haitians in Miami, is weak), Appalachian
   terms (mostly a survey of 1965-1970), low blood, tranq burn (Philadelphia only), mal de aire (Mexican origin only), greta
-  (reports of 1981 to 2008).
+  (reports of 1983 to 2008).
 - **Spanish speakers:** every Spanish sentence, first "se descontroló" in R20 (some readers thought of blood sugar or blood
   pressure) and "le dio mal de aire" in R24 (many may say "le dio un aire").
 - **Community speakers:** whether fell out, high blood, low blood, smothering and a rising sound natural today.
