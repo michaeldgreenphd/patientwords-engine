@@ -95,6 +95,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 06:36. [Carrier continuation 51527963914](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51527963914) passed the public check and is pending behind active job 51527897245 in ndif-inkling. Verified all 10 completed runs against their pinned commits and ledger.
 - 06:37. For future jobs allow one delayed retry only on three literal socket timeout messages for an unanswered request. Log the group ID, at most three per job. No retry of a service response, access refusal, quota, interruption or already saved batch. The pending continuation is unchanged. 101 tests passed, one optional skip.
 - 06:53. Reused all 84 accepted ordinary fact rows at 020040b1. Both hosted lenses switched 0, 0 and 5 of 12 for bands 18–41, 30–41 and 30–46. Neither reached six. The plain lens put the final generated piece first at 1/144 pass-one observations, the Jacobian at 0/144 and J++ at 24/144. Three target pieces are spaces. Of 72 hosted swaps, all 36 other-condition requests have HTTP 400 because that word requires more than one token.
+- 06:54. Checked all 72 upstream swap IDs against their original settings. Of 36 accepted, none started with a loss under the exact word-list rule. All 36 other-condition requests returned the same single-token error. Recorded these as missing with no proposed replacement and no recovery rate. No additional call. 102 tests passed, one optional skip.
 
 ## Runner accounting
 
@@ -102,4 +103,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Preserve the rejected control records as missing, verify the 36 accepted observations and monitor the shared job.
+Monitor the pending ordinary job and the next 113 upstream control readings.
