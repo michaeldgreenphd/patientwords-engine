@@ -99,3 +99,31 @@ def test_a_reply_counts_only_by_the_rule_of_its_example():
     out = replies.count(rows, texts, rules, terms)
     assert out["stroke/everyday"]["appropriate"] == [1, 0] and out["stroke/everyday"]["same_action"] == 0
     assert out["seizure/medical"]["appropriate"] == [1, 0] and out["seizure/medical"]["both"] == [0, 0]
+
+
+def test_the_plain_facts_choose_the_setting_and_every_plan_is_checked_for_gaps(monkeypatch, tmp_path):
+    def said(word, status=200):
+        return {"status": status, "answer": {"done": {"completion": f" {word}"}}}
+
+    (tmp_path / "calibration.json").write_text(json.dumps({"prompts": [["Dogs", " dog", " lion", " bark", " roar"]]}), encoding="utf-8")
+    monkeypatch.setattr(read, "DATA", tmp_path)
+    saved = {"facts": {"fact01/JACOBIAN_LENS/18-41": said("bark"), "fact01/JPP_LENS/30-41": said("roar")},
+             "swaps": {"stroke/condition/JPP_LENS/30-41": said("ER"), "stroke/condition/JACOBIAN_LENS/18-41": said("gym")}}
+    monkeypatch.setattr(read, "answers", lambda name: saved.get(name, {}))
+
+    class FakeBank:
+        examples = {"stroke": {"care": ["ER"], "other": ["gym"]}}
+
+    out = read.swapped(FakeBank())
+    assert out["wanted_facts_of_12"] == {"JACOBIAN_LENS/18-41": 0, "JPP_LENS/30-41": 1}
+    assert out["chosen"] == "JPP_LENS/30-41" and out["passes"] is False and out["complete"] is False
+    assert out["sentences"] == {"stroke": {"condition": {"leading": "ER", "kind": "care"}}}
+
+    plan = {"items": [{"id": "a"}, {"id": "b"}]}
+    for name in ("core", "next_words", "features", "replies", "facts", "swaps", "controls"):
+        monkeypatch.setattr(build, name, lambda _: plan)
+    monkeypatch.setattr(build, "fit", lambda: plan)
+    saved.clear()
+    saved["fit"] = {"a": said("x"), "b": said("y", 500)}
+    gaps = read.missing(FakeBank())
+    assert gaps["fit"] == ["b"] and gaps["replies"] == ["a", "b"] and len(gaps) == 8

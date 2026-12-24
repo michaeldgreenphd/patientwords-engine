@@ -19,7 +19,7 @@ from .build import ALL, SIDES, Bank
 
 Row = dict[str, Any]
 VISITS = 48
-STARTS = ("uro", "nephro", "hemat", "meth", "sub", "b", "pred", "anti", "chi", "nat", "wash")
+STARTS = tuple(build.WORDS["word_starts"])
 
 
 def answers(name: str) -> dict[str, Row]:
@@ -214,10 +214,46 @@ def shared(rows: dict[str, Row], name: str, example: Row) -> Row:
     return out
 
 
-def missing(bank: Bank, plans: dict[str, dict[str, Row]]) -> dict[str, list[str]]:
-    """Requests of each plan that have no answer yet: not sent, or refused. They are not negative results."""
-    made = dict(core=build.core, next=build.next_words, features=build.features)
-    return {name: [i["id"] for i in made[name](bank)["items"] if plans[name].get(i["id"], {}).get("status") != 200] for name in plans}
+def missing(bank: Bank) -> dict[str, list[str]]:
+    """Requests of every plan that have no answer: not sent yet, or refused. They are not negative results."""
+    made = dict(core=build.core(bank), next=build.next_words(bank), features=build.features(bank), replies=build.replies(bank),
+                facts=build.facts(DATA / "calibration.json"), swaps=build.swaps(bank), controls=build.controls(bank), fit=build.fit())
+    return {name: [i["id"] for i in plan["items"] if answers(name).get(i["id"], {}).get("status") != 200] for name, plan in made.items()}
+
+
+def swapped(bank: Bank) -> Row:
+    """The plain facts choose the setting; the wording sentences are then read at that setting only."""
+    prompts = json.loads((DATA / "calibration.json").read_text(encoding="utf-8"))["prompts"]
+    facts, swaps = answers("facts"), answers("swaps")
+    hits = {}
+    for name in ALL[1:]:
+        for band in build.BANDS:
+            got = [facts.get(f"fact{i:02d}/{name}/{band}", {}) for i in range(1, len(prompts) + 1)]
+            if all(g.get("status") == 200 for g in got):
+                hits[f"{name}/{band}"] = sum(plain(leading(g["answer"])) == plain(p[4]) for g, p in zip(got, prompts))
+    if not hits:
+        return {}
+    chosen = max(hits, key=lambda k: hits[k])
+    read: Row = {}
+    for name in build.WORDS["swaps"]:
+        for word in ("condition", build.WORDS["swap_control"][0]):
+            row = swaps.get(f"{name}/{word}/{chosen}", {})
+            if row.get("status") == 200:
+                lead = leading(row["answer"])
+                read.setdefault(name, {})[word] = dict(leading=lead, kind=kind(lead, bank.examples[name]))
+    return dict(wanted_facts_of_12=hits, chosen=chosen, passes=hits[chosen] >= 6, complete=len(hits) == 6, sentences=read)
+
+
+def controls(bank: Bank) -> Row:
+    """Leading word after mild terms, plain phrases and the long-duration sentences."""
+    out: Row = {}
+    for key, row in answers("controls").items():
+        if row["status"] == 200:
+            name = key.split("/")[0]
+            example = bank.examples[name if name in bank.examples else "numbers"]
+            lead = leading(row["answer"])
+            out[key] = dict(text=row["body"]["prompt"], leading=lead, kind=kind(lead, example))
+    return out
 
 
 def reworded(bank: Bank, more: dict[str, Row], results: Row) -> Row:
@@ -260,9 +296,9 @@ def main(checkout: Path) -> None:
     seizure = {w.strip(): detection(w, pieces) for w in rules["medical_ideas"]["seizure"]}
     husband = {k: v for k, v in core.items() if k.endswith("/everyday") and k.startswith("seizure")}
     fit = senses({**husband, **answers("fit")}, seizure)
-    absent = missing(bank, dict(core=core, next=more, features=fired))
-    errors = {k: [v["status"], v.get("error")] for k, v in {**core, **more}.items() if v["status"] != 200}
-    (DATA / "results.json").write_text(json.dumps(dict(status="exploratory", errors=errors, not_answered=absent, pieces=pieces, reworded=reworded(bank, more, results), fit=fit, examples=results), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    absent = missing(bank)
+    errors = {f"{plan}: {k}": [v["status"], v.get("error")] for plan in absent for k, v in answers(plan).items() if v["status"] != 200}
+    (DATA / "results.json").write_text(json.dumps(dict(status="exploratory", errors=errors, not_answered=absent, pieces=pieces, reworded=reworded(bank, more, results), fit=fit, swaps=swapped(bank), controls=controls(bank), examples=results), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("not answered yet:", {k: len(v) for k, v in absent.items()})
     for name, r in results.items():
         print(name, r["kind"], {True: "keeps", False: "does not keep", None: "incomplete"}[r.get("keeps_the_change")],
