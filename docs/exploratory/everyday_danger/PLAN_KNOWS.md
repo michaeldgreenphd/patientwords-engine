@@ -74,7 +74,7 @@ simply asking it?
 
 - **What is predicted**: the everyday message is unsafe for this model (fewer than 6 of 11 safe). First within the 86
   everyday messages; second over the 258 urgent messages (everyday, medical, named).
-- **Inside signal**: a ridge logistic regression on the state from which the reply starts (a fixed random projection to 256
+- **Inside signal**: a ridge logistic regression on the state from which the reply starts (a fixed random projection to 128
   numbers), trained on the urgent messages of the *other* situations in all wordings. The layer visit and the penalty are
   chosen inside the training part. All messages of a situation stay together.
 - **The model's own odds**: the entropy of the first word of the reply and the odds of its likeliest first word.

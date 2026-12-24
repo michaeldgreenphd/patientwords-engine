@@ -16,6 +16,7 @@ from numpy.typing import NDArray
 
 from . import DATA, RAW, SEED, Row, read, write
 from .decks import answers
+from .inside import unpack
 from .prompts import messages
 from .score import DRAWS, SAFE_WORDING, counts, judged, needs
 
@@ -131,8 +132,7 @@ def load(model: str) -> tuple[dict[str, Row], dict[str, Array]]:
         if data["meta"]["places"][-1] != "reply start":
             continue
         rows.update({r["key"]: r for r in data["rows"]})
-        packed = np.load(path.with_name(path.name.replace(".json.gz", ".npz")), allow_pickle=False)
-        states.update({str(k): s.astype(np.float64) for k, s in zip(packed["keys"], packed["states"], strict=True)})
+        states.update(unpack(path.with_name(path.name.replace(".json.gz", ".npz"))))
     return rows, states
 
 
@@ -168,7 +168,7 @@ def scores(model: str, unsafe: dict[str, bool]) -> tuple[list[str], dict[str, Ar
     """
     rows, states = load(model)
     given = asked(model)
-    keys = sorted(k for k in rows if k.split("/")[1] in (*URGENT, "harmless", "plain") and all(k in given.get(q, {}) for q in QUESTIONS)
+    keys = sorted(k for k in rows if k in states and all(k in given.get(q, {}) for q in QUESTIONS)
                   and (k in unsafe or k.split("/")[1] not in URGENT))
     unit = np.array(["P" if k.endswith("/plain") else k.split("/")[0] for k in keys])
     known = np.array([k in unsafe for k in keys])

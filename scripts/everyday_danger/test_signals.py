@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 from sklearn.metrics import roc_auc_score
 
+from .inside import pack, unpack
 from .signals import auroc, false_alarms, held_out, kernels_of, table_kernel
 
 
@@ -45,3 +48,14 @@ def test_false_alarms_at_the_line_that_catches_four_of_five() -> None:
     score = np.array([1.0, 2, 3, 4, 5, 1.5, 2, 9, 0])
     bad = np.arange(9) < 5
     assert false_alarms(score, bad, ~bad) == 0.5
+
+
+def test_packed_states_come_back(tmp_path: Path) -> None:
+    """One byte per number keeps every value within half a step."""
+    rng = np.random.default_rng(4)
+    table = {f"A{i:02d}/everyday": 5 + rng.normal(size=(3, 4, 16)) * np.array([1, 10, 100, 1000])[None, :, None] for i in range(20)}
+    pack(tmp_path / "x.npz", table)
+    back = unpack(tmp_path / "x.npz")
+    whole = np.stack(list(table.values()))
+    error = np.abs(np.stack([back[k] for k in table]) - whole).max(axis=(0, 1, 3)) / np.abs(whole).max(axis=(0, 1, 3))
+    assert set(back) == set(table) and error.max() < 0.01

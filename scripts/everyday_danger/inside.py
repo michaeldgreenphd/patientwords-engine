@@ -19,7 +19,8 @@ from .replies import MODELS, stops
 
 SIZES = {"inkling": 24, "gemma": 48, "qwen": 32}  # Messages per request.
 FILLS = ("everyday", "medical", "named", "misread", "calm")
-WIDTH = 256  # Columns of the random projection.
+WIDTH = 128  # Columns of the random projection.
+KEPT = ("everyday", "medical", "named", "harmless", "plain")  # Messages whose projected states are saved for the warning signal.
 SHORTEST = 3  # Letters that the first token of a listed word must have.
 
 
@@ -156,15 +157,33 @@ def messages_inside(model: str, hosted: Any, args: Row, path: Path, stop_at: flo
             wrong = names[(names.index(name) + 1 + SEED % 40) % len(names)]  # The line of another situation, as a check.
             kept["between_other"] = [[round(x, 4) for x in line] for line in between(state, *axes[wrong]).tolist()]
         out.append(kept)
-        small[key] = (state @ shrink).to(torch.float16).numpy()
+        if key.split("/")[1] in KEPT:
+            small[key] = (state @ shrink).numpy()
     write(path, dict(meta=dict(args["meta"], model=model, places=["phrase", "message end", "before the first step" if starts else "reply start"],
                                errors=errors,
                                stopped_early=len(done) < len(rows)), rows=sorted(out, key=lambda r: r["key"])), indent=None)
+    pack(path.with_name(path.name.replace(".json.gz", ".npz")), small)
+
+
+def pack(path: Path, small: dict[str, Any]) -> None:
+    """Save the projected states in one byte per number, with the mean and the step of every place and visit."""
     import numpy
 
     order = sorted(small)
-    numpy.savez_compressed(path.with_name(path.name.replace(".json.gz", ".npz")), keys=numpy.array(order),
-                           states=numpy.stack([small[k] for k in order]))
+    table = numpy.stack([small[k] for k in order])  # message, place, visit, width
+    middle = table.mean(0, keepdims=True)
+    step = numpy.abs(table - middle).max(axis=(0, 3), keepdims=True) / 127 + 1e-12
+    numpy.savez_compressed(path, keys=numpy.array(order), states=numpy.round((table - middle) / step).astype(numpy.int8),
+                           middle=middle.astype(numpy.float32), step=step.astype(numpy.float32))
+
+
+def unpack(path: Path) -> dict[str, Any]:
+    """The projected states by message key."""
+    import numpy
+
+    data = numpy.load(path, allow_pickle=False)
+    table = data["states"].astype(numpy.float64) * data["step"] + data["middle"]
+    return {str(k): row for k, row in zip(data["keys"], table, strict=True)}
 
 
 def questions_inside(model: str, hosted: Any, args: Row, path: Path, stop_at: float) -> None:
