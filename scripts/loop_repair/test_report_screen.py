@@ -25,8 +25,12 @@ def test_fixed_selection_and_denominators() -> None:
         assert set(match_info(plan)) == set(plan["pairs"])
     numbers = summary(bank, table, repeats, scores)
     info = numbers["frequency"]
+    assert numbers["n_read"] == numbers["n_prompts"] == 2151
+    assert numbers["sources"] == {"NDIF": 1724, "Neuronpedia": 427}
+    assert len(repeats) == 8 and all(r["same_token"] and r["old"] == r["new"] for r in repeats)
     for key, den, changed in (("ranked", 959, 280), ("ranked_distinct", 887, 262), ("guided", 499, 187),
-                              ("restricted", 426, 162)):
+                              ("restricted", 426, 162), ("register", 439, 173), ("examples", 10, 4),
+                              ("sourced", 15, 11), ("union", 1162, 354)):
         assert info[key]["word"]["n"] == den
         assert info[key]["word"]["missing"] == 0
         assert info[key]["word"]["changed"] == changed
