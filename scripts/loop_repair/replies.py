@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import random
 import time
 from collections import Counter
@@ -11,12 +10,14 @@ from typing import Any
 
 from . import DATA, Row, digest, read
 from .bank import code
-from .generate import chat, invoke, pieces, visible
+from .generate import chat, invoke, pieces
 from .landed import HOSTED, saved
 from .work import WORK, outstanding, runs, schedule, transmission
 
 SLATE = DATA / "selection.json"
 EXTRA = DATA / "restricted.json"
+HOSTED_ADVICE = DATA / "hosted_advice.json"
+INTERRUPTED = 51541659135
 
 
 def panel() -> Row:
@@ -62,6 +63,7 @@ def verify(plan: Row, keys: list[str]) -> None:
     booked = set(read(DATA / "reserve.json")["planned"]["replies"].values())
     if (not set(plan["new"]).isdisjoint(booked) or not keys
             or any(code(t) != k or "<|" in t for k, t in plan["questions"].items())
+            or set(keys) & set(read(HOSTED_ADVICE)["items"])
             or not set(keys) <= set(request_order(plan["new"])) or len(keys) != len(set(keys))
             or not set(plan["new"]) <= set(plan["questions"])):
         raise ValueError("Invalid or already reserved request")
@@ -78,45 +80,48 @@ def cohorts(batch: int) -> list[list[str]]:
     return [request_order(ids[:64]), *[request_order(ids[i:i+batch]) for i in range(64, len(ids), batch)]]
 
 
-def prepare(count: int, batch: int, overlap: bool = False) -> None:
+def held() -> Row:
+    """Reserve the two entire unanswered requests. Never present them to NDIF again."""
+    saved, = [d for i, d in runs("advice") if i == INTERRUPTED]
+    work = read(DATA / "raw" / str(INTERRUPTED) / "work.json")
+    if (not work["overlap"] or saved.get("rows") or saved.get("maximum_in_flight") != 2
+            or saved["outcome"] != "sandbox_refusal"):
+        raise ValueError("Unexpected historical job")
+    groups = batches(work["keys"], work["batch_size"])
+    if {g[0] for g in groups[:2]} != set(saved["unsuccessful"]):
+        raise ValueError("Unexpected interrupted draws")
+    questions = panel()
+    items = {}
+    for group in groups[:2]:
+        for k in group:
+            q = k.split("/")[0]
+            if q not in questions["new"] or not 0 <= draw(k) <= 1 or k in items:
+                raise ValueError("Unplanned handover")
+            items[k] = dict(text=questions["questions"][q], draw=draw(k))
+    return dict(status="exploratory", interrupted=INTERRUPTED, items=items)
+
+
+def prepare(count: int, batch: int) -> None:
+    if not 1 <= batch <= 64:
+        raise ValueError("Use only the original serial batch size or smaller")
     plan = panel()
     groups = cohorts(batch)
-    needed = set(outstanding("advice", [key for group in groups for key in group]))
+    if read(HOSTED_ADVICE) != held():
+        raise ValueError("Changed draw assignments")
+    needed = set(outstanding("advice", [key for group in groups for key in group])) - read(HOSTED_ADVICE)["items"].keys()
     # Finish any interrupted cohort before starting another.
     current = next((g for g in groups if needed.intersection(g)), [])
     keys = [k for k in current if k in needed][:count]
     verify(plan, keys)
-    schedule("advice", keys, batch_size=batch, selection=digest(SLATE), restricted=digest(EXTRA), overlap=overlap)
-
-
-async def overlapping(model: Any, out: Row, groups: list[list[str]], save: Callable) -> None:
-    """Save each complete draw separately, even when the next draw lands first."""
-    from .service_wait import pairs
-
-    chunks = {chunk[0]: chunk for chunk in groups}
-
-    async def send(key: str) -> list[Row]:
-        ids = [out["prompts"][k.split("/")[0]] for k in chunks[key]]
-        return await visible(model, ids, bool(draw(key)), 600, seed=draw(key) or None)
-
-    def accept(key: str, results: list[Row], elapsed: float) -> None:
-        mapped = dict(zip(chunks[key], results, strict=True))
-        if mapped.keys() & out["rows"].keys():
-            raise ValueError("Duplicate response")
-        out["rows"].update(mapped)
-        out["batches"].append(dict(count=len(mapped), sampled=bool(draw(key)), seed=draw(key) or None,
-                                   elapsed=elapsed, first=key))
-
-    if len(chunks) != len(groups) or any(len({draw(k) for k in g}) != 1 for g in groups):
-        raise ValueError("Mixed draw or repeated batch")
-    await pairs(list(chunks), out, save, send, accept)
+    schedule("advice", keys, batch_size=batch, selection=digest(SLATE), restricted=digest(EXTRA))
 
 
 def advice(model: Any, out: Row, save: Callable) -> None:
     plan, work = panel(), read(WORK)
     keys = work["keys"]
     verify(plan, keys)
-    if (work["operation"] != "advice" or work["selection"] != digest(SLATE)
+    if (work.get("overlap") or not 1 <= work["batch_size"] <= 64
+            or work["operation"] != "advice" or work["selection"] != digest(SLATE)
             or work["restricted"] != digest(EXTRA)):
         raise ValueError("Unpinned task")
     out.update(phase="template", rows={}, batches=[], limit=600, template="off", top_p=0.95,
@@ -126,9 +131,6 @@ def advice(model: Any, out: Row, save: Callable) -> None:
     out.update(phase="advice", prompts=prompts)
     save()
     groups = batches(keys, work["batch_size"])
-    if work.get("overlap") is True:
-        asyncio.run(overlapping(model, out, groups, save))
-        groups = []
     for chunk in groups:
         start = time.monotonic()
         sample = bool(draw(chunk[0]))
@@ -168,10 +170,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--batch", type=int, default=32)
-    parser.add_argument("--overlap", action="store_true", help="At most two outstanding calls on one runner")
     args = parser.parse_args()
     if args.limit:
-        prepare(args.limit, args.batch, args.overlap)
+        prepare(args.limit, args.batch)
     else:
         plan = panel()
         data = answers(plan, True)

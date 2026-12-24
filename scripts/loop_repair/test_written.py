@@ -56,8 +56,7 @@ def test_prohibit_repeated_settings_and_final_token_tricks() -> None:
         sample([x.replace("phrase", "last")])
 
 
-def test_same_inputs_for_pending_and_serial_writing(monkeypatch) -> None:
-    import asyncio
+def test_fixed_inputs_for_serial_writing(monkeypatch) -> None:
     from types import SimpleNamespace
 
     from . import read, written
@@ -82,26 +81,20 @@ def test_same_inputs_for_pending_and_serial_writing(monkeypatch) -> None:
         assert is_chat
         return [dict(sample=sample, limit=limit, think=think, seed=seed, tokens=row) for row in ids]
 
-    async def pending_transfer(*args, **kwargs):
-        return transfer(*args, **kwargs)
-
-    async def pending_answer(*args, **kwargs):
-        return answer(*args, is_chat=True, **kwargs)
-
-    for name, fn in [("observe", transfer), ("overlapping", pending_transfer),
-                     ("invoke", answer), ("visible", pending_answer)]:
-        monkeypatch.setattr(written, name, fn)
+    monkeypatch.setattr(written, "observe", transfer)
+    monkeypatch.setattr(written, "invoke", answer)
     plan = sample(["active.11.3.phrase.forward", "both.14.12.phrase.forward"])
     model = SimpleNamespace(tokenizer=BytePieces())
-    out = dict(rows={})
-    keys = list(plan["requests"])
-    asyncio.run(written.pending(model, plan, keys, out, lambda: None))
     for k, request in plan["requests"].items():
-        record, = out["rows"][k]
-        assert record.pop("elapsed") >= 0
         if request["mode"] == "copy":
             seed = read(written.RULES)["seed"] ^ int(k[:8], 16)
             expected = written.copy_batch(model, plan, request, request["keys"], seed)
         else:
             expected = written.rival_batch(model, plan, request, request["items"])
-        assert record == expected
+        if request["mode"] == "copy":
+            assert expected["permutation_seed"] == seed
+            assert expected["seed"] == (request["draw"] or None)
+            assert expected["limit"] == CAPS["copy"]
+        else:
+            assert all(v["think"] == (request["mode"] == "think") and v["seed"] == (request["draw"] or None)
+                       for v in expected["rows"])

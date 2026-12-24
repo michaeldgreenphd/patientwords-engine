@@ -39,12 +39,12 @@ def finish(tokenizer: Any, ids: list[int], think: bool = False) -> Row:
     return dict(text=text, tokens=stop, stopped=stop < len(ids))
 
 
-def generated(model: Any, ids: list[list[int]], settings: Row, backend: Any = None) -> tuple:
+def generated(model: Any, ids: list[list[int]], settings: Row) -> tuple:
     """Read the first distribution and generated IDs, no weights."""
     import torch
 
     seed = settings.pop("seed", None)
-    with model.generate(ids, remote=True, backend=backend, **settings) as tracer:
+    with model.generate(ids, remote=True, **settings) as tracer:
         logits = model.output.logits[:, -1]
         if seed is not None:
             torch.manual_seed(seed)
@@ -53,8 +53,6 @@ def generated(model: Any, ids: list[list[int]], settings: Row, backend: Any = No
         top_probs = prob.save()
         top_ids = token.save()
         sequences = tracer.result.save()
-    if backend is not None:
-        return ()  # The asynchronous client returns the same named saves on await.
     return top_ids, top_probs, greedy, sequences
 
 
@@ -71,15 +69,6 @@ def invoke(model: Any, ids: list[list[int]], sample: bool, limit: int,
            seed: int | None = None) -> list[Row]:
     values = generate(model, ids, parameters(sample, limit, seed))
     return decode(model, ids, sample, limit, is_chat, think, values)
-
-
-async def visible(model: Any, ids: list[list[int]], sample: bool, limit: int,
-                  think: bool = False, seed: int | None = None) -> list[Row]:
-    """Same trace and decoder as invoke. Only the waiting uses the asynchronous client."""
-    from .service_wait import collected
-    fields = ("top_ids", "top_probs", "greedy", "sequences")
-    values = await collected(model, generated, fields, ids, parameters(sample, limit, seed))
-    return decode(model, ids, sample, limit, True, think, values)
 
 
 def decode(model: Any, ids: list[list[int]], sample: bool, limit: int,

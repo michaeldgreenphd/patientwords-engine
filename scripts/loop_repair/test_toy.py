@@ -54,15 +54,6 @@ def test_tiny_random_local_interleaver(monkeypatch) -> None:
         def output(self) -> Any:
             return self.fixture.inner.output
 
-    class LocalNames:
-        """The optional test double captures only the specified numerical results."""
-
-        def __call__(self, tracer: Any) -> None:
-            tracer.execute(tracer.info.code)
-            self.data = {name: tracer.info.frame.f_locals[name] for name in self.fields}
-
-        fields = ("top_ids", "top_probs", "greedy", "sequences")
-
     inputs = {"x": dict(ids=[[1, i, 4, 5, 6] for i in range(2, 6)], phrase=[[-4]] * 4)}
     groups = [
         ["bank.6.2.phrase.forward", "bank.6.3.last.reverse", "bank.6.23.phrase.forward"],
@@ -75,12 +66,7 @@ def test_tiny_random_local_interleaver(monkeypatch) -> None:
         model = Local()
         from .generate import generated, parameters
         base = inputs["x"]["ids"]
-        expected = generated(model, base, parameters(False, 2, None))
-        backend = LocalNames()
-        assert generated(model, base, parameters(False, 2, None), backend=backend) == ()
-        for a, b in zip(expected, backend.data.values(), strict=True):
-            torch.testing.assert_close(a, b)
-        backend.fields = ("maximum", "selected_logits", "unnormalized", "token", "sequence", "records", "distances")
+        assert generated(model, base, parameters(False, 2, None))[-1].shape == (4, 7)
         for settings in groups:
             tasks = [("x", s) for s in settings]
             initial = None
@@ -100,9 +86,6 @@ def test_tiny_random_local_interleaver(monkeypatch) -> None:
                     assert not records
                 else:
                     initial = raw[:, 0]
-                    assert trace(model, layout, [1, 2], limit=2, backend=backend) == ()
-                    for a, b in zip((diff, logp, raw, first, seq, records, norms), backend.data.values(), strict=True):
-                        torch.testing.assert_close(a, b)
                     assert torch.equal(first, seq[:, -2])
                     for i, series in routes(layout, records).items():
                         _, setting, arm = layout["labels"][i]

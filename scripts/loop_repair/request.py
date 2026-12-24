@@ -22,7 +22,9 @@ def pins(operation: str) -> dict[str, str]:
         files.extend(["frames.json", "guidance.json", "inventory.json.gz", "reserve.json", "screen_plan.json", "work.json"])
     if operation == "advice":
         files.extend(["inventory.json.gz", "reserve.json", "selection.json", "restricted.json",
-                      "classification.json", "work.json"])
+                      "classification.json", "hosted_advice.json", "work.json"])
+    if operation in ("advice", "written") and read(DATA / "work.json").get("overlap"):
+        raise ValueError("Overlapping calls are retired")
     if operation == "copy":
         from .sweep import plan_path
         files.extend(["copy_rules.json", "work.json", plan_path(read(DATA / "work.json")["plan"]).name])

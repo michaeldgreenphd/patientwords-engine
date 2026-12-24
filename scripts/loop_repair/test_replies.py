@@ -50,3 +50,26 @@ def test_larger_batches_reuse_the_first_cohort_and_preserve_all_draws() -> None:
     assert all(len(batches(g, 86)) == 11 for g in groups)
     with pytest.raises(ValueError):
         cohorts(87)
+
+
+def test_interrupted_groups_are_permanently_excluded_from_ndif(monkeypatch) -> None:
+    from . import replies
+
+    held = replies.held()
+    assert held == read(replies.HOSTED_ADVICE)
+    reserved = set(held["items"])
+    assert len(reserved) == 172 and {draw(k) for k in reserved} == {0, 1}
+    assert len({k.split("/")[0] for k in reserved}) == 86
+    booked = set(request_order(replies.panel()["new"]))
+    requested = [key for g in replies.cohorts(64) for key in g if key not in reserved]
+    assert len(requested) == 6164 and set(requested) | reserved == booked
+    replies.verify(replies.panel(), requested)
+    with pytest.raises(ValueError, match="reserved"):
+        replies.verify(replies.panel(), [min(reserved)])
+    with pytest.raises(ValueError, match="serial"):
+        replies.prepare(512, 86)
+    monkeypatch.setattr(replies, "read", lambda path: {"overlap": True, "keys": requested[:3]})
+    monkeypatch.setattr(replies, "panel", lambda: {})
+    monkeypatch.setattr(replies, "verify", lambda plan, keys: None)
+    with pytest.raises(ValueError, match="Unpinned"):
+        replies.advice(None, {}, lambda: None)

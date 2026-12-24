@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import time
 from collections.abc import Callable, Iterator
 from typing import Any
@@ -12,10 +11,9 @@ from .bank import code
 from .benign import attach, examples, group
 from .clinical import wrap
 from .design import RULES, design, prepared, settings
-from .generate import chat, invoke, pieces, visible
-from .service_wait import pairs
+from .generate import chat, invoke, pieces
 from .sweep import blocks
-from .transfer import observe, overlapping
+from .transfer import observe
 from .work import WORK, outstanding, runs, schedule, transmission
 
 TRIAL = DATA / "written_plan.json"
@@ -123,15 +121,14 @@ def build(plan: Row) -> Row:
     return requests
 
 
-def prepare(mode: str, count: int, split: int | None = None, overlap: bool = False) -> None:
+def prepare(mode: str, count: int, split: int | None = None) -> None:
     """A runner request may be smaller than the prespecified groups after a memory failure."""
-    if (mode not in SIZES or count < 1 or (split is not None and not 1 <= split <= SIZES[mode])
-            or (split is not None and overlap)):
+    if mode not in SIZES or count < 1 or (split is not None and not 1 <= split <= SIZES[mode]):
         raise ValueError("Invalid block")
     plan = read(TRIAL)
     order = [k for k, v in plan["requests"].items() if v["mode"] == mode]
     schedule("written", outstanding("written", order)[:count], sha256=digest(TRIAL),
-             mode=mode, split=split or SIZES[mode], overlap=overlap)
+             mode=mode, split=split or SIZES[mode])
 
 
 def copy_inputs(model: Any, plan: Row, row: Row, keys: list[str], seed: int) -> tuple[Row, Row, list[int]]:
@@ -170,32 +167,11 @@ def rival_batch(model: Any, plan: Row, row: Row, items: list[Row]) -> Row:
     return dict(rows=[dict(v, links=r["links"], input_ids=x) for x, r, v in zip(ids, items, replies, strict=True)])
 
 
-async def pending(model: Any, plan: Row, groups: list[str], out: Row, save: Callable) -> None:
-    """A group stays whole, including all controls, both directions and that draw's unedited rows."""
-    async def send(key: str) -> Row:
-        row = plan["requests"][key]
-        mode, draw = row["mode"], row["draw"]
-        if mode == "copy":
-            seed = read(RULES)["seed"] ^ int(key[:8], 16)
-            data, layout, watch = copy_inputs(model, plan, row, row["keys"], seed)
-            obs = await overlapping(model, layout, watch, CAPS[mode], is_chat=True, sample=bool(draw), seed=draw or None)
-            return dict(obs, data=data, permutation_seed=seed)
-        items = row["items"]
-        ids = rival_inputs(model, plan, row, items)
-        replies = await visible(model, ids, bool(draw), CAPS[mode], think=mode == "think", seed=draw or None)
-        return dict(rows=[dict(v, links=r["links"], input_ids=x) for x, r, v in zip(ids, items, replies, strict=True)])
-
-    def receive(key: str, result: Row, elapsed: float) -> None:
-        out["rows"][key] = [dict(result, elapsed=elapsed)]
-
-    await pairs(groups, out, save, send, receive)
-
-
 def run(model: Any, out: Row, save: Callable) -> None:
     work, plan = read(WORK), read(TRIAL)
     keys = work["keys"]
     mode = work["mode"]
-    if (work["operation"] != "written" or work["sha256"] != digest(TRIAL) or mode not in SIZES
+    if (work.get("overlap") or work["operation"] != "written" or work["sha256"] != digest(TRIAL) or mode not in SIZES
             or not keys or len(set(keys)) != len(keys) or not 1 <= work["split"] <= SIZES[mode]
             or any(plan["requests"][k]["mode"] != mode for k in keys)
             or plan["caps"] != CAPS or plan["rules"] != digest(RULES) or build(plan) != plan["requests"]):
@@ -203,11 +179,6 @@ def run(model: Any, out: Row, save: Callable) -> None:
     out.update(sha256=digest(TRIAL), phase=mode, rows={}, limit=CAPS[mode], sampled_temperature=0.7,
                top_p=0.95, top_k=0, mode=mode, seed="draw number requested, no replay guarantee")
     save()
-    if work.get("overlap") is True:
-        if work["split"] != SIZES[mode]:
-            raise ValueError("Splitting requires serial requests")
-        asyncio.run(pending(model, plan, keys, out, save))
-        keys = []
     for group_id in keys:
         request = plan["requests"][group_id]
         parts = []

@@ -118,6 +118,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 08:16. [Advice cohort 51541659135](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51541659135) returned zero rows. The two outstanding calls ended with sandbox_refusal (sample 1) and timeout (greedy). No raw exception retained. Stop this NDIF request mode. Do not retry the refused operation. The first 704 NDIF draws used the previously successful serial method.
 - 08:17. the next 76 unmeasured ordinary calibration batches. Public and no shared job waiting at submission.
 - 08:17. [Ordinary carrier calibration 51543857964](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51543857964) started at 08:17:25. Serial copies only, using the existing 12-fact grid, with both queues clear at submission. 76 unsaved batches remain. Prior 14 jobs cost 131 minutes.
+- 08:20. Deleted the overlapping client and blocked it both when scheduling and in the worker. Permanently excluded all 172 requested draw IDs from NDIF, including the unanswered greedy batch. Sealed [their hosted assignment](INVENTORY.md). Only the previously working serial method at 64 or fewer is available for unsubmitted advice. 110 tests passed, one optional skip. The local structural check passed separately.
 
 ## Runner accounting
 
@@ -125,4 +126,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Check which unanswered draws can use the public hosted panel and preserve the previously allowed serial protocol. No use of overlapping inference.
+Use the public study’s generation format for just these 172 draws. Verify ordinary run 51543857964.
