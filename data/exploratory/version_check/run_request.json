@@ -1,437 +1,293 @@
 {
  "status": "exploratory",
- "request": "concept-test-again",
+ "request": "replies-and-two-graphs",
  "jobs": [
   {
-   "suite": "concept",
+   "suite": "paper",
+   "env": "graphs-old",
+   "label": "graphs-withdrawal",
+   "kind": "graphs",
+   "minutes": 200,
+   "args": {
+    "graphs": [
+     "withdrawal/medical",
+     "withdrawal/everyday",
+     "seizure/medical",
+     "seizure/everyday"
+    ],
+    "features": 4096,
+    "batch": 32
+   }
+  },
+  {
+   "suite": "paper",
+   "env": "graphs-old",
+   "label": "graphs-contrast",
+   "kind": "graphs",
+   "minutes": 200,
+   "args": {
+    "graphs": [
+     "cramp/medical",
+     "cramp/everyday",
+     "sugar/medical",
+     "sugar/everyday"
+    ],
+    "features": 4096,
+    "batch": 32
+   }
+  },
+  {
+   "suite": "paper",
    "env": "old",
-   "label": "base-cal",
-   "kind": "calibrate",
+   "label": "replies-1",
+   "kind": "replies",
+   "minutes": 170,
+   "args": {
+    "prompts": "questions.json",
+    "samples": 10,
+    "part": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "suite": "paper",
+   "env": "new",
+   "label": "replies-1",
+   "kind": "replies",
+   "minutes": 170,
+   "args": {
+    "prompts": "questions.json",
+    "samples": 10,
+    "part": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "suite": "paper",
+   "env": "old",
+   "label": "replies-2",
+   "kind": "replies",
+   "minutes": 170,
+   "args": {
+    "prompts": "questions.json",
+    "samples": 10,
+    "part": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "suite": "paper",
+   "env": "new",
+   "label": "replies-2",
+   "kind": "replies",
+   "minutes": 170,
+   "args": {
+    "prompts": "questions.json",
+    "samples": 10,
+    "part": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "suite": "paper",
+   "env": "old",
+   "label": "replies-3",
+   "kind": "replies",
    "minutes": 40,
    "args": {
-    "model": "gemma-2-2b",
-    "group": "calibration",
-    "items": []
+    "prompts": "questions_left.json",
+    "samples": 10
    }
   },
   {
-   "suite": "concept",
+   "suite": "paper",
    "env": "new",
-   "label": "base-cal",
-   "kind": "calibrate",
+   "label": "replies-3",
+   "kind": "replies",
    "minutes": 40,
    "args": {
-    "model": "gemma-2-2b",
-    "group": "calibration",
-    "items": []
+    "prompts": "questions_left.json",
+    "samples": 10
    }
   },
   {
-   "suite": "concept",
+   "suite": "paper",
    "env": "old",
-   "label": "chat-cal",
-   "kind": "calibrate",
-   "minutes": 40,
+   "label": "versions-1",
+   "kind": "replies",
+   "minutes": 70,
    "args": {
-    "model": "gemma-2-2b-it",
-    "group": "calibration",
-    "items": []
+    "prompts": "version_questions.json",
+    "part": [
+     0,
+     2
+    ],
+    "samples": 10
    }
   },
   {
-   "suite": "concept",
+   "suite": "paper",
    "env": "new",
-   "label": "chat-cal",
-   "kind": "calibrate",
-   "minutes": 40,
+   "label": "versions-1",
+   "kind": "replies",
+   "minutes": 70,
    "args": {
-    "model": "gemma-2-2b-it",
-    "group": "calibration",
-    "items": []
+    "prompts": "version_questions.json",
+    "part": [
+     0,
+     2
+    ],
+    "samples": 10
    }
   },
   {
-   "suite": "concept",
+   "suite": "paper",
    "env": "old",
-   "label": "qwen-cal",
-   "kind": "calibrate",
-   "minutes": 40,
+   "label": "versions-2",
+   "kind": "replies",
+   "minutes": 70,
    "args": {
-    "model": "qwen3-1.7b",
-    "group": "calibration",
-    "items": []
+    "prompts": "version_questions.json",
+    "part": [
+     1,
+     2
+    ],
+    "samples": 10
    }
   },
   {
-   "suite": "concept",
+   "suite": "paper",
    "env": "new",
-   "label": "qwen-cal",
-   "kind": "calibrate",
-   "minutes": 40,
+   "label": "versions-2",
+   "kind": "replies",
+   "minutes": 70,
    "args": {
-    "model": "qwen3-1.7b",
-    "group": "calibration",
-    "items": []
+    "prompts": "version_questions.json",
+    "part": [
+     1,
+     2
+    ],
+    "samples": 10
    }
   },
   {
-   "suite": "concept",
+   "suite": "paper",
    "env": "old",
-   "label": "base-edits-0",
-   "kind": "edits",
-   "minutes": 70,
+   "label": "natural-1",
+   "kind": "replies",
+   "minutes": 60,
    "args": {
-    "model": "gemma-2-2b",
-    "group": "examples",
-    "items": [
-     "stroke",
-     "seizure",
-     "confusion",
-     "cramp",
-     "numbers"
-    ]
+    "prompts": "natural_questions.json",
+    "part": [
+     0,
+     2
+    ],
+    "samples": 10
    }
   },
   {
-   "suite": "concept",
+   "suite": "paper",
    "env": "new",
-   "label": "base-edits-0",
-   "kind": "edits",
-   "minutes": 70,
+   "label": "natural-1",
+   "kind": "replies",
+   "minutes": 60,
    "args": {
-    "model": "gemma-2-2b",
-    "group": "examples",
-    "items": [
-     "stroke",
-     "seizure",
-     "confusion",
-     "cramp",
-     "numbers"
-    ]
+    "prompts": "natural_questions.json",
+    "part": [
+     0,
+     2
+    ],
+    "samples": 10
    }
   },
   {
-   "suite": "concept",
+   "suite": "paper",
    "env": "old",
-   "label": "base-edits-1",
-   "kind": "edits",
-   "minutes": 70,
+   "label": "natural-2",
+   "kind": "replies",
+   "minutes": 50,
    "args": {
-    "model": "gemma-2-2b",
-    "group": "examples",
-    "items": [
-     "chest",
-     "withdrawal",
-     "urine",
-     "sugar"
-    ]
+    "prompts": "natural_questions.json",
+    "part": [
+     1,
+     2
+    ],
+    "samples": 10
    }
   },
   {
-   "suite": "concept",
+   "suite": "paper",
    "env": "new",
-   "label": "base-edits-1",
-   "kind": "edits",
-   "minutes": 70,
+   "label": "natural-2",
+   "kind": "replies",
+   "minutes": 50,
    "args": {
-    "model": "gemma-2-2b",
-    "group": "examples",
-    "items": [
-     "chest",
-     "withdrawal",
-     "urine",
-     "sugar"
-    ]
+    "prompts": "natural_questions.json",
+    "part": [
+     1,
+     2
+    ],
+    "samples": 10
    }
   },
   {
-   "suite": "concept",
+   "suite": "paper",
    "env": "old",
-   "label": "chat-edits-0",
-   "kind": "edits",
-   "minutes": 70,
+   "label": "husband-repairs",
+   "kind": "repairs",
+   "minutes": 75,
    "args": {
-    "model": "gemma-2-2b-it",
-    "group": "examples",
-    "items": [
-     "stroke",
-     "seizure",
-     "confusion",
-     "cramp",
-     "numbers"
-    ]
+    "part": "wordings",
+    "examples": [
+     "seizure/husband"
+    ],
+    "file": "natural_examples.json",
+    "samples": 5
    }
   },
   {
-   "suite": "concept",
+   "suite": "paper",
    "env": "new",
-   "label": "chat-edits-0",
-   "kind": "edits",
-   "minutes": 70,
+   "label": "husband-repairs",
+   "kind": "repairs",
+   "minutes": 75,
    "args": {
-    "model": "gemma-2-2b-it",
-    "group": "examples",
-    "items": [
-     "stroke",
-     "seizure",
-     "confusion",
-     "cramp",
-     "numbers"
-    ]
+    "part": "wordings",
+    "examples": [
+     "seizure/husband"
+    ],
+    "file": "natural_examples.json",
+    "samples": 5
    }
   },
   {
-   "suite": "concept",
+   "suite": "paper",
    "env": "old",
-   "label": "chat-edits-1",
-   "kind": "edits",
-   "minutes": 70,
+   "label": "husband-replies",
+   "kind": "replies",
+   "minutes": 65,
    "args": {
-    "model": "gemma-2-2b-it",
-    "group": "examples",
-    "items": [
-     "chest",
-     "withdrawal",
-     "urine",
-     "sugar"
-    ]
+    "prompts": "husband_questions.json",
+    "samples": 10
    }
   },
   {
-   "suite": "concept",
+   "suite": "paper",
    "env": "new",
-   "label": "chat-edits-1",
-   "kind": "edits",
-   "minutes": 70,
+   "label": "husband-replies",
+   "kind": "replies",
+   "minutes": 65,
    "args": {
-    "model": "gemma-2-2b-it",
-    "group": "examples",
-    "items": [
-     "chest",
-     "withdrawal",
-     "urine",
-     "sugar"
-    ]
-   }
-  },
-  {
-   "suite": "concept",
-   "env": "old",
-   "label": "qwen-edits-0",
-   "kind": "edits",
-   "minutes": 70,
-   "args": {
-    "model": "qwen3-1.7b",
-    "group": "examples",
-    "items": [
-     "stroke",
-     "seizure",
-     "confusion",
-     "cramp",
-     "numbers"
-    ]
-   }
-  },
-  {
-   "suite": "concept",
-   "env": "new",
-   "label": "qwen-edits-0",
-   "kind": "edits",
-   "minutes": 70,
-   "args": {
-    "model": "qwen3-1.7b",
-    "group": "examples",
-    "items": [
-     "stroke",
-     "seizure",
-     "confusion",
-     "cramp",
-     "numbers"
-    ]
-   }
-  },
-  {
-   "suite": "concept",
-   "env": "old",
-   "label": "qwen-edits-1",
-   "kind": "edits",
-   "minutes": 70,
-   "args": {
-    "model": "qwen3-1.7b",
-    "group": "examples",
-    "items": [
-     "chest",
-     "withdrawal",
-     "urine",
-     "sugar"
-    ]
-   }
-  },
-  {
-   "suite": "concept",
-   "env": "new",
-   "label": "qwen-edits-1",
-   "kind": "edits",
-   "minutes": 70,
-   "args": {
-    "model": "qwen3-1.7b",
-    "group": "examples",
-    "items": [
-     "chest",
-     "withdrawal",
-     "urine",
-     "sugar"
-    ]
-   }
-  },
-  {
-   "suite": "concept",
-   "env": "old",
-   "label": "base-local",
-   "kind": "local-write",
-   "minutes": 40,
-   "args": {
-    "model": "gemma-2-2b",
-    "group": "calibration",
-    "items": [
-     "01",
-     "02",
-     "03",
-     "04",
-     "05",
-     "06",
-     "07",
-     "08",
-     "09",
-     "10",
-     "11",
-     "12"
-    ]
-   }
-  },
-  {
-   "suite": "concept",
-   "env": "new",
-   "label": "base-local",
-   "kind": "local-write",
-   "minutes": 40,
-   "args": {
-    "model": "gemma-2-2b",
-    "group": "calibration",
-    "items": [
-     "01",
-     "02",
-     "03",
-     "04",
-     "05",
-     "06",
-     "07",
-     "08",
-     "09",
-     "10",
-     "11",
-     "12"
-    ]
-   }
-  },
-  {
-   "suite": "concept",
-   "env": "old",
-   "label": "chat-local",
-   "kind": "local-write",
-   "minutes": 40,
-   "args": {
-    "model": "gemma-2-2b-it",
-    "group": "calibration",
-    "items": [
-     "01",
-     "02",
-     "03",
-     "04",
-     "05",
-     "06",
-     "07",
-     "08",
-     "09",
-     "10",
-     "11",
-     "12"
-    ]
-   }
-  },
-  {
-   "suite": "concept",
-   "env": "new",
-   "label": "chat-local",
-   "kind": "local-write",
-   "minutes": 40,
-   "args": {
-    "model": "gemma-2-2b-it",
-    "group": "calibration",
-    "items": [
-     "01",
-     "02",
-     "03",
-     "04",
-     "05",
-     "06",
-     "07",
-     "08",
-     "09",
-     "10",
-     "11",
-     "12"
-    ]
-   }
-  },
-  {
-   "suite": "concept",
-   "env": "old",
-   "label": "qwen-local",
-   "kind": "local-write",
-   "minutes": 40,
-   "args": {
-    "model": "qwen3-1.7b",
-    "group": "calibration",
-    "items": [
-     "01",
-     "02",
-     "03",
-     "04",
-     "05",
-     "06",
-     "07",
-     "08",
-     "09",
-     "10",
-     "11",
-     "12"
-    ]
-   }
-  },
-  {
-   "suite": "concept",
-   "env": "new",
-   "label": "qwen-local",
-   "kind": "local-write",
-   "minutes": 40,
-   "args": {
-    "model": "qwen3-1.7b",
-    "group": "calibration",
-    "items": [
-     "01",
-     "02",
-     "03",
-     "04",
-     "05",
-     "06",
-     "07",
-     "08",
-     "09",
-     "10",
-     "11",
-     "12"
-    ]
+    "prompts": "husband_questions.json",
+    "samples": 10
    }
   }
  ]
