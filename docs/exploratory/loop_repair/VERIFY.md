@@ -28,3 +28,9 @@ git diff --check e7c8ea90 HEAD
 ## Local structural test
 
 Run `OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 python -m pytest -q scripts/loop_repair/test_toy.py` with the pinned client dependencies available. This test uses numbers, a 32-entry vocabulary and freshly randomized parameters. It exercises NNsight's local interleaver with three passes on the same layers. It makes no request and reads no trained weights. The test checks both directions, all five components, the flanks, all eight checkpoint times, exact self and equal-size controls. It also confirms on the fixture that supplying the second position for a two-piece path leaves the first distribution the same to tolerance. This is a software test only. The ordinary-fact and advice measurements use CI.
+
+## Target and companion check after ten rating rounds
+
+Compared the changed-file lists against the parent at [d058f864](https://github.com/michaeldgreenphd/patientwords-engine/commit/d058f86465f4dcc87c74d6b5052eda4f3031c077) and the SHA-checked paths from `scripts.loop_repair.artifacts.inputs()`. No shared change and no pinned input touched in the overlay. The original example file is [archived](INVENTORY.md). The common ancestor remains e7c8ea90.
+
+Also repeated the paired commands above with `PW_SITE_ROOT` set to a clean, detached checkout of [site main d48dd53c](https://github.com/michaeldgreenphd/patientwords/commit/d48dd53c933ce12e7d680793d93917d898740e64). Started at engine 592392e0b. 25 paired tests passed, zero contract errors or warnings, the same six stale notices, urgency count and D3 waiver, claims verified, 183 phrases clean and 23 pages passed. The site working tree remained clean. No consumer in the companion pages or scripts, including methods and technical, uses the new study IDs or measurements. No change to a registered site claim, data export, interface or publication.

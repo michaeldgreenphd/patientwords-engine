@@ -245,7 +245,7 @@ def analyze(cases: Row, ratings: Row, focuses: dict[str, list[str]], qualified: 
         if ids:
             if not set(ids) <= plan["affected"].keys():
                 raise ValueError("Missing assessment")
-            diagnostic = name in ("threshold_controls", "all_threshold", "anchors")
+            diagnostic = name in ("threshold_controls", "all_threshold", "anchors", "restricted_without_single_sign")
             eligible = set() if diagnostic else qualified
             totals[name] = dict(diagnostic_only=diagnostic, pairs=summary(plan, resolved, ids, eligible),
                                 unique_trial=summary(plan, resolved, ids, eligible, True))

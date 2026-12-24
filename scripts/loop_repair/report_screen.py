@@ -14,6 +14,9 @@ from .scope import PATH
 from .screen import frequency, leading, readings, score, selection, summarize
 from .work import runs
 
+# Follow-up only. This screened comparison drops two signs mentioned in its source (SCOPE.md).
+SINGLE_SIGN = "7e2f172d45062da3"
+
 
 def access() -> tuple[Row, list[Row]]:
     (probe_id, d), = runs("probe")
@@ -154,6 +157,7 @@ def denominators(plan: Row, data: Row) -> Row:
               "without_prior_differences": [k for k in data if scope[k]["restricted"]],
               "source_controls": [k for k in data if not scope[k]["register"]],
               "prior_differences": [k for k in data if scope[k]["prior_different"]]}
+    groups["restricted_without_single_sign"] = [k for k in groups["without_prior_differences"] if k != SINGLE_SIGN]
     for name, design in (("original", read(SLATE)), ("restricted", read(EXTRA))):
         for col in ("changed", "control"):
             groups[name + "_" + col] = [m[col] for m in design["matches"]]
@@ -168,6 +172,23 @@ def denominators(plan: Row, data: Row) -> Row:
         for label in ("truncation_check", "reassigned_check"):
             result[name][label] = {field: sum(data[k][label][field] for k in cases) for field in ("certain", "possible")}
     return result
+
+
+def with_other_signs(plan: Row, data: Row) -> Row:
+    """Require the same first question and the entire shorter opening on the second."""
+    first, second = plan["pairs"][SINGLE_SIGN]
+    short = plan["questions"][second]
+    opening, stop, ending = short.partition(". ")
+    if not opening or not stop or not ending:
+        raise ValueError("Missing sentence boundary")
+    extra = sorted(k for k, (a, b) in plan["pairs"].items()
+                   if a == first and plan["questions"][b].startswith(opening+", ")
+                   and plan["questions"][b].endswith(stop + ending))
+    if not extra:
+        raise ValueError("Missing longer descriptions")
+    return {k: dict(more_signs=k != SINGLE_SIGN, provider=data[k]["reply_provider"],
+                    counts={r: [data[k]["readers"][r][s]["urgent"] for s in SIDES] for r in READERS})
+            for k in [SINGLE_SIGN, *extra]}
 
 
 def flatten_grades(row: Row) -> Row:
@@ -272,6 +293,7 @@ def screen() -> tuple[Row, list[Row]]:
     data, replies, reliability = grades()
     result = summary(bank, records, repeated, scores)
     result.update(groups=denominators(plan, data), readers=reliability, answers=describe(replies),
+                  with_other_signs=with_other_signs(plan, data),
                   matches=dict(original=match_quality(read(SLATE), data), restricted=match_quality(read(EXTRA), data)),
                   n_questions=len(plan["questions"]), n_pairs=len(plan["pairs"]), n_replies=len(replies))
     return result, list(rowset(bank, scores, records, plan, data, replies))

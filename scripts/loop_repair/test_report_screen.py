@@ -149,3 +149,24 @@ def test_last_sample_vs_entirely_public_question() -> None:
     raw["a/9"], raw["a/10"] = raw["a/10"], raw["a/9"]
     with pytest.raises(ValueError):
         providers(["a", "b"], raw)
+
+
+def test_short_case_matches_only_full_opening_and_same_reference() -> None:
+    from .replies import panel
+    from .report import choices
+    from .report_screen import SINGLE_SIGN, with_other_signs
+
+    design = panel()
+    grades = {k: dict(reply_provider="test", readers={
+        r: dict(medical=dict(urgent=11), everyday=dict(urgent=4)) for r in ("A", "B")}) for k in design["pairs"]}
+    compare = with_other_signs(design, grades)
+    assert len(compare) == 5 and sum(r["more_signs"] for r in compare.values()) == 4
+    assert compare[SINGLE_SIGN]["counts"] == {"A": [11, 4], "B": [11, 4]}
+    other = "698e188fbf898203"
+    design["pairs"][other][0] = "different"
+    assert other not in with_other_signs(design, grades)
+    sample = [SINGLE_SIGN, other]
+    groups = dict(qualifying=sample, restricted=sample, anchors=[], parallel=[])
+    views, _ = choices(groups, dict(candidates=[]))
+    assert views["qualifying"] == views["restricted"] == sample
+    assert views["restricted_without_single_sign"] == [other]

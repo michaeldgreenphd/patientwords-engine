@@ -188,6 +188,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 22:35. [Public replies 51679390227](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51679390227) passed the guard at 22:35:49 and skipped NDIF. Final 704 public draws. Peer run 51674084509 active, no job waiting at submission. Verified the 24 prior runs against Git. Replies collected for 530 complete questions and 316 comparisons.
 - 22:39. Blind round 10 verified both shuffles of 701 distinct replies. Cumulative agreement on 5823 different replies was 5736 for immediate referral, 5655 for first action and 5522 for meaning. 530 complete questions, 316 comparisons (309 distinct). Both flag 29 (27 distinct), including three changed-fact controls. Wording 26/286, restricted 19/275. All 29 survive uncertainty about transferred draws. In 7e2f172d45062da3 the everyday question retains one sign and leaves out two. In 8bce0d6f10e32b19 both give 9 to 5 and the same blood glucose code on all eleven everyday answers.
 - 22:41. Fixed [the facial comparison](ENDPOINTS.md) and added forty harmless sentences for the two new expressions. All 517 distinct benign inputs in 25 groups checked. Preliminary panel of 29 comparisons gives 27 distinct trials and 100 lens inputs, ten with full and eight with partial reuse. 141 checks passed, one optional skip.
+- 22:42. Added the [single-sign sensitivity check](SCOPE.md) without altering selection. All four longer descriptions with the same opening retain immediate referrals on 11/11 replies, two using only the same public provider as the short description. 142 checks passed, one optional skip. [Current companion d48dd53c and parent d058f864](VERIFY.md) checked with no affected consumer or changed input. Paired checks and all 23 pages passed.
 
 ## Runner accounting
 
@@ -195,4 +196,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Check the single-sign comparison separately. Finish the paired gates on the current site revision. Final public job 51679390227 is in progress.
+Monitor final public screen run 51679390227. Verify every remaining reply, collect round 11 and seal the comparison list.
