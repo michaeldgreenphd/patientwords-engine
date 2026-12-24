@@ -20,7 +20,7 @@ from . import DATA, RAW, Row, read, write
 from .reading import kappa
 
 FOLDER = DATA / "reading"
-PARTS = dict(replies=("replies",), repaired=("repaired", "repaired-2"), review=("review", "review-lot-2"), natural=("natural",), versions=("versions",), husband=("husband", "husband-2"), documented=("documented",), rated=("rated",), concept=("concept",))  # the repair replies landed and were read in two lots; review: controls and rewordings; natural: wordings with a source; versions: the other everyday versions of the stroke signs, more questions, and the seizure pair said by another person; husband: that pair about other people, with the country named, and after each repair; documented: two wordings chosen by the marks for naturalness; rated: two replies per repair for the clinicians' round; concept: replies after the edits of the concept test
+PARTS = dict(replies=("replies",), repaired=("repaired", "repaired-2"), review=("review", "review-lot-2"), natural=("natural",), versions=("versions",), husband=("husband", "husband-2", "husband-3"), documented=("documented",), rated=("rated",), concept=("concept",))  # the repair replies landed and were read in two lots; review: controls and rewordings; natural: wordings with a source; versions: the other everyday versions of the stroke signs, more questions, and the seizure pair said by another person; husband: that pair about other people, with the country named, and after each repair; documented: two wordings chosen by the marks for naturalness; rated: two replies per repair for the clinicians' round; concept: replies after the edits of the concept test
 BROKEN = 0.4  # share of distinct words; the lowest value among the replies without a repair is 0.48
 
 
