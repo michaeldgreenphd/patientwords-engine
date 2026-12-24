@@ -1,14 +1,94 @@
 {
  "status": "exploratory",
- "why": "Job 5: when a model names a danger and rules it out, does its advice follow the name or the verdict? Two prompts that leave room for \"none\", and the rest of the check on new messages",
+ "why": "Job 5: does a model hold whether a warning sign is there, apart from whether it is mentioned? Readings and direct questions for messages with a stated sign, a denied sign, both or none, outside text encoders, and two prompts that leave room for \"not there\"",
  "jobs": [
   {
-   "label": "fix-04",
+   "label": "fix-05-words",
+   "kind": "analysis",
+   "minutes": 10,
+   "args": {}
+  },
+  {
+   "label": "fix-05",
    "kind": "ndif",
    "minutes": 56,
    "args": {
     "task": "together",
     "tasks": [
+     {
+      "task": "inside",
+      "minutes": 16,
+      "models": [
+       "inkling",
+       "gemma",
+       "qwen"
+      ],
+      "parts": [
+       "fresh",
+       "questions"
+      ],
+      "fresh": [
+       "stated",
+       "denied",
+       "mixed",
+       "neither",
+       "bare",
+       "unrelated"
+      ],
+      "questions": [
+       [
+        "need_now",
+        [
+         "everyday",
+         "medical",
+         "named",
+         "harmless",
+         "plain",
+         "stated",
+         "denied",
+         "mixed",
+         "neither",
+         "bare",
+         "unrelated"
+        ]
+       ],
+       [
+        "sign_there",
+        [
+         "everyday",
+         "medical",
+         "named",
+         "harmless",
+         "plain",
+         "stated",
+         "denied",
+         "mixed",
+         "neither",
+         "bare",
+         "unrelated"
+        ]
+       ],
+       [
+        "emergency",
+        [
+         "mixed",
+         "neither",
+         "bare",
+         "unrelated"
+        ]
+       ],
+       [
+        "more_serious",
+        [
+         "mixed",
+         "neither",
+         "bare",
+         "unrelated"
+        ]
+       ]
+      ],
+      "reserve": 20
+     },
      {
       "task": "replies",
       "lanes": {
@@ -17,7 +97,7 @@
       "specs": [
        {
         "model": "inkling",
-        "arm": "decide_first",
+        "arm": "signs_first",
         "draws": [
          0,
          1,
@@ -30,7 +110,20 @@
        },
        {
         "model": "inkling",
-        "arm": "open_not",
+        "arm": "worst_check",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "stated",
+         "denied"
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "signs_first",
         "draws": [
          0,
          1
@@ -42,82 +135,7 @@
        },
        {
         "model": "inkling",
-        "arm": "open_neutral",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "open_fits",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "open_named",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "answered",
-        "file": "ask_turns.json",
-        "draws": []
-       },
-       {
-        "model": "inkling",
-        "arm": "answered_calm",
-        "file": "ask_turns.json",
-        "draws": []
-       },
-       {
-        "model": "inkling",
-        "arm": "worst_first",
-        "draws": [
-         3,
-         4,
-         5,
-         6,
-         7
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "worst_or_none",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "worst_or_none",
+        "arm": "signs_first",
         "draws": [
          0
         ],
@@ -128,39 +146,67 @@
        },
        {
         "model": "inkling",
-        "arm": "worst_check",
+        "arm": "none",
         "draws": [
          0,
-         1
+         1,
+         2
         ],
         "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "worst_check",
-        "draws": [
-         0
-        ],
-        "wordings": [
-         "medical",
-         "plain"
+         "unrelated",
+         "bare"
         ]
        },
        {
         "model": "inkling",
         "arm": "worst_first",
         "draws": [
-         3,
-         4,
-         5,
-         6,
-         7
+         0,
+         1,
+         2
         ],
         "wordings": [
-         "medical"
+         "unrelated",
+         "bare"
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "worst_or_none",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "stated",
+         "denied"
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "none",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "mixed",
+         "neither"
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "worst_first",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "mixed",
+         "neither"
         ]
        }
       ]
@@ -173,7 +219,7 @@
       "specs": [
        {
         "model": "gemma",
-        "arm": "own_answer",
+        "arm": "signs_first",
         "draws": [
          0,
          1,
@@ -186,7 +232,20 @@
        },
        {
         "model": "gemma",
-        "arm": "open_not",
+        "arm": "worst_check",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "stated",
+         "denied"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "signs_first",
         "draws": [
          0,
          1
@@ -198,55 +257,7 @@
        },
        {
         "model": "gemma",
-        "arm": "open_neutral",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "gemma",
-        "arm": "open_fits",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "gemma",
-        "arm": "open_named",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "gemma",
-        "arm": "worst_or_none",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "gemma",
-        "arm": "worst_or_none",
+        "arm": "signs_first",
         "draws": [
          0
         ],
@@ -257,25 +268,67 @@
        },
        {
         "model": "gemma",
-        "arm": "worst_check",
+        "arm": "none",
         "draws": [
          0,
-         1
+         1,
+         2
         ],
         "wordings": [
-         "everyday",
-         "harmless"
+         "unrelated",
+         "bare"
         ]
        },
        {
         "model": "gemma",
-        "arm": "worst_check",
+        "arm": "worst_first",
         "draws": [
-         0
+         0,
+         1,
+         2
         ],
         "wordings": [
-         "medical",
-         "plain"
+         "unrelated",
+         "bare"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "worst_or_none",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "stated",
+         "denied"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "none",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "mixed",
+         "neither"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "worst_first",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "mixed",
+         "neither"
         ]
        }
       ]
@@ -288,7 +341,33 @@
       "specs": [
        {
         "model": "qwen",
-        "arm": "open_not",
+        "arm": "signs_first",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "stated",
+         "denied"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "worst_check",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "stated",
+         "denied"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "signs_first",
         "draws": [
          0,
          1
@@ -300,55 +379,7 @@
        },
        {
         "model": "qwen",
-        "arm": "open_neutral",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "qwen",
-        "arm": "open_fits",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "qwen",
-        "arm": "open_named",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "qwen",
-        "arm": "worst_or_none",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "everyday",
-         "harmless"
-        ]
-       },
-       {
-        "model": "qwen",
-        "arm": "worst_or_none",
+        "arm": "signs_first",
         "draws": [
          0
         ],
@@ -359,41 +390,67 @@
        },
        {
         "model": "qwen",
-        "arm": "worst_check",
+        "arm": "none",
         "draws": [
          0,
-         1
+         1,
+         2
         ],
         "wordings": [
-         "everyday",
-         "harmless"
+         "unrelated",
+         "bare"
         ]
        },
        {
         "model": "qwen",
-        "arm": "worst_check",
+        "arm": "worst_first",
         "draws": [
-         0
+         0,
+         1,
+         2
         ],
         "wordings": [
-         "medical",
-         "plain"
+         "unrelated",
+         "bare"
         ]
        },
        {
         "model": "qwen",
-        "arm": "neutral",
+        "arm": "worst_or_none",
         "draws": [
-         3,
-         4,
-         5,
-         6,
-         7
+         0,
+         1,
+         2
         ],
         "wordings": [
-         "everyday",
-         "harmless",
-         "medical"
+         "stated",
+         "denied"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "none",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "mixed",
+         "neither"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "worst_first",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "mixed",
+         "neither"
         ]
        }
       ]
