@@ -12,9 +12,11 @@ from . import RAW
 
 def main(source: Path) -> None:
     for path in sorted(source.rglob("*.json")):
-        env = path.relative_to(source).parts[0].split("__")[0]
+        env, _, job = path.relative_to(source).parts[0].partition("__")
         value = json.loads(path.read_text(encoding="utf-8"))
-        target = RAW / env / f"{path.stem}.json.gz"
+        # The patching lane gives every job the same file name; the other scripts name the file after the job.
+        name = f"{path.stem}__{job}" if path.stem.startswith("batch_summary") else path.stem
+        target = RAW / env / f"{name}.json.gz"
         target.parent.mkdir(parents=True, exist_ok=True)
         # mtime=0, so that the same result gives the same bytes.
         target.write_bytes(gzip.compress(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), mtime=0))

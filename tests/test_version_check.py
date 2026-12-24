@@ -49,3 +49,14 @@ def test_an_earlier_run_is_saved_without_new_jobs():
     for bad in ({"jobs": [JOB], "save_run": 51500291885}, {"jobs": [], "save_run": "1; rm"}):
         with pytest.raises(ValueError):
             request.save_run(bad)
+
+
+def test_two_patch_jobs_keep_both_results(tmp_path, monkeypatch):
+    monkeypatch.setattr(collect, "RAW", tmp_path / "raw")
+    for job in ("patch-gemma", "patch-qwen"):
+        folder = tmp_path / "received" / f"graphs-new__{job}"
+        folder.mkdir(parents=True)
+        (folder / "batch_summary.part_01.json").write_text(json.dumps({"job": job}))
+    collect.main(tmp_path / "received")
+    names = sorted(p.name for p in (tmp_path / "raw" / "graphs-new").iterdir())
+    assert names == ["batch_summary.part_01__patch-gemma.json.gz", "batch_summary.part_01__patch-qwen.json.gz"]
