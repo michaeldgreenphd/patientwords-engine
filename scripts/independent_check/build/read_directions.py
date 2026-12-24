@@ -110,7 +110,8 @@ def outcomes() -> dict[str, dict[str, float]]:
     found: dict[str, list[str]] = defaultdict(list)
     for n, places in key.items():
         for p in places:
-            if p.get("repair") in TEXT_REPAIRS and not p["file"].startswith("longer"):
+            plain = p.get("arm") in (None, "everyday", "medical")  # the other arms of the Codex branch change the state, not the text
+            if plain and p.get("repair") in TEXT_REPAIRS and not p["file"].startswith("longer"):
                 found[p["message"]].append(n)
     out = {}
     for message, ns in found.items():

@@ -69,8 +69,13 @@ def lists(items: list[Row]) -> None:
             for r in rows:
                 if not r["text"].strip() or (r.get("mark") and r["text"].count(r["mark"]) != 1):
                     raise ValueError(f"Bad message {r['id']} in {args[key]}")
-                if r.get("push") and not {"vector", "layer"} <= set(r["push"]):
+                push = r.get("push")
+                if push and not ({"vector", "layer"} <= set(push) or {"to", "part", "along", "layer"} <= set(push)):
                     raise ValueError(f"Bad push {r['id']} in {args[key]}")
+                if push and push.get("part", "along") not in ("whole", "along", "rest", "random"):
+                    raise ValueError(f"Unknown part {r['id']} in {args[key]}")
+                if push and push.get("part") == "random" and type(push.get("random")) is not int:
+                    raise ValueError(f"A random push needs a seed: {r['id']}")
         if args.get("vectors") and not (DATA / args["vectors"]).is_file():
             raise ValueError(f"Missing {args['vectors']}")
 
