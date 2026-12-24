@@ -279,3 +279,42 @@ The offline environment uses Python 3.12.14, pytest 9.1.1, Ruff 0.16.10, PyYAML 
 - On unchanged `06f95312` the targeted preflight and workflow checks passed 174 tests and skipped three non-push workflows. The fixed-date failure reproduced there with `python -m pytest -q -ra tests/test_petri_audit_readapt.py::test_cli_readapt_plan_writes_the_plan_or_refuses_by_name_and_writes_nothing`. The fixture's artifact expired at 2026-12-23 00:10:40 UTC. Its refusal and the test are untouched.
 - A sandboxed full run reported 8,729 passes, 135 failures, 35 errors and 33 skips. The sandbox adds a `.git` marker in `/tmp`, making external-only fixtures appear inside a repository. The first affected test passed using `/var/tmp`. A workspace refresh interrupted one retry. A complete run at `14ec39e2` in a dedicated external temporary directory passed 8,907 tests, with 33 skips and only the known Petri failure in 1,791.21 s. No safety check or assertion was disabled.
 - Skips on that run were 14 optional ICA Lens tests, four PyArrow, two Inspect Petri, two Inspect AI and one circuit tracer. Two historical site payload checks and one old verification bundle no longer matched their inputs. One staged workflow was absent, three study checks were inapplicable and three workflows had no push trigger.
+
+## Final verification
+
+Checked the analytical release at [000745a9](https://github.com/michaeldgreenphd/patientwords-engine/commit/000745a9fe708b379a6110701335d3ccb6d426b0). The site checkout at `../patientwords` was [2d0ff933](https://github.com/michaeldgreenphd/patientwords/commit/2d0ff933abf02ba6f54622d4490e6a5af6800d08). Its existing `data/simulated_scenarios.json` had SHA-256 `b75735997140e1947f3af476c770e6d071d06c30521d0dd0aa4b1d773a2a918d` before and after the checks.
+
+### Offline tests
+
+The quick and focused checks below overlap, so their counts should be read separately.
+
+```sh
+export PW_SITE_ROOT="$(cd ../patientwords && pwd)"
+python -m pytest -q -ra tests/test_agents_md_budget.py tests/test_agents_secrets.py tests/test_trigger_docs.py tests/test_target_reads_evidence.py tests/test_doc_paths.py tests/test_scripts_readme.py tests/test_shared_conventions.py
+python -m ruff check .
+git diff --check
+git diff --cached --check
+git diff --check 06f95312..HEAD
+python -m pytest -q -ra scripts/concept_test tests/test_trigger_docs.py tests/test_workflow_created_guard.py tests/test_model_pins.py tests/test_agents_secrets.py tests/test_claim_check.py tests/test_seal_check.py tests/test_provenance_stamp.py
+actionlint .github/workflows/concept_test.yml
+python -m pytest -q -ra tests/test_shared_conventions.py tests/test_specialty_map.py
+```
+
+- The quick group passed 125. Ruff, whitespace checks and actionlint 1.7.9 passed. The focused group passed 188 with three skips for workflows without push triggers. Shared conventions and specialty checks passed 25. With `CI=true GITHUB_ACTIONS=true HF_HUB_OFFLINE=1 python -m pytest -q -ra scripts/concept_test` all 72 exploratory tests passed.
+- The reproduction commands at the top verified 32 files, 121 checksums and all 15 sourced phrases. Python 3.13.5 also reproduced the release without installed packages. Separate calculations from saved probabilities, reader labels and frozen rules confirmed the calibration, all positive-gap decisions, the added check, every score, matched changes and agreement. The regression tests also compare 14,112 next-token predictions to the 24 figure files and their raw sources.
+- Verified all local links, the worked examples in this handoff and the supplement lookup. The answer fits a letter page in a local preview with 10.5-point body text. Typography and pagination in Markdown viewers can vary.
+- I used `git archive` in an isolated directory to overlay the new paths on the latest target checked, `e7c8ea90`. The 32 outputs reproduced exactly and all 72 tests passed there. The target adds longer replies for other comparisons, which do not replace any text or judgment here. The original branch base, the Stage 1 receipt and the Stage 1 CSV remained unchanged.
+
+### Paired checks
+
+```sh
+python scripts/validate_frontend_contract.py --site "$PW_SITE_ROOT" --engine .
+python scripts/claim_check.py --site "$PW_SITE_ROOT"
+python scripts/seal_check.py --site "$PW_SITE_ROOT"
+python scripts/check_pages.py --site "$PW_SITE_ROOT" --port 8901
+python scripts/seal_check.py --site "$PW_SITE_ROOT" --extra docs/exploratory/concept_test,data/exploratory/concept_test
+```
+
+The contract reported zero errors and zero warnings, and all registered claims verified. Both seal sweeps were clean for 183 protected phrases, on 1,555 and 1,243 scanned files respectively, with only the existing allowlisted occurrences. All 23 pages passed in Chromium. The companion checkout remained clean.
+
+The companion's methods and technical pages describe the existing empirical readout. No page, registered claim, exporter, study collector or shared schema reads the new folder. No site export, changed public text, pilot generation, live study lane, release or merge was needed. Schema and exporter regeneration checks therefore fall outside this change. All empirical output came from the approved public CPU runs.
