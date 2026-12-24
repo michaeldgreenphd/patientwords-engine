@@ -44,4 +44,4 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 
 ## Jobs and next action
 
-Stage 3 recovery requested for ten missing batches only. 1,633 of 3,000 minutes used, at most 184 pending. Next record the run ID, check both workers, and verify 80 distinct batches before building the text-only deck.
+Stage 3 recovery [run 51491579817](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51491579817) in progress. 1,633 of 3,000 minutes settled, at most 184 pending. Verify both workers and all 80 batches before freezing the shuffled Stage 3 texts.
