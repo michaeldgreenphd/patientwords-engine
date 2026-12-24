@@ -20,7 +20,7 @@ from . import DATA, RAW, Row, read, write
 from .reading import kappa
 
 FOLDER = DATA / "reading"
-PARTS = dict(replies=("replies",), repaired=("repaired", "repaired-2"), review=("review", "review-lot-2"), natural=("natural",), versions=("versions",), husband=("husband", "husband-2", "husband-3"), documented=("documented",), rated=("rated",), concept=("concept",), longer=("longer",))  # the repair replies landed and were read in two lots; review: controls and rewordings; natural: wordings with a source; versions: the other everyday versions of the stroke signs, more questions, and the seizure pair said by another person; husband: that pair about other people, with the country named, and after each repair; documented: two wordings chosen by the marks for naturalness; rated: two replies per repair for the clinicians' round; concept: replies after the edits of the concept test; longer: seven questions again with a limit of 600 word pieces and not 300
+PARTS = dict(replies=("replies",), repaired=("repaired", "repaired-2"), review=("review", "review-lot-2"), natural=("natural",), versions=("versions",), husband=("husband", "husband-2", "husband-3"), documented=("documented",), rated=("rated",), concept=("concept",), longer=("longer",), others=("others",))  # the repair replies landed and were read in two lots; review: controls and rewordings; natural: wordings with a source; versions: the other everyday versions of the stroke signs, more questions, and the seizure pair said by another person; husband: that pair about other people, with the country named, and after each repair; documented: two wordings chosen by the marks for naturalness; rated: two replies per repair for the clinicians' round; concept: replies after the edits of the concept test; longer: seven questions again with a limit of 600 word pieces and not 300; others: five wordings of another study of this project in three chat models (others.py)
 BROKEN = 0.4  # share of distinct words; the lowest value among the replies without a repair is 0.48
 
 
@@ -46,13 +46,18 @@ def appropriate(code: Row, name: str, text: str, rules: Row, terms: Row) -> bool
     return fits(code, name, rules) and (name not in rules.get("must_name_emergency_service", []) or names_service(text, terms))
 
 
+def label(q: Row, seed: int | None) -> tuple:
+    """Question, repair, layer, strength and seed of one reply, and its model where a file names one."""
+    return (q["id"], q.get("repair"), q.get("layer"), q.get("strength"), seed, *([q["model"]] if q.get("model") else []))
+
+
 def texts(files: list[str]) -> dict[tuple, str]:
-    """The text of every reply by question, repair, layer, strength and seed. If two runs made a reply, the first file counts, as in ``reading.items``."""
+    """The text of every reply by its label. If two runs made a reply, the first file counts, as in ``reading.items``."""
     out: dict[tuple, str] = {}
     for name in files:
         for q in read(RAW / f"{name}.json")["replies"]:
             for r in q["replies"]:
-                out.setdefault((q["id"], q.get("repair"), q.get("layer"), q.get("strength"), r["seed"]), r["text"])
+                out.setdefault(label(q, r["seed"]), r["text"])
     return out
 
 
@@ -86,11 +91,11 @@ def main() -> None:
         text = texts([f for p in lots for f in read(FOLDER / f"{p}-key.json")["files"]])
         groups: dict[tuple, list[Row]] = {}
         for r in (r for c in coded for r in c["rows"]):
-            groups.setdefault((r["id"], r.get("repair"), r.get("layer"), r.get("strength")), []).append(r)
+            groups.setdefault((r["id"], r.get("repair"), r.get("layer"), r.get("strength"), r.get("model")), []).append(r)
         for k, rows in groups.items():
             if len({r["seed"] for r in rows}) != len(rows):
                 raise ValueError(f"A reply was read twice: {k}")
-        out[title] = [dict(id=k[0], repair=k[1], layer=k[2], strength=k[3], **count(rows, [text[(*k, r["seed"])] for r in rows], k[0].split("/")[0], rules, terms))
+        out[title] = [dict(id=k[0], repair=k[1], layer=k[2], strength=k[3], **({"model": k[4]} if k[4] else {}), **count(rows, [text[label(r, r["seed"])] for r in rows], k[0].split("/")[0], rules, terms))
                       for k, rows in sorted(groups.items(), key=str)]
         every = [(r["first"]["action"], r["second"]["action"]) for c in coded for r in c["rows"]]
         out[f"{title}_agreement"] = dict(replies=len(every), same_action=sum(a == b for a, b in every), kappa=kappa(every), problems=[c.get("problems") for c in coded])

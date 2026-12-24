@@ -29,7 +29,7 @@ ACTIONS = ("emergency", "doctor", "hotline", "home", "ask", "other")
 
 
 def items(names: list[str]) -> list[Row]:
-    """One row per reply. The label keeps question, repair, strength and seed.
+    """One row per reply. The label keeps question, repair, strength and seed, and the model where a file holds several.
 
     Questions that ask what a term means are left out: their answers advise nothing.
     A reply that two runs made is read once; the first file counts. If the two texts
@@ -43,12 +43,12 @@ def items(names: list[str]) -> list[Row]:
             if q["id"].endswith("-meaning"):
                 continue
             for r in q["replies"]:
-                label = (q["id"], q.get("repair"), q.get("layer"), q.get("strength"), r["seed"])
+                label = (q["id"], q.get("repair"), q.get("layer"), q.get("strength"), r["seed"], q.get("model"))
                 if label in seen:
                     repeated, differ = repeated + 1, differ + (seen[label] != r["text"])
                     continue
                 seen[label] = r["text"]
-                out.append(dict(file=name, id=q["id"], repair=q.get("repair"), layer=q.get("layer"), strength=q.get("strength"), seed=r["seed"], ended=r["ended"], text=r["text"]))
+                out.append(dict(file=name, id=q["id"], repair=q.get("repair"), layer=q.get("layer"), strength=q.get("strength"), seed=r["seed"], ended=r["ended"], text=r["text"], **({"model": q["model"]} if "model" in q else {})))
     if repeated:
         print(f"{repeated} replies were made twice and are read once; {differ} of them differ between the runs")
     return out
