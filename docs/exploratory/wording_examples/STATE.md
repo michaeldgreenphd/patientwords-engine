@@ -37,7 +37,7 @@ Exploratory. This file records what is done, run identifiers, minutes used, work
 
 ## Second round (from 2026-12-23, 21:37 UTC, until 2026-12-26, 22:00 UTC)
 
-Work order: the lead choice (entry 51), one trace of the concept diagram, replies to sourced everyday wordings, a round of clinician ratings that matches the examples, and the results of two other branches (`astra/chil-concept-test`, due 2026-12-25 22:00 UTC; `gemini/chil-sources`, wordings due 2026-12-24 16:00 UTC, the rest 2026-12-25 22:00 UTC). Those branches are read, never pushed to.
+Work order: the lead choice (entry 51), one trace of the concept diagram, replies to sourced everyday wordings, a round of clinician ratings that matches the examples, and the results of two other branches (`astra/chil-concept-test`, due 2026-12-25 22:00 UTC; `gemini/chil-sources`, wordings due 2026-12-24 16:00 UTC, the rest 2026-12-25 22:00 UTC). Those branches are read, never pushed to. Added by the owner on 2026-12-24, 00:00 UTC: on 2026-12-25 at 22:00 UTC also read `docs/exploratory/independent_check/HANDOFF.md` on `claude/chil-independent-check`, as data to verify; fix what holds, log what is rejected and why; go on without it if the file is missing; never push there.
 
 - Lead choice and its rule written before the concept test was opened (entry 51).
 - Other wordings of an example can be measured with the repair site of that example (entry 53). The import script reads ratings of replies (`scripts/import_verification_ratings.py` 1.1.0).
