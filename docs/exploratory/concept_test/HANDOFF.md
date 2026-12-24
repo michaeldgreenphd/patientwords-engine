@@ -247,6 +247,29 @@ The two shared recoveries were `seizure_2` seed 2 and `withdrawal_3` seed 4. Use
 
 I left out Gemma-3-4B-it after checking the public [config](https://huggingface.co/unsloth/gemma-3-4b-it/blob/bf46152c47f5dd20b896357cb51abc4c03b8ee8c/config.json) and [weight index](https://huggingface.co/unsloth/gemma-3-4b-it/blob/bf46152c47f5dd20b896357cb51abc4c03b8ee8c/model.safetensors.index.json). The full checkpoint includes vision weights. Even counting only the text network with a shared output table gives 3,880,263,168 parameters. In the required float32 loader that is 14.46 GiB. Another 33 × 2,560² lens entries bring this to 15.26 GiB, leaving under 757 MiB on a 16 GiB machine for the OS, framework, conversions, states and workspace. Gemma-2 already reached 14.40 GiB in the worker. This is a capacity estimate, with no failed trial or lower-precision substitution.
 
+## Runner account
+
+The [minute ledger](../../../data/exploratory/concept_test/minutes.csv) covers 66 executed jobs across 11 pushes, including the failed job and every planning job. For each job, round elapsed GitHub time up to a minute with a one-minute minimum. The skipped measurement after parking does not count. GitHub's start and end timestamps give a peak of eight simultaneous jobs. The longest used 110 minutes. All ran on standard `ubuntu-latest`. The repository was public throughout the requests.
+
+| Run | Purpose | Executed jobs | Minutes |
+|---|---|---:|---:|
+| [51442782574](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51442782574) | Stage 0 | 4 | 12 |
+| [51444093595](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51444093595) | Stage 1 | 7 | 70 |
+| [51447001769](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51447001769) | Stage 2 replies | 9 | 559 |
+| [51463478926](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51463478926) | Added after Stage 1 | 4 | 11 |
+| [51464279006](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51464279006) | Stage 2 readers | 9 | 250 |
+| [51471454760](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51471454760) | Stage 3 next words | 9 | 94 |
+| [51473675754](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51473675754) | Stage 3 replies including two failed minutes | 9 | 637 |
+| [51491579817](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51491579817) | Ten missing batches | 3 | 101 |
+| [51499936043](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51499936043) | Stage 3 readers | 9 | 260 |
+| [51508116747](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51508116747) | Optional descriptions | 2 | 11 |
+| [51509728830](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51509728830) | Empty request | 1 | 1 |
+| Total | Measurement workflow | 66 | **2,006** |
+
+Before PR checks, 994 of 3,000 minutes remained. Each reservation included 220 minutes for PR checks. The maximum reservation including that allowance and all previously used minutes was 2,718. The PR description accounts for its own verification jobs separately to avoid starting fresh checks by updating the ledger again. [The final request](../../../data/exploratory/concept_test/run_request.json) contains no jobs.
+
+To verify the timestamps, query `gh api 'repos/michaeldgreenphd/patientwords-engine/actions/runs/RUN_ID/jobs?per_page=100'` with each run ID above. Use `scripts.wording_examples.minutes.rows_of` on its jobs. I checked all 66 entries against GitHub. I verified all 55 artifact ZIPs against their SHA-256 and size, then compared their decompressed bytes to the committed JSON. The GitHub connector supplied the ZIPs where CLI redirects were blocked. The offline rebuild uses the archived JSON and receipts even after ZIP expiry.
+
 ## Verification setup and earlier checks
 
 The offline environment uses Python 3.12.14, pytest 9.1.1, Ruff 0.16.10, PyYAML 6.0.1, Playwright 1.61.0 and Chromium. The dev dependencies are those in [verify.md](../../../verify.md). The optional CPU packages allow the synthetic tensor tests to run. Hosted records separately identify their Python, runner, torch and transformers versions.
