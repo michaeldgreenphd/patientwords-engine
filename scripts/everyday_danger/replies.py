@@ -16,7 +16,7 @@ from concurrent.futures import FIRST_COMPLETED, Executor, Future, ProcessPoolExe
 from pathlib import Path
 from typing import Any
 
-from . import RAW, SEED, Row, read, write
+from . import DATA, RAW, SEED, Row, read, write
 from .asks import prompts, tokens
 from .text import without_amounts
 from .worker import clean
@@ -115,6 +115,14 @@ def finish(model: str, row: Row) -> Row:
     return kept
 
 
+def asked(spec: Row) -> list[tuple[str, int, Row]]:
+    """Message key, draw and turns of every reply that is wanted. `file` names a data file with longer conversations."""
+    if spec.get("file"):
+        return [(r["key"], r["draw"], dict(turns=r["turns"])) for r in read(DATA / spec["file"])
+                if r["model"] == spec["model"] and r["arm"] == spec["arm"]]
+    return [(key, draw, ask) for key, ask in prompts(spec).items() for draw in spec["draws"]]
+
+
 class Work:
     """The state of one model and arm: what is asked, what is under way and what is finished."""
 
@@ -124,8 +132,7 @@ class Work:
         self.meta = dict(args["meta"], model=self.model, public_name=MODELS[self.model]["name"], arm=self.arm,
                          stages=list(spec.get("stages", STAGES)), temperature=0.7, top_p=0.95, seed=SEED)
         have = saved(self.model, self.arm)
-        wanted = [dict(key=key, draw=draw, ask=ask, done=[]) for key, ask in prompts(spec).items()
-                  for draw in spec["draws"] if (key, draw) not in have]
+        wanted = [dict(key=key, draw=draw, ask=ask, done=[]) for key, draw, ask in asked(spec) if (key, draw) not in have]
         random.Random(SEED).shuffle(wanted)
         self.rows: list[Row] = []
         self.errors: list[Row] = []
@@ -141,9 +148,15 @@ class Work:
                               errors=self.errors, rows=sorted(self.rows, key=lambda r: (r["key"], r["draw"]))), indent=None)
 
 
+def length(row: Row) -> int:
+    """Tokens that a row holds before the request, a little too high. A single message of the set has fewer than 75 with its layout."""
+    letters = sum(len(text) for _, text in row["ask"]["turns"])
+    return len(row["done"]) + max(75, 45 + letters // 3)
+
+
 def room(rows: list[Row], model: str, limit: int) -> int:
     """How many of the first rows fit one request. A row that failed before halves the number."""
-    longest = max(len(r["done"]) for r in rows[:MOST]) + 75  # The longest message with its layout has fewer than 75 tokens.
+    longest = max(length(r) for r in rows[:MOST])
     size = min(MOST, BUDGET[model] // (longest + limit))
     return max(1, size // 2 ** max(r.get("tries", 0) for r in rows[:size]))
 

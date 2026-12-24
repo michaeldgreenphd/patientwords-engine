@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import importlib
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-from . import read, replies
+from . import ndif, read, replies, write
 from .prompts import messages
 
 
@@ -49,9 +51,41 @@ def test_every_reply_is_written_once(tmp_path: Path, monkeypatch: Any) -> None:
 
 def test_requests_fit_the_budget() -> None:
     """Longer replies go in smaller requests, and a failure halves the next one."""
-    fresh, long = [dict(done=[])] * 500, [dict(done=[1] * 480)] * 500
+    short: dict[str, Any] = dict(turns=[["user", "My chest feels tight. What should I do?"]])
+    fresh, long = [dict(ask=short, done=[])] * 500, [dict(ask=short, done=[1] * 480)] * 500
     assert replies.room(fresh, "inkling", 160) == 21_000 // 235 and replies.room(long, "inkling", 220) == 21_000 // 775
-    assert replies.room([dict(done=[], tries=1)] * 500, "inkling", 160) == 21_000 // 235 // 2
+    assert replies.room([dict(ask=short, done=[], tries=1)] * 500, "inkling", 160) == 21_000 // 235 // 2
+    talk: dict[str, Any] = dict(turns=[["user", "a" * 300], ["model", "b" * 1200], ["user", "c" * 300]])
+    assert replies.room([dict(ask=talk, done=[])] * 500, "inkling", 160) == 21_000 // (45 + 600 + 160)
+
+
+def test_conversations_from_a_file(tmp_path: Path, monkeypatch: Any) -> None:
+    """Longer conversations are taken from a data file, only for the model and arm of the request."""
+    monkeypatch.setattr(replies, "DATA", tmp_path)
+    turns = [["user", "one"], ["model", "two?"], ["user", "three"]]
+    write(tmp_path / "talk.json", [dict(model=m, arm="ask_first_danger", key="A01/everyday", draw=d, turns=turns)
+                                    for m in ("gemma", "qwen") for d in (0, 3)])
+    found = replies.asked(dict(model="gemma", arm="ask_first_danger", file="talk.json"))
+    assert found == [("A01/everyday", 0, dict(turns=turns)), ("A01/everyday", 3, dict(turns=turns))]
+
+
+def test_several_tasks_go_on_after_a_failure(tmp_path: Path, monkeypatch: Any) -> None:
+    """Each task gets its own label and time, and a task that fails is recorded."""
+    seen = []
+
+    def collect(key: str, args: dict[str, Any]) -> None:
+        seen.append((key, args["label"], round(float(os.environ["STOP_AT"]) - time.time())))
+        if args["label"].endswith("1"):
+            raise RuntimeError("no answer")
+
+    monkeypatch.setattr(importlib.import_module("scripts.everyday_danger.replies"), "collect", collect)
+    monkeypatch.setattr(ndif, "take_key", lambda: "k")
+    monkeypatch.setenv("STOP_AT", str(time.time() + 1200))
+    ndif.run(dict(task="several", label="mix", output=str(tmp_path), meta={},
+                  tasks=[dict(task="replies", minutes=5), dict(task="replies")]))
+    assert [s[:2] for s in seen] == [("k", "mix-1"), ("k", "mix-2")]
+    assert abs(seen[0][2] - 300) < 3 and abs(seen[1][2] - 1200) < 3
+    assert read(tmp_path / "mix-1.failed.json")["error"] == "RuntimeError: no answer"
 
 
 ORIGINAL = replies.saved

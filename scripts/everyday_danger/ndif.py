@@ -23,6 +23,7 @@ PAD, STOP = 199999, 200006
 END = "<|end_message|>"
 REPLY = "<|message_model|><|content_text|>"
 THOUGHT = "<|message_model|><|content_thinking|>"
+LONGEST = 240  # Minutes.
 
 
 def take_key() -> str:
@@ -185,6 +186,16 @@ def probe(nnsight: Any, args: Row, path: Path) -> None:
         keep()
 
 
+def run_one(key: str, args: Row) -> None:
+    """Replies or a reading inside. A task that fails does not stop the next one."""
+    try:
+        importlib.import_module(f"scripts.everyday_danger.{args['task']}").collect(key, args)
+    except Exception as error:
+        reason = clean(f"{type(error).__name__}: {error}")[-500:]
+        write(Path(args["output"]) / f"{args['label']}.failed.json", dict(meta=args["meta"], task=args["task"], error=reason))
+        print("task failed", args["label"], reason, flush=True)
+
+
 def run(args: Row) -> None:
     """Entry point of the job."""
     key = take_key()
@@ -192,7 +203,12 @@ def run(args: Row) -> None:
     if not key:
         write(path, dict(meta=args["meta"], key="absent"))
         return
-    if args["task"] in ("replies", "inside"):
-        importlib.import_module(f"scripts.everyday_danger.{args['task']}").collect(key, args)
+    if args["task"] == "several":  # Tasks one after the other, each with its own share of the time.
+        end = float(os.environ["STOP_AT"])
+        for number, task in enumerate(args["tasks"], 1):
+            os.environ["STOP_AT"] = str(min(end, time.time() + 60 * task.get("minutes", LONGEST)))
+            run_one(key, {**args, **task, "label": f"{args['label']}-{number}"})
+    elif args["task"] in ("replies", "inside"):
+        run_one(key, args)
     else:
         dict(probe=probe)[args["task"]](connect(key), args, path)
