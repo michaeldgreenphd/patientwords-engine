@@ -126,3 +126,6 @@ search is a fourth, mechanical check.
   majority of three. Agreement is reported for the first two readers, over all replies.
 - 06:42. Replies are shown to the readers without markup and with line breaks as " / ". No word is cut. This also hides the
   layout habits of each model.
+- 2026-12-24, 23:49 UTC. **The usual name moves into the main comparison**, after the dispute about claim C1 (`VERDICTS.md`). In Gemma, and by the word search in Qwen, the messages with the usual name (often a plain everyday sign, such as "his throat feels funny") get as much safe advice as those in medical words. So the loss may belong to phrases that can mislead and not to everyday
+  language. To decide it in all three models: Inkling writes eleven replies to each of the 86 messages with the usual name (same settings, draws 0 to 10); every named reply of the three models gets two readers and a third where they differ. *The loss belongs to the phrase* stands for a model if safe replies with the usual name minus those with the everyday phrase have an interval above zero. Medical minus usual name is given beside it with its
+  interval; "as good as medical words" is said only if this interval lies within five points on both sides. Written before any reply of Inkling to these messages existed and before the unread 613 of Qwen were opened. The shares of Gemma and Qwen were known.
