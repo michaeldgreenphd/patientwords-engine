@@ -27,6 +27,16 @@ Everyday sentences, of 6 (the original and five light rewordings), whose leading
   "a convulsion", "a blackout" and "a funny turn" lead to "doctor" or "ambulance". "We need to go to the" leads to
   "hospital" after "fit" too, and "a fit from my epilepsy" leads to "medicine".
 
+**Controls.** Four mild medical terms and four plain phrases in the place of each term:
+
+- After the plain phrases Inkling leads to a care word in none of the 20 sentences of the stroke, chest, urine,
+  withdrawal and seizure examples ("car sick" and "home sick" lead to "a", "dope sick" to "methadone"). Its care words
+  there therefore follow the everyday term and not the rest of the sentence.
+- For the confused neighbor it is the reverse: "a neighbor with a truck has suddenly become confused" leads to
+  "hospital" too. The next word after "high sugar" shows nothing about "high sugar"; the lens readings below do.
+- "Ate beans" leads to a care word after all four mild terms and two of the four plain phrases, "I have a truck" among
+  them, but not after the original sentence with "the numbers".
+
 ## Full replies
 
 297 replies (27 questions, one greedy and ten sampled), read blind by two instances of a language model; same first
