@@ -153,6 +153,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 12:19. 51575590786 started at 12:18:15 after the shared job ended. Added a [compact pass comparison](DATA.md) for the report. Require the same two lenses on adjacent visits and, for opposed readings, on both sides. Keep all individual leads and reversals. Tested changing majorities, a gap, a pass boundary and unlike lenses between sides. 126 tests passed, one optional skip. The new diagnostic controls so far have character spans checked. Actual token IDs are checked at collection.
 - 13:03. [Serial advice 51575590786](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51575590786) saved eight groups with 512 replies before a remote timeout. No access error, blanks or cutoffs. Verified GitHub archive and inputs. Both readers have fresh shuffles in round 6. Now 2,822/6,534 responses. No repeated readings.
 - 13:03. the next 896 previously uncollected serial advice draws, up to 64 per batch. Both transferred batches excluded. Public and no shared job waiting at submission.
+- 13:04. [Serial advice 51590725485](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51590725485) passed its guard. Pending behind active 51587039829, with no job waiting at submission. Its 896 draw IDs equal the remaining suffix of the prior list. Checked 20 saved requests against their pushes. Total 308 minutes, 110 from unsuccessful jobs.
 
 ## Runner accounting
 
@@ -160,4 +161,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Complete blind round 6. Check the next archive before any further request.
