@@ -176,11 +176,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 16:39. Fixed [pass and reverse checks](DATA.md) before any health copy. Flag windows crossing phase boundaries. Test the smaller advantage over the other emergency and all controls in paired directions. Checked ties, missing reverse observations, changed seeds, failed self, norm and timing checks. 138 checks passed with one optional skip.
 - 16:41. Added a [repeat of both thresholds](DATA.md) on contemporaneous unedited trial rows. Retain every case in the decision. Separately count the same-case returns and reverse losses on those that recur. Tests cover different denominators, incomplete replies and an untreated recovery. 139 checks passed, one optional skip.
 - 16:44. Checked [control matches](SCOPE.md) without changing assignments. Of 187 original and 162 restricted matches, 111 and 100 share both symptom family and cue. Preserve totals within and across the four match categories, including missing grades. 140 tests passed, one optional skip. Ruff and actionlint passed.
+- 19:32. [Public replies 51622511823](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51622511823) completed after 199 minutes charged. Checked 768 of 768 replies, all visible and stopped. Total 5,126 of 6,534. Both readers have separate shuffles of the 766 unseen texts in round 9.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending public-advice-02 reserves 215 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+593 charged, including 147 in 11 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Verify the next public checkpoint from 51622511823. Grade new replies independently, record the charge, then collect what remains.
+Collect the next 704 public assignments. Verify the ninth two-reader file.
