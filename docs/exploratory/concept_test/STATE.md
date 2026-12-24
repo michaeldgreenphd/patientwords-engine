@@ -31,7 +31,8 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 - Recorded the added check by model and version. Neither version switched even one of the 22 pairs with both text answers correct. An offline regression recomputes leader changes and gap shares from probabilities, checks the saved table and locks the original Stage 1 receipt. All 55 local tests passed.
 - Source blob unchanged. The isolated combination of target 12716764 with 23a7ec55 rebuilt 11 files exactly and passed 55 tests. Distinguished actual decodes, distinct texts and repeated medical baselines for agreement and truncation counts. Verified all 24 changed contrast leaders from the frozen CSV. Repo lint and 56 local tests passed.
 - Stage 2 readers [51464279006](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51464279006) finished in 250 minutes, no failures. Verified all eight ZIPs, 1,216 judgments, 594 reply pointers, and independently recomputed first and stricter scores. Across the six changes the two model readers agreed on 27 stricter losses, restoring 4 after the condition, 5 after asthma, 5 after noise and 22 after copying. The first rule gave 1, 1, 1 and 12 of 14. All 13 interim files pass --check and Stage 1 remains byte-identical.
+- Rechecked the 15 sourced records and frozen SHA-256 before Stage 3. A separate REST check of the ledger agreed on every prior job and a maximum concurrency of eight.
 
 ## Jobs and next action
 
-902 of 3,000 runner minutes settled. No active jobs. Next measure next words and all edit panels for the 15 frozen sourced phrases.
+Stage 3 next words requested. 902 of 3,000 minutes settled and at most 388 pending. Next record the ID and verify 45 next-word comparisons before generating replies.
