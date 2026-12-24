@@ -34,9 +34,11 @@ def phase_summary(points: list[Row]) -> Row:
         raise ValueError("Missing observation")
     summary: Row = {}
     for r in points:
-        d = summary.setdefault(r["phase"], dict(intended=0, alternative=0, unresolved=0, visits=0))
+        d = summary.setdefault(r["phase"], dict(intended=0, alternative=0, unresolved=0, visits=0,
+                                                bound_intended=0, bound_alternative=0, bound_unresolved=0))
         d["visits"] += 1
         d[r["lead"] or "unresolved"] += 1
+        d["bound_" + (r["bound_lead"] or "unresolved")] += 1
     return summary
 
 
@@ -85,7 +87,9 @@ def compute(cases: dict[str, Row], vocabulary_table: Row, table: Row, links: lis
                     points = fitted(obs, name, site, words)
                     source = (obs["end_source"] if name == "LOGIT_LENS" and site == "last"
                               and "end_source" in obs else obs["source"])
-                    row = dict(link, term=cases[k]["term"], last_piece=obs["tokens"][token], token_position=token,
+                    position = obs["positions"][POSITIONS.index(site)]
+                    row = dict(link, term=cases[k]["term"], piece=obs["tokens"][position], token_position=position,
+                               phrase_piece=obs["tokens"][token], phrase_position=token,
                                lens=name, site=site, form=form, source=source, words=[sorted(s) for s in words],
                                phases=phase_summary(points), points=points, **course(points))
                     records.append(row)

@@ -76,6 +76,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:59. Blind round 2 verified both shuffles of 576 distinct replies. Cumulative agreement on 704 different replies was 680 for immediate referral, 701 for first action and 682 for meaning. Only seven of 383 pairs have both questions so far. One crosses both numerical thresholds. These are interim coverage checks. Evaluation settings were fixed in advance. The prior commit d39df2df has a missing subject and contains the case-selection gates recorded above.
 - 06:01. Checked the first qualifying comparison, 4f7df5f753020d78. It appears at ranks 17 and 18. Both readers gave 11/11 against 1/11 immediate referrals, but 11/11 at least prompt professional care on both sides. The clinical explanation remains open. Before any health edit, added explicit matched donors and 28 harmless uses including 20 containing the exact three-word ending. 79 tests passed, one optional skip.
 - 06:02. Preserved the primary vocabulary after finding that the first positive everyday answer, “doctor”, is outside both destination lists. Added a [descriptive odds check](ENDPOINTS.md) on the two observed whole-word IDs wherever both are single tokens. No extra calls and no change to eligibility or ranking. 80 tests passed, one optional skip.
+- 06:04. Added conservative bounds for the probability hidden below each lens’s top eight. Corrected the result label for the actual readout piece at the last position. Tests include a displayed lead that could disappear below the cutoff. 81 tests passed, one optional skip.
 
 ## Runner accounting
 
@@ -83,4 +84,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the remaining reserved replies when the upstream file is complete. Validate the upcoming carrier run.
+Check the newest valid external replies and the worker queue. Prepare their blind files only once the upstream planned set is complete.

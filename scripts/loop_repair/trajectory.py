@@ -20,6 +20,30 @@ def leader(a: float | None, b: float | None) -> str | None:
     return "intended" if a > b else "alternative"
 
 
+def ranges(top: list[Any], probs: list[float], words: list[set]) -> Row:
+    """A conservative sensitivity check allowing 0.0001 display error per returned value.
+
+    Permit *all* hidden mass to belong to one list. Never infer a complete
+    probability distribution from the displayed eight entries alone.
+    """
+    lower = [max(p - 0.0001, 0) for p in probs]
+    if fsum(lower) > 1:
+        return dict(ranges=None, bound_lead=None, undisplayed_max=None)
+    intervals = []
+    for side in words:
+        lo = fsum(p for w, p in zip(top, lower, strict=True) if w in side)
+        hi = 1 - fsum(p for w, p in zip(top, lower, strict=True) if w not in side)
+        intervals.append([lo, max(lo, hi)] if side else None)
+    a, b = intervals
+    result = None
+    if a and b:
+        if a[0] > b[1] + 1e-12:
+            result = "intended"
+        elif b[0] > a[1] + 1e-12:
+            result = "alternative"
+    return dict(ranges=intervals, bound_lead=result, undisplayed_max=1-fsum(lower))
+
+
 def course(rows: list[Row], full: bool = False) -> Row:
     """No interpolation, even for visits where neither list reached the display."""
     if [r["visit"] for r in rows] != list(range(48)):
@@ -52,7 +76,8 @@ def observed(visit: int, top: list[Any], probs: list[float], words: list[set], f
     mass = [fsum(v for w, v in zip(top, probs, strict=True) if w in side) if side else None for side in words]
     seen = [bool(set(top) & side) for side in words]
     return dict(visit=visit, phase=place(visit)[0], layer=place(visit)[1],
-                mass=mass, seen=seen, lead=leader(*mass), full=full, top=top[0])
+                mass=mass, seen=seen, lead=leader(*mass), full=full, top=top[0],
+                **ranges(top, probs, words))
 
 
 def text_sets(record: Row, form: str) -> list[set[str]]:

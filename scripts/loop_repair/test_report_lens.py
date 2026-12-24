@@ -32,3 +32,6 @@ def test_plot_counts_missing_token_form_separately() -> None:
     assert view["layer"][17:19] == [17, 6]
     assert rows[0]["unread"] == 48
     assert rows[1]["sustained"] == 0 and rows[1]["end"] == "alternative"
+    assert all(r["phrase_position"] == 0 for r in rows)
+    assert {r["piece"] for r in rows if r["site"] == "last"} == {" now"}
+    assert {r["token_position"] for r in rows if r["site"] == "last"} == {1}
