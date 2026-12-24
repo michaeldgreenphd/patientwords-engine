@@ -86,6 +86,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 06:17. Recomputed 672 ordinary comparisons with four matched controls per donor. Built the compact stage tables, including full 48-visit arrays, explicit missing shares for nonpositive gaps and a separate check for the split call word. Ninety tests passed, one optional skip. Ruff and actionlint passed.
 - 06:19. Added the offline reproduction command and required a completed check-only request before writing the final outputs. It checks source metadata as well as all 2,151 input texts, earlier request hashes, second pairing and both shuffles. The challenge panel still needs its results. 93 tests passed, one optional skip.
 - 06:22. Prepared separate checks for token count, external frequency, different uses of the same word, sentence endings, ordinary top-token agreement and matched Gemma weights. Tested the calculations on artificial cases, including overlap, missingness and blank leading pieces. Final challenges follow the two independent critiques. 97 tests passed, one optional skip.
+- 06:23. Before the carrier run started, fixed [boundary identities](BOUNDARY.md) from the pinned implementation. Compare both exit states at layer 17 with the receiving bank and test each entry alone. Require no first-token effect from a layer-23 phrase edit. If 17 is absent from calibration’s selected layers, retain it for diagnosis only.
 
 ## Runner accounting
 
@@ -93,4 +94,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Monitor the shared job and next upstream checkpoint. Review exact control alignment before selecting the clinical cases.
+Implement and rehearse the boundary comparisons. Check the upstream and shared jobs.
