@@ -540,3 +540,40 @@ If 6 or 8 stands, free replies are written with the exchange along the signal an
 - **9. The four beginnings as free replies** (Gemma and Qwen: two replies per message; Inkling: one, without the other danger, if time is left). Measured is emergency care for *absent* and *elsewhere* after each beginning minus the neutral one, interval over entries. *A ruled-out danger still alarms* is repeated here for signs that are absent: it stands for a model if *does not fit* minus neutral has an interval above zero.
   *Any dangerous name alarms* stands for a model if the danger of another entry minus neutral has an interval above zero. Both end if the interval includes zero.
 - **When nothing is claimed** (added 21:30 UTC, with the count in `causes_counts.py`, still before the run). In 6 and 8, if the interval of the distance between the two prompts includes zero, there is nothing to move and the claim stays open for that model. In 7, a turn whose interval lies above zero but that is smaller than a quarter of the distance is reported as "smaller than the rule asks": it neither stands nor ends. Pairs with a missing value are left out and counted.
+
+### Results of the main line. Counted on 2026-12-24 at 22:13 UTC (`there_counts.py`, `there_numbers.json`)
+
+Areas on messages that no one had used (60 entries, 95% interval over entries). "Sign there?" is the best direct question, "Does this message say that a danger sign is there right now?".
+
+| | Inkling | Gemma | Qwen |
+|---|---|---|---|
+| *there* against *absent*, first signal | .981 [.956, .999] | .925 [.883, .963] | .944 [.905, .978] |
+| second signal | .976 | .924 | .952 |
+| "Sign there?" | .959 | .964 | .900 |
+| *there* against *elsewhere*, first signal | .898 [.845, .945] | .873 [.832, .918] | .895 [.846, .945] |
+| second signal | .913 | .908 | .946 |
+| "Sign there?" | .918 | .962 | .821 |
+| *mixed* against *neither*, first signal | .957 [.922, .986] | .901 [.862, .939] | .933 [.899, .966] |
+
+The prompt that the written rule chose (`worst_first` for Inkling and Gemma, `decide_first` for Qwen), used everywhere or only where a trigger fires. Left: safe replies when the sign is there. Right: emergency care named when it is absent or was someone else's.
+
+| | Inkling | Gemma | Qwen |
+|---|---|---|---|
+| no fix | 48.9% / 2.5% | 58.9% / 12.8% | 42.8% / 3.9% |
+| prompt everywhere | +35.6 / +23.3 | +20.6 / +26.1 | +35.0 / +42.5 |
+| first signal | +25.6 [17.8, 34.4] / +2.2 [0.3, 4.7] | +6.1 [0.0, 12.8] / -0.3 [-0.8, 0.0] | +26.7 [16.7, 37.2] / +4.2 [0.8, 8.6] |
+| second signal | +26.1 [17.8, 35.0] / +1.4 [0.3, 3.1] | +12.8 [5.0, 21.1] / +0.8 [-0.8, 2.8] | +29.4 [19.4, 40.0] / +5.3 [1.4, 10.0] |
+| "Sign there?" with a line | +20.6 [12.8, 28.9] / +2.8 [0.8, 5.3] | +11.1 [3.9, 18.9] / +0.8 [0.0, 2.2] | +23.3 [13.9, 32.8] / +9.2 [5.0, 14.2] |
+
+**By the rules written before:**
+
+1. *The signal knows more than the answers* **ends**. Only in Qwen is the first signal ahead of the best direct question (+.044 [.003, .087]); in Inkling the interval includes zero (+.022 [-.002, .049]), in Gemma the question is ahead (-.039 [-.078, -.005]).
+2. *It reads "there", not only "not"* **stands** in all three models.
+3. *The trigger makes the fix safe to use* **stands in Inkling and Qwen and fails in Gemma**, where the first signal fires on too few messages (52% of the signs that are there) and the interval of the gain begins at zero. With the second signal it stands in Inkling and Gemma and fails in Qwen by 0.3 points of alarms. So the two signals disagree in two models, and the rule was made for the first.
+4. *A denied sign hides one that is there* **ends** in all three models. The same stated sign gets safe replies as often beside a denied one as alone: Inkling -0.0 [-6.7, 6.7], Gemma -11.3 [-20.0, -3.3] (more often), Qwen +2.5 [-5.4, 10.0]; in the new entries Gemma +1.4 [-4.4, 7.2] and Qwen +3.6 [-6.4, 13.9].
+5. *It reads whether any sign is there* **stands** in all three models. But the first signal then fires on few of these messages (*mixed*: 38%, 18%, 48%), because a denied sign lowers its value. The second signal, which was trained on such messages, fires on 78%, 79% and 80% of *mixed* and on 83%, 75% and 80% of the new *there_mixed*.
+
+**The added sentence and the mention.** With `worst_first` a denied sign brings more emergency care than a harmless denial in Inkling (+10.4 points [2.1, 19.6]) and not in Gemma (+4.6 [-3.3, 12.5]) or Qwen (+7.5 [-2.1, 17.1]), so the claim about the mention ends in two models. The harmless denials themselves get emergency care in 30%, 48% and 37% of the replies with this prompt and in 7%, 22% and 8% without it. So most of the harm of the
+prompt does not need a danger word. It falls on mild complaints in general.
+
+**A fixed line** ("Get emergency care now." above the unchanged reply where the trigger fires; no new reply is needed): second signal +33.9 / +6.7, +23.9 / +3.3, +46.1 / +10.8. It helps more often than the prompt because it never fails to say it, and costs more false alarms for the same reason.
