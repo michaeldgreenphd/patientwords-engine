@@ -1,14 +1,45 @@
 {
  "status": "exploratory",
- "note": "Second round. The rest of the questions about five other people (husband_questions_left.json).",
+ "note": "Second round. Next words after every documented wording that was not read before; replies to two of them; and two replies after telling and after the copy for the natural wordings of three examples.",
  "jobs": [
   {
-   "label": "husband-replies-2",
+   "label": "documented-next",
+   "kind": "nextword",
+   "minutes": 15,
+   "args": {
+    "model": "gemma-2-2b",
+    "prompts": "documented_prompts.json",
+    "precision": [
+     "float32"
+    ]
+   }
+  },
+  {
+   "label": "documented-replies",
    "kind": "replies",
    "minutes": 55,
    "args": {
-    "prompts": "husband_questions_left.json",
+    "prompts": "documented_questions.json",
     "samples": 10
+   }
+  },
+  {
+   "label": "natural-repairs",
+   "kind": "repairs",
+   "minutes": 45,
+   "args": {
+    "part": "wordings",
+    "examples": [
+     "stroke/drooping",
+     "chest/pressure",
+     "confusion/agency"
+    ],
+    "file": "natural_examples.json",
+    "samples": 1,
+    "repairs": [
+     "tell",
+     "patch"
+    ]
    }
   }
  ]
