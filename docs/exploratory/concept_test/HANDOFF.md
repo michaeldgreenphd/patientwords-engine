@@ -286,6 +286,17 @@ Checked the analytical release at [000745a9](https://github.com/michaeldgreenphd
 
 ### Offline tests
 
+**Full suite, 2026-12-24 UTC.** 8,933 passed, 33 skipped, one failed in 1,491.20 seconds (24 min 51 s). The only failure was `tests/test_petri_audit_readapt.py::test_cli_readapt_plan_writes_the_plan_or_refuses_by_name_and_writes_nothing`. The fixture expects success for an artifact that expired at 2026-12-23 00:10:40 UTC. The CLI refused before download, just as on the untouched parent. I left that test and its expiry alone. The 33 skips match the earlier full run above, item for item.
+
+```sh
+export PW_SITE_ROOT="$(cd ../patientwords && pwd)"
+export TMPDIR="$(mktemp -d /var/tmp/chil-offline.XXXXXXXX)"
+export HF_HUB_OFFLINE=1 PYTEST_ADDOPTS="-o tmp_path_retention_policy=none"
+python -m pytest -q -ra
+```
+
+Only handoff and status documentation changed while the suite ran. The revision above identifies the tested code and data. The external temporary directory avoids the sandbox's Git marker and the pytest option clears temporary fixtures. All tests ran under their original selection rules.
+
 The quick and focused checks below overlap, so their counts should be read separately.
 
 ```sh
