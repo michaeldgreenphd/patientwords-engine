@@ -122,6 +122,26 @@ def seen_from(token: Row, name: str, piece: str) -> int | None:
     return next((i for i in range(len(hit) - 1) if hit[i] and hit[i + 1]), None)
 
 
+def seen_parts(token: Row, name: str, piece: str) -> list[str]:
+    """Parts of the run in which a piece is among the 8 most probable at two visits in a row."""
+    hit = [piece in {t.strip() for t in top} for top in lens(token, name)["top_tokens"]]
+    spans = {"before the loop": range(0, 6), "pass 1": range(6, 18), "pass 2": range(18, 30), "pass 3": range(30, 42), "after the loop": range(42, 48)}
+    return [label for label, span in spans.items() if any(hit[i] and hit[i + 1] for i in span if i + 1 in span)]
+
+
+def senses(rows: dict[str, Row], ideas: dict[str, str | None]) -> Row:
+    """For each sentence with "fit", where each medical idea is read at that word."""
+    out: Row = {}
+    for key, row in rows.items():
+        if row["status"] != 200:
+            continue
+        text = row["body"]["prompt"]
+        token = row["answer"]["tokens"][term_end(row["answer"], text, "fit")]
+        found = {name: {w: at for w, p in ideas.items() if p and (at := seen_parts(token, name, p))} for name in ALL}
+        out[key] = dict(text=text, leading=leading(row["answer"]), ideas=found)
+    return out
+
+
 def term_end(answer: Row, text: str, term: str) -> int:
     """Index of the last piece that overlaps the term."""
     stop, at, last = text.index(term) + len(term), 0, -1
@@ -236,9 +256,12 @@ def main(checkout: Path) -> None:
             if head == name and tail not in SIDES and value["status"] == 200:
                 row.setdefault("other_sentences", {})[tail] = sentence(value, example, None, {})
         results[name] = row
+    seizure = {w.strip(): detection(w, pieces) for w in rules["medical_ideas"]["seizure"]}
+    husband = {k: v for k, v in core.items() if k.endswith("/everyday") and k.startswith("seizure")}
+    fit = senses({**husband, **answers("fit")}, seizure)
     absent = missing(bank, dict(core=core, next=more, features=fired))
     errors = {k: [v["status"], v.get("error")] for k, v in {**core, **more}.items() if v["status"] != 200}
-    (DATA / "results.json").write_text(json.dumps(dict(status="exploratory", errors=errors, not_answered=absent, pieces=pieces, reworded=reworded(bank, more, results), examples=results), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (DATA / "results.json").write_text(json.dumps(dict(status="exploratory", errors=errors, not_answered=absent, pieces=pieces, reworded=reworded(bank, more, results), fit=fit, examples=results), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("not answered yet:", {k: len(v) for k, v in absent.items()})
     for name, r in results.items():
         print(name, r["kind"], {True: "keeps", False: "does not keep", None: "incomplete"}[r.get("keeps_the_change")],

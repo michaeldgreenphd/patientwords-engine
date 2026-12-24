@@ -87,3 +87,12 @@ models can come from size, chat training or looping. This run cannot separate th
   still chosen from the ordinary facts alone.
 - 2026-12-24, same time. The first save of the answers cut rows at line-separator characters inside the text and
   lost some. The runner kept the full rows, and the saver was corrected.
+- 2026-12-24, 04:57 UTC. A follow-up written after its lead was seen. In "My husband is having a fit" the J++ lens
+  reads "medical" at visits 2-3 and the first piece of "epilepsy" at visits 4-5, before the loop, and neither from
+  pass 2 on; in "I'm having a fit" it reads neither. Eighteen new sentences (`fit_sentences.json`) ask whether that
+  is a property of the word, of the sentence, or chance: nine with another person, three with a medical context
+  before the word, three with an angry context, three with another sense of "fit". They were fixed before any was
+  read. The rule for detection does not change. It counts for "the medical sense is read early and not later" if J++
+  detects a medical idea before the loop in at least 6 of the 9 person sentences and in none of the 3 with another
+  sense, and in at most 3 of the 9 from pass 2 on. If it is detected in the other senses too, the early reading
+  belongs to the letters "fit" and says nothing about the sentence.

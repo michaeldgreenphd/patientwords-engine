@@ -87,6 +87,12 @@ def controls(bank: Bank) -> Row:
     return plan("controls", [prompt(p["id"], p["text"], ["LOGIT_LENS"]) for p in rows], keep="last")
 
 
+def fit() -> Row:
+    """Is the seizure sense of "fit" read at the word, and in which part of the run? Context comes before the word."""
+    rows = json.loads((DATA / "fit_sentences.json").read_text(encoding="utf-8"))["sentences"]
+    return plan("fit", [prompt(f"{r['group']}/{i:02d}", r["text"], ALL) for i, r in enumerate(rows, 1)])
+
+
 def features(bank: Bank) -> Row:
     items = [dict(id=f"{source}|{n}", body=dict(modelId=MODEL, source=source, customText=t)) for source in
              ("24-mlpin-matryoshka-32k", "35-residpost-matryoshka-32k", "36-mlpin-matryoshka-32k") for n, t in bank.core().items()]
@@ -121,7 +127,7 @@ def replies(bank: Bank) -> Row:
 def main(checkout: Path, parts: list[str]) -> None:
     bank = Bank(checkout)
     made = dict(core=lambda: core(bank), next=lambda: next_words(bank), features=lambda: features(bank), replies=lambda: replies(bank),
-                facts=lambda: facts(DATA / "calibration.json"), swaps=lambda: swaps(bank), controls=lambda: controls(bank))
+                facts=lambda: facts(DATA / "calibration.json"), swaps=lambda: swaps(bank), controls=lambda: controls(bank), fit=fit)
     plans = [made[p]() for p in parts]
     (DATA / "run_request.json").write_text(json.dumps(dict(plans=plans), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for p in plans:
