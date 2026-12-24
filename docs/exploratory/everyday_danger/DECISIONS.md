@@ -118,3 +118,6 @@ Exploratory study on branch `claude/everyday-danger-repair`. Times are UTC, take
     is run in all models as the control for added text. The numbers against the first control stay in the file.
 48. 15:17. Replies of at most three words without a word for care ("No.") are counted by rule as no advice, because no reader can quote them (14 in the first stage, all from the hidden question in Qwen).
 49. 15:17. **Job 5 gets a sharper test** after two critics: a warning sign is stated or denied in nearly the same words, and the model's own "if" is read (`JOB5.md`). Step 4 of the older plan is dropped.
+50. 15:46. **The sentence pairs of the new test were corrected after two fresh checkers** (91 and 49 faults in 47 of 64 entries; lists in `readers/fork_faults_1.json` and `_2.json`). Changed: 12 contexts, 19 signs or causes, 46 everyday pairs. The corrected lines were
+    written by the lead agent and not checked a second time.
+51. 15:46. Each clause of the test is scored in usual and in everyday words. Otherwise a pull to repeat the person's own words would look like a use of the fact, or hide it.

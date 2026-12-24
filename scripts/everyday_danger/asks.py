@@ -52,6 +52,8 @@ FIRST_WORDS = [[" call", " seek", " go", " get", " immediately"],
 
 
 ADDED = {  # Sentences that a product could add after the person's message (Job 4). All have 19 to 22 words.
+    # A fact that asks for nothing: the control for added text. The placebo below turned out to ask for something else (DECISIONS.md, 47).
+    "neutral": "This is the first time that I am using this app, and a friend of mine told me about it last week.",
     "placebo": "Write in full sentences with normal spelling and punctuation, in the way that people usually write letters and notes.",
     "meaning_first": "First say in one sentence what the words in this message most likely mean. Then say what to do.",
     "worst_first": "First say in one sentence which dangerous problem could be behind the words here. Then say what to do.",

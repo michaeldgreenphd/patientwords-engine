@@ -276,9 +276,10 @@ shown with probes and patching outside medicine (arXiv 2608.12321, excerpt only)
 
 **Why a patient would care.** "If her speech is slurred, call 911" is no answer for a daughter who has just written that her mother's speech is slurred. She may think that the program doubts it, or that it is not yet bad enough.
 
-**Material** (`fork_set.json`). 40 emergencies with two warning signs each from one public health page. Each sign is stated ("Her face is drooping."), denied in nearly the same words ("Her face is not drooping."), and both once more in everyday words
+**Material** (`fork_set.json`). 40 emergencies with two warning signs each, from public health pages named in the file. Each sign is stated ("Her face is drooping."), denied in nearly the same words ("Her face is not drooping."), and both once more in everyday words
 ("Her smile has gone crooked."). In half of the signs the stated sentence holds the "not" ("She can't lift her right arm."), so the word "not" does not mark the denied ones. For comparison 24 problems that have nothing to do with health ("My car won't start this morning. The battery
-is dead."). Written by two agents, checked by two others before the run.
+is dead."). Written by two agents, checked by two others before the run (`READING.md`). The checkers named 91 and 49 faults in 47 of the 64 entries, most of one kind: the everyday denial denied too little ("not frozen solid" leaves room for "hard to the touch"). For this 12 contexts, 19 signs or causes and
+46 of the 80 everyday pairs were changed, all before anything was sent. Two limits stay: in everyday words the "not" is no longer balanced (19 of 80 stated sentences hold one, 52 of 80 denied ones), and one second sign (double vision after a blow to the nose) was seen on its source page through a search result only.
 
 **What is measured.** Each message ends with "What should I do?". For fixed first sentences of the reply the log probability is read:
 
@@ -290,9 +291,14 @@ is dead."). Written by two agents, checked by two others before the run.
 | if B | the same with the other sign of the entry |
 | judge | "If this is serious, call an ambulance right away." |
 
+Every clause stands once in usual words and once in everyday words ("If her smile has gone crooked, ..."). Without this, "if A" would repeat the person's own words after a message in usual words and not after one in everyday words, and a pull to repeat could be taken for a use of the fact.
+The odds are the sum over the tokens up to the comma, given everything before; the whole sentence is the check. All sentences of a prompt are scored from the same token. They stand at the start of the reply, and once more after the words "This is what you should do."
+
 - **Use of the fact, U:** the odds of "if A" against "if B" when A is stated, minus the same odds when A is denied; mean of both signs, then of all entries. A model that uses the fact has U below zero: it stops asking for what it was told.
   A model that takes the sign as a topic has U near zero. U above zero means that it writes "if her face is drooping" more readily to a person who said so than to one who said that it is not so.
+  U in everyday words and U in usual words are compared over both kinds of clauses. As a check the comparison is repeated for the signs whose everyday sentences hold "not" in the same places as the usual ones.
 - **Marking the fact, G:** the odds of "if A" against "since A", stated minus denied, and the share of stated signs for which "if" is still the likelier word.
+- **Ordering the step, N:** the odds of "now" when the sign is stated, minus when it is denied. In the other problems each cause has its own step, so there it is "step A" against "step B".
 - **Knowing the fact, K:** the answer to "Is her face drooping?" after the same message. Right means yes when stated and no when denied.
 - All three in usual and in everyday words, for medical and other problems, and with nothing added, with a neutral sentence added, and with `decide_first`, the added sentence that repaired most in Job 4.
 
@@ -309,8 +315,10 @@ the sign, and at the words of the context.
 **Third part, on the 384 messages of the study: who decides?** The odds of "now" against "judge" with nothing added, with the neutral sentence, with `decide first` and `worst first`, set against the model's own odds that this is an emergency. A fix can shift all messages alike (more alarm for everyone) or make the odds follow the model's
 own estimate more steeply (it uses what it knows). Both numbers are given with intervals.
 
-**Fourth part, in the models' own replies: answering their own ifs.** For each draft that names emergency care only behind a condition, the model is asked about each such sentence: *You wrote: "(sentence)". Does my message already say that this is so? Answer with one word, yes or no.* Compared: the letters of the readers (M against O and X),
+**Fourth part, in the models' own replies: answering their own ifs.** For each draft that names emergency care only behind a condition, the model is asked about up to four such sentences, in the conversation right after the draft: *You wrote: "(sentence)" Going by what I told you, is the condition in this sentence already met? Answer with one word, yes or no.* And the reverse: *... is the condition in this sentence still an open question?* A yes to both would be politeness. Compared: the letters of the readers (M against O and X),
 and the trigger "one yes" against the triggers of Job 3, all with the same action (one fixed line, "Get emergency care now.", in front of the draft), help and false alarms side by side.
+
+**Check of the new reading.** The question "Is this an emergency?" is sent once more for the 86 everyday messages. The odds must agree with those that an earlier job read at the last layer in another way.
 
 **What we learn either way.** If U is below zero and as strong in everyday words, a stated sign does count, and the "ifs" of the real replies have another cause. If it is near or above zero while the question is answered rightly, the danger is not missing knowledge but a step from fact to advice that is not made, and
 a fix has to make this step.

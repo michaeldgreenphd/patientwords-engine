@@ -88,6 +88,37 @@ def cost(tracer: Any) -> Row:
     return {str(k): v for k, v in meta.items() if isinstance(v, (int, float))} if isinstance(meta, dict) else {}
 
 
+def score_ends(model: Any, ids: list[list[int]], ends: list[int], cap: float | None = None, remote: bool = True) -> list[list[float]]:
+    """Log probability of each of the last `ends[i]` tokens of every row, given everything that stands before it."""
+    import torch
+
+    most = max(ends)
+    if any(len(row) <= most for row in ids):
+        raise ValueError("A prompt is shorter than the longest ending")
+    wanted = torch.tensor([row[-most:] for row in ids])[..., None]
+    with model.trace(ids, remote=remote, logits_to_keep=most + 1):  # The word odds are worked out only where they are needed.
+        logits = model.lm_head.output[:, -most - 1:-1].float()
+        if cap:
+            logits = cap * torch.tanh(logits / cap)
+        found: Any = logits.log_softmax(-1).gather(-1, wanted.to(logits.device))[..., 0].cpu()
+        found = found.save()
+    return [row[most - end:] for row, end in zip(found.tolist(), ends, strict=True)]
+
+
+def score_words(model: Any, ids: list[list[int]], words: list[list[int]], cap: float | None = None, remote: bool = True) -> list[list[float]]:
+    """Log probability of each of the tokens `words[i]` right after row `i`. All lists of words are equally long."""
+    import torch
+
+    wanted = torch.tensor(words)
+    with model.trace(ids, remote=remote, logits_to_keep=1):
+        logits = model.lm_head.output[:, -1].float()
+        if cap:
+            logits = cap * torch.tanh(logits / cap)
+        found: Any = logits.log_softmax(-1).gather(-1, wanted.to(logits.device)).cpu()
+        found = found.save()
+    return found.tolist()
+
+
 def read_loop(model: Any, ids: list[list[int]], places: list[list[int]], words: list[list[int]] | None = None, top: int = 10,
               keep: bool = True, remote: bool = True, blocked: list[list[tuple[int, int, int, int]]] | None = None) -> tuple[Row, Row]:
     """States of a looped model at 48 visits, and the words that each state would write if the loop ended there.
