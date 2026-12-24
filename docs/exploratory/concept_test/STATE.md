@@ -48,4 +48,4 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 
 ## Jobs and next action
 
-1,994 of 3,000 minutes used, no active run. Next request ten descriptions each for the four original Qwen states.
+Optional Qwen verbalizer requested. 1,994 of 3,000 runner minutes settled, at most 94 pending. Next record the run ID and verify all four states and 40 descriptions.
