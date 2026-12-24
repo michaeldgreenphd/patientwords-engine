@@ -2,8 +2,10 @@
 
     python -m scripts.version_check.worker CHECKOUT
 
-The pinned commit's own worker measures and writes. This file only hands it the job, and records the
-installed packages and the processor, because both can move a number.
+The pinned commit's own worker measures and writes. This file hands it the job, and records the
+installed packages and the processor, because both can move a number. One file of the checkout is
+replaced, in the "new" environment only: this branch's model loader, which can still confirm the
+pinned commit under transformers 5.27.1. The loader is otherwise identical.
 """
 
 from __future__ import annotations
@@ -12,6 +14,7 @@ import importlib.metadata
 import json
 import os
 import platform
+import shutil
 import subprocess
 import sys
 import time
@@ -19,6 +22,7 @@ from pathlib import Path
 
 from . import REQUEST
 
+LOADER = "scripts/logits_eval.py"
 CONCEPT_DRIVER = """
 import os, sys, time
 from pathlib import Path
@@ -58,6 +62,9 @@ def main() -> None:
     packages = {d.metadata["Name"]: d.version for d in importlib.metadata.distributions()}
     start = time.time()
     environ = dict(os.environ, PYTHONPATH=str(checkout))
+    replaced = LOADER if env == "new" else None
+    if replaced:  # transformers 5.27.1 records no commit on a loaded model, and the paper's loader then refuses it
+        shutil.copyfile(Path(__file__).resolve().parents[2] / replaced, checkout / replaced)
     if job["suite"] == "paper":
         request = checkout / "data/exploratory/wording_examples/run_request.json"
         request.write_text(json.dumps(dict(status="exploratory", jobs=[{k: job[k] for k in ("label", "kind", "minutes", "args")}])), encoding="utf-8")
@@ -70,7 +77,7 @@ def main() -> None:
         command = [sys.executable, "-u", "scripts/activation_patch.py", *job["args"]["flags"], "--out", str(out)]
     code = subprocess.run(command, cwd=checkout, env=environ, check=False).returncode
     (out / f"environment-{label}.json").write_text(json.dumps(dict(
-        job=job, code_commit=head, exit_code=code, seconds=round(time.time() - start), python=platform.python_version(),
+        job=job, code_commit=head, replaced_file=replaced, exit_code=code, seconds=round(time.time() - start), python=platform.python_version(),
         processor=processor(), packages=dict(sorted(packages.items()))), indent=1), encoding="utf-8")
     raise SystemExit(code)
 
