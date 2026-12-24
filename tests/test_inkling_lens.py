@@ -1,5 +1,6 @@
 """The hosted Inkling readings: visit numbering, what is kept, and the shape of a request. No network."""
 
+import gzip
 import json
 
 import pytest
@@ -32,3 +33,13 @@ def test_an_unfinished_line_is_not_saved(tmp_path, monkeypatch):
     (tmp_path / "x.jsonl").write_text(json.dumps({"id": 1}) + "\n" + '{"id": 2, "ans', encoding="utf-8")
     save.main(tmp_path)
     assert gzip.decompress((tmp_path / "raw/x.jsonl.gz").read_bytes()).decode().splitlines() == ['{"id": 1}']
+
+
+def test_a_line_separator_inside_an_answer_does_not_split_the_row(tmp_path, monkeypatch):
+    """splitlines() cut such rows in two and dropped the first half (first study run, 2026-12-24)."""
+    monkeypatch.setattr(save, "RAW", tmp_path / "raw")
+    rows = [dict(id="a", text="x\u2028y\x85}"), dict(id="b", text="z")]
+    (tmp_path / "core.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    save.main(tmp_path)
+    kept = gzip.decompress((tmp_path / "raw/core.jsonl.gz").read_bytes()).decode("utf-8").rstrip("\n").split("\n")
+    assert [json.loads(line) for line in kept] == rows

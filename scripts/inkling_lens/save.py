@@ -12,7 +12,8 @@ from . import RAW
 def main(folder: Path) -> None:
     RAW.mkdir(parents=True, exist_ok=True)
     for path in sorted(folder.glob("*.jsonl")):
-        lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.endswith("}")]
+        # Not splitlines(): model output holds characters such as U+2028, which it would treat as line ends.
+        lines = [line for line in path.read_text(encoding="utf-8").split("\n") if line.endswith("}")]
         (RAW / f"{path.name}.gz").write_bytes(gzip.compress(("\n".join(lines) + "\n").encode("utf-8"), mtime=0))
         print(path.name, len(lines), "answers")
 

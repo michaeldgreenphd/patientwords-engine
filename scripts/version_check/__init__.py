@@ -1,7 +1,8 @@
 """Exploratory robustness check: the paper's own measurement code, run under two sets of package versions.
 
 The code that measures is not copied here. The workflow checks out the exact commit that the paper used
-(PAPER, CONCEPT) and runs it unchanged. Only the installed package versions differ.
+(PAPER, CONCEPT) and runs it. Only the installed package versions differ, with one stated exception in
+worker.py: the file that loads a model, which refused every load under transformers 5.27.1.
 Nothing here writes to trace_out/ or data/simulated/, reads a repository secret, or calls a paid service.
 """
 
