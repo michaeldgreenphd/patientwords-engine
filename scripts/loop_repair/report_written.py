@@ -14,7 +14,7 @@ from .hosted import PLAN, combined
 from .outcome import Index, assess, collect, summarize
 from .persistence import check
 from .work import runs
-from .written import TRIAL, results, tasks
+from .written import TRIAL, results, reverse, tasks
 
 
 def align(plan: Row, observations: Iterable[tuple[int, str, Row, Row]], links: list[Row],
@@ -150,6 +150,40 @@ def sensitivity(plan: Row, rows: list[Row], focus: set[str], distinct: bool) -> 
     return [dict(setting=k[0], arm=k[1], **v) for k, v in groups.items()]
 
 
+def paired(rows: list[Row], setting: str, focus: set[str], distinct: bool) -> Row:
+    """Can the pooled benefit be attributed to the same trials, in both directions?"""
+    table = {(r["trial"], r["setting"], r["arm"]): r for r in rows
+             if r["affected"] and focus.intersection(r["pairs"])}
+    controls = ["base", *ARMS[1:]]
+    records = []
+    fields = ("unresolved", "both", "donor_only", "different_only", "neither", "unique")
+    overlap = Counter({f"{d}_{k}": 0 for d in ("forward", "reverse") for k in fields})
+    overlap.update(joint_observed=0, joint_unique=0)
+    for trial in sorted({k for k, _, _ in table}):
+        donor = table[trial, setting, "donor"]
+        pairs = sorted(focus.intersection(donor["pairs"]))
+        n = 1 if distinct else len(pairs)
+        entry = dict(trial=trial, pairs=pairs, n=n)
+        for label, method, flag in (("forward", setting, "restored"), ("reverse", reverse(setting), "broken")):
+            single = {a: table[trial, method, a] for a in ("donor", *controls)}
+            if not all(r["complete"] and r["verified"] for r in single.values()):
+                entry[label] = None
+                overlap[label+"_unresolved"] += n
+                continue
+            hits = [a for a, r in single.items() if r[flag]]
+            specific = hits == ["donor"]
+            field = ("both" if {"donor", "different"} <= set(hits) else "donor_only" if "donor" in hits
+                     else "different_only" if "different" in hits else "neither")
+            overlap[label+"_"+field] += n
+            overlap[label+"_unique"] += n*specific
+            entry[label] = dict(hits=hits, unique=specific)
+        if entry["forward"] and entry["reverse"]:
+            overlap["joint_observed"] += n
+            overlap["joint_unique"] += n*int(entry["forward"]["unique"] and entry["reverse"]["unique"])
+        records.append(entry)
+    return dict(counts=overlap, trials=records)
+
+
 def summary(plan: Row, rows: list[Row], focus: list[str], qualified: set[str], distinct: bool = False) -> Row:
     result = summarize(plan, rows, focus, qualified, distinct)
     methods = [*result["plain"].values(), *(m for t in result["methods"].values() for m in t["arms"].values())]
@@ -158,6 +192,8 @@ def summary(plan: Row, rows: list[Row], focus: list[str], qualified: set[str], d
         method["every_term_within_cap"] = bool(method["complete"] and all(
             v["new"]*20 <= v["n"] for v in method["by_term"].values()))
     result["against_trial_untouched"] = sensitivity(plan, rows, set(focus), distinct)
+    for setting, method in result["methods"].items():
+        method["paired"] = paired(rows, setting, set(focus), distinct)
     return result
 
 

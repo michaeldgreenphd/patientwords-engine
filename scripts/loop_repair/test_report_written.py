@@ -6,7 +6,7 @@ from .bank import SIDES, code
 from .effects import ARMS
 from .generate import chat
 from .outcome import PLAIN, assess
-from .report_written import align, evidence, prefill, sensitivity
+from .report_written import align, evidence, paired, prefill, sensitivity
 
 
 def test_cross_provider_ids_and_sites_must_match_before_reporting() -> None:
@@ -84,3 +84,24 @@ def test_every_written_id_points_to_the_actual_recipient_and_user_input() -> Non
     assessed[0]["question"] = code("Z")
     with pytest.raises(ValueError, match="recipient"):
         evidence(plan, assessed, table, {k: {} for k in table})
+
+
+def test_shared_recovery_with_any_emergency_is_visible() -> None:
+    forward = "both.5.0.phrase.forward"
+    reverse = forward.replace("forward", "reverse")
+    rows = [dict(affected=True, pairs=["a", "b"], trial="one", setting=method, arm=arm,
+                 restored=arm == "donor", broken=arm == "donor", verified=True, complete=True)
+            for method in (forward, reverse) for arm in ("base", *ARMS)]
+
+    def result(distinct: bool = False) -> dict:
+        return paired(rows, forward, {"a", "b"}, distinct)["counts"]
+
+    assert result()["joint_unique"] == 2
+    assert result(True)["joint_unique"] == 1
+    rows[4]["restored"] = True  # different emergency
+    assert result()["forward_both"] == 2 and result()["joint_unique"] == 0
+    rows[4]["restored"] = False
+    rows[0]["restored"] = True  # already restored on the untreated repeat
+    assert result()["forward_donor_only"] == 2 and result()["forward_unique"] == 0
+    rows[-1]["verified"] = False
+    assert result()["reverse_unresolved"] == 2 and result()["joint_observed"] == 0
