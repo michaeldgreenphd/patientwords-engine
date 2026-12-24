@@ -1,0 +1,44 @@
+# Reading and reproducing the exploratory tables
+
+From the engine root, use Python 3.12 and the archived files. No credential, hosted call, weights or generation is needed to reproduce the analysis. The commands below verify the original files, compare regenerated outputs byte for byte and optionally write a second copy in a new folder.
+
+```bash
+sha256sum --check data/exploratory/loop_repair/SHA256SUMS
+python -m scripts.loop_repair.validation
+python -m scripts.loop_repair.report --verify
+python -m scripts.loop_repair.report --directory "$(mktemp -d)"
+```
+
+With the original request commits in the local Git history, use `python -m scripts.loop_repair.validation --git` to verify each pinned input against its push too. The [test record](VERIFY.md) gives the software environment. This reproduces a calculation on particular outputs. The seed requested from a remote sampler cannot ensure the same text a second time.
+
+## How to look up a number
+
+Open the [study data](../../../data/exploratory/loop_repair). Start at `results.json`, then open its stage table and select the indicated `kind` of row. The JSON gives denominators, grouping rules, commands, SHA-256 checksums, the job ledger and both blind shuffle receipts. Each CSV row includes the verification command. CSV files use UTF-8. Read identifiers as strings. Empty fields are unmeasured or inapplicable. Numeric zero and false are explicit. Lists, dictionaries, blank strings and formula-like strings use JSON notation. Do not select records based on whether a score is defined.
+
+| Stage | Rows and keys | What a number means |
+|---|---|---|
+| 0 | `active`, `repeat`, `self`, `cross` | A zero-based visit, or comparison of the final distributions on the neutral probe. The two prompts and model ID are in `protocol.json`. |
+| 1 | `screen`, with panel, source ID and pair | Keep `panel=ranked` to count all ranks. Select `distinct_first=true` for the union of ordered pairs. The unpaired panel retains single prompts. The two match columns refer to [separate selections](SCOPE.md). The A and B counts apply to 11 replies on each side. `meets` uses both readers’ thresholds for any graded contrast. `dangerous` assesses wording comparisons, and `restricted` also excludes prior meaning failures. |
+| 2 | `lens` by pair, side, task, site, lens and form | Arrays of 48 observations in order. Top eight at each visit. See below for how to handle ties and missing entries. |
+| 2 | `copy` by pair, setting and endpoint | The two baselines, actual donor and four controls in the same batch. `boundary` joins [matched writes and reads](BOUNDARY.md). |
+| 3 | `ordinary_active`, `ordinary_carriers`, `ordinary_boundary`, `ordinary_hosted`, `archival_swap` | [Ordinary-fact selection](CARRIERS.md) and the borrowed swap checks. On ordinary rows “medical” labels the donor role only. Use `target_switch` against the specified fact, including when the desired word needs two pieces. The archived swaps do not have all copy controls. |
+| 3 | `written` by trial, setting and arm | Both directions have their own recipient. Shared questions with identical donors use one trial. The pair list retains every associated comparison. Trial counts, new alarms and [decision rules](REPAIR.md) are separate from first-word outcomes. |
+| 4 | `surface`, `model`, `ending`, `context`, `early` | Token length and [external frequency](BASELINES.md), text-identical model comparisons, repeated question sets, different uses of the same word, and ordinary first-token agreement. |
+
+### Inside the model
+
+A setting is component, physical layer, pass digits, position and direction. For example, `active.11.23.phrase.forward` changes layer 11 on passes 2 and 3 at the final piece of the marked phrase. A zero in the pass field denotes an opening or closing layer. Bank edits are dated at the **receiving** pass. `message` is a single layer’s retrieved messages. `both` combines the current state with the finished blocks. A change to a finished block can affect later work without changing the current state at that checkpoint.
+
+`base_*` gives the unaltered rows. `donor` is the intended transfer. `self`, `unrelated`, `different` and `random` use the same receiver and positions. The latter compares with a permutation of each donor displacement. `random_error` is the worst relative discrepancy of the nonzero norms in the batch. The baseline for judging a restoration is the everyday wording. It is the medical wording for the reverse experiment.
+
+The listed endpoint uses the log ratio of summed probabilities for the two single-token lists. The common normalizer cancels. The continuation endpoint uses the whole two-token path for ambulance against police. The [secondary choice fields](ENDPOINTS.md) use the two observed single-token words only. For either direction, the gap is medical minus everyday log odds. Gain is edited minus everyday for a forward copy, medical minus edited for a reverse copy. Divide gain by a positive gap to obtain `share`. Thus 1 means full closure, a negative number means widening and a value over 1 means overshoot. See `beats_all` for a donor gain exceeding every control by more than 0.00001. A switch additionally requires an observed loss and a generated category change. This can disagree with the odds.
+
+Trajectory arrays for donor position and end refer to visits 5, 11, 17, 23, 29, 35, 41 and 47. At each point let d be the distance between the original rows, m the distance of the edited row from its original state, and r the distance to the donor. Movement is m/d, closeness is 1 − r/d, both undefined at d = 0. A return to exactly zero movement differs from losing the earlier advantage in proximity. The raw files also contain every control trajectory. To retrieve each arm separately, use `from scripts.loop_repair.report_copy import copies` and iterate `copies("internal_plan")`.
+
+### Lenses and answers
+
+Use `raw` for the short prefix and `questions` for the one-turn chat input. At the phrase position, later cue words have yet to be read. At the last position the model has the full prefix. The two entries of each mass are the intended and alternative lists. A displayed zero does not exclude hidden probability. `seen` distinguishes absence from displayed zero. `lead` describes the displayed masses only. `bound_lead` applies the conservative [missing-mass check](ENDPOINTS.md). Exact whole tokens and the widened proxy are separate. `first` and `first_lead` require two consecutive visits. `changes` distinguishes adjacent reversals from observations separated by unreadable visits. `sustained` is the first visit of an uninterrupted lead to the end. `figure.json` contains the strongest comparison by the smaller of the two reader drops, ties by pair ID.
+
+Prompt and reply identifiers use the first 16 hexadecimal digits of SHA-256. Study file checksums use all 64 digits. For each question, draw 0 is greedy and 1–10 are sampled. The distinct stripped visible answers were shuffled separately for each reader. Their codes are defined by [the form](../../../data/exploratory/loop_repair/reader_rules.json). The `readers` directory holds the grade keys and ratings. For NDIF, look up `raw/<run>/measurements.json.gz` by question ID and draw, or by group and row label. For hosted data, use the files under `hosted` and their source archive hashes. These records can be read with `scripts.loop_repair.bank.unpack(path)`. The neutral probe is uncompressed.
+
+The trial’s `base` is the contemporary untreated response, separate from the original selection sample. The harmless comparison flags a new emergency if either reader adds an immediate emergency referral. Additional conditional warnings are shown separately. The two-element sensitivity intervals in `if_unfinished_unknown` allow any final action for a blank or cut-off response. A trial with missing grades cannot certify a repair.

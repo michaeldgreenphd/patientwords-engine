@@ -89,6 +89,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 06:23. Before the carrier run started, fixed [boundary identities](BOUNDARY.md) from the pinned implementation. Compare both exit states at layer 17 with the receiving bank and test each entry alone. Require no first-token effect from a layer-23 phrase edit. If 17 is absent from calibration’s selected layers, retain it for diagnosis only.
 - 06:25. Boundary software check passed on all 32 output logits of a tiny local model with random parameters. Sends 1, 2 and 1+2 match reads 2, 3 and 2+3 for the four deterministic arms. Both closing-layer predictions passed. The study will check the same comparisons on the saved Inkling outputs. 99 offline tests, the separate optional test, Ruff and actionlint passed.
 - 06:27. Extended the tables with separate conditional, first-aid and professional-care counts. For every written method report bounds if blanks or cutoffs hide the final advice or an alarm. These checks keep the original decision intact. 100 tests passed, one optional skip.
+- 06:28. Added the [data guide](DATA.md), with commands, stage keys, arm labels, exact gap arithmetic and a guide to reading missing results. Verified all local study links to date.
 
 ## Runner accounting
 
@@ -96,4 +97,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Review the first new Neuronpedia checkpoint and shared queue. Continue with only unmeasured replies after calibration.
+Check the new upstream checkpoint and shared job, then collect the calibration after it finishes.
