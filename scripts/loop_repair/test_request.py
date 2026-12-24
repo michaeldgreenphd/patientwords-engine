@@ -132,3 +132,33 @@ def test_large_checkpoint_never_accepts_a_literal_or_escaped_credential() -> Non
     expected = {"rows": {"1": ["two", 0.5]}}
     blob = checkpoint(expected, dummy)
     assert b"\n" not in blob and json.loads(blob) == expected
+
+
+def test_only_bare_socket_timeout_can_repeat_an_unanswered_part(monkeypatch) -> None:
+    from unittest.mock import Mock
+
+    from .work import transmission
+
+    monkeypatch.setenv("STOP_AT", "500")
+    monkeypatch.setattr("time.time", lambda: 100)
+    pause = Mock()
+    monkeypatch.setattr("time.sleep", pause)
+    output: dict = {"rows": {"done": {}}}
+    save = Mock()
+    request = Mock(side_effect=[TimeoutError("timed out"), "ok"])
+    assert transmission(output, save, "q", request, [1], k=1) == "ok"
+    assert output["transport_timeouts"] == ["q"] and request.call_count == 2
+    save.assert_called_once()
+    pause.assert_called_once_with(15)
+    for part, error in [("x", TimeoutError("trusted access required")), ("x", PermissionError("timed out")),
+                        ("y", TimeoutError("sandbox timeout")), ("z", TimeoutError("rate limit")),
+                        ("done", TimeoutError("timed out")), ("q", TimeoutError("timed out"))]:
+        fn = Mock(side_effect=error)
+        with pytest.raises(type(error)):
+            transmission(output, save, part, fn)
+        assert fn.call_count == 1
+    monkeypatch.setenv("STOP_AT", "300")
+    fn = Mock(side_effect=TimeoutError("timed out"))
+    with pytest.raises(TimeoutError):
+        transmission(output, save, "p", fn)
+    assert fn.call_count == 1

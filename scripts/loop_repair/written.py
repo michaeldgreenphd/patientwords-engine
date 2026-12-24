@@ -14,7 +14,7 @@ from .design import RULES, design, prepared, settings
 from .generate import chat, invoke, pieces
 from .sweep import blocks
 from .transfer import observe
-from .work import WORK, outstanding, runs, schedule
+from .work import WORK, outstanding, runs, schedule, transmission
 
 TRIAL = DATA / "written_plan.json"
 SIZES = {"copy": 64, "plain": 64, "think": 16}
@@ -177,9 +177,9 @@ def run(model: Any, out: Row, save: Callable) -> None:
             start = time.monotonic()
             if mode == "copy":
                 seed = read(RULES)["seed"] ^ int(group_id[:8], 16) ^ j
-                result = copy_batch(model, plan, request, part, seed)
+                result = transmission(out, save, group_id, copy_batch, model, plan, request, part, seed)
             else:
-                result = rival_batch(model, plan, request, part)
+                result = transmission(out, save, group_id, rival_batch, model, plan, request, part)
             parts.append(dict(result, elapsed=round(time.monotonic()-start, 2)))
         out["rows"][group_id] = parts
         save()

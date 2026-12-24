@@ -12,7 +12,7 @@ from . import DATA, Row, digest, read
 from .bank import code
 from .generate import chat, invoke, pieces
 from .landed import HOSTED, saved
-from .work import WORK, outstanding, runs, schedule
+from .work import WORK, outstanding, runs, schedule, transmission
 
 SLATE = DATA / "selection.json"
 EXTRA = DATA / "restricted.json"
@@ -105,7 +105,8 @@ def advice(model: Any, out: Row, save: Callable) -> None:
         start = time.monotonic()
         sample = bool(draw(chunk[0]))
         seed = draw(chunk[0]) if sample else None
-        results = invoke(model, [prompts[k.split("/")[0]] for k in chunk], sample, 600, is_chat=True, seed=seed)
+        ids = [prompts[k.split("/")[0]] for k in chunk]
+        results = transmission(out, save, chunk[0], invoke, model, ids, sample, 600, is_chat=True, seed=seed)
         out["rows"].update(zip(chunk, results, strict=True))
         out["batches"].append(dict(count=len(chunk), sampled=sample, seed=seed, elapsed=round(time.monotonic()-start, 2)))
         save()

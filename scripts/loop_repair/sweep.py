@@ -13,7 +13,7 @@ from .depth import vocabulary
 from .design import RULES, cases_facts, design, prepared, settings
 from .generate import pieces
 from .transfer import observe
-from .work import WORK, outstanding, runs, schedule
+from .work import WORK, outstanding, runs, schedule, transmission
 
 FACTS = DATA / "fact_plan.json"
 
@@ -111,8 +111,8 @@ def run(model: Any, out: Row, save: Callable) -> None:
                 extra = pieces(tokenizer, read(RULES)["extension"]["suffix"])
                 continuation(layout, extra)
             start = time.monotonic()
-            result = observe(model, layout, watch, 1 if extension else read(RULES)["answer_length"],
-                             continuation=extension)
+            result = transmission(out, save, group, observe, model, layout, watch,
+                                  1 if extension else read(RULES)["answer_length"], continuation=extension)
             parts.append(dict(result, elapsed=round(time.monotonic()-start, 2), seed=seed))
         out["rows"][group] = parts
         out["next_group"] = keys[group_idx+1] if group_idx+1 < len(keys) else None

@@ -101,6 +101,7 @@ def ledger(check_git: bool = False) -> Row:
                 raise ValueError("Unmatched payload")
             row.update({k: d.get(k) for k in ("outcome", "phase", "model", "python", "client", "server_packages",
                                                "hub_revision", "server_revision", "precision", "revision")})
+            row["transport_timeouts"] = d.get("transport_timeouts", [])
             path = DATA / "raw" / str(ident) / "work.json"
             if path.exists():
                 work = read(path)

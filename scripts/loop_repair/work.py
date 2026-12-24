@@ -4,11 +4,36 @@ from __future__ import annotations
 
 import gzip
 import json
-from collections.abc import Iterator
+import os
+import time
+from collections.abc import Callable, Iterator
+from typing import TypeVar
 
 from . import DATA, Row, digest, encode, read
 
 WORK = DATA / "work.json"
+T = TypeVar("T")
+
+
+def transmission(out: Row, save: Callable, part: str, fn: Callable[..., T], *args: object, **kwargs: object) -> T:
+    """Allow one more attempt only for a bare socket timeout on an unanswered batch."""
+    try:
+        return fn(*args, **kwargs)
+    except TimeoutError as exc:
+        # Positive allowlist. Never retry a service response, permission decision,
+        # rate or runtime limit, remote exception, or the runner's own interruption.
+        if type(exc) is not TimeoutError or str(exc).lower() not in {
+            "timed out", "[errno 110] connection timed out", "the read operation timed out"
+        }:
+            raise
+        prior = out.get("transport_timeouts", [])
+        if (len(prior) >= 3 or part in prior or part in out["rows"]
+                or time.time() + 240 >= float(os.environ.get("STOP_AT", 0))):
+            raise
+        out["transport_timeouts"] = [*prior, part]
+        save()
+        time.sleep(15)
+    return fn(*args, **kwargs)
 
 
 def runs(operation: str) -> Iterator[tuple[int, Row]]:
