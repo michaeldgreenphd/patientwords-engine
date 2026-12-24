@@ -123,6 +123,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 08:29. [Ordinary carrier calibration 51543857964](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51543857964) saved 34 more batches before a network error. Neither bounded retry category triggered. No denial. Now 75/117 groups, all 1,176 self checks and all 5,880 timing checks passed. Worst size error below 0.125%.
 - 08:29. 172 unmeasured public advice draws. Same format as upstream, one call at a time. No NDIF credentials. Checked both queues and public visibility.
 - 08:29. [Public replies 51545835518](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51545835518) started at 08:29:34 after passing the guard. The NDIF step is skipped. Requested only the 172 missing draws previously set aside, with a minimum 15.4 seconds between requests. All 15 earlier receipts verify against Git, 144 minutes including 55 in unsuccessful runs.
+- 08:31. Observed a mismatch between runs of the same unmodified facts. Of the first 192 boundary comparisons, 189 agreed on first ID. All three disagreements shared a change in the original answer. Before any clinical edit, fixed a [same-batch test](BOUNDARY.md) to remove this possible confound. Preserve all ordinary calibration settings and outcomes.
 
 ## Runner accounting
 
@@ -130,4 +131,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Verify every temperature and returned visible answer, prepare round 4 for both readers and continue the 42 outstanding ordinary copy groups.
+Rehearse the same-batch diagnostic on an untrained fixture, while the public replies are collected.
