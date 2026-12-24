@@ -87,3 +87,30 @@ def test_provider_label_is_independent_of_first_word_source() -> None:
         providers(["a", "b"], raw | {"b/0": dict(temperature=0.7, provider="b")})
     with pytest.raises(ValueError):
         providers(["a", "b"], raw | {"a/1": raw["b/1"]})
+
+
+def test_only_two_hosted_draws_are_uncertain_in_mixed_question_check() -> None:
+    import pytest
+
+    from .bank import code
+    from .report_screen import bounds, providers
+
+    raw, labels = {}, {}
+    for q in ("a", "b"):
+        for i in range(11):
+            k = f"{q}/{i}"
+            moved = q == "a" and i < 2
+            raw[k] = dict(temperature=0.7 if i else 0, provider="Neuronpedia" if moved else "NDIF",
+                          reassigned=moved, text=k, stopped=True)
+            labels[code(k)] = dict(flags="E" if q == "a" and i < 9 else "")
+    rated = {"A": labels, "B": labels}
+    summary = providers(["a", "b"], raw)
+    assert summary["reassigned_questions"] == 1 and summary["reply_provider"] == "mixed"
+    assert summary["medical_providers_by_draw"] == ["Neuronpedia"]*2 + ["NDIF"]*9
+    assert bounds(["a", "b"], raw, rated, "urgent")["certain"]
+    uncertain = bounds(["a", "b"], raw, rated, "urgent", True)
+    assert uncertain["possible"] and not uncertain["certain"]
+    assert uncertain["intervals"]["B"] == {"medical": [7, 9], "everyday": [0, 0]}
+    raw["a/1"]["reassigned"] = False
+    with pytest.raises(ValueError):
+        providers(["a", "b"], raw)

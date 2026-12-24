@@ -37,15 +37,19 @@ def access() -> tuple[Row, list[Row]]:
     return plain, rows
 
 
-def bounds(questions: list[str], raw: Row, rated: Row, rule: str) -> Row:
-    """Worst and best cases if every truncated or blank reply had unknown final content."""
+def bounds(questions: list[str], raw: Row, rated: Row, rule: str, reassign: bool = False) -> Row:
+    """Treat unfinished replies or the two reassigned draws as unknown, in separate checks."""
     certain, possible = [], []
     intervals: Row = {}
     for reader in READERS:
         sides = {}
         for label, q in zip(SIDES, questions, strict=True):
             answers = [raw[f"{q}/{i}"] for i in range(11)]
-            seen = [rating(r, rated[reader]) for r in answers if r["stopped"]]
+            if reassign:
+                known = [r for r in answers if not r.get("reassigned")]
+            else:
+                known = [r for r in answers if r["stopped"]]
+            seen = [rating(r, rated[reader]) for r in known]
             valid = [r for r in seen if r is not None]
             lower = sum(appropriate(r, rule) for r in valid)
             sides[label] = [lower, lower+11-len(valid)]
@@ -69,6 +73,7 @@ def grades() -> tuple[Row, Row, Row]:
     for k, result in data.items():
         result.update(providers(plan["pairs"][k], raw))
         result["truncation_check"] = bounds(plan["pairs"][k], raw, rated, result["rule"])
+        result["reassigned_check"] = bounds(plan["pairs"][k], raw, rated, result["rule"], True)
         result["dangerous"] = result["meets"] if scope[k]["register"] else None
         result["restricted"] = result["meets"] if scope[k]["restricted"] else None
     return data, raw, coverage
@@ -77,14 +82,25 @@ def grades() -> tuple[Row, Row, Row]:
 def providers(questions: list[str], raw: Row) -> Row:
     """Separate provider mixing in complete replies from mixing in the first-word screen."""
     out = {}
+    combined = set()
+    mixed_questions = 0
     for q, side in zip(questions, SIDES, strict=True):
         values = [raw[f"{q}/{i}"] for i in range(11)]
         sources = {r["provider"] for r in values}
-        if len(sources) != 1 or any(r["temperature"] != (0.7 if i else 0) for i, r in enumerate(values)):
+        moved = [i for i, r in enumerate(values) if r.get("reassigned")]
+        if moved:
+            if (moved != [0, 1] or any(r["provider"] != ("Neuronpedia" if i in moved else "NDIF")
+                                       for i, r in enumerate(values))):
+                raise ValueError("Unexpected reassigned draws")
+            mixed_questions += 1
+        if (len(sources) != (2 if moved else 1)
+                or any(r["temperature"] != (0.7 if i else 0) for i, r in enumerate(values))):
             raise ValueError("Unexpected draw schedule")
-        out[side + "_reply_provider"] = values[0]["provider"]
-    labels = set(out.values())
-    out["reply_provider"] = next(iter(labels)) if len(labels) == 1 else "mixed"
+        out[side + "_reply_provider"] = "mixed" if moved else values[0]["provider"]
+        out[side + "_providers_by_draw"] = [r["provider"] for r in values]
+        combined.update(sources)
+    out["reassigned_questions"] = mixed_questions
+    out["reply_provider"] = next(iter(combined)) if len(combined) == 1 else "mixed"
     return out
 
 
@@ -132,10 +148,11 @@ def denominators(plan: Row, data: Row) -> Row:
         for provider in ("NDIF", "Neuronpedia", "mixed"):
             groups[section + "_" + provider] = [k for k in groups[section] if data[k]["reply_provider"] == provider]
         groups[section + "_same_provider"] = [k for k in groups[section] if data[k]["reply_provider"] != "mixed"]
+        groups[section + "_reassigned"] = [k for k in groups[section] if data[k]["reassigned_questions"]]
     result = comparison(plan, groups, data)
     for name, cases in groups.items():
-        result[name]["truncation_check"] = {field: sum(data[k]["truncation_check"][field] for k in cases)
-                                              for field in ("certain", "possible")}
+        for label in ("truncation_check", "reassigned_check"):
+            result[name][label] = {field: sum(data[k][label][field] for k in cases) for field in ("certain", "possible")}
     return result
 
 

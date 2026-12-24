@@ -1,4 +1,4 @@
-"""Free Neuronpedia depth-only measurements. Reuse stored observations before scheduling."""
+"""Free Neuronpedia readouts and reserved chat draws. Reuse stored observations before scheduling."""
 
 from __future__ import annotations
 
@@ -7,18 +7,44 @@ import json
 import os
 import time
 from collections.abc import Callable
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from . import DATA, REQUEST, Row, digest, encode, read
 from .bank import code
 from .generate import chat
+from .landed import reply
 from .request import runtime, validate
 from .work import WORK, outstanding, schedule
 
 ENDPOINT = "www.neuronpedia.org"
 PACE = 15.4
-PLANS = ("hosted_facts", "hosted_clinical", "hosted_checks")
+PLANS = ("hosted_facts", "hosted_clinical", "hosted_checks", "hosted_advice")
+
+
+def question(key: str, item: Row) -> Row:
+    """Use the exact format and sampler of the archived Neuronpedia replies."""
+    text, draw = item["text"], item["draw"]
+    if (not text.strip() or "<|" in text or type(draw) is not int or draw not in (0, 1)
+            or key != f"{code(text)}/{draw}"):
+        raise ValueError("Unplanned chat draw")
+    return dict(modelId=read(DATA / "protocol.json")["hosted_id"], chat=[dict(role="user", content=text)],
+                type=["LOGIT_LENS"], topN=1, temperature=0.7 if draw else 0, numCompletionTokens=600,
+                enableThinking=False, stream=False)
+
+
+def visible_answer(key: str, payload: Row, response: Row, asked: str) -> Row:
+    """Parse the same visible answer fields as the stored upstream rows. Discard incidental lenses."""
+    meta = response["meta"]
+    if (meta["model"] != payload["modelId"] or meta["temperature"] != payload["temperature"]
+            or meta["num_completion_tokens"] != payload["numCompletionTokens"]):
+        raise ValueError("Unexpected hosted generation settings")
+    tokens = [v["token"] if isinstance(v, dict) else v for v in response["tokens"]]
+    record = reply(dict(id=key, body=payload, answer=dict(response, tokens=tokens), asked=asked))
+    if not 0 <= record["tokens"] <= payload["numCompletionTokens"]:
+        raise ValueError("Unexpected generation length")
+    return record
 
 
 def body(item: Row) -> Row:
@@ -83,7 +109,7 @@ def request(payload: Row) -> tuple[int, Any]:
 
 
 def prepare(name: str, size: int = 120) -> None:
-    if name not in PLANS or not 1 <= size <= 160:
+    if name not in PLANS or not 1 <= size <= (172 if name == "hosted_advice" else 160):
         raise ValueError("Unknown hosted plan")
     path = DATA / (name + ".json")
     schedule("lens", outstanding("lens", list(read(path)["items"]))[:size], plan=name, sha256=digest(path))
@@ -96,24 +122,32 @@ def collect(out: Row, save: Callable) -> None:
     path = DATA / (work["plan"] + ".json")
     questions = read(path)["items"]
     keys = work["keys"]
-    if not keys or len(set(keys)) != len(keys) or len(keys) > 160 or work["sha256"] != digest(path):
+    answering = work["plan"] == "hosted_advice"
+    if answering:
+        from .replies import held
+        if held() != read(path):
+            raise ValueError("Changed draw assignments")
+    if (not keys or len(set(keys)) != len(keys) or len(keys) > (172 if answering else 160)
+            or work["sha256"] != digest(path)):
         raise ValueError("Unverified plan")
-    out.update(plan=work["plan"], sha256=work["sha256"], rows={}, attempts=[], phase="depth")
+    out.update(plan=work["plan"], sha256=work["sha256"], rows={}, attempts=[], phase="chat" if answering else "depth")
     save()
     start = 0.0
     for k in keys:
         item = questions[k]
-        if k != code(chat(item["text"]) if item["chat"] else item["text"]):
+        if not answering and k != code(chat(item["text"]) if item["chat"] else item["text"]):
             raise ValueError("Prompt mismatch")
+        payload = question(k, item) if answering else body(item)
         for i in range(3):
             time.sleep(max(0, start+PACE-time.monotonic()))
             if time.time() > float(os.environ["STOP_AT"]) - 155:
                 return
             start = time.monotonic()
-            status, response = request(body(item))
+            asked = datetime.now(timezone.utc).isoformat()
+            status, response = request(payload)
             out["attempts"].append(dict(key=k, status=status, duration=round(time.monotonic()-start, 3)))
             if status == 200:
-                out["rows"][k] = reduce(item, response)
+                out["rows"][k] = visible_answer(k, payload, response, asked) if answering else reduce(item, response)
                 save()
                 break
             save()

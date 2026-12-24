@@ -153,9 +153,21 @@ def answers(plan: Row, partial: bool = False) -> dict[str, Row]:
         for key, row in saved("replies")["rows"].items():
             if key in expected:
                 out[key] = dict(row, provider="Neuronpedia")
+    assigned = read(HOSTED_ADVICE)
+    if assigned != held():
+        raise ValueError("Changed hosted assignments")
+    for run, result in runs("lens"):
+        if result.get("plan") != HOSTED_ADVICE.stem:
+            continue
+        if result["sha256"] != digest(HOSTED_ADVICE):
+            raise ValueError("Changed hosted questions")
+        for k, row in result["rows"].items():
+            if k in out or k not in expected or k not in assigned["items"] or row["id"] != k:
+                raise ValueError("Unexpected public answer")
+            out[k] = dict(row, provider="Neuronpedia", run=run, reassigned=True)
     for run, result in runs("advice"):
         for k, row in result.get("rows", {}).items():
-            if k in out or k not in expected:
+            if k in out or k not in expected or k in assigned["items"]:
                 raise ValueError("Unexpected answer")
             out[k] = dict(row, provider="NDIF", run=run, temperature=0.7 if draw(k) else 0,
                           top_p=0.95 if draw(k) else None, seed=draw(k) or None)

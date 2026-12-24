@@ -119,6 +119,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 08:17. the next 76 unmeasured ordinary calibration batches. Public and no shared job waiting at submission.
 - 08:17. [Ordinary carrier calibration 51543857964](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51543857964) started at 08:17:25. Serial copies only, using the existing 12-fact grid, with both queues clear at submission. 76 unsaved batches remain. Prior 14 jobs cost 131 minutes.
 - 08:20. Deleted the overlapping client and blocked it both when scheduling and in the worker. Permanently excluded all 172 requested draw IDs from NDIF, including the unanswered greedy batch. Sealed [their hosted assignment](INVENTORY.md). Only the previously working serial method at 64 or fewer is available for unsubmitted advice. 110 tests passed, one optional skip. The local structural check passed separately.
+- 08:22. Matched the public request and parsing against all 54 upstream greedy and first-sample records, including temperatures, the chat template and exact visible replies. Added per-draw providers and an uncertainty check setting both reassigned outcomes to unknown. The 902 original replies still verify. All 14 receipts match Git. 112 offline tests passed, one optional skip.
 
 ## Runner accounting
 
@@ -126,4 +127,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Use the public study’s generation format for just these 172 draws. Verify ordinary run 51543857964.
+Collect 51543857964. Check both queues before sending the 172 reserved public chat draws.

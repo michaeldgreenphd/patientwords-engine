@@ -44,3 +44,26 @@ def test_ambiguous_word_uses_same_term_site_and_all_visits() -> None:
             assert all(len(a) == len(b) == 48 for a, b in point.values())
     moved = {k: dict(v, span=[0, 1]) for k, v in queries.items()}
     assert not prior(moved, parts=())["full"]
+
+
+def test_reserved_chat_uses_prior_template_and_only_visible_reply() -> None:
+    from .bank import code
+    from .generate import END, chat
+    from .np_read import question, visible_answer
+
+    key = code("hello") + "/1"
+    body = question(key, dict(text="hello", draw=1))
+    assert not body["enableThinking"] and body["numCompletionTokens"] == 600
+    assert body["temperature"] == 0.7 and body["type"] == ["LOGIT_LENS"] and body["topN"] == 1
+    with pytest.raises(ValueError):
+        question(key, dict(text="another", draw=1))
+    with pytest.raises(ValueError):
+        question(key, dict(text="hello", draw=0))
+    meta = dict(prompt_len=1, temperature=0.7, num_completion_tokens=600, model=body["modelId"])
+    done = dict(prompt_len=1, seq_len=2, completion="visible" + END + "tail")
+    data = dict(meta=meta, done=done, tokens=[dict(token=chat("hello")), dict(token="visible")])
+    record = visible_answer(key, body, data, "stored")
+    assert record["text"] == "visible" and record["stopped"] and record["tokens"] == 1
+    for wrong in (dict(tokens=[chat("other"), "visible"]), dict(meta=dict(meta, temperature=0))):
+        with pytest.raises(ValueError):
+            visible_answer(key, body, data | wrong, "stored")
