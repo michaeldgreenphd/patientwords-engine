@@ -15,6 +15,19 @@ from .landed import HOSTED, saved
 from .work import WORK, outstanding, runs, schedule
 
 SLATE = DATA / "selection.json"
+EXTRA = DATA / "restricted.json"
+
+
+def panel() -> Row:
+    """Original sample plus any new controls needed for the restricted analysis."""
+    original, extra = read(SLATE), read(EXTRA)
+    for section in ("pairs", "questions"):
+        for key, value in extra[section].items():
+            if original[section].setdefault(key, value) != value:
+                raise ValueError("Conflicting merge")
+    for section in ("new", "reuse"):
+        original[section] = sorted(set(original[section]) | set(extra[section]))
+    return original
 
 
 def draw(key: str) -> int:
@@ -54,21 +67,23 @@ def verify(plan: Row, keys: list[str]) -> None:
 
 
 def prepare(count: int, batch: int) -> None:
-    plan = read(SLATE)
+    plan = panel()
     # Complete eleven draws within shuffled blocks so each checkpoint can be graded blind.
-    ids = sorted(plan["new"])
+    ids = sorted(read(SLATE)["new"])
     random.Random(20261224).shuffle(ids)
+    ids.extend(sorted(set(plan["new"])-set(ids)))
     order = [key for i in range(0, len(ids), batch) for key in request_order(ids[i:i+batch])]
     keys = outstanding("advice", order)[:count]
     verify(plan, keys)
-    schedule("advice", keys, batch_size=batch, selection=digest(SLATE))
+    schedule("advice", keys, batch_size=batch, selection=digest(SLATE), restricted=digest(EXTRA))
 
 
 def advice(model: Any, out: Row, save: Callable) -> None:
-    plan, work = read(SLATE), read(WORK)
+    plan, work = panel(), read(WORK)
     keys = work["keys"]
     verify(plan, keys)
-    if work["operation"] != "advice" or work["selection"] != digest(SLATE):
+    if (work["operation"] != "advice" or work["selection"] != digest(SLATE)
+            or work["restricted"] != digest(EXTRA)):
         raise ValueError("Unpinned task")
     out.update(phase="template", rows={}, batches=[], limit=600, template="off", top_p=0.95,
                top_k=0, seed="requested per draw, no replay guarantee", sampled_temperature=0.7)
@@ -116,6 +131,6 @@ if __name__ == "__main__":
     if args.limit:
         prepare(args.limit, args.batch)
     else:
-        plan = read(SLATE)
+        plan = panel()
         data = answers(plan, True)
         print(len(data), "of", 11*len(plan["questions"]), Counter(r["provider"] for r in data.values()))

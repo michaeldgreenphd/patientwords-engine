@@ -20,7 +20,8 @@ def pins(operation: str) -> dict[str, str]:
     if operation == "screen":
         files.extend(["frames.json", "guidance.json", "inventory.json.gz", "reserve.json", "screen_plan.json", "work.json"])
     if operation == "advice":
-        files.extend(["inventory.json.gz", "reserve.json", "selection.json", "classification.json", "work.json"])
+        files.extend(["inventory.json.gz", "reserve.json", "selection.json", "restricted.json",
+                      "classification.json", "work.json"])
     if operation == "copy":
         from .sweep import plan_path
         files.extend(["copy_rules.json", "work.json", plan_path(read(DATA / "work.json")["plan"]).name])

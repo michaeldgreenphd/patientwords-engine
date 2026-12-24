@@ -43,6 +43,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:03. [Hosted fact lenses 51513813290](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51513813290) complete. Both fitted lenses at the phrase and end for all 12 ordinary facts, 12 HTTP 200s. Hold comparisons to the generated token for the upstream plain lens save.
 - 05:04. Reused all 279 upstream next completions at 6ded0b03 and checked 36 still-arriving replies. Locked 187/499 guided changes, 187 distinct unchanged controls (125 same family, 147 same cue, 111 both), 3 supplemental unchanged pairs. The 377 pairs share 584 questions. Need 6,424 replies, of which 198 are reserved in the upstream run. No advice rated.
 - 05:04. greedy and first sampled draws on 64 questions out of the 566 unreserved. Queues checked.
+- 05:08. [First 128 replies 51514477159](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51514477159) in progress. Before reading replies I found explicitly changed facts among the ranked contrasts. Preserved every original match and added [a restricted comparison](SCOPE.md) after checking source metadata and prior ratings. This requires six additional unchanged pairs and ten questions. Total 6,534 replies. Ruff and 37 offline tests passed.
 
 ## Runner accounting
 
@@ -50,4 +51,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Verify receipt, completion lengths and request coverage. Start independent reading of shuffled replies. Keep wording comparisons separate from known changes to facts.

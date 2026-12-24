@@ -9,7 +9,7 @@ from . import DATA, Row, digest, encode, read
 from .bank import code, unpack
 from .blind import READERS, RUBRIC, collect, export, shuffled, unique
 from .collect import preserve
-from .replies import SLATE, answers
+from .replies import answers, panel
 
 SCORES = DATA / "readers"
 
@@ -88,4 +88,4 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--collect", action="store_true")
     args = parser.parse_args()
-    packet(answers(read(SLATE), partial=True), args.number, args.directory, args.collect)
+    packet(answers(panel(), partial=True), args.number, args.directory, args.collect)
