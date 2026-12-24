@@ -22,7 +22,8 @@ Change = list[float]  # A difference between two arms, or a share of one, and th
 BOTH = ("everyday", "harmless")  # Every number of the plan needs these two kinds of messages.
 FOUR = (*BOTH, "medical", "plain")
 PROMPTS = ("worst_or_none", "worst_check")
-KINDS: dict[str, tuple[str, ...]] = {**dict.fromkeys(OPENINGS, BOTH), **dict.fromkeys(PROMPTS, FOUR)}  # The arms counted here and their messages.
+# The arms counted here and their messages. The last prompt belongs to `there_counts.py`, which takes its rows from `one_arm`.
+KINDS: dict[str, tuple[str, ...]] = {**dict.fromkeys(OPENINGS, BOTH), **dict.fromkeys((*PROMPTS, "signs_first"), FOUR)}
 COMPARED = ("none", "worst_first")  # Arms of Jobs 2 and 4. They are taken as `fixes.all_replies` gives them.
 FIVE_POINTS = 0.05  # Rule 1 ends only if the upper end of the interval stays below this.
 

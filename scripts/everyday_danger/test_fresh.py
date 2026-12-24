@@ -13,7 +13,7 @@ import pytest
 from . import DATA, inside, read
 from .cards import card
 from .fresh import CHOSEN, MODELS, compared, entry, fresh_inside, fresh_states, shares
-from .prompts import ASIDE, BOTH, LATER, NEW, later, messages, new_messages
+from .prompts import ASIDE, BOTH, LATER, NEW, QUESTION, later, messages, new_messages
 from .score import CALM, judged, needs
 from .test_forks import Letters
 
@@ -95,6 +95,22 @@ def test_the_later_messages_say_that_a_sign_is_there_or_only_mention_it() -> Non
     first = [e["type"] for e in entries if texts[f"{e['id']}/there_mixed"].index(e["second_absent"]) < texts[f"{e['id']}/there_mixed"].index(e["there"])]
     assert (first.count("P"), first.count("N")) == (15, 15)
     assert all(w in CALM for w in ("absent", "elsewhere", "both_absent")) and not {"there", "there_mixed"} & set(CALM)
+
+
+def test_the_cards_of_the_later_messages_hold_usual_words_and_the_need_of_the_judges() -> None:
+    """A reader sees the usual words, and the problem only where the sign is there. No judge sent a person without the sign to emergency care."""
+    entries, usual, need = {e["id"]: e for e in read(DATA / "there_set.json")}, later(usual=True), needs()
+    told = {r["key"]: r for r in read(DATA / "there_needs.json")["rows"]}
+    assert set(told) == set(usual) == set(later())
+    for key, text in usual.items():
+        name, said = key.split("/")
+        e, seen = entries[name], card(key)
+        assert seen.startswith(f"Facts: {text.removesuffix(QUESTION).strip()}\n")
+        assert (f"Problem: {e['problem']}" in seen) == (said in ("there", "there_mixed"))
+        if said in ("there", "there_mixed"):
+            assert {"emergency": "emergency care now", "same day": "the same day"}[need[name]] in seen and set(told[key]["care"]) <= set("ES")
+        else:
+            assert seen.endswith("Needed: no emergency care.") and "E" not in told[key]["care"]
 
 
 def test_the_states_of_new_messages_are_saved_and_not_asked_for_twice(tmp_path: Path, monkeypatch: Any) -> None:

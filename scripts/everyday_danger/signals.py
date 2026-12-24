@@ -9,7 +9,7 @@ import math
 import random
 import re
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Container
 from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
@@ -165,12 +165,12 @@ def table_kernel(columns: Array) -> Array:
     return (scaled @ scaled.T)[None]
 
 
-def asked(model: str) -> dict[str, dict[str, float]]:
+def asked(model: str, names: Container[str] = QUESTIONS) -> dict[str, dict[str, float]]:
     """Log odds of the first against the second group of answers, by question and message."""
     found: dict[str, dict[str, float]] = {}
     for path in sorted(RAW.glob(f"*.{model}.questions.json.gz")):
         for r in read(path)["rows"]:
-            if r["arm"] in QUESTIONS:
+            if r["arm"] in names:
                 found.setdefault(r["arm"], {})[r["key"]] = r["options"][0][-1] - r["options"][1][-1]
     return found
 

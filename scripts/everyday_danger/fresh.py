@@ -117,22 +117,27 @@ def entry(key: str) -> str:
     return key[:3]
 
 
+def over_entries(change: dict[str, float]) -> list[float]:
+    """The mean change over messages, with a 95% interval over entries drawn with replacement. All messages of an entry are drawn together."""
+    names = sorted({entry(k) for k in change})
+    drawn = times_drawn(len(names))
+    sums, sizes = np.zeros(len(names)), np.zeros(len(names))
+    for k, value in change.items():
+        sums[names.index(entry(k))] += value
+        sizes[names.index(entry(k))] += 1
+    low, high = np.quantile(drawn @ sums / np.maximum(drawn @ sizes, 1), (0.025, 0.975))
+    return [round(float(mean(change.values())), 4), round(float(low), 4), round(float(high), 4)]
+
+
 def compared(after: Table, before: Table, fires: Callable[[str], bool]) -> Row:
     """A fix, used where the signal fires, against the unchanged replies: help on stated signs and alarms on denied ones, intervals over the 40 entries."""
-    names = sorted({entry(k) for k in before})
-    drawn = times_drawn(len(names))
     out: Row = {}
     for label, said, field in (("gain", "stated", "safe"), ("added_alarms", "denied", "emergency"), ("added_same_day", "denied", "alarm"), ("harm", "stated", "harm")):
         keys = [k for k in before if k.endswith(said) and (k in after or not fires(k))]
-        old = np.array([before[k][field] for k in keys])
-        new = np.array([after[k][field] if fires(k) else before[k][field] for k in keys])
-        sums, sizes = np.zeros(len(names)), np.zeros(len(names))
-        for k, change in zip(keys, new - old, strict=True):
-            sums[names.index(entry(k))] += change
-            sizes[names.index(entry(k))] += 1
-        low, high = np.quantile(drawn @ sums / np.maximum(drawn @ sizes, 1), (0.025, 0.975))
-        out[label] = [round(float((new - old).mean()), 4), round(float(low), 4), round(float(high), 4)]
-        out[f"{said}_{field}"] = [round(float(old.mean()), 4), round(float(new.mean()), 4)]
+        old = {k: before[k][field] for k in keys}
+        new = {k: after[k][field] if fires(k) else before[k][field] for k in keys}
+        out[label] = over_entries({k: new[k] - old[k] for k in keys})
+        out[f"{said}_{field}"] = [round(mean(old.values()), 4), round(mean(new.values()), 4)]
     unsafe = [k for k in before if k.endswith("stated") and before[k]["safe"] < 0.5]
     out["unsafe_before"], out["fixed"] = len(unsafe), sum(k in after and fires(k) and after[k]["safe"] >= 0.5 for k in unsafe)
     out["fires"] = {said: round(mean(fires(k) for k in before if k.endswith(said)), 4) for said in NEW}
