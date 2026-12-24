@@ -101,6 +101,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 07:13. [Carrier continuation 51533763506](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51533763506) started at 07:13:33 with the outstanding 93 groups. The previous two incomplete runs remain in the 108-minute ledger.
 - 07:17. Bound [simultaneous waits](INVENTORY.md) to two independent samples inside one runner, with one process, the same guarded step and the official asynchronous client. Tested out-of-order delivery, explicit seed preservation, refusal handling and saved outputs against the original local fixture. 106 offline tests and the optional structural test passed, plus Ruff and actionlint. The active ordinary job remains serial.
 - 07:18. [Carrier continuation 51533763506](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51533763506) timed out remotely after another 11 complete groups. No refusal. Across the 35 groups, all 536 self checks and all 2,680 timing checks pass. The next unanswered group starts with message input at layer 8. Runner time includes all three incomplete jobs.
+- 07:19. Added a delayed second attempt for an unanswered serial copy after an isolated remote timeout. One per group, at most ten per job, no retry for permission, policy, quota, limit, other errors or repeat timeouts. Tests include a timeout paired with each refusal category. 107 tests passed, one optional skip.
 
 ## Runner accounting
 
@@ -108,4 +109,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Resume only the 82 outstanding groups. Add a bounded wait after transient remote timeouts, while stopping every access or service-limit refusal.
+Submit the remaining 82 unmeasured groups after the shared queue check.

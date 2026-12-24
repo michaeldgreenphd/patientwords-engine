@@ -15,24 +15,35 @@ WORK = DATA / "work.json"
 T = TypeVar("T")
 
 
+def remote_timeout(exc: Exception) -> bool:
+    """Only an isolated service timeout. In particular never repeat any access or limit response."""
+    if type(exc).__name__ != "RemoteError" or type(exc).__module__ != "nnsight.intervention.backends.remote":
+        return False
+    from .remote import reason
+    unsafe = ("access", "trust", "deni", "deny", "allow", "sandbox", "auth", "credential", "key required",
+              "permission", "capability", "restrict", "limit", "quota", "tier", "exceed", "banned", "blocked",
+              "reject", "forbid", "not support", "refus", "invalid", "too many", "not permit", "privilege")
+    return reason(exc) == "timeout" and not any(term in str(exc).lower() for term in unsafe)
+
+
 def transmission(out: Row, save: Callable, part: str, fn: Callable[..., T], *args: object, **kwargs: object) -> T:
-    """Allow one more attempt only for a bare socket timeout on an unanswered batch."""
+    """One delayed retry per unanswered part. Retain only categorical timeout information."""
     try:
         return fn(*args, **kwargs)
-    except TimeoutError as exc:
-        # Positive allowlist. Never retry a service response, permission decision,
-        # rate or runtime limit, remote exception, or the runner's own interruption.
-        if type(exc) is not TimeoutError or str(exc).lower() not in {
+    except Exception as exc:
+        socket = type(exc) is TimeoutError and str(exc).lower() in {
             "timed out", "[errno 110] connection timed out", "the read operation timed out"
-        }:
+        }
+        if not socket and not (out.get("operation") == "copy" and remote_timeout(exc)):
             raise
-        prior = out.get("transport_timeouts", [])
-        if (len(prior) >= 3 or part in prior or part in out["rows"]
+        prior = out.get("transport_timeouts", []) + out.get("read_timeouts", [])
+        key = "transport_timeouts" if socket else "read_timeouts"
+        if (len(out.get(key, [])) >= (3 if socket else 10) or part in prior or part in out["rows"]
                 or time.time() + 240 >= float(os.environ.get("STOP_AT", 0))):
             raise
-        out["transport_timeouts"] = [*prior, part]
+        out.setdefault(key, []).append(part)
         save()
-        time.sleep(15)
+        time.sleep(15 if socket else 30)
     return fn(*args, **kwargs)
 
 

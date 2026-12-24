@@ -162,3 +162,29 @@ def test_only_bare_socket_timeout_can_repeat_an_unanswered_part(monkeypatch) -> 
     with pytest.raises(TimeoutError):
         transmission(output, save, "p", fn)
     assert fn.call_count == 1
+
+
+def test_remote_timeout_is_bounded_to_an_unanswered_copy(monkeypatch) -> None:
+    from unittest.mock import Mock
+
+    from .work import remote_timeout, transmission
+
+    class RemoteError(Exception):
+        __module__ = "nnsight.intervention.backends.remote"
+
+    monkeypatch.setenv("STOP_AT", "500")
+    monkeypatch.setattr("time.time", lambda: 100)
+    monkeypatch.setattr("time.sleep", Mock())
+    for label in ("trusted", "sandbox", "caller denied", "access", "quota", "limit", "runtime exceeded",
+                  "400 invalid", "401", "403", "429", "permission", "not permitted", "refused"):
+        assert not remote_timeout(RemoteError("timeout " + label))
+    assert not remote_timeout(RuntimeError("timeout"))
+    fn = Mock(side_effect=[RemoteError("request timed out"), "ok"])
+    record = dict(rows={}, operation="copy")
+    assert transmission(record, Mock(), "x", fn) == "ok"
+    assert record["read_timeouts"] == ["x"]
+    for op in ("copy", "advice", "written"):
+        fail = Mock(side_effect=RemoteError("timeout"))
+        with pytest.raises(RemoteError):
+            transmission(dict(record, operation=op), Mock(), "x" if op == "copy" else "y", fail)
+        assert fail.call_count == 1
