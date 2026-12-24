@@ -13,11 +13,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:14. [Probe 51506885770](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51506885770) started. Added archive and request verification, append-only storage and rounded job accounting. Seven offline checks pass.
 - 04:18. [Probe 51506885770](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51506885770) completed. Key present. Verified archive SHA via GitHub. All 48 bfloat16 active states, float32 logits, exact rerun and self-copy. Cross-copy at visit 27 changed max logit by 4.51387, total variation 0.09936, same top token. Server did not report a revision through this lookup. No access denials.
 - 04:21. Pinned the client's Hub lookup to the pre-recorded digest, corrected case matching for published deployments and added batched generation checks on the frozen facts. The off prefix matches Neuronpedia's neutral probe, including the final text header. Nine offline tests and actionlint pass.
+- 04:21. ordinary fact batch with two reply modes. Public and no waiting run at submission.
 
 ## Runner accounting
 
-5 minutes used (check 1, NDIF 4), no failed jobs. 1,495 left including ≥100 held back for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending ordinary-batch reserves 19 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Verify batch padding, next-word alignment and reply format before expanding.
+Collect the run ID, verify the result and account for all jobs.
