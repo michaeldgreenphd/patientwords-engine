@@ -180,6 +180,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 19:33. the next 704 reserved screen draws through public Neuronpedia with no credentials. No shared job waiting at submission.
 - 19:33. [Public replies 51653629052](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51653629052) passed the guard at 19:33:15 and skipped NDIF. 704 draws. Peer 51648433607 in progress, no job waiting at submission. Verified 23 completed runs against Git.
 - 19:34. Tightened [verification](REPAIR.md) before any health copy. Preserve the forward recovery totals, require a complete reverse control panel including self as well. This enforces the original veto for failed controls. Tests cover a failed reverse self, missing data and unequal denominators. 140 checks passed plus one optional skip. At 5,126 replies, 466 complete questions and 260 complete comparisons await final grading.
+- 19:37. Blind round 9 verified both shuffles of 766 distinct replies. Cumulative agreement on 5122 different replies was 5037 for immediate referral, 4969 for first action and 4858 for meaning. 466 complete questions, 260 comparisons (254 distinct question pairs). Both readers flag 23, including three changed-fact controls. Wording 20/235 (19 distinct losses), restricted 16/227. All 23 survive the reassigned-draw uncertainty check. On 6252133f79dce369 immediate referrals went from 11 to 0 for both readers although they found some professional care in all 22 replies. On 1398696672860fbb both give 11 to 1 on the seizure rule and disagree on all eleven everyday interpretation codes. Preserve both judgments.
 
 ## Runner accounting
 
@@ -187,4 +188,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Verify the ninth blind reading round. Public job 51653629052 started at 19:33:18.
+Complete the control definition and 20 harmless uses for the newly identified neck description. Continue monitoring public run 51653629052.
