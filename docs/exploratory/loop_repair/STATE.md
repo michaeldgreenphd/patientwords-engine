@@ -48,6 +48,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 05:12. [First advice 51514477159](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51514477159) success. 128 distinct replies, all with a stop token and none blank. Two independent blind readers received only the rubric and differently shuffled text, stripped of prompt, case, draw and arm identifiers. Added same-frame donor comparisons for anticipated ambiguities before grading.
 - 05:12. draws 2 through 10 on the first 64 questions. Verified prior receipts and both queues.
 - 05:13. [Draws 2–10 51515585479](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51515585479) started. Independently collected 128/128 ratings from each blind reader. Matched the saved scores back to both original shuffles. Readers agreed on immediate emergency referral for 124/128 replies, first action for 127/128 and interpretation for 125/128. Keep disagreements.
+- 05:14. Validated exact alignment on 70 candidate cases, including two alternative article lengths at the same final piece. Require explicit additional controls where an item lacks a matched donor. Tested separate raw bank, local carrier, opposite direction and space-continuation designs. 43 offline tests and Ruff passed.
 
 ## Runner accounting
 
@@ -55,4 +56,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Validate phrase alignment and finish predeclaring matched controls while advice runs. No pair classifications yet.
+Finish the scripts for pass-to-pass survival and the no-repeat readout joins. Collect the remaining nine draws of the first block.
