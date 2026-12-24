@@ -73,7 +73,7 @@ def test_verify_next_word_numbers_independently() -> None:
         assert str(passed) == edit["main_pass"]
 
 
-@pytest.mark.parametrize("stage,questions,generations", [(2, 9, 594)])
+@pytest.mark.parametrize("stage,questions,generations", [(2, 9, 594), (3, 15, 880)])
 def test_reply_export_against_raw_codes(stage: int, questions: int, generations: int) -> None:
     rules = read(PRIOR / "grid_rules.json")
     service = re.compile(read(PRIOR / "reading/reply_terms.json")["emergency_service"])

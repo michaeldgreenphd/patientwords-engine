@@ -21,9 +21,14 @@ def measure(job: Row, record: Row) -> Iterator[Row]:
 
     from .calibration import checked_lock, run
 
+    record["inference"] = {"environment": "GitHub Actions, standard ubuntu-latest CPU"}
+    if job["kind"] == "verbalize":
+        from .verbalize import run as verbalize
+
+        yield from verbalize(job, record)
+        return
     model = Chat() if job["kind"] == "replies" else Model(job["model"])
     record["model"] = model.record()
-    record["inference"] = {"environment": "GitHub Actions, standard ubuntu-latest CPU"}
     print(record["model"], flush=True)
     if job["kind"] == "read":
         from .readers import classify

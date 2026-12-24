@@ -52,7 +52,11 @@ def archives() -> Iterator[tuple[Path, Row]]:
                     if (payload["calibration_sha256"] != digest(LOCK) or setting["chosen"] != payload["setting"]
                             or setting["passed"] != payload["calibrated"]):
                         raise ValueError("Calibration mismatch")
-                if job["kind"] != "read":
+                if job["kind"] == "verbalize":
+                    from .verbalize import check_verbalizer
+
+                    check_verbalizer(payload)
+                elif job["kind"] != "read":
                     pin = read(DATA / "pins.json")["lenses"][job["model"]]
                     if not pin.items() <= payload["lens"].items():
                         raise ValueError("Lens mismatch")

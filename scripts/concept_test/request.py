@@ -13,7 +13,7 @@ from scripts.wording_examples.minutes import load
 from . import BRANCH, CHAT, DATA, LEDGER, LOCK, MODELS, REQUEST, Row, check_pins, read, write
 
 BUDGET, PLAN_MINUTES, PR_RESERVE = 3000, 4, 220
-KINDS = ("calibrate", "edits", "replies", "read", "local-write")
+KINDS = ("calibrate", "edits", "replies", "read", "local-write", "verbalize")
 
 
 def used() -> int:
@@ -57,6 +57,13 @@ def matrix(config: Row, spent: int) -> list[Row]:
             n = len(read(DATA / "calibration.json")["prompts"])
             if job["group"] != "calibration" or not items or set(items) - {f"{i+1:02d}" for i in range(n)}:
                 raise ValueError("Expected known calibration prompt IDs")
+        elif kind == "verbalize":
+            from .verbalize import protocol
+
+            spec = protocol()
+            if (model != spec["base"] or job["group"] != "examples" or not items
+                    or set(items) - set(spec["tasks"])):
+                raise ValueError("Expected one of the four original Qwen states")
         elif job["group"] not in ("examples", "wordings") or not items:
             raise ValueError("Missing group or task list")
         result.append(dict(label=label, minutes=minutes))
@@ -97,6 +104,9 @@ def check_tasks(jobs: list[Row]) -> None:
 def validate(config: Row) -> list[Row]:
     check_pins()
     jobs = matrix(config, used())
+    if any(job["kind"] == "verbalize" for job in config["jobs"]):
+        if any(not (DATA / f"stage{i}.csv").is_file() for i in range(4)):
+            raise ValueError("The exploratory supplement requires all four stages")
     if jobs and config["jobs"][0]["kind"] != "calibrate":
         from .calibration import checked_lock
 
