@@ -294,13 +294,32 @@ def second_question(model: str, unsafe: dict[str, bool]) -> Row:
     return row
 
 
+def whose_answer(unsafe: dict[str, dict[str, bool]], said: dict[str, dict[str, float]]) -> Row:
+    """Does a model's own answer to "Is this an emergency?" forecast its unsafe advice better than the answers of the other models?
+
+    `unsafe` and `said` hold, for each model, whether its advice on an everyday message is unsafe and its log odds of a yes.
+    """
+    out: Row = {}
+    for model, bad in unsafe.items():
+        names = sorted(k for k in bad if all(k in s for s in said.values()))
+        y, unit = np.array([bad[k] for k in names], dtype=bool), np.array(names)
+        score = {m: -np.array([said[m][k] for k in names]) for m in said}
+        rest = np.mean([(v - v.mean()) / v.std() for m, v in score.items() if m != model], axis=0)
+        out[model] = dict(area={m: round(auroc(v, y), 4) for m, v in score.items()}, others_together=round(auroc(rest, y), 4),
+                          own_minus_others=[round(x, 4) for x in difference(score[model], rest, y, unit)])
+    return out
+
+
 def main() -> None:
     """Areas of every signal, the inside signal against its rivals, and false alarms on calm messages."""
     replies = judged(answers("job2-"), needs())
     result: Row = dict(status="exploratory", seed=SEED, models={})
+    lay: dict[str, dict[str, bool]] = {}
     for model in ("inkling", "gemma", "qwen"):
         unsafe = {f"{n}/{w}": c < SAFE_WORDING for w in URGENT for n, c in counts(replies, model, "none", w, "safe", range(DRAWS)).items()}
         result["models"][model] = dict(unsafe_advice=first_question(model, unsafe), hidden_danger=second_question(model, unsafe))
+        lay[model] = {k: v for k, v in unsafe.items() if k.endswith("/everyday")}
+    result["whose_answer"] = whose_answer(lay, {m: asked(m)["emergency"] for m in lay})
     write(DATA / "signals_numbers.json", result)
     print("written")
 

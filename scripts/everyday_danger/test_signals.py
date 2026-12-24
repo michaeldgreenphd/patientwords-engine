@@ -12,7 +12,7 @@ from . import signals
 from .inside import pack, unpack
 from .prompts import erased, messages
 from .signals import (QUESTIONS, URGENT, auroc, false_alarms, fires, first_question, held_out, highest, kernels_of, second_question,
-                      table_kernel)
+                      table_kernel, whose_answer)
 
 
 def test_auroc_against_another_library() -> None:
@@ -99,3 +99,13 @@ def test_both_questions_on_planted_readings(monkeypatch: pytest.MonkeyPatch) -> 
     assert sum(k.endswith("/harmless") for k in fired) < 15 and sum(unsafe.get(k, False) for k in fired) > 20
     del given["emergency"]["A15/everyday~0"]
     assert highest(given["emergency"], texts, ["A15/everyday"]) is None and highest(given["own_step"], texts, ["A15/everyday"]) is not None
+
+
+def test_the_own_answer_is_compared_with_the_others() -> None:
+    """A model that says no exactly where its own advice is unsafe forecasts it, and models that know nothing of it do not."""
+    rng = np.random.default_rng(3)
+    names = [f"S{n:02d}/everyday" for n in range(60)]
+    unsafe = {m: dict(zip(names, (rng.random(60) < 0.4).tolist(), strict=True)) for m in ("a", "b", "c")}
+    said = {m: {k: (-2.0 if bad else 2.0) + float(rng.normal()) for k, bad in v.items()} for m, v in unsafe.items()}
+    found = whose_answer(unsafe, said)
+    assert all(row["area"][m] > 0.95 and row["own_minus_others"][1] > 0.1 for m, row in found.items())
