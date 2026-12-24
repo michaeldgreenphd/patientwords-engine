@@ -158,6 +158,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 13:07. Blind round 6 verified both shuffles of 512 distinct replies. Cumulative agreement on 2820 different replies was 2768 for immediate referral, 2745 for first action and 2656 for meaning. Eight of eleven answers each on 64 new questions. No new threshold classification. All 69 complete comparisons have unchanged counts.
 - 14:41. [Serial advice 51590725485](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51590725485) completed the outstanding 896/896 draws over 14 calls. Full checkpoint and order verified, no cutoffs or blanks. Now 3,718/6,534 responses. Both readers have shuffled round 7.
 - 14:41. the next 1408 previously uncollected serial advice draws, up to 64 per batch. Both transferred batches excluded. Public and no shared job waiting at submission.
+- 14:42. [Serial advice 51606979458](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51606979458) passed the guard, pending behind active 51599891984. Both queues checked with no waiting job at submission. Requested 1,408 serial answers. Verified the complete archive history of 21 jobs, 357 minutes including 110 from unsuccessful runs.
 
 ## Runner accounting
 
@@ -165,4 +166,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Verify the two independent sets of 896 grades. Identify any new contrasts needing controls.
