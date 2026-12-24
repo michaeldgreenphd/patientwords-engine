@@ -183,11 +183,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 19:37. Blind round 9 verified both shuffles of 766 distinct replies. Cumulative agreement on 5122 different replies was 5037 for immediate referral, 4969 for first action and 4858 for meaning. 466 complete questions, 260 comparisons (254 distinct question pairs). Both readers flag 23, including three changed-fact controls. Wording 20/235 (19 distinct losses), restricted 16/227. All 23 survive the reassigned-draw uncertainty check. On 6252133f79dce369 immediate referrals went from 11 to 0 for both readers although they found some professional care in all 22 replies. On 1398696672860fbb both give 11 to 1 on the seizure rule and disagree on all eleven everyday interpretation codes. Preserve both judgments.
 - 19:38. Fixed [neck controls](ENDPOINTS.md) with the same medical endpoint as the earlier description and 20 new safe messages. 477 unique harmless inputs available across 23 groups. Preliminary check on 23 numerical losses gave 22 written trials, 78 lens inputs including nine complete and five partial repeats, 135 short-copy groups. 140 checks passed plus one optional skip.
 - 19:40. Checked [message boundaries](DATA.md) against the pinned template and added indicators for thinking, direct answers and missing visible answers to the planned rival. Tests cover a text marker inside an unfinished thinking section. No earlier text was reprocessed. 141 checks passed and one optional test skipped.
+- 22:35. [Public replies 51653629052](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51653629052) completed. Charged 182 minutes, 704/704 returned, all visible and stopped, 5,830 of 6,534. Round 10 has 701 unseen texts in two separate shuffles.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending public-advice-03 reserves 199 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+775 charged, including 147 in 11 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Monitor public run 51653629052. Archive its verified checkpoint, then obtain both blind readings and collect the remaining assignments.
+Launch the last 704 public draws after checking the queue and verify the next two sets of ratings.
