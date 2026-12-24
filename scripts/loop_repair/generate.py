@@ -41,8 +41,13 @@ def finish(tokenizer: Any, ids: list[int], think: bool = False) -> Row:
 
 def generated(model: Any, ids: list[list[int]], settings: Row) -> tuple[Any, Any, Any, Any]:
     """Read the first distribution and generated IDs, no weights."""
+    import torch
+
+    seed = settings.pop("seed", None)
     with model.generate(ids, remote=True, **settings) as tracer:
         logits = model.output.logits[:, -1]
+        if seed is not None:
+            torch.manual_seed(seed)
         prob, token = logits.float().softmax(-1).topk(8)
         greedy = logits.argmax(-1).save()
         top_probs = prob.save()
@@ -52,11 +57,12 @@ def generated(model: Any, ids: list[list[int]], settings: Row) -> tuple[Any, Any
 
 
 def invoke(model: Any, ids: list[list[int]], sample: bool, limit: int,
-           is_chat: bool = False, think: bool = False, generate: Callable = generated) -> list[Row]:
+           is_chat: bool = False, think: bool = False, generate: Callable = generated,
+           seed: int | None = None) -> list[Row]:
     settings = dict(max_new_tokens=limit, do_sample=sample, pad_token_id=PAD_ID, eos_token_id=STOP_ID,
                     logits_to_keep=1)
     if sample:
-        settings.update(temperature=0.7, top_p=0.95, top_k=0)
+        settings.update(temperature=0.7, top_p=0.95, top_k=0, seed=seed)
     width = max(map(len, ids))
     top_ids, probs, greedy, sequences = generate(model, ids, settings)
     outputs = []

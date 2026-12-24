@@ -17,7 +17,7 @@ def test_draws_unique_and_greedy_separate() -> None:
     assert Counter(draw(k) for k in keys) == {i: len(names) for i in range(11)}
     for n in (1, 3, 32, 64):
         chunks = batches(keys, n)
-        assert all(len({bool(draw(k)) for k in c}) == 1 and 0 < len(c) <= n for c in chunks)
+        assert all(len({draw(k) for k in c}) == 1 and 0 < len(c) <= n for c in chunks)
         assert [k for c in chunks for k in c] == keys
 
 

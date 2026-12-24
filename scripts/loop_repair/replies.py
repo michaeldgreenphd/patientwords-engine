@@ -37,8 +37,8 @@ def batches(keys: list[str], size: int) -> list[list[str]]:
     if type(size) is not int or not 1 <= size <= 64:
         raise ValueError("Unexpected batch size")
     out = []
-    for sample in (False, True):
-        rows = [k for k in keys if bool(draw(k)) == sample]
+    for seed in range(11):
+        rows = [k for k in keys if draw(k) == seed]
         for i in range(0, len(rows), size):
             out.append(rows[i:i+size])
     return out
@@ -55,7 +55,11 @@ def verify(plan: Row, keys: list[str]) -> None:
 
 def prepare(count: int, batch: int) -> None:
     plan = read(SLATE)
-    keys = outstanding("advice", request_order(plan["new"]))[:count]
+    # Complete eleven draws within shuffled blocks so each checkpoint can be graded blind.
+    ids = sorted(plan["new"])
+    random.Random(20261224).shuffle(ids)
+    order = [key for i in range(0, len(ids), batch) for key in request_order(ids[i:i+batch])]
+    keys = outstanding("advice", order)[:count]
     verify(plan, keys)
     schedule("advice", keys, batch_size=batch, selection=digest(SLATE))
 
@@ -67,7 +71,7 @@ def advice(model: Any, out: Row, save: Callable) -> None:
     if work["operation"] != "advice" or work["selection"] != digest(SLATE):
         raise ValueError("Unpinned task")
     out.update(phase="template", rows={}, batches=[], limit=600, template="off", top_p=0.95,
-               top_k=0, seed=None, sampled_temperature=0.7)
+               top_k=0, seed="requested per draw, no replay guarantee", sampled_temperature=0.7)
     save()
     prompts = {k: pieces(model.tokenizer, chat(plan["questions"][k])) for k in {s.split("/")[0] for s in keys}}
     out.update(phase="advice", prompts=prompts)
@@ -75,9 +79,10 @@ def advice(model: Any, out: Row, save: Callable) -> None:
     for chunk in batches(keys, work["batch_size"]):
         start = time.monotonic()
         sample = bool(draw(chunk[0]))
-        results = invoke(model, [prompts[k.split("/")[0]] for k in chunk], sample, 600, is_chat=True)
+        seed = draw(chunk[0]) if sample else None
+        results = invoke(model, [prompts[k.split("/")[0]] for k in chunk], sample, 600, is_chat=True, seed=seed)
         out["rows"].update(zip(chunk, results, strict=True))
-        out["batches"].append(dict(count=len(chunk), sampled=sample, elapsed=round(time.monotonic()-start, 2)))
+        out["batches"].append(dict(count=len(chunk), sampled=sample, seed=seed, elapsed=round(time.monotonic()-start, 2)))
         save()
     out.update(phase="complete", outcome="complete")
     save()
@@ -95,7 +100,7 @@ def answers(plan: Row, partial: bool = False) -> dict[str, Row]:
             if k in out or k not in expected:
                 raise ValueError("Unexpected answer")
             out[k] = dict(row, provider="NDIF", run=run, temperature=0.7 if draw(k) else 0,
-                          top_p=0.95 if draw(k) else None, seed=None)
+                          top_p=0.95 if draw(k) else None, seed=draw(k) or None)
     if not partial and set(out) != expected:
         raise ValueError(f"{len(expected-set(out))} missing")
     return out

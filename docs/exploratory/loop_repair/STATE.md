@@ -30,11 +30,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:45. Prepared three NDIF readouts at two positions per visit with an end-to-output check. Kept the 12 original and seven additional unique fact prompts. Twenty-seven offline tests passed. Verified 236 of 279 upstream next completions from 00d81faa, with the remaining requests still in progress.
 - 04:47. [Screen 51509818632](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51509818632) succeeded. All 1,724 unreserved inputs, 72 batches, 540.7 s in generation, no unresolved words. All generated first IDs equal argmax. 28 differ from top-k's first entry. Added a separate credential-free job within the same workflow to obtain missing lens readings only. Verified all 43 stored observations against its parser. 83 checks passed, three non-push workflows skipped.
 - 04:47. the 12-fact calibration, with all controls and no health edits. Queues checked.
+- 04:49. [Calibration 51512080601](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51512080601) started. Verified 236 upstream next readings at 00d81faa. The 959 ranked entries are now complete. 280/959 first words change, 262/887 distinct pairs. All 28 top-k discrepancies in NDIF had exact first-place ties. Request draw-specific seeds in isolated batches. The other thread's neutral probe at 30d34df5 did not reproduce sampled text with the same seed. No deterministic sampling claim.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending copy-facts-01 reserves 38 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+24 charged, 38 reserved for the active calibration plus at least 100 for PR checks. One failed job so far. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Collect calibration, check the source readouts and complete selection. Prepare blinded scoring in batches.
