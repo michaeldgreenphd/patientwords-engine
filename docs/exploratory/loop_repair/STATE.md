@@ -166,6 +166,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 16:13. Froze the [last 2,176 assignments](INVENTORY.md) against every saved draw. Removed unedited NDIF screen generation from the workflow. Single public requests only, without credentials. Confirmed the upstream branch merged as [221](https://github.com/michaeldgreenphd/patientwords-engine/pull/221) at the previously checked f86472f45. 130 offline tests passed, one optional skip.
 - 16:14. the next 768 reserved screen draws through public Neuronpedia with no credentials. No shared job waiting at submission.
 - 16:14. Blind round 8 verified both shuffles of 640 distinct replies. Cumulative agreement on 4356 different replies was 4282 for immediate referral, 4240 for first action and 4144 for meaning. Ten draws arrived for each of 64 new questions. No new complete comparisons. Still 17 of 153, 15 of 144 wording losses and 12 of 137 after restrictions.
+- 16:14. [Public replies 51622511823](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51622511823) started at 16:14:25 with 768 draws. The NDIF job was skipped. Peer run 51618068899 in progress and nothing waiting when submitted.
 
 ## Runner accounting
 
@@ -173,4 +174,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Check public 51622511823. Recover its individual checkpoints and send only new replies for blind scoring.
+Check the checkpoint, charged time and remaining draws. Commit all new responses and score round 9. Rehearse clinical grouping offline.
