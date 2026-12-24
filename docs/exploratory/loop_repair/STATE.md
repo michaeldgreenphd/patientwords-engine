@@ -164,11 +164,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 14:52. Tightened the exclusions for server runtime limits. Applied the bounded [transport policy](INVENTORY.md) to future long-form batches only when more than twelve minutes remain. Two incidents per long-form job, at most one extra attempt per unanswered part. No changes to the pending job or either retired operation. 129 tests passed, one optional skip.
 - 16:09. [Serial advice 51606979458](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51606979458) saved 640 replies from ten serial batches and returned sandbox_refusal (RemoteError) on the next, at sample 10 for 64 questions. No retries. Stop the NDIF screen-reply operation. No specific cause or tier was retained. Both readers have round 8. 4,358/6,534 responses in hand. None blank or cut short in this run.
 - 16:13. Froze the [last 2,176 assignments](INVENTORY.md) against every saved draw. Removed unedited NDIF screen generation from the workflow. Single public requests only, without credentials. Confirmed the upstream branch merged as [221](https://github.com/michaeldgreenphd/patientwords-engine/pull/221) at the previously checked f86472f45. 130 offline tests passed, one optional skip.
+- 16:14. the next 768 reserved screen draws through public Neuronpedia with no credentials. No shared job waiting at submission.
 
 ## Runner accounting
 
-394 charged, including 147 in 11 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending public-advice-02 reserves 215 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Collect 64 final draws and 64 full question sets from the free public service.
+Collect the run ID, verify the result and account for all jobs.
