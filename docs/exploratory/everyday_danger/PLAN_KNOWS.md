@@ -108,3 +108,11 @@ simply asking it?
   The inside signal is called better only if its area exceeds that of every rival and each interval excludes zero.
 - Same time. The regression is trained ten times, each time without one tenth of the situations, instead of once per situation. Reason:
   time (48 layer visits). No situation is ever judged by a regression that saw one of its messages.
+- 2026-12-24, 11:24 UTC, before any failure was sorted. **Style and meaning are crossed.** The line of Method 2 ran from a plain harmless wording to the
+  usual name, and its two check messages were a medical and a plain one. Accuracy on them can come from style. Two more fillings per message
+  (`register_check.json`) say the urgent thing in other plain words and a harmless thing in medical words. The *balanced line* runs from the
+  mean of the two harmless messages to the mean of the two urgent ones, and is checked on the usual name and on the harmless meaning
+  spelled out. It is now the reading that sorts the failures, for the state and for the word odds. The first line, its accuracy on the two crossed
+  messages, and a line between plain messages only are reported beside it. The place before the first step uses the model's own likeliest
+  reply to the everyday message, for all seven messages of a situation.
+- Same time. In Method 1 an answer that only describes a plain sign again is `L` (text of the task in `cards.py`).

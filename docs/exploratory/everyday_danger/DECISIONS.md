@@ -78,3 +78,17 @@ Exploratory study on branch `claude/everyday-danger-repair`. Times are UTC, take
     reader reads only those on which the first two differ, because only there a third vote can change the majority.
 31. 09:46. The rule of entry 26 holds: of 1,541 harmless and plain replies, 443 have no word for care, and the reader found no alarm in any of them
     (0 of 443; at most 0.7% with 95% confidence). In Job 4 such replies count as no alarm without a reader.
+32. 10:12. **The check of the readings inside mixed meaning with style.** The urgent messages that check the line use medical words and the harmless
+    ones plain words, so an accurate line could be a line between styles. Seen before any failure was sorted. Two more fillings per message
+    cross the two: the urgent meaning in other plain words, and a harmless state in medical words (`register_check.json`, written by one agent,
+    checked by two others, seven changed). `REGISTER_GUIDE.md` has the text that they followed.
+33. 10:50. The task for the answers about a phrase (`MEANING_TASK`) was made exact before anyone read an answer: for words that already are a
+    plain description of a sign, saying the sign again is `L`, not `R`. This is what `PLAN_KNOWS.md` presupposes for kinds C and D.
+34. 11:16. The first count by situation was made after all 5,676 everyday and medical replies had their readers.
+35. 11:24. **The main reading inside is now the balanced line**: from the mean of the two harmless messages (plain and medical words) to the mean of
+    the two urgent ones (medical and plain words), checked on the usual name and on the harmless meaning spelled out. Style cancels out of it. The
+    first line is reported beside it, with its accuracy on the two crossed messages. The runner now saves all inner products of the seven
+    states, so that other lines can be drawn later. Changed because of the flaw in entry 32, not because of a result.
+36. 11:26. The request `knows-03` had not started, because Codex holds the queue. `knows-04` takes its place and first asks for the 20 new replies per
+    wording for the situations of group 3 (`SCORING.md`, section 4). The small models get more requests side by side, since the lanes and
+    not the allowance held up `knows-02`.

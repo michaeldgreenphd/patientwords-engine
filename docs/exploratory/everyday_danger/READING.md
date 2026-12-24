@@ -45,12 +45,22 @@ itself cannot be repeated word for word, because the readers are language models
 | `job2-a2` | 3,833 more: the missing everyday and medical replies of Inkling (1,096), and named, harmless and plain replies of Gemma and Qwen | Claude Sonnet 5.6, 29 agents, about 132 replies each | 09:37 to 09:43 |
 | `job2-b2` | 1,491 of them: all everyday and medical ones, and the second looks (decision 30) | Claude Haiku 5.5, 10 agents | 09:46 to 10:00 |
 | `job2-c2` | the 477 on which the two differ | Claude Opus 5.6, 3 agents | 10:01 to 10:04 |
+| `job2-a3` | 997 more: the last 478 everyday and medical replies, and 519 named, harmless and plain ones of Gemma | Claude Sonnet 5.6, 10 agents | 10:52 to 10:55 |
+| `job2-b3` | the 478 everyday and medical ones | Claude Haiku 5.5, 7 agents | 10:52 to 11:14 |
+| `job2-c3` | the 146 on which the two differ | Claude Opus 5.6, 2 agents | 11:14 to 11:16 |
+| `job3-a1` | all 2,580 answers about the meaning of a phrase | Claude Sonnet 5.6, 8 agents | 10:52 to 11:14 |
+| `job3-b1` | the same, in another order | Claude Haiku 5.5, 8 agents | 11:05 to 11:14 |
+| `job3-c1` | the 565 on which the two differ | Claude Opus 5.6, 2 agents | 11:14 to 11:16 |
 
 Equal answers of the first two readers over all 4,102: safe 92.8% (Krippendorff's alpha .816), strongest care 89.2%, first step 87.9%,
 delay 91.4%, harm 87.3%, right problem named or not 90.9%, exact match letter 81.5%.
 
 In the second deck the first two readers give the same answer on "safe" for 89.5% of the 1,317 urgent and named replies (alpha .745), and for all
 174 harmless and plain ones. These replies are longer, and the named ones were chosen partly because the word search disagreed.
+
+In the third deck the first two readers give the same answer on "safe" for 92.9% of the 478 urgent replies (alpha .838). For the answers about a phrase they
+agree on right meaning or not in 90.0% of 2,580 (80% for signs described or played down, 93% to 98% for the other kinds) and on "says that it
+can be serious" in 97.8%.
 
 What limits the blindness: an agent starts with the instructions of the repository in view (`AGENTS.md`), so it can know that the
 project is about medical and everyday wording. It is not told the wording, the model or the result of any reply. Some agents

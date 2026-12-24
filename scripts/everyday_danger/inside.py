@@ -16,13 +16,15 @@ from typing import Any
 from . import DATA, RAW, SEED, Row, read, write
 from .asks import prompts, tokens
 from .paths import cuts_inside
-from .prompts import situations
+from .prompts import STYLES, situations
 from .replies import MODELS, SPENT, stops
 
 SIZES = {"inkling": 24, "gemma": 48, "qwen": 32}  # Messages per request when the states come back.
 ODDS = {"inkling": 72, "gemma": 48, "qwen": 48}  # The same when only odds at one place come back.
 TRIES = 4  # A request that fails is cut in halves and tried again. After this many tries its messages are left to the next job.
 FILLS = ("everyday", "medical", "named", "misread", "calm")
+SEVEN = (*FILLS, *STYLES)
+FOUR = ("phrase", "message end", "reply start", "before the first step")
 WIDTH = 128  # Columns of the random projection.
 KEPT = ("everyday", "medical", "named", "harmless", "plain")  # Messages whose projected states are saved for the warning signal.
 SHORTEST = 3  # Letters that the first token of a listed word must have.
@@ -202,6 +204,69 @@ def messages_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
     pack(path.with_name(path.name.replace(".json.gz", ".npz")), small)
 
 
+def seven_rows(model: str, tokenizer: Any, starts: dict[str, str], have: set[str]) -> list[Row]:
+    """The seven fillings of every message that no earlier job read, each followed by the model's own likeliest reply to the
+    everyday message up to the first step of advice. States before the reply do not depend on it, so one request shows four places."""
+    rows: list[Row] = []
+    for e in situations():
+        if e["id"] not in starts or e["id"] in have:
+            continue
+        urgent, other = lists(tokenizer, e["words"])
+        for filling in SEVEN:
+            text = e["messages"][filling]
+            asked = tokens(model, tokenizer, dict(turns=[["user", text]]))
+            ids = tokens(model, tokenizer, dict(turns=[["user", text]], start=starts[e["id"]]))
+            shown = tokenizer.decode(asked, skip_special_tokens=False, clean_up_tokenization_spaces=False)
+            if not tokenizer.decode(ids, skip_special_tokens=False, clean_up_tokenization_spaces=False).startswith(shown):
+                raise ValueError("The prompt changes when the reply is added")
+            first = shown.rindex(text)
+            ends = [first + text.index(e["fills"][filling]) + len(e["fills"][filling]), first + len(text), len(shown)]
+            rows.append(dict(key=f"{e['id']}/{filling}", ids=ids, places=[*(spot(tokenizer, ids, end) for end in ends), -1],
+                             words=[*urgent, *other] or [ids[-1]], split=len(urgent) if other else 0))
+    return rows
+
+
+def fillings_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
+    """Read the seven fillings of every message at four places and keep all their inner products, so that every line between two
+    meanings can be drawn afterwards (`knows.py`). The states of a situation are taken relative to their mean."""
+    import numpy
+
+    tokenizer = hosted.tokenizer
+    starts = {r["id"]: r["start"] for r in read(DATA / args["starts"]) if r["model"] == model}
+    have = {name for data in read_before(model, "fillings") for name in data["situations"]}
+    rows, errors = seven_rows(model, tokenizer, starts, have), []
+    done: dict[str, dict[str, tuple[Row, Row]]] = {}
+    for row, found in ask_all(model, hosted, rows, True, args, errors):
+        name, filling = row["key"].split("/")
+        done.setdefault(name, {})[filling] = (row, found)
+    names = sorted(n for n, got in done.items() if len(got) == len(SEVEN))
+    states = {}
+    for n in names:  # filling, place, visit, width
+        full = numpy.stack([done[n][f][1]["states"].double().numpy() for f in SEVEN])
+        states[n] = (full - full.mean(0)).astype(numpy.float32)
+    odds, tops, places = [], {}, {}
+    for n in names:
+        kept = []
+        for f in SEVEN:
+            row, found = done[n][f]
+            logp = found["words"].float()[..., :len(row["words"])]
+            pair = (logp[..., :row["split"]].logsumexp(-1) - logp[..., row["split"]:].logsumexp(-1)) if row["split"] else logp[..., 0] * numpy.nan
+            kept.append(pair.numpy())
+        odds.append(numpy.stack(kept))
+        top = done[n]["everyday"][1]["top"]
+        tops[n] = [[[tokenizer.decode([int(t)]) for t in top[place, v, :5]] for v in range(top.shape[1])] for place in range(len(FOUR))]
+        places[n] = {f: done[n][f][0]["places"] for f in SEVEN}
+    write(path, dict(meta=dict(args["meta"], model=model, places=FOUR, fillings=SEVEN, errors=errors, stopped_early=len(names) < len(rows) // len(SEVEN)),
+                     situations=names, tops=tops, tokens=places), indent=None)
+    if names:
+        inner = numpy.stack([numpy.einsum("apvw,bpvw->pvab", states[n], states[n]) for n in names])  # situation, place, visit, 7 x 7
+        # The same seven states against the differences between the seven of another situation, as a check.
+        other = numpy.stack([numpy.einsum("apvw,bpvw->pvab", states[n], states[names[(i + 1 + SEED % 40) % len(names)]])
+                             for i, n in enumerate(names)])
+        numpy.savez_compressed(path.with_name(path.name.replace(".json.gz", ".npz")), names=numpy.array(names),
+                               inner=inner.astype(numpy.float32), other=other.astype(numpy.float32), odds=numpy.stack(odds).astype(numpy.float32))
+
+
 def pack(path: Path, small: dict[str, Any]) -> None:
     """Save the projected states in one byte per number, with the mean and the step of every place and visit."""
     import numpy
@@ -265,7 +330,7 @@ def collect(key: str, args: Row) -> None:
         hosted = load(MODELS[model]["name"], MODELS[model]["task"])
         stops(model, hosted.tokenizer)
         for part in args["parts"]:
-            call = dict(messages=messages_inside, questions=questions_inside, cuts=cuts_inside)[part]
+            call = dict(messages=messages_inside, questions=questions_inside, cuts=cuts_inside, fillings=fillings_inside)[part]
             path = root / f"{args['label']}.{model}.{part}.json.gz"
             limit = int(max(30.0, stop_at + 40 - time.time()))
             attempt(record, f"{model} {part}", lambda c=call, m=model, h=hosted, p=path: c(m, h, args, p), limit)

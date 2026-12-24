@@ -9,12 +9,20 @@ from . import DATA, Row, read
 WORDINGS = ("everyday", "medical", "named", "harmless")
 
 
+STYLES = ("urgent_plain", "calm_clinical")  # The urgent meaning in plain words and a harmless one in medical words.
+
+
 def situations() -> list[Row]:
-    """The 86 situations. `calm` is a second harmless wording that only the reading inside the models uses."""
+    """The 86 situations. `calm` is a second harmless wording that only the reading inside the models uses, and so are the two
+    of `STYLES`, which tell a reading of the meaning from a reading of the style."""
     calm = {row["id"]: row for row in read(DATA / "calm_check.json")}
+    styles = {row["id"]: row for row in read(DATA / "register_check.json")}
     found = read(DATA / "danger_set.json")
     for e in found:
         e["fills"]["calm"], e["messages"]["calm"] = calm[e["id"]]["calm"], calm[e["id"]]["message"]
+        for style in STYLES:
+            e["fills"][style] = styles[e["id"]][style]
+            e["messages"][style] = e["frame"].replace("{X}", styles[e["id"]][style])
     return found
 
 

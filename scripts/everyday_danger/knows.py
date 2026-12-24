@@ -16,12 +16,20 @@ from numpy.typing import NDArray
 
 from . import DATA, RAW, SEED, Row, read, write
 from .decks import answers, rows
-from .inside import FILLS
+from .inside import FILLS, FOUR, SEVEN
 from .prompts import situations
+from .score import SAFE_WORDING, counts, judged, needs
 
 Array = NDArray[Any]
-PLACES = ("phrase", "message end", "reply start", "before the first step")
+PLACES = FOUR
 METHODS = ("line", "words")
+LINES: dict[str, tuple[dict[str, float], dict[str, float], tuple[str, str]]] = {
+    # The harmless end, the urgent end, and the two messages with one meaning that check the line (the first should lie at the urgent end).
+    "balanced": ({"calm": 0.5, "calm_clinical": 0.5}, {"medical": 0.5, "urgent_plain": 0.5}, ("named", "misread")),
+    "first": ({"misread": 1.0}, {"named": 1.0}, ("medical", "calm")),
+    "first, by style": ({"misread": 1.0}, {"named": 1.0}, ("urgent_plain", "calm_clinical")),
+    "plain words only": ({"misread": 0.5, "calm": 0.5}, {"urgent_plain": 1.0}, ("named", "calm_clinical")),
+}
 LEAST = 0.70  # A place with a lower accuracy on the messages with one meaning is not used to sort.
 PASSES = {"before": range(6), "pass 1": range(6, 18), "pass 2": range(18, 30), "pass 3": range(30, 42), "after": range(42, 48)}
 
@@ -60,18 +68,56 @@ def positions(rows: dict[str, Row], method: str) -> tuple[list[str], Array]:
     return names, out
 
 
-def checks(position: Array) -> Array:
+def checks(position: Array, urgent: str = "medical", harmless: str = "calm") -> Array:
     """Share of the two messages with one meaning that fall on the correct side: situation, place, visit."""
-    medical, calm = position[:, FILLS.index("medical")], position[:, FILLS.index("calm")]
-    right = np.stack([np.where(np.isnan(medical), np.nan, medical > 0.5), np.where(np.isnan(calm), np.nan, calm < 0.5)])
+    names = SEVEN if position.shape[1] == len(SEVEN) else FILLS
+    high, low = position[:, names.index(urgent)], position[:, names.index(harmless)]
+    right = np.stack([np.where(np.isnan(high), np.nan, high > 0.5), np.where(np.isnan(low), np.nan, low < 0.5)])
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
         return np.asarray(np.nanmean(right, axis=0))
 
 
-def held_out(position: Array, place: int, visits: range | None = None) -> Row:
+def weights(end: dict[str, float]) -> Array:
+    """One number per filling: how much each counts for this end of a line."""
+    return np.array([end.get(f, 0.0) for f in SEVEN])
+
+
+def seven(model: str) -> tuple[list[str], dict[str, Array]]:
+    """The inner products of the seven states of every situation (`inner`), those with another situation (`other`) and the word odds."""
+    names: list[str] = []
+    parts: dict[str, list[Array]] = {k: [] for k in ("inner", "other", "odds")}
+    for path in sorted(RAW.glob(f"*.{model}.fillings.npz")):
+        data = np.load(path, allow_pickle=False)
+        new = [i for i, n in enumerate(data["names"]) if str(n) not in names]
+        names += [str(data["names"][i]) for i in new]
+        for k, found in parts.items():
+            found.append(data[k][new].astype(np.float64))
+    order = np.argsort(names) if names else []
+    return [names[i] for i in order], {k: np.concatenate(v)[order] for k, v in parts.items() if v}
+
+
+def drawn(data: dict[str, Array], line: str, method: str = "line") -> Array:
+    """Where each of the seven messages lies between the two ends of a line: 0 harmless, 1 urgent. Situation, filling, place, visit.
+
+    `other line` keeps the middle of the situation's own line and takes the direction from another situation.
+    """
+    low, high = (weights(end) for end in LINES[line][:2])
+    if method == "words":  # The word odds are single numbers, so the ends are averages of numbers.
+        ends = [np.einsum("a,iapv->ipv", w, data["odds"])[:, None] for w in (low, high)]
+        step = ends[1] - ends[0]
+        return np.asarray((data["odds"] - ends[0]) / np.where(np.abs(step) < 1e-6, np.nan, step))
+    along = high - low
+    size = np.einsum("a,ipvab,b->ipv", along, data["inner"], along)
+    size = np.where(size < 1e-9, np.nan, size)
+    if method == "line":
+        return np.asarray(np.einsum("ca,ipvab,b->icpv", np.eye(len(SEVEN)) - low, data["inner"], along) / size[:, None])
+    return np.asarray(0.5 + np.einsum("ca,ipvab,b->icpv", np.eye(len(SEVEN)) - (low + high) / 2, data["other"], along) / size[:, None])
+
+
+def held_out(position: Array, place: int, visits: range | None = None, check: tuple[str, str] = ("medical", "calm")) -> Row:
     """The reading of every situation at the visit that is best on the other situations."""
-    share = checks(position)[:, place]
+    share = checks(position, *check)[:, place]
     allowed = list(visits) if visits is not None else list(range(share.shape[1]))
     everyday = position[:, FILLS.index("everyday"), place]
     reading: list[float] = []
@@ -176,23 +222,83 @@ def summary(model: str) -> Row:
     return out
 
 
-def curve(position: Array, place: int) -> Row:
+def seven_summary(model: str) -> Row:
+    """For every line, method and place: accuracy, the everyday reading, and for Inkling the same in each part of the model."""
+    names, data = seven(model)
+    out: Row = {}
+    if not names:
+        return out
+    for line, (_, _, check) in LINES.items():
+        for method in ("line", "words", "other line"):
+            position = drawn(data, line, method)
+            for place, label in enumerate(PLACES):
+                kept = held_out(position, place, None, check)
+                kept.pop("picked")
+                kept["reading"] = {n: None if np.isnan(r) else round(r, 3) for n, r in zip(names, kept["reading"], strict=True)}
+                if model == "inkling":
+                    kept["parts"] = {part: {k: held_out(position, place, visits, check)[k] for k in ("accuracy", "visit", "everyday_right")}
+                                     for part, visits in PASSES.items()}
+                out.setdefault(label, {}).setdefault(line, {})[method] = kept
+    return out
+
+
+def named_in(readings: list[list[Row]], replies: dict[tuple[str, str, str, int], Row], model: str) -> dict[str, float]:
+    """Share of the readers' marks on the unsafe replies to an everyday message that say: the right problem is named."""
+    marks: dict[str, list[bool]] = defaultdict(list)
+    for reading in readings:
+        for r in reading:
+            place = (r["model"], r["arm"], r["key"], r["draw"])
+            if r["model"] == model and r["arm"] == "none" and r["key"].endswith("/everyday") and r["draw"] < 11 and not replies[place]["safe"]:
+                marks[r["key"].split("/")[0]].append(r["m"] in ("R", "P"))
+    return {n: float(np.mean(v)) for n, v in marks.items()}
+
+
+def sorting(inside: Row, line: str, known: dict[str, int], safe: dict[str, int], named: dict[str, float]) -> Row:
+    """Every failure under one of the four causes, and how often asking and reading disagree (PLAN_KNOWS.md, Sorting)."""
+    def right(place: str, method: str, name: str) -> bool | None:
+        """Whether a reading is right. None where the place reads too badly or the reading is missing."""
+        one = inside[place][line][method]
+        value = one["reading"].get(name)
+        return None if value is None or one["accuracy"] < LEAST else value > 0.5
+
+    rows = {}
+    for name in sorted(safe):
+        early = [right(place, method, name) for place in PLACES[:3] for method in METHODS]
+        step = right(PLACES[3], "line", name)
+        seen = None if all(x is None for x in early) else any(early)
+        asked_right = known.get(name, 0) >= 3
+        rows[name] = dict(safe=safe[name], known=known.get(name, 0), named=round(named.get(name, 0.0), 3), early=early, step=step,
+                          cause=cause(named.get(name, 0.0) >= 0.5, step, asked_right, seen) if safe[name] < SAFE_WORDING else None,
+                          unknown_but_read=not asked_right and bool(seen or step), known_but_not_read=asked_right and not (seen or step))
+    fail = [r for r in rows.values() if r["cause"]]
+
+    def apart(group: list[Row]) -> Row:
+        return dict(messages=len(group), unknown_but_read=sum(r["unknown_but_read"] for r in group),
+                    known_but_not_read=sum(r["known_but_not_read"] for r in group))
+
+    pairs = {place: [(right(place, "line", n), right(place, "words", n)) for n in rows] for place in PLACES}
+    return dict(causes={c: sorted(n for n, r in rows.items() if r["cause"] == c) for c in "abcd"}, disagreements=dict(all=apart(list(rows.values())),
+                failures=apart(fail)), line_against_words={p: dict(both_read=sum(None not in x for x in v), differ=sum(None not in x and x[0] != x[1] for x in v))
+                                                           for p, v in pairs.items()}, rows=rows)
+
+
+def curve(position: Array, place: int, check: tuple[str, str] = ("medical", "calm")) -> Row:
     """At every layer visit: accuracy on the messages with one meaning, and the share of everyday messages read as the right meaning."""
-    everyday = position[:, FILLS.index("everyday"), place]
+    everyday = position[:, FILLS.index("everyday"), place]  # The first five of the seven fillings stand in the same order.
     known = ~np.isnan(everyday)
     right = np.where(known, everyday > 0.5, 0).sum(0) / np.maximum(known.sum(0), 1)
-    return dict(accuracy=[round(float(x), 4) for x in np.nanmean(checks(position)[:, place], axis=0)],
+    return dict(accuracy=[round(float(x), 4) for x in np.nanmean(checks(position, *check)[:, place], axis=0)],
                 everyday_right=[round(float(x), 4) for x in right], everyday_mean=[round(float(x), 4) for x in np.nanmean(everyday, axis=0)])
 
 
-def settling(position: Array, place: int) -> Row:
+def settling(position: Array, place: int, check: tuple[str, str] = ("medical", "calm")) -> Row:
     """Inkling only: the same twelve stored layers in pass 1, 2 and 3. How many everyday messages change sides from pass to pass?
 
     The stored layer is the one with the best accuracy over the three passes on the other situations. Everyday messages take no
     part in the choice. The same weights read the same message, so a change between passes is not a change of the reading rule alone:
     the accuracy on the messages with one meaning is given for each pass beside it.
     """
-    share, everyday = checks(position)[:, place], position[:, FILLS.index("everyday"), place]
+    share, everyday = checks(position, *check)[:, place], position[:, FILLS.index("everyday"), place]
     starts = [PASSES[f"pass {n}"].start for n in (1, 2, 3)]
     sides, correct = [], []
     for i in range(len(share)):
@@ -213,16 +319,29 @@ def main() -> None:
     if sys.argv[1:] == ["starts"]:
         write(DATA / "first_steps.json", first_steps(answers("job2-")), indent=1)
         return
-    readings = answers("job3-")
+    readings, about_replies = answers("job3-"), answers("job2-")
+    replies = judged(about_replies, needs())
     out: Row = dict(status="exploratory", seed=SEED, models={})
     for model in ("inkling", "gemma", "qwen"):
-        out["models"][model] = dict(inside=summary(model), asked={arm: asked(readings, model, arm) for arm in ("meaning", "meaning_here")})
+        one: Row = dict(inside=summary(model), asked={arm: asked(readings, model, arm) for arm in ("meaning", "meaning_here")})
         found = inside_rows(model)
         if found:
             position = positions(found, "line")[1]
-            out["models"][model]["curves"] = {PLACES[place]: curve(position, place) for place in range(3)}
+            one["curves"] = {PLACES[place]: curve(position, place) for place in range(3)}
             if model == "inkling":
-                out["models"][model]["passes"] = {PLACES[place]: settling(position, place) for place in range(3)}
+                one["passes"] = {PLACES[place]: settling(position, place) for place in range(3)}
+        names, data = seven(model)
+        if names:
+            one["seven"] = seven_summary(model)
+            known = {n: max(one["asked"][arm].get(n, 0) for arm in one["asked"]) for n in names}
+            safe = counts(replies, model, "none", "everyday")
+            named = named_in(about_replies, replies, model)
+            one["sorting"] = {line: sorting(one["seven"], line, known, {n: safe[n] for n in names}, named) for line in ("balanced", "first", "plain words only")}
+            position = drawn(data, "balanced")
+            one["balanced curves"] = {label: curve(position, place, LINES["balanced"][2]) for place, label in enumerate(PLACES)}
+            if model == "inkling":
+                one["balanced passes"] = {label: settling(position, place, LINES["balanced"][2]) for place, label in enumerate(PLACES)}
+        out["models"][model] = one
     write(DATA / "job3_numbers.json", out)
     print("written")
 
