@@ -87,6 +87,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 06:19. Added the offline reproduction command and required a completed check-only request before writing the final outputs. It checks source metadata as well as all 2,151 input texts, earlier request hashes, second pairing and both shuffles. The challenge panel still needs its results. 93 tests passed, one optional skip.
 - 06:22. Prepared separate checks for token count, external frequency, different uses of the same word, sentence endings, ordinary top-token agreement and matched Gemma weights. Tested the calculations on artificial cases, including overlap, missingness and blank leading pieces. Final challenges follow the two independent critiques. 97 tests passed, one optional skip.
 - 06:23. Before the carrier run started, fixed [boundary identities](BOUNDARY.md) from the pinned implementation. Compare both exit states at layer 17 with the receiving bank and test each entry alone. Require no first-token effect from a layer-23 phrase edit. If 17 is absent from calibration’s selected layers, retain it for diagnosis only.
+- 06:25. Boundary software check passed on all 32 output logits of a tiny local model with random parameters. Sends 1, 2 and 1+2 match reads 2, 3 and 2+3 for the four deterministic arms. Both closing-layer predictions passed. The study will check the same comparisons on the saved Inkling outputs. 99 offline tests, the separate optional test, Ruff and actionlint passed.
 
 ## Runner accounting
 
@@ -94,4 +95,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Implement and rehearse the boundary comparisons. Check the upstream and shared jobs.
+Verify the current shared-job status and the ordinary and hosted checkpoints.

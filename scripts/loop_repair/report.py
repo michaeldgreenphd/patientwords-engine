@@ -7,8 +7,8 @@ from pathlib import Path
 
 from . import DATA, REQUEST, Row, encode, read
 from . import artifacts, bank, extension, hosted_swaps, ordinary, report_lens, report_screen, report_written
-from . import review_sets, scope, study, validation
-from .choose import calibration, layers
+from . import boundary, review_sets, scope, study, validation
+from .choose import calibration, layers, with_boundary
 from .clinical import sweep_plan
 from .replies import EXTRA
 from .report_tables import facts, grid, identify, series_rows
@@ -72,14 +72,16 @@ def eligibility(groups: Row) -> Stage:
 
 
 def inside(cases: Row, groups: Row, grades: Row, screened: Row) -> tuple[Stage, Row]:
-    chosen = layers(calibration())
+    chosen = with_boundary(calibration())
     if plan_path("internal_plan").read_bytes() != encode(sweep_plan(cases, chosen)):
         raise ValueError("Unexpected copy plan")
     meta, rows = grid("internal_plan", screened)
+    timing, matched = boundary.analyze(rows)
     winner = report_lens.strongest(groups["qualifying"], grades, groups["anchors"][0])
     full, short, figure = report_lens.analyze(cases, winner, not groups["qualifying"])
     series = list(series_rows(full["series"]))
-    summary = dict(layers=chosen, comparisons=meta, lenses=dict(series=len(short),
+    summary = dict(layers=chosen, ranked_layers=layers(calibration()), boundary=timing,
+                   comparisons=meta, lenses=dict(series=len(short),
                    coincident_reads=full["incidental_checks"], intervals=figure["boundaries"],
                    meaning_order=["intended", "alternative"], roles="raw or questions, phrase or last",
                    first="First of two consecutive displays or leads. Ties have no winner.",
@@ -87,7 +89,7 @@ def inside(cases: Row, groups: Row, grades: Row, screened: Row) -> tuple[Stage, 
                            "on one list and 0.0001 absolute display error per item."),
                    cases={k: dict(terms=v["terms"], lexicon=v["lexicon"], meanings=v["meanings"],
                                   intended_name=v["name"], rule=v["rule"]) for k, v in cases.items()})
-    return (summary, identify("copy", rows) + identify("lens", series)), figure
+    return (summary, identify("copy", rows) + identify("boundary", matched) + identify("lens", series)), figure
 
 
 def choices(groups: Row, ranked: Row) -> tuple[dict[str, list[str]], set[str]]:
@@ -106,17 +108,19 @@ def writing(cases: Row, groups: Row, ordinary_data: Row) -> Stage:
     positions = calibration()
     initial, a = facts("fact_plan")
     additional, b = facts("carriers")
+    timing, matched = boundary.analyze(a + b)
     cold = ordinary_data["swaps"]
     checks = [dict(fact=f, setting=s, selected=s == cold["chosen"], **r)
               for s, panel in cold["settings"].items() for f, r in panel["details"].items()]
     swaps, changes = hosted_swaps.table()
     focuses, certified = choices(groups, ranked)
     trial, records = report_written.analyze(cases, review_sets.history(), focuses, certified)
-    summary = dict(calibration=dict(locked=positions, active=initial, carriers=additional,
+    summary = dict(calibration=dict(locked=positions, active=initial, carriers=additional, boundary=timing,
                                     hosted={k: v["hits"] for k, v in cold["settings"].items()}),
                    ranking=ranked, hosted_comparison=swaps, written=trial)
     rows = (identify("written", records) + identify("ordinary_active", a) + identify("ordinary_carriers", b)
-            + identify("ordinary_hosted", checks) + identify("archival_swap", changes))
+            + identify("ordinary_boundary", matched) + identify("ordinary_hosted", checks)
+            + identify("archival_swap", changes))
     return summary, rows
 
 

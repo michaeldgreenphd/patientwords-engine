@@ -2,7 +2,7 @@
 
 import pytest
 
-from .choose import ARMS, candidates, costs, layers
+from .choose import ARMS, candidates, costs, layers, with_boundary
 
 
 def test_count_vectors_by_architecture() -> None:
@@ -16,6 +16,7 @@ def test_strict_comparison_and_size() -> None:
     a, b, c = ("active.8.3.phrase.forward", "both.11.23.phrase.forward", "bank.6.3.phrase.forward")
     selected = {k: {"phrase": dict(setting=k, calibrated=k != c, layer=int(k.split(".")[1]))} for k in (a, b, c)}
     assert layers(selected) == [8, 11]
+    assert with_boundary(selected) == [8, 11, 17]
 
     def row(setting: str, pair: str, helped: list[str]) -> dict:
         return dict(pair=pair, setting=setting, direction="forward", position="phrase", endpoint="listed",
@@ -25,6 +26,8 @@ def test_strict_comparison_and_size() -> None:
     example = [row(s, p, ["donor"] if p == "x" or s != a else []) for s in (a, b, c) for p in ("x", "y")]
     test = candidates(example, ["x", "y"], [], selected)
     assert test["tested"] == [a] and test["primary_advanced"]
+    diagnostic = [row("active.17.1.phrase.forward", p, ["donor"]) for p in ("x", "y")]
+    assert candidates(example + diagnostic, ["x", "y"], [], selected) == test
     example[0]["arms"]["different"]["switch"] = True
     test = candidates(example, ["x", "y"], [], selected)
     assert test["tested"] == [b, a] and test["primary_advanced"]

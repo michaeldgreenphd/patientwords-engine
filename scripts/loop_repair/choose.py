@@ -29,6 +29,11 @@ def layers(chosen: Row) -> list[int]:
     return sorted({r["layer"] for sites in chosen.values() for r in sites.values() if r["layer"] in eligible})
 
 
+def with_boundary(chosen: Row) -> list[int]:
+    """A possible extra exit layer is diagnostic only."""
+    return sorted({*layers(chosen), 17})
+
+
 def counts(setting: str, data: list[Row], certified: set[str]) -> Row:
     tally = {a: sum(row["arms"][a]["switch"] is True for row in data) for a in ARMS}
     changed = [r for r in data if r["med"]["category"] == "care"
@@ -53,9 +58,10 @@ def candidates(rows: Iterable[Row], qualifying: list[str], fallback: list[str], 
     certified = {sites["phrase"]["setting"] for sites in chosen.values() if sites["phrase"]["calibrated"]}
     cases = set(qualifying or fallback)
     by_site: dict[str, list[Row]] = defaultdict(list)
+    allowed = set(layers(chosen)) | set(read(RULES)["flanks"]) | {6}
     for r in rows:
         if (r["pair"] in cases and r["endpoint"] == "listed" and r["position"] == "phrase"
-                and r["direction"] == "forward"):
+                and r["direction"] == "forward" and int(r["setting"].split(".")[1]) in allowed):
             by_site[r["setting"]].append(r)
     if not cases or not by_site or not certified <= set(by_site):
         raise ValueError("Expected complete forward phrase grid")

@@ -7,7 +7,7 @@ import argparse
 from . import DATA, Row, digest, encode, read
 from .bank import SIDES, code, unpack
 from .benign import examples, group
-from .choose import calibration, candidates, layers
+from .choose import calibration, candidates, with_boundary
 from .clinical import anchors, scenario, sweep_plan
 from .collect import preserve
 from .effects import comparisons
@@ -140,7 +140,7 @@ def panel() -> Row:
 def internal() -> None:
     data = panel()
     chosen = calibration()
-    layout = sweep_plan(data["cases"], layers(chosen))
+    layout = sweep_plan(data["cases"], with_boundary(chosen))
     preserve(PANEL, encode(data))
     preserve(plan_path("internal_plan"), encode(layout))
     print(len(data["cases"]), "case frames at physical layers", layout["layers"], len(layout["groups"]), "batches")

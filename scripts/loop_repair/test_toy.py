@@ -88,3 +88,20 @@ def test_tiny_random_local_interleaver(monkeypatch) -> None:
                         _, setting, arm = layout["labels"][i]
                         flags = check(setting, arm, series)
                         assert flags["phrase_unchanged_check"] and flags["last_unchanged_check"]
+
+        def prefill(settings: list[str]) -> torch.Tensor:
+            layout = design(inputs, [("x", s) for s in settings], track=True)
+            layout["permutation"] = [i for i in layout["permutation"] if i < 32]
+            return trace(model, layout, list(range(32)), limit=1)[2]
+
+        # A change to the two previous states at the boundary must be equivalent
+        # to an identical change on entry. Compare all output logits on the fixture.
+        suffixes = ["phrase.forward", "last.reverse", "last.forward"]
+        receives, sends = ["2", "3", "23"], ["1", "2", "12"]
+        reads = prefill([f"bank.6.{n}.{s}" for n, s in zip(receives, suffixes, strict=True)])
+        writes = prefill([f"both.17.{n}.{s}" for n, s in zip(sends, suffixes, strict=True)])
+        idx = [i for i in range(4, len(reads)) if (i-4) % 5 != 4]
+        torch.testing.assert_close(reads[idx], writes[idx], rtol=1e-5, atol=1e-5)
+        closing = prefill(["both.23.0.last.forward", "both.23.0.phrase.forward"])
+        torch.testing.assert_close(closing[4:8], closing[:4])
+        torch.testing.assert_close(closing[9:], closing[[1]*5])
