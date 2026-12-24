@@ -73,3 +73,20 @@ def test_interrupted_groups_are_permanently_excluded_from_ndif(monkeypatch) -> N
     monkeypatch.setattr(replies, "verify", lambda plan, keys: None)
     with pytest.raises(ValueError, match="Unpinned"):
         replies.advice(None, {}, lambda: None)
+
+
+def test_serial_cohorts_preserve_each_request_and_finish_partial_groups_first() -> None:
+    from .replies import HOSTED_ADVICE, cohorts, serial
+
+    reserved = set(read(HOSTED_ADVICE)["items"])
+    groups = [[k for k in g if k not in reserved] for g in cohorts(64)]
+    a, b, c = groups[1:4]
+    assert [len(g) for g in (a, b, c)] == [576, 660, 704]
+    for left, right in [(a, b), (a[64*3:], b), (b[42*2:], c)]:
+        first = batches(left, 64)
+        second = batches(right, 64)
+        assert serial(left+right, 64) == first+second
+        assert all(len(g) <= 64 for g in first+second)
+    for wrong in (a+b+c, b+a, [*a, *a], [min(a)+"?"]):
+        with pytest.raises(ValueError):
+            serial(wrong, 64)

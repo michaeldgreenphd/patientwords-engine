@@ -134,6 +134,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 09:42. [Ordinary carrier calibration 51553349767](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51553349767) saved 30 more complete groups, one after a recorded timeout, then stopped on a network interruption. 105/117. All 1,656 self and all 8,280 timing checks passed. No refusal.
 - 09:42. the next 12 unmeasured ordinary calibration batches. Public and no shared job waiting at submission.
 - 09:43. [Remaining ordinary calibration 51558078401](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51558078401) passed the guard. The last twelve groups are pending behind active 51556997411. The 203-minute ledger includes all six incomplete carrier runs.
+- 09:43. Before the remaining serial replies, reduced the number of runner starts by allowing two consecutive cohorts on the same runner. Verified identical calls, bytes of the draw IDs, order and seeds even after an interruption. No overlap. 117 offline tests passed, one optional skip.
 
 ## Runner accounting
 
@@ -141,4 +142,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Check all measurements, the shared bank and exit predictions, and freeze the component choices before any health edit. Then start the remaining serial draws.
+Verify the last twelve ordinary groups after the shared slot opens. Then schedule the next two serial cohorts with up to 64 questions per call.

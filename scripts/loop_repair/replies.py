@@ -101,6 +101,18 @@ def held() -> Row:
     return dict(status="exploratory", interrupted=INTERRUPTED, items=items)
 
 
+def serial(keys: list[str], batch: int) -> list[list[str]]:
+    """Keep the original order and seeds when two consecutive cohorts share a runner."""
+    if not 1 <= batch <= 64:
+        raise ValueError("Expected a serial batch size")
+    wanted = set(keys)
+    active = [[k for k in g if k in wanted] for g in cohorts(batch)]
+    active = [g for g in active if g]
+    if len(active) not in (1, 2) or [k for g in active for k in g] != keys:
+        raise ValueError("Changed serial reply order")
+    return [chunk for g in active for chunk in batches(g, batch)]
+
+
 def prepare(count: int, batch: int) -> None:
     if not 1 <= batch <= 64:
         raise ValueError("Use only the original serial batch size or smaller")
@@ -109,10 +121,12 @@ def prepare(count: int, batch: int) -> None:
     if read(HOSTED_ADVICE) != held():
         raise ValueError("Changed draw assignments")
     needed = set(outstanding("advice", [key for group in groups for key in group])) - read(HOSTED_ADVICE)["items"].keys()
-    # Finish any interrupted cohort before starting another.
-    current = next((g for g in groups if needed.intersection(g)), [])
-    keys = [k for k in current if k in needed][:count]
+    # Finish any interrupted cohort before starting another. At most one more
+    # cohort can follow, using its original batches and serial client.
+    current = [g for g in groups if needed.intersection(g)][:2]
+    keys = [k for g in current for k in g if k in needed][:count]
     verify(plan, keys)
+    serial(keys, batch)
     schedule("advice", keys, batch_size=batch, selection=digest(SLATE), restricted=digest(EXTRA))
 
 
@@ -130,7 +144,7 @@ def advice(model: Any, out: Row, save: Callable) -> None:
     prompts = {k: pieces(model.tokenizer, chat(plan["questions"][k])) for k in {s.split("/")[0] for s in keys}}
     out.update(phase="advice", prompts=prompts)
     save()
-    groups = batches(keys, work["batch_size"])
+    groups = serial(keys, work["batch_size"])
     for chunk in groups:
         start = time.monotonic()
         sample = bool(draw(chunk[0]))
