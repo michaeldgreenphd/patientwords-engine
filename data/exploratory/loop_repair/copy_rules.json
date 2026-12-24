@@ -1,0 +1,17 @@
+{
+  "status": "exploratory",
+  "layers": [8, 11, 14, 17],
+  "flanks": [5, 23],
+  "subsets": ["1", "2", "3", "12", "13", "23", "123"],
+  "positions": ["phrase", "last"],
+  "directions": ["forward", "reverse"],
+  "arms": ["donor", "self", "unrelated", "different", "random"],
+  "fact_controls": [[" Monday", " Canada"], [" clock", " cat"]],
+  "criterion": "Switch from a different decoded answer to the wanted word on at least 6 of the 12 prompts with exact self-copy and at most one such switch for the random control. Choose the highest number of switches, then fewer passes, earlier physical layer, then phrase. Report the best phrase and last site separately. If the top phrase fails, there is no calibrated phrase repair.",
+  "carrier": "The active output and accumulated blocks are edited at layer exit. The layer-specific message is edited at entry. The bank as a whole is edited once just before its first read, for all 12 recipient layers. No middle edit overwrites the input shared at layer 6.",
+  "random": "One seeded permutation of the coordinates of the corresponding true donor minus treated state at each site. Use the same permutation within each trace. Norms are checked after rounding to the destination dtype.",
+  "seed": 20261224,
+  "answer_length": 8,
+  "extension": {"key": "call", "positive": " ambulance", "negative": " police", "suffix": " "},
+  "width": 2304
+}
