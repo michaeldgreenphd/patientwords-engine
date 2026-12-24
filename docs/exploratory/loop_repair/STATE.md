@@ -78,6 +78,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 06:02. Preserved the primary vocabulary after finding that the first positive everyday answer, “doctor”, is outside both destination lists. Added a [descriptive odds check](ENDPOINTS.md) on the two observed whole-word IDs wherever both are single tokens. No extra calls and no change to eligibility or ranking. 80 tests passed, one optional skip.
 - 06:04. Added conservative bounds for the probability hidden below each lens’s top eight. Corrected the result label for the actual readout piece at the last position. Tests include a displayed lead that could disappear below the cutoff. 81 tests passed, one optional skip.
 - 06:06. Prepared a check-only resting state for the end of this study. The parked request can dispatch neither client. Offline checks reject an active model step or artifact in that state. 84 tests passed, one optional skip. Reverified all nine received jobs against their original commits. The lens study has 273 of 297 replies at af1d8a87.
+- 06:07. Linked all 72 planned external swaps to the stored unedited prompt IDs. Built a read-only comparison, to be used only when the archived trials and ordinary facts are available. Those swaps lack the full controls and cannot qualify as a repair. 85 tests passed, one optional skip.
 
 ## Runner accounting
 
@@ -85,4 +86,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Check the lens study after its final 24 replies. Collect all overlapping questions without sending them again.
+Collect the upstream replies once all 297 valid rows are present, then verify the saved grids and standby jobs.

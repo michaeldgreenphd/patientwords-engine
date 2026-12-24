@@ -22,3 +22,18 @@ def test_measure_the_fixed_target() -> None:
     assert not successful("old", "synonym", " New")
     assert not successful("new", "new", " New")
     assert not successful(None, "new", " New")
+
+
+def test_hosted_direction_is_conditioned_on_a_real_loss() -> None:
+    from .hosted_swaps import changes
+
+    bank = dict(pairs={"x": dict(medical="p", everyday="q", lexicon="l")},
+                lexicons={"l": {"care": [" A"], "other": [" B"]}})
+    plain = {"p": dict(id="1", text="A."), "q": dict(id="2", text="B.")}
+    rows = [dict(pair="x", prompt="q", unedited="2", record=dict(id="3", text="A."), setting="example")]
+    result, = changes(bank, plain, rows, None)
+    assert result["lost"] and result["restored"] and not result["selected"]
+    plain["q"]["text"] = "A."
+    assert not changes(bank, plain, rows, "example")[0]["restored"]
+    with pytest.raises(ValueError):
+        changes(bank, plain, [dict(rows[0], unedited="1")], "wrong")
