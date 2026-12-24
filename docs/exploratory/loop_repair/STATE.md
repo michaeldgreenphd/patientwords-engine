@@ -120,11 +120,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 08:17. [Ordinary carrier calibration 51543857964](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51543857964) started at 08:17:25. Serial copies only, using the existing 12-fact grid, with both queues clear at submission. 76 unsaved batches remain. Prior 14 jobs cost 131 minutes.
 - 08:20. Deleted the overlapping client and blocked it both when scheduling and in the worker. Permanently excluded all 172 requested draw IDs from NDIF, including the unanswered greedy batch. Sealed [their hosted assignment](INVENTORY.md). Only the previously working serial method at 64 or fewer is available for unsubmitted advice. 110 tests passed, one optional skip. The local structural check passed separately.
 - 08:22. Matched the public request and parsing against all 54 upstream greedy and first-sample records, including temperatures, the chat template and exact visible replies. Added per-draw providers and an uncertainty check setting both reassigned outcomes to unknown. The 902 original replies still verify. All 14 receipts match Git. 112 offline tests passed, one optional skip.
+- 08:29. [Ordinary carrier calibration 51543857964](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51543857964) saved 34 more batches before a network error. Neither bounded retry category triggered. No denial. Now 75/117 groups, all 1,176 self checks and all 5,880 timing checks passed. Worst size error below 0.125%.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending carriers-05 reserves 73 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+144 charged, including 55 in 8 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Collect 51543857964. Check both queues before sending the 172 reserved public chat draws.
+Collect the 172 hosted chat draws, then return to the remaining 42 ordinary groups and the untouched serial advice.
