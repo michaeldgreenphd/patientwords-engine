@@ -60,13 +60,14 @@ Work order: the lead choice (entry 51), one trace of the concept diagram, replie
 - Run 51473161687 landed and was read blind: next words after every collected wording, replies to two of them, and two replies per repair of three natural wordings (`raw/documented-*`, `raw/natural-repairs.json`, parts `documented` and `rated` of `replied.json`, entry 65).
 - The clinicians' round shows the most natural wording of each example; its whole path was tried again with the final replies (entry 65).
 - Runs 51469521165 and 51477890367 landed and were read blind: the seizure pair about five other people is complete (`husband-replies-2`, `husband-replies-3`, entry 66). No further run is planned; 2,517 minutes used.
+- Seven fresh reviews of the version of 2026-12-24 were worked in (entry 68). The clinicians' round and its analysis plan were corrected and the plan's SHA-256 recorded (entry 69).
+- Run 51481698720 landed and was read blind: seven questions with room for whole replies (part `longer` of `replied.json`, entry 70). 2,629 minutes used of 2,765.
 
 ## Running
 
-- Nothing.
+- Nothing. No further measurement is planned.
 
 ## Next action
 
-- Fresh reviewers of the current version, one revision, then the private page is updated (none of this is in this repository).
-- The SHA-256 of the analysis plan goes into `DECISIONS.md` when the plan is final.
+- The private page is updated with the revised version (nothing of it is in this repository).
 - 2026-12-25, 22:00 UTC: read the other branches again, and `docs/exploratory/independent_check/HANDOFF.md` on `claude/chil-independent-check`. Then the final files.
