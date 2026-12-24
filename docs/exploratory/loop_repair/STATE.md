@@ -139,6 +139,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 10:33. [Ordinary carrier calibration 51558078401](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51558078401) completed the last 12 groups. Locked the [calibration](../../../data/exploratory/loop_repair/carrier_calibration.json). Correct target switches at the phrase were 11/12 both at layer 8 passes 1+3, 11/12 blocks at 14 passes 2+3 and 10/12 both at 5. Each had zero control hits. Active alone 4/12, bank 2/12, retrieved message 0/12. Keep 8, 11, 14 plus diagnostic 17. All 1,848 additional self checks and 9,240 timing checks passed. Across separate batches the boundary matched 284/288 first IDs. Both closing predictions exact over 180 phrase comparisons and 48 complete copies.
 - 10:33. the next 1236 previously uncollected serial advice draws, up to 64 per batch. Both transferred batches excluded. Public and no shared job waiting at submission.
 - 10:34. [Serial advice 51566598884](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51566598884) started at 10:34:05 after both queues were clear. 1,236 previously unrequested draws in 20 serial calls on the original 64-question allocation. The first 18 jobs verify against Git, 212 minutes including 68 in unsuccessful runs.
+- 10:36. Verified [the ordinary results](CALIBRATION.md) against original donor outputs. In the two best in-loop phrase settings, 10 of the 11 target switches also had the exact target on the unedited donor. All three selected settings still clear six under this stricter check. All 2,520 self-copies exact. 119 tests passed, one optional skip.
 
 ## Runner accounting
 
@@ -146,4 +147,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Check the newly recorded replies and open the next blind round. Apply the remaining serial batches to unmeasured questions only.
+Verify serial job 51566598884, then send its visible replies for independent scoring.

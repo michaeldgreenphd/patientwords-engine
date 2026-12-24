@@ -114,7 +114,18 @@ def facts(name: str) -> tuple[Row, list[Row]]:
         r.update(wanted=observed["wanted"], hits=scores[r["setting"]]["hits"],
                  calibrated=scores[r["setting"]]["calibrated"], **{k + "_target_switch": v
                                                                   for k, v in observed["switches"].items()})
-    return dict(result, **meta), entries
+        r["source_on_target"] = r["base_medical_word"] == r["wanted"]
+    # A target can be correct even when the original source used a synonym
+    # or produced punctuation. This sensitivity does not affect selection.
+    diagnostics = {}
+    for setting in scores:
+        subset = [r for r in entries if r["setting"] == setting]
+        valid = [r for r in subset if r["gap"] is not None and r["gap"] > 0]
+        diagnostics[setting] = dict(source_on_target=sum(r["source_on_target"] for r in subset),
+                                    switches_with_target_source=sum(r["source_on_target"] and r["donor_target_switch"]
+                                                                    for r in subset), positive_gap=len(valid),
+                                    beats_all_on_positive=sum(r["beats_all"] is True for r in valid))
+    return dict(result, source_checks=diagnostics, **meta), entries
 
 
 def series_rows(records: list[Row]) -> Iterator[Row]:

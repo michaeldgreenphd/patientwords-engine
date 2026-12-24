@@ -39,6 +39,25 @@ def test_check_extension_and_reject_mixed_controls() -> None:
         summaries(first[1:])
 
 
+def test_donor_result_is_not_assumed_to_be_the_requested_fact() -> None:
+    from .boundary import analyze
+    from .choose import calibration, layers, with_boundary
+
+    checks, rows = facts("carriers")
+    selected = calibration()
+    assert layers(selected) == [8, 11, 14] and with_boundary(selected) == [8, 11, 14, 17]
+    assert sum(r["calibrated"] for r in checks["settings"]) == 27
+    for family in ("blocks", "both"):
+        chosen = selected[family]["phrase"]
+        assert chosen["calibrated"] and chosen["hits"] == 11
+        assert checks["source_checks"][chosen["setting"]] == dict(
+            source_on_target=10, switches_with_target_source=10, positive_gap=8, beats_all_on_positive=8)
+    summary, _ = analyze(facts("fact_plan")[1] + rows)
+    assert summary["same_group"] == 0 and summary["identical_first_id"] == 284
+    assert summary["output_checks"]["complete_at_end_logits"]["exact"] == 48
+    assert summary["output_checks"]["phrase_logits"]["exact"] == 180
+
+
 def test_series_keep_hidden_and_displayed_zero_apart() -> None:
     readings = [observed(i, list(range(8)), [0.0]*8, [{3}, {9}]) for i in range(48)]
     row, = series_rows([dict(points=readings)])
