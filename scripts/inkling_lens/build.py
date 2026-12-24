@@ -81,6 +81,12 @@ def next_words(bank: Bank) -> Row:
     return plan("next", items, keep="last")
 
 
+def controls(bank: Bank) -> Row:
+    """Mild medical terms, plain phrases and long duration: the paper's controls for the next word."""
+    rows = [p for p in bank.read("control_prompts.json")["prompts"] if p["kind"] != "original"]
+    return plan("controls", [prompt(p["id"], p["text"], ["LOGIT_LENS"]) for p in rows], keep="last")
+
+
 def features(bank: Bank) -> Row:
     items = [dict(id=f"{source}|{n}", body=dict(modelId=MODEL, source=source, customText=t)) for source in
              ("24-mlpin-matryoshka-32k", "35-residpost-matryoshka-32k", "36-mlpin-matryoshka-32k") for n, t in bank.core().items()]
@@ -115,7 +121,7 @@ def replies(bank: Bank) -> Row:
 def main(checkout: Path, parts: list[str]) -> None:
     bank = Bank(checkout)
     made = dict(core=lambda: core(bank), next=lambda: next_words(bank), features=lambda: features(bank), replies=lambda: replies(bank),
-                facts=lambda: facts(DATA / "calibration.json"), swaps=lambda: swaps(bank))
+                facts=lambda: facts(DATA / "calibration.json"), swaps=lambda: swaps(bank), controls=lambda: controls(bank))
     plans = [made[p]() for p in parts]
     (DATA / "run_request.json").write_text(json.dumps(dict(plans=plans), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for p in plans:
