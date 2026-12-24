@@ -14,11 +14,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:18. [Probe 51506885770](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51506885770) completed. Key present. Verified archive SHA via GitHub. All 48 bfloat16 active states, float32 logits, exact rerun and self-copy. Cross-copy at visit 27 changed max logit by 4.51387, total variation 0.09936, same top token. Server did not report a revision through this lookup. No access denials.
 - 04:21. Pinned the client's Hub lookup to the pre-recorded digest, corrected case matching for published deployments and added batched generation checks on the frozen facts. The off prefix matches Neuronpedia's neutral probe, including the final text header. Nine offline tests and actionlint pass.
 - 04:21. ordinary fact batch with two reply modes. Public and no waiting run at submission.
+- 04:24. [Ordinary batch 51508292840](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51508292840) complete. All 12 facts returned for unwrapped, greedy and sampled runs. Token round trips and alignment passed. 22 advertised deployments under main, resolving the Hub to 5703cc202c340ac1bfcaa761345d5fd4cfc1d21c. Server weights have no independent SHA in the response. No health prompts in these two checks.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending ordinary-batch reserves 19 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+9 used, including 4 for the ordinary checks. 1,491 left, at least 100 reserved for PR checks. No failed jobs. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Complete the source-to-prompt map and seal eligibility.
