@@ -24,12 +24,15 @@ REPLY = "<|message_model|><|content_text|>"
 THOUGHT = "<|message_model|><|content_thinking|>"
 
 
-def connect() -> Any:
-    """Give the key to the client in memory only. Returns None when the repository has no key."""
+def take_key() -> str:
+    """Take the key out of the environment, so that nothing started later can inherit it."""
     key = os.environ.pop("NDIF_API_KEY", "").strip()
     print("key", "present" if key else "absent", flush=True)
-    if not key:
-        return None
+    return key
+
+
+def connect(key: str) -> Any:
+    """Give the key to the client in memory only."""
     import nnsight
 
     nnsight.CONFIG.APP.REMOTE_LOGGING = False
@@ -183,9 +186,14 @@ def probe(nnsight: Any, args: Row, path: Path) -> None:
 
 def run(args: Row) -> None:
     """Entry point of the job."""
-    nnsight = connect()
+    key = take_key()
     path = Path(args["output"]) / f"{args['label']}.json"
-    if nnsight is None:
+    if not key:
         write(path, dict(meta=args["meta"], key="absent"))
         return
-    dict(probe=probe)[args["task"]](nnsight, args, path)
+    if args["task"] == "replies":
+        from .replies import collect
+
+        collect(key, args)
+    else:
+        dict(probe=probe)[args["task"]](connect(key), args, path)

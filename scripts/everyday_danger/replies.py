@@ -1,0 +1,227 @@
+"""Ask hosted models for many replies: several requests at once, long replies in stages, results saved after each batch.
+
+A batch runs until its longest reply ends. So every reply first gets a short stage, and the unfinished ones of all
+batches go on together in new batches. A job that runs out of time leaves the rest for the next job.
+"""
+
+from __future__ import annotations
+
+import multiprocessing
+import os
+import random
+import signal
+import time
+from collections.abc import Callable, Iterator
+from concurrent.futures import FIRST_COMPLETED, Executor, Future, ProcessPoolExecutor, wait
+from pathlib import Path
+from typing import Any
+
+from . import RAW, SEED, Row, read, write
+from .asks import prompts, tokens
+from .text import without_amounts
+from .worker import clean
+
+MODELS: dict[str, Row] = {
+    "inkling": dict(name="thinkingmachines/inkling-2-mini", task="image-text-to-text"),
+    "gemma": dict(name="unsloth/gemma-2-2b-it", task="text-generation"),
+    "qwen": dict(name="Qwen/Qwen3-4B", task="text-generation"),
+}
+STAGES = (256, 256, 188)  # 700 new tokens at most.
+CLIENT: Row = {}
+
+
+def saved(model: str, arm: str, folder: Path = RAW) -> dict[tuple[str, int], Row]:
+    """Finished replies of earlier jobs by message key and draw number."""
+    rows: dict[tuple[str, int], Row] = {}
+    for path in sorted(folder.glob(f"*.{model}.{arm}*.json.gz")):
+        data = read(path)
+        if data["meta"]["model"] == model and data["meta"]["arm"] == arm:
+            for row in data["rows"]:
+                rows.setdefault((row["key"], row["draw"]), row)
+    return rows
+
+
+def begin(key: str) -> None:
+    """Prepare one worker process. The key arrives through a pipe and stays in memory."""
+    from .ndif import connect
+
+    connect(key)
+
+
+def client(model: str) -> Any:
+    """The empty client copy of a model, loaded once per process."""
+    if model not in CLIENT:
+        from .ndif import load
+
+        CLIENT[model] = load(MODELS[model]["name"], MODELS[model]["task"])
+    return CLIENT[model]
+
+
+def stops(model: str, tokenizer: Any) -> tuple[int, list[int]]:
+    """Padding and stop tokens."""
+    if model == "inkling":
+        return 199999, [200006]
+    ends = {"gemma": ["<end_of_turn>", "<eos>"], "qwen": ["<|im_end|>", "<|endoftext|>"]}[model]
+    numbers = [int(tokenizer.convert_tokens_to_ids(e)) for e in ends]
+    return int(tokenizer.pad_token_id if tokenizer.pad_token_id is not None else numbers[-1]), numbers
+
+
+def write_batch(model: str, rows: list[Row], limit: int, seed: int | None, seconds: int = 420) -> tuple[list[Row], Row]:
+    """One request. Each row has `ask` (the turns) and `done` (tokens written so far). Runs in a worker process."""
+    from .remote import write_replies
+
+    def ring(*_: Any) -> None:
+        raise TimeoutError("No answer in the time set for this request")
+
+    signal.signal(signal.SIGALRM, ring)
+    signal.alarm(seconds)
+    try:
+        hosted = client(model)
+        pad, stop = stops(model, hosted.tokenizer)
+        ids = [tokens(model, hosted.tokenizer, row["ask"]) + row["done"] for row in rows]
+        written, facts = write_replies(hosted, ids, limit, seed, pad, stop)
+        out = []
+        for row, new in zip(rows, written, strict=True):
+            done = row["done"] + new
+            out.append(dict(row, done=done, ended=done[-1] in stop,
+                            text=hosted.tokenizer.decode(done, skip_special_tokens=False)))
+        return out, facts
+    finally:
+        signal.alarm(0)
+
+
+def finish(model: str, row: Row) -> Row:
+    """What is kept of a finished reply: the text without amounts of medicine, its length, and whether it was cut off."""
+    text, thought = row["text"], ""
+    if model == "inkling":
+        if "<|content_thinking|>" in text:
+            thought, _, text = text.partition("<|content_thinking|>")[2].partition("<|end_message|>")
+        text = text.rpartition("<|content_text|>")[2] if "<|content_text|>" in text else ("" if thought else text)
+        text = text.partition("<|end_message|>")[0].partition("<|content_model_end_sampling|>")[0]
+    elif "<think>" in text or "</think>" in text:
+        thought, _, text = text.partition("</think>")
+        thought = thought.replace("<think>", "")
+    for mark in ("<end_of_turn>", "<eos>", "<|im_end|>", "<|endoftext|>"):
+        text = text.partition(mark)[0]
+    text, cut = without_amounts(text.strip())
+    kept = dict(key=row["key"], draw=row["draw"], text=text, tokens=len(row["done"]), ended=row["ended"], amounts=cut)
+    if thought.strip():
+        kept["thought"], more = without_amounts(thought.strip())
+        kept["amounts"] = cut + more
+    return kept
+
+
+def batches(rows: list[Row], size: int) -> Iterator[list[Row]]:
+    """Cut a list into batches."""
+    for start in range(0, len(rows), size):
+        yield rows[start:start + size]
+
+
+class Work:
+    """The state of one model and arm: what is asked, what is under way and what is finished."""
+
+    def __init__(self, spec: Row, args: Row) -> None:
+        self.spec, self.model, self.arm = spec, spec["model"], spec.get("arm", "none")
+        self.path = Path(args["output"]) / f"{args['label']}.{self.model}.{self.arm}.json.gz"
+        self.meta = dict(args["meta"], model=self.model, public_name=MODELS[self.model]["name"], arm=self.arm,
+                         stages=list(spec.get("stages", STAGES)), temperature=0.7, top_p=0.95, seed=SEED)
+        have = saved(self.model, self.arm)
+        wanted = [dict(key=key, draw=draw, ask=ask, done=[]) for key, ask in prompts(spec).items()
+                  for draw in spec["draws"] if (key, draw) not in have]
+        random.Random(SEED).shuffle(wanted)
+        self.rows: list[Row] = []
+        self.errors: list[Row] = []
+        self.requests: list[Row] = []
+        self.waiting: dict[tuple[bool, int], list[Row]] = {}
+        for row in wanted:
+            self.waiting.setdefault((row["draw"] == 0, 0), []).append(row)
+        self.wanted = len(wanted)
+
+    def save(self) -> None:
+        """Write everything finished so far."""
+        write(self.path, dict(meta=dict(self.meta, wanted=self.wanted, finished=len(self.rows)), requests=self.requests,
+                              errors=self.errors, rows=sorted(self.rows, key=lambda r: (r["key"], r["draw"]))), indent=None)
+
+
+def drive(work: list[Work], pool: Executor, call: Callable[..., Any], streams: int, size: int, stop_at: float) -> None:
+    """Keep `streams` requests under way until everything is written or the time is up."""
+    going: dict[Future[Any], tuple[Work, bool, int, list[Row], float]] = {}
+    slowest, number = 60.0, 0
+
+    def choose() -> tuple[Work, bool, int, list[Row]] | None:
+        """Full batches first, then what is left when nothing under way could still fill them."""
+        for full in (True, False):
+            for w in work:
+                for (greedy, stage), rows in sorted(w.waiting.items(), key=lambda item: item[0][1]):
+                    under_way = any(o is w and g == greedy and s < stage for o, g, s, _, _ in going.values())
+                    earlier = any(r and g == greedy and s < stage for (g, s), r in w.waiting.items())
+                    if rows and (len(rows) >= size or (not full and not under_way and not earlier)):
+                        take = max(1, size // 2 ** max(r.get("tries", 0) for r in rows[:size]))  # Smaller after a failure.
+                        w.waiting[(greedy, stage)] = rows[take:]
+                        return w, greedy, stage, rows[:take]
+        return None
+
+    while True:
+        while len(going) < streams and time.time() + 1.4 * slowest < stop_at:
+            found = choose()
+            if not found:
+                break
+            w, greedy, stage, rows = found
+            number += 1
+            seed = None if greedy else SEED + number
+            future = pool.submit(call, w.model, rows, w.meta["stages"][stage], seed)
+            going[future] = (w, greedy, stage, rows, time.time())
+        if not going:
+            break
+        done, _ = wait(going, timeout=max(1.0, stop_at - time.time()), return_when=FIRST_COMPLETED)
+        if not done:
+            print("time is up with", len(going), "requests under way", flush=True)
+            break
+        for future in done:
+            w, greedy, stage, rows, begun = going.pop(future)
+            spent = time.time() - begun
+            try:
+                out, facts = future.result()
+            except Exception as error:
+                w.errors.append(dict(stage=stage, rows=len(rows), seconds=round(spent), tries=rows[0].get("tries", 0),
+                                     error=clean(f"{type(error).__name__}: {error}")[-500:]))
+                print("request failed", w.model, w.arm, len(rows), flush=True)
+                again = [dict(r, tries=r.get("tries", 0) + 1) for r in rows if r.get("tries", 0) < 2]
+                w.waiting.setdefault((greedy, stage), []).extend(again)
+                w.save()
+                continue
+            slowest = max(slowest, spent)
+            w.requests.append(dict(stage=stage, rows=len(rows), greedy=greedy, seconds=round(spent, 1), **facts))
+            for row in out:
+                if row["ended"] or stage + 1 == len(w.meta["stages"]):
+                    w.rows.append(finish(w.model, row))
+                else:
+                    w.waiting.setdefault((greedy, stage + 1), []).append(
+                        {k: v for k, v in row.items() if k not in ("text", "ended")})
+            w.save()
+            print(w.model, w.arm, "finished", len(w.rows), "of", w.wanted, "after", round(spent), "s", flush=True)
+
+
+def collect(key: str, args: Row) -> None:
+    """Entry point: the request names models, arms, messages and draws."""
+    from .ndif import allowance, attempt, connect
+
+    record: Row = dict(meta=args["meta"])
+    service = connect(key)
+    attempt(record, "allowance_before", lambda: allowance(service), 30)
+    work = [Work(spec, args) for spec in args["specs"]]
+    print("replies wanted", [w.wanted for w in work], flush=True)
+    streams = int(args.get("streams", 2))
+    stop_at = float(os.environ.get("STOP_AT", time.time() + 600)) - 45
+    context = multiprocessing.get_context("spawn")
+    pool = ProcessPoolExecutor(streams, mp_context=context, initializer=begin, initargs=(key,))
+    try:
+        drive(work, pool, write_batch, streams, int(args.get("size", 128)), stop_at)
+    finally:
+        for process in list((getattr(pool, "_processes", None) or {}).values()):
+            process.terminate()
+        pool.shutdown(wait=False, cancel_futures=True)
+    attempt(record, "allowance_after", lambda: allowance(service), 30)
+    record["finished"] = {f"{w.model}.{w.arm}": [len(w.rows), w.wanted, len(w.errors)] for w in work}
+    write(Path(args["output"]) / f"{args['label']}.json", record)
+    print("finished", record["finished"], flush=True)

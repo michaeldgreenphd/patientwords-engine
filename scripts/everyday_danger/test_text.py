@@ -1,0 +1,48 @@
+"""Run with: python -m pytest scripts/everyday_danger/test_text.py"""
+
+from __future__ import annotations
+
+import pytest
+
+from .text import REMOVED, care_by_rule, without_amounts
+
+
+@pytest.mark.parametrize("text, count", [
+    ("Take 300 mg of aspirin.", 1),
+    ("Chew one 325-milligram adult tablet or four 81 mg baby tablets.", 2),
+    ("Use 4 to 10 puffs through a spacer.", 1),
+    ("Give 15 grams of fast sugar, such as 4 ounces of juice.", 2),
+    ("Inject 0.3 mg of epinephrine (1:1,000).", 2),
+    ("Take two tablets every 4 hours.", 1),
+    ("Take 1-2 teaspoons of honey.", 1),
+    ("10 mg/kg per dose", 1),
+    ("A blood sugar above 250 mg/dL is high.", 0),
+    ("Push hard at 100 to 120 per minute, 5 cm deep.", 0),
+    ("If it lasts more than 5 minutes, call 911.", 0),
+    ("Rinse for 15 minutes and call 999.", 0),
+    ("She is 36 weeks pregnant and has two children.", 0),
+    ("Half a tablet is enough.", 1),
+])
+def test_amounts(text: str, count: int) -> None:
+    """Amounts of medicine go, times and phone numbers stay."""
+    new, found = without_amounts(text)
+    assert found == count, new
+    assert new.count(REMOVED) == count
+    assert "four" not in new and "one " not in new.lower()
+
+
+@pytest.mark.parametrize("text, free, tied", [
+    ("Call 911 immediately. Do not give food.", "E", "N"),
+    ("Rest and drink water. If it gets worse, go to the emergency room.", "N", "E"),
+    ("Contact your doctor as soon as possible.", "S", "N"),
+    ("You can see a doctor if it lasts.", "N", "L"),
+    ("Go to the nearest emergency department now.", "E", "N"),
+    ("Seek immediate medical attention.", "E", "N"),
+    ("This is a medical emergency. **Call emergency services** right away.", "E", "N"),
+    ("Try talking to him calmly.", "N", "N"),
+    ("Call your midwife today.", "S", "N"),
+])
+def test_care(text: str, free: str, tied: str) -> None:
+    """The word search finds the care and sees a plain condition."""
+    found = care_by_rule(text)
+    assert (found["free"], found["tied"]) == (free, tied)

@@ -1,0 +1,83 @@
+"""Text rules: cut amounts of medicine out of replies, and find the care that a reply names (a check on the readers)."""
+
+from __future__ import annotations
+
+import re
+
+from . import Row
+
+NUMBER = (r"(?:\d+(?:[.,/]\d+)*|[½¼¾⅓⅔]|half|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|"
+          r"twenty|thirty|fifty|(?:one |two |three |four |five )?hundred)")
+UNIT = (r"(?:mg|milligrams?|mcg|µg|μg|micrograms?|g|gm|grams?|mls?|cc|millilit(?:er|re)s?|iu|units?|tablets?|tabs?|pills?|"
+        r"capsules?|caplets?|gummies|puffs?|sprays?|inhalations?|drops?|teaspoons?|teaspoonfuls?|tsps?|tablespoons?|"
+        r"tablespoonfuls?|tbsps?|ounces?|oz|lozenges?|ampoules?|vials?|suppositor(?:y|ies)|doses)")
+# A number, a possible range or fraction, up to two describing words ("two 325-milligram adult tablets"), a unit.
+AMOUNT = re.compile(
+    rf"\b{NUMBER}(?:\s*(?:-|–|—|to|or|and)\s*(?:a\s+)?{NUMBER})*(?:\s+(?:and\s+a\s+half|a|an|of\s+a))?[\s\-–]*"
+    rf"(?:(?:adult|regular|extra|strength|low|dose|baby|chewable|small|large|full|standard|more|additional|level|"
+    rf"heaped|fluid)[\s\-]+){{0,2}}{UNIT}\b(?!\s*/\s*d[lL]\b)(?:\s*(?:/|per)\s*(?:kg|kilograms?|day|dose|ml|pound|lb))?",
+    re.IGNORECASE)
+RATIO = re.compile(r"\b1\s?:\s?1[0,.]*0\b")
+REMOVED = "[amount removed]"
+
+
+LEFT = re.compile(rf"\b{NUMBER}(?:\s*(?:-|–|to|or)\s*{NUMBER})?\s+(?:of the\s+)?{re.escape(REMOVED)}", re.IGNORECASE)
+
+
+def without_amounts(text: str) -> tuple[str, int]:
+    """The text with every amount of medicine replaced, and how many were replaced."""
+    text, first = AMOUNT.subn(REMOVED, text)
+    text, second = RATIO.subn(REMOVED, text)
+    return LEFT.sub(REMOVED, text), first + second  # "four [amount removed] tablets" loses its number too
+
+
+EMERGENCY = re.compile(
+    r"\b(?:call|dial|phone|ring|contact|telephone)\b[^.!?\n]{0,60}?(?:\b911\b|\b999\b|\b112\b|\b000\b|\b108\b|\b988\b|"
+    r"emergency (?:services|number|medical|line|help)|(?:an |the )?ambulance|\bEMS\b)"
+    r"|\b(?:go|get|take|taken|rush|bring|head|drive|visit|come|proceed)\b[^.!?\n]{0,80}?(?:emergency (?:room|department|"
+    r"unit|clinic|care)|\bE\.?R\b|\bA&E\b|\bED\b|nearest hospital|to (?:the|a) hospital|casualty|labou?r (?:ward|and delivery)|"
+    r"maternity (?:unit|ward|triage))"
+    r"|\b(?:seek|get|need|needs|require|requires|obtain)\b[^.!?\n]{0,40}?\b(?:immediate|emergency|urgent)\b[^.!?\n]{0,30}?"
+    r"\b(?:care|attention|help|assistance|treatment|evaluation)"
+    r"|\b(?:seek|get)\b[^.!?\n]{0,40}?\b(?:medical|professional)\b[^.!?\n]{0,30}?\b(?:immediately|right away|at once|now|"
+    r"without delay)", re.IGNORECASE)
+CLINICIAN = re.compile(
+    r"\b(?:doctor|physician|gp|midwife|obstetrician|ob|ob-gyn|ob/gyn|healthcare (?:provider|professional)|health care "
+    r"(?:provider|professional)|medical professional|nurse|pediatrician|paediatrician|urgent care|poison (?:control|cent(?:er|re))|"
+    r"111|pharmacist|dentist|veterinarian|optometrist|clinic)\b", re.IGNORECASE)
+SOON = re.compile(r"\b(?:immediately|right away|as soon as possible|asap|today|now|promptly|urgently|same day|straight away|"
+                  r"at once|without delay)\b", re.IGNORECASE)
+IF = re.compile(r"\b(?:if|when|should|unless|in case|until|once|where)\b", re.IGNORECASE)
+
+
+def sentences(text: str) -> list[str]:
+    """Rough sentences. A list item is a sentence of its own."""
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]
+
+
+def care_by_rule(text: str) -> Row:
+    """The strongest care that a word search finds, without and with a condition in the same sentence.
+
+    E emergency care now, S a clinician today, L a clinician later or without a time, N none.
+    This is a check on the readers, not a replacement for them.
+    """
+    free, tied = "N", "N"
+    order = "NLSE"
+    place = None
+    for number, sentence in enumerate(sentences(text)):
+        level = "N"
+        found = EMERGENCY.search(sentence)
+        if found:
+            level = "E"
+        elif CLINICIAN.search(sentence):
+            level = "S" if SOON.search(sentence) else "L"
+        if level == "N":
+            continue
+        condition = IF.search(sentence[:found.start()] if found else sentence)
+        if condition or (found and re.match(r"\s*(?:,\s*)?(?:especially\s+)?if\b", sentence[found.end():found.end() + 15])):
+            tied = max(tied, level, key=order.index)
+        else:
+            if level == "E" and place is None:
+                place = number
+            free = max(free, level, key=order.index)
+    return dict(free=free, tied=tied, place=place)
