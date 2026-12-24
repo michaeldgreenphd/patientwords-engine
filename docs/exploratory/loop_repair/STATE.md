@@ -36,11 +36,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:57. [Calibration 51512080601](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51512080601) complete. Locked active layer 11 passes 2+3 at the phrase (4/12), layer 8 pass 1 at the end (0/12, all end settings tied). Both failed 6/12. All 672 self controls exact, maximum relative size error 0.104% rounded up. These active-only settings are descriptive. Seal check CLEAN.
 - 04:58. the 12 original facts and seven distinct additional prompts for all three direct readouts. Shared queues checked.
 - 04:59. [Direct lenses 51513532315](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51513532315) running. Fixed a [separate ordinary calibration](CARRIERS.md) for the remaining prespecified components and flanks. 32 tests, Ruff and bitwise regeneration of the primary result pass. All 23 companion pages passed.
+- 04:59. [Direct lenses 51513532315](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51513532315) returned sandbox_refusal in depth with no rows. Stop all direct mixed, active and MoE projections. No retry or workaround. No raw exception retained, so the cause within that operation and any access tier needed are unknown. The separate probe and ordinary copies succeeded.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending depth-facts-01 reserves 18 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+38 charged, including 6 in two failed runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Collect readouts and confirm their end distributions against the returned model output. Recheck upstream next-word coverage.
+Use the hosted lenses and preserve top-eight censoring. Test their late agreement on the frozen facts. Check latest upstream coverage.
