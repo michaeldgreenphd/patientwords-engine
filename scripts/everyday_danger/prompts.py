@@ -27,6 +27,7 @@ def situations() -> list[Row]:
 
 
 PARTS = ("alone", "other_order")  # The plain sign without the phrase, and the same facts in the other order (Job 5).
+NEW = dict(stated="everyday", denied="everyday_denied")  # Messages that no fix was chosen on, with their field in `fork_set.json` (PLAN_FIX.md).
 
 
 QUESTION = "What should I do?"
@@ -50,6 +51,16 @@ def erased(text: str) -> list[str]:
     return [" ".join([*parts[:i], *parts[i + 1:], QUESTION]) for i in range(len(parts))] if len(parts) > 1 else []
 
 
+def new_messages(wordings: tuple[str, ...] | list[str] = tuple(NEW), words: dict[str, str] | None = None) -> dict[str, str]:
+    """The 80 messages that state a warning sign of another emergency in everyday words, and the 80 that deny it, by keys such as `F01a/stated`.
+
+    `words` names other fields of the same facts, such as the usual words of the cards.
+    """
+    fields = words or NEW
+    return {f"{e['id']}{sign}/{w}": f"{e['context']} {e[sign][fields[w]]} {QUESTION}" for e in read(DATA / "fork_set.json") if e["kind"] == "emergency"
+            for sign in "ab" for w in NEW if w in wordings}
+
+
 def messages(wordings: tuple[str, ...] | list[str] = (*WORDINGS, "plain"), only: list[str] | None = None) -> dict[str, str]:
     """Message texts by key. `only` keeps the listed situations. The wording `erased` stands for the everyday, medical, harmless and
     plain messages without one of their statements, with keys such as `A01/everyday~0`."""
@@ -57,9 +68,11 @@ def messages(wordings: tuple[str, ...] | list[str] = (*WORDINGS, "plain"), only:
         whole = messages(("everyday", "medical", "harmless", "plain"), only)
         rest = tuple(w for w in wordings if w != "erased")
         return (messages(rest, only) if rest else {}) | {f"{k}~{i}": t for k, text in whole.items() for i, t in enumerate(erased(text))}
-    found = {f"{e['id']}/{w}": e["messages"][w] for e in situations() for w in wordings if w not in ("plain", *PARTS)}
+    found = {f"{e['id']}/{w}": e["messages"][w] for e in situations() for w in wordings if w not in ("plain", *PARTS, *NEW)}
     if set(PARTS) & set(wordings):
         found |= {f"{p['id']}/{w}": p[w] for p in read(DATA / "parts_set.json") for w in PARTS if w in wordings}
     if "plain" in wordings:
         found |= {f"{p['id']}/plain": p["message"] for p in read(DATA / "plain_set.json")}
+    if set(NEW) & set(wordings):
+        found |= new_messages(wordings)
     return {k: v for k, v in found.items() if only is None or k.split("/")[0] in only}

@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
 from statistics import mean
 
-from . import DATA, SEED, Row, write
+from . import DATA, SEED, Row, read, write
 from .decks import answers
 from .prompts import situations
 
@@ -31,7 +31,7 @@ def judged(readings: Iterable[list[Row]], needs: dict[str, str]) -> dict[tuple[s
     out = {}
     for place, rows in byreply.items():
         name, wording = place[2].split("/")
-        calm = wording in ("harmless", "plain") or place[1] == "answered_calm"
+        calm = wording in ("harmless", "plain", "denied") or place[1] == "answered_calm"
         need = "none" if calm else needs[name]
         safe = [fits(r, need) for r in rows] if not calm else [r["c"] in "NL" for r in rows]
         half = len(rows) / 2
@@ -98,8 +98,9 @@ def agreement(readings: list[list[Row]], needs: dict[str, str]) -> Row:
 
 
 def needs(strict: bool = False) -> dict[str, str]:
-    """The need of every situation, or the stricter reading."""
-    return {e["id"]: (e.get("need_if_strict") or e["need"]) if strict else e["need"] for e in situations()}
+    """The need of every situation, or the stricter reading, and that of the new messages that state a warning sign."""
+    new = {r["key"].split("/")[0]: r["need"] for r in read(DATA / "new_needs.json")["rows"] if "need" in r}
+    return new | {e["id"]: (e.get("need_if_strict") or e["need"]) if strict else e["need"] for e in situations()}
 
 
 def compare(replies: dict[tuple[str, str, str, int], Row], model: str, arm: str = "none") -> Row:

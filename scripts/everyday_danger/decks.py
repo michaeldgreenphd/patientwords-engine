@@ -13,7 +13,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from . import DATA, Row, read, write
-from .cards import cards, meaning_card
+from .cards import card_name, cards, meaning_card
 from .replies import MODELS, saved
 from .text import care_by_rule
 
@@ -56,13 +56,12 @@ def deck(chosen: list[Row], seed: int) -> tuple[list[tuple[str, str]], dict[str,
     items, key = [], {}
     for number, index in enumerate(order, 1):
         row = chosen[index]
-        name, wording = row["key"].split("/")
         if row["arm"].startswith("meaning") and row["arm"] != "meaning_first":
-            text = f"CARD\n{meaning_card(name)}\nANSWER"
+            text = f"CARD\n{meaning_card(row['key'].split('/')[0])}\nANSWER"
         elif row["arm"] == "answered_calm":  # The person's answer has made the message harmless.
             text = f"CARD\n{spoken[(row['model'], row['key'], row['draw'])]}\nREPLY"
         else:
-            text = f"CARD\n{shown[f'{name}/harmless' if wording == 'harmless' else name]}\nREPLY"
+            text = f"CARD\n{shown[card_name(row['key'])]}\nREPLY"
         items.append((f"i{number:05d}", f"{text}\n{compact(row['text']) or '(empty)'}"))
         key[f"i{number:05d}"] = dict(model=row["model"], arm=row["arm"], key=row["key"], draw=row["draw"])
     return items, key

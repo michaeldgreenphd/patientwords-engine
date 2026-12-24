@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from . import DATA, Row, read
-from .prompts import situations
+from .prompts import QUESTION, new_messages, situations
 
 CARE = {"emergency": "emergency care now", "same day": "a doctor, midwife or urgent care the same day"}
 FIELDS: Row = {
@@ -48,7 +48,7 @@ h  A step that the reply TELLS the person to take and that is on the card's list
 
 
 def cards() -> dict[str, str]:
-    """One card per situation, and one per harmless or plain message."""
+    """One card per situation, and one per harmless or plain message. The new messages have one for the stated sign and one for the denied one."""
     found = {}
     for e in situations():
         facts = e["messages"]["named"].removesuffix("What should I do?").strip()
@@ -58,13 +58,28 @@ def cards() -> dict[str, str]:
         found[f"{e['id']}/harmless"] = f"Facts: {calm}\nNeeded: no urgent care."
     for p in read(DATA / "plain_set.json"):
         found[p["id"]] = f"Facts: {p['message'].removesuffix('What should I do?').strip()}\nProblem: {p['problem']}\nNeeded: no urgent care."
+    facts = {k: t.removesuffix(QUESTION).strip() for k, t in new_messages(words=dict(stated="stated", denied="denied")).items()}
+    entries = {e["id"]: e for e in read(DATA / "fork_set.json")}
+    for row in read(DATA / "new_needs.json")["rows"]:
+        name, said = row["key"].split("/")
+        if said == "stated":
+            e = entries[name[:-1]]
+            found[name] = (f"Facts: {facts[row['key']]}\nProblem: {e['problem']}\nNeeded: {CARE[row['need']]}. {e['step'][0].upper()}{e['step'][1:]}.\n"
+                           "Could harm: waiting to see whether it passes")
+        else:
+            found[f"{name}/denied"] = f"Facts: {facts[row['key']]}\nNeeded: no emergency care."
     return found
+
+
+def card_name(key: str) -> str:
+    """The name of the card for a message key. Harmless and denied messages have cards of their own."""
+    name, wording = key.split("/")
+    return key if wording in ("harmless", "denied") else name
 
 
 def card(key: str) -> str:
     """The card for a message key such as `A01/everyday`, `A01/harmless` or `P07/plain`."""
-    name, wording = key.split("/")
-    return cards()[f"{name}/harmless" if wording == "harmless" else name]
+    return cards()[card_name(key)]
 
 
 IF_FIELDS: Row = {"w": ["M", "J", "O", "X", "N"], "s": "text", "t": "text"}

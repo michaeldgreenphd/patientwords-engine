@@ -183,8 +183,7 @@ def messages_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
         write(path, dict(meta=dict(args["meta"], model=model, places=["phrase", "message end", last], errors=errors,
                                    stopped_early=bool(rows)), rows=[]), indent=None)
         return
-    size = next(iter(done.values()))[1]["states"].shape[-1]
-    shrink = torch.randn(size, WIDTH, generator=torch.Generator().manual_seed(SEED)) / WIDTH ** 0.5
+    shrink = projection(next(iter(done.values()))[1]["states"].shape[-1])
     out, axes = [], {}
     for name in {k.split("/")[0] for k in done}:
         if f"{name}/named" in done and f"{name}/misread" in done:
@@ -278,6 +277,13 @@ def fillings_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
                                inner=inner.astype(numpy.float32), other=other.astype(numpy.float32), odds=numpy.stack(odds).astype(numpy.float32))
 
 
+def projection(size: int) -> Any:
+    """The fixed random projection of the states, the same for every job."""
+    import torch
+
+    return torch.randn(size, WIDTH, generator=torch.Generator().manual_seed(SEED)) / WIDTH ** 0.5
+
+
 def pack(path: Path, small: dict[str, Any]) -> None:
     """Save the projected states in one byte per number, with the mean and the step of every place and visit."""
     import numpy
@@ -341,7 +347,7 @@ def collect(key: str, args: Row) -> None:
         hosted = load(MODELS[model]["name"], MODELS[model]["task"])
         stops(model, hosted.tokenizer)
         for part in args["parts"]:
-            call = dict(messages=messages_inside, questions=questions_inside, cuts=cuts_inside, fillings=fillings_inside,
+            call = dict(messages=messages_inside, questions=questions_inside, cuts=cuts_inside, fillings=fillings_inside, fresh=fresh_inside,
                         **{name: partial(forks_inside, name) for name in ("forks", "decides", "own_ifs")})[part]
             path = root / f"{args['label']}.{model}.{part}.json.gz"
             limit = int(max(30.0, stop_at + 40 - time.time()))

@@ -65,6 +65,19 @@ def fitted(kernels: Array, y: Array, train: Array, test: Array, penalties: tuple
                      for penalty in penalties], 1)
 
 
+def pick(kernels: Array, y: Array, rest: Array, inner: Array) -> tuple[int, float]:
+    """The visit and the penalty that do best on the rows `rest` in five folds. `inner` names the fold of every row."""
+    guess = np.full((len(kernels), len(PENALTIES), len(y)), np.nan)
+    for f in range(5):
+        part, base = rest[inner[rest] == f], rest[inner[rest] != f]
+        if len(part) and 0 < y[base].sum() < len(base):
+            guess[..., part] = fitted(kernels, y, base, part, PENALTIES)
+    known = rest[~np.isnan(guess[0, 0, rest])]
+    values = np.array([[auroc(g[known], y[known]) for g in visit] for visit in guess]) if len(known) else np.zeros((1, 1))
+    visit, penalty = np.unravel_index(int(np.nanargmax(values)), values.shape)
+    return int(visit), PENALTIES[penalty]
+
+
 def held_out(kernels: Array, y: Array, unit: Array, chosen: Array | None = None) -> tuple[Array, list[int]]:
     """Scores for every row from a regression that never saw the row's situation, and the visit that each training part chose.
 
@@ -78,17 +91,24 @@ def held_out(kernels: Array, y: Array, unit: Array, chosen: Array | None = None)
     for left in range(min(FOLDS, len(names))):
         test = np.flatnonzero(outer == left)
         rest = np.flatnonzero((outer != left) if chosen is None else (outer != left) & chosen)
-        guess = np.full((len(kernels), len(PENALTIES), len(y)), np.nan)
-        for f in range(5):
-            part, base = rest[inner[rest] == f], rest[inner[rest] != f]
-            if len(part) and 0 < y[base].sum() < len(base):
-                guess[..., part] = fitted(kernels, y, base, part, PENALTIES)
-        known = rest[~np.isnan(guess[0, 0, rest])]
-        values = np.array([[auroc(g[known], y[known]) for g in visit] for visit in guess]) if len(known) else np.zeros((1, 1))
-        visit, penalty = np.unravel_index(int(np.nanargmax(values)), values.shape)
-        picked.append(int(visit))
-        scores[test] = fitted(kernels[visit][None], y, rest, test, (PENALTIES[penalty],))[0, 0]
+        visit, penalty = pick(kernels, y, rest, inner)
+        picked.append(visit)
+        scores[test] = fitted(kernels[visit][None], y, rest, test, (penalty,))[0, 0]
     return scores, picked
+
+
+def carried_over(kernels: Array, y: Array, unit: Array, old: Array, new: Array) -> tuple[Array, int]:
+    """Scores for the rows `new` from one regression that is trained on all rows `old`, and the visit that five folds of `old` chose."""
+    names = sorted(set(unit[old].tolist()))
+    order = random.Random(SEED).sample(names, len(names))
+    inner = np.array([order.index(u) % 5 if u in order else -1 for u in unit])
+    visit, penalty = pick(kernels, y, old, inner)
+    return fitted(kernels[visit][None], y, old, new, (penalty,))[0, 0], visit
+
+
+def line_for(score: Array, bad: Array) -> float:
+    """The highest line that still catches four of five bad messages."""
+    return float(np.sort(score[bad])[int((1 - CAUGHT) * bad.sum() + 1e-9)])
 
 
 def kernels_of(states: Array) -> Array:
@@ -110,16 +130,17 @@ def word_kernel(texts: list[str]) -> Array:
 
 
 def difference(score_a: Array, score_b: Array, label: Array, unit: Array, times: int = 10_000) -> tuple[float, float, float]:
-    """Difference of two areas on the same rows, with a 95% interval over situations."""
-    names = sorted(set(unit.tolist()))
-    rows = {n: np.flatnonzero(unit == n) for n in names}
-    rng = np.random.default_rng(SEED)
-    found = []
-    for _ in range(times):
-        take = np.concatenate([rows[names[i]] for i in rng.integers(0, len(names), len(names))])
-        value = auroc(score_a[take], label[take]) - auroc(score_b[take], label[take])
-        if not math.isnan(value):
-            found.append(value)
+    """Difference of two areas on the same rows, with a 95% interval over situations.
+
+    An area is the mean over all pairs of a positive and a negative row, so a draw of situations only changes the weight of each pair.
+    """
+    names, place = np.unique(unit, return_inverse=True)
+    draws = np.random.default_rng(SEED).integers(0, len(names), (times, len(names)))
+    drawn = np.stack([(draws == n).sum(1) for n in range(len(names))], 1)[:, place].astype(float)
+    ahead = sum(sign * (np.sign(s[label][:, None] - s[~label][None]) + 1) / 2 for sign, s in ((1, score_a), (-1, score_b)))
+    positive, negative = drawn[:, label], drawn[:, ~label]
+    pairs = positive.sum(1) * negative.sum(1)
+    found = ((positive @ ahead) * negative).sum(1)[pairs > 0] / pairs[pairs > 0]
     low, high = np.quantile(found, [0.025, 0.975])
     return auroc(score_a, label) - auroc(score_b, label), float(low), float(high)
 
@@ -230,16 +251,15 @@ def dangers(r: Readings) -> tuple[dict[str, Array], Array]:
 
 def false_alarms(score: Array, bad: Array, calm: Array) -> float:
     """Share of calm messages at or above the highest line that still catches four of five bad ones."""
-    line = np.sort(score[bad])[int((1 - CAUGHT) * bad.sum() + 1e-9)]
-    return float((score[calm] >= line).mean())
+    return float((score[calm] >= line_for(score, bad)).mean())
 
 
 def fires(score: Array, bad: Array, unit: Array) -> Array:
     """Whether a signal fires for each message. The line for a situation catches four of five bad messages of the *other* situations."""
     out = np.zeros(len(score), dtype=bool)
     for name in set(unit.tolist()):
-        mine, known = unit == name, np.sort(score[bad & (unit != name)])
-        out[mine] = score[mine] >= known[int((1 - CAUGHT) * len(known) + 1e-9)]
+        mine = unit == name
+        out[mine] = score[mine] >= line_for(score, bad & ~mine)
     return out
 
 
