@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import random
 import time
 from collections import Counter
@@ -10,7 +11,7 @@ from typing import Any
 
 from . import DATA, Row, digest, read
 from .bank import code
-from .generate import chat, invoke, pieces
+from .generate import chat, invoke, pieces, visible
 from .landed import HOSTED, saved
 from .work import WORK, outstanding, runs, schedule, transmission
 
@@ -77,7 +78,7 @@ def cohorts(batch: int) -> list[list[str]]:
     return [request_order(ids[:64]), *[request_order(ids[i:i+batch]) for i in range(64, len(ids), batch)]]
 
 
-def prepare(count: int, batch: int) -> None:
+def prepare(count: int, batch: int, overlap: bool = False) -> None:
     plan = panel()
     groups = cohorts(batch)
     needed = set(outstanding("advice", [key for group in groups for key in group]))
@@ -85,7 +86,30 @@ def prepare(count: int, batch: int) -> None:
     current = next((g for g in groups if needed.intersection(g)), [])
     keys = [k for k in current if k in needed][:count]
     verify(plan, keys)
-    schedule("advice", keys, batch_size=batch, selection=digest(SLATE), restricted=digest(EXTRA))
+    schedule("advice", keys, batch_size=batch, selection=digest(SLATE), restricted=digest(EXTRA), overlap=overlap)
+
+
+async def overlapping(model: Any, out: Row, groups: list[list[str]], save: Callable) -> None:
+    """Save each complete draw separately, even when the next draw lands first."""
+    from .service_wait import pairs
+
+    chunks = {chunk[0]: chunk for chunk in groups}
+
+    async def send(key: str) -> list[Row]:
+        ids = [out["prompts"][k.split("/")[0]] for k in chunks[key]]
+        return await visible(model, ids, bool(draw(key)), 600, seed=draw(key) or None)
+
+    def accept(key: str, results: list[Row], elapsed: float) -> None:
+        mapped = dict(zip(chunks[key], results, strict=True))
+        if mapped.keys() & out["rows"].keys():
+            raise ValueError("Duplicate response")
+        out["rows"].update(mapped)
+        out["batches"].append(dict(count=len(mapped), sampled=bool(draw(key)), seed=draw(key) or None,
+                                   elapsed=elapsed, first=key))
+
+    if len(chunks) != len(groups) or any(len({draw(k) for k in g}) != 1 for g in groups):
+        raise ValueError("Mixed draw or repeated batch")
+    await pairs(list(chunks), out, save, send, accept)
 
 
 def advice(model: Any, out: Row, save: Callable) -> None:
@@ -101,7 +125,11 @@ def advice(model: Any, out: Row, save: Callable) -> None:
     prompts = {k: pieces(model.tokenizer, chat(plan["questions"][k])) for k in {s.split("/")[0] for s in keys}}
     out.update(phase="advice", prompts=prompts)
     save()
-    for chunk in batches(keys, work["batch_size"]):
+    groups = batches(keys, work["batch_size"])
+    if work.get("overlap") is True:
+        asyncio.run(overlapping(model, out, groups, save))
+        groups = []
+    for chunk in groups:
         start = time.monotonic()
         sample = bool(draw(chunk[0]))
         seed = draw(chunk[0]) if sample else None
@@ -110,6 +138,8 @@ def advice(model: Any, out: Row, save: Callable) -> None:
         out["rows"].update(zip(chunk, results, strict=True))
         out["batches"].append(dict(count=len(chunk), sampled=sample, seed=seed, elapsed=round(time.monotonic()-start, 2)))
         save()
+    if set(out["rows"]) != set(keys):
+        raise ValueError("Missing responses")
     out.update(phase="complete", outcome="complete")
     save()
 
@@ -138,9 +168,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--batch", type=int, default=32)
+    parser.add_argument("--overlap", action="store_true", help="At most two outstanding calls on one runner")
     args = parser.parse_args()
     if args.limit:
-        prepare(args.limit, args.batch)
+        prepare(args.limit, args.batch, args.overlap)
     else:
         plan = panel()
         data = answers(plan, True)

@@ -54,6 +54,14 @@ def test_tiny_random_local_interleaver(monkeypatch) -> None:
         def output(self) -> Any:
             return self.fixture.inner.output
 
+    class LocalNames:
+        """The optional test double captures just four known numerical results."""
+
+        def __call__(self, tracer: Any) -> None:
+            tracer.execute(tracer.info.code)
+            self.data = {name: tracer.info.frame.f_locals[name]
+                         for name in ("top_ids", "top_probs", "greedy", "sequences")}
+
     inputs = {"x": dict(ids=[[1, i, 4, 5, 6] for i in range(2, 6)], phrase=[[-4]] * 4)}
     groups = [
         ["bank.6.2.phrase.forward", "bank.6.3.last.reverse", "bank.6.23.phrase.forward"],
@@ -64,6 +72,13 @@ def test_tiny_random_local_interleaver(monkeypatch) -> None:
     with torch.random.fork_rng(devices=[]), torch.no_grad():
         torch.manual_seed(101)
         model = Local()
+        from .generate import generated, parameters
+        base = inputs["x"]["ids"]
+        expected = generated(model, base, parameters(False, 2, None))
+        backend = LocalNames()
+        assert generated(model, base, parameters(False, 2, None), backend=backend) == ()
+        for a, b in zip(expected, backend.data.values(), strict=True):
+            torch.testing.assert_close(a, b)
         for settings in groups:
             tasks = [("x", s) for s in settings]
             initial = None

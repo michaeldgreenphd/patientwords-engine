@@ -39,12 +39,12 @@ def finish(tokenizer: Any, ids: list[int], think: bool = False) -> Row:
     return dict(text=text, tokens=stop, stopped=stop < len(ids))
 
 
-def generated(model: Any, ids: list[list[int]], settings: Row) -> tuple[Any, Any, Any, Any]:
+def generated(model: Any, ids: list[list[int]], settings: Row, backend: Any = None) -> tuple:
     """Read the first distribution and generated IDs, no weights."""
     import torch
 
     seed = settings.pop("seed", None)
-    with model.generate(ids, remote=True, **settings) as tracer:
+    with model.generate(ids, remote=True, backend=backend, **settings) as tracer:
         logits = model.output.logits[:, -1]
         if seed is not None:
             torch.manual_seed(seed)
@@ -53,18 +53,39 @@ def generated(model: Any, ids: list[list[int]], settings: Row) -> tuple[Any, Any
         top_probs = prob.save()
         top_ids = token.save()
         sequences = tracer.result.save()
+    if backend is not None:
+        return ()  # The asynchronous client returns the same named saves on await.
     return top_ids, top_probs, greedy, sequences
+
+
+def parameters(sample: bool, limit: int, seed: int | None) -> Row:
+    settings = dict(max_new_tokens=limit, do_sample=sample, pad_token_id=PAD_ID, eos_token_id=STOP_ID,
+                    logits_to_keep=1)
+    if sample:
+        settings.update(temperature=0.7, top_p=0.95, top_k=0, seed=seed)
+    return settings
 
 
 def invoke(model: Any, ids: list[list[int]], sample: bool, limit: int,
            is_chat: bool = False, think: bool = False, generate: Callable = generated,
            seed: int | None = None) -> list[Row]:
-    settings = dict(max_new_tokens=limit, do_sample=sample, pad_token_id=PAD_ID, eos_token_id=STOP_ID,
-                    logits_to_keep=1)
-    if sample:
-        settings.update(temperature=0.7, top_p=0.95, top_k=0, seed=seed)
+    values = generate(model, ids, parameters(sample, limit, seed))
+    return decode(model, ids, sample, limit, is_chat, think, values)
+
+
+async def visible(model: Any, ids: list[list[int]], sample: bool, limit: int,
+                  think: bool = False, seed: int | None = None) -> list[Row]:
+    """Same trace and decoder as invoke. Only the waiting uses the asynchronous client."""
+    from .service_wait import collected
+    fields = ("top_ids", "top_probs", "greedy", "sequences")
+    values = await collected(model, generated, fields, ids, parameters(sample, limit, seed))
+    return decode(model, ids, sample, limit, True, think, values)
+
+
+def decode(model: Any, ids: list[list[int]], sample: bool, limit: int,
+           is_chat: bool, think: bool, values: tuple) -> list[Row]:
     width = max(map(len, ids))
-    top_ids, probs, greedy, sequences = generate(model, ids, settings)
+    top_ids, probs, greedy, sequences = values
     outputs = []
     for x, idx, prob, argmax, both in zip(
         ids, top_ids.tolist(), probs.tolist(), greedy.tolist(), sequences.tolist(), strict=True
