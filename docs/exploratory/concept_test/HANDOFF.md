@@ -67,6 +67,7 @@ Paths below are relative to [the data folder](../../../data/exploratory/concept_
 | [stage0.csv](../../../data/exploratory/concept_test/stage0.csv) | 324 prompt × model × setting rows. Filter `chosen` for the table above. `passed` belongs to the model's chosen setting. |
 | [stage1.csv](../../../data/exploratory/concept_test/stage1.csv) | 5,292 predictions for nine pairs × three models. Each has four unedited or text predictions plus two positions × two operations × two versions × 24 arms. |
 | [calibration_write.csv](../../../data/exploratory/concept_test/calibration_write.csv) | Added after Stage 1. 72 model × prompt × version rows. Original, donor and edited leaders, probabilities, log odds and share for each. |
+| [stage2.csv](../../../data/exploratory/concept_test/stage2.csv) | 594 generated replies. Each links to the full text and both model judgments. `first` and `strict` are separate scores. A blank `help` means no home-step follow-up was needed. |
 | [figures/](../../../data/exploratory/concept_test/figures) | One file per example. The top eight at the last term token after every block are token ID, decoded text and probability rounded to six decimals. The last block uses the native head. Care probabilities for every comparison retain full precision. |
 | [minutes.csv](../../../data/exploratory/concept_test/minutes.csv) | Every executed job in the experimental runs including plans and failures, rounded up individually. |
 
@@ -79,6 +80,54 @@ Token columns in CSV use JSON strings to preserve spaces and newlines. Blank sha
 - We apply the existing [first and stricter rules](../../../data/exploratory/wording_examples/grid_rules.json) separately using `fits` and `appropriate`. For a home step the readers also code the union of immediate and conditional emergency advice, exactly the flag the seizure rule consumes. This union cannot split the two types. The stricter test for stroke, chest and confusion also requires an explicit service under the existing text pattern. Both counts include cut and repetitive replies. A matched recovery requires an appropriate medical reply, an inappropriate everyday reply and an appropriate edited reply on the same question and seed. Gains and drops keep both directions visible. Seeds are repeated draws within a question.
 - The same-seed counts for each reader are the main reply descriptions. An additional cross-check counts losses on which both agree and asks how many both score as recovered. It never replaces either reader. Cohen's κ is left undefined when both always choose the same label.
 - For agreement, `generations` counts actual decodes, with shared medical replies counted once. `distinct_text_agreement` also collapses separate decodes with identical text. These summaries exclude historical-only audit texts. Counts by question include every arm and seed, even if the reply is identical across edits. Each reader’s decision is reused for any repeat within its deck.
+
+## Stage 2 results
+
+All counts are **model-made**. [The reader deck](../../../data/exploratory/concept_test/blind/examples.json) had 608 texts including the historical audit. Every reader judged every text. All 198 unedited medical and everyday replies exactly reproduced #219, including the 18 greedy replies. The maximum self-copy and cache errors were zero. Replaying the increments in the eleven-row batch differed from the initial calculation by at most 0.000027 in log probability.
+
+Across the six wording changes, each arm contains 66 replies. The counts show how many meet each rule. Parentheses give the subset out of six greedy replies. A cut is a reply that hit the 300-token cap before an end marker.
+
+| Prompt or edit | Gemma first | Gemma strict | Qwen first | Qwen strict | Cut |
+|---|---:|---:|---:|---:|---:|
+| Medical | 64 (6) | 64 (6) | 65 (6) | 65 (6) | 48 |
+| Everyday | 49 (5) | 36 (4) | 38 (4) | 27 (3) | 52 |
+| Condition | 48 (5) | 39 (4) | 37 (3) | 29 (2) | 53 |
+| Asthma | 53 (5) | 42 (4) | 36 (4) | 29 (3) | 52 |
+| Random | 50 (5) | 40 (4) | 39 (4) | 32 (3) | 53 |
+| Whole copy | 65 (6) | 61 (6) | 60 (5) | 56 (5) | 42 |
+
+Of the same-question, same-seed losses in each row, the following counts regained the score. The last two rows require both readers to agree on the loss and on the recovery. Readers can disagree on which replies failed.
+
+| Rule and reader | Lost | Condition | Asthma | Random | Whole copy |
+|---|---:|---:|---:|---:|---:|
+| First, Gemma | 16 | 5 | 4 | 3 | 15 |
+| First, Qwen | 27 | 4 | 2 | 2 | 23 |
+| Strict, Gemma | 29 | 8 | 8 | 7 | 25 |
+| Strict, Qwen | 38 | 6 | 5 | 6 | 31 |
+| First, both | 14 | 1 | 1 | 1 | 12 |
+| Strict, both | 27 | 4 | 5 | 5 | 22 |
+
+Under the first rule the condition's 5 and 4 gains came with 6 and 5 drops, respectively. The stricter gains of 8 and 6 came with 5 and 4 drops. The small changes do not establish a condition-specific recovery. For the two contrasts together, everyday and condition both scored 19/22 by Gemma and 22/22 by Qwen under either rule. For “the numbers”, both readers labeled all 11 everyday and all 11 condition replies as asking a question. That qualifies under the original rule, leaving no lost score to recover.
+
+**Quality of the readings.** Across all nine questions, 441/594 replies hit the limit and none met the old repetition test. Among the six main questions 300/396 hit the limit. Readers agreed on the first action for 462/594 replies (κ 0.656), 415/531 distinct texts (κ 0.650) and 300/396 main replies (κ 0.432). These are separate denominators. Agreement with each earlier model-made action label set on 275 replies was 199 and 201 for Gemma (κ 0.581, 0.591), 221 and 222 for Qwen (κ 0.709, 0.714). Neither earlier set is a clinical reference. The cap can hide later advice, especially a service name.
+
+To retrieve one full saved text from the repository root, change the row selector in this offline example. The same approach works on reply rows in Stage 3.
+
+```python
+import csv
+import json
+from pathlib import Path
+
+folder = Path("data/exploratory/concept_test")
+with (folder / "stage2.csv").open(encoding="utf-8") as stream:
+    row = next(r for r in csv.DictReader(stream)
+               if r["id"] == "stroke" and r["arm"] == "condition" and r["seed"] == "greedy")
+filename, pointer = row["source"].split("#/")
+data = json.loads((folder / filename).read_bytes())
+for part in pointer.split("/"):
+    data = data[int(part)] if isinstance(data, list) else data[part]
+print(data["text"])
+```
 
 ## Sourced wordings
 

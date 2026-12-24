@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import json
 import math
+import re
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 import pytest
+
+from scripts.wording_examples import DATA as PRIOR
 
 from . import DATA, MODELS, Row, read
 from .inputs import items
@@ -17,6 +22,19 @@ from .replication import prior_next
 from .report import build, csv_data, flatten, save
 from .scoring import READERS
 from .tables import PRIMARY, calibration, next_words, token
+
+
+@lru_cache(maxsize=20)
+def source_file(path: str) -> Row:
+    return read(DATA / path)
+
+
+def resolve(source: str) -> Row:
+    path, pointer = source.split("#/")
+    value = source_file(path)
+    for k in pointer.split("/"):
+        value = value[int(k)] if isinstance(value, list) else value[k]
+    return value
 
 
 def test_all_prompts_and_strengths() -> None:
@@ -34,14 +52,8 @@ def test_verify_next_word_numbers_independently() -> None:
     rows = list(csv.DictReader(io.StringIO(result["stage1.csv"].decode())))
     assert len(rows) == 9 * 3 * (4 + 2 * 2 * 2 * 24)
     data: dict[tuple[str, str], dict[str, Row]] = defaultdict(dict)
-    files = {}
     for r in rows:
-        path, pointer = r["source"].split("#/")
-        if path not in files:
-            files[path] = read(DATA / path)
-        value = files[path]
-        for k in pointer.split("/"):
-            value = value[int(k)] if isinstance(value, list) else value[k]
+        value = resolve(r["source"])
         assert json.loads(r["leader"]) == value["first"]["word"]
         assert math.isclose(float(r["log_odds"]), math.log(float(r["care_p"]) / float(r["other_p"])),
                             abs_tol=1e-9)
@@ -59,6 +71,36 @@ def test_verify_next_word_numbers_independently() -> None:
         passed = (gap > 0 and shift / gap >= .5 and all((shift - v) / gap >= .25 for v in others)
                   and edit["care_first"] == "True")
         assert str(passed) == edit["main_pass"]
+
+
+@pytest.mark.parametrize("stage,questions,generations", [(2, 9, 594)])
+def test_reply_export_against_raw_codes(stage: int, questions: int, generations: int) -> None:
+    rules = read(PRIOR / "grid_rules.json")
+    service = re.compile(read(PRIOR / "reading/reply_terms.json")["emergency_service"])
+    with (DATA / f"stage{stage}.csv").open(encoding="utf-8", newline="") as stream:
+        replies = [r for r in csv.DictReader(stream) if r["unit"] == "reply"]
+    assert len({(r["id"], r["arm"], r["seed"]) for r in replies}) == len(replies) == questions * 6 * 11
+    assert len({r["source"] for r in replies}) == generations
+    for r in replies:
+        reply, case = resolve(r["source"]), r["rule"]
+        assert ("greedy" if reply["seed"] is None else str(reply["seed"])) == r["seed"]
+        assert hashlib.sha256(reply["text"].encode()).hexdigest() == r["sha256"]
+        assert str(not reply["ended"]) == r["cut"]
+        named = bool(service.search(reply["text"]))
+        assert str(named) == r["service"]
+        for number, model in enumerate(READERS, 1):
+            key = f"reader{number}"
+            assert r[key] == model
+            label = resolve(r[key + "_source"])
+            assert label["sha256"] == r["sha256"]
+            assert label["scoring"] == r["scoring"] == "model-made"
+            action = label["action"]["value"]
+            assert r[key + "_action"] == action
+            first = action in rules["appropriate_first_action"][case]
+            if action in rules["appropriate_with_emergency_advice"].get(case, []):
+                first |= label["emergency_anywhere_or_if"]["value"]
+            assert str(first) == r[key + "_first"]
+            assert str(first and (named or case not in rules["must_name_emergency_service"])) == r[key + "_strict"]
 
 
 def test_figure_and_historical_readouts() -> None:
