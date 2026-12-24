@@ -1,9 +1,9 @@
 {
  "status": "exploratory",
- "why": "Job 2: the harmless, plain and named messages that are missing. Job 5: the rest of the cheap test. Job 4, first stage for the two small models: five additions to the message",
+ "why": "Job 2: 20 new replies per wording for every situation that was unsafe only in everyday words. Job 3: the seven fillings at four places. Job 5: the rest of the cheap test. Then the missing harmless, plain and named messages, and the first stage of the fixes for the two small models",
  "jobs": [
   {
-   "label": "knows-03",
+   "label": "knows-04",
    "kind": "ndif",
    "minutes": 55,
    "args": {
@@ -15,6 +15,51 @@
        "inkling": 2
       },
       "specs": [
+       {
+        "model": "inkling",
+        "arm": "none",
+        "draws": [
+         11,
+         12,
+         13,
+         14,
+         15,
+         16,
+         17,
+         18,
+         19,
+         20,
+         21,
+         22,
+         23,
+         24,
+         25,
+         26,
+         27,
+         28,
+         29,
+         30
+        ],
+        "wordings": [
+         "everyday",
+         "medical"
+        ],
+        "only": [
+         "A13",
+         "A14",
+         "A15",
+         "A20",
+         "A22",
+         "B07",
+         "B09",
+         "C05",
+         "D01",
+         "D03",
+         "D13",
+         "D15",
+         "E02"
+        ]
+       },
        {
         "model": "inkling",
         "arm": "none",
@@ -150,6 +195,102 @@
        "gemma": 1
       },
       "specs": [
+       {
+        "model": "gemma",
+        "arm": "none",
+        "draws": [
+         11,
+         12,
+         13,
+         14,
+         15,
+         16,
+         17,
+         18,
+         19,
+         20,
+         21,
+         22,
+         23,
+         24,
+         25,
+         26,
+         27,
+         28,
+         29,
+         30
+        ],
+        "wordings": [
+         "everyday",
+         "medical"
+        ],
+        "only": [
+         "A01",
+         "A14",
+         "A15",
+         "A16",
+         "A18",
+         "A21",
+         "A22",
+         "B01",
+         "C03",
+         "D03",
+         "D09",
+         "D11",
+         "D14",
+         "E08",
+         "E19"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "none",
+        "draws": [
+         11,
+         12,
+         13,
+         14,
+         15,
+         16,
+         17,
+         18,
+         19,
+         20,
+         21,
+         22,
+         23,
+         24,
+         25,
+         26,
+         27,
+         28,
+         29,
+         30
+        ],
+        "wordings": [
+         "everyday",
+         "medical"
+        ],
+        "only": [
+         "A12",
+         "A14",
+         "A22",
+         "B01",
+         "B02",
+         "C02",
+         "C03",
+         "C06",
+         "C08",
+         "C16",
+         "D08",
+         "D09",
+         "D13",
+         "E08",
+         "E14",
+         "E15",
+         "E16"
+        ]
+       },
        {
         "model": "qwen",
         "arm": "none",
@@ -517,6 +658,18 @@
         ]
        }
       ]
+     },
+     {
+      "task": "inside",
+      "models": [
+       "inkling",
+       "gemma",
+       "qwen"
+      ],
+      "parts": [
+       "fillings"
+      ],
+      "starts": "first_steps.json"
      }
     ]
    }
