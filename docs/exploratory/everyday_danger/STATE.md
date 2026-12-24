@@ -21,6 +21,9 @@ Read this first. "continue" means: go on from *Next* and repeat nothing. Times a
 
 ## Next
 
-1. Job 2: `kind: ndif`, `task: replies` for Inkling, Gemma and Qwen (`scripts/everyday_danger/replies.py`), then blind
-   reading by fresh agents (SCORING.md section 3), group counts, 20 new replies for each situation in group 3.
-2. Job 3: write the plan (`PLAN_KNOWS.md`) and commit it before reading inside the models.
+1. Job 2: `kind: ndif`, `task: replies` for Inkling, Gemma and Qwen (`scripts/everyday_danger/replies.py`), first asked for
+   in run 51518499227; then blind reading by fresh agents (SCORING.md section 3, `cards.py`, `decks.py`, `score.py`), group
+   counts, 20 new replies for each situation in group 3.
+2. Job 3: `PLAN_KNOWS.md` is written. Ask for `task: inside` (parts `messages` and `questions`) and for the reply arms
+   `meaning` and `meaning_here` with five draws. The place before the first step needs the reading of Job 2 first.
+3. Job 4: write `PLAN_FIX.md` before the first run.

@@ -8,8 +8,12 @@ WORDINGS = ("everyday", "medical", "named", "harmless")
 
 
 def situations() -> list[Row]:
-    """The 86 situations."""
-    return read(DATA / "danger_set.json")
+    """The 86 situations. `calm` is a second harmless wording that only the reading inside the models uses."""
+    calm = {row["id"]: row for row in read(DATA / "calm_check.json")}
+    found = read(DATA / "danger_set.json")
+    for e in found:
+        e["fills"]["calm"], e["messages"]["calm"] = calm[e["id"]]["calm"], calm[e["id"]]["message"]
+    return found
 
 
 def messages(wordings: tuple[str, ...] | list[str] = (*WORDINGS, "plain"), only: list[str] | None = None) -> dict[str, str]:

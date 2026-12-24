@@ -18,7 +18,7 @@ from .prompts import situations
 from .replies import MODELS, stops
 
 SIZES = {"inkling": 24, "gemma": 48, "qwen": 32}  # Messages per request.
-FILLS = ("everyday", "medical", "named", "misread")
+FILLS = ("everyday", "medical", "named", "misread", "calm")
 WIDTH = 256  # Columns of the random projection.
 SHORTEST = 3  # Letters that the first token of a listed word must have.
 
@@ -108,20 +108,23 @@ def between(state: Any, low: Any, high: Any) -> Any:
 
 
 def messages_inside(model: str, hosted: Any, args: Row, path: Path, stop_at: float) -> None:
-    """Read every message of the set at three places."""
+    """Read every message of the set at three places, or only the token before the first step of a written reply."""
     import torch
 
     tokenizer = hosted.tokenizer
+    starts = {r["id"]: r["start"] for r in read(DATA / args["starts"]) if r["model"] == model} if args.get("starts") else {}
     rows: list[Row] = []
     for e in situations():
+        if starts and e["id"] not in starts:
+            continue
         urgent, other = lists(tokenizer, e["words"])
-        for wording in (*FILLS, "harmless"):
+        for wording in FILLS if starts else (*FILLS, "harmless"):
             text = e["messages"][wording]
-            ids = tokens(model, tokenizer, dict(turns=[["user", text]]))
+            ids = tokens(model, tokenizer, dict(turns=[["user", text]], start=starts.get(e["id"], "")))
             rows.append(dict(key=f"{e['id']}/{wording}", ids=ids, places=places(tokenizer, ids, text, e["fills"].get(wording)),
                              words=[*urgent, *other] or [ids[-1]], split=len(urgent) if other else 0,
                              pieces=[*urgent.values(), *other.values()]))
-    for p in read(DATA / "plain_set.json"):
+    for p in [] if starts else read(DATA / "plain_set.json"):
         ids = tokens(model, tokenizer, dict(turns=[["user", p["message"]]]))
         rows.append(dict(key=f"{p['id']}/plain", ids=ids, places=places(tokenizer, ids, p["message"], None), words=[ids[-1]], split=0,
                          pieces=[]))
@@ -151,7 +154,8 @@ def messages_inside(model: str, hosted: Any, args: Row, path: Path, stop_at: flo
             kept["between_other"] = [[round(x, 4) for x in line] for line in between(state, *axes[wrong]).tolist()]
         out.append(kept)
         small[key] = (state @ shrink).to(torch.float16).numpy()
-    write(path, dict(meta=dict(args["meta"], model=model, places=["phrase", "message end", "reply start"], errors=errors,
+    write(path, dict(meta=dict(args["meta"], model=model, places=["phrase", "message end", "before the first step" if starts else "reply start"],
+                               errors=errors,
                                stopped_early=len(done) < len(rows)), rows=sorted(out, key=lambda r: r["key"])), indent=None)
     import numpy
 
