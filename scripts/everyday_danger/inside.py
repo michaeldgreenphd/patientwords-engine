@@ -333,7 +333,7 @@ def questions_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
 
 def collect(key: str, args: Row) -> None:
     """Entry point of an NDIF job."""
-    from .causes import begun_inside, exchange_inside
+    from .causes import begun_inside, exchange_inside, swapped_inside
     from .fresh import fresh_inside
     from .ndif import RESERVE, allowance, attempt, connect, leaves_enough, load
 
@@ -348,7 +348,7 @@ def collect(key: str, args: Row) -> None:
         stops(model, hosted.tokenizer)
         for part in args["parts"]:
             call = dict(messages=messages_inside, questions=questions_inside, cuts=cuts_inside, fillings=fillings_inside, fresh=fresh_inside,
-                        begun=begun_inside, exchange=exchange_inside,
+                        begun=begun_inside, exchange=exchange_inside, swapped=swapped_inside,
                         **{name: partial(forks_inside, name) for name in ("forks", "decides", "own_ifs")})[part]
             path = root / f"{args['label']}.{model}.{part}.json.gz"
             limit = int(max(30.0, stop_at + 40 - time.time()))

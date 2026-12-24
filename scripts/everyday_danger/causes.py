@@ -184,3 +184,71 @@ def exchange_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
             out += [found for _, found in in_batches(model, [r for r in rows if r["shared"] == shared], AT_ONCE, call, args, errors)]
     write(path, dict(meta=dict(args["meta"], model=model, errors=errors, stopped_early=len(out) < wanted),
                      rows=sorted(out, key=lambda r: (r["pair"], r["key"]))), indent=None)
+
+
+SWAPS = {"new": "swap", "begun": "hold"}  # The first word of the arm in which the free replies to a kind of pair are saved.
+LIMIT = 400  # Tokens of a free reply. It has to be written in one request (`write_exchanged`).
+
+
+def swapped_rows(row: Row, kinds: list[str]) -> tuple[list[tuple[str, str]], list[Row]]:
+    """Arm and message key of the two unchanged prompts of a pair and of the changed ones, and the changes that `write_exchanged` takes.
+
+    `new`: both prompts are changed, each with states of the other. `begun`: only the prompt with the name of the danger is changed, with states
+    of the neutral one.
+    """
+    first = SWAPS[row["pair"]]
+    if row["pair"] == "begun":
+        names, into = [(f"{first}_neutral", row["key"]), (f"{first}_none", row["key"])], (1,)
+    else:
+        names, into = [(f"{first}_none", f"{row['key']}/{w}") for w in PAIRS["new"]], (0, 1)
+    changes: list[Row] = [dict(into=i, of=1 - i, kind=kind) for kind in kinds for i in into]
+    return names + [(f"{first}_{c['kind']}", names[c["into"]][1]) for c in changes], changes
+
+
+def swapped_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
+    """Free replies after an exchange at one layer. `args["swapped"]` holds for this model the layer, and the kinds of exchange and draws for each kind of pair.
+
+    The directions are those that the job of `exchange_inside` saved. Every arm goes into a file of its own, in the form of `replies.py`.
+    """
+    import numpy
+    import torch
+
+    from . import RAW
+    from .inside import in_batches
+    from .remote import write_exchanged
+    from .replies import finish, saved, stops
+
+    plan, errors = args["swapped"][model], []
+    data = numpy.load(sorted(RAW.glob(f"*.{model}.exchange.npz"))[0], allow_pickle=False)
+    layer = plan["layer"]
+    line, denial = (torch.tensor(data[name][layer]) for name in ("lines", "denial"))
+    pad, stop = stops(model, hosted.tokenizer)
+    out: dict[str, list[Row]] = {}
+    requests: list[Row] = []
+
+    def call(batch: list[Row]) -> list[int]:
+        names, ids, changes = [], [], []
+        clean = [swapped_rows(r, kinds) for r in batch]
+        for n, (row, (_, some)) in enumerate(zip(batch, clean, strict=True)):
+            ids += row["ids"]
+            changes += [dict(c, into=2 * n + c["into"], of=2 * n + c["of"], chance=n) for c in some]
+        names = [a for found, _ in clean for a in found[:2]] + [a for found, _ in clean for a in found[2:]]
+        written, facts = write_exchanged(hosted, ids, batch[0]["shared"], changes, layer, line, denial, random_lines([r["key"].split("/")[0] for r in batch], len(line)),
+                                         LIMIT, None if draw == 0 else SEED * 100 + draw * 10 + len(requests), pad, stop)
+        requests.append(dict(facts, draw=draw, rows=len(names)))
+        for (arm, key), done in zip(names, written, strict=True):
+            text = hosted.tokenizer.decode(done, skip_special_tokens=False)
+            out.setdefault(arm, []).append(finish(model, dict(key=key, draw=draw, text=f"{OPENING}{text}", done=done, ended=done[-1] in stop)))
+        return [len(names)] * len(batch)
+
+    for which, spec in plan["pairs"].items():
+        kinds = spec["kinds"]
+        have = {arm: set(saved(model, arm)) for arm in [f"{SWAPS[which]}_{kind}" for kind in kinds]}
+        rows = pairs(model, hosted.tokenizer, which)
+        for draw in spec["draws"]:
+            wanted = [r for r in rows if any((key, draw) not in have[arm] for arm, key in swapped_rows(r, kinds)[0] if arm in have)]
+            for shared in sorted({r["shared"] for r in wanted}):
+                in_batches(model, [dict(r) for r in wanted if r["shared"] == shared], spec.get("at_once", 4), call, args, errors)
+    for arm, rows in out.items():
+        meta = dict(args["meta"], model=model, arm=arm, layer=layer, limit=LIMIT, temperature=0.7, top_p=0.95, seed=SEED, errors=errors)
+        write(path.with_name(path.name.replace(f".{model}.swapped.", f".{model}.{arm}.0.")), dict(meta=meta, requests=requests, partial=[], rows=sorted(rows, key=lambda r: (r["key"], r["draw"]))), indent=None)

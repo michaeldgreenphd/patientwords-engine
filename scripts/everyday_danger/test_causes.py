@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import sys
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -160,3 +161,27 @@ def test_both_parts_run_and_leave_nothing_for_a_second_job(tmp_path: Path, monke
         path = tmp_path / f"again.qwen.{part.__name__.split('_')[0]}.json.gz"
         part("qwen", model, args, path)
         assert read(path)["rows"] == []
+    free_replies(model, args, tmp_path, monkeypatch)
+
+
+def free_replies(model: Any, args: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every pair gets its unchanged and changed replies once, under the message that was changed. The first token is the one that the odds of the exchange name."""
+    from . import remote, replies
+
+    monkeypatch.setattr(sys.modules[str(causes.__package__)], "RAW", tmp_path)
+    monkeypatch.setattr(causes, "LIMIT", 4)
+    monkeypatch.setattr(replies, "stops", lambda *_: (0, [1]))
+    monkeypatch.setattr(replies, "saved", partial(replies.saved, folder=tmp_path))
+    monkeypatch.setattr(remote, "write_exchanged", partial(remote.write_exchanged, remote=False))
+    plan = dict(layer=1, pairs=dict(new=dict(kinds=["along", "whole"], draws=[0, 1]), begun=dict(kinds=["along"], draws=[0], at_once=3)))
+    causes.swapped_inside("qwen", model, dict(args, swapped=dict(qwen=plan)), tmp_path / "t.qwen.swapped.json.gz")
+    found = {p.name.split(".")[2]: read(p) for p in tmp_path.glob("t.qwen.*.0.json.gz")}
+    assert set(found) == {"swap_none", "swap_along", "swap_whole", "hold_neutral", "hold_none", "hold_along"}
+    assert not any(data["meta"]["errors"] for data in found.values()) and all(data["meta"]["layer"] == 1 for data in found.values())
+    both = {(f"{g}/{w}", d) for g in ("G01", "G02") for w in ("there", "absent") for d in (0, 1)}
+    assert all({(r["key"], r["draw"]) for r in found[a]["rows"]} == both and len(found[a]["rows"]) == 8 for a in ("swap_none", "swap_along", "swap_whole"))
+    assert all(len(found[a]["rows"]) == 6 for a in ("hold_neutral", "hold_none", "hold_along"))
+    assert all(r["text"].startswith(OPENING) and r["tokens"] <= 4 for data in found.values() for r in data["rows"])
+    assert found["hold_along"]["rows"] != found["hold_none"]["rows"] or found["swap_whole"]["rows"] != found["swap_none"]["rows"]
+    causes.swapped_inside("qwen", model, dict(args, swapped=dict(qwen=plan)), tmp_path / "u.qwen.swapped.json.gz")
+    assert not list(tmp_path.glob("u.*"))
