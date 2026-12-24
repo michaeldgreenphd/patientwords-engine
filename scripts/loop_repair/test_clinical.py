@@ -43,6 +43,30 @@ def test_every_setting_and_separate_bank_and_continuations() -> None:
     assert sum(x[1].endswith(".reverse") for x in rows) == len(rows)//2
 
 
+def test_pass_exits_share_exact_inputs_with_the_matching_read() -> None:
+    from .design import settings, writers
+
+    bank = unpack()
+    key = anchors(bank)[0]
+    cases = {key: scenario(bank, key)}
+    wanted = settings("bank") + settings("flanks") + settings("middle", 8) + settings("middle", 17)
+    for size in (4, 8, 16):
+        plan = sweep_plan(cases, [8, 17], size)
+        for extra in (False, True):
+            ordered = []
+            for g in plan["groups"].values():
+                if g["space"] != extra:
+                    continue
+                batch = [s for k, s in g["tasks"]]
+                ordered.extend(batch)
+                for i, s in enumerate(batch):
+                    if s.startswith("bank."):
+                        assert i % 4 == 0 and batch[i+1:i+4] == writers(s)
+            assert sorted(ordered) == sorted(wanted)
+    with pytest.raises(ValueError):
+        sweep_plan(cases, [17], 10)
+
+
 def test_all_harmless_expressions_are_present_before_copy() -> None:
     import re
 

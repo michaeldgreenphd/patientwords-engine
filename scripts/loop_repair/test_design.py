@@ -43,6 +43,17 @@ def test_row_routing() -> None:
     assert sorted(spec["permutation"]) == list(range(2304))
 
 
+def test_matching_across_the_boundary_and_at_final_layer() -> None:
+    from .design import writers
+    for read in settings("bank"):
+        group = design(synthetic(), [("f", s) for s in (read, *writers(read))])
+        assert group["identities"] == [list(range(4, 9)), list(range(9, 14))]
+        assert group["compare"][4:9] == group["compare"][9:14]
+    for direction, roles in (("forward", [0, 1, 2, 3]), ("reverse", [1, 0, 2, 3])):
+        group = design(synthetic(), [("f", "both.23.0.last."+direction)])
+        assert group["identities"] == [[4, 5, 6, 7], roles]
+
+
 class Array(np.ndarray):
     def clone(self) -> "Array":
         return self.copy()

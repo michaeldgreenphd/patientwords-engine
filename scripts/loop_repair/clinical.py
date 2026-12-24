@@ -7,7 +7,7 @@ from collections.abc import Iterable
 
 from . import DATA, Row, digest, read
 from .bank import SIDES, code
-from .design import RULES, settings
+from .design import RULES, settings, writers
 from .generate import chat
 from .sweep import batches
 
@@ -146,9 +146,18 @@ def sweep_plan(cases: dict[str, Row], layers: Iterable[int], size: int = 16) -> 
     ordered = sorted(set(layers))
     if not ordered or not set(ordered) <= set(read(RULES)["layers"]):
         raise ValueError("Unknown comparison layers")
+    parts = [settings("bank"), settings("flanks"), *[settings("middle", i) for i in ordered]]
+    if 17 in ordered:
+        if size % 4:
+            raise ValueError("Require whole read/write groups")
+        together = [s for bank in parts[0] for s in (bank, *writers(bank))]
+        rest = [s for s in parts[-1] if s not in together]
+        if set(together+rest) != set(parts[0]+parts[-1]) or len(set(together)) != len(together):
+            raise ValueError("Missing or repeated middle comparison")
+        parts[0], parts[-1] = together, rest
     groups = {}
     for k, case in sorted(cases.items()):
-        for part in [settings("bank"), settings("flanks"), *[settings("middle", i) for i in ordered]]:
+        for part in parts:
             for g, group in batches([(k, s) for s in part], size, contexts=1).items():
                 for ext in ([False, True] if case["extension"] else [False]):
                     key = code("space " + g) if ext else g

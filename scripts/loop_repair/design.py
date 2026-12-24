@@ -10,6 +10,35 @@ from . import DATA, Row, read
 from .generate import pieces
 
 RULES = DATA / "copy_rules.json"
+SEND = {"2": "1", "3": "2", "23": "12"}
+
+
+def writers(setting: str) -> list[str]:
+    """At the layer-17 exit, the discarded blocks cannot reach the next pass."""
+    kind, layer, turns, site, direction = setting.split(".")
+    if kind != "bank" or layer != "6":
+        raise ValueError("Expected a bank read")
+    return [f"{k}.17.{SEND[turns]}.{site}.{direction}" for k in ("both", "blocks", "active")]
+
+
+def identities(labels: list[tuple]) -> list[list[int]]:
+    """Additional output comparisons for aligned transfers. No extra interventions."""
+    lookup = {label: i for i, label in enumerate(labels)}
+    left, right = [], []
+    for i, (k, setting, arm) in enumerate(labels):
+        if setting.startswith("bank."):
+            peer = (k, writers(setting)[0], arm)
+            if peer not in lookup:
+                continue  # Ordinary runs predate the shared-batch diagnostic.
+        elif setting.startswith("both.23.0.last.") and arm != "random":
+            reverse = setting.endswith(".reverse")
+            role = {"donor": int(reverse), "self": int(not reverse), "unrelated": 2, "different": 3}
+            peer = (k, "base", role[arm])
+        else:
+            continue
+        left.append(i)
+        right.append(lookup[peer])
+    return [left, right]
 
 
 def cases_facts() -> dict[str, Row]:
@@ -158,4 +187,5 @@ def design(data: dict[str, Row], tasks: list[tuple[str, str]], arms: list[str] |
     permutation = list(range(r["width"]))
     random.Random(r["seed"] if seed is None else seed).shuffle(permutation)
     return dict(ids=ids, labels=labels, compare=compare, sites=dict(sites), permutation=permutation,
+                identities=identities(labels),
                 monitor=monitor if track else None)

@@ -73,6 +73,8 @@ def run(model: Any, out: Row, save: Callable) -> None:
     path = plan_path(work["plan"])
     plan = read(path)
     keys = work["keys"]
+    if work["plan"] == "internal_plan" and work["split"] % 4:
+        raise ValueError("Splitting would separate matched exits from entries")
     if (work["operation"] != "copy" or work["sha256"] != digest(path) or plan["rules"] != digest(RULES)
             or not keys or len(set(keys)) != len(keys) or not set(keys) <= set(plan["groups"])
             or not 1 <= work["split"] <= 24):

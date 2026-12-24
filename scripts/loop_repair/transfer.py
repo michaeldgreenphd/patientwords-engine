@@ -23,14 +23,15 @@ def trace(model: Any, layout: Row, watch: list[int], limit: int = 8, sample: boo
     ids = layout["ids"]
     sites, compare, permutation = (layout[k] for k in ("sites", "compare", "permutation"))
     monitor = layout.get("monitor")
+    left, right = layout["identities"]
     layers = model.model.language_model.layers
     message_input = model.model.language_model.message_input
     mid = sorted({layer for k, layer, _ in sites if 6 < layer < 18})
     first = any(layer == 5 for k, layer, _ in sites)
     last = any(layer == 23 for k, layer, _ in sites)
     bank = any(k == "bank" for k, _, _ in sites)
-    if bank and (mid or first or last):
-        raise ValueError("Keep raw bank reads in their own trace")
+    if bank and (set(mid)-{17} or first or last or (mid and not left)):
+        raise ValueError("Only matched pass exits may share a trace with bank reads")
     count = 2 if continuation else 1
     kwargs = dict(max_new_tokens=limit, do_sample=sample, pad_token_id=PAD_ID, eos_token_id=STOP_ID,
                   logits_to_keep=count)
@@ -40,6 +41,7 @@ def trace(model: Any, layout: Row, watch: list[int], limit: int = 8, sample: boo
     with model.generate(ids, remote=True, **kwargs) as tracer:
         distances = nnsight.save([])
         records = nnsight.save([])
+        matched = nnsight.save([])
 
         def record(tensor):
             rows, dst, base, donor, src = monitor
@@ -98,12 +100,14 @@ def trace(model: Any, layout: Row, watch: list[int], limit: int = 8, sample: boo
         if sample and seed is not None:
             torch.manual_seed(seed)
         maximum = (scores - scores[compare]).abs().amax(dim=(1, 2)).save()
+        if left:
+            matched.append((scores[left]-scores[right]).abs().amax(dim=(1, 2)))
         unnormalized = scores[:, :, watch].save()
         probabilities = scores.log_softmax(-1)
         selected_logits = probabilities[:, :, watch].save()
         token = scores[:, 0].argmax(-1).save()
         sequence = tracer.result.save()
-    return maximum, selected_logits, unnormalized, token, sequence, records, distances
+    return maximum, selected_logits, unnormalized, token, sequence, matched, records, distances
 
 
 def routes(layout: Row, records: list) -> dict[int, list]:
@@ -157,7 +161,12 @@ def observe(model: Any, layout: Row, watch: list[int], limit: int = 8, is_chat: 
 
 def decode(model: Any, layout: Row, watch: list[int], is_chat: bool, sample: bool, continuation: bool,
            values: tuple) -> Row:
-    maximum, logits, raw, choices, sequences, recorded, distances = values
+    maximum, logits, raw, choices, sequences, matched, recorded, distances = values
+    left, right = layout["identities"]
+    if len(matched) != int(bool(left)):
+        raise ValueError("Missing or unexpected matched logits")
+    delta = dict(zip(left, matched[0].tolist() if left else [], strict=True))
+    peers = dict(zip(left, right, strict=True))
     path = routes(layout, recorded)
     width = max(map(len, layout["ids"]))
     out = []
@@ -172,6 +181,11 @@ def decode(model: Any, layout: Row, watch: list[int], is_chat: bool, sample: boo
         if not math.isfinite(diff) or any(not math.isfinite(v) for row in values for v in row):
             raise ValueError("Non-finite result")
         record = dict(label=label, diff=diff, logp=values, logits=scores, first=first)
+        if len(out) in delta:
+            error = delta[len(out)]
+            if not math.isfinite(error) or error < 0:
+                raise ValueError("Invalid matched logits")
+            record.update(peer=layout["labels"][peers[len(out)]], peer_max_abs=error)
         if len(out) in path:
             record["route"] = path[len(out)]
         if is_chat:

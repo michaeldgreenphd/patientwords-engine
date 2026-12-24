@@ -75,7 +75,7 @@ def test_tiny_random_local_interleaver(monkeypatch) -> None:
                 layout["permutation"] = [x for x in layout["permutation"] if x < 32]
                 if extra:
                     continuation(layout, [7])
-                diff, logp, raw, first, seq, records, norms = trace(
+                diff, logp, raw, first, seq, matched, records, norms = trace(
                     model, layout, [1, 2], limit=1 if extra else 2, continuation=extra)
                 assert logp.shape == raw.shape == (4 + 5*len(settings), 1 + extra, 2)
                 assert seq.shape[-1] == 7 and diff[5::5].abs().max().item() == 0
@@ -108,3 +108,20 @@ def test_tiny_random_local_interleaver(monkeypatch) -> None:
         closing = prefill(["both.23.0.last.forward", "both.23.0.phrase.forward"])
         torch.testing.assert_close(closing[4:8], closing[:4])
         torch.testing.assert_close(closing[9:], closing[[1]*5])
+
+        from .design import settings, writers
+        for turns in receives:
+            together = [("x", s) for k in settings("bank") if k.split(".")[2] == turns
+                        for s in (k, *writers(k))]
+            for extra in (False, True):
+                layout = design(inputs, together, track=not extra)
+                layout["permutation"] = [i for i in layout["permutation"] if i < 32]
+                if extra:
+                    continuation(layout, [7])
+                response = trace(model, layout, list(range(32)), limit=1, continuation=extra)
+                reads, writes = layout["identities"]
+                assert len(reads) == len(writes) == 20
+                observed, = response[5]
+                expected = (response[2][reads]-response[2][writes]).abs().amax(dim=(1, 2))
+                torch.testing.assert_close(observed, expected)
+                assert expected.max().item() < 1e-5
