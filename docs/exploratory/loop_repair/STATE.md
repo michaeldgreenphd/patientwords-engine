@@ -114,6 +114,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 08:03. [Carrier continuation 51534719692](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51534719692) stopped on a network error after another six matched batches. No refusal or in-step retry. 41/117 saved, all 632 self and 3,160 timing checks pass. The remaining ordinary work is independent of screening replies.
 - 08:03. the next 946 outstanding advice draws, up to 86 per batch. One job with at most two in flight. Public and no shared job waiting at submission.
 - 08:04. [Advice cohort 51541659135](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51541659135) started at 08:03:59. The 86 questions are disjoint from the archived assignments. Verified 13 previous receipts against Git. 118 minutes charged, including 29 in unsuccessful runs.
+- 08:05. Covered a literal socket closure during a serial copy under the existing ten-incident timeout cap and delay. No service response matches this exception. Tests reject a refusal, a repeated group, a different operation and an exhausted cap. 113 offline checks passed, one optional skip.
 
 ## Runner accounting
 
@@ -121,4 +122,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Check coverage and categorical errors. Give any new replies to both blinded readers, then finish remaining advice and ordinary calibration.
+Verify the advice cohort and whether the overlapping waits are reliable. The next ordinary job has 76 outstanding groups.

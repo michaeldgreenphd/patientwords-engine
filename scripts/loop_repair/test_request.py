@@ -188,3 +188,32 @@ def test_remote_timeout_is_bounded_to_an_unanswered_copy(monkeypatch) -> None:
         with pytest.raises(RemoteError):
             transmission(dict(record, operation=op), Mock(), "x" if op == "copy" else "y", fail)
         assert fail.call_count == 1
+
+
+def test_socket_loss_is_not_a_service_response_and_counts_against_the_same_cap(monkeypatch) -> None:
+    from unittest.mock import Mock
+
+    from .work import transmission
+
+    class WebSocketConnectionClosedException(Exception):
+        __module__ = "websocket._exceptions"
+
+    monkeypatch.setenv("STOP_AT", "500")
+    monkeypatch.setattr("time.time", lambda: 100)
+    pause = Mock()
+    monkeypatch.setattr("time.sleep", pause)
+    message = "Connection to remote host was lost."
+    error = WebSocketConnectionClosedException(message)
+    fn = Mock(side_effect=[error, "saved"])
+    state = dict(rows={}, operation="copy", read_timeouts=list("123456789"))
+    assert transmission(state, Mock(), "x", fn) == "saved"
+    assert state["disconnections"] == ["x"]
+    pause.assert_called_once_with(30)
+    for detail, record in [(error, state), (error, dict(rows={}, operation="advice")),
+                           (error, dict(rows={}, operation="copy", transport_timeouts=["k"])),
+                           (RuntimeError(message), dict(rows={}, operation="copy")),
+                           (WebSocketConnectionClosedException(message+" Access denied"), dict(rows={}, operation="copy"))]:
+        send = Mock(side_effect=detail)
+        with pytest.raises(type(detail)):
+            transmission(record, Mock(), "k", send)
+        assert send.call_count == 1

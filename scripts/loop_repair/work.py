@@ -26,19 +26,32 @@ def remote_timeout(exc: Exception) -> bool:
     return reason(exc) == "timeout" and not any(term in str(exc).lower() for term in unsafe)
 
 
+def disconnected(exc: Exception) -> bool:
+    """Literal socket closure only. A rejection by the service never matches this type."""
+    return (type(exc).__name__ == "WebSocketConnectionClosedException"
+            and type(exc).__module__ == "websocket._exceptions"
+            and str(exc) == "Connection to remote host was lost.")
+
+
 def transmission(out: Row, save: Callable, part: str, fn: Callable[..., T], *args: object, **kwargs: object) -> T:
-    """One delayed retry per unanswered part. Retain only categorical timeout information."""
+    """One delayed retry per unanswered part. Retain only categorical connection information."""
     try:
         return fn(*args, **kwargs)
     except Exception as exc:
         socket = type(exc) is TimeoutError and str(exc).lower() in {
             "timed out", "[errno 110] connection timed out", "the read operation timed out"
         }
-        if not socket and not (out.get("operation") == "copy" and remote_timeout(exc)):
+        if socket:
+            key = "transport_timeouts"
+        elif out.get("operation") == "copy" and remote_timeout(exc):
+            key = "read_timeouts"
+        elif out.get("operation") == "copy" and disconnected(exc):
+            key = "disconnections"
+        else:
             raise
-        prior = out.get("transport_timeouts", []) + out.get("read_timeouts", [])
-        key = "transport_timeouts" if socket else "read_timeouts"
-        if (len(out.get(key, [])) >= (3 if socket else 10) or part in prior or part in out["rows"]
+        counts = out.get("read_timeouts", []) + out.get("disconnections", [])
+        prior = out.get("transport_timeouts", []) + counts
+        if ((len(out.get(key, [])) >= 3 if socket else len(counts) >= 10) or part in prior or part in out["rows"]
                 or time.time() + 240 >= float(os.environ.get("STOP_AT", 0))):
             raise
         out.setdefault(key, []).append(part)
