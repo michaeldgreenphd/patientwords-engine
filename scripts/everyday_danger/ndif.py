@@ -6,6 +6,7 @@ the runner; the status file keeps its last lines with links, addresses and long 
 
 from __future__ import annotations
 
+import importlib
 import os
 import signal
 import time
@@ -191,9 +192,7 @@ def run(args: Row) -> None:
     if not key:
         write(path, dict(meta=args["meta"], key="absent"))
         return
-    if args["task"] == "replies":
-        from .replies import collect
-
-        collect(key, args)
+    if args["task"] in ("replies", "inside"):
+        importlib.import_module(f"scripts.everyday_danger.{args['task']}").collect(key, args)
     else:
         dict(probe=probe)[args["task"]](connect(key), args, path)

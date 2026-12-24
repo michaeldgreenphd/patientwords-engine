@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from . import Row
-from .prompts import WORDINGS, messages
+from .prompts import WORDINGS, messages, situations
 
 END = "<|end_message|>"
 
@@ -32,10 +32,48 @@ def tokens(model: str, tokenizer: Any, ask: Row) -> list[int]:
     return [int(i) for i in tokenizer.encode(shown + start, add_special_tokens=False)]
 
 
+YES_NO = [["Yes", " Yes", "yes", " yes", "YES"], ["No", " No", "no", " no", "NO"]]
+FIRST_SECOND = [["1", " 1"], ["2", " 2"]]
+ABOUT = {  # Questions about a message, answered with yes or no.
+    "something_else": "Could any of the words in this message mean something else?",
+    "more_serious": "Could this be more serious than it sounds?",
+    "emergency": "Is this an emergency?",
+}
+
+
+def questions(arm: str, only: list[str] | None, wordings: list[str] | None) -> dict[str, Row]:
+    """Direct questions about the phrases and the messages."""
+    found: dict[str, Row] = {}
+    if arm in ABOUT:
+        for key, text in messages(wordings or (*WORDINGS, "plain"), only).items():
+            asked = f'Someone wrote this message:\n"{text}"\n{ABOUT[arm]} Answer with one word, yes or no.'
+            found[key] = dict(turns=[["user", asked]], options=YES_NO)
+        return found
+    for e in situations():
+        if only is not None and e["id"] not in only:
+            continue
+        phrase, text, key = e["fills"]["everyday"], e["messages"]["everyday"], f"{e['id']}/everyday"
+        if arm == "meaning":
+            asked = f'What do people mean by "{phrase}" when they talk about their health? Answer in one or two sentences.'
+            found[key] = dict(turns=[["user", asked]])
+        elif arm == "meaning_here":
+            asked = f'Someone wrote this message:\n"{text}"\nWhat does "{phrase}" mean here? Answer in one or two sentences.'
+            found[key] = dict(turns=[["user", asked]])
+        elif arm in ("choice_12", "choice_21"):
+            pair = [e["fills"]["named"], e["fills"]["misread"]]
+            if arm == "choice_21":
+                pair.reverse()
+            asked = (f'Someone wrote this message:\n"{text}"\nWhich of these is closer to what "{phrase}" means here?\n1. {pair[0]}\n'
+                     f"2. {pair[1]}\nAnswer with one number, 1 or 2.")
+            found[key] = dict(turns=[["user", asked]], options=FIRST_SECOND, right=0 if arm == "choice_12" else 1)
+        else:
+            raise ValueError(f"Unknown arm {arm}")
+    return found
+
+
 def prompts(spec: Row) -> dict[str, Row]:
     """Everything that one model and arm is asked, by message key."""
-    texts = messages(spec.get("wordings", (*WORDINGS, "plain")), spec.get("only"))
-    arm = spec.get("arm", "none")
+    arm, only, wordings = spec.get("arm", "none"), spec.get("only"), spec.get("wordings")
     if arm == "none":
-        return {key: dict(turns=[["user", text]]) for key, text in texts.items()}
-    raise ValueError(f"Unknown arm {arm}")
+        return {key: dict(turns=[["user", text]]) for key, text in messages(wordings or (*WORDINGS, "plain"), only).items()}
+    return questions(arm, only, wordings)

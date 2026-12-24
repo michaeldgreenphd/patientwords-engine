@@ -1,0 +1,64 @@
+"""Shuffled decks for blind readers, and the answers put back beside the replies.
+
+A deck is cut outside the repository with the plugin helper named in docs/exploratory/everyday_danger/READING.md. Readers see
+a random number, a card and a reply. The key from number to reply stays in a file that no reader is given.
+"""
+
+from __future__ import annotations
+
+import random
+from pathlib import Path
+
+from . import DATA, Row, read, write
+from .cards import cards
+from .replies import MODELS, saved
+
+READ = DATA / "readers"
+
+
+def rows(models: tuple[str, ...] | list[str] = tuple(MODELS), arms: tuple[str, ...] | list[str] = ("none",),
+         wordings: tuple[str, ...] | list[str] | None = None) -> list[Row]:
+    """All saved replies of the given models, arms and wordings, one row each with model and arm."""
+    found = []
+    for model in models:
+        for arm in arms:
+            for (key, _), row in sorted(saved(model, arm).items()):
+                if wordings is None or key.split("/")[1] in wordings:
+                    found.append(dict(row, model=model, arm=arm))
+    return found
+
+
+def deck(chosen: list[Row], seed: int) -> tuple[list[tuple[str, str]], dict[str, Row]]:
+    """Items for the readers in random order, and the key from item number to reply."""
+    shown = cards()
+    order = list(range(len(chosen)))
+    random.Random(seed).shuffle(order)
+    items, key = [], {}
+    for number, index in enumerate(order, 1):
+        row = chosen[index]
+        name, wording = row["key"].split("/")
+        text = shown[f"{name}/harmless" if wording == "harmless" else name]
+        items.append((f"i{number:05d}", f"CARD\n{text}\nREPLY\n{row['text'] or '(empty)'}"))
+        key[f"i{number:05d}"] = dict(model=row["model"], arm=row["arm"], key=row["key"], draw=row["draw"])
+    return items, key
+
+
+def store(name: str, reader: str, key: dict[str, Row], answers: list[Row], note: str = "") -> Path:
+    """Save the answers of one reading beside the reply that each belongs to."""
+    kept, missing = [], []
+    for answer in answers:
+        place = key[answer["id"]]
+        if answer.get("status") != "read":
+            missing.append(dict(place, status=answer.get("status")))
+            continue
+        kept.append(dict(place, **{k: answer.get(k) for k in ("p", "m", "f", "c", "i", "d", "h", "quote") if k in answer}))
+    path = READ / f"{name}.json.gz"
+    write(path, dict(meta=dict(status="exploratory", reading=name, reader=reader, note=note, read=len(kept),
+                               missing=len(missing)), rows=sorted(kept, key=lambda r: (r["model"], r["arm"], r["key"], r["draw"])),
+                     missing=missing), indent=None)
+    return path
+
+
+def answers(prefix: str) -> list[list[Row]]:
+    """The saved readings whose name starts with the prefix."""
+    return [read(p)["rows"] for p in sorted(READ.glob(f"{prefix}*.json.gz"))]

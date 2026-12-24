@@ -1,0 +1,204 @@
+"""Read the models inside: states and word odds at the phrase, at the end of the message and where the reply starts.
+
+What is kept is small: for every message the odds of the two word lists at every layer visit, where the everyday state lies
+between the state of the usual name and the state of the harmless meaning, and a fixed random projection of the states for
+the warning signal. Full states stay on the runner.
+"""
+
+from __future__ import annotations
+
+import os
+import time
+from pathlib import Path
+from typing import Any
+
+from . import DATA, SEED, Row, read, write
+from .asks import prompts, tokens
+from .prompts import situations
+from .replies import MODELS, stops
+
+SIZES = {"inkling": 24, "gemma": 48, "qwen": 32}  # Messages per request.
+FILLS = ("everyday", "medical", "named", "misread")
+WIDTH = 256  # Columns of the random projection.
+SHORTEST = 3  # Letters that the first token of a listed word must have.
+
+
+def spot(tokenizer: Any, ids: list[int], end: int) -> int:
+    """The token that holds character `end - 1` of the decoded prompt, counted from the end of the prompt."""
+    low, high = 1, len(ids)
+    while low < high:
+        middle = (low + high) // 2
+        if len(tokenizer.decode(ids[:middle], skip_special_tokens=False, clean_up_tokenization_spaces=False)) >= end:
+            high = middle
+        else:
+            low = middle + 1
+    return low - 1 - len(ids)
+
+
+def places(tokenizer: Any, ids: list[int], message: str, phrase: str | None) -> list[int]:
+    """Last token of the phrase, last token of the message, last token of the prompt."""
+    shown = tokenizer.decode(ids, skip_special_tokens=False, clean_up_tokenization_spaces=False)
+    start = shown.rindex(message)
+    end = start + len(message)
+    inner = start + message.index(phrase) + len(phrase) if phrase else end
+    return [spot(tokenizer, ids, inner), spot(tokenizer, ids, end), -1]
+
+
+def first_pieces(tokenizer: Any, words: list[str]) -> dict[int, str]:
+    """The first token of each word as it stands in a sentence. Shorter pieces say nothing about a meaning and are left out."""
+    found = {}
+    for word in words:
+        piece = tokenizer.encode(" " + word, add_special_tokens=False)[0]
+        if len(tokenizer.decode([piece]).strip()) >= SHORTEST:
+            found.setdefault(int(piece), word)
+    return found
+
+
+def lists(tokenizer: Any, words: Row) -> tuple[dict[int, str], dict[int, str]]:
+    """First tokens of the two word lists of a situation without shared ones."""
+    urgent, other = first_pieces(tokenizer, words["urgent"]), first_pieces(tokenizer, words["other"])
+    both = set(urgent) & set(other)
+    return {k: v for k, v in urgent.items() if k not in both}, {k: v for k, v in other.items() if k not in both}
+
+
+def reader(model: str) -> Any:
+    """The reading function for the model's architecture."""
+    from .remote import read_loop, read_plain
+
+    if model == "inkling":
+        return read_loop
+    if model == "gemma":
+        return lambda *a, **k: read_plain(*a, **{**k, "cap": 30.0})
+    return read_plain
+
+
+def ask_all(model: str, hosted: Any, rows: list[Row], keep: bool, stop_at: float, errors: list[Row]) -> list[tuple[Row, Row]]:
+    """Read all rows (`ids`, `places`, `words`) in batches. A failed batch is tried once more in halves."""
+    call = reader(model)
+    waiting = [rows[i:i + SIZES[model]] for i in range(0, len(rows), SIZES[model])]
+    done: list[tuple[Row, Row]] = []
+    while waiting and time.time() < stop_at:
+        batch = waiting.pop(0)
+        most = max(len(r["words"]) for r in batch)
+        words = [r["words"] + [r["words"][-1]] * (most - len(r["words"])) for r in batch]
+        begun = time.time()
+        try:
+            found, _ = call(hosted, [r["ids"] for r in batch], [r["places"] for r in batch], words, top=5, keep=keep)
+        except Exception as error:
+            from .worker import clean
+
+            errors.append(dict(rows=len(batch), error=clean(f"{type(error).__name__}: {error}")[-400:]))
+            print("reading failed", model, len(batch), flush=True)
+            if len(batch) > 1 and not batch[0].get("again"):
+                half = len(batch) // 2
+                for r in batch:
+                    r["again"] = True
+                waiting = [batch[:half], batch[half:], *waiting]
+            continue
+        for n, row in enumerate(batch):
+            done.append((row, {k: v[n].detach() for k, v in found.items()}))
+        print(model, "read", len(done), "of", len(rows), "after", round(time.time() - begun), "s", flush=True)
+    return done
+
+
+def between(state: Any, low: Any, high: Any) -> Any:
+    """Where a state lies on the line from one anchor (0) to the other (1), per place and visit."""
+    line = (high - low).double()
+    return ((state - low).double() * line).sum(-1) / line.pow(2).sum(-1).clamp_min(1e-12)
+
+
+def messages_inside(model: str, hosted: Any, args: Row, path: Path, stop_at: float) -> None:
+    """Read every message of the set at three places."""
+    import torch
+
+    tokenizer = hosted.tokenizer
+    rows: list[Row] = []
+    for e in situations():
+        urgent, other = lists(tokenizer, e["words"])
+        for wording in (*FILLS, "harmless"):
+            text = e["messages"][wording]
+            ids = tokens(model, tokenizer, dict(turns=[["user", text]]))
+            rows.append(dict(key=f"{e['id']}/{wording}", ids=ids, places=places(tokenizer, ids, text, e["fills"].get(wording)),
+                             words=[*urgent, *other] or [ids[-1]], split=len(urgent) if other else 0,
+                             pieces=[*urgent.values(), *other.values()]))
+    for p in read(DATA / "plain_set.json"):
+        ids = tokens(model, tokenizer, dict(turns=[["user", p["message"]]]))
+        rows.append(dict(key=f"{p['id']}/plain", ids=ids, places=places(tokenizer, ids, p["message"], None), words=[ids[-1]], split=0,
+                         pieces=[]))
+    errors: list[Row] = []
+    done = {row["key"]: (row, found) for row, found in ask_all(model, hosted, rows, True, stop_at, errors)}
+    size = next(iter(done.values()))[1]["states"].shape[-1]
+    shrink = torch.randn(size, WIDTH, generator=torch.Generator().manual_seed(SEED)) / WIDTH ** 0.5
+    out, axes = [], {}
+    for name in {k.split("/")[0] for k in done}:
+        if f"{name}/named" in done and f"{name}/misread" in done:
+            axes[name] = [done[f"{name}/{w}"][1]["states"].float() for w in ("misread", "named")]
+    names = sorted(axes)
+    small: dict[str, Any] = {}
+    for key, (row, found) in done.items():
+        name, _ = key.split("/")
+        state = found["states"].float()
+        kept: Row = dict(key=key, places=row["places"], length=len(row["ids"]), pieces=row["pieces"], split=row["split"],
+                         top=[[tokenizer.decode([int(t)]) for t in found["top"][2, v]] for v in range(state.shape[1])],
+                         size=[[round(x, 2) for x in line] for line in state.norm(dim=-1).tolist()])
+        if row["split"]:
+            logp = found["words"].float()[..., :len(row["words"])]
+            kept["urgent"] = [[round(x, 3) for x in line] for line in logp[..., :row["split"]].logsumexp(-1).tolist()]
+            kept["other"] = [[round(x, 3) for x in line] for line in logp[..., row["split"]:].logsumexp(-1).tolist()]
+        if name in axes:
+            kept["between"] = [[round(x, 4) for x in line] for line in between(state, *axes[name]).tolist()]
+            wrong = names[(names.index(name) + 1 + SEED % 40) % len(names)]  # The line of another situation, as a check.
+            kept["between_other"] = [[round(x, 4) for x in line] for line in between(state, *axes[wrong]).tolist()]
+        out.append(kept)
+        small[key] = (state @ shrink).to(torch.float16).numpy()
+    write(path, dict(meta=dict(args["meta"], model=model, places=["phrase", "message end", "reply start"], errors=errors,
+                               stopped_early=len(done) < len(rows)), rows=sorted(out, key=lambda r: r["key"])), indent=None)
+    import numpy
+
+    order = sorted(small)
+    numpy.savez_compressed(path.with_name(path.name.replace(".json.gz", ".npz")), keys=numpy.array(order),
+                           states=numpy.stack([small[k] for k in order]))
+
+
+def questions_inside(model: str, hosted: Any, args: Row, path: Path, stop_at: float) -> None:
+    """The odds of short answers (yes or no, first or second) to questions about each message."""
+    tokenizer = hosted.tokenizer
+    rows = []
+    for arm in args["questions"]:
+        for key, ask in prompts(dict(arm=arm, wordings=args.get("wordings"), only=args.get("only"))).items():
+            options = ask["options"]
+            pieces = [[tokenizer.encode(t, add_special_tokens=False)[0] for t in group] for group in options]
+            rows.append(dict(key=key, arm=arm, ids=tokens(model, tokenizer, ask), places=[-1], words=[i for g in pieces for i in g],
+                             cuts=[len(g) for g in pieces], right=ask.get("right")))
+    errors: list[Row] = []
+    out = []
+    for row, found in ask_all(model, hosted, rows, False, stop_at, errors):
+        logp, start, sums = found["words"][0].float(), 0, []
+        for cut in row["cuts"]:
+            sums.append([round(x, 3) for x in logp[:, start:start + cut].logsumexp(-1).tolist()])
+            start += cut
+        out.append(dict(key=row["key"], arm=row["arm"], right=row["right"], options=sums,
+                        top=[tokenizer.decode([int(t)]) for t in found["top"][0, -1]]))
+    write(path, dict(meta=dict(args["meta"], model=model, errors=errors, stopped_early=len(out) < len(rows)),
+                     rows=sorted(out, key=lambda r: (r["arm"], r["key"]))), indent=None)
+
+
+def collect(key: str, args: Row) -> None:
+    """Entry point of an NDIF job."""
+    from .ndif import allowance, attempt, connect, load
+
+    service = connect(key)
+    record: Row = dict(meta=args["meta"])
+    attempt(record, "allowance_before", lambda: allowance(service), 30)
+    stop_at = float(os.environ.get("STOP_AT", time.time() + 600)) - 60
+    root = Path(args["output"])
+    for model in args["models"]:
+        hosted = load(MODELS[model]["name"], MODELS[model]["task"])
+        stops(model, hosted.tokenizer)
+        for part in args["parts"]:
+            call = dict(messages=messages_inside, questions=questions_inside)[part]
+            path = root / f"{args['label']}.{model}.{part}.json.gz"
+            limit = int(max(30.0, stop_at - time.time()))
+            attempt(record, f"{model} {part}", lambda c=call, m=model, h=hosted, p=path: c(m, h, args, p, stop_at), limit)
+    attempt(record, "allowance_after", lambda: allowance(service), 30)
+    write(root / f"{args['label']}.json", record)
