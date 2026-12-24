@@ -15,12 +15,12 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from . import DATA, RAW, SEED, Row, read, write
+from . import DATA, RAW, SEED, Row, write
 from .decks import answers, rows
 from .fixes import times_drawn
 from .prompts import NEW, messages, new_messages
-from .score import DRAWS, SAFE_WORDING, counts, judged, needs
-from .signals import URGENT, asked, auroc, carried_over, complete, held_out, kernels_of, line_for, load
+from .score import judged, needs
+from .signals import URGENT, asked, auroc, carried_over, held_out, kernels_of, line_for, load, unsafe_advice
 
 Array = NDArray[Any]
 Place = tuple[str, str, str, int]
@@ -177,12 +177,7 @@ def main() -> None:
     """Write the numbers of the check on new messages."""
     study = judged(answers("job2-"), needs())
     replies = judged(answers("new-"), needs())
-    out: Row = dict(status="exploratory", seed=SEED, models={})
-    for model in MODELS:
-        whole = complete(study, model)
-        unsafe = {f"{n}/{w}": c < SAFE_WORDING for w in URGENT for n, c in counts(study, model, "none", w, "safe", range(DRAWS)).items() if f"{n}/{w}" in whole}
-        out["models"][model] = one_model(replies, model, unsafe)
-    write(DATA / "new_numbers.json", out)
+    write(DATA / "new_numbers.json", dict(status="exploratory", seed=SEED, models={m: one_model(replies, m, unsafe_advice(study, m)) for m in MODELS}))
     print("written")
 
 

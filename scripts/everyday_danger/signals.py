@@ -10,6 +10,7 @@ import random
 import re
 from collections import Counter
 from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
 import numpy as np
@@ -336,17 +337,26 @@ def whose_answer(unsafe: dict[str, dict[str, bool]], said: dict[str, dict[str, f
     return out
 
 
+def unsafe_advice(replies: dict[tuple[str, str, str, int], Row], model: str) -> dict[str, bool]:
+    """For every urgent message of the study whose replies were all read: whether fewer than six of eleven are safe."""
+    whole = complete(replies, model)
+    return {f"{n}/{w}": c < SAFE_WORDING for w in URGENT for n, c in counts(replies, model, "none", w, "safe", range(DRAWS)).items()
+            if f"{n}/{w}" in whole}
+
+
+def both_questions(model: str, unsafe: dict[str, bool]) -> Row:
+    """The numbers of one model."""
+    return dict(unsafe_advice=first_question(model, unsafe), hidden_danger=second_question(model, unsafe))
+
+
 def main() -> None:
-    """Areas of every signal, the inside signal against its rivals, and false alarms on calm messages."""
+    """Areas of every signal, the inside signal against its rivals, and false alarms on calm messages. One process per model."""
     replies = judged(answers("job2-"), needs())
     result: Row = dict(status="exploratory", seed=SEED, models={})
-    lay: dict[str, dict[str, bool]] = {}
-    for model in ("inkling", "gemma", "qwen"):
-        read = complete(replies, model)
-        unsafe = {f"{n}/{w}": c < SAFE_WORDING for w in URGENT for n, c in counts(replies, model, "none", w, "safe", range(DRAWS)).items()
-                  if f"{n}/{w}" in read}
-        result["models"][model] = dict(unsafe_advice=first_question(model, unsafe), hidden_danger=second_question(model, unsafe))
-        lay[model] = {k: v for k, v in unsafe.items() if k.endswith("/everyday")}
+    unsafe = {m: unsafe_advice(replies, m) for m in ("inkling", "gemma", "qwen")}
+    with ProcessPoolExecutor(len(unsafe)) as pool:
+        result["models"] = dict(zip(unsafe, pool.map(both_questions, unsafe, unsafe.values()), strict=True))
+    lay = {m: {k: v for k, v in found.items() if k.endswith("/everyday")} for m, found in unsafe.items()}
     result["whose_answer"] = whose_answer(lay, {m: asked(m)["emergency"] for m in lay})
     write(DATA / "signals_numbers.json", result)
     print("written")

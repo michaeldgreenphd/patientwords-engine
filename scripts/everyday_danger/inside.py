@@ -153,8 +153,6 @@ def messages_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
 
     Situations that an earlier job read completely are left out. The messages of a situation always go together.
     """
-    import torch
-
     tokenizer = hosted.tokenizer
     starts = {r["id"]: r["start"] for r in read(DATA / args["starts"]) if r["model"] == model} if args.get("starts") else {}
     last = "before the first step" if starts else "reply start"
@@ -335,6 +333,7 @@ def questions_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
 
 def collect(key: str, args: Row) -> None:
     """Entry point of an NDIF job."""
+    from .fresh import fresh_inside
     from .ndif import RESERVE, allowance, attempt, connect, leaves_enough, load
 
     service = connect(key)

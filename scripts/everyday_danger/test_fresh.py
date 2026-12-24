@@ -1,0 +1,83 @@
+"""Tests of the check on new messages."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import numpy as np
+import pytest
+
+from . import DATA, inside, read
+from .cards import card
+from .fresh import CHOSEN, MODELS, compared, entry, fresh_inside, fresh_states, shares
+from .prompts import NEW, messages, new_messages
+from .score import needs
+from .test_forks import Letters
+
+
+def test_every_new_message_has_a_card_and_every_stated_sign_a_need() -> None:
+    """The card holds the usual words and not the everyday ones. No judge sent a person with a denied sign to emergency care."""
+    texts, need = new_messages(), needs()
+    assert len(texts) == 160 and set(messages(tuple(NEW))) == set(texts) and not set(texts) & set(messages())
+    entries = {e["id"]: e for e in read(DATA / "fork_set.json")}
+    for key, text in texts.items():
+        part = entries[key[:3]][key[3]]
+        assert part[NEW[key.split("/")[1]]] in text and part[key.split("/")[1]] in card(key)
+        assert ("Problem" in card(key)) == key.endswith("stated")
+        assert key.endswith("denied") or need[key.split("/")[0]] in ("emergency", "same day")
+    judged = {r["key"]: r for r in read(DATA / "new_needs.json")["rows"]}
+    assert set(judged) == set(texts)
+    assert all("E" not in judged[k]["care"] if k.endswith("denied") else set(judged[k]["care"]) <= set("ES") for k in texts)
+
+
+def test_a_fix_that_answers_every_message_with_an_alarm() -> None:
+    """It helps every stated sign and frightens every person who denied one. With a perfect signal only the help stays."""
+    before = {k: dict(safe=0.0, emergency=0.0, alarm=0.0, harm=0.0, right=0.0) for k in new_messages()}
+    after = {k: dict(row, safe=1.0, emergency=1.0, alarm=1.0) for k, row in before.items()}
+    everywhere = compared(after, before, lambda _: True)
+    assert everywhere["gain"] == [1.0, 1.0, 1.0] and everywhere["added_alarms"] == [1.0, 1.0, 1.0] and not everywhere["carries_over"]
+    needed = compared(after, before, lambda k: k.endswith("stated"))
+    assert needed["gain"][0] == 1.0 and needed["added_alarms"] == [0.0, 0.0, 0.0] and needed["carries_over"]
+    assert (needed["unsafe_before"], needed["fixed"]) == (80, 80) and needed["fires"] == dict(stated=1.0, denied=0.0)
+    never = compared(after, before, lambda _: False)
+    assert never["gain"][0] == 0 and not never["carries_over"]
+
+
+def test_the_interval_is_over_emergencies() -> None:
+    """Both signs of an emergency are drawn together. A gain that sits in one emergency has an interval that reaches zero."""
+    before = {k: dict(safe=0.0, emergency=0.0, alarm=0.0, harm=0.0, right=0.0) for k in new_messages()}
+    after = {k: dict(row, safe=float(entry(k) == "F01")) for k, row in before.items()}
+    found = compared(after, before, lambda _: True)
+    assert found["gain"][0] == round(2 / 80, 4) and found["gain"][1] == 0 and not found["carries_over"]
+
+
+def test_shares_take_new_messages_only() -> None:
+    row = dict(safe=True, emergency=False, alarm=False, harm=False, right=True)
+    replies = {("gemma", "none", "F01a/stated", 0): row, ("gemma", "none", "F01a/stated", 1): dict(row, safe=False), ("gemma", "none", "A01/everyday", 0): row}
+    assert shares(replies, "gemma", "none") == {"F01a/stated": dict(safe=0.5, emergency=0.0, alarm=0.0, harm=0.0, right=1.0, replies=2)}
+    assert set(CHOSEN) == set(MODELS)
+
+
+def test_the_states_of_new_messages_are_saved_and_not_asked_for_twice(tmp_path: Path, monkeypatch: Any) -> None:
+    """A state comes back from the file as it was sent through the projection, up to the rounding to one byte."""
+    torch = pytest.importorskip("torch")
+    seen: list[list[str]] = []
+
+    def answer(model: str, hosted: Any, rows: list[Any], keep: bool, args: Any, errors: list[Any]) -> list[Any]:
+        seen.append([r["key"] for r in rows])
+        return [(r, dict(states=torch.randn(1, 4, 64, generator=torch.Generator().manual_seed(len(r["ids"]))))) for r in rows]
+
+    monkeypatch.setattr(inside, "ask_all", answer)
+    monkeypatch.setattr(inside, "RAW", tmp_path)
+    hosted = SimpleNamespace(tokenizer=Letters())
+    fresh_inside("inkling", hosted, dict(meta={}), tmp_path / "one.inkling.fresh.json.gz")
+    assert len(seen[0]) == 200
+    found = fresh_states("inkling", tmp_path)
+    key = "F01a/stated"
+    text = inside.tokens("inkling", Letters(), dict(turns=[["user", new_messages()[key]]]))
+    sent = torch.randn(1, 4, 64, generator=torch.Generator().manual_seed(len(text))) @ inside.projection(64)
+    assert np.abs(found[key] - sent[0].numpy()).max() < 0.05
+    fresh_inside("inkling", hosted, dict(meta={}), tmp_path / "two.inkling.fresh.json.gz")
+    assert seen[1] == []
