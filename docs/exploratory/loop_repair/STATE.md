@@ -108,6 +108,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 07:22. Extended the single-process wait option to the eventual written comparisons. Confirmed the named numerical returns on the local fixture for all components. Compared serial and delayed delivery on the same synthetic plan, every input and seed matched. 108 tests passed and the optional fixture passed separately.
 - 07:28. Reused the complete 18-context panel from 78abe2cd, nine changes of person and three each with medical, anger and other cues. Verified the token IDs, phrase position and all 48 visits under all three lenses. Prior generation checksums still match. 109 offline tests passed, one optional skip.
 - 07:30. Rehearsed all 15 writing conditions together on artificial data. Fixed a reporting error found before any clinical copy. Reverse rows now link to the medical recipient’s question ID. A separate input ID includes added wording for the plain rivals. 110 offline checks passed, one optional skip.
+- 07:32. Added [same-reply agreement](DATA.md) alongside the fixed thresholds. For the shared husband question both readers saw a seizure and credited the action on 11/11 medical answers. On the everyday side six looked like anger, five kept multiple interpretations open, none met the step. The infant result includes nine other-medical and two infection codes on the everyday side. A reduction in urgency alone does not establish a wrong meaning. 111 offline tests passed, one optional skip.
 
 ## Runner accounting
 
@@ -115,4 +116,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Check the shared NDIF job after the parallel run, then confirm remaining carrier coverage.
+Verify the remaining carrier calibration, then continue the blind cohorts.

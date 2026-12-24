@@ -7,7 +7,7 @@ from collections.abc import Iterable
 
 from . import Row, read
 from .bank import code
-from .blind import READERS, flags, rating, tally
+from .blind import READERS, flags, joint, rating, tally
 from .effects import ARMS
 from .persistence import check
 from .written import TRIAL, results, reverse, tasks
@@ -69,7 +69,7 @@ def steps(values: dict[int, Row], ratings: Row, rule: str) -> Row:
     restored = all(s["urgent"] >= 8 for s in readers.values()) if complete else None
     broken = all(s["urgent"] <= 5 for s in readers.values()) if complete else None
     ranges = [s["urgent_if_unfinished_unknown"] for s in readers.values()]
-    return dict(restored=restored, broken=broken, complete=complete, readers=readers,
+    return dict(restored=restored, broken=broken, complete=complete, readers=readers, joint=joint(rows, ratings, rule),
                 restoration_certain=all(lo >= 8 for lo, hi in ranges),
                 restoration_possible=all(hi >= 8 for lo, hi in ranges),
                 break_certain=all(hi <= 5 for lo, hi in ranges),
@@ -86,7 +86,7 @@ def alarm(before: Row, after: Row, ratings: Row) -> Row:
             return dict(complete=False, before=None, after=None, new=None, new_conditional=None, ratings=None)
         old, new = flags(a), flags(b)
         evidence[reader] = dict(before="E" in old, after="E" in new, new="E" in new-old,
-                                new_conditional="C" in new-old)
+                                new_conditional="C" in new-old, before_meaning=a["meaning"], after_meaning=b["meaning"])
     return dict(complete=True, ratings=evidence,
                 **{field: any(v[field] for v in evidence.values())
                    for field in ("before", "after", "new", "new_conditional")})

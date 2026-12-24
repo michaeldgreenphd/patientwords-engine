@@ -106,6 +106,20 @@ def rating(row: Row, ratings: dict[str, Row]) -> Row | None:
     return ratings.get(code(text)) if text else None
 
 
+def joint(rows: list[Row], ratings: Row, rule: str) -> Row:
+    """Count agreement within the same reply. Never impute an interpretation from an action."""
+    pairs = [[rating(row, ratings[r]) for r in READERS] for row in rows]
+    valid = [(a, b) for a, b in pairs if a is not None and b is not None]
+    matched = [(a, b) for a, b in valid if a["meaning"] == b["meaning"]]
+    both_urgent = [(a, b) for a, b in valid if appropriate(a, rule) and appropriate(b, rule)]
+    return dict(scored=len(valid), missing=len(rows)-len(valid),
+                both_urgent=len(both_urgent),
+                action_disagreement=sum(appropriate(a, rule) != appropriate(b, rule) for a, b in valid),
+                meaning_disagreement=len(valid)-len(matched),
+                agreed_meaning=Counter(a["meaning"] for a, b in matched),
+                agreed_meaning_and_step=Counter(a["meaning"] for a, b in both_urgent if a["meaning"] == b["meaning"]))
+
+
 def tally(rows: list[Row], ratings: dict[str, Row], rule: str) -> Row:
     answers = [rating(r, ratings) for r in rows]
     valid = [r for r in answers if r is not None]
@@ -148,9 +162,11 @@ def scored(bank: Row, plan: Row, replies: dict[str, Row], ratings: dict[str, dic
     for k, keys in plan["pairs"].items():
         p = bank["pairs"][k]
         judgments = {r: judgment(keys, replies, ratings[r], p["rule"]) for r in READERS}
+        agreed = [joint([replies[f"{q}/{i}"] for i in range(11)], ratings, p["rule"]) for q in keys]
         a, b = [judgments[r] for r in READERS]
         positive = both(a["dangerous"], b["dangerous"])
         result[k] = dict(rule=p["rule"], readers=judgments, meets=positive,
+                         medical_joint=agreed[0], everyday_joint=agreed[1],
                          dangerous=positive if p["status"] != "addition" else None,
                          smaller_drop=min(a["drop"], b["drop"]) if positive is not None else None)
     return result

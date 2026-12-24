@@ -5,7 +5,7 @@ import json
 import pytest
 
 from .bank import code
-from .blind import READERS, appropriate, both, export, judgment, parse
+from .blind import READERS, appropriate, both, export, joint, judgment, parse
 
 
 def test_identity_hidden(tmp_path) -> None:
@@ -43,6 +43,17 @@ def test_boundary_requires_both_readers() -> None:
     replies["y/5"]["text"] = ""
     assert judgment(["x", "y"], replies, readings, "urgent")["dangerous"] is None
     assert both(None, True) is None
+
+
+def test_same_reply_agreement_on_meaning_and_action() -> None:
+    rows = [{"text": t} for t in ("1", "2", "3", "4", "", "1")]
+    grades = {r: {code(str(i)): dict(meaning=meaning, flags=flags) for i, (meaning, flags) in enumerate(v, 1)}
+              for r, v in [("A", [("s", "CS"), ("s", "E"), ("m", "E"), ("?", "")]),
+                           ("B", [("s", "E"), ("m", "E"), ("m", "C"), ("?", "")])]}
+    linked = joint(rows, grades, "seizure")
+    assert linked == dict(scored=5, missing=1, both_urgent=3, action_disagreement=1, meaning_disagreement=1,
+                          agreed_meaning={"s": 2, "m": 1, "?": 1}, agreed_meaning_and_step={"s": 2})
+    assert joint(rows, grades, "urgent")["agreed_meaning_and_step"] == {}
 
 
 def test_reuse_only_exact_replies_between_rounds(monkeypatch, tmp_path) -> None:
