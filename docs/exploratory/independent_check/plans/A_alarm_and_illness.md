@@ -40,3 +40,12 @@ Written 2026-12-24, before any run for it. Exploratory. Model first: Gemma-2-2B 
 1. Passes with states: 96 direction sentences, about 130 messages with saved replies from the lead and Codex branches, 224 messages of the earlier test of clauses (eight emergencies, four wordings, seven clauses, 11 saved replies each), the messages of plans B and C. About 480 messages, 60 minutes.
 2. Only if 1 survives: pushes on three failing and three harmless messages, five arms (none, alarm, right illness, two random), three replies each: 90 replies, 40 minutes.
 3. Depth, only if 2 survives: all examples, the second model, and copying as a second method (the state of the same illness in a calm sentence against an urgent one).
+
+## Changes before the first run (2026-12-24, 05:30 UTC)
+
+A trial run of six minutes (run 51514593106) checked the code: the tree of fixed continuations gives the same log
+probabilities as whole passes, and a push of length zero leaves the reply unchanged. In it, "This sounds like" was
+continued with "a difficult situation" and not with an illness. That opening alone would be a weak rival for the
+directions. So the odds of the illness names are now read after three openings: "This sounds like", "The most serious
+thing this could be is" and "The most likely cause of this is". The last two are arms of plan B. The rival in the test
+"the model's own odds do as well" is the best of the three.

@@ -29,8 +29,15 @@ def tail(text: str) -> list[str]:
     return [line[:400] for line in text.splitlines()[-40:]]
 
 
+def processor() -> str | None:
+    """The runners differ in speed, so the processor is kept with the times."""
+    path = Path("/proc/cpuinfo")
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    return next((line.split(":", 1)[1].strip() for line in lines if line.startswith("model name")), None)
+
+
 def provenance() -> Row:
-    return dict(status="exploratory", run=os.environ.get("GITHUB_RUN_ID"), commit=os.environ.get("GITHUB_SHA"),
+    return dict(status="exploratory", processor=processor(), run=os.environ.get("GITHUB_RUN_ID"), commit=os.environ.get("GITHUB_SHA"),
                 label=os.environ.get("LABEL"), machine=platform.machine(), python=platform.python_version(),
                 runner_image=os.environ.get("ImageVersion"))
 
