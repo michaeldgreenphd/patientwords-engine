@@ -98,6 +98,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 06:54. Checked all 72 upstream swap IDs against their original settings. Of 36 accepted, none started with a loss under the exact word-list rule. All 36 other-condition requests returned the same single-token error. Recorded these as missing with no proposed replacement and no recovery rate. No additional call. 102 tests passed, one optional skip.
 - 07:13. [Carrier continuation 51527963914](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51527963914) stopped on a remote timeout at the next active-plus-blocks request. Saved 20 more groups, 24/117 cumulative, with all 360 self checks exact and no invalid timing among 1,800 arms. No refusal. Verified all 11 receipts and the new 80/113 upstream controls at 5ab2b496.
 - 07:13. the next 93 unmeasured ordinary calibration batches. Public and no shared job waiting at submission.
+- 07:13. [Carrier continuation 51533763506](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51533763506) started at 07:13:33 with the outstanding 93 groups. The previous two incomplete runs remain in the 108-minute ledger.
 
 ## Runner accounting
 
@@ -105,4 +106,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Verify the 113-control archive when complete and collect the next ordinary checkpoint.
