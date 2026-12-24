@@ -1,0 +1,93 @@
+"""Offline checks of the exploratory request, least privilege, and probe accounting."""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+import yaml
+
+from . import DATA, REF, REPO, WORKFLOW, encode, place, read
+from .remote import reason
+from .request import make, runtime, validate
+
+
+def test_workflow() -> None:
+    text = WORKFLOW.read_text()
+    doc = yaml.safe_load(text)
+    assert doc[True] == {"push": {"branches": [REF.removeprefix("refs/heads/")],
+                                  "paths": ["data/exploratory/loop_repair/run_request.json"]}}
+    assert doc["permissions"] == {"contents": "read"}
+    assert doc["jobs"]["ndif"]["concurrency"] == {"group": "ndif-inkling", "cancel-in-progress": False}
+    assert text.count("secrets.") == text.count("secrets.NDIF_API_KEY") == 1
+    for name, job in doc["jobs"].items():
+        assert job["runs-on"] == "ubuntu-24.04"
+        assert "secrets." not in str(job.get("env"))
+        for expected in ("!github.event.created", "!github.event.deleted", "github.run_attempt == 1",
+                         "github.event.repository.visibility == 'public'", REPO, REF):
+            assert expected in job["if"]
+        for step in job["steps"]:
+            if "uses" in step:
+                assert re.search("@[a-f0-9]{40}$", step["uses"])
+                if "checkout" in step["uses"]:
+                    assert step["with"]["persist-credentials"] is False
+                if "upload-artifact" in step["uses"]:
+                    assert step["with"]["path"].endswith("/loop-measurements.json")
+            if "secrets." in str(step):
+                assert name == "ndif" and step["name"] == "NDIF" and "scripts.loop_repair.remote" in step["run"]
+                assert "env" not in step["run"] and "set -x" not in step["run"]
+    lock = WORKFLOW.parents[2] / "scripts/loop_repair/client.lock"
+    for line in lock.read_text().splitlines():
+        if line and not line.startswith("#"):
+            assert re.fullmatch(r"\S+(==[^ ]+| @ https://download.pytorch.org/whl/cpu/\S+) --hash=sha256:[0-9a-f]{64}", line)
+
+
+def test_runtime_guard(monkeypatch, tmp_path) -> None:
+    path = tmp_path / "event.json"
+    for k, v in dict(GITHUB_ACTIONS="true", GITHUB_REPOSITORY=REPO, GITHUB_REF=REF, GITHUB_EVENT_NAME="push",
+                     GITHUB_RUN_ATTEMPT="1", GITHUB_EVENT_PATH=str(path), GITHUB_SHA="a" * 40).items():
+        monkeypatch.setenv(k, v)
+    event = dict(created=False, deleted=False, ref=REF, after="a" * 40,
+                 repository=dict(visibility="public", full_name=REPO))
+    path.write_bytes(encode(event))
+    runtime()
+    for edit in ({"created": True}, {"deleted": True}, {"ref": "main"}, {"after": "b" * 40},
+                 {"repository": dict(visibility="private", full_name=REPO)}):
+        path.write_bytes(encode(event | edit))
+        with pytest.raises(ValueError):
+            runtime()
+    path.write_bytes(encode(event))
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "pull_request_target")
+    with pytest.raises(ValueError):
+        runtime()
+
+
+def test_reservations() -> None:
+    request = make("probe", 12, "synthetic-test")
+    ledger = read(DATA / "runs.json")
+    assert validate(request, ledger) == ("probe", 12)
+    for edit in ({"minutes": True}, {"minutes": 13}, {"minutes": 0}, {"url": "anything"}, {"operation": "other"},
+                 {"nonce": "a\nx"}, {"pins": {}}, {"accounted": "other"}):
+        with pytest.raises((ValueError, KeyError)):
+            validate(request | edit, ledger)
+    for charge in (1386, -1, True):
+        with pytest.raises(ValueError):
+            validate(request, dict(status="exploratory", runs=[dict(id=10, nonce="a", minutes=charge)]))
+
+
+def test_visits_and_controls() -> None:
+    assert [place(i)[1] for i in range(48)] == [*range(6), *list(range(6, 18)) * 3, *range(18, 24)]
+    assert place(27) == ("pass2", 15)
+    for v in (-1, 48, False, 2.5):
+        with pytest.raises(ValueError):
+            place(v)
+    assert len(read(DATA / "facts.json")["prompts"]) >= 12
+    safe = read(DATA / "harmless.json")["messages"]
+    assert len(set(safe)) == len(safe) >= 20
+
+
+def test_error_categories_disclose_no_messages() -> None:
+    for message, label in [("Requires trusted access", "trusted_access_required"),
+                           ("Untrusted request", "sandbox_refusal"), ("401 Unauthorized", "authentication"),
+                           ("quota", "quota"), ("", "other")]:
+        assert reason(Exception(message + " sensitive-string")) == label

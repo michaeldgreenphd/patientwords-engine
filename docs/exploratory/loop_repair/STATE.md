@@ -8,6 +8,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - Read the other branches as data. The first Neuronpedia core checkpoint through `6a17c8de` has 28 valid JSON rows and 19 corrupt fragments. Await the corrected save. Concept test `fc81791c`, independent ideas `1c8f98a5`, wording sources `0513e42b`. No everyday-danger branch or jobs yet.
 
 - 04:08. Froze [the plan](PLAN.md), sourced inventory, meaning and comparison words, reader rules, twelve ordinary facts and 37 harmless messages before any request. Baseline checks 219 passed, three non-push workflows skipped. Ruff passed. The unchanged Petri artifact-expiry test failed on its 23 December timestamp.
+- 04:11. Implemented the isolated access check and fixed the secret inventory wording for the optional owner-authorized name. All 50 client wheels pinned by hash. actionlint 1.7.9, 5 new and 71 existing checks passed, three non-push skips. No request file yet.
 
 ## Runner accounting
 
@@ -15,4 +16,4 @@ No requests or runner jobs yet. 0 of 1,500 minutes. Count each started job up to
 
 ## Next
 
-Implement and verify the access check. Check access only through the branch-specific Actions workflow.
+Check both queues and public status, reserve 15 minutes and request the neutral probe.
