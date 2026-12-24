@@ -17,7 +17,7 @@ five surprising results, the critics' arguments and the plan follow after Jobs 2
 3. **Yes when asked, no in the advice.** If the model answers yes to "Is this an emergency?" and its free advice does not say so,
    the question can decide when an extra step is needed.
 
-## A cheap test of candidate 1, written on 2026-12-24 at 07:32 before any of its messages was sent
+## A cheap test of candidate 1, written on 2026-12-24 at 07:30 before any of its messages was sent
 
 **Messages** (`data/exploratory/everyday_danger/parts_set.json`). In 42 situations the everyday phrase stands beside a plain sign. Two fresh
 readers saw the plain sign alone: both ask for emergency care in 37 of 42, and for care the same day or sooner in all 42.
