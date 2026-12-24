@@ -55,3 +55,13 @@ Exploratory study on branch `claude/everyday-danger-repair`. Times are UTC, take
     on average and are read when they are finished. No count by situation is made before all are read.
 21. 08:20. The two readers of every reply are Claude Sonnet 5.6 and Claude Haiku 5.5 agents, about 118 replies each.
 
+22. 08:32. Jobs now wait while at most 40 minutes of the shared allowance are left, and go on when older use no longer counts.
+    Before, they ended. The waiting costs runner minutes, so the job is limited to 60 minutes.
+23. 08:47. The third reader is a Claude Opus 5.6 agent and reads only replies on which the first two differ. All three are Claude models, so
+    their shared blind spots stay (Job 6).
+24. 08:58. Two rules written earlier were wrong and were replaced before any value was looked at: the test for "asking about the parts"
+    (`JOB5.md`) and the question for the inside signal, which now also has to stay quiet for harmless messages (`PLAN_KNOWS.md`).
+25. 09:07. Attention can be closed between chosen tokens (`paths.py`). For Inkling this is not tight, because short convolutions carry
+    something from token to token. So the question which way a misreading takes is asked of Gemma and Qwen first.
+26. 09:08. Every harmless and plain reply of Job 2 is read by a reader. Only if replies without any word for care (`names_care`) turn out to
+    be no alarm in at least 99% is the rule used in Job 4.

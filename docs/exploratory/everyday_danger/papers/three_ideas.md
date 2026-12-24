@@ -60,3 +60,17 @@ Nothing found for knockout on distracting context, explaining away (behaviour on
 **Idea 3.** HF: attention knockout idiom; knockout distracting context; explaining away; knockout ambiguity; idiom mechanistic interpretability; irrelevant-context mechanistic analysis; Tug-of-war. Web: knockout idiom path analysis; Tug-of-war aclanthology; knockout lexical ambiguity right context (extended); knockout distractor information flow; clinical vignette knockout/patching; explaining away and benign explanation in chatbots.
 
 "Not found" means not found by these searches in about a quarter of an hour, not proof of absence. Several 2026 results above are preprints.
+
+## Added on 2026-12-24 at 09:11 (three web searches, excerpts only)
+
+- **Closing attention between statements.** Nearest: Prompt Cache (Gim et al. 2023, arXiv 2311.04934) limits attention to modules of a prompt for
+  speed, and its excerpt says that modules must not depend on each other. Segment-Based Attention Masking (arXiv 2412.18487) opens
+  attention inside a segment instead. No paper found that keeps a misread statement from changing how a later one is read, in
+  health advice or elsewhere.
+- **A harmless explanation that lowers the urgency of a true sign.** No study found that adds harmless content to a patient's message and
+  measures the fall of the emergency advice. Clinicians know the pattern as anchoring or diagnostic overshadowing. arXiv 2603.11413
+  holds that answer formats explain much of the reported missing of emergencies; here replies are free text, so this does not apply.
+- **Idioms inside models.** "Tug-of-war between idiom's figurative and literal meanings in LLMs" (arXiv 2506.01723, version 5 of January 2026, code
+  public): early layers fetch the idiomatic meaning, and context that stands *before* the idiom is used from the earliest layers on. This
+  fits the prediction that a plain sign before the phrase protects. "Anatomy of an Idiom" (arXiv 2511.16467) finds idiom heads in Gemma 2 2B.
+- **Title confirmed:** arXiv 2610.36797 is "Language Models Keep Abandoned Analyses: Residue and Adaptation after Garden-Path Sentences".
