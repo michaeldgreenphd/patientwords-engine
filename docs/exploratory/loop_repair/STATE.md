@@ -83,6 +83,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 06:10. Before grading the other seven infant contrasts, fixed the same unrelated and other-emergency donors and meaning lists as on the first. Added 20 harmless comparisons per extra receiving word. Unselected configurations never enter an edit plan. Tested all eight sets and the eligibility restriction. 86 tests passed, one optional skip.
 - 06:11. Reused the complete new upstream save at abe268de. Verified 297/297 chat replies and matched 198 to 18 study questions. None were blank or truncated. Added 196 new distinct texts to blind round 3. Both archived completion files still match byte for byte. No additional request.
 - 06:15. Blind round 3 verified both shuffles of 196 distinct replies. Cumulative agreement on 900 different replies was 867 for immediate referral, 896 for first action and 878 for meaning. Among the first 25 complete comparisons four cross both readers’ cutoffs. They include three different pairs of questions because the husband call and destination cues share both replies. Seven of these 25 comparisons use different providers on the two sides. Added separate provider checks on the replies and verified temperatures. 87 tests passed, one optional skip.
+- 06:17. Recomputed 672 ordinary comparisons with four matched controls per donor. Built the compact stage tables, including full 48-visit arrays, explicit missing shares for nonpositive gaps and a separate check for the split call word. Ninety tests passed, one optional skip. Ruff and actionlint passed.
 
 ## Runner accounting
 
@@ -90,4 +91,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Check the ordinary carrier calibration and next upstream facts, prepare the combined reports.
+Combine the stage reports. Verify continued shared-run progress and the next upstream fact checkpoint.
