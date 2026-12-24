@@ -1,15 +1,53 @@
 {
  "status": "exploratory",
- "note": "Trial of the code with one loaded model.",
+ "note": "First tests of plans A, B and C.",
  "jobs": [
   {
-   "label": "smoke",
-   "kind": "smoke",
-   "minutes": 15,
+   "label": "passes-1",
+   "kind": "passes",
+   "minutes": 45,
    "args": {
-    "messages": "smoke_passes.json",
-    "replies": "smoke_replies.json",
-    "vectors": "messages/smoke_vectors.npz"
+    "messages": "passes_1.json"
+   }
+  },
+  {
+   "label": "passes-2",
+   "kind": "passes",
+   "minutes": 45,
+   "args": {
+    "messages": "passes_2.json"
+   }
+  },
+  {
+   "label": "openings-1",
+   "kind": "replies",
+   "minutes": 50,
+   "args": {
+    "messages": "openings_1.json",
+    "part": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "label": "openings-2",
+   "kind": "replies",
+   "minutes": 50,
+   "args": {
+    "messages": "openings_1.json",
+    "part": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "label": "meanings-1",
+   "kind": "replies",
+   "minutes": 45,
+   "args": {
+    "messages": "meanings_1.json"
    }
   }
  ]
