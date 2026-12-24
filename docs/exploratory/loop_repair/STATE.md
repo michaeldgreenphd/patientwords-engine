@@ -126,6 +126,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 08:31. Observed a mismatch between runs of the same unmodified facts. Of the first 192 boundary comparisons, 189 agreed on first ID. All three disagreements shared a change in the original answer. Before any clinical edit, fixed a [same-batch test](BOUNDARY.md) to remove this possible confound. Preserve all ordinary calibration settings and outcomes.
 - 08:32. Placed bank read, matching two-state write and each single-state write together for the health grid, including all controls. Verified identical setting membership at three batch sizes. On an untrained local model the paired outputs matched within 0.00001 over all 32 logits in all 120 checks covering both directions, positions, pass boundaries and continuation modes. 114 offline tests passed, one optional skip, and the optional check passed separately.
 - 08:33. Added the full-output check columns and a gate against accidentally joining different batches. The earlier 48 comparisons show 32 identical sets of recorded baseline values, but all 48 pairs of runs were separate. None has an invented within-batch difference. 115 offline tests passed, one optional skip.
+- 08:34. After two network interruptions with the uninformative class “other”, added a closed list of transport failure classes to the ledger. No exception messages or arbitrary class names are retained. No change to retry rules. 116 offline tests passed, one optional skip.
 
 ## Runner accounting
 
@@ -133,4 +134,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect and verify public job 51545835518, then run the final 42 ordinary groups.
+Collect and verify 51545835518 after the public pace interval, then continue the final 42 ordinary groups.

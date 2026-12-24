@@ -93,6 +93,15 @@ def test_error_categories_disclose_no_messages() -> None:
         assert reason(Exception(message + " sensitive-string")) == label
 
 
+def test_connection_type_only_from_closed_list() -> None:
+    from .remote import failure_class
+
+    assert failure_class(ConnectionResetError("untrusted text")) == "ConnectionResetError"
+    assert failure_class(type("ReadTimeout", (Exception,), {})("untrusted text")) == "ReadTimeout"
+    assert failure_class(type("identifying-text", (Exception,), {})()) == "other"
+    assert failure_class(Exception("RemoteError")) == "other"
+
+
 def test_refused_readout_cannot_be_requested() -> None:
     from .request import LIMITS
 

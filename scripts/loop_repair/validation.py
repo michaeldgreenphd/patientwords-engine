@@ -99,7 +99,7 @@ def ledger(check_git: bool = False) -> Row:
             receipt = next(r for r in receipts if r["id"] == ident)
             if d["outcome"] != receipt["artifact"]["outcome"] or d["status"] != "exploratory":
                 raise ValueError("Unmatched payload")
-            row.update({k: d.get(k) for k in ("outcome", "phase", "model", "python", "client", "server_packages",
+            row.update({k: d.get(k) for k in ("outcome", "exception", "phase", "model", "python", "client", "server_packages",
                                                "hub_revision", "server_revision", "precision", "revision")})
             row["transport_timeouts"] = d.get("transport_timeouts", [])
             row["read_timeouts"] = d.get("read_timeouts", [])

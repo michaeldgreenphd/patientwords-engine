@@ -18,6 +18,21 @@ from .sweep import run as copy_run
 from .written import run as written_run
 
 
+def failure_class(error: BaseException) -> str:
+    """Closed list. Never copy arbitrary exception attributes, diagnostics or response bodies."""
+    for name in (
+        "RuntimeError", "RemoteException", "RemoteError", "ValueError", "TypeError", "AttributeError",
+        "KeyError", "IndexError", "KeyboardInterrupt", "ConnectionError", "TimeoutError", "AssertionError",
+        "ConnectionResetError", "ConnectionAbortedError", "BrokenPipeError", "SSLError", "SSLEOFError",
+        "HTTPStatusError", "ReadError", "WriteError", "ReadTimeout", "WriteTimeout", "ConnectTimeout",
+        "ConnectError", "RemoteProtocolError", "WebSocketException", "WebSocketBadStatusException",
+        "WebSocketTimeoutException", "WebSocketConnectionClosedException",
+    ):
+        if type(error).__name__ == name:
+            return name
+    return "other"
+
+
 def reason(error: BaseException) -> str:
     """Categorical failures only. Never copy exception details to logs or the artifact."""
     message = (type(error).__name__ + " " + str(error)).lower()
@@ -225,10 +240,7 @@ def main() -> int:
             raise ValueError("Unexpected operation")
     except (Exception, KeyboardInterrupt) as error:
         out["outcome"] = reason(error)
-        out["exception"] = next((s for s in (
-            "RuntimeError", "RemoteException", "RemoteError", "ValueError", "TypeError", "AttributeError",
-            "KeyError", "IndexError", "KeyboardInterrupt", "ConnectionError", "TimeoutError", "AssertionError",
-        ) if type(error).__name__ == s), "other")
+        out["exception"] = failure_class(error)
         save()
         return 1
     return int(out["outcome"] != "complete")
