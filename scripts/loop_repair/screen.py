@@ -7,6 +7,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable
 
 from . import DATA, Row, digest, encode, read
+from .collect import preserve
 from .bank import PATH, SIDES, code, unpack
 from .landed import HOSTED, PLAIN, saved
 from .work import runs
@@ -190,4 +191,4 @@ if __name__ == "__main__":
     print(len(records), "prompts", len(duplicates), "repeated")
     print(len(result["matches"]), "changes", len(result["pairs"]), "pairs")
     print(len(result["reuse"]), "reserved", len(result["new"]), "new questions")
-    (DATA / "selection.json").write_bytes(encode(result))
+    preserve(DATA / "selection.json", encode(result))

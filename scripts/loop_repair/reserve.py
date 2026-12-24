@@ -8,6 +8,7 @@ import re
 import subprocess
 
 from . import DATA, ROOT, Row, digest, encode, read
+from .collect import preserve
 from .bank import PATH, code, unpack
 
 LENS = "data/exploratory/inkling_lens"
@@ -62,7 +63,7 @@ def reserved() -> set[str]:
 
 
 if __name__ == "__main__":
-    (DATA / "reserve.json").write_bytes(encode(reservation()))
+    preserve(DATA / "reserve.json", encode(reservation()))
     plan = screen_plan(set(), reserved())
-    (DATA / "screen_plan.json").write_bytes(encode(plan))
+    preserve(DATA / "screen_plan.json", encode(plan))
     print(len(reserved()), "reserved", len(plan["keys"]), "new")

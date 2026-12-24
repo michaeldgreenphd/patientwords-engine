@@ -52,3 +52,15 @@ def test_distinct_new_work() -> None:
     assert len(p["keys"]) == len(set(p["keys"]))
     assert len(reserved()) == 427
     assert set(p["keys"]) | reserved() == set(unpack()["prompts"])
+
+
+def test_base_snapshot_survives_the_parent_source_note_change() -> None:
+    from .artifacts import inputs
+    from .bank import EXAMPLES, QUESTIONS
+
+    expected = unpack()["sources"]
+    assert digest(EXAMPLES) == expected["examples.json"]
+    assert list(QUESTIONS) == sorted(n[:-5] for n in expected if "questions" in n)
+    files = inputs()
+    assert "data/exploratory/wording_examples/examples.json" not in files
+    assert files["data/exploratory/loop_repair/base/examples.json"] == expected["examples.json"]

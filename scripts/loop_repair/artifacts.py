@@ -9,7 +9,7 @@ import math
 from collections.abc import Sequence
 from pathlib import Path
 
-from . import BANK, DATA, ROOT, WORKFLOW, Row, digest, encode, read
+from . import DATA, ROOT, WORKFLOW, Row, digest, encode, read
 from .collect import hash_bytes, preserve
 
 BUILD = "python -m scripts.loop_repair.report"
@@ -53,10 +53,10 @@ def inputs() -> dict[str, str]:
     """All study inputs and analysis code, without generated tables or mutable notes."""
     candidates = [WORKFLOW, SOURCE / "client.lock", *SOURCE.glob("*.py"), *DATA.rglob("*")]
     paths = [p for p in candidates if p.is_file() and p.name not in PRODUCTS | {MANIFEST}]
-    from .bank import unpack
+    from .bank import source_path, unpack
     records = unpack()["sources"]
     for name, value in records.items():
-        path = BANK / name
+        path = source_path(name)
         if digest(path) != value:
             raise ValueError(f"Input changed in the base bank: {name}")
         paths.append(path)
@@ -67,7 +67,7 @@ def inputs() -> dict[str, str]:
         if digest(path) != value:
             raise ValueError(f"Changed contrast source: {name}")
         paths.append(path)
-    paths.extend([ROOT / "data/exploratory/wording_circuits/cases.json", BANK / "examples.json"])
+    paths.append(ROOT / "data/exploratory/wording_circuits/cases.json")
     return {str(p.relative_to(ROOT)): digest(p) for p in sorted(set(paths))}
 
 

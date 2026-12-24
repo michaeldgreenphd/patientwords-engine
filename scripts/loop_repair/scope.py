@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from . import BANK, DATA, ROOT, Row, digest, encode, read
-from .bank import unpack
+from . import DATA, ROOT, Row, digest, encode, read
+from .bank import EXAMPLES, unpack
 from .collect import preserve
 from .replies import EXTRA, SLATE, panel
 from .screen import readings, score, selection
@@ -26,7 +26,7 @@ def audit(bank: Row) -> Row:
 
     info: dict[str, Row] = {}
     terms = read(DATA / "sourced.json")["rows"]
-    examples = read(BANK / "examples.json")
+    examples = read(EXAMPLES)
     dropped = {v["id"]: v for v in examples["dropped"]}
     for k, p in bank["pairs"].items():
         if not p["guide"]:

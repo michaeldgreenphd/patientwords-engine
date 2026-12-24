@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 
 from . import DATA, Row, digest, encode, read
+from .collect import preserve
 from .design import RULES, settings
 from .screen import leading
 from .sweep import plan_path, results
@@ -64,4 +65,4 @@ def evaluate(name: str = "fact_plan") -> Row:
 if __name__ == "__main__":
     result = evaluate()
     print(result["best"])
-    (DATA / "calibration.json").write_bytes(encode(result))
+    preserve(DATA / "calibration.json", encode(result))

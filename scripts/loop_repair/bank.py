@@ -12,9 +12,19 @@ from collections import Counter
 from pathlib import Path
 
 from . import BANK, DATA, Row, digest, encode, read
+from .collect import preserve
 
 SIDES = ("medical", "everyday")
 PATH = DATA / "inventory.json.gz"
+EXAMPLES = DATA / "base/examples.json"
+QUESTIONS = ("documented_questions", "husband_questions", "husband_questions_left", "longer_questions_1",
+             "longer_questions_2", "natural_questions", "questions", "questions_left", "review_questions",
+             "review_questions_left", "version_questions")
+
+
+def source_path(name: str) -> Path:
+    """The parent branch changed one source note after e7c8ea90. Use the exact study snapshot."""
+    return EXAMPLES if name == "examples.json" else BANK / name
 
 
 def code(text: str) -> str:
@@ -79,7 +89,7 @@ def build() -> Row:
     sources: dict[str, str] = {}
 
     def source(name: str) -> Path:
-        path = BANK / name
+        path = source_path(name)
         sources[name] = digest(path)
         return path
 
@@ -264,16 +274,16 @@ def build() -> Row:
     for kind, texts in get("repair_plan")["rewrites"].items():
         for key, text in texts.items():
             extras[f"rewrite/{kind}/{key}"] = put(text)
-    for file in sorted(BANK.glob("*questions*.json")):
-        for q in get(file.stem)["questions"]:
-            extras[file.stem + "/" + q["id"]] = put(q["text"])
+    for file in QUESTIONS:
+        for q in get(file)["questions"]:
+            extras[file + "/" + q["id"]] = put(q["text"])
     return dict(status="exploratory", sources=sources, lexicons=words, prompts=prompts, pairs=pairs, rows=rows,
                 extras=extras)
 
 
 if __name__ == "__main__":
     bank = build()
-    PATH.write_bytes(packed(bank))
+    preserve(PATH, packed(bank))
     print(digest(PATH), len(bank["prompts"]), "texts", len(bank["pairs"]), "distinct pairs")
     print(Counter(p["panel"] for p in bank["rows"]))
     print(Counter(p["rule"] for p in bank["pairs"].values()))

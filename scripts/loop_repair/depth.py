@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from . import DATA, Row, encode
+from .collect import preserve
 from .bank import code
 from .design import cases_facts
 from .generate import pieces
@@ -55,5 +56,5 @@ def facts() -> Row:
 
 
 if __name__ == "__main__":
-    (DATA / "depth_facts.json").write_bytes(encode(facts()))
+    preserve(DATA / "depth_facts.json", encode(facts()))
     print(len(facts()["items"]), "unique prompts")
