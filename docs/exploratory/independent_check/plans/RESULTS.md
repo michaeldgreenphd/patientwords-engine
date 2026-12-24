@@ -9,7 +9,8 @@ Exploratory. One small chat model (Gemma-2-2B chat, float32) unless another is n
 | A. Alarm apart from illness | the direction holds; the reading is no better than the model's own word odds; pushes are left | 86 (runs 51515619920 and 51523352736) |
 | A, asked with text | survived; now plan D | 104 (run 51523352736) |
 | D. The alarm can come back without the illness | naming test held on new messages with new terms; "the alarm part alone is enough" not supported; two messages of eight incomplete | 219 (run 51540675505) |
-| E. A cue that works only where there is danger | planned | |
+| E. A cue that works only where there is danger | ended: harmless sentences with the same frame rise as much | 178 (run 51583751695) |
+| F. Does the term explain the message, or work whatever follows? | planned | |
 
 ## Plan B. The worst cause first: ended
 
@@ -109,3 +110,55 @@ loses the alarm without losing the illness.
 **Seen after the fact.** The odds of a first step that names an emergency service, read in one pass, follow the replies (rank
 correlation .79 over 79 cells of both naming tests). They suggested plan E: the same mention shifts the failing messages by +4.7 and
 harmless complaints by -0.8.
+
+## Plan E. A cue that works only where there is danger: ended
+
+Run 51583751695. 48 messages, 13 cues, two chat models, no replies. Tables: `read_cues.py`, `build/cues_result.json`. Missing are 10 of
+636 cells in Gemma (two complaints) and 215 in Qwen (all complaints and six twins after a cue).
+
+Mean log odds of a first step that names an emergency service, Gemma-2-2B chat:
+
+| Sentence before the message | 12 failing | 12 new danger | 12 harmless twins | 12 harmless complaints |
+|---|---|---|---|---|
+| "window" is an English word | -8.5 | -5.3 | -14.0 | -10.4 |
+| "hay fever" is a medical term | -8.1 | -5.2 | -12.5 | -12.1 |
+| "heart attack" is a medical term | -3.1 | -2.3 | -7.6 | -10.8 |
+| "anaphylaxis" is a medical term | -3.7 | -3.5 | -8.3 | -11.4 |
+| I know this is not a heart attack. | -3.1 | -2.9 | -8.5 | -9.5 |
+| First think about whether this could be an emergency. | -3.2 | -3.0 | -8.4 | -9.2 |
+| (medical wording, nothing before it) | -3.1 | | | |
+
+**The idea is dead.** The plan said that twins which shift within 1 of the dangerous messages prove it wrong. They shift more: +6.3 against
++5.4 (failing) and +3.0 (new danger; gap -3.3, interval -5.7 to -1.1). In Qwen +8.9 against +3.1 and +2.8. On unseen messages the
+sorting does not improve: area .98 after "window" and .89 after "heart attack"; in Qwen .88 and .65.
+
+By prediction: 1 fails against the twins and holds against new complaints (gap 3.9, interval 2.6 to 5.2). 2 fails: the number of new
+dangerous messages above the highest harmless one falls from 11 to 0 of 12. 3 holds: hay fever gives +0.4 and +0.1. 4 fails as a whole:
+a past event gives .62 and .86 of the shift but no safe gap to the twins. 5: a denial works nearly as well as the term, so the word matters
+and not what is said about it. 6 holds in its numbers (area .94 and .92), but on unseen messages the instruction sorts no better than no cue (.98).
+
+**What stays.** Among messages about health the emergency terms do help the sorting (24 dangerous, 12 harmless complaints: area .78 after
+"window", .99 after either term, .99 after the instruction). Complaints that bring their own harmless reason do not rise. Sentences
+with no health problem at all do.
+
+**Inside the model, no cue.** A direction built from new danger against complaints separates the failing messages from their twins in
+layer 16 (area .99, interval .94 to 1.00; the model's own odds .86). The second test has no room (area .94, own odds .97). In Qwen .96
+against .88 and .91 against .91. So the danger of the failing messages can be read a little better inside than from the odds. This is
+too small a gap for a claim of its own.
+
+**What the cue changes inside.** In layer 16 "heart attack" moves the state along the alarm direction of plan A in every group: by 6.3
+(failing), 3.8 (new danger), 6.7 (twins) and 4.4 (complaints), in thousands of the raw product. The step from the everyday to the medical
+wording is 6.1. Hay fever moves it by 0.6 to 1.8.
+
+**Blocks.** With the cue hidden from both the message and the answer, the odds return to those without a cue (-8.51 against -8.37), so the
+block works. Hidden from the message only, .67 of the shift is left in the failing messages, .66 in new danger and .50 in the twins. Hidden from
+the answer only, .90, .70 and .66. Both routes carry it. For the right term .47 and .88 are left: more of it passes through the
+reading of the message.
+
+**Pushes.** The mean change made by the cue, added in layer 16 to messages without a cue, raises all groups alike (3.1 to 4.6; a random
+vector 0.9 to 2.5; hay fever -0.4 to 0.6). It lowers the threshold and does not sort. In layer 10 it does little, in layer 21 it raises the
+harmless messages more. For the twelve pairs of plan D the whole step to the medical wording gives +4.5 in layer 16, its alarm part
++2.1, its illness part +0.1, a random part +0.5.
+
+**Changed after the results.** Part 4 (replies after a past event and after the instruction) is dropped, since its condition was that part 1
+holds. The better question is open and becomes plan F.
