@@ -118,4 +118,10 @@ def test_several_tasks_go_on_after_a_failure(tmp_path: Path, monkeypatch: Any) -
     assert read(tmp_path / "mix-1.failed.json")["error"] == "RuntimeError: no answer"
 
 
+def test_tasks_side_by_side(tmp_path: Path) -> None:
+    """Every task runs in its own process with its own label. Here both fail, because there is no such module."""
+    ndif.side_by_side("k", dict(label="mix", output=str(tmp_path), meta={}, tasks=[dict(task="missing"), dict(task="missing")]))
+    assert ["ModuleNotFoundError" in read(tmp_path / f"mix-{n}.failed.json")["error"] for n in (1, 2)] == [True, True]
+
+
 ORIGINAL, ORIGINAL_BEGUN = replies.saved, replies.begun

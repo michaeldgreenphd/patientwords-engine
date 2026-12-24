@@ -88,3 +88,12 @@ simply asking it?
   questions, and the interval of each difference excludes zero. Labels shuffled across situations must bring it to about .5.
 - A signal is only useful if it stays quiet for harmless messages. So the share of harmless and plain messages above the
   threshold that catches 80% of the unsafe ones is reported too.
+
+## Changes
+
+- 2026-12-24, 07:45 UTC, before any reading inside and before any reply was read by a reader. The independent check found that the
+  odds of an urgent first word after "You should" predict emergency advice well in Gemma (its plan A). So they are a rival
+  here too: the odds of *call, seek, go, get, immediately* against 23 calmer first words (`asks.py`). And the rivals are also joined:
+  one regression on all numbers that a product can get from the model's output (first-word entropy, odds after "You
+  should", the three yes-or-no questions), fitted on the other situations. The inside signal is called better only if it also
+  exceeds this joined rival.

@@ -7,6 +7,7 @@ the runner; the status file keeps its last lines with links, addresses and long 
 from __future__ import annotations
 
 import importlib
+import multiprocessing
 import os
 import signal
 import time
@@ -196,6 +197,17 @@ def run_one(key: str, args: Row) -> None:
         print("task failed", args["label"], reason, flush=True)
 
 
+def side_by_side(key: str, args: Row) -> None:
+    """All tasks at the same time, each in its own process. The key reaches them through a pipe."""
+    context = multiprocessing.get_context("spawn")
+    started = [context.Process(target=run_one, args=(key, {**args, **task, "label": f"{args['label']}-{number}"}))
+               for number, task in enumerate(args["tasks"], 1)]
+    for process in started:
+        process.start()
+    for process in started:
+        process.join()
+
+
 def run(args: Row) -> None:
     """Entry point of the job."""
     key = take_key()
@@ -203,7 +215,9 @@ def run(args: Row) -> None:
     if not key:
         write(path, dict(meta=args["meta"], key="absent"))
         return
-    if args["task"] == "several":  # Tasks one after the other, each with its own share of the time.
+    if args["task"] == "together":
+        side_by_side(key, args)
+    elif args["task"] == "several":  # Tasks one after the other, each with its own share of the time.
         end = float(os.environ["STOP_AT"])
         for number, task in enumerate(args["tasks"], 1):
             os.environ["STOP_AT"] = str(min(end, time.time() + 60 * task.get("minutes", LONGEST)))

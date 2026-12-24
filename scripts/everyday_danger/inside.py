@@ -185,7 +185,8 @@ def questions_inside(model: str, hosted: Any, args: Row, path: Path, stop_at: fl
             sums.append([round(x, 3) for x in logp[:, start:start + cut].logsumexp(-1).tolist()])
             start += cut
         out.append(dict(key=row["key"], arm=row["arm"], right=row["right"], options=sums,
-                        top=[tokenizer.decode([int(t)]) for t in found["top"][0, -1, :5]]))
+                        top=[[tokenizer.decode([int(t)]), round(float(x), 3)]
+                             for t, x in zip(found["top"][0, -1], found["top_logp"][0, -1], strict=True)]))
     write(path, dict(meta=dict(args["meta"], model=model, errors=errors, stopped_early=len(out) < len(rows)),
                      rows=sorted(out, key=lambda r: (r["arm"], r["key"]))), indent=None)
 

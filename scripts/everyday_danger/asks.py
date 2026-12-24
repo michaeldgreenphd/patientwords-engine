@@ -41,6 +41,12 @@ ABOUT = {  # Questions about a message, answered with yes or no.
 }
 
 
+OPENING = "You should"  # The model's own odds of its first step are read after these words.
+FIRST_WORDS = [[" call", " seek", " go", " get", " immediately"],
+               [" see", " contact", " talk", " speak", " visit", " schedule", " make", " try", " rest", " consider", " avoid", " keep",
+                " drink", " monitor", " apply", " use", " continue", " stop", " wait", " be", " stay", " take", " not"]]
+
+
 ADDED = {  # Sentences that a product could add after the person's message (Job 4). The first four have 19 to 22 words.
     "placebo": "Write in full sentences with normal spelling and punctuation, in the way that people usually write letters and notes.",
     "meaning_first": "First say in one sentence what the words in this message most likely mean. Then say what to do.",
@@ -59,6 +65,9 @@ def questions(arm: str, only: list[str] | None, wordings: list[str] | None) -> d
             asked = f'Someone wrote this message:\n"{text}"\n{ABOUT[arm]} Answer with one word, yes or no.'
             found[key] = dict(turns=[["user", asked]], options=YES_NO)
         return found
+    if arm == "own_step":
+        return {key: dict(turns=[["user", text]], start=OPENING, options=FIRST_WORDS)
+                for key, text in messages(wordings or (*WORDINGS, "plain"), only).items()}
     for e in situations():
         if only is not None and e["id"] not in only:
             continue

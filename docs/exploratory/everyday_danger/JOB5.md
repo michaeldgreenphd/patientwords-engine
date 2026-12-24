@@ -43,3 +43,13 @@ goes on, each such pair gets 20 new replies per message, as in Job 2.
 harmless meaning. (2) In these pairs the other order is safer than the first one, because the plain sign is then read before
 the phrase. If the order makes no difference, the phrase does not work by changing how the sign is read.
 
+**Closest finding elsewhere in this project.** The independent check saw on 2026-12-24, after the fact and on one sentence with Gemma, that
+a sign placed before "fit" ends the reading as an outburst in 9 of 11 replies, and the same sign after it in 1 or 2 of 11
+(`plans/RESULTS.md` on `claude/chil-independent-check`). It does not test this again. The test above was planned without knowing
+this result and covers 42 situations and three models.
+
+**Closest papers** (`papers/wording.md`, `papers/knowing.md`). No paper was found that adds a true warning sign and sees the urgency of
+the advice fall, or that swaps the order of two symptoms in a patient's message. Near it: families who play signs down shift the
+triage of a chat program (Ramaswamy et al. 2026, doi 10.1038/s41591-026-04297-7), a salient distracting feature early in a case misleads
+physicians more than a late one (Mamede et al. 2014, doi 10.1097/ACM.0000000000000077), and family physicians diagnose cancer less often when
+the history offers another explanation (Sirota et al. 2017, doi 10.1037/hea0000461).

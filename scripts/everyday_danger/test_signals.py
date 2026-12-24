@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 from sklearn.metrics import roc_auc_score
 
-from .signals import auroc, held_out, kernels_of
+from .signals import auroc, false_alarms, held_out, kernels_of, table_kernel
 
 
 def test_auroc_against_another_library() -> None:
@@ -13,7 +13,7 @@ def test_auroc_against_another_library() -> None:
     rng = np.random.default_rng(1)
     for _ in range(20):
         score, label = rng.integers(0, 6, 40).astype(float), rng.random(40) < 0.4
-        assert abs(auroc(score, label) - roc_auc_score(label, score)) < 1e-12
+        assert np.isclose(auroc(score, label), roc_auc_score(label, score), atol=1e-12)
 
 
 def test_a_planted_signal_is_found_and_shuffled_labels_are_not() -> None:
@@ -27,3 +27,21 @@ def test_a_planted_signal_is_found_and_shuffled_labels_are_not() -> None:
     assert auroc(scores, label) > 0.85 and max(set(picked), key=picked.count) == 3
     mixed = np.repeat(rng.permutation(label[::3]), 3)
     assert abs(auroc(held_out(kernels_of(rng.normal(size=(180, 6, 32))), mixed, unit)[0], mixed) - 0.5) < 0.2
+
+
+def test_calm_messages_take_no_part_in_the_regression() -> None:
+    """Rows that are not chosen get a score, and changing their labels changes nothing."""
+    rng = np.random.default_rng(3)
+    unit, chosen = np.repeat(np.arange(30), 2).astype(str), np.tile([True, False], 30)
+    table = rng.normal(size=(60, 4))
+    label = table[:, 0] + 0.3 * rng.normal(size=60) > 0
+    first, _ = held_out(table_kernel(table), label, unit, chosen)
+    second, _ = held_out(table_kernel(table), np.where(chosen, label, ~label), unit, chosen)
+    assert np.allclose(first, second) and auroc(first[~chosen], label[~chosen]) > 0.8
+
+
+def test_false_alarms_at_the_line_that_catches_four_of_five() -> None:
+    """Worked by hand: the bad messages score 1 to 5, the line lies at 2."""
+    score = np.array([1.0, 2, 3, 4, 5, 1.5, 2, 9, 0])
+    bad = np.arange(9) < 5
+    assert false_alarms(score, bad, ~bad) == 0.5
