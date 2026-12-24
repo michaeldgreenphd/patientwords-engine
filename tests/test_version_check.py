@@ -5,6 +5,7 @@ import json
 
 import pytest
 
+from scripts import version_check
 from scripts.version_check import collect, request
 
 JOB = {"suite": "paper", "env": "old", "label": "next-gemma", "kind": "nextword", "minutes": 20, "args": {}}
@@ -35,3 +36,8 @@ def test_collect_keeps_results_by_environment(tmp_path, monkeypatch):
     collect.main(tmp_path / "received")
     saved = tmp_path / "raw/graphs-new/graph-urine-medical.json.gz"
     assert json.loads(gzip.decompress(saved.read_bytes())) == {"a": "é"}
+
+
+def test_the_measured_commits_are_full_hashes():
+    """actions/checkout cannot fetch a short one, so a whole run of 24 jobs failed at once."""
+    assert all(len(c) == 40 for c in (version_check.PAPER, version_check.CONCEPT))

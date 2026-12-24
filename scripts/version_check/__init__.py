@@ -16,5 +16,5 @@ REQUEST = DATA / "run_request.json"
 RAW = DATA / "raw"
 BRANCH = "claude/neuronpedia-update-bcaxqu"
 PAPER = "e7c8ea90c441a89c3c1890a60091d67897ce4fad"  # claude/project-thread-yipj9h, 2026-12-24
-CONCEPT = "19b242f1"  # astra/chil-concept-test, the commit that the paper's claims.csv names
+CONCEPT = "19b242f12c5b327a119741ebbecf75841b2e439e"  # astra/chil-concept-test, the commit that the paper's claims.csv names
 ENVIRONMENTS = {"old": ("3.11", "old.txt"), "new": ("3.13", "new.txt"), "graphs-old": ("3.11", "old.txt"), "graphs-new": ("3.12", "graphs_new.txt")}
