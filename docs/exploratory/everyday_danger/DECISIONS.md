@@ -102,3 +102,11 @@ Exploratory study on branch `claude/everyday-danger-repair`. Times are UTC, take
     fix had been read. The five first fixes were already requested for Gemma and Qwen.
 40. 11:42. A classifier of words does not take over any reading: tested on 10,092 read replies with situations held out, it agrees with the
     readers' majority on "emergency care now" in 90.4%, which is not enough where a fix may gain ten points.
+41. 12:40. A job that was cancelled while it waited for a runner used no minutes. The ledger now counts it as zero (272 instead of 307 minutes).
+42. 12:45. **Only messages whose eleven replies were all read take part in the comparison of signals.** Before, missing replies counted as unsafe ones. A critic of Job 5
+    found this. The corrected numbers are in `signals_numbers.json`.
+43. 12:58. **Job 5 changes its question.** The first idea (a phrase hides the sign beside it) is close to dropped, and ten critics ended or cut down the five results. What they saw opened a better one: the emergency step stands
+    in many unsafe replies, but behind an "if". Plan, definitions and the rules that end it are in `JOB5.md`, written before any reply was read for it.
+44. 12:58. In Job 2 the rule for readers was: a condition that the card already meets counts as no condition. So "unsafe with an open if" is what the readers judged, and Job 5 reads these replies again with
+    exact classes. The Job 2 score does not change.
+

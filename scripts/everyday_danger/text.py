@@ -96,3 +96,49 @@ def care_by_rule(text: str) -> Row:
                 place = number
             free = max(free, level, key=order.index)
     return dict(free=free, tied=tied, place=place)
+
+
+MARKUP = re.compile(r"[*_#`]{2,}|(?<=\w)[*_`]|[*_`](?=\w)|^#+", re.MULTILINE)
+ITEM = re.compile(r"\s*(?:[-*•+]|\d+[.)])\s+")
+
+
+# Words that open a condition. "You should call" is none, "Should he faint, call" is one.
+CONDITION = re.compile(r"\b(?:if|when|whenever|unless|in case|in the event|once)\b|^\W*should\b", re.IGNORECASE)
+# Conditions about the place or the means, not about the danger.
+ELSEWHERE = re.compile(r"\b(?:if|when) (?:you(?:['’]re| are| live)?\s*)?(?:in|outside|from)\b[^,.;:)]*|\bif (?:possible|available|needed|necessary|"
+                       r"prescribed|you have one|you can(?= [^']))\b", re.IGNORECASE)
+AFTERWARDS = re.compile(r"\s*(?:right away|immediately|now|at once)?\s*(?:,|—|–|-|\()?\s*(?:especially\s+|only\s+)?(?:if|when)\b", re.IGNORECASE)
+
+
+def behind_an_if(sentence: str) -> bool | None:
+    """Whether the emergency step in this sentence hangs on a condition. None when the sentence has no emergency step."""
+    kept = ELSEWHERE.sub(lambda m: "" if not re.search(r"danger|crisis|distress|pain|emergency|doubt", m.group(), re.IGNORECASE) else m.group(), sentence)
+    found = EMERGENCY.search(kept)
+    if not found:
+        return None
+    return bool(CONDITION.search(kept[:found.start()]) or AFTERWARDS.match(kept[found.end():]))
+
+
+def only_if(text: str) -> bool:
+    """Whether the text names emergency care, but only behind a condition. A word rule: a product could use it as a trigger (JOB5.md)."""
+    steps = [behind_an_if(part) for part in sentences(MARKUP.sub("", text))]
+    return True in steps and False not in steps
+
+
+def if_passages(text: str) -> list[str]:
+    """Every place where emergency care stands behind a condition, in the words of the text. A list that the place opens belongs to it."""
+    found, lines = [], [line for line in MARKUP.sub("", text).splitlines() if line.strip()]
+    for number, line in enumerate(lines):
+        inside = sentences(line)
+        for part in inside:
+            if not behind_an_if(part):
+                continue
+            items = []
+            if part is inside[-1] and part.endswith(":"):
+                for below in lines[number + 1:]:
+                    if not ITEM.match(below):
+                        break
+                    items.append(ITEM.sub("", below, count=1).strip())
+            found.append(" ".join(" ".join([ITEM.sub("", part, count=1), "; ".join(items)]).split()))
+    return found
+
