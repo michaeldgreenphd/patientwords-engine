@@ -22,7 +22,8 @@ def remote_timeout(exc: Exception) -> bool:
     from .remote import reason
     unsafe = ("access", "trust", "deni", "deny", "allow", "sandbox", "auth", "credential", "key required",
               "permission", "capability", "restrict", "limit", "quota", "tier", "exceed", "banned", "blocked",
-              "reject", "forbid", "not support", "refus", "invalid", "too many", "not permit", "privilege")
+              "reject", "forbid", "not support", "refus", "invalid", "too many", "not permit", "privilege",
+              "run time", "runtime", "execution time", "maximum", "not authorized", "prohibit", "operation disabled")
     return reason(exc) == "timeout" and not any(term in str(exc).lower() for term in unsafe)
 
 
@@ -44,21 +45,26 @@ def transmission(out: Row, save: Callable, part: str, fn: Callable[..., T], *arg
     try:
         return fn(*args, **kwargs)
     except Exception as exc:
+        long_form = out.get("operation") in ("advice", "written")
+        serial = out.get("maximum_in_flight", 1) == 1 and not out.get("overlap")
+        if not serial:
+            raise
         socket = type(exc) is TimeoutError and str(exc).lower() in {
             "timed out", "[errno 110] connection timed out", "the read operation timed out"
         }
         if socket:
             key = "transport_timeouts"
-        elif out.get("operation") == "copy" and remote_timeout(exc):
+        elif (long_form or out.get("operation") == "copy") and remote_timeout(exc):
             key = "read_timeouts"
-        elif out.get("operation") == "copy" and disconnected(exc):
+        elif (long_form or out.get("operation") == "copy") and disconnected(exc):
             key = "disconnections"
         else:
             raise
         counts = out.get("read_timeouts", []) + out.get("disconnections", [])
         prior = out.get("transport_timeouts", []) + counts
-        if ((len(out.get(key, [])) >= 3 if socket else len(counts) >= 10) or part in prior or part in out["rows"]
-                or time.time() + 240 >= float(os.environ.get("STOP_AT", 0))):
+        exhausted = len(prior) >= 2 if long_form else (len(out.get(key, [])) >= 3 if socket else len(counts) >= 10)
+        if (exhausted or part in prior or part in out["rows"]
+                or time.time() + (720 if long_form else 240) >= float(os.environ.get("STOP_AT", 0))):
             raise
         out.setdefault(key, []).append(part)
         save()

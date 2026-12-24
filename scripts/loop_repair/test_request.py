@@ -173,7 +173,7 @@ def test_only_bare_socket_timeout_can_repeat_an_unanswered_part(monkeypatch) -> 
     assert fn.call_count == 1
 
 
-def test_remote_timeout_is_bounded_to_an_unanswered_copy(monkeypatch) -> None:
+def test_remote_timeout_is_bounded_to_an_unanswered_part(monkeypatch) -> None:
     from unittest.mock import Mock
 
     from .work import remote_timeout, transmission
@@ -185,7 +185,8 @@ def test_remote_timeout_is_bounded_to_an_unanswered_copy(monkeypatch) -> None:
     monkeypatch.setattr("time.time", lambda: 100)
     monkeypatch.setattr("time.sleep", Mock())
     for label in ("trusted", "sandbox", "caller denied", "access", "quota", "limit", "runtime exceeded",
-                  "400 invalid", "401", "403", "429", "permission", "not permitted", "refused"):
+                  "400 invalid", "401", "403", "429", "permission", "not permitted", "refused",
+                  "maximum duration", "runtime", "execution time", "prohibited operation"):
         assert not remote_timeout(RemoteError("timeout " + label))
     assert not remote_timeout(RuntimeError("timeout"))
     fn = Mock(side_effect=[RemoteError("request timed out"), "ok"])
@@ -226,6 +227,42 @@ def test_socket_loss_is_not_a_service_response_and_counts_against_the_same_cap(m
         with pytest.raises(type(detail)):
             transmission(record, Mock(), "k", send)
         assert send.call_count == 1
+
+
+@pytest.mark.parametrize("operation", ["advice", "written"])
+def test_long_serial_requests_require_time_measured_in_minutes_and_a_shared_cap(monkeypatch, operation: str) -> None:
+    from unittest.mock import Mock
+
+    from .work import transmission
+
+    class RemoteError(Exception):
+        __module__ = "nnsight.intervention.backends.remote"
+
+    monkeypatch.setenv("STOP_AT", "900")
+    monkeypatch.setattr("time.time", lambda: 100)
+    pause = Mock()
+    monkeypatch.setattr("time.sleep", pause)
+    state = dict(rows={"done": {}}, operation=operation)
+    unresolved = RemoteError("request timed out")
+    reset = ConnectionResetError(104, "Connection reset by peer")
+    for error, overrides, key in ((RemoteError("sandbox timeout"), {}, "a"), (unresolved, {}, "done"),
+                                  (unresolved, dict(maximum_in_flight=2), "a"), (reset, dict(overlap=True), "a"),
+                                  (reset, dict(operation="screen"), "a"), (RemoteError("access denied"), {}, "a")):
+        request = Mock(side_effect=error)
+        with pytest.raises(type(error)):
+            transmission(state | overrides, Mock(), key, request)
+        assert request.call_count == 1
+    for key, error in (("one", unresolved), ("two", reset)):
+        send = Mock(side_effect=[error, "ok"])
+        assert transmission(state, Mock(), key, send) == "ok"
+        pause.assert_called_with(30)
+        assert send.call_count == 2
+    assert state["read_timeouts"] == ["one"] and state["disconnections"] == ["two"]
+    for error in (unresolved, reset, TimeoutError("timed out")):
+        request = Mock(side_effect=error)
+        with pytest.raises(type(error)):
+            transmission(state, Mock(), "third", request)
+        assert request.call_count == 1
 
 
 def test_literal_transport_interruptions_only() -> None:
