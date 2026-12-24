@@ -44,4 +44,4 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 
 ## Jobs and next action
 
-1,633 of 3,000 minutes used. No active job. Next request just the ten missing G6PD batches on separate workers, with the same prompts, code path, model, frozen settings, seeds and self-copy limit.
+Stage 3 recovery requested for ten missing batches only. 1,633 of 3,000 minutes used, at most 184 pending. Next record the run ID, check both workers, and verify 80 distinct batches before building the text-only deck.
