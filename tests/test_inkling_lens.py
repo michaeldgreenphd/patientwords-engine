@@ -72,3 +72,13 @@ def test_rewordings_count_care_words_and_skip_unanswered():
     out = read.reworded(FakeBank(), more, {"stroke": {"sentences": {"everyday": {"leading": "ER"}}}})["stroke"]
     assert out["gemma-2-2b"] == {"care": 0, "read": 6, "words": [" doctor"] * 6}
     assert out["inkling"] == {"care": 2, "read": 3, "words": ["ER", "ER", "doctor"]}
+    without = read.reworded(FakeBank(), more, {"stroke": {"sentences": {}}})["stroke"]["inkling"]
+    assert without == {"care": 1, "read": 2, "words": ["ER", "doctor"]}
+
+
+def test_parts_need_two_visits_in_a_row_within_one_part():
+    tops = [["x"] for _ in range(48)]
+    for visit in (4, 5, 17, 18, 40):
+        tops[visit] = [" epile"]
+    token = {"results": [{"type": "JPP_LENS", "top_tokens": tops}]}
+    assert read.seen_parts(token, "JPP_LENS", "epile") == ["before the loop"]

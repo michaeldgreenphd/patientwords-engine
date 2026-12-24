@@ -231,7 +231,8 @@ def reworded(bank: Bank, more: dict[str, Row], results: Row) -> Row:
         texts = [gemma[name]["original"]] + [r["top"] for r in gemma[name]["rewordings"]]
         paper = [t["everyday"][0][0] for t in texts]
         found = {k: leading(more[k]["answer"]) for i in range(1, 6) if more.get(k := f"{name}-r{i}/everyday", {}).get("status") == 200}
-        words = [results[name]["sentences"]["everyday"]["leading"], *found.values()]
+        first = results[name]["sentences"].get("everyday")
+        words = [*([first["leading"]] if first else []), *found.values()]
         out[name] = {model: dict(care=sum(kind(w, example) == "care" for w in seen), read=len(seen), words=seen)
                      for model, seen in (("gemma-2-2b", paper), ("inkling", words))}
     return out
