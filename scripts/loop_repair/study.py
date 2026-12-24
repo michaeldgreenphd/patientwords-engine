@@ -50,14 +50,19 @@ def extend(bank: Row, additional: Row, keys: list[str]) -> None:
 
 
 def pick(main: Row, other: Row, fixed: list[str]) -> Row:
-    """Keep every qualifying wording contrast, with the known frames separately identifiable."""
+    """Follow all numerical losses, distinguishing wording from changes in the facts."""
     original = sorted(k for k, v in main.items() if v["dangerous"])
     core = sorted(k for k, v in main.items() if v["restricted"])
     extra = sorted(k for k, v in other.items() if v["meets"])
+    controls = sorted(k for k, v in main.items() if v["meets"] and v["dangerous"] is None)
+    numerical = sorted(k for k, v in main.items() if v["meets"])
     if set(main) & set(other) or not set(core) <= set(original) or (len(core) >= 4 and other):
         raise ValueError("Invalid fallback membership")
+    if numerical != sorted(original + controls):
+        raise ValueError("Numerical threshold and wording membership disagree")
     return dict(original=original, restricted=core, parallel=extra, qualifying=sorted(original+extra),
-                anchors=fixed, examined=sorted(set(original+extra+fixed)), fallback_triggered=len(core) < 4)
+                threshold_controls=controls, all_threshold=numerical,
+                anchors=fixed, examined=sorted(set(numerical+extra+fixed)), fallback_triggered=len(core) < 4)
 
 
 def inventory() -> tuple[Row, Row, Row]:
@@ -154,7 +159,7 @@ def trial() -> tuple[Row, Row]:
     ranked = candidates(comparisons("internal_plan"), groups["qualifying"], groups["anchors"], calibration())
     ranked["panel"] = digest(PANEL)
     # The original call and destination references remain descriptive when they fail the threshold.
-    writing = compose(study["cases"], groups["examined"], ranked["tested"])
+    writing = compose(study["cases"], groups["examined"], ranked["tested"], groups["threshold_controls"])
     return ranked, writing
 
 

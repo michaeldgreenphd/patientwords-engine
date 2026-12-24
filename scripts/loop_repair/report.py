@@ -95,6 +95,8 @@ def inside(cases: Row, groups: Row, grades: Row, screened: Row) -> tuple[Stage, 
 def choices(groups: Row, ranked: Row) -> tuple[dict[str, list[str]], set[str]]:
     """Calibration and next-word screens gate a repair. Anchors are explicitly descriptive."""
     focuses = {k: groups[k] for k in ("qualifying", "restricted", "anchors")}
+    if groups.get("threshold_controls"):
+        focuses.update({k: groups[k] for k in ("threshold_controls", "all_threshold")})
     if groups["parallel"]:
         focuses.update({k: groups[k] for k in ("original", "parallel")})
     certified = {r["setting"] for r in ranked["candidates"] if r["advances"] and groups["qualifying"]}

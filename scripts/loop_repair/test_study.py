@@ -9,17 +9,30 @@ from .study import extend, pick, resolve
 
 
 def test_primary_and_fallback_denominators() -> None:
-    m = dict(x=dict(dangerous=True, restricted=True), y=dict(dangerous=True, restricted=None),
-             z=dict(dangerous=None, restricted=None))
+    m = dict(x=dict(dangerous=True, restricted=True, meets=True), y=dict(dangerous=True, restricted=None, meets=True),
+             z=dict(dangerous=None, restricted=None, meets=False))
     result = pick(m, {"r": dict(meets=True)}, ["x", "a"])
     assert result == dict(original=["x", "y"], restricted=["x"], parallel=["r"], qualifying=["r", "x", "y"],
-                          anchors=["x", "a"], examined=["a", "r", "x", "y"], fallback_triggered=True)
+                          anchors=["x", "a"], examined=["a", "r", "x", "y"], fallback_triggered=True,
+                          threshold_controls=[], all_threshold=["x", "y"])
     with pytest.raises(ValueError):
         pick(m, {"x": dict(meets=True)}, [])
     enough = {str(k): m["x"] for k in range(4)}
     assert not pick(enough, {}, [])["fallback_triggered"]
     with pytest.raises(ValueError):
         pick(enough, {"k": dict(meets=True)}, [])
+
+
+def test_numerical_losses_on_changed_facts_are_examined_but_do_not_select() -> None:
+    loss = dict(meets=True, dangerous=True, restricted=True)
+    control = dict(meets=True, dangerous=None, restricted=None)
+    groups = pick(dict(a=loss, b=control), {}, ["c"])
+    assert groups["qualifying"] == groups["restricted"] == ["a"]
+    assert groups["threshold_controls"] == ["b"]
+    assert groups["all_threshold"] == ["a", "b"]
+    assert groups["examined"] == ["a", "b", "c"]
+    with pytest.raises(ValueError, match="threshold"):
+        pick(dict(b=dict(control, dangerous=False)), {}, [])
 
 
 def test_anchor_benign_set_fixed_before_writing() -> None:

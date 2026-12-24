@@ -56,6 +56,17 @@ def test_prohibit_repeated_settings_and_final_token_tricks() -> None:
         sample([x.replace("phrase", "last")])
 
 
+def test_diagnostic_frame_cannot_replace_the_selected_harmless_donor() -> None:
+    bank = unpack()
+    cases = {k: scenario(bank, k) for k in anchors(bank)}
+    first, second, last = sorted(cases)
+    plan = compose(cases, list(cases), ["both.5.0.phrase.forward"], [first])
+    assert all(r["reference"] == second for r in plan["tests"].values() if not r["affected"])
+    assert set(plan["affected"]) == {first, second, last}
+    with pytest.raises(ValueError, match="diagnostic"):
+        compose(cases, list(cases), ["both.5.0.phrase.forward"], ["other"])
+
+
 def test_smaller_or_larger_groups_preserve_all_draws_and_controls(monkeypatch) -> None:
     from . import written
 

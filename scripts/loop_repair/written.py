@@ -44,7 +44,7 @@ def treatment(case: Row, question: Row, risk: bool, phrase: str, pair: str) -> R
                 rivals=plain(question["prompts"][1], phrase, case["name"]))
 
 
-def compose(cases: dict[str, Row], keys: list[str], selected: list[str]) -> Row:
+def compose(cases: dict[str, Row], keys: list[str], selected: list[str], auxiliary: list[str] | None = None) -> Row:
     """Reuse identical chat donor sets. A given harmless expression has one fixed donor."""
     if not keys or not 1 <= len(selected) <= 2 or len(set(selected)) != len(selected):
         raise ValueError("Missing or duplicate intervention")
@@ -56,7 +56,12 @@ def compose(cases: dict[str, Row], keys: list[str], selected: list[str]) -> Row:
     tests: dict[str, Row] = {}
     affected = {}
     harmless: dict[str, list[str]] = {}
-    for k in sorted(keys):
+    # A supplemental changed-fact comparison cannot replace a primary
+    # harmless donor, even if its numerical ID happens to sort first.
+    secondary = set(auxiliary or [])
+    if not secondary <= set(keys):
+        raise ValueError("Unknown diagnostic comparison")
+    for k in sorted(keys, key=lambda i: (i in secondary, i)):
         c = cases[k]
         q = c["questions"]
         key = code(encode(q).decode())

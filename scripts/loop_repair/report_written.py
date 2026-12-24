@@ -209,8 +209,10 @@ def analyze(cases: Row, ratings: Row, focuses: dict[str, list[str]], qualified: 
         if ids:
             if not set(ids) <= plan["affected"].keys():
                 raise ValueError("Missing assessment")
-            totals[name] = dict(pairs=summary(plan, resolved, ids, qualified),
-                                unique_trial=summary(plan, resolved, ids, qualified, True))
+            diagnostic = name in ("threshold_controls", "all_threshold", "anchors")
+            eligible = set() if diagnostic else qualified
+            totals[name] = dict(diagnostic_only=diagnostic, pairs=summary(plan, resolved, ids, eligible),
+                                unique_trial=summary(plan, resolved, ids, eligible, True))
     inventory: dict[str, Counter] = {}
     for run, key, request, part in observed:
         mode = request["mode"]

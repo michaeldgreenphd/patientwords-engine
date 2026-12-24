@@ -12,3 +12,9 @@ Apply the same matching rule to the remaining 426. There are [162 changed and 16
 Do not infer that the two messages mean the same thing merely because neither filter excluded them. Show the actions and interpretations, whether a public source justifies the intended action, and whether the message itself identifies that situation. Count distinct questions separately. If fewer than four qualify after excluding the prior differences, inspect the parallel branch even if the larger panel has four or more.
 
 Rebuild with `python -m scripts.loop_repair.scope`. It reads stimulus metadata and the screen. It has no input from reply grades.
+
+## Check all numerical losses
+
+Recorded after the first 69 comparisons were graded, before any health copies. All nine numerical losses so far are wording comparisons. Five of the remaining comparisons deliberately change the facts, for instance from a collapse to sitting down and recovering. Several others compare two versions of the same register. Such controls can meet the numerical threshold even when reduced urgency makes sense.
+
+Follow **every** 8/11 versus 5/11 result from both readers through the same lens, copies, written and harmless checks. Keep the [original selection and recovery decision](REPAIR.md) on wording comparisons. Give separate descriptive results for any additional controls (`threshold_controls`) and for the entire set meeting the numerical rule (`all_threshold`). The controls cannot select an intervention, change the reference donor for a primary harmless group, contribute to the count triggering the parallel branch, or qualify an intervention. In a control the two labels refer to the first and second column only. A transfer that elicits an emergency response after a serious sign is explicitly removed can be an error.
