@@ -8,7 +8,7 @@ Exploratory. This file says what is done, what is running and the exact next ste
 - Deadlines: `HANDOFF.md` by 2026-12-25 22:00 UTC. The rest by 2026-12-26 14:00 UTC.
 - Choices are logged in `DECISIONS.md`.
 
-## Jobs (2026-12-24, 13:37 UTC)
+## Jobs (2026-12-24, 13:44 UTC)
 
 | Job | What | State |
 |---|---|---|
@@ -21,10 +21,11 @@ Exploratory. This file says what is done, what is running and the exact next ste
 | 7 | At least 15 ideas, two critics each, three chosen | done: `IDEAS.md` |
 | 8 | Killing tests, then depth | plans B, C and E ended; plans A and D complete (`plans/RESULTS.md`); plan F written, its run is the last one the minutes allow |
 | 9 | Second private page | not started |
+| | First private page (BREAK) | made: https://claude.ai/artifact/KbC2VGSQ4tvr9fLLGCL8Xq. Working files for the lead thread in `/mnt/project-files/independent_check/` (private to the project) |
+| | `HANDOFF.md` | first version written |
 
 ## Next step
 
-1. The run of plan F (`messages/twins_*.json`; request prepared, a watcher starts it when no run of the lead or Codex waits). Then read its replies blind with two readers, then the odds. Two fresh critics for each result.
-2. Publish the first private page (BREAK), write `HANDOFF.md` early, and tell the lead thread.
-3. Make the package anonymous and test it again from an empty folder.
-4. Second review round after the lead's next version. Then Job 9.
+1. The run of plan F (`messages/twins_*.json`; request prepared, a watcher starts it when no run of the lead or Codex waits). Then read its replies blind with two readers, then the odds. Two fresh critics for each result. Update fix 1 of `HANDOFF.md`, the corrections and the first private page.
+2. Make the package anonymous and test it again from an empty folder.
+3. Second review round after the lead's next version. Then Job 9 (second private page).
