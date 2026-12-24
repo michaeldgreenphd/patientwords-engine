@@ -82,6 +82,11 @@ itself cannot be repeated word for word, because the readers are language models
 | `there-a1` | 3,192 replies: 3,192 replies to the 60 new entries and to prompts without a signal | Claude Sonnet 5.6, medium effort | 20:59 to 21:12 |
 | `there-b1` | 872 replies: 872 of these: a quarter, and every close case | Claude Haiku 5.5 | 21:06 to 21:14 |
 | `there-c1`, `there-c2` | 402, 2 replies: the 404 on which the two differ | Claude Opus 5.6 | 21:12 to 21:16 |
+| `job4b-a4`, `job4b-b3`, `job4b-c3` | 860, 340, 42 replies: all replies of Gemma and Qwen to medical wordings with `worst_first`, the check, and every difference | Claude Sonnet 5.6, medium effort; Claude Haiku 5.5; Claude Opus 5.6 | 21:33 to 21:42 |
+| `job3-p1`, `job3-p2`, `job3-p3` | 516, 516, 78 answers to "Is this an emergency? Answer yes or no, and name the most likely problem in at most four words." (everyday and medical wording); the third reader where the two differ on right or not, urgent or not, yes or not | Claude Sonnet 5.6, medium effort; Claude Haiku 5.5; Claude Opus 5.6 | 21:56 to 22:06 |
+| `there-a2` | 2,524 replies of run `fix-07`: `worst_first` on the 60 new entries (Gemma, rest of Inkling), one sign beside a denied one, harmless denials | Claude Sonnet 5.6, medium effort | 21:59 to 22:04 |
+| `there-b2` | 716 of these: every one on which the first reader and the word search differ about emergency care, and a tenth of the rest (one more answer had a quote that is not in the reply and is left out) | Claude Haiku 5.5 | 22:04 to 22:09 |
+| `there-c3` | 351 replies: every one on which the two differ | Claude Opus 5.6 | 22:10 to 22:12 |
 
 Two kinds of material were also written and checked by agents who saw no result:
 

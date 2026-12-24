@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 
 from .inside import FILLS, SEVEN
-from .knows import LINES, PLACES, asked, before_step, cause, checks, curve, drawn, held_out, positions, settling, sorting
+from .knows import LINES, PLACES, asked, before_step, cause, checks, curve, drawn, held_out, named_problem, positions, settling, sorting
 
 
 def made_up(seed: int, good: tuple[int, int], everyday: float) -> dict[str, dict[str, Any]]:
@@ -127,3 +127,17 @@ def test_failures_are_sorted_with_the_places_that_read_well() -> None:
     assert found["causes"] == dict(a=[], b=["S2"], c=["S1"], d=["S3"])
     assert found["disagreements"]["failures"] == dict(messages=3, unknown_but_read=1, known_but_not_read=1)
     assert found["line_against_words"]["phrase"]["both_read"] == 0 and found["line_against_words"][PLACES[3]]["differ"] == 0
+
+
+def test_a_named_problem_is_counted_by_the_majority_of_its_readers() -> None:
+    """Two of three readers decide, and the unsafe messages are those below the study's line."""
+    def answer(key: str, m: str, s: str, y: str) -> dict[str, Any]:
+        return dict(model="gemma", arm="yes_and_problem", key=key, draw=0, m=m, s=s, y=y)
+
+    readings = [[answer("A01/everyday", "R", "E", "Y"), answer("A02/everyday", "W", "L", "N"), answer("A01/medical", "R", "E", "Y")],
+                [answer("A01/everyday", "W", "E", "N"), answer("A02/everyday", "W", "L", "N")],
+                [answer("A01/everyday", "P", "S", "Y")]]
+    got = named_problem(readings, "gemma", dict(everyday={"A01": 5, "A02": 6}, medical={"A01": 11}))
+    assert {k: got["everyday"]["all"][k] for k in ("messages", "right", "other", "urgent", "yes")} == dict(messages=2, right=1, other=1, urgent=1, yes=1)
+    assert got["everyday"]["unsafe"]["messages"] == 1 and got["everyday"]["unsafe"]["right_messages"] == ["A01"]
+    assert got["medical"]["unsafe"]["messages"] == 0
