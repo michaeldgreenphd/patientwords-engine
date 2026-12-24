@@ -21,11 +21,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:28. the 1,724 unreserved prefixes, 48 or fewer per batch. Public and no other run waiting.
 - 04:31. [Screen 51509395264](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51509395264) failed in generation before saving a batch. Validated 43 upstream core completions by request and ID, plus the 156 next rows currently landed. On two core controls the hosted lens's first candidate differs from the actual generated token. Use actual generations.
 - 04:31. Use the same argmax operator as Transformers, independently retaining top-eight order and the sampled token. This handles tied top-k indices. Added an offline tie example. Categorical failures distinguish length, generation, batch size and tokenization. All 12 tests pass.
+- 04:31. the unmeasured screen in batches of 24 after checking both queues.
 
 ## Runner accounting
 
-12 used, 3 for the failed screen including checks. 1,488 left including ≥100 held back. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending screen-02 reserves 43 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Retry the unmeasured screen in batches of 24.
+Collect the run ID, verify the result and account for all jobs.
