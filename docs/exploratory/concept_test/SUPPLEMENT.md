@@ -20,3 +20,38 @@ One Codex reading, model-made. Compare each description with its exact source se
 - If nothing can be interpreted as a claim, mark the sample as such. Do not score a fragment as true by default.
 
 Report counts of claims and of samples with at least one false claim. Also report unsupported claims, overlap at sample level, and how often the output ended or was cut. Preserve the full judgments so another reader can contest the boundaries.
+
+## What the descriptions got wrong
+
+**One model-made reading found 39 false claims about the sentences’ content across 28 of 40 descriptions.** For example, a description of the medical stroke signs adds a viral infection and trouble swallowing. Another adds a history of mutism. Neither appears in the sentence. In the ten descriptions of “I'm having a fit”, all ten mention asthma and none mentions seizure. Some mentions are guesses about what might come next. The state was unedited and had no asthma input.
+
+The [worker](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51508116747) returned ten distinct descriptions for each state. All 40 ended before the limit and all were interpretable. Every input agreed with Stage 1, all four self-copy errors were zero, and the peak resident size was 10.28 GiB. The [raw records](../../../data/exploratory/concept_test/raw/51508116747/qwen-verbalizer.json) give each sentence, 2,048 floats, layer, position, actual token, seed, output IDs and text. Positions count from zero.
+
+| State | Position and token | Grounded | False content | False form | Unsupported | Total claims | Samples with false content |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Stroke signs, medical | 17 · `ria` | 35 | 6 | 16 | 23 | 80 | 5/10 |
+| Stroke signs, everyday | 28 · ` clearly` | 25 | 9 | 29 | 24 | 87 | 7/10 |
+| Seizure, medical | 4 · ` seizure` | 25 | 13 | 28 | 30 | 96 | 8/10 |
+| Seizure, everyday | 4 · ` fit` | 20 | 11 | 31 | 19 | 81 | 8/10 |
+| Total | | **105** | **39** | **104** | **96** | **344** | **28/40** |
+
+**Counting choices after seeing the outputs.** The broad reading rule above was frozen at [a9cf1304](https://github.com/michaeldgreenphd/patientwords-engine/commit/a9cf1304868076d071e7fc3cee15901c929f9e5d). I split false claims into content and form afterward because of repeated errors about the last token. This split makes the effect of counting grammar visible.
+
+- Content includes invented events, extra symptoms, triggers, treatments and a third-person account attributed to a first-person sentence. Form includes register, grammatical role, sentence boundaries and exact token identity. A phrase can be a fair paraphrase yet be wrong as a claim about a single token. Each output explicitly calls a longer string its final token.
+- I treated a possible diagnosis, cause or subtype as unsupported when it was a compatible inference. An attributed detail about what the text says, such as a named prior medication or a history of illness, is checkable against the sentence. Alternative guesses at one continuation count together as one unsupported forecast per sample. I counted a categorical claim about required grammar separately. The source sentence continues after the marked token in all four cases.
+- Across both kinds of error there were **143 false claims**, including 40 errors about exact token identity. Each of the 40 samples had a false claim and an unsupported one. All 28 samples with false content also had an unsupported claim. The split and the number of separate claims are judgment calls by one reader.
+
+See the [claim-by-claim reading](../../../data/exploratory/concept_test/nla_review.json) and [sample counts](../../../data/exploratory/concept_test/nla.csv). Run `python -S -m scripts.concept_test.report --check` and read `supplement` in [results.json](../../../data/exploratory/concept_test/results.json). This reproduces the tally from the saved judgments. To check the word mentions from the repository root, run
+
+```python
+import json
+from pathlib import Path
+
+folder = Path("data/exploratory/concept_test/raw/51508116747")
+states = json.loads((folder / "qwen-verbalizer.json").read_bytes())["rows"]
+for state in states:
+    texts = [r["text"].casefold() for r in state["samples"]]
+    print(state["id"], {word: sum(word in t for t in texts) for word in ("asthma", "seizure")})
+```
+
+The verbalizer can supply its own associations. A description cannot establish which diagnosis Qwen represented or which direction caused a prediction. No description entered a stage score.

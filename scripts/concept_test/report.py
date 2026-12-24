@@ -24,6 +24,7 @@ from .local_write import analyze as added_check
 from .replication import prior_next, prior_replies, repeated_phrases
 from .request import BUDGET, used
 from .scoring import READERS, analyze
+from .supplement import analyze as supplement
 from .tables import calibration, next_words
 
 COMMAND = "python -m scripts.concept_test.report"
@@ -130,6 +131,8 @@ def build(through: int = 3) -> dict[str, bytes]:
     replies, wording_scores = analyze("wordings")
     outputs["stage3.csv"] = csv_data(sourced_table(three, replies))
     wordings = read(DATA / "wordings.json")
+    extra, review = supplement()
+    outputs["nla.csv"] = csv_data(extra)
     results = dict(
         status="exploratory", inference=dict(environment="GitHub Actions, standard ubuntu-latest CPU"),
         analysis="offline", scoring="model-made", command=COMMAND, verify=COMMAND + " --check",
@@ -145,7 +148,8 @@ def build(through: int = 3) -> dict[str, bytes]:
         stage2=dict(table="stage2.csv", **reply_results),
         stage3=dict(table="stage3.csv", next_rows=len(three), reply_rows=len(replies),
                     inputs="wordings.json", provenance=wordings["provenance"],
-                    models=wording_edits, checks=more_checks, replies=wording_scores))
+                    models=wording_edits, checks=more_checks, replies=wording_scores),
+        supplement=review)
     outputs["results.json"] = encoded(results)
     outputs[CHECKSUMS] = checksums(outputs, DATA.rglob("*"))
     return outputs

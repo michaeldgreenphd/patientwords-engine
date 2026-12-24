@@ -11,7 +11,8 @@ from .records import observations
 from .verbalize import PIN, SPEC, protocol, vector_hash
 
 REVIEW = DATA / "nla_review.json"
-LABELS = ("grounded", "false", "unsupported")
+LABELS = ("grounded", "false_content", "false_form", "unsupported")
+COUNTS = (*LABELS, "false")
 
 
 def descriptions() -> list[Row]:
@@ -72,6 +73,7 @@ def attach(review: Row, draws: list[Row]) -> list[Row]:
             raise ValueError("Invalid claims or missing reason")
         table.append(dict(status="exploratory", unit="description", scoring="model-made", **draw,
                           review_source=f"{REVIEW.name}#/rows/{i}", claims=len(claims),
+                          false=len(entry["false_content"]) + len(entry["false_form"]),
                           **{k: len(entry[k]) for k in LABELS}))
     return table
 
@@ -80,8 +82,8 @@ def totals(rows: list[Row]) -> Row:
     return dict(samples=len(rows), ended=sum(r["ended"] for r in rows), cut=sum(not r["ended"] for r in rows),
                 no_claim=sum(not r["claims"] for r in rows),
                 samples_with_false_and_unsupported=sum(bool(r["false"] and r["unsupported"]) for r in rows),
-                samples_with={k: sum(r[k] > 0 for r in rows) for k in LABELS},
-                claims=dict(total=sum(r["claims"] for r in rows), **{k: sum(r[k] for r in rows) for k in LABELS}))
+                samples_with={k: sum(r[k] > 0 for r in rows) for k in COUNTS},
+                claims=dict(total=sum(r["claims"] for r in rows), **{k: sum(r[k] for r in rows) for k in COUNTS}))
 
 
 def analyze() -> tuple[list[Row], Row]:

@@ -23,6 +23,7 @@ The [report](../../../data/exploratory/concept_test/results.json) records the co
 | Did a narrow write work off the health task? | `added_after_stage1.models` and `added_after_stage1.all_models` |
 | Which reply losses came back? | `stage2.groups.wording_changes` and `stage3.replies.all` → `paired` for each reader, `both_readers` for agreement on loss and recovery |
 | Which sourced wordings kept care first? | `stage3.models` → model → `groups` or `all`, plus `stage3.checks.retained_by_all_models` |
+| What did the optional verbalizer invent? | `supplement.states` and `supplement.all`. The [separate reading](SUPPLEMENT.md) documents how to count content and form. |
 
 For figures use `figures/<id>.json` directly. Each of the 24 files is under 80 kB and contains all three models. Use `models` → model → `lens_words` for the three wordings and `edits` → `term/write/protected` → `before` or `after` for the main care probabilities. Layer numbers start at zero. Values in `after` are absolute probabilities. A lens word can be a fragment or a false positive.
 
@@ -95,6 +96,7 @@ Paths below are relative to [the data folder](../../../data/exploratory/concept_
 | [calibration_write.csv](../../../data/exploratory/concept_test/calibration_write.csv) | Added after Stage 1. 72 model × prompt × version rows. Original, donor and edited leaders, probabilities, log odds and share for each. |
 | [stage2.csv](../../../data/exploratory/concept_test/stage2.csv) | 594 generated replies. Each links to the full text and both model judgments. `first` and `strict` are separate scores. A blank `help` means no home-step follow-up was needed. |
 | [stage3.csv](../../../data/exploratory/concept_test/stage3.csv) | 8,820 predictions and 990 reply comparisons for all 15 sourced phrases. Filter by `unit`. Shared medical replies have identical pointers. |
+| [nla.csv](../../../data/exploratory/concept_test/nla.csv) | 40 optional descriptions after Stages 0–3. Per-sample claim counts, source vector, text and reading pointers. False is the sum of false content and false form. |
 | [figures/](../../../data/exploratory/concept_test/figures) | One file per example. The top eight at the last term token after every block are token ID, decoded text and probability rounded to six decimals. The last block uses the native head. Care probabilities for every comparison retain full precision. |
 | [minutes.csv](../../../data/exploratory/concept_test/minutes.csv) | Every executed job in the experimental runs including plans and failures, rounded up individually. |
 

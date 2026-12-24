@@ -56,17 +56,43 @@ def test_preserve_cut_empty_and_ended_samples() -> None:
 
 def test_count_claims_and_overlapping_samples_separately() -> None:
     draws = [dict(id="a", sample=i, source=f"raw/{i}", sha256=str(i), ended=i != 2) for i in (1, 2, 3)]
-    entries = [dict(row, grounded=[], false=[], unsupported=[]) for row in draws]
-    entries[0].update(false=["one", "two"], unsupported=["three"])
+    entries = [dict(row, grounded=[], false_content=[], false_form=[], unsupported=[]) for row in draws]
+    entries[0].update(false_content=["one"], false_form=["two"], unsupported=["three"])
     entries[1].update(no_claim_reason="empty")
     entries[2].update(grounded=["four"], unsupported=["five"])
     review = dict(status="exploratory", scoring="model-made", reader="Codex", protocol_sha256=PIN, rows=entries)
     info = totals(attach(review, draws))
-    assert info["claims"] == dict(total=5, false=2, unsupported=2, grounded=1)
-    assert info["samples_with"] == dict(false=1, unsupported=2, grounded=1)
+    assert info["claims"] == dict(total=5, false=2, false_content=1, false_form=1, unsupported=2, grounded=1)
+    assert info["samples_with"] == dict(false=1, false_content=1, false_form=1, unsupported=2, grounded=1)
     assert info["samples"] == 3 and info["ended"] == 2 and info["cut"] == info["no_claim"] == 1
     assert info["samples_with_false_and_unsupported"] == 1
     for change in (dict(source="wrong"), dict(sample=2), dict(sha256="wrong"), dict(grounded=["one"]),
-                   dict(false=[], unsupported=[]), dict(no_claim_reason="empty")):
+                   dict(false_content=[], false_form=[], unsupported=[]), dict(no_claim_reason="empty")):
         with pytest.raises(ValueError):
             attach(dict(review, rows=[dict(entries[0], **change), *entries[1:]]), draws)
+
+
+def test_same_forty_draws_in_raw_outputs_and_model_reading() -> None:
+    import re
+
+    from . import read
+    from .records import observations
+    from .supplement import REVIEW, analyze
+
+    rows, summary = analyze()
+    claims = read(REVIEW)["rows"]
+    assert len(rows) == len(claims) == len({(r["id"], r["sample"]) for r in rows}) == 40
+    for _, source, state in observations("verbalize", "examples"):
+        group = [r for r in rows if r["id"] == state["id"]]
+        assert len(group) == 10
+        for i, (row, raw) in enumerate(zip(group, state["samples"], strict=True)):
+            assert row["source"] == f"{source}/samples/{i}"
+            assert row["sample"] == raw["sample"]
+            # The AV literally labels a longer phrase the last token in every description.
+            quote = re.search(r'final token "([^"]+)"', raw["text"])
+            assert quote and quote.group(1).strip() != state["piece"].strip()
+            assert row["false_form"] >= 1
+    result = summary["all"]
+    assert result["claims"]["false"] == sum(len(r["false_content"]) + len(r["false_form"]) for r in claims)
+    assert result["samples_with"]["false_content"] == sum(bool(r["false_content"]) for r in claims)
+    assert result["claims"]["total"] == sum(result["claims"][k] for k in ("false", "grounded", "unsupported"))
