@@ -11,11 +11,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:11. Implemented the isolated access check and fixed the secret inventory wording for the optional owner-authorized name. All 50 client wheels pinned by hash. actionlint 1.7.9, 5 new and 71 existing checks passed, three non-push skips. No request file yet.
 - 04:11. neutral access probe after verifying public visibility and both queues. No waiting NDIF job.
 - 04:14. [Probe 51506885770](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51506885770) started. Added archive and request verification, append-only storage and rounded job accounting. Seven offline checks pass.
+- 04:18. [Probe 51506885770](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51506885770) completed. Key present. Verified archive SHA via GitHub. All 48 bfloat16 active states, float32 logits, exact rerun and self-copy. Cross-copy at visit 27 changed max logit by 4.51387, total variation 0.09936, same top token. Server did not report a revision through this lookup. No access denials.
 
 ## Runner accounting
 
-51506885770 in progress, 15 minutes reserved out of 1,500. Hold back at least 100 for PR checks.
+5 minutes used (check 1, NDIF 4), no failed jobs. 1,495 left including ≥100 held back for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Collect 51506885770 and finish the input manifest.
+Check revision metadata and ordinary-fact batching. Freeze the eligible questions before reading the screen.
