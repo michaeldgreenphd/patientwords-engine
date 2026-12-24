@@ -35,4 +35,4 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 
 ## Jobs and next action
 
-Stage 3 next words requested. 902 of 3,000 minutes settled and at most 388 pending. Next record the ID and verify 45 next-word comparisons before generating replies.
+Stage 3 next words [run 51471454760](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51471454760) in progress. 902 of 3,000 minutes settled, at most 388 pending. Check coverage, self-copy and all 45 comparisons, then generate the 80 unique reply batches.
