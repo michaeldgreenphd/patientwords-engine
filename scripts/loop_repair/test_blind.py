@@ -43,3 +43,25 @@ def test_boundary_requires_both_readers() -> None:
     replies["y/5"]["text"] = ""
     assert judgment(["x", "y"], replies, readings, "urgent")["dangerous"] is None
     assert both(None, True) is None
+
+
+def test_reuse_only_exact_replies_between_rounds(monkeypatch, tmp_path) -> None:
+    from . import review_sets as rounds
+
+    monkeypatch.setattr(rounds, "SCORES", tmp_path / "store")
+    root = tmp_path / "exchange"
+    first = {"x": {"text": "one"}, "y": {"text": "two"}}
+    later = first | {"z": {"text": "three"}, "again": {"text": " one "}}
+    rounds.packet(first, 1, root)
+    rounds.packet(later, 1, root)
+    for reader in READERS:
+        (root / "001" / reader / "scores.txt").write_text("1 o - b\n2 h - b\n")
+    rounds.packet(later, 1, root, True)
+    assert len(rounds.history()["A"]) == 2
+    rounds.packet(later, 2, root)
+    for reader in READERS:
+        assert json.loads((root / "002" / reader / "read.jsonl").read_bytes()) == [1, "three"]
+        (root / "002" / reader / "scores.txt").write_text("1 e E m\n")
+    rounds.packet(later, 2, root, True)
+    summary = rounds.agreement(later, rounds.history())
+    assert summary["unique"] == summary["rated"] == summary["immediate"] == 3 and summary["total"] == 4

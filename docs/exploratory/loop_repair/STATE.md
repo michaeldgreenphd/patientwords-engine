@@ -31,6 +31,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:47. [Screen 51509818632](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51509818632) succeeded. All 1,724 unreserved inputs, 72 batches, 540.7 s in generation, no unresolved words. All generated first IDs equal argmax. 28 differ from top-k's first entry. Added a separate credential-free job within the same workflow to obtain missing lens readings only. Verified all 43 stored observations against its parser. 83 checks passed, three non-push workflows skipped.
 - 04:47. the 12-fact calibration, with all controls and no health edits. Queues checked.
 - 04:49. [Calibration 51512080601](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51512080601) started. Verified 236 upstream next readings at 00d81faa. The 959 ranked entries are now complete. 280/959 first words change, 262/887 distinct pairs. All 28 top-k discrepancies in NDIF had exact first-place ties. Request draw-specific seeds in isolated batches. The other thread's neutral probe at 30d34df5 did not reproduce sampled text with the same seed. No deterministic sampling claim.
+- 04:52. Added auditable blind reading rounds with a stable shuffle and reuse of exact duplicate texts across runs. Added 20 benign messages per extra ambiguous expression (crash, falling out, the runs). 29 offline checks passed. Started the first whole-suite run at f3d3f8b9 against companion 2d0ff933 using an isolated /var/tmp directory.
 
 ## Runner accounting
 
@@ -38,4 +39,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Collect calibration, check the source readouts and complete selection. Prepare blinded scoring in batches.
+Collect fact results and run the display checks, then complete the first sample of replies.
