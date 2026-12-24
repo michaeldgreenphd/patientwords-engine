@@ -162,11 +162,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 14:48. Blind round 7 verified both shuffles of 896 distinct replies. Cumulative agreement on 3716 different replies was 3654 for immediate referral, 3628 for first action and 3522 for meaning. 17/153 meet both cutoffs, including two changed-fact controls. 15/144 wording comparisons qualify, 14 distinct. 12/137 after prior differences, 11 distinct. All 17 survive arbitrary reassigned outcomes. Three reader threshold disagreements. England call 11 to 3, with five everyday answers jointly judged multiple readings, three anger and one seizure. Two acute-confusion comparisons need new controls.
 - 14:51. Added [time-orientation controls](ENDPOINTS.md) for two qualifying comparisons plus three conditional variants. Twenty harmless uses of each exact phrase. Verified all 417 distinct available safe prompts and the interim 175 recipients in eight groups. Both readers credited some medical help in every answer on the two everyday questions. 127 tests passed, one optional skip.
 - 14:52. Tightened the exclusions for server runtime limits. Applied the bounded [transport policy](INVENTORY.md) to future long-form batches only when more than twelve minutes remain. Two incidents per long-form job, at most one extra attempt per unanswered part. No changes to the pending job or either retired operation. 129 tests passed, one optional skip.
+- 16:09. [Serial advice 51606979458](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51606979458) saved 640 replies from ten serial batches and returned sandbox_refusal (RemoteError) on the next, at sample 10 for 64 questions. No retries. Stop the NDIF screen-reply operation. No specific cause or tier was retained. Both readers have round 8. 4,358/6,534 responses in hand. None blank or cut short in this run.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending advice-07 reserves 111 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+394 charged, including 147 in 11 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Collect 51606979458 and verify the order before the last planned serial cohorts.
+Freeze the outstanding 2,176 assignments for the separate free Neuronpedia route. No further NDIF requests for screen replies.
