@@ -70,5 +70,5 @@ Work order: the lead choice (entry 51), one trace of the concept diagram, replie
 
 ## Next action
 
-- The private paper was saved at 2026-12-24 21:59 UTC, version `1798149593-c9ec` (its first page says 5:02 PM New York), with the third handover of the independent check and the corrections of three fresh readers (entry 81). The page for David was brought up to date at the same time; the clinicians' page did not change. The rating bundles, the plan and the counts did not change either.
+- The private paper was saved at 2026-12-24 23:02 UTC, version `1798153299-e617`, with the third handover of the independent check, the corrections of three fresh readers and 14 small texts from its check of the version of 21:59 UTC (entries 81 and 82). The page for David was brought up to date at the same time; the clinicians' page did not change. The rating bundles, the plan and the counts did not change either.
 - 2026-12-25, 22:00 UTC: read the other branches again (Codex after `19b242f1`, Gemini after `0513e42b`, the independent check after its third handover, commit `6c039fc5`, the everyday-danger study after `0cf9253c`). Then the final files.
