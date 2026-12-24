@@ -103,7 +103,9 @@ def main(blind: Path, folder: Path, out: Path) -> None:
     result["sentences"] = table
 
     # A7 in the examples: everyday phrasings only (the everyday sentence of each version, other wordings, sourced wordings).
-    everyday = [t for t in table if t["side"] in ("everyday", "other wording", "sourced") and t["example"] in SIX]
+    # Eleven husband and England sentences end in "call the" or "go to the". The care words of the seizure example are medicines, so they cannot be scored.
+    phrasing = [t for t in table if t["side"] in ("everyday", "other wording", "sourced") and t["example"] in SIX]
+    everyday = [t for t in phrasing if not (t["example"] == "seizure" and t["text"].endswith(("call the", "go to the")))]
     a7: dict[str, Any] = {}
     for label, group in [("six together", everyday)] + [(e, [t for t in everyday if t["example"] == e]) for e in SIX]:
         a7[label] = {mark: share(sum(t["care leads"] for t in group if t["name"] == mark), sum(t["name"] == mark for t in group)) for mark in ("yes", "no", "split", "none")}

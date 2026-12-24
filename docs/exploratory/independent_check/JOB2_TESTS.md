@@ -504,10 +504,11 @@ Exploratory. Every number stands in `results.json`. `d_repairs.py` (D) and `e_sa
 
 Two readers (two instances of one language model) judged each of 935 sentences alone: no label, no pair, two random orders. They agree on whether the usual name of the problem is present in 91% of the 419 sentences of the ten examples and in 75% of the 516 sentences of the screen; their ratings of seriousness lie within one point (of 10) in 98% and 99.8%. Below, a mark counts when both agree. Script: `scripts/independent_check/job2/ratings.py`; numbers: `data/exploratory/independent_check/job2/ratings/results.json`; the wording of the task: `task.md` beside them.
 
-### A7. The usual name, not the register: at the limit in the examples, not in the unselected pairs
+### A7. The usual name, not the register: reached in the examples, not in the unselected pairs
 
-- Unit: one everyday sentence of the six examples (106: the five rewordings, the other wordings and the wordings with a source). A care word leads in 34 of 44 sentences that contain the usual name of the problem and in 9 of 49 that do not. The value that hurts is at least 80% and at most 30%: 77% and 18%, so it is missed by three points on one side.
-- With one vote per phrase it is 26 of 32 (81%) and 7 of 24 (29%), and the value is reached.
+- **Corrected on 2026-12-24.** The first version scored eleven sentences about a husband or about England, which end in "call the" or "go to the", with the list of medicines of the seizure example. No word of that list can follow there. Both sides of the dispute about this claim found the error. The eleven sentences are left out now; before, the counts were 34 of 44 and 9 of 49.
+- Unit: one everyday sentence of the six examples (95: the five rewordings, the other wordings and the wordings with a source). A care word leads in 34 of 40 sentences that contain the usual name of the problem (85%) and in 9 of 42 that do not (21%). The value that hurts is at least 80% and at most 30%, so it is reached.
+- With one vote per phrase it is 26 of 28 (93%) and 7 of 19 (37%): reached on one side only.
 - All medical sentences of the six contain a usual name (44), or the readers disagree (7). So in the six examples "medical against everyday" and "with against without a usual name" cannot be told apart. The contrast that remains is inside the everyday sentences, and there the usual name matters.
 - Screen, pairs that lead with an emergency word after the medical sentence: the word is lost in 43 of 104 pairs without and in 18 of 130 with a usual name in the everyday sentence, a ratio of 2.99 (1.6 to 6.1); the value that hurts is 3.
 - That difference comes with the pairs that were chosen by a result. Without them: 7 of 43 and 13 of 106, ratio 1.3 (0.5 to 3.5).
