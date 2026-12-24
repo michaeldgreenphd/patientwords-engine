@@ -12,6 +12,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 04:11. neutral access probe after verifying public visibility and both queues. No waiting NDIF job.
 - 04:14. [Probe 51506885770](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51506885770) started. Added archive and request verification, append-only storage and rounded job accounting. Seven offline checks pass.
 - 04:18. [Probe 51506885770](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51506885770) completed. Key present. Verified archive SHA via GitHub. All 48 bfloat16 active states, float32 logits, exact rerun and self-copy. Cross-copy at visit 27 changed max logit by 4.51387, total variation 0.09936, same top token. Server did not report a revision through this lookup. No access denials.
+- 04:21. Pinned the client's Hub lookup to the pre-recorded digest, corrected case matching for published deployments and added batched generation checks on the frozen facts. The off prefix matches Neuronpedia's neutral probe, including the final text header. Nine offline tests and actionlint pass.
 
 ## Runner accounting
 
@@ -19,4 +20,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Check revision metadata and ordinary-fact batching. Freeze the eligible questions before reading the screen.
+Verify batch padding, next-word alignment and reply format before expanding.

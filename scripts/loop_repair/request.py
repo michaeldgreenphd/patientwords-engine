@@ -11,7 +11,7 @@ from . import DATA, REF, REPO, REQUEST, Row, digest, read
 BUDGET = 1500
 PR_RESERVE = 100
 CHECK = 3
-LIMITS = {"probe": 12}
+LIMITS = {"probe": 12, "ordinary": 16}
 PINS = ["protocol.json", "facts.json", "harmless.json", "sourced.json"]
 
 

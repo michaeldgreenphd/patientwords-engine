@@ -41,7 +41,7 @@ jobs:
           github.repository == 'michaeldgreenphd/patientwords-engine' &&
           github.event.repository.visibility == 'public' &&
           github.ref == 'refs/heads/astra/inkling-loop-repair' &&
-          needs.check.outputs.operation == 'probe' }}
+          (needs.check.outputs.operation == 'probe' || needs.check.outputs.operation == 'ordinary') }}
     concurrency:
       group: ndif-inkling
       cancel-in-progress: false

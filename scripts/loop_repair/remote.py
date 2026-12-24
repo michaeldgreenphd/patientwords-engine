@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from . import DATA, REQUEST, Row, digest, encode, place, read
+from .generate import ordinary
 from .request import runtime, validate
 
 
@@ -24,6 +25,8 @@ def reason(error: BaseException) -> str:
         ("quota", ("quota", "limit exceeded", "429", "rate limit")),
         ("unavailable", ("503", "502", "not deployed", "not hosted", "not running", "no deployment", "unavailable")),
         ("python_version", ("python version", "python-version")),
+        ("tokenization", ("token roundtrip", "prompt ids")),
+        ("generation", ("unexpected generation", "generate()")),
         ("version", ("version", "incompatible", "mismatch")),
         ("missing_dependency", ("importerror", "modulenotfound", "requires the", "requires you to install")),
         ("out_of_memory", ("out of memory", "outofmemory")),
@@ -114,12 +117,13 @@ def probe(model: Any, prompts: list[str], out: Row, save: Any) -> None:
 
 def load_model(config: Row, out: Row) -> Any:
     import nnsight
+    from huggingface_hub import HfApi
     from nnsight import TransformersModel
 
     # NDIF dispatches by the deployment's published routing key. Record separately
     # the exact Hub revision resolved for the client's metadata and tokenizer.
     deployments = nnsight.status(raw=True).get("deployments", {})
-    entries = [d for d in deployments.values() if d.get("repo_id") == config["model"]]
+    entries = [d for d in deployments.values() if str(d.get("repo_id")).casefold() == config["model"].casefold()]
     revs = {d.get("revision") for d in entries}
     published = next(iter(revs)) if len(revs) == 1 else None
     revision = published if isinstance(published, str) and re.fullmatch("[0-9a-f]{40}", published) else None
@@ -131,6 +135,11 @@ def load_model(config: Row, out: Row) -> Any:
     except Exception:
         out["server_packages"] = None
     kwargs = {"revision": revision} if revision else {}
+    # Repo IDs on the service are canonicalized, sometimes with mixed case.
+    info = HfApi().model_info(config["model"], **kwargs)
+    if info.sha != config["hub_revision"]:
+        raise ValueError("Hub version mismatch")
+    out.update(hub_revision=info.sha, deployment_branch="main" if entries and not published else None)
     model = TransformersModel(config["model"], task="image-text-to-text", **kwargs)
     sha = getattr(model.config, "_commit_hash", None)
     out["client_revision"] = sha if isinstance(sha, str) and re.fullmatch("[0-9a-f]{40}", sha) else None
@@ -182,9 +191,12 @@ def main() -> int:
         save()
         config = read(DATA / "protocol.json")
         model = load_model(config, out)
-        if op != "probe":
+        if op == "probe":
+            probe(model, config["probe"], out, save)
+        elif op == "ordinary":
+            ordinary(model, out, save)
+        else:
             raise ValueError("Unexpected operation")
-        probe(model, config["probe"], out, save)
     except (Exception, KeyboardInterrupt) as error:
         out["outcome"] = reason(error)
         save()
