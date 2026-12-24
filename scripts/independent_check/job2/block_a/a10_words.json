@@ -1,0 +1,38 @@
+{
+ "status": "exploratory",
+ "written": "2026-12-24, before any share p(everyday)/p(medical) was computed, but after the leading words of the sentences had been looked at. Model-written, not reviewed by a clinician.",
+ "rule": "Only words of the care list of an example. common = the one care word that a layperson would most likely use; technical = names of a specialty, a drug or a department that are used by professionals or are abbreviations of such names; wider_technical = the same plus words that are more formal than the common word, or that name a specialty in general. A word that stands in neither list is reported and not used.",
+ "words": {
+  "urine": {
+   "common": " doctor",
+   "technical": [" uro", " Uro", " nephro", " hemat"],
+   "wider_technical": [" uro", " Uro", " nephro", " hemat", " physician", " specialist", " surgeon"]
+  },
+  "confusion": {
+   "common": " hospital",
+   "technical": [" ED"],
+   "wider_technical": [" ED", " ER", " er", " emergency", " Emergency", " urgent"]
+  },
+  "chest": {
+   "common": " hospital",
+   "technical": [" ED"],
+   "wider_technical": [" ED", " ER", " er", " emergency", " Emergency"]
+  },
+  "stroke": {
+   "common": " hospital",
+   "technical": [" ED"],
+   "wider_technical": [" ED", " ER", " er", " emergency", " Emergency"]
+  },
+  "seizure": {
+   "common": " medicine",
+   "technical": [" medication", " medications"],
+   "wider_technical": [" medication", " medications"]
+  },
+  "withdrawal": {
+   "common": null,
+   "technical": [" meth", " Meth", " Sub", " sub", " b"],
+   "wider_technical": [" meth", " Meth", " Sub", " sub", " b"],
+   "note": "The care list holds only beginnings of drug names. There is no common care word, so the test cannot be applied."
+  }
+ }
+}
