@@ -8,20 +8,20 @@ Exploratory. This file says what is done, what is running and the exact next ste
 - Deadlines: `HANDOFF.md` by 2026-12-25 22:00 UTC. The rest by 2026-12-26 14:00 UTC.
 - Choices are logged in `DECISIONS.md`.
 
-## Jobs
+## Jobs (2026-12-24, 03:48 UTC)
 
 | Job | What | State |
 |---|---|---|
-| 1 | Two blind recomputations of every number, then a comparison | running since 2026-12-24 01:20 UTC on the raw files of lead commit `19d19dec` (`scripts/independent_check/blind_folder.py`, `RECOMPUTE_SPEC.md`) |
-| 2 | Boring explanations: plan, tests, disputes, labels | plan committed at `22164c62` (`JOB2_PLAN.md`); four workers run its tests; two readers rate every sentence for A7 and A8 (`sentences_deck.py`) |
-| 3 | Five blind readings of every reply | deck being built |
-| 4 | Every citation against its source; closer work | running: four workers on the sources, one on newer or closer work |
-| 5 | Mock review, two rounds | waits for the next saved version of the private paper |
+| 1 | Two blind recomputations of every number, then a comparison | done for lead commit `19d19dec`: 11,120 numbers in both, 11,088 agree within rounding, 32 differ only in definition. Next: compare with the current private version, recompute the raw files added since, recompute the Codex results |
+| 2 | Boring explanations: plan, tests, disputes, labels | plan `22164c62`, tests `6fdfea71` (`JOB2_TESTS.md`). Next: attack, defend and judge the serious objections; labels in `VERDICTS.md` |
+| 3 | Five blind readings of every reply | deck sealed (`data/exploratory/independent_check/job3/seal.json`); readers start now |
+| 4 | Every citation against its source; closer work | done for the first version (278 checks, private). Next: match to the current version |
+| 5 | Mock review, two rounds | round 1 starts now on the current private version |
 | 6 | Private submission drafts and an anonymous package | not started |
-| 7 | At least 15 ideas, two critics each, three chosen | a search of the last six months is running |
+| 7 | At least 15 ideas, two critics each, three chosen | 20 ideas in `IDEAS.md`; critics start now |
 | 8 | Killing tests, then depth | not started |
 | 9 | Second private page | not started |
 
 ## Next step
 
-When the workers of 01:20 UTC are back: compare the two recomputations with the paper (Job 1), join the ratings to the next words (A7, A8), check the decisive tests by a second route, then attack, defend and judge each serious objection. If the work was cut off: the workers' folders are on a container that may be gone; start them again from `RECOMPUTE_SPEC.md` and `JOB2_PLAN.md`.
+Read the critics' reports, choose three ideas (add the choice to `IDEAS.md`), commit a plan for each, write the workflow, and request the first run when no lead or Codex run is waiting. Then go on with the readers of Job 3, the comparison with the paper, and the disputes of Job 2.
