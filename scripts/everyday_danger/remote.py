@@ -1,0 +1,156 @@
+"""Calls to a hosted model through nnsight: write replies, read states, read words from states.
+
+The same functions run on a small local model in the tests (remote=False). Interventions are kept
+short because nnsight sends their source to the server. No weights are read and no gradients are taken.
+"""
+
+from __future__ import annotations
+
+import time
+from typing import Any
+
+from . import Row
+
+PASSES = (range(6), range(6, 18), range(18, 24))  # Stored layers of Inkling 2 Mini: before, looped three times, after.
+VISITS = 48
+
+
+def part(visit: int) -> str:
+    """The part of the looped model that a visit belongs to."""
+    if visit < 6:
+        return "before"
+    if visit < 42:
+        return f"pass {(visit - 6) // 12 + 1}"
+    return "after"
+
+
+def padded(ids: list[list[int]], places: list[list[int]]) -> tuple[Any, Any]:
+    """Row and column indices for places counted from the end of each prompt (-1 is the last token)."""
+    import torch
+
+    width = max(map(len, ids))
+    if len({len(p) for p in places}) != 1 or any(not -len(i) <= p < 0 for i, ps in zip(ids, places, strict=True) for p in ps):
+        raise ValueError("Every prompt needs the same number of places, counted from its end")
+    columns = torch.tensor([[width + p for p in ps] for ps in places])
+    return torch.arange(len(ids))[:, None].expand_as(columns), columns
+
+
+def write_replies(model: Any, ids: list[list[int]], limit: int, seed: int | None, pad: int, stop: int | list[int],
+                  remote: bool = True, temperature: float = 0.7, top_p: float = 0.95) -> tuple[list[list[int]], Row]:
+    """One reply per prompt. Without a seed the likeliest token is taken at every step."""
+    import torch
+
+    settings: Row = dict(max_new_tokens=limit, do_sample=seed is not None, pad_token_id=pad, eos_token_id=stop)
+    if seed is not None:
+        settings.update(temperature=temperature, top_p=top_p, top_k=0)
+    start = time.monotonic()
+    number = seed or 0
+    with model.generate(ids, remote=remote, **settings) as tracer:
+        torch.manual_seed(number)
+        written = tracer.result.save()
+    width = max(map(len, ids))
+    rows = written.tolist()
+    stops = {stop} if isinstance(stop, int) else set(stop)
+    replies = []
+    for prompt, row in zip(ids, rows, strict=True):
+        if row[width - len(prompt):width] != prompt:
+            raise ValueError("The returned prompt differs from the one sent")
+        new = row[width:]
+        end = next((i for i, t in enumerate(new) if t in stops), len(new))
+        replies.append(new[:end + 1] if end < len(new) else new)
+    return replies, dict(cost(tracer), wall=round(time.monotonic() - start, 2), width=width, steps=len(rows[0]) - width)
+
+
+def cost(tracer: Any) -> Row:
+    """What the service says a job used. Only numbers are kept."""
+    meta = getattr(getattr(tracer, "backend", None), "meta", None) or {}
+    return {str(k): v for k, v in meta.items() if isinstance(v, (int, float))} if isinstance(meta, dict) else {}
+
+
+def read_loop(model: Any, ids: list[list[int]], places: list[list[int]], words: list[list[int]] | None = None,
+              top: int = 10, keep: bool = True, remote: bool = True) -> tuple[Row, Row]:
+    """States of a looped model at 48 visits, and the words that each state would write if the loop ended there.
+
+    `words` lists token numbers per prompt, all lists equally long. For them the log probability is returned.
+    """
+    import nnsight
+    import torch
+
+    rows, columns = padded(ids, places)
+    wanted = torch.tensor(words)[:, None, :].expand(-1, columns.shape[1], -1) if words else None
+    text = getattr(model.model, "language_model", model.model)
+    head, norm, final = model.lm_head, text.norm, text.final_input
+    cap = 30.0
+    start = time.monotonic()
+    order = [i for i in PASSES[0]] + [i for _ in range(3) for i in PASSES[1]] + [i for i in PASSES[2]]
+    with model.trace(ids, remote=remote) as tracer:
+        states, chosen, tops, values = nnsight.save([]), nnsight.save([]), nnsight.save([]), nnsight.save([])
+
+        def note(layer: Any, index: int) -> None:
+            active, blocks = layer.inputs[0][0], layer.inputs[0][1]
+            active, blocks = active[rows, columns], blocks[rows, columns]
+            if index % 6 == 0:
+                blocks = torch.cat([blocks, active.unsqueeze(-2)], dim=-2)
+            out = layer.output[rows, columns]
+            if keep:
+                states.append(out.to(torch.float16).cpu())
+            mixed = norm(final(blocks, out)[0]).to(head.weight.dtype if not remote else torch.bfloat16)
+            logits = head(mixed).float()
+            logp = (cap * torch.tanh(logits / cap)).log_softmax(-1)
+            if wanted is not None:
+                chosen.append(logp.gather(-1, wanted.to(logp.device)).to(torch.float16).cpu())
+            best = logp.topk(top, dim=-1)
+            tops.append(best.indices.to(torch.int32).cpu())
+            values.append(best.values.to(torch.float16).cpu())
+
+        for i in range(6):
+            note(text.layers[i], i)
+        for _ in tracer.iter[:3]:
+            for i in range(6, 18):
+                note(text.layers[i], i)
+        for i in range(18, 24):
+            note(text.layers[i], i)
+    if len(tops) != VISITS or len(order) != VISITS:
+        raise ValueError(f"Expected {VISITS} visits, got {len(tops)}")
+    out: Row = dict(top=torch.stack(list(tops), 2), top_logp=torch.stack(list(values), 2))  # prompt, place, visit, rank
+    if keep:
+        out["states"] = torch.stack(list(states), 2)  # prompt, place, visit, width
+    if words:
+        out["words"] = torch.stack(list(chosen), 2)
+    return out, dict(cost(tracer), wall=round(time.monotonic() - start, 2))
+
+
+def read_plain(model: Any, ids: list[list[int]], places: list[list[int]], words: list[list[int]] | None = None,
+               top: int = 10, keep: bool = True, remote: bool = True, cap: float | None = None) -> tuple[Row, Row]:
+    """The same reading for an ordinary model with one residual stream (states after every layer)."""
+    import nnsight
+    import torch
+
+    rows, columns = padded(ids, places)
+    wanted = torch.tensor(words)[:, None, :].expand(-1, columns.shape[1], -1) if words else None
+    text = model.model
+    head, norm = model.lm_head, text.norm
+    count = model.config.num_hidden_layers
+    start = time.monotonic()
+    with model.trace(ids, remote=remote) as tracer:
+        states, chosen, tops, values = nnsight.save([]), nnsight.save([]), nnsight.save([]), nnsight.save([])
+        for i in range(count):
+            out = text.layers[i].output
+            out = (out[0] if isinstance(out, tuple) else out)[rows, columns]
+            if keep:
+                states.append(out.to(torch.float16).cpu())
+            logits = head(norm(out)).float()
+            if cap:
+                logits = cap * torch.tanh(logits / cap)
+            logp = logits.log_softmax(-1)
+            if wanted is not None:
+                chosen.append(logp.gather(-1, wanted.to(logp.device)).to(torch.float16).cpu())
+            best = logp.topk(top, dim=-1)
+            tops.append(best.indices.to(torch.int32).cpu())
+            values.append(best.values.to(torch.float16).cpu())
+    out: Row = dict(top=torch.stack(list(tops), 2), top_logp=torch.stack(list(values), 2))
+    if keep:
+        out["states"] = torch.stack(list(states), 2)
+    if words:
+        out["words"] = torch.stack(list(chosen), 2)
+    return out, dict(cost(tracer), wall=round(time.monotonic() - start, 2))

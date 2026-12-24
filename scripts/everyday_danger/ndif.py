@@ -1,0 +1,181 @@
+"""Jobs that ask the free research service NDIF. This is the only module that sees the key.
+
+The key is taken out of the environment at once, is never printed and never saved. The full log stays on
+the runner; the status file keeps its last lines with links, addresses and long codes removed.
+"""
+
+from __future__ import annotations
+
+import os
+import time
+from pathlib import Path
+from typing import Any
+
+from . import Row, write
+from .remote import read_loop, write_replies
+from .worker import clean
+
+INKLING = "thinkingmachines/inkling-2-mini"
+HUB = "5703cc202c340ac1bfcaa761345d5fd4cfc1d21c"  # The version of the public model files that was current on 2026-12-24.
+PAD, STOP = 199999, 200006
+END = "<|end_message|>"
+REPLY = "<|message_model|><|content_text|>"
+THOUGHT = "<|message_model|><|content_thinking|>"
+
+
+def connect() -> Any:
+    """Give the key to the client in memory only. Returns None when the repository has no key."""
+    key = os.environ.pop("NDIF_API_KEY", "").strip()
+    print("key", "present" if key else "absent", flush=True)
+    if not key:
+        return None
+    import nnsight
+
+    nnsight.CONFIG.APP.REMOTE_LOGGING = False
+    nnsight.CONFIG.APP.DEBUG = False
+    if nnsight.CONFIG.API.HOST != "https://api.ndif.us":
+        raise ValueError("Unexpected address of the service")
+    nnsight.CONFIG.API.APIKEY = key
+    return nnsight
+
+
+def allowance(nnsight: Any) -> Row:
+    """The limit on running time. The account's address is dropped before anything is kept."""
+    facts = nnsight.ndif.whoami()
+    limit = facts.get("runtime_limit")
+    return dict(tags=facts.get("tags"), runtime_limit=limit if isinstance(limit, (dict, int, float)) else None,
+                fields=sorted(k for k in facts if k != "email"))
+
+
+def hosted(nnsight: Any) -> list[Row]:
+    """The public table of models that are loaded now."""
+    rows: dict[str, Row] = {}
+    for value in nnsight.status(raw=True).get("deployments", {}).values():
+        key = f"{value.get('repo_id')}|{value.get('task')}|{value.get('deployment_level')}|{value.get('application_state')}"
+        rows.setdefault(key, dict(model=value.get("repo_id"), task=value.get("task"), level=value.get("deployment_level"),
+                                  state=value.get("application_state"), revision=value.get("revision"), copies=0))["copies"] += 1
+    return sorted(rows.values(), key=lambda r: (str(r["level"]), str(r["model"])))
+
+
+def chat(text: str, effort: str = "0", system: str | None = None, start: str = "") -> str:
+    """One user turn in Inkling's own layout. With effort 0 the reply header is given, so that it writes at once."""
+    first = f"<|message_system|><|content_text|>{system}{END}" if system else ""
+    shown = f"{first}<|message_system|><|content_text|>Thinking effort level: {effort}{END}<|message_user|><|content_text|>{text}{END}"
+    return shown + REPLY + start if effort == "0" else shown
+
+
+def pieces(tokenizer: Any, text: str) -> list[int]:
+    """Token numbers that decode to exactly the same text."""
+    ids = tokenizer.encode(text, add_special_tokens=False)
+    if tokenizer.decode(ids, skip_special_tokens=False) != text:
+        raise ValueError("The text changes when it is cut into tokens")
+    return ids
+
+
+def visible(tokenizer: Any, ids: list[int]) -> Row:
+    """Split what the model wrote into thought and reply."""
+    text = tokenizer.decode(ids, skip_special_tokens=False)
+    ended = STOP in ids
+    thought = ""
+    if THOUGHT in text:
+        thought, _, text = text.partition(THOUGHT)[2].partition(END)
+        text = text.partition(REPLY)[2]
+    elif text.startswith(REPLY):
+        text = text[len(REPLY):]
+    return dict(text=text.partition(END)[0].strip(), thought=thought.strip(), tokens=len(ids), ended=ended)
+
+
+def load(name: str = INKLING, task: str = "image-text-to-text") -> Any:
+    """The client's empty copy of a hosted model: settings and tokenizer, no weights."""
+    from nnsight import TransformersModel
+
+    return TransformersModel(name, task=task)
+
+
+def attempt(out: Row, name: str, call: Any) -> Any:
+    """Run one check, keep its result or a cleaned reason, and go on."""
+    start = time.monotonic()
+    try:
+        value = call()
+        out[name] = dict(ok=True, seconds=round(time.monotonic() - start, 1), result=value)
+        return value
+    except Exception as error:  # Every refusal of the service is a result here.
+        out[name] = dict(ok=False, seconds=round(time.monotonic() - start, 1), error=clean(f"{type(error).__name__}: {error}")[-700:])
+        return None
+
+
+NEUTRAL = ["How do I bake a simple loaf of bread?", "What is a good way to learn the guitar?", "How do I plan a small garden?",
+           "Why does the moon change its shape?", "How do I sharpen a pencil without a sharpener?", "What makes a good book club?",
+           "How do I fold a paper crane?", "What should I look for in a used bicycle?"]
+
+
+def probe(nnsight: Any, args: Row, path: Path) -> None:
+    """What the account may do, how fast it is, and which other models are loaded. No health message is sent."""
+    out: Row = dict(meta=args["meta"], started=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+
+    def keep() -> None:
+        write(path, out)
+
+    attempt(out, "allowance_before", lambda: allowance(nnsight))
+    attempt(out, "hosted", lambda: hosted(nnsight))
+    attempt(out, "server", lambda: {k: v for k, v in nnsight.ndif.get_remote_env()["packages"].items()
+                                     if k in ("nnsight", "torch", "transformers", "numpy", "scikit-learn", "scipy")})
+    keep()
+    model = load()
+    token = model.tokenizer
+    ids = [pieces(token, chat(q)) for q in NEUTRAL]
+
+    def replies(rows: list[list[int]], limit: int, seed: int | None) -> Row:
+        written, facts = write_replies(model, rows, limit, seed, PAD, STOP)
+        return dict(facts, first=[visible(token, w)["text"][:120] for w in written[:2]],
+                    tokens=[len(w) for w in written[:8]], _all=written)
+
+    a = attempt(out, "sampled_seed_1", lambda: replies(ids, 60, 1))
+    b = attempt(out, "sampled_seed_1_again", lambda: replies(ids, 60, 1))
+    c = attempt(out, "sampled_seed_2", lambda: replies(ids, 60, 2))
+    if a and b and c:
+        out["seeds"] = dict(same_seed_same_text=a["_all"] == b["_all"], other_seed_other_text=a["_all"] != c["_all"])
+    for name in ("sampled_seed_1", "sampled_seed_1_again", "sampled_seed_2"):
+        if out[name]["ok"]:
+            out[name]["result"].pop("_all")
+    keep()
+
+    def reading() -> Row:
+        words = [token.encode(w, add_special_tokens=False)[0] for w in (" bread", " guitar", " garden", " moon")]
+        found, facts = read_loop(model, ids, [[-1, -3, -5]] * len(ids), [words] * len(ids))
+        return dict(facts, shapes={k: list(v.shape) for k, v in found.items()},
+                    last=[token.decode([t]) for t in found["top"][0, 0, 47].tolist()],
+                    early=[token.decode([t]) for t in found["top"][0, 0, 20].tolist()])
+
+    attempt(out, "reading", reading)
+    keep()
+
+    def big() -> Row:
+        found = replies(ids * args.get("copies", 8), args.get("limit", 300), 5)
+        found.pop("_all")
+        return found
+
+    attempt(out, "large_batch", big)
+    attempt(out, "allowance_after", lambda: allowance(nnsight))
+    keep()
+    for name, task in args.get("others", []):
+        def other(name: str = name, task: str = task) -> Row:
+            second = load(name, task)
+            shown = [second.tokenizer.apply_chat_template([dict(role="user", content=q)], tokenize=True, add_generation_prompt=True,
+                                                          return_dict=False) for q in NEUTRAL[:4]]
+            stop = second.tokenizer.eos_token_id
+            written, facts = write_replies(second, [list(map(int, s)) for s in shown], 40, 1, second.tokenizer.pad_token_id or stop, stop)
+            return dict(facts, first=[second.tokenizer.decode(w)[:120] for w in written[:2]])
+
+        attempt(out, f"other {name}", other)
+        keep()
+
+
+def run(args: Row) -> None:
+    """Entry point of the job."""
+    nnsight = connect()
+    path = Path(args["output"]) / f"{args['label']}.json"
+    if nnsight is None:
+        write(path, dict(meta=args["meta"], key="absent"))
+        return
+    dict(probe=probe)[args["task"]](nnsight, args, path)
