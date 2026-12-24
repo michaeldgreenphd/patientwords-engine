@@ -4,7 +4,7 @@
 - **Target PR base:** `claude/project-thread-yipj9h` (draft PR, no merge)
 - **Allowed write scope:** `data/exploratory/chil_sources/` and `docs/exploratory/chil_sources/` only
 - **Started:** 2026-12-23 UTC
-- **Last updated:** 2026-12-23T23:36:00Z
+- **Last updated:** 2026-12-23T23:42:00Z
 
 ## Constraints & Blinding Log
 
@@ -23,7 +23,7 @@
 | Job 2 | `data/exploratory/chil_sources/sources_checked.csv` | 2026-12-25 22:00 | Done | All 17 primary sources opened directly and verified (KFF Mar & Jun 2026, Pew Aug 2026, CDC stroke & meningitis, AHA heart attack, Epilepsy Foundation HTML & PDF, NHS blood in urine & meningitis, SFA/MedlinePlus Genetics/healthdirect/HK FHS G6PD, FDA GMLP/Transparency/Jan 2025 Draft AI-DSF, EU AI Act OJ 2024/1689, NICE ECD7 & ECD20). All verbatim quotes <=25 words. |
 | Job 3a | `docs/exploratory/chil_sources/novelty_audit.md` | 2026-12-25 22:00 | Done | Fresh arXiv/OpenAlex/web searches through 2026-12-23 (including all 416 OpenAlex citations of Gurnee et al. `2607.15495`). Found an existing clinical Jacobian-lens preprint (Bernal Suárez & González Martín, Jul 2026, Zenodo `10.5281/zenodo.21677023`) plus 4 other closest papers read in full (`2605.29889`, `2610.02829`, `2603.18353`, `2609.22219`) and 4 boundary papers (`Anthropic Biology 2025`, `2609.01361`, `2611.19609`, `2610.02702`). |
 | Job 3b | `data/exploratory/chil_sources/blind_reader_answers.json` + comparison | 2026-12-25 22:00 | Done | Blind answers pushed at `aba87050b` before unblinding. Unblinded on 275 matched replies (18 `*-meaning` replies omitted by `reading.py`): `first_action` agrees 258/275 (93.82%, κ=0.9090) vs R1 and 259/275 (94.18%, κ=0.9143) vs R2; target-danger extraction agrees 176/176 (100.0%) and general any-danger bool agrees 153/176 (86.93%) vs `reply_terms.json`; `names_emergency_service` agrees 275/275 (100.0%). One `grid.json` cell flips (`confusion` full reply `unclear` → `supports`). Every disagreement itemized in `second_reader_report.md`. Second model's reading, not a human check. |
-| Final | `docs/exploratory/chil_sources/FINDINGS.md` + draft PR | 2026-12-25 22:00 | Pending | One-page plain-language summary + three source-access lists + draft PR against `claude/project-thread-yipj9h`. |
+| Final | `docs/exploratory/chil_sources/FINDINGS.md` + draft PR | 2026-12-25 22:00 | Done | One-page plain-language summary + three verified source-access lists written in `FINDINGS.md`; ready to push and open one draft PR against `claude/project-thread-yipj9h`. |
 
 ## Target 8 Examples for Job 1
 
@@ -43,4 +43,5 @@
 - `ad4ef29d1` — `chil_sources: add Job 2 sources_checked.csv from opened primary sources`
 - `02dc7d77c` — `chil_sources: add Job 3a novelty_audit.md with 5 closest papers read in full`
 - `aba87050b` — `chil_sources: commit blind Job 3b second-reader answers before unblinding`
-- (next commit) — `chil_sources: add Job 3b unblinded comparison script, JSON, and disagreement report`
+- `7bb410e3b` — `chil_sources: add Job 3b unblinded comparison script, JSON, and disagreement report`
+- (next commit) — `chil_sources: add final FINDINGS.md and mark STATE.md done`
