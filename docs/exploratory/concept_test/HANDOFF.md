@@ -172,6 +172,14 @@ Neither version of the condition write recovered a loss at either position. The 
 
 Across the three repeated phrases, the 324 predictions excluding random draws matched the original leaders exactly. These are three phrases × three models × (four baselines or text predictions + eight panels × four nonrandom arms). The new IDs change the draw seeds. The largest absolute care-probability difference was below 0.000030. Over all 45 pairs self-copy error was zero, batch-size error below 0.000035 and protected overlap after rounding below 0.000008.
 
+### Stage 3 generation and the failed worker
+
+[Job 159069035335](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51473675754/job/159069035335) stopped during the first self-copy check for the G6PD pair. Its maximum change in log probability was 0.0003452301, above the 0.00001 limit. The [checkpoint](../../../data/exploratory/concept_test/raw/51473675754/wording-reply-7.json) contains zero rows. The cause is unresolved. Another worker in that run, generating the shared medical baseline, passed both self-copy checks on that same pair with zero error.
+
+The ledger charges the failed job two minutes. All 70 complete batches from the other seven workers were preserved. [Recovery run 51491579817](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51491579817) requested just the five missing arms of each of the two G6PD questions, one worker per phrase. The settings, sampling, comparisons and self-copy tolerance stayed fixed. The only worker change adds diagnostics on failure and still rejects the batch. Both workers succeeded. Across all 80 saved batches, the maximum self-copy and cache errors were zero and the largest replay discrepancy was below 0.000023.
+
+The 880 actual decodes included 641 cut at the limit, none empty or flagged for repetition. The [second shuffled deck](../../../data/exploratory/concept_test/blind/wordings.json) has 722 distinct texts.
+
 ## Verification setup and earlier checks
 
 The offline environment uses Python 3.12.14, pytest 9.1.1, Ruff 0.16.10, PyYAML 6.0.1, Playwright 1.61.0 and Chromium. The dev dependencies are those in [verify.md](../../../verify.md). The optional CPU packages allow the synthetic tensor tests to run. Hosted records separately identify their Python, runner, torch and transformers versions.
