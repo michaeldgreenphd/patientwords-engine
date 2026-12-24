@@ -27,10 +27,16 @@ def remote_timeout(exc: Exception) -> bool:
 
 
 def disconnected(exc: Exception) -> bool:
-    """Literal socket closure only. A rejection by the service never matches this type."""
-    return (type(exc).__name__ == "WebSocketConnectionClosedException"
-            and type(exc).__module__ == "websocket._exceptions"
-            and str(exc) == "Connection to remote host was lost.")
+    """Only a literal break in transport, never an HTTP response or a service rejection."""
+    if type(exc) is ConnectionResetError:
+        return str(exc) == "[Errno 104] Connection reset by peer"
+    if type(exc) is OSError:
+        return str(exc) in {"[Errno 101] Network is unreachable", "[Errno 113] No route to host"}
+    if type(exc).__module__ != "websocket._exceptions":
+        return False
+    closed = {"WebSocketConnectionClosedException": {"Connection to remote host was lost."},
+              "WebSocketProtocolException": {"Header not received", "Length not received", "Mask not received"}}
+    return str(exc) in closed.get(type(exc).__name__, set())
 
 
 def transmission(out: Row, save: Callable, part: str, fn: Callable[..., T], *args: object, **kwargs: object) -> T:

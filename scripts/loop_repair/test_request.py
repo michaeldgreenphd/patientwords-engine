@@ -226,3 +226,18 @@ def test_socket_loss_is_not_a_service_response_and_counts_against_the_same_cap(m
         with pytest.raises(type(detail)):
             transmission(record, Mock(), "k", send)
         assert send.call_count == 1
+
+
+def test_literal_transport_interruptions_only() -> None:
+    from .work import disconnected
+
+    class WebSocketProtocolException(Exception):
+        __module__ = "websocket._exceptions"
+
+    assert disconnected(WebSocketProtocolException("Length not received"))
+    assert disconnected(ConnectionResetError(104, "Connection reset by peer"))
+    assert disconnected(OSError(101, "Network is unreachable"))
+    for exc in (WebSocketProtocolException("Invalid close frame."), Exception("Length not received"),
+                WebSocketProtocolException("Length not received. Permission denied"),
+                ConnectionResetError(104, "Denied"), OSError(101, "Network is unreachable. Check access.")):
+        assert not disconnected(exc)

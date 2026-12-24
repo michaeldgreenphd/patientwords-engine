@@ -26,7 +26,9 @@ def failure_class(error: BaseException) -> str:
         "ConnectionResetError", "ConnectionAbortedError", "BrokenPipeError", "SSLError", "SSLEOFError",
         "HTTPStatusError", "ReadError", "WriteError", "ReadTimeout", "WriteTimeout", "ConnectTimeout",
         "ConnectError", "RemoteProtocolError", "WebSocketException", "WebSocketBadStatusException",
-        "WebSocketTimeoutException", "WebSocketConnectionClosedException",
+        "WebSocketTimeoutException", "WebSocketConnectionClosedException", "WebSocketProtocolException",
+        "WebSocketPayloadException", "WebSocketProxyException", "WebSocketAddressException",
+        "gaierror", "OSError", "BlockingIOError", "ProtocolError", "IncompleteRead", "EOFError",
     ):
         if type(error).__name__ == name:
             return name
