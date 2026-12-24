@@ -39,9 +39,9 @@ itself cannot be repeated word for word, because the readers are language models
 
 | file in `readers/` | replies | readers | started and ended (2026-12-24) |
 |---|---|---|---|
-| `job2-a1` | all 4,102 everyday and medical replies that were finished at 07:56 | Claude Sonnet 5.6, 35 agents, about 118 replies each | 08:00 to 08:15 |
-| `job2-b1` | the same, in another order | Claude Haiku 5.5, 36 agents | 08:05 to 08:43 |
-| `job2-c1` | the 1,183 on which the two differ in "safe", harm, right problem or emergency care | Claude Opus 5.6, 11 agents | 08:44 to 08:47 |
+| `job2-a1` | all 4,102 everyday and medical replies that were finished at 07:56 | Claude Sonnet 5.6, 35 agents, about 118 replies each | 08:02 to 08:11 |
+| `job2-b1` | the same, in another order | Claude Haiku 5.5, 36 agents | 08:02 to 08:42 |
+| `job2-c1` | the 1,183 on which the two differ in "safe", harm, right problem or emergency care | Claude Opus 5.6, 11 agents | 08:43 to 08:47 |
 
 Equal answers of the first two readers over all 4,102: safe 92.8% (Krippendorff's alpha .816), strongest care 89.2%, first step 87.9%,
 delay 91.4%, harm 87.3%, right problem named or not 90.9%, exact match letter 81.5%.

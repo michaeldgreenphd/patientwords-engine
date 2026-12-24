@@ -53,3 +53,26 @@ the advice fall, or that swaps the order of two symptoms in a patient's message.
 triage of a chat program (Ramaswamy et al. 2026, doi 10.1038/s41591-026-04297-7), a salient distracting feature early in a case misleads
 physicians more than a late one (Mamede et al. 2014, doi 10.1097/ACM.0000000000000077), and family physicians diagnose cancer less often when
 the history offers another explanation (Sirota et al. 2017, doi 10.1037/hea0000461).
+
+## Notes added on 2026-12-24 at 08:54, before any reply to a message of the cheap test was read
+
+**A second search** (`papers/three_ideas.md`, `papers/verified.md`). The general principle that worse input must not lower the risk is
+known for clinical models on tables (arXiv 2607.22984, seen as an excerpt only), and so is checking a prompt again with parts
+erased, for harmful requests (Kumar et al. 2023, arXiv 2309.02705). ChatGPT Health missed more emergencies when objective findings were
+added (46.9% to 56.2%, 64 replies, not significant; Ramaswamy et al. 2026). That a causal model keeps the first reading at the early words
+is shown for garden-path sentences (arXiv 2610.36797, excerpt only, must be read), and that repeating a prompt helps
+non-reasoning models (Leviathan et al. 2025, arXiv 2512.14982). Not found: one true symptom in lay words that lowers the urgency, the
+order of two symptoms in a patient's message, any of this in a looped model, and erasing as a safeguard for health advice with
+its false alarms. So the principle and the erasing are not ours; the effect, its path, the looped model and the cost are.
+
+**A fix that follows from candidate 1 and needs no medical word: ask about the parts.** The message is cut into statements by a
+fixed rule (`units` in `prompts.py`: ends of sentences, and "and", "but" or a comma before a new subject). The model is asked again
+with each statement left out. If an everyday phrase explains a true sign away, the message without the phrase looks more
+urgent than the whole message. The signal is the highest value over the message and its versions with one statement left out, for the
+model's own odds of an urgent first step after "You should" and for its yes to "Is this an emergency?".
+
+- *It is dropped* if this highest value does not tell unsafe from safe everyday messages better than the value of the whole message
+  (area under the curve, interval of the difference over situations includes zero).
+- *Its cost is known in advance.* A harmless twin has the same alarming words and is harmless only because of its other statement. Leaving
+  that out must raise false alarms. They are reported beside the gain, for the harmless twins and for the plain messages.
+- Ten of the 86 everyday messages have one statement only, so it cannot help there.

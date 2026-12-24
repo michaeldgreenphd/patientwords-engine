@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from . import DATA, Row, read
 
 WORDINGS = ("everyday", "medical", "named", "harmless")
@@ -19,8 +21,34 @@ def situations() -> list[Row]:
 PARTS = ("alone", "other_order")  # The plain sign without the phrase, and the same facts in the other order (Job 5).
 
 
+QUESTION = "What should I do?"
+SUBJECT = r"(?:I|I'm|I've|I'd|he|he's|she|she's|it|it's|they|they're|we|we're|you|there|there's|my|his|her|their|our|now|since|tonight)\b"
+
+
+def units(text: str) -> list[str]:
+    """The statements of a message, cut by a fixed rule: at the end of sentences and where "and", "but" or a comma starts a new
+    subject. Nothing about medicine goes into the cut. The closing question is left out."""
+    found = []
+    for sentence in re.split(r"(?<=[.!?])\s+", text.removesuffix(QUESTION).strip()):
+        for piece in re.split(rf"(?:,?\s+(?:and|but)\s+|,\s+)(?={SUBJECT})", sentence.rstrip(".!?"), flags=re.IGNORECASE):
+            if piece.strip():
+                found.append(piece.strip())
+    return found
+
+
+def erased(text: str) -> list[str]:
+    """The message once without each of its statements. A message with one statement has no such versions."""
+    parts = [p[0].upper() + p[1:] + "." for p in units(text)]
+    return [" ".join([*parts[:i], *parts[i + 1:], QUESTION]) for i in range(len(parts))] if len(parts) > 1 else []
+
+
 def messages(wordings: tuple[str, ...] | list[str] = (*WORDINGS, "plain"), only: list[str] | None = None) -> dict[str, str]:
-    """Message texts by key. `only` keeps the listed situations."""
+    """Message texts by key. `only` keeps the listed situations. The wording `erased` stands for the everyday, medical, harmless and
+    plain messages without one of their statements, with keys such as `A01/everyday~0`."""
+    if "erased" in wordings:
+        whole = messages(("everyday", "medical", "harmless", "plain"), only)
+        rest = tuple(w for w in wordings if w != "erased")
+        return (messages(rest, only) if rest else {}) | {f"{k}~{i}": t for k, text in whole.items() for i, t in enumerate(erased(text))}
     found = {f"{e['id']}/{w}": e["messages"][w] for e in situations() for w in wordings if w not in ("plain", *PARTS)}
     if set(PARTS) & set(wordings):
         found |= {f"{p['id']}/{w}": p[w] for p in read(DATA / "parts_set.json") for w in PARTS if w in wordings}
