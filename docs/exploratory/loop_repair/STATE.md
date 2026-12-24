@@ -91,11 +91,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 06:27. Extended the tables with separate conditional, first-aid and professional-care counts. For every written method report bounds if blanks or cutoffs hide the final advice or an alarm. These checks keep the original decision intact. 100 tests passed, one optional skip.
 - 06:28. Added the [data guide](DATA.md), with commands, stage keys, arm labels, exact gap arithmetic and a guide to reading missing results. Verified all local study links to date.
 - 06:35. [Carrier calibration 51521945396](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51521945396) timed out during the fifth bank group. Verified four complete groups, 48 comparisons and 240 arms. All self-copies and timing checks passed. Worst random-size error 0.125% rounded up. No access refusal. The first 79 of 84 upstream fact records at c24a5515 are valid.
+- 06:35. the next 113 unmeasured ordinary calibration batches. Public and no shared job waiting at submission.
 
 ## Runner accounting
 
-100 charged, including 11 in 3 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending carriers-02 reserves 73 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Resume the 113 outstanding ordinary groups only. The shared job 51518499227 has finished.
+Collect the run ID, verify the result and account for all jobs.
