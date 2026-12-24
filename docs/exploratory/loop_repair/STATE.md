@@ -136,11 +136,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 09:43. [Remaining ordinary calibration 51558078401](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51558078401) passed the guard. The last twelve groups are pending behind active 51556997411. The 203-minute ledger includes all six incomplete carrier runs.
 - 09:43. Before the remaining serial replies, reduced the number of runner starts by allowing two consecutive cohorts on the same runner. Verified identical calls, bytes of the draw IDs, order and seeds even after an interruption. No overlap. 117 offline tests passed, one optional skip.
 - 09:44. After the third generic network interruption in copy jobs, distinguished missing websocket frame fields from service replies. Included only literal transport losses in the existing shared cap. Confirmed that invalid frames, resets with an access message and other types remain excluded. 118 tests passed, one optional skip.
+- 10:33. [Ordinary carrier calibration 51558078401](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51558078401) completed the last 12 groups. Locked the [calibration](../../../data/exploratory/loop_repair/carrier_calibration.json). Correct target switches at the phrase were 11/12 both at layer 8 passes 1+3, 11/12 blocks at 14 passes 2+3 and 10/12 both at 5. Each had zero control hits. Active alone 4/12, bank 2/12, retrieved message 0/12. Keep 8, 11, 14 plus diagnostic 17. All 1,848 additional self checks and 9,240 timing checks passed. Across separate batches the boundary matched 284/288 first IDs. Both closing predictions exact over 180 phrase comparisons and 48 complete copies.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending carriers-07 reserves 28 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+212 charged, including 68 in 9 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Verify the 12 outstanding ordinary groups after the shared job finishes. Continue the serial request order.
+Collect the next two serial cohorts and verify the paired scores. All settings above are frozen before the first health intervention.
