@@ -32,8 +32,8 @@ def adding(vector: Any) -> Callable[[Any], Any]:
     return change
 
 
-def difference(talk: Talk, text: str, spec: Row, vectors: Any, seen: dict[tuple[str, int], Any]) -> tuple[Callable[[Any], Any], Row]:
-    """Carry part of the state of another message over to this one, at the start of the reply and at every later token.
+def difference(talk: Talk, text: str, spec: Row, vectors: Any, seen: dict[tuple[str, int], Any]) -> tuple[Any, Row]:
+    """The vector that carries part of the state of another message over to this one.
 
     The two states are read at the last position of the prompt, after one layer. `part` says what is added: the whole
     difference, only what lies along the named directions, the rest without them, or a random vector as long as the part
@@ -57,7 +57,7 @@ def difference(talk: Talk, text: str, spec: Row, vectors: Any, seen: dict[tuple[
         vector = {"whole": whole, "along": along, "rest": whole - along}[spec["part"]]
     vector = vector * spec.get("scale", 1.0)
     record = dict(state=seen[text, layer].norm(), whole=whole.norm(), along=along.norm(), added=vector.norm())
-    return adding(vector), {k: round(float(v), 2) for k, v in record.items()}
+    return vector, {k: round(float(v), 2) for k, v in record.items()}
 
 
 def run(args: Row, talk: Talk | None = None) -> Row:
@@ -84,7 +84,11 @@ def run(args: Row, talk: Talk | None = None) -> Row:
         spec = item.get("push")
         push, lengths = None, {}
         if spec:
-            push, lengths = difference(talk, item["text"], spec, vectors, seen) if "to" in spec else (pushes(talk, spec, vectors), {})
+            if "to" in spec:
+                vector, lengths = difference(talk, item["text"], spec, vectors, seen)
+                push = adding(vector)
+            else:
+                push = pushes(talk, spec, vectors)
         rows, length = talk.answer(item["text"], item.get("opening", ""), seeds, limit, push=push, layer=spec["layer"] if spec else None)
         out["replies"].append(dict(item, prompt_tokens=length, limit=limit, lengths=lengths, replies=rows, seconds=round(time.time() - clock, 1)))
         write(path, out, indent=None)

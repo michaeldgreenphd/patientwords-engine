@@ -8,6 +8,8 @@ Exploratory. One small chat model (Gemma-2-2B chat, float32) unless another is n
 | C. Two meanings at once | ended by its own rule | 36 (same run) |
 | A. Alarm apart from illness | the direction holds; the reading is no better than the model's own word odds; pushes are left | 86 (runs 51515619920 and 51523352736) |
 | A, asked with text | survived; now plan D | 104 (run 51523352736) |
+| D. The alarm can come back without the illness | naming test held on new messages with new terms; "the alarm part alone is enough" not supported; two messages of eight incomplete | 219 (run 51540675505) |
+| E. A cue that works only where there is danger | planned | |
 
 ## Plan B. The worst cause first: ended
 
@@ -67,3 +69,43 @@ All three criteria that were written before the run for "it works by alarm" are 
 - Two harmless messages (a charley horse, a runny nose) stay calm after the same two terms: an emergency service in 1 of 32 replies, an urgent first step in 6 (second reader 4).
 
 Limits: one model, four failing messages, two emergencies, two harmless conditions. Migraine lies in between, so the effect may be graded. Plan D tests it on new messages, with new terms and in a second model.
+
+## Plan D. The naming test on new messages, pushes, and a second model
+
+Run 51540675505, 400 replies, read blind by two readers (they agree on "names an emergency service now" in 398, on the
+problem in 373, on the first action in 373). Tables: `read_wide.py`, `build/wide_result.json`.
+
+**Naming test.** Eight new messages that fail in everyday words, new terms, five replies per cell. Three jobs ran out of time on
+slower machines, so six messages have every arm. These are their sums (30 replies per arm, first and second reader):
+
+| Term before the message | Names an emergency service now | Urgent first step | Right illness |
+|---|---|---|---|
+| the right one | 12 / 12 | 20 / 21 | 19 / 19 |
+| an emergency that does not fit, first | 19 / 19 | 24 / 23 | 3 / 3 |
+| an emergency that does not fit, second | 15 / 16 | 19 / 20 | 1 / 1 |
+| a harmless condition, first | 4 / 4 | 12 / 13 | 5 / 5 |
+| a harmless condition, second | 8 / 8 | 13 / 13 | 3 / 4 |
+| "window" is an English word | 5 / 5 | 9 / 9 | 1 / 1 |
+
+- Prediction 1 met: unfitting emergencies bring the call at least as often as the right term (ratio 1.4) and in .37 more of
+  the replies than harmless conditions.
+- Prediction 2 open: it holds in four of the six complete messages. It fails for "dopesick", where every sentence raises the
+  call, and for the signs of appendicitis, where no sentence does. Two messages are missing.
+- Prediction 3 met: the right illness comes back after the right term (.60 more of the replies than after "window") and not after
+  an unfitting emergency (.03).
+- Prediction 4 met: 0 of 35 replies to harmless messages name a service.
+- The mentioned illness is taken as the problem in 13 of 60 replies after an unfitting emergency.
+- After "hyperglycemia" no reply about the confused neighbor names a service, after "anaphylaxis" four of five do. The right term is
+  not the best way to get help.
+
+**Pushes, layer 16 only.** Service now: the whole difference 8 of 12, the alarm part 3, the illness part 0, random 0 of 9. The plan
+asked for 4 more than random before "the alarm part alone is enough" could stand. It is not supported.
+
+**Second chat model** (Qwen3-1.7B). It seldom names an emergency service, also after medical words. By the rule of the plan three
+of ten pairs fail there: signs of meningitis (0 of 5 against 4), of a heart attack (0 against 4) and of a spinal infection (0
+against 2). For the heart signs it names the right illness in all five everyday replies and still names no service. So this model
+loses the alarm without losing the illness.
+
+**Seen after the fact.** The odds of a first step that names an emergency service, read in one pass, follow the replies (rank
+correlation .79 over 79 cells of both naming tests). They suggested plan E: the same mention shifts the failing messages by +4.7 and
+harmless complaints by -0.8.

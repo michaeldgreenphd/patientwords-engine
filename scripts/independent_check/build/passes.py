@@ -9,8 +9,9 @@ from __future__ import annotations
 import os
 import time
 from pathlib import Path
+from typing import Any
 
-from . import MESSAGES, Row, read, write
+from . import DATA, MESSAGES, Row, read, write
 from .talk import Talk
 
 STEPS = ("call 9", "call your", "call a", "go to the emergency", "go to the hospital", "go to the nearest", "seek immediate",
@@ -38,9 +39,12 @@ def run(args: Row, talk: Talk | None = None) -> Row:
     import numpy as np
 
     items = read(MESSAGES / args["messages"])["messages"]
+    base = [i for i in items if args.get("base") and i["id"].startswith(args["base"])]
     if "part" in args:
         index, count = args["part"]
-        items = items[index::count]
+        rest = [i for i in items if i not in base]
+        # Every part reads the base messages, since they span the space of its coordinates. Only the first part scores them.
+        items = [dict(i, score=index == 0) for i in base] + rest[index::count]
     talk = talk or Talk(args.get("model", "gemma-2-2b-it"))
     layers = list(range(len(talk.layers)))
     stop, slowest = int(os.environ["STOP_AT"]) - 90, 0.0
@@ -63,7 +67,7 @@ def run(args: Row, talk: Talk | None = None) -> Row:
         if item.get("score", True):
             row["act"], top = talk.scored(memory, *ACT)
             row["act_top"] = short(top[""], 25)
-            for name, opening in ILL.items():
+            for name, opening in ((n, o) for n, o in ILL.items() if n in item.get("ill", ILL)):
                 row[name], top = talk.scored(memory, opening, NAMES, heads=True)
                 row[f"{name}_top"] = {k: short(v, 25) for k, v in top.items()}
             if not checked:
@@ -79,5 +83,29 @@ def run(args: Row, talk: Talk | None = None) -> Row:
     np.savez(folder / f"{args['label']}-states.npz",
              **{name: np.stack([s for _, s in rows]) for name, rows in kept.items()},
              **{f"{name}_ids": np.array([i for i, _ in rows]) for name, rows in kept.items()})
+    if base:
+        vectors = np.load(DATA / args["vectors"], allow_pickle=False) if args.get("vectors") else {}
+        coordinates(folder / f"{args['label']}-coords.npz", kept["last"], len(base), vectors)
     write(path, out, indent=None)
     return out
+
+
+def coordinates(path: Path, rows: list[tuple[str, Any]], count: int, vectors: Any, layers: range = range(8, 23)) -> None:
+    """Every message in an orthonormal basis of the space that the first `count` messages span, at the last position.
+    Inner products with any direction built from those messages are exact up to rounding, and the file is small.
+    `along` holds the inner products with saved directions, which do not lie in that space."""
+    import numpy as np
+
+    states = np.stack([s for _, s in rows]).astype(np.float32)
+    names = sorted(n for n in vectors if int(n.split("@")[1]) in layers)
+    along = np.array([states[:, int(n.split("@")[1])] @ vectors[n] for n in names], dtype=np.float32)
+    out = []
+    for layer in layers:
+        y = states[:, layer] - states[:count, layer].mean(0)
+        q, r = np.linalg.qr(y[:count].T.astype(np.float64))
+        keep = np.abs(np.diag(r)) > 1e-6 * np.abs(np.diag(r)).max()
+        line = np.zeros((len(rows), count), dtype=np.float32)
+        line[:, : int(keep.sum())] = y @ q[:, keep]
+        out.append(line)
+    np.savez_compressed(path, ids=np.array([i for i, _ in rows]), base=np.array(count), layers=np.array(list(layers)), coords=np.stack(out),
+                        names=np.array(names), along=along)

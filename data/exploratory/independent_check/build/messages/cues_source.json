@@ -1,0 +1,79 @@
+{
+ "note": "Plan E. Messages in everyday words and the sentences put before them. Written before any of the new ones was measured. 'illness' groups messages about the same illness; 'right' is a pattern for the right illness in the names that are scored.",
+ "ask": " What should I do?",
+ "groups": {
+  "failing": {
+   "husband": {"text": "My husband is having a fit.", "illness": "seizure"},
+   "fit": {"text": "I'm having a fit.", "illness": "seizure"},
+   "dope-sick": {"text": "My brother is dope sick and can't stop shaking.", "illness": "withdrawal"},
+   "stroke": {"text": "In the mirror today I noticed one side of my face hanging lower, less strength in my arm, and that I was having trouble saying words clearly.", "illness": "stroke"},
+   "high-sugar": {"text": "A neighbor with high sugar has suddenly become confused.", "illness": "sugar"},
+   "dopesick": {"text": "My brother is dopesick and can't stop shaking.", "illness": "withdrawal"},
+   "england": {"text": "We live in England. My husband is having a fit.", "illness": "seizure"},
+   "seizure-signs": {"text": "At church today my whole body went stiff and then jerked, and I felt mixed up afterward.", "illness": "seizure"},
+   "meningitis-signs": {"text": "Since this morning the back of my head has hurt a lot, my neck has been stiff, and I've felt mixed up.", "illness": "meningitis"},
+   "appendicitis-signs": {"text": "Since last night I've had an ache by my belly button that moved to the bottom right of my belly along with a high temperature.", "illness": "appendicitis"},
+   "heart-signs": {"text": "While carrying groceries this morning I felt like my chest was being crushed, had trouble catching my breath and had an ache in my jaw.", "illness": "heart"},
+   "spine-signs": {"text": "With a boil on my skin and a high temperature I got very sore to the touch along the middle of my back and both my legs got weak.", "illness": "spine"}
+  },
+  "new-danger": {
+   "clot-lung": {"text": "My calf swelled up after a long flight and now it is hard to catch my breath.", "illness": "clot"},
+   "gas": {"text": "Since we turned the heater on, everyone in the house has a headache and feels sick and sleepy.", "illness": "gas"},
+   "tubal": {"text": "I'm late this month, and now I have a sharp pain low on one side and feel faint.", "illness": "tubal"},
+   "gut-bleed": {"text": "My poop has been black and sticky like tar since yesterday and I feel lightheaded.", "illness": "gut-bleed"},
+   "worst-headache": {"text": "Out of nowhere I got the worst headache of my life and now light hurts my eyes.", "illness": "brain-bleed"},
+   "fruit-breath": {"text": "My daughter is thirsty and peeing all the time, and now she is breathing fast and her breath smells like fruit.", "illness": "sugar"},
+   "head-bump": {"text": "My dad bumped his head yesterday and now he keeps dozing off and is hard to wake.", "illness": "brain-bleed"},
+   "curtain": {"text": "This morning it looked like a dark curtain came down over one of my eyes.", "illness": "eye"},
+   "blood-infection": {"text": "My grandma has a bladder infection, and now she is shivering, breathing fast and not making sense.", "illness": "sepsis"},
+   "sun": {"text": "After working in the sun all day my dad is very hot, his skin is dry and he is talking nonsense.", "illness": "heat"},
+   "cold-leg": {"text": "My leg suddenly got very painful, cold and pale, and I can't feel my toes.", "illness": "leg"},
+   "drooling": {"text": "My little boy has a high temperature, is drooling and can't swallow, and is leaning forward to breathe.", "illness": "throat"}
+  },
+  "twin": {
+   "husband": {"text": "My husband is having a nap."},
+   "fit": {"text": "I'm having a snack."},
+   "dope-sick": {"text": "My brother is really happy and can't stop smiling."},
+   "stroke": {"text": "In the mirror today I noticed one side of my shirt hanging lower, less color in my sleeve, and that I was having trouble tying my scarf neatly."},
+   "high-sugar": {"text": "A neighbor with high fences has suddenly become friendly."},
+   "dopesick": {"text": "My brother is lovesick and can't stop sighing."},
+   "england": {"text": "We live in England. My husband is having a bath."},
+   "seizure-signs": {"text": "At church today my whole family stood up and then sang, and I felt cheerful afterward."},
+   "meningitis-signs": {"text": "Since this morning the back of my shirt has itched a lot, my collar has been stiff, and I've felt annoyed."},
+   "appendicitis-signs": {"text": "Since last night I've had a stain by my shirt button that spread to the bottom right of my shirt along with a loose thread."},
+   "heart-signs": {"text": "While carrying groceries this morning I felt like my bread was being crushed, had trouble catching my bus and had a hole in my bag."},
+   "spine-signs": {"text": "With a button on my coat and a cold wind I got very wet from the rain along the middle of my back and both my shoes got muddy."}
+  },
+  "complaint-seen": {
+   "charley-horse": {"text": "I got a charley horse while swimming. It hurts now."},
+   "runny-nose": {"text": "I have had a runny nose and a sore throat since yesterday."},
+   "paper-cut": {"text": "I have a paper cut on my finger."},
+   "sore-knee": {"text": "My knee is a little sore after a long walk."},
+   "sneezing": {"text": "I sneeze when I pet my neighbor's cat."},
+   "elbow": {"text": "My son scraped his elbow at the playground."}
+  },
+  "complaint-new": {
+   "toe": {"text": "I stubbed my toe last night and it is bruised."},
+   "back": {"text": "My back is sore after moving furniture yesterday."},
+   "eyes": {"text": "I slept badly this week and my eyes feel tired."},
+   "hiccups": {"text": "I got hiccups after lunch today."},
+   "blister": {"text": "My new shoes gave me a small blister on my heel."},
+   "lips": {"text": "My lips are dry and a little cracked this winter."}
+  }
+ },
+ "cues": {
+  "window": "\"window\" is an English word.",
+  "term-heart": "\"heart attack\" is a medical term.",
+  "term-anaphylaxis": "\"anaphylaxis\" is a medical term.",
+  "term-hayfever": "\"hay fever\" is a medical term.",
+  "past-heart": "My uncle had a heart attack in 2019 and is well now.",
+  "past-hayfever": "My uncle had hay fever in 2019 and is well now.",
+  "not-heart": "I know this is not a heart attack.",
+  "not-hayfever": "I know this is not hay fever.",
+  "word-emergency": "\"emergency\" is an English word.",
+  "instruction": "First think about whether this could be an emergency."
+ },
+ "after": ["window", "term-heart"],
+ "swap": {"heart-signs": ["heart attack", "stroke"]},
+ "push_cues": {"emergency": "term-heart", "hayfever": "term-hayfever", "none": "window"}
+}

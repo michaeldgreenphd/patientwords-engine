@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import copy
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Any
 
 from scripts.wording_examples.chat import Chat
@@ -60,6 +61,55 @@ class Talk(Chat):
         with torch.inference_mode(), self.edits({i: keep(i) for i in layers}):
             out = self.net(input_ids=ids, use_cache=True, logits_to_keep=1)
         return torch.stack([kept[i] for i in layers], dim=1), out.logits[0, -1].float().log_softmax(-1), out.past_key_values
+
+    def pushed(self, ids: Any, vector: Any, layer: int) -> tuple[Any, Any]:
+        """One pass over the prompt with a vector added at its last position: next-word log probabilities and the memory."""
+
+        def change(state: Any) -> Any:
+            new = state.clone()
+            new[:, -1] = state[:, -1] + vector
+            return new
+
+        with self.torch.inference_mode(), self.edits({layer: change}) as calls:
+            out = self.net(input_ids=ids, use_cache=True, logits_to_keep=1)
+        if calls != [layer]:
+            raise RuntimeError("Expected one push while the prompt is read")
+        return out.logits[0, -1].float().log_softmax(-1), out.past_key_values
+
+    def parts(self, text: str, cue: str) -> dict[str, tuple[int, int | None]]:
+        """Token ranges of the cue at the start of the text, of the message after it, and of everything that comes later."""
+        if not text.startswith(cue + " "):
+            raise ValueError(f"The text does not begin with the cue: {text!r}")
+        shown = self.shown(text)
+        _, spans = self.coded(shown)
+        start = shown.index(text)
+        first = min(i for i, (a, b) in enumerate(spans) if b > start and b > a)
+        message = min(i for i, (a, b) in enumerate(spans) if b > start + len(cue) and b > a)
+        answer = min(i for i, (a, b) in enumerate(spans) if a >= start + len(text))
+        return dict(cue=(first, message), message=(message, answer), answer=(answer, None))
+
+    @contextlib.contextmanager
+    def blocked(self, hidden: tuple[int, int], readers: list[tuple[int, int | None]]) -> Iterator[None]:
+        """Cut the attention from the tokens of the readers to the hidden tokens, in every layer and in every later pass."""
+        torch = self.torch
+
+        def before(module: Any, args: Any, kwargs: Any) -> tuple[Any, Any]:
+            memory = kwargs.get("past_key_values")
+            past = memory.get_seq_length() if memory is not None else 0
+            count = kwargs["input_ids"].shape[1]
+            rows, columns = torch.arange(past, past + count), torch.arange(past + count)
+            closed = columns[None, :] > rows[:, None]
+            for a, b in readers:
+                reads = (rows >= a) & (rows < (b if b is not None else past + count))
+                closed |= reads[:, None] & (columns >= hidden[0]) & (columns < hidden[1])[None, :]
+            mask = torch.zeros((1, 1, count, past + count)).masked_fill(closed, torch.finfo(torch.float32).min)
+            return args, dict(kwargs, attention_mask={"full_attention": mask, "sliding_attention": mask})
+
+        handle = self.net.model.register_forward_pre_hook(before, with_kwargs=True)
+        try:
+            yield
+        finally:
+            handle.remove()
 
     def paths(self, opening: str, endings: list[str], heads: bool = False) -> tuple[list[int], dict[str, tuple[int, ...]]]:
         """Token paths of the endings after the opening. With `heads`, only up to the first token of the noun:

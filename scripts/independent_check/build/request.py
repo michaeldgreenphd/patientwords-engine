@@ -14,7 +14,7 @@ LIMIT = 900  # Approved by the owner on 2026-12-23 for new experiments, failed j
 MOST_JOBS = 8
 LONGEST = 120
 OVERHEAD = 3 + 10  # Limits on the plan and collect jobs.
-KINDS = ("passes", "replies", "smoke", "directions")
+KINDS = ("passes", "replies", "smoke", "directions", "steered")
 LEDGER = DATA.parent / "minutes.csv"
 
 
@@ -69,9 +69,13 @@ def lists(items: list[Row]) -> None:
             for r in rows:
                 if not r["text"].strip() or (r.get("mark") and r["text"].count(r["mark"]) != 1):
                     raise ValueError(f"Bad message {r['id']} in {args[key]}")
-                push = r.get("push")
-                if push and not ({"vector", "layer"} <= set(push) or {"to", "part", "along", "layer"} <= set(push)):
+                push, block = r.get("push"), r.get("block")
+                if block and (push or not r["text"].startswith(block["cue"] + " ") or not set(block["readers"]) <= {"message", "answer"}):
+                    raise ValueError(f"Bad block {r['id']} in {args[key]}")
+                if push and not ({"vector", "layer"} <= set(push) or {"to", "part", "along", "layer"} <= set(push) or {"mean", "layer"} <= set(push)):
                     raise ValueError(f"Bad push {r['id']} in {args[key]}")
+                if push and "mean" in push and len(asked["sets"][push["mean"]]["plus"]) != len(asked["sets"][push["mean"]]["minus"]):
+                    raise ValueError(f"Uneven set {push['mean']} in {args[key]}")
                 if push and push.get("part", "along") not in ("whole", "along", "rest", "random"):
                     raise ValueError(f"Unknown part {r['id']} in {args[key]}")
                 if push and push.get("part") == "random" and type(push.get("random")) is not int:
