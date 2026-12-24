@@ -7,7 +7,7 @@ from typing import Any
 from . import Row
 from .prompts import WORDINGS, messages, situations
 
-END = "<|end_message|>"
+END, STOP = "<|end_message|>", "<|content_model_end_sampling|>"  # The second one closes a turn of the model.
 
 
 def tokens(model: str, tokenizer: Any, ask: Row) -> list[int]:
@@ -19,7 +19,7 @@ def tokens(model: str, tokenizer: Any, ask: Row) -> list[int]:
     if model == "inkling":
         shown = f"<|message_system|><|content_text|>Thinking effort level: {'0.9' if think else '0'}{END}"
         for role, text in turns:
-            shown += f"<|message_{'user' if role == 'user' else 'model'}|><|content_text|>{text}{END}"
+            shown += f"<|message_{'user' if role == 'user' else 'model'}|><|content_text|>{text}{END}{'' if role == 'user' else STOP}"
         if not think:
             shown += "<|message_model|><|content_text|>" + start
         ids = tokenizer.encode(shown, add_special_tokens=False)

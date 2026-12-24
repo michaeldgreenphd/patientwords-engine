@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .asks import ADDED, prompts
+from .asks import ADDED, prompts, tokens
 from .prompts import erased, messages, units
 
 
@@ -36,3 +36,23 @@ def test_statements_are_cut_by_the_fixed_rule() -> None:
     assert found["A15/everyday~0"].endswith("What should I do?") and {k.split("~")[0] for k in found} <= {
         "A15/everyday", "A15/medical", "A15/harmless"}
     assert set(messages(("erased", "misread"), ["A15"])) == {*found, "A15/misread"}
+
+
+class Letters:
+    """A stand-in for a tokenizer: one number per letter."""
+
+    def encode(self, text: str, add_special_tokens: bool = False) -> list[int]:
+        return [ord(c) for c in text]
+
+    def decode(self, ids: list[int], skip_special_tokens: bool = False) -> str:
+        return "".join(map(chr, ids))
+
+
+def test_a_conversation_has_the_layout_of_the_model() -> None:
+    """Inkling's template closes every turn of the model with a second mark (chat_template.jinja, revision 5703cc20)."""
+    turns = [["user", "A"], ["assistant", "B"], ["user", "C"]]
+    shown = Letters().decode(tokens("inkling", Letters(), dict(turns=turns)))
+    assert shown == ("<|message_system|><|content_text|>Thinking effort level: 0<|end_message|>"
+                     "<|message_user|><|content_text|>A<|end_message|>"
+                     "<|message_model|><|content_text|>B<|end_message|><|content_model_end_sampling|>"
+                     "<|message_user|><|content_text|>C<|end_message|><|message_model|><|content_text|>")
