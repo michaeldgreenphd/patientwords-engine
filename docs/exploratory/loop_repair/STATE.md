@@ -100,11 +100,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 07:13. the next 93 unmeasured ordinary calibration batches. Public and no shared job waiting at submission.
 - 07:13. [Carrier continuation 51533763506](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51533763506) started at 07:13:33 with the outstanding 93 groups. The previous two incomplete runs remain in the 108-minute ledger.
 - 07:17. Bound [simultaneous waits](INVENTORY.md) to two independent samples inside one runner, with one process, the same guarded step and the official asynchronous client. Tested out-of-order delivery, explicit seed preservation, refusal handling and saved outputs against the original local fixture. 106 offline tests and the optional structural test passed, plus Ruff and actionlint. The active ordinary job remains serial.
+- 07:18. [Carrier continuation 51533763506](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51533763506) timed out remotely after another 11 complete groups. No refusal. Across the 35 groups, all 536 self checks and all 2,680 timing checks pass. The next unanswered group starts with message input at layer 8. Runner time includes all three incomplete jobs.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending carriers-03 reserves 73 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+113 charged, including 24 in 5 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Check the upstream control archive, the ordinary run, and send the next advice cohort under the unchanged design.
+Resume only the 82 outstanding groups. Add a bounded wait after transient remote timeouts, while stopping every access or service-limit refusal.
