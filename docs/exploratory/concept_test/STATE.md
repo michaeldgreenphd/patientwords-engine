@@ -50,7 +50,8 @@ Branch `astra/chil-concept-test` was created on GitHub at `06f9531283861f1321724
 - Added an offline check of the optional state vectors, sentence pointers and draws before reading them. Four targeted tests passed, including missing claims, mixed false and unsupported claims and swapped sample identities.
 - Inspected all six shared stricter recoveries in the two sets. Of the original four, three added a service name while the first-action ratings were unchanged. All six hit the token cap. Tested the handoff lookup on both CSVs. At target e7c8ea90 the isolated check rebuilt 13 files and passed all 67 tests.
 - Replayed the minute ceilings of all nine completed requests. The highest authorized reservation including 220 for reviews was 2,718. Tightened the same guard for the empty final request. With CI flags the request, collection and workflow checks passed 34, with three non-push workflows skipped. A second build using Python 3.13.5 matched the 30 analytical files.
+- Optional Qwen verbalizer [51508116747](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51508116747) used 11 minutes. All four unedited states matched their Stage 1 prompts, zero self-copy error, 40 distinct descriptions ending before the cap. All 55 ZIPs from the ten runs still match the original bytes. Added a reproduction guide and checked 5,760 layer readouts plus 14,112 care probabilities across all 24 figures against the raw files and CSVs.
 
 ## Jobs and next action
 
-Optional Qwen verbalizer [run 51508116747](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51508116747) in progress. 1,994 of 3,000 minutes settled, at most 94 pending. Next check the archive, read each sample against its sentence, park the request and verify the release.
+2,005 of 3,000 minutes used, no active run. Next park the empty request, then record all 40 model-made readings and verify the release.

@@ -150,6 +150,31 @@ def test_figure_and_historical_readouts() -> None:
     assert prior["base_lens"]["same_ranked_eight"] == prior["base_lens"]["n"] == 702
 
 
+@pytest.mark.parametrize("stage,group", [(1, "examples"), (3, "wordings")])
+def test_each_figure_matches_raw_readouts_and_csv(stage: int, group: str) -> None:
+    cases = items(group)
+    figures = {uid: read(DATA / f"figures/{uid}.json") for uid in cases}
+    for uid, figure in figures.items():
+        assert figure["id"] == uid and figure["sides"] == cases[uid]["sides"]
+        assert set(figure["models"]) == set(MODELS)
+        for entry in figure["models"].values():
+            raw = resolve(entry["source"])
+            assert raw["id"] == uid and raw["lens_words"] == entry["lens_words"]
+    with (DATA / f"stage{stage}.csv").open(encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream):
+            if row["unit"] != "next":
+                continue
+            model = figures[row["id"]]["models"][row["model"]]
+            if row["site"] in ("term", "last"):
+                edit = model["edits"]["/".join(row[k] for k in ("site", "operation", "version"))]
+                original = "medical" if row["operation"] == "erase" else "everyday"
+                assert edit["before"] == model["care_p"][original]
+                value = edit["after"][row["arm"]]
+            else:
+                value = model["care_p"][row["arm"]]
+            assert value == float(row["care_p"]) == resolve(row["source"])["care"]
+
+
 def test_sourced_retention_counts_medical_leaders_and_all_phrases_separately() -> None:
     rows, models, figures, checks = next_words("wordings")
     assert len(rows) == 15 * 3 * 196 and len(figures) == checks["phrases"] == 15

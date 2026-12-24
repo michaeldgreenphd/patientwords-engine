@@ -1,6 +1,30 @@
 # Exploratory condition test • handoff
 
-[Plan](PLAN.md) · [Run log](STATE.md) · [Data](../../../data/exploratory/concept_test) · [Code and tests](../../../scripts/concept_test)
+[One-page result](RESULT.md) · [Plan](PLAN.md) · [Run log](STATE.md) · [Data](../../../data/exploratory/concept_test) · [Code and tests](../../../scripts/concept_test)
+
+## Reproduce the numbers
+
+Run these commands at the repository root. Only the last needs pytest and the test dependencies. No model, key, network or GPU is needed for reanalysis.
+
+```sh
+data=data/exploratory/concept_test
+python -S -m scripts.concept_test.sources "$data/everyday_wordings.json"
+python -S -m scripts.concept_test.report --check
+(cd "$data" && sha256sum -c SHA256SUMS)
+python -m pytest -q -ra scripts/concept_test
+```
+
+The [report](../../../data/exploratory/concept_test/results.json) records the command to regenerate the derived files. Omit `--check` only for a rebuild. Validation reconstructs the calibration lock, authenticates the archived rows against receipts, rebuilds both shuffled decks, joins each reply to two decisions by text hash, reapplies both rules and compares all output bytes. The [manifest](../../../data/exploratory/concept_test/SHA256SUMS) covers data files including plans, minutes, raw outputs and figures. The hashes of inputs outside the new folder are in `pins` and `verification`.
+
+| Question | Where to read in the report |
+|---|---|
+| Which layers and strength won? | `stage0.models` → model → `chosen`, alongside all nine settings |
+| Which examples passed or recovered? | `stage1.models` → model → `cases` or `groups`. Aggregate of six × three in `stage1.checks.six_by_three` |
+| Did a narrow write work off the health task? | `added_after_stage1.models` and `added_after_stage1.all_models` |
+| Which reply losses came back? | `stage2.groups.wording_changes` and `stage3.replies.all` → `paired` for each reader, `both_readers` for agreement on loss and recovery |
+| Which sourced wordings kept care first? | `stage3.models` → model → `groups` or `all`, plus `stage3.checks.retained_by_all_models` |
+
+For figures use `figures/<id>.json` directly. Each of the 24 files is under 80 kB and contains all three models. Use `models` → model → `lens_words` for the three wordings and `edits` → `term/write/protected` → `before` or `after` for the main care probabilities. Layer numbers start at zero. Values in `after` are absolute probabilities. A lens word can be a fragment or a false positive.
 
 ## Scope and order
 
@@ -26,6 +50,8 @@ Each row covers the same 12 prompts. All pass the 6/12 and ≤1/12 gate. No desi
 - The plain write is a projection toward the aligned medical coordinate. Erasing targets zero. For the main edit we subtract the component of that step in the span of all the answer directions, with no rescaling. The actual coordinate can consequently fall short of the target. Protection applies only to the linear directions at the edited block. The model can still recompute the answer later. The control lengths match each position at each block. All 20 draws stay in the tables.
 - At the term, the protected step kept 42–97% of its local unprotected length over the 18 main comparisons. This is the ratio of the two norms pooled over blocks and positions along the protected trajectory. Across the 27 pairs and both sites the largest absolute protected overlap was below 9e−14 before casting and 8e−6 after the float32 addition. The largest random-length error was below 9e−14. Copying a state to itself and changing the batch size both gave zero native log-probability difference.
 - The native leader matched #219 in all 27 untouched Gemma base and 27 Qwen continuations. The largest absolute leader-probability difference was below 0.00016. All 702 base term readouts matched #219 on the ordered top eight token IDs. The largest difference in rounded leader probability was 0.000012. The comparison uses the earlier files read-only. The new analyses use this run's values.
+
+The raw layer diagnostics for a term edit store `target_before`, `donor` and `target_after` for the final aligned pair. Alignment proceeds from right to left, so this diagnostic concerns the **first** recipient token. The edit covers **all** term tokens. The figures read the **last** term token, which has seen the rest of the term.
 
 ## Stage 1 in detail
 
