@@ -14,6 +14,7 @@ from .effects import comparisons
 from .extension import SAVE, complete, scores
 from .report_screen import grades
 from .review_sets import agreement, history
+from .screen import readings, score
 from .sweep import plan_path
 from .written import TRIAL, compose
 
@@ -108,9 +109,30 @@ def terms() -> Row:
     return manual
 
 
+def alternatives(row: Row) -> list[Row]:
+    """A secondary, data-dependent contrast of the exact two different, single-piece words."""
+    if not row["changed"]:
+        return []
+    items = []
+    for side in SIDES:
+        t = row[side + "_piece"]
+        word = row[side + "_word"]
+        ident = row[side + "_token"]
+        if not t or not word or not word.isalpha() or t.strip().casefold() != word or ident is None:
+            return []
+        items.append(dict(id=ident, token=t, word=word))
+    if items[0]["id"] == items[1]["id"]:
+        raise ValueError("Different words cannot be the same token")
+    return items
+
+
 def panel() -> Row:
     bank, groups, _ = inventory()
-    return resolve(bank, groups, terms())
+    data = resolve(bank, groups, terms())
+    screened = score(unpack(), readings()[0])
+    for k, case in data["cases"].items():
+        case["raw"]["choice"] = alternatives(screened[k]) if k in screened else []
+    return data
 
 
 def internal() -> None:

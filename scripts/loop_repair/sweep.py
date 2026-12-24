@@ -85,6 +85,11 @@ def run(model: Any, out: Row, save: Callable) -> None:
     # Record split-word status without another inference or any model parameters.
     for k, prepared_case in data.items():
         case = plan["cases"][k]
+        for label in case.get("choice", []):
+            ids = pieces(tokenizer, label["token"])
+            if ids != [label["id"]]:
+                raise ValueError("Unmatched single-piece alternative")
+            prepared_case["pieces"][label["token"]] = ids
         if "meanings" in case or work["plan"] == "carriers":
             contrast = case.get("meanings") or [case["other"], case["care"]]
             prepared_case["vocabulary"] = vocabulary(tokenizer, contrast)

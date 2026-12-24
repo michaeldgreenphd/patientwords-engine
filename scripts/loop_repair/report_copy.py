@@ -8,7 +8,7 @@ from statistics import median
 
 from . import Row, place, read
 from .choose import costs
-from .effects import ARMS, measure
+from .effects import ARMS, measure, share
 from .persistence import check, visits
 from .sweep import plan_path, results
 
@@ -41,6 +41,27 @@ def arm_rows(m: Row, records: list[Row], screen: Row | None = None) -> Iterator[
         yield r
 
 
+def choice_changes(k: str, s: str, labels: list[Row], batch: Row) -> Row:
+    """Supplementary, never used in candidate choice. Same batch, first-step logits only."""
+    if not labels:
+        return {}
+    first, second = labels
+    positions = [batch["watch"].index(t["id"]) for t in labels]
+    scores = {}
+    for r in batch["rows"]:
+        key, setting, arm = r["label"]
+        if key == k and setting in ("base", s):
+            logits = r["logits"][0]
+            scores[arm] = logits[positions[0]] - logits[positions[1]]
+    reverse = s.endswith(".reverse")
+    f, e = scores[0], scores[1]
+    effects = {a: share(f, e, scores[a], reverse) for a in ARMS}
+    wins = effects["donor"]["gain"] > max(effects[a]["gain"] for a in ARMS[1:]) + 1e-5
+    return {a: dict(choice_medical=first["token"], choice_everyday=second["token"],
+                    choice_medical_L=f, choice_everyday_L=e, choice_edited_L=scores[a], choice_beats_all=wins,
+                    **{"choice_" + n: x for n, x in effects[a].items()}) for a in ARMS}
+
+
 def copies(name: str, screen: Row | None = None, partial: bool = False) -> Iterator[Row]:
     plan = read(plan_path(name))
     for run, group, data, block in results(name, partial):
@@ -48,9 +69,12 @@ def copies(name: str, screen: Row | None = None, partial: bool = False) -> Itera
         for record in block["rows"]:
             k, s, arm = record["label"]
             if arm == "donor":
-                measured = measure(k, s, plan["cases"][k], data, block, extra)
+                case = plan["cases"][k]
+                measured = measure(k, s, case, data, block, extra)
                 measured.update(run=run, group=group, seed=block["seed"])
-                yield from arm_rows(measured, block["rows"], screen)
+                changes = choice_changes(k, s, case.get("choice", []), block) if not extra else {}
+                for row in arm_rows(measured, block["rows"], screen):
+                    yield dict(row, **changes.get(row["arm"], {}))
 
 
 def route_counts(rows: Iterable[Row]) -> Row:
