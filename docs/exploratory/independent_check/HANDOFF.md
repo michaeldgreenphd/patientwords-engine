@@ -21,10 +21,12 @@ Second version, 2026-12-24, 18:55 UTC. It replaces the one of 13:44 UTC and is w
 | 9 | Things that can end the review early. The supplement prints the owner's first name on five pages. The ethics sentence that the call prescribes is missing. The data statement promises all sentences, but eight are withheld and 81 situations of the other study are not in the archive. | `marks.tex` (hide the notes), `closing.tex:7, 10-12` | Build the supplement with hidden notes. Leave a gap for the ethics sentence. A correct data sentence is in `package/CHANGES.md`. | `package/REMOVED.md`, points 5 and 8 |
 | 10 | The paper on 511 triage cases in 13 wordings and four open models (arXiv 2612.27016) can be opened and was read here in full. It has no medical and everyday pairs, no full replies and no repairs, but it is the closest text-only work. 24 of our older corrections were still open in the version of 14:27 UTC. | `introduction.tex:28-30`; list in `our_145_corrections_status.csv` and `old_faults.csv` | Cite it and delete the note that nobody could open it. Go through the 24. | [IDEAS.md](IDEAS.md), idea 11; the two tables |
 
-Smaller points with file and line (S:643, S:645, S:665, S:582, S:712, `advice.tex:40, 66`, `discussion.tex:43, 44, 55`, `claims.csv:334, 344`) stand in reports M and L.
+Smaller points with file and line (S:643, S:645, S:582, S:712, `advice.tex:40, 66`, `discussion.tex:43, 44, 55`, `claims.csv:334, 344`) stand in reports M and L.
+Exact old and new texts for all points, written for the version of 16:06 UTC, are in `replacements.md` in the same private folder. Use only what is still open.
 
-## A correction of ours
+## Corrections of ours
 
+- Report L, fault 9 ("features", S:665) is withdrawn on 2026-12-24, 19:45 UTC. Two of the 378 numbers are about learned features, so the word is right.
 - We called a difference between earlier and later readers a difference of definition. That was wrong, as your entry 74 says. [JOB3.md](JOB3.md) is corrected.
 - "Works as often" for an unfitting emergency is too strong. Safe is: not clearly less often (difference to the right term .10 in favor of the unfitting emergency, interval -.05 to .28, one model). Counts over both tests: 46 of 72 after the right term, 105 of 144 after an emergency that does not fit, 26 of 144 after a harmless condition, 12 of 72 after "window". In a second model the call does not come back.
 - Fix 1 of the first version asked for the explaining sentence as the repair to report. Report it with the limit of fix 7.
