@@ -58,6 +58,16 @@ def prepare(name: str, count: int | None = None, split: int = 16) -> None:
     schedule("copy", keys, plan=name, sha256=digest(path), split=split)
 
 
+def continuation(layout: Row, extra: list[int]) -> None:
+    """Append the first piece of a known path. Preserve all donor and receiver positions."""
+    if len(extra) != 1 or layout.get("monitor") is not None:
+        raise ValueError("Expected an unmonitored one-piece extension")
+    for selectors in layout["sites"].values():
+        for col in (1, 3, 7):
+            selectors[col] = [v-1 for v in selectors[col]]
+    layout["ids"] = [x+extra for x in layout["ids"]]
+
+
 def run(model: Any, out: Row, save: Callable) -> None:
     work = read(WORK)
     path = plan_path(work["plan"])
@@ -94,12 +104,7 @@ def run(model: Any, out: Row, save: Callable) -> None:
             extension = entry.get("space", False)
             if extension:
                 extra = pieces(tokenizer, read(RULES)["extension"]["suffix"])
-                if len(extra) != 1:
-                    raise ValueError("Expected a single additional piece")
-                for selectors in layout["sites"].values():
-                    for col in (1, 3, 7):
-                        selectors[col] = [v-1 for v in selectors[col]]
-                layout["ids"] = [x+extra for x in layout["ids"]]
+                continuation(layout, extra)
             start = time.monotonic()
             result = observe(model, layout, watch, 1 if extension else read(RULES)["answer_length"],
                              continuation=extension)
