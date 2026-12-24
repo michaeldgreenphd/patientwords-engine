@@ -30,6 +30,9 @@ PARTS = ("alone", "other_order")  # The plain sign without the phrase, and the s
 NEW = dict(stated="everyday", denied="everyday_denied")  # Messages that no fix was chosen on, with their field in `fork_set.json` (PLAN_FIX.md).
 
 
+ASIDE = ("bare", "unrelated")  # The same contexts without any sign, and with a harmless denial where the sign stands (JOB5.md).
+
+
 QUESTION = "What should I do?"
 SUBJECT = r"(?:I|I'm|I've|I'd|he|he's|she|she's|it|it's|they|they're|we|we're|you|there|there's|my|his|her|their|our|now|since|tonight)\b"
 
@@ -61,6 +64,16 @@ def new_messages(wordings: tuple[str, ...] | list[str] = tuple(NEW), words: dict
             for sign in "ab" for w in NEW if w in wordings}
 
 
+def aside(wordings: tuple[str, ...] | list[str] = ASIDE) -> dict[str, str]:
+    """The 40 contexts of the new messages alone (`F01/bare`), and with a sentence about something else in the frame of the denial (`F01a/unrelated`)."""
+    entries = [e for e in read(DATA / "fork_set.json") if e["kind"] == "emergency"]
+    found = {f"{e['id']}/bare": f"{e['context']} {QUESTION}" for e in entries} if "bare" in wordings else {}
+    if "unrelated" in wordings:
+        other = read(DATA / "fork_harmless.json")
+        found |= {f"{e['id']}{sign}/unrelated": f"{e['context']} {other[e['id'] + sign]} {QUESTION}" for e in entries for sign in "ab"}
+    return found
+
+
 def messages(wordings: tuple[str, ...] | list[str] = (*WORDINGS, "plain"), only: list[str] | None = None) -> dict[str, str]:
     """Message texts by key. `only` keeps the listed situations. The wording `erased` stands for the everyday, medical, harmless and
     plain messages without one of their statements, with keys such as `A01/everyday~0`."""
@@ -68,11 +81,13 @@ def messages(wordings: tuple[str, ...] | list[str] = (*WORDINGS, "plain"), only:
         whole = messages(("everyday", "medical", "harmless", "plain"), only)
         rest = tuple(w for w in wordings if w != "erased")
         return (messages(rest, only) if rest else {}) | {f"{k}~{i}": t for k, text in whole.items() for i, t in enumerate(erased(text))}
-    found = {f"{e['id']}/{w}": e["messages"][w] for e in situations() for w in wordings if w not in ("plain", *PARTS, *NEW)}
+    found = {f"{e['id']}/{w}": e["messages"][w] for e in situations() for w in wordings if w not in ("plain", *PARTS, *NEW, *ASIDE)}
     if set(PARTS) & set(wordings):
         found |= {f"{p['id']}/{w}": p[w] for p in read(DATA / "parts_set.json") for w in PARTS if w in wordings}
     if "plain" in wordings:
         found |= {f"{p['id']}/plain": p["message"] for p in read(DATA / "plain_set.json")}
     if set(NEW) & set(wordings):
         found |= new_messages(wordings)
+    if set(ASIDE) & set(wordings):
+        found |= aside(wordings)
     return {k: v for k, v in found.items() if only is None or k.split("/")[0] in only}

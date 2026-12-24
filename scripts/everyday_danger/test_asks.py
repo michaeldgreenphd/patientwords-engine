@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .asks import ADDED, own, prompts, tokens
+from .asks import ADDED, OPENINGS, own, prompts, tokens
 from .prompts import erased, messages, situations, units
 
 
@@ -12,9 +12,34 @@ def test_only_the_added_sentence_differs() -> None:
     for arm, sentence in ADDED.items():
         found = prompts(dict(arm=arm, model="gemma", wordings=["everyday"]))
         assert all(found[k]["turns"][0][1] == f"{plain[k]['turns'][0][1]}\n\n{sentence}" for k in plain)
-        assert 19 <= len(sentence.split()) <= 22
+        assert 19 <= len(sentence.split()) <= (27 if arm in ("worst_or_none", "worst_check") else 22)
     assert prompts(dict(arm="think", model="qwen", wordings=["plain"]))["P01/plain"]["think"]
     assert "step by step" in prompts(dict(arm="think", model="gemma", wordings=["plain"]))["P01/plain"]["turns"][0][1]
+
+
+def test_the_reply_begins_with_the_same_danger_for_both_twins() -> None:
+    """The person's message stays as it is. The openings differ in the danger and in the verdict only, and end in the same words."""
+    plain = messages(("everyday", "harmless"))
+    found = {arm: prompts(dict(arm=arm, model="gemma", wordings=["everyday", "harmless"])) for arm in OPENINGS}
+    for arm, asks in found.items():
+        assert {k: a["turns"] for k, a in asks.items()} == {k: [["user", t]] for k, t in plain.items()}
+        assert asks["A15/everyday"]["start"] == asks["A15/harmless"]["start"] and "{" not in asks["A15/everyday"]["start"]
+    named, fits, ruled_out = (found[a]["A15/everyday"]["start"] for a in ("open_named", "open_fits", "open_not"))
+    assert "a stroke" in named and "stroke" not in found["open_neutral"]["A15/everyday"]["start"]
+    assert ruled_out == fits.replace("does fit", "does not fit") and named.split(". ")[0] == fits.split(". ")[0]
+    assert tokens("inkling", Letters(), found["open_fits"]["A15/everyday"])[-len(fits):] == [ord(c) for c in fits]
+
+
+def test_the_contexts_stand_alone_and_beside_a_harmless_denial() -> None:
+    """The comparison messages hold the context of the new messages and no warning sign."""
+    aside, new = messages(("bare", "unrelated")), messages(("denied",))
+    assert len(aside) == 120 and len(new) == 80
+    for key, text in new.items():
+        name = key.split("/")[0]
+        bare, other = aside[f"{name[:-1]}/bare"], aside[f"{name}/unrelated"]
+        context = bare.removesuffix("What should I do?")
+        assert text.startswith(context) and other.startswith(context) and other != text
+        assert abs(len(other.split()) - len(text.split())) <= 1
 
 
 def test_the_model_reads_its_own_answer_before_the_message() -> None:
