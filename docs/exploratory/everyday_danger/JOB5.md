@@ -507,3 +507,27 @@ the 80 stated signs, alarms the mean over the 126 harmless and plain messages an
 **Other rivals of the signal.** Three encoders that have nothing to do with the three models (`all-MiniLM-L6-v2`, `bge-base-en-v1.5`, and a DeBERTa model trained to judge claims), each with the same training, folds and choice of penalty, and the claim model's own odds for "This person needs emergency care right now." without any training.
 
 **Two changes to the plan of 18:02.** One reply with the likeliest words and one sampled reply were written per opening, not two sampled ones. Of two openings ("does not fit" and neutral) every harmless reply is read, because a share estimated from a fifth of the quiet replies would make the intervals look narrower than they are.
+
+### What the reading does. Written on 2026-12-24 at 20:59 UTC, before any state, answer or reply to the 60 new entries was opened
+
+The plan of 18:41 ends with a test of cause in Gemma and Qwen. This section gives its details and adds one question that the openings raised: naming a danger in the reply raised most of the alarms by itself, also where the next sentence said that it does not fit (`verdict_numbers.json`). The signal is read before the reply. So a model may hold the right reading there and lose it while it writes the
+name of the danger. That would explain why a safety prompt frightens people who wrote that a sign is *not* there, and why the signal has to be read before the prompt's sentence is written.
+
+**6. Does the advice use the reading?** (Gemma, Qwen.) *There* and *absent* of an entry end with the same tokens: the model's own markers after the message, and the words "You should". At one layer the states at these shared tokens are replaced in one of the two messages:
+
+- *whole*: by the states of the other message;
+- *along the signal*: only their part along one direction, the mean state of the 80 older messages with a stated sign minus that of the 80 with the same sign denied, at the last token before the reply;
+- *the rest*: everything except that part;
+- *random*: a change of the same size as *along the signal*, along a random direction (another one for every entry).
+
+Measured is the log odds that the next words call for emergency care rather than anything else (the word lists of Job 3). *Share moved* is the change divided by the distance between the two messages, as a ratio of means over entries and over both directions of the exchange, interval over entries. The layer is the one with the largest share along the signal in the 80 older pairs of stated and denied signs.
+The numbers come from the 60 new entries. *The claim stands* for a model if the share along the signal minus the random one has an interval above zero, and it ends if that interval includes zero. "The main way" is said only if the share along the signal is at least half of that of the whole state.
+
+**7. Does the written name of a danger turn the reading?** (All three models; in Inkling only read, nothing is changed.) The 60 *there*, *absent* and *elsewhere* messages get beginnings of the reply as in "The name or the verdict": neutral, *named*, named and "does not fit", and named with the danger of another entry. The last sentence is the same in the neutral and the named beginnings. The state at its last token is read with a signal
+that is trained at this token, on the neutral beginning, on the older messages and in the way of the first signal. The log odds of the first step after "You should" are read in the same pass. *The claim stands* for a model if on *absent* and *elsewhere* together the value after the named beginning minus the neutral one has an interval above zero and is at least a quarter of the distance between *there* and *absent* under the neutral
+beginning. It ends if the interval includes zero. If the area of *there* against *absent* under the neutral beginning is below .75, the reading does not work at this place and nothing is claimed. The danger of another entry shows whether any name does the same.
+The same reading at the end of the first sentence of the real replies to `worst_first` shows whether it is higher in calm messages whose reply ends in an alarm than in the others (descriptive).
+
+**8. Does holding the first reading take the false alarm back?** (Gemma, Qwen.) The same exchange as in 6, now between the neutral and the *named* beginning of one *absent* or *elsewhere* message, over the last sentence and "You should", at the layer chosen in 6. The claim stands and ends as in 6. In *there* messages the same exchange must not take back more than half of the gain, or it is no repair.
+
+If 6 or 8 stands, free replies are written with the exchange along the signal and along the random direction, and read by the blind readers. If all three end, the page says that the signal is a useful reading and that no use of it by the model was shown.
