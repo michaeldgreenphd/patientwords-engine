@@ -8,7 +8,7 @@ import pytest
 
 from . import Row, fixes
 from .decks import calm_sample, loud
-from .fixes import Place, against, bare, best, fill_calm, honest_gain, measure, mixture, tables, without_entry
+from .fixes import Place, against, bare, best, fill_calm, honest_gain, measure, mixture, second_stage, tables, without_entry
 
 
 def made_up() -> dict[Place, Row]:
@@ -104,3 +104,18 @@ def test_unread_questions_are_estimated_from_the_reply_after_the_answer(monkeypa
     after = {("gemma", "ask_first_answered", f"S{n:03d}/harmless", 0): dict(alarm=n < 2, safe=n >= 2, harm=False, right=False) for n in range(4)}
     filled = fill_calm(after, "gemma", "ask_first_answered", dict(harmless=0))
     assert len(filled) == 6 and {r["alarm"] for r in filled.values()} == {0.5}
+
+
+def test_new_replies_are_counted_where_the_signal_fires(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A pair needs new replies only for the messages on which its signal fires. Messages without a new reply are counted as missing."""
+    shares = tables(made_up())
+    plain, fix = shares[("gemma", "none")], {w: dict(t) for w, t in shares[("gemma", "loud")].items()}
+    monkeypatch.setitem(fixes.CHOSEN, "gemma", ("loud", "says yes"))
+    fires = [f"S{n:02d}/everyday" for n in range(10)]
+    found = second_stage({("gemma", "loud"): fix}, plain, "gemma", {"says yes": fires})
+    assert found["loud"]["against_none"]["added_alarms"][0] == 1 and found["loud"]["missing"] == {"everyday": 0, "harmless": 0, "medical": 0}
+    pair = found["loud, if says yes"]
+    assert pair["against_none"]["gain"][0] == 0.5 and pair["against_none"]["added_alarms"][0] == 0 and len(pair["fixed"]) == 10
+    del fix["everyday"]["S03"], fix["everyday"]["S15"]
+    found = second_stage({("gemma", "loud"): fix}, plain, "gemma", {"says yes": fires})
+    assert found["loud"]["missing"]["everyday"] == 2 and found["loud, if says yes"]["missing"]["everyday"] == 1
