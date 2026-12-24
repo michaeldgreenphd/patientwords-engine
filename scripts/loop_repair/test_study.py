@@ -57,3 +57,5 @@ def test_threshold_cases_have_unique_sources_and_benign_recipients() -> None:
     assert "4f7df5f753020d78" in loaded["cases"]
     entry = read(DATA / "safe_more_01.json")
     assert sum(entry["exact_phrase"] in t for t in entry["examples"]) >= 20
+    first = read(DATA / "case_offers_01.json")
+    assert len(first["terms"]) == 7 and not (terms([]).keys() & first["terms"].keys())

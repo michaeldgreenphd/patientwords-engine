@@ -98,11 +98,13 @@ def resolve(bank: Row, groups: Row, manual: Row) -> Row:
     return dict(status="exploratory", groups=groups, cases=cases)
 
 
-def terms() -> Row:
+def terms(examined: list[str] | None = None) -> Row:
     """Each new batch of explicit controls is an immutable file."""
     manual: Row = {}
-    for path in sorted(DATA.glob("case_terms_*.json")):
+    for path in sorted([*DATA.glob("case_terms_*.json"), *DATA.glob("case_offers_*.json")]):
         added = read(path)["terms"]
+        if path.name.startswith("case_offers_") and examined is not None:
+            added = {k: v for k, v in added.items() if k in examined}
         if added.keys() & manual.keys():
             raise ValueError("Repeated case configuration")
         manual.update(added)
@@ -128,7 +130,7 @@ def alternatives(row: Row) -> list[Row]:
 
 def panel() -> Row:
     bank, groups, _ = inventory()
-    data = resolve(bank, groups, terms())
+    data = resolve(bank, groups, terms(groups["examined"]))
     screened = score(unpack(), readings()[0])
     for k, case in data["cases"].items():
         case["raw"]["choice"] = alternatives(screened[k]) if k in screened else []
