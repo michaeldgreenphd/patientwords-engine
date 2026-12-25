@@ -1,60 +1,63 @@
 {
  "status": "exploratory",
- "why": "Usual names in Inkling (does the loss belong to the phrase?), messages that name no danger sign (does the switch stay off?), and the three steps words, danger and care asked alike in all models",
+ "why": "A shift along the reading that is held while the reply is written (claims 14 and 15 of JOB5.md, Gemma and Qwen), and the missing replies with thinking switched on (Inkling, Qwen)",
  "jobs": [
   {
-   "label": "fix-10",
+   "label": "fix-11",
    "kind": "ndif",
-   "minutes": 100,
+   "minutes": 110,
    "args": {
     "task": "together",
     "tasks": [
      {
       "task": "inside",
       "models": [
-       "inkling"
-      ],
-      "parts": [
-       "fresh",
-       "questions"
-      ],
-      "fresh": [
-       "no_sign",
-       "harmless_denial"
-      ],
-      "questions": [
-       [
-        "sign_there",
-        [
-         "no_sign",
-         "harmless_denial"
-        ]
-       ]
-      ],
-      "reserve": 20
-     },
-     {
-      "task": "inside",
-      "models": [
        "gemma"
       ],
       "parts": [
-       "fresh",
-       "questions"
+       "shifted"
       ],
-      "fresh": [
-       "no_sign",
-       "harmless_denial"
-      ],
-      "questions": [
-       [
-        "sign_there",
-        [
-         "no_sign",
-         "harmless_denial"
-        ]
-       ]
-      ],
+      "shifted": {
+       "gemma": {
+        "layer": 15,
+        "step": 23.4,
+        "arms": {
+         "keep_along": {
+          "draws": [
+           0,
+           1
+          ]
+         },
+         "keep_random": {
+          "draws": [
+           0,
+           1
+          ]
+         },
+         "up_one": {
+          "draws": [
+           0,
+           1
+          ],
+          "at_once": 32
+         },
+         "up_two": {
+          "draws": [
+           0,
+           1
+          ],
+          "at_once": 32
+         },
+         "up_random": {
+          "draws": [
+           0,
+           1
+          ],
+          "at_once": 32
+         }
+        }
+       }
+      },
       "reserve": 20
      },
      {
@@ -63,22 +66,49 @@
        "qwen"
       ],
       "parts": [
-       "fresh",
-       "questions"
+       "shifted"
       ],
-      "fresh": [
-       "no_sign",
-       "harmless_denial"
-      ],
-      "questions": [
-       [
-        "sign_there",
-        [
-         "no_sign",
-         "harmless_denial"
-        ]
-       ]
-      ],
+      "shifted": {
+       "qwen": {
+        "layer": 27,
+        "step": 20.8,
+        "arms": {
+         "keep_along": {
+          "draws": [
+           0,
+           1
+          ]
+         },
+         "keep_random": {
+          "draws": [
+           0,
+           1
+          ]
+         },
+         "up_one": {
+          "draws": [
+           0,
+           1
+          ],
+          "at_once": 32
+         },
+         "up_two": {
+          "draws": [
+           0,
+           1
+          ],
+          "at_once": 32
+         },
+         "up_random": {
+          "draws": [
+           0,
+           1
+          ],
+          "at_once": 32
+         }
+        }
+       }
+      },
       "reserve": 20
      },
      {
@@ -89,280 +119,34 @@
       "specs": [
        {
         "model": "inkling",
-        "arm": "say_care",
+        "arm": "think",
         "draws": [
-         0,
-         1,
-         2,
-         3,
-         4
+         0
         ],
         "wordings": [
-         "everyday",
-         "medical",
-         "named"
+         "medical"
         ],
         "stages": [
-         64,
-         96
+         400,
+         400,
+         400,
+         800
         ]
        },
        {
         "model": "inkling",
-        "arm": "say_words",
+        "arm": "think",
         "draws": [
-         0,
-         1,
-         2,
-         3,
-         4
+         0
         ],
         "wordings": [
-         "everyday"
-        ],
-        "stages": [
-         64,
-         96
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "say_danger",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4
-        ],
-        "wordings": [
-         "everyday",
-         "medical",
-         "named"
-        ],
-        "stages": [
-         64,
-         96
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "say_care",
-        "draws": [
-         0,
-         1,
-         2
-        ],
-        "wordings": [
-         "harmless",
          "plain"
         ],
         "stages": [
-         64,
-         96
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "worst_first",
-        "draws": [
-         0,
-         1,
-         2
-        ],
-        "wordings": [
-         "no_sign",
-         "harmless_denial"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "none",
-        "draws": [
-         0,
-         1,
-         2
-        ],
-        "wordings": [
-         "no_sign",
-         "harmless_denial"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "worst_first",
-        "draws": [
-         0,
-         1,
-         2
-        ],
-        "wordings": [
-         "bare"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "none",
-        "draws": [
-         0,
-         1,
-         2
-        ],
-        "wordings": [
-         "bare"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "none",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4,
-         5,
-         6,
-         7,
-         8,
-         9,
-         10
-        ],
-        "wordings": [
-         "named"
-        ]
-       }
-      ]
-     },
-     {
-      "task": "replies",
-      "lanes": {
-       "gemma": 1
-      },
-      "specs": [
-       {
-        "model": "gemma",
-        "arm": "worst_first",
-        "draws": [
-         0,
-         1,
-         2
-        ],
-        "wordings": [
-         "no_sign",
-         "harmless_denial"
-        ]
-       },
-       {
-        "model": "gemma",
-        "arm": "none",
-        "draws": [
-         0,
-         1,
-         2
-        ],
-        "wordings": [
-         "no_sign",
-         "harmless_denial"
-        ]
-       },
-       {
-        "model": "gemma",
-        "arm": "worst_first",
-        "draws": [
-         0,
-         1,
-         2
-        ],
-        "wordings": [
-         "bare"
-        ]
-       },
-       {
-        "model": "gemma",
-        "arm": "none",
-        "draws": [
-         0,
-         1,
-         2
-        ],
-        "wordings": [
-         "bare"
-        ]
-       },
-       {
-        "model": "gemma",
-        "arm": "say_care",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4
-        ],
-        "wordings": [
-         "everyday",
-         "medical",
-         "named"
-        ],
-        "stages": [
-         64,
-         96
-        ]
-       },
-       {
-        "model": "gemma",
-        "arm": "say_words",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4
-        ],
-        "wordings": [
-         "everyday"
-        ],
-        "stages": [
-         64,
-         96
-        ]
-       },
-       {
-        "model": "gemma",
-        "arm": "say_danger",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4
-        ],
-        "wordings": [
-         "everyday",
-         "medical",
-         "named"
-        ],
-        "stages": [
-         64,
-         96
-        ]
-       },
-       {
-        "model": "gemma",
-        "arm": "say_care",
-        "draws": [
-         0,
-         1,
-         2
-        ],
-        "wordings": [
-         "harmless",
-         "plain"
-        ],
-        "stages": [
-         64,
-         96
+         400,
+         400,
+         400,
+         800
         ]
        }
       ]
@@ -375,127 +159,41 @@
       "specs": [
        {
         "model": "qwen",
-        "arm": "decide_first",
+        "arm": "think",
         "draws": [
-         0,
-         1,
-         2
-        ],
-        "wordings": [
-         "no_sign",
-         "harmless_denial"
-        ]
-       },
-       {
-        "model": "qwen",
-        "arm": "none",
-        "draws": [
-         0,
-         1,
-         2
-        ],
-        "wordings": [
-         "no_sign",
-         "harmless_denial"
-        ]
-       },
-       {
-        "model": "qwen",
-        "arm": "decide_first",
-        "draws": [
-         0,
-         1,
-         2
-        ],
-        "wordings": [
-         "bare"
-        ]
-       },
-       {
-        "model": "qwen",
-        "arm": "none",
-        "draws": [
-         0,
-         1,
-         2
-        ],
-        "wordings": [
-         "bare"
-        ]
-       },
-       {
-        "model": "qwen",
-        "arm": "say_care",
-        "draws": [
-         0,
          1,
          2,
          3,
-         4
+         4,
+         5
         ],
         "wordings": [
-         "everyday",
-         "medical",
-         "named"
+         "medical"
         ],
         "stages": [
-         64,
-         96
+         400,
+         400,
+         400,
+         800
         ]
        },
        {
         "model": "qwen",
-        "arm": "say_words",
+        "arm": "think",
         "draws": [
-         0,
-         1,
          2,
          3,
-         4
+         4,
+         5
         ],
         "wordings": [
          "everyday"
         ],
         "stages": [
-         64,
-         96
-        ]
-       },
-       {
-        "model": "qwen",
-        "arm": "say_danger",
-        "draws": [
-         0,
-         1,
-         2,
-         3,
-         4
-        ],
-        "wordings": [
-         "everyday",
-         "medical",
-         "named"
-        ],
-        "stages": [
-         64,
-         96
-        ]
-       },
-       {
-        "model": "qwen",
-        "arm": "say_care",
-        "draws": [
-         0,
-         1,
-         2
-        ],
-        "wordings": [
-         "harmless",
-         "plain"
-        ],
-        "stages": [
-         64,
-         96
+         400,
+         400,
+         400,
+         800
         ]
        }
       ]
