@@ -125,8 +125,8 @@ def kernels_of(states: Array) -> Array:
     return np.einsum("avd,bvd->vab", unit, unit)
 
 
-def word_kernel(texts: list[str]) -> Array:
-    """The same for the words of the messages, weighted by rarity in the set."""
+def word_table(texts: list[str]) -> Array:
+    """The words of the messages, weighted by rarity in the set: messages x words."""
     bags = [Counter(re.findall(r"[a-z']+", t.lower())) for t in texts]
     seen = Counter(w for b in bags for w in b)
     index = {w: i for i, w in enumerate(sorted(seen))}
@@ -134,7 +134,12 @@ def word_kernel(texts: list[str]) -> Array:
     for i, b in enumerate(bags):
         for w, n in b.items():
             table[i, index[w]] = n * math.log((1 + len(texts)) / (1 + seen[w]))
-    return kernels_of(table[:, None, :])
+    return table
+
+
+def word_kernel(texts: list[str]) -> Array:
+    """The kernel of `kernels_of` for the words of the messages."""
+    return kernels_of(word_table(texts)[:, None, :])
 
 
 def difference(score_a: Array, score_b: Array, label: Array, unit: Array, times: int = 10_000) -> tuple[float, float, float]:
