@@ -7,7 +7,7 @@ from pathlib import Path
 
 from . import DATA, REQUEST, Row, encode, read
 from . import artifacts, bank, extension, hosted_swaps, ordinary, report_lens, report_screen, public_report
-from . import boundary, review_sets, scope, stopped, study, text_trial, validation
+from . import boundary, profiles, review_sets, scope, stopped, study, text_trial, validation
 from .choose import calibration, layers, with_boundary
 from .clinical import sweep_plan
 from .replies import EXTRA
@@ -80,8 +80,9 @@ def inside(cases: Row, groups: Row, grades: Row, screened: Row) -> tuple[Stage, 
     full, short, figure = report_lens.analyze(cases, winner, not groups["qualifying"])
     series = list(series_rows(full["series"]))
     timing_rows = report_lens.paired_display(full["series"])
+    meaning, paired = profiles.assemble(cases, groups, grades, screened, timing_rows)
     summary = dict(planned_layers=chosen, ranked_layers=layers(calibration()), boundary=None,
-                   comparisons=meta, lenses=dict(series=len(short), tokenizer=full["tokenizer"],
+                   comparisons=meta, reader_codes=meaning, lenses=dict(series=len(short), tokenizer=full["tokenizer"],
                    coincident_reads=full["incidental_checks"], intervals=figure["boundaries"],
                    meaning_order=["intended", "alternative"], roles="raw or questions, phrase or last",
                    first="First of two consecutive displays or leads. Ties have no winner.",
@@ -93,7 +94,7 @@ def inside(cases: Row, groups: Row, grades: Row, screened: Row) -> tuple[Stage, 
                            "on one list and 0.0001 absolute display error per item."),
                    cases={k: dict(terms=v["terms"], lexicon=v["lexicon"], meanings=v["meanings"],
                                   intended_name=v["name"], rule=v["rule"]) for k, v in cases.items()})
-    return (summary, identify("copy_unavailable", rows) + identify("lens", series)
+    return (summary, identify("pair_profile", paired) + identify("copy_unavailable", rows) + identify("lens", series)
             + identify("paired_display", timing_rows)), figure
 
 

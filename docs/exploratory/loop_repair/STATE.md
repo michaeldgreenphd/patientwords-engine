@@ -212,6 +212,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 02:39. Joined the public reply assessments to the original affected baselines and paired harmless baselines. The code requires all 2,597 assignments. Seven of the 31 wording losses use Neuronpedia on all 22 original replies. Added this subset, unique trial counts, unfinished-answer bounds and an explicit null comparison with internal repairs. 163 tests passed, one optional skip. Ruff, actionlint and original push hashes passed.
 - 02:43. Rebuilt all 1,680 trajectories and 280 cross-lens comparisons. Both templates in the 35,853-byte figure data. The 31 wording cases show a first alternative in 2/0/11/6/6 before, on 1/2/3 or after the loop in the question, six unresolved. Four opposite whole-word leads on both prompts, all first on pass 3. None survive the missing-mass check. The widened proxy gives 12 bounded contrasts, all first after. Updated [lookup notes](DATA.md). 164 tests passed and one optional skip. Ruff and actionlint passed.
 - 02:44. Added a [matched comparison on ordinary facts](CALIBRATION.md). At the phrase, finished-block and active-only median shares at the second exit were 31.6% and −0.3% on eight positive gaps. First larger on 8/8 at the phrase, 2/8 at the prompt end. One versus zero actual switches on twelve. Joint exit and bank matched 12/12 first IDs and 8/8 odds here. Separate batches. All 210 settings and six boundary cells verified. 165 tests passed, one optional skip, Ruff and actionlint passed.
+- 02:48. Linked both interpretation readings and action counts to each timing in the [pair table](PAIRS.md). This descriptive summary, after reading the results, uses six identical replies with reader agreement as a minimum for a majority code. Five comparisons, four distinct question pairs, go from seizure to anger codes. The everyday word lead appears on pass two in all five, with opposed prefix leads on pass three. No effect on selection. Checked the joins and majority rule. Parent 07b407118 has no competing edits.
 
 ## Runner accounting
 
@@ -219,4 +220,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Recheck the source audit and rating traceability for the leading cases. First public text window at 03:12:54 UTC or later.
+Recheck workflow safeguards, request timing, evidence and actual budget. First public text window at or after 03:12:54 UTC.
