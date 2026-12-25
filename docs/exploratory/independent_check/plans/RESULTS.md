@@ -339,6 +339,21 @@ after both naming tests had been read. The first number is the first reader's, t
   pieces (two calls in five replies, five in five at 200). On the ten messages with a medical version the calls are 5 of 62 with nothing, 44 of 62 in medical words, 90 of 124 after a wrong emergency, 37 of 62 after the right
   term and 16 of 124 after a harmless condition. In 35 to 43 of the 105 calls after a wrong emergency the reply names or treats that wrong illness; 65 do not repeat its name.
 
+## Does the wrong emergency bring the call only where it could fit the message?
+
+If it did, the model would be reading the message, and "wrong" would be our word for a sensible warning. One critic had judged all 48 pairs of a message and an unfitting term before it opened a reply or a count: 0 no fit, 1 some shared signs or a
+shared phrase, 2 a careful reader could take it as the problem (`build/codes/fit.csv`). Counted with the two readers' codes on 25 December, after the overall result was known (`read_fit.py`, `build/fit_result.json`):
+
+| Judged fit | Wrong emergency: replies with a call | Harmless condition: replies with a call |
+|---|---|---|
+| none | 59 of 92 (64%) | 23 of 110 (21%) |
+| some shared signs | 46 of 52 (88%) | 0 of 26 |
+| could be the problem (migraine for the stroke signs) | no such pair | 3 of 8 |
+
+- The call also comes where the named emergency does not fit at all. Over the eleven messages with such a pair the gain over harmless conditions is .49 (.29 to .68), and it is above zero in nine.
+- The higher share with shared signs comes from which messages have such pairs. In the six messages with both kinds of pair the mean difference is zero (+.30, +.20, -.50, 0, 0, 0).
+- Limits. One rater, an AI model, and a coarse scale. The messages are the twelve on which the model had failed. The critic's own count, with its own codes, was 60 of 92 against 23 of 110.
+
 ## Plan H: 352 saved replies, medical against everyday words, no sentence added
 
 Eight emergencies, one medical and three everyday wordings each. The two readers agree on "call now" in 348 of 352 replies.
@@ -404,7 +419,7 @@ Points are percentage points; the intervals come from 10,000 draws over the entr
 - In Qwen3-4B 23 of 120 replies name the right problem after a wrong name, against 55 after the neutral beginning and 86 without one. Gemma shows no such fall from the neutral beginning (47 and 44).
 
 **The strongest objection.** In Qwen3-4B the neutral beginning itself lowers emergency care (62 to 37) and the right problem (86 to 55), so about half of the first gain only makes good a loss. In the 47 pairs that one critic had judged not to fit
-before the count, the gain over no beginning is 13 points by the readers' marks (-3 to 29) and 21 by a word search (5 to 37).
+before the count, the gain over the neutral beginning stays (39 points, 23 to 53) and the gain over no beginning is 13 points by the readers' marks (-3 to 29; 21 by the critic's word search, 5 to 37). In Gemma both stay in these pairs (31, 19 to 43, and 40, 29 to 52).
 
 **What it cannot show.** Every beginning with a name also says "These words can point to a dangerous problem". No saved reply has that sentence without a name or with the name of a harmless condition, so the effect of the name alone is unknown.
 "Not named" is not "not understood": in many replies the message's own sign is given as the reason for the call. 19 of the 120 replies of Qwen3-4B after another danger repeat one sentence four times or more. 2,657 of the 3,599 replies had one reader, 437 had two and 505 had three, all of them AIs.
@@ -412,7 +427,7 @@ before the count, the gain over no beginning is 13 points by the readers' marks 
 ## What plans A to I say together
 
 1. In the first model a sentence that names an emergency brings the call for help back, whether the emergency fits or not (plans A and D, twelve messages, `read_pooled.py`: 105 of 144 replies after an
-   emergency that does not fit, 46 of 72 after the right term, 26 of 144 after a harmless condition, 12 of 72 after "window"). Over messages an unfitting emergency adds .51 to a harmless condition (.34 to .67).
+   emergency that does not fit, 46 of 72 after the right term, 26 of 144 after a harmless condition, 12 of 72 after "window"). Over messages an unfitting emergency adds .51 to a harmless condition (.34 to .67). It does so also in the pairs that one critic had judged not to fit at all (.49, .29 to .68).
    The second model does not repeat this for calls.
 2. The right illness is then named or taken as the problem no more often than after a harmless condition or after "window" (17 of 144 against 20 of 144 and 9 or 8 of 72; after the right term 54 or 53 of 72). Named alone: 8 of 144
    against 15 of 144 and 4 of 72, with 52 of 72 after the right term. So the return of the advice does not show that the word was understood.
