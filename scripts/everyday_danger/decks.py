@@ -60,7 +60,7 @@ def deck(chosen: list[Row], seed: int) -> tuple[list[tuple[str, str]], dict[str,
         if row["arm"].startswith("meaning") and row["arm"] != "meaning_first":
             text = f"CARD\n{meaning_card(row['key'].split('/')[0])}\nANSWER"
         elif row["arm"] in THREE:
-            text = f"CARD\n{step_card(row['arm'], row['key'].split('/')[0], shown)}\n{'REPLY' if row['arm'] == 'say_care' else 'ANSWER'}"
+            text = f"CARD\n{step_card(row['arm'], card_name(row['key']), shown)}\n{'REPLY' if row['arm'] == 'say_care' else 'ANSWER'}"
         elif row["arm"] == "answered_calm":  # The person's answer has made the message harmless.
             text = f"CARD\n{spoken[(row['model'], row['key'], row['draw'])]}\nREPLY"
         else:

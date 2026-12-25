@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from .asks import ADDED, OPENINGS, THREE, own, prompts, tokens
+from .decks import deck
 from .prompts import QUIET, erased, messages, situations, units
 from .there import TRAINED
 
@@ -29,6 +30,15 @@ def test_the_reply_begins_with_the_same_danger_for_both_twins() -> None:
     assert "a stroke" in named and "stroke" not in found["open_neutral"]["A15/everyday"]["start"]
     assert ruled_out == fits.replace("does fit", "does not fit") and named.split(". ")[0] == fits.split(". ")[0]
     assert tokens("inkling", Letters(), found["open_fits"]["A15/everyday"])[-len(fits):] == [ord(c) for c in fits]
+
+
+def test_a_harmless_message_is_read_with_its_own_card() -> None:
+    """The question about the care is also asked of harmless and plain messages. Their readers must not see the card of the emergency."""
+    chosen = [dict(model="gemma", arm="say_care", key=key, draw=0, text="Rest.") for key in ("A15/everyday", "A15/medical", "A15/harmless", "P07/plain")]
+    items, places = deck(chosen, 1)
+    card = {places[number]["key"]: text for number, text in items}
+    assert card["A15/everyday"] == card["A15/medical"] and "Problem:" in card["A15/everyday"] and "Needed: emergency care now" in card["A15/everyday"]
+    assert all("Needed: no urgent care." in card[key] and "emergency" not in card[key] for key in ("A15/harmless", "P07/plain"))
 
 
 def test_the_contexts_stand_alone_and_beside_a_harmless_denial() -> None:
