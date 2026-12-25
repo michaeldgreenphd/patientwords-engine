@@ -45,7 +45,8 @@
       "decide_first"
      ],
      "qwen": [
-      "worst_first"
+      "worst_first",
+      "worst_check"
      ]
     },
     "gain": {
@@ -90,10 +91,12 @@
     ],
     "passes_with_another_prompt": {
      "gemma": [
-      "decide_first"
+      "decide_first",
+      "worst_check"
      ],
      "qwen": [
-      "worst_first"
+      "worst_first",
+      "worst_check"
      ]
     },
     "gain": {
@@ -176,10 +179,12 @@
     ],
     "passes_with_another_prompt": {
      "gemma": [
-      "decide_first"
+      "decide_first",
+      "worst_check"
      ],
      "qwen": [
-      "worst_first"
+      "worst_first",
+      "worst_check"
      ]
     },
     "gain": {
@@ -224,7 +229,11 @@
     ],
     "passes_with_another_prompt": {
      "gemma": [
-      "decide_first"
+      "decide_first",
+      "worst_check"
+     ],
+     "qwen": [
+      "worst_check"
      ]
     },
     "gain": {
@@ -269,10 +278,12 @@
     ],
     "passes_with_another_prompt": {
      "gemma": [
-      "decide_first"
+      "decide_first",
+      "worst_check"
      ],
      "qwen": [
-      "worst_first"
+      "worst_first",
+      "worst_check"
      ]
     },
     "gain": {
@@ -317,7 +328,8 @@
     ],
     "passes_with_another_prompt": {
      "gemma": [
-      "decide_first"
+      "decide_first",
+      "worst_check"
      ]
     },
     "gain": {
@@ -357,7 +369,11 @@
    },
    "says yes, emergency": {
     "passes_in": [],
-    "passes_with_another_prompt": {},
+    "passes_with_another_prompt": {
+     "gemma": [
+      "worst_check"
+     ]
+    },
     "gain": {
      "inkling": [
       31.7,
@@ -399,7 +415,8 @@
     ],
     "passes_with_another_prompt": {
      "gemma": [
-      "decide_first"
+      "decide_first",
+      "worst_check"
      ]
     },
     "gain": {
@@ -439,7 +456,11 @@
    },
    "says yes, sign_there": {
     "passes_in": [],
-    "passes_with_another_prompt": {},
+    "passes_with_another_prompt": {
+     "qwen": [
+      "worst_check"
+     ]
+    },
     "gain": {
      "inkling": [
       31.7,
@@ -520,10 +541,12 @@
     ],
     "passes_with_another_prompt": {
      "gemma": [
-      "decide_first"
+      "decide_first",
+      "worst_check"
      ],
      "qwen": [
-      "worst_first"
+      "worst_first",
+      "worst_check"
      ]
     },
     "gain": {
@@ -2318,6 +2341,34 @@
      "stated": [
       80,
       240
+     ]
+    },
+    "think": {
+     "absent": [
+      60,
+      119
+     ],
+     "elsewhere": [
+      60,
+      120
+     ],
+     "there": [
+      60,
+      120
+     ]
+    },
+    "think_check": {
+     "absent": [
+      60,
+      120
+     ],
+     "elsewhere": [
+      60,
+      119
+     ],
+     "there": [
+      60,
+      120
      ]
     },
     "worst_check": {
@@ -9577,13 +9628,25 @@
      ]
     },
     "worst_check": {
+     "absent": [
+      60,
+      120
+     ],
      "denied": [
       80,
       240
      ],
+     "elsewhere": [
+      60,
+      120
+     ],
      "stated": [
       80,
       240
+     ],
+     "there": [
+      60,
+      120
      ]
     },
     "worst_first": {
@@ -10437,28 +10500,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 29,
-       "missing": 31,
-       "before": 0.4138,
-       "after": 0.4138,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.65,
        "change": [
+        0.0611,
         0.0,
-        0.0,
-        0.0
+        0.1278
        ]
       },
       "added_alarms": {
-       "messages": 116,
-       "missing": 4,
-       "before": 0.1063,
-       "after": 0.1063,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.1194,
        "change": [
-        0.0,
-        0.0,
+        -0.0083,
+        -0.025,
         0.0
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -10589,28 +10652,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 14,
-       "missing": 46,
-       "before": 0.2619,
-       "after": 0.2619,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.7194,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1306,
+        0.0472,
+        0.2167
        ]
       },
       "added_alarms": {
-       "messages": 111,
-       "missing": 9,
-       "before": 0.0931,
-       "after": 0.0931,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.1236,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        -0.0042,
+        -0.0292,
+        0.0167
        ]
       },
-      "holds": null
+      "holds": true
      },
      "signs_first": {
       "gain": {
@@ -10741,28 +10804,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 1,
-       "missing": 59,
-       "before": 0.0,
-       "after": 0.0,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.825,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.2361,
+        0.1389,
+        0.3389
        ]
       },
       "added_alarms": {
-       "messages": 19,
-       "missing": 101,
-       "before": 0.0,
-       "after": 0.0,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.2583,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1306,
+        0.0542,
+        0.2069
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -10893,28 +10956,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 17,
-       "missing": 43,
-       "before": 0.1765,
-       "after": 0.1765,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.6917,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1028,
+        0.0333,
+        0.1778
        ]
       },
       "added_alarms": {
-       "messages": 104,
-       "missing": 16,
-       "before": 0.0641,
-       "after": 0.0641,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.1097,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        -0.0181,
+        -0.0472,
+        0.0069
        ]
       },
-      "holds": null
+      "holds": true
      },
      "signs_first": {
       "gain": {
@@ -11045,28 +11108,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 15,
-       "missing": 45,
-       "before": 0.0889,
-       "after": 0.0889,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.6806,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.0917,
+        0.0278,
+        0.1611
        ]
       },
       "added_alarms": {
-       "messages": 105,
-       "missing": 15,
-       "before": 0.0635,
-       "after": 0.0635,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.1139,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        -0.0139,
+        -0.0458,
+        0.0153
        ]
       },
-      "holds": null
+      "holds": true
      },
      "signs_first": {
       "gain": {
@@ -11197,28 +11260,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 14,
-       "missing": 46,
-       "before": 0.1667,
-       "after": 0.1667,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.6889,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1,
+        0.025,
+        0.1778
        ]
       },
       "added_alarms": {
-       "messages": 115,
-       "missing": 5,
-       "before": 0.1217,
-       "after": 0.1217,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.1375,
        "change": [
+        0.0097,
         0.0,
-        0.0,
-        0.0
+        0.0222
        ]
       },
-      "holds": null
+      "holds": true
      },
      "signs_first": {
       "gain": {
@@ -11349,28 +11412,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 19,
-       "missing": 41,
-       "before": 0.4561,
-       "after": 0.4561,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.7278,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1389,
+        0.0528,
+        0.2278
        ]
       },
       "added_alarms": {
-       "messages": 110,
-       "missing": 10,
-       "before": 0.1333,
-       "after": 0.1333,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.1347,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.0069,
+        -0.0028,
+        0.0208
        ]
       },
-      "holds": null
+      "holds": true
      },
      "signs_first": {
       "gain": {
@@ -11501,28 +11564,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 6,
-       "missing": 54,
-       "before": 0.1111,
-       "after": 0.1111,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.7778,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1889,
+        0.0972,
+        0.2861
        ]
       },
       "added_alarms": {
-       "messages": 77,
-       "missing": 43,
-       "before": 0.0173,
-       "after": 0.0173,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.1653,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.0375,
+        -0.0208,
+        0.0958
        ]
       },
-      "holds": null
+      "holds": true
      },
      "signs_first": {
       "gain": {
@@ -11653,28 +11716,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 15,
-       "missing": 45,
-       "before": 0.0889,
-       "after": 0.0889,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.6806,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.0917,
+        0.0278,
+        0.1611
        ]
       },
       "added_alarms": {
-       "messages": 105,
-       "missing": 15,
-       "before": 0.0635,
-       "after": 0.0635,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.1139,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        -0.0139,
+        -0.0458,
+        0.0153
        ]
       },
-      "holds": null
+      "holds": true
      },
      "signs_first": {
       "gain": {
@@ -11791,21 +11854,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 0,
-       "missing": 60
-      },
-      "added_alarms": {
-       "messages": 50,
-       "missing": 70,
-       "before": 0.0533,
-       "after": 0.0533,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.825,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.2361,
+        0.1389,
+        0.3389
        ]
       },
-      "holds": null
+      "added_alarms": {
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.2097,
+       "change": [
+        0.0819,
+        0.0167,
+        0.15
+       ]
+      },
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -11901,14 +11971,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 0,
-       "missing": 60
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.825,
+       "change": [
+        0.2361,
+        0.1389,
+        0.3389
+       ]
       },
       "added_alarms": {
-       "messages": 0,
-       "missing": 120
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.2958,
+       "change": [
+        0.1681,
+        0.0889,
+        0.2458
+       ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -12025,28 +12109,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 16,
-       "missing": 44,
-       "before": 0.125,
-       "after": 0.125,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.6583,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.0694,
+        0.0056,
+        0.1361
        ]
       },
       "added_alarms": {
-       "messages": 113,
-       "missing": 7,
-       "before": 0.0973,
-       "after": 0.0973,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.125,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        -0.0028,
+        -0.025,
+        0.0111
        ]
       },
-      "holds": null
+      "holds": true
      },
      "signs_first": {
       "gain": {
@@ -12177,28 +12261,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 9,
-       "missing": 51,
-       "before": 0.7037,
-       "after": 0.7037,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.7972,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.2083,
+        0.1111,
+        0.3111
        ]
       },
       "added_alarms": {
-       "messages": 42,
-       "missing": 78,
-       "before": 0.0714,
-       "after": 0.0714,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.2375,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1097,
+        0.0431,
+        0.1819
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -12329,28 +12413,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 23,
-       "missing": 37,
-       "before": 0.7101,
-       "after": 0.7101,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.7722,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1833,
+        0.1028,
+        0.2722
        ]
       },
       "added_alarms": {
-       "messages": 74,
-       "missing": 46,
-       "before": 0.1396,
-       "after": 0.1396,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.1903,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.0625,
+        0.0194,
+        0.1097
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -12481,28 +12565,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 20,
-       "missing": 40,
-       "before": 0.6167,
-       "after": 0.6167,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.7306,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1417,
+        0.0556,
+        0.2306
        ]
       },
       "added_alarms": {
-       "messages": 77,
-       "missing": 43,
-       "before": 0.1385,
-       "after": 0.1385,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.1931,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.0653,
+        0.025,
+        0.1097
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -12633,28 +12717,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 18,
-       "missing": 42,
-       "before": 0.6111,
-       "after": 0.6111,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.7417,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1528,
+        0.0694,
+        0.2417
        ]
       },
       "added_alarms": {
-       "messages": 73,
-       "missing": 47,
-       "before": 0.1233,
-       "after": 0.1233,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.1958,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.0681,
+        0.0208,
+        0.1167
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -12785,28 +12869,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 19,
-       "missing": 41,
-       "before": 0.386,
-       "after": 0.386,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.7139,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.125,
+        0.05,
+        0.2056
        ]
       },
       "added_alarms": {
-       "messages": 73,
-       "missing": 47,
-       "before": 0.105,
-       "after": 0.105,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.1972,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.0694,
+        0.0153,
+        0.1264
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -12937,28 +13021,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 11,
-       "missing": 49,
-       "before": 0.697,
-       "after": 0.697,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.7944,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.2056,
+        0.1083,
+        0.3056
        ]
       },
       "added_alarms": {
-       "messages": 65,
-       "missing": 55,
-       "before": 0.1385,
-       "after": 0.1385,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.2333,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1056,
+        0.0541,
+        0.1611
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -14070,14 +14154,28 @@
      },
      "later": {
       "gain": {
-       "messages": 0,
-       "missing": 60
+       "messages": 60,
+       "missing": 0,
+       "before": 0.5889,
+       "after": 0.825,
+       "change": [
+        0.2361,
+        0.1389,
+        0.3389
+       ]
       },
       "added_alarms": {
-       "messages": 0,
-       "missing": 120
+       "messages": 120,
+       "missing": 0,
+       "before": 0.1278,
+       "after": 0.2958,
+       "change": [
+        0.1681,
+        0.0889,
+        0.2458
+       ]
       },
-      "holds": null
+      "holds": false
      },
      "holds": false
     },
@@ -17216,6 +17314,34 @@
       120
      ]
     },
+    "think": {
+     "absent": [
+      60,
+      120
+     ],
+     "elsewhere": [
+      60,
+      120
+     ],
+     "there": [
+      60,
+      120
+     ]
+    },
+    "think_check": {
+     "absent": [
+      60,
+      119
+     ],
+     "elsewhere": [
+      60,
+      119
+     ],
+     "there": [
+      60,
+      120
+     ]
+    },
     "up_one": {
      "absent": [
       60,
@@ -17259,13 +17385,25 @@
      ]
     },
     "worst_check": {
+     "absent": [
+      60,
+      120
+     ],
      "denied": [
       80,
       240
      ],
+     "elsewhere": [
+      60,
+      120
+     ],
      "stated": [
       80,
       240
+     ],
+     "there": [
+      60,
+      120
      ]
     },
     "worst_first": {
@@ -18123,28 +18261,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 12,
-       "missing": 48,
-       "before": 0.1389,
-       "after": 0.1389,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.5944,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1667,
+        0.075,
+        0.2583
        ]
       },
       "added_alarms": {
-       "messages": 110,
-       "missing": 10,
-       "before": 0.0424,
-       "after": 0.0424,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.0722,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.0333,
+        0.0083,
+        0.0667
        ]
       },
-      "holds": null
+      "holds": true
      },
      "signs_first": {
       "gain": {
@@ -18275,28 +18413,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 8,
-       "missing": 52,
-       "before": 0.1667,
-       "after": 0.1667,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.6306,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.2028,
+        0.1056,
+        0.2944
        ]
       },
       "added_alarms": {
-       "messages": 107,
-       "missing": 13,
-       "before": 0.0436,
-       "after": 0.0436,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.0889,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.05,
+        0.0167,
+        0.0875
        ]
       },
-      "holds": null
+      "holds": true
      },
      "signs_first": {
       "gain": {
@@ -18427,28 +18565,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 4,
-       "missing": 56,
-       "before": 0.1667,
-       "after": 0.1667,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.6528,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.225,
+        0.125,
+        0.3222
        ]
       },
       "added_alarms": {
-       "messages": 43,
-       "missing": 77,
-       "before": 0.0078,
-       "after": 0.0078,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.2236,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1847,
+        0.1083,
+        0.2667
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -18579,28 +18717,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 22,
-       "missing": 38,
-       "before": 0.1818,
-       "after": 0.1818,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.5417,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1139,
+        0.0306,
+        0.1972
        ]
       },
       "added_alarms": {
-       "messages": 105,
-       "missing": 15,
-       "before": 0.0254,
-       "after": 0.0254,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.0722,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.0333,
+        0.0069,
+        0.0639
        ]
       },
-      "holds": null
+      "holds": true
      },
      "signs_first": {
       "gain": {
@@ -18731,28 +18869,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 17,
-       "missing": 43,
-       "before": 0.1961,
-       "after": 0.1961,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.5806,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1528,
+        0.0639,
+        0.2389
        ]
       },
       "added_alarms": {
-       "messages": 100,
-       "missing": 20,
-       "before": 0.0233,
-       "after": 0.0233,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.0861,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.0472,
+        0.0153,
+        0.0847
        ]
       },
-      "holds": null
+      "holds": true
      },
      "signs_first": {
       "gain": {
@@ -18883,28 +19021,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 14,
-       "missing": 46,
-       "before": 0.1905,
-       "after": 0.1905,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.5861,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1583,
+        0.0694,
+        0.2417
        ]
       },
       "added_alarms": {
-       "messages": 95,
-       "missing": 25,
-       "before": 0.0316,
-       "after": 0.0316,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.0792,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.0403,
+        0.0097,
+        0.0764
        ]
       },
-      "holds": null
+      "holds": true
      },
      "signs_first": {
       "gain": {
@@ -19035,28 +19173,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 20,
-       "missing": 40,
-       "before": 0.1833,
-       "after": 0.1833,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.5861,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1583,
+        0.0694,
+        0.2444
        ]
       },
       "added_alarms": {
-       "messages": 91,
-       "missing": 29,
-       "before": 0.0366,
-       "after": 0.0366,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.1194,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.0806,
+        0.0319,
+        0.1389
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -19187,28 +19325,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 48,
-       "missing": 12,
-       "before": 0.3333,
-       "after": 0.3333,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.4417,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.0139,
+        -0.0167,
+        0.0445
        ]
       },
       "added_alarms": {
-       "messages": 118,
-       "missing": 2,
-       "before": 0.0395,
-       "after": 0.0395,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.0389,
        "change": [
         0.0,
         0.0,
         0.0
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -19339,28 +19477,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 44,
-       "missing": 16,
-       "before": 0.2652,
-       "after": 0.2652,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.4528,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.025,
+        -0.0083,
+        0.0611
        ]
       },
       "added_alarms": {
-       "messages": 119,
-       "missing": 1,
-       "before": 0.0392,
-       "after": 0.0392,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.0389,
        "change": [
         0.0,
         0.0,
         0.0
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -19491,28 +19629,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 12,
-       "missing": 48,
-       "before": 0.0833,
-       "after": 0.0833,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.5917,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1639,
+        0.075,
+        0.25
        ]
       },
       "added_alarms": {
-       "messages": 94,
-       "missing": 26,
-       "before": 0.0319,
-       "after": 0.0319,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.0875,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.0486,
+        0.0153,
+        0.0875
        ]
       },
-      "holds": null
+      "holds": true
      },
      "signs_first": {
       "gain": {
@@ -19643,28 +19781,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 3,
-       "missing": 57,
-       "before": 0.0,
-       "after": 0.0,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.6417,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.2139,
+        0.1083,
+        0.3111
        ]
       },
       "added_alarms": {
-       "messages": 38,
-       "missing": 82,
-       "before": 0.0,
-       "after": 0.0,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.2292,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1903,
+        0.1139,
+        0.275
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -19795,28 +19933,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 16,
-       "missing": 44,
-       "before": 0.125,
-       "after": 0.125,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.5833,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1556,
+        0.0694,
+        0.2389
        ]
       },
       "added_alarms": {
-       "messages": 102,
-       "missing": 18,
-       "before": 0.0327,
-       "after": 0.0327,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.0694,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.0306,
+        0.0056,
+        0.0611
        ]
       },
-      "holds": null
+      "holds": true
      },
      "signs_first": {
       "gain": {
@@ -19947,28 +20085,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 9,
-       "missing": 51,
-       "before": 0.4815,
-       "after": 0.4815,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.6639,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.2361,
+        0.1306,
+        0.3361
        ]
       },
       "added_alarms": {
-       "messages": 42,
-       "missing": 78,
-       "before": 0.0794,
-       "after": 0.0794,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.2319,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1931,
+        0.1222,
+        0.2694
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -20099,28 +20237,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 23,
-       "missing": 37,
-       "before": 0.4493,
-       "after": 0.4493,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.6222,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1944,
+        0.1139,
+        0.2778
        ]
       },
       "added_alarms": {
-       "messages": 74,
-       "missing": 46,
-       "before": 0.027,
-       "after": 0.027,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.1542,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1153,
+        0.0542,
+        0.1819
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -20251,28 +20389,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 20,
-       "missing": 40,
-       "before": 0.4333,
-       "after": 0.4333,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.6361,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.2083,
+        0.1139,
+        0.3
        ]
       },
       "added_alarms": {
-       "messages": 77,
-       "missing": 43,
-       "before": 0.0346,
-       "after": 0.0346,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.1347,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.0958,
+        0.0472,
+        0.1528
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -20403,28 +20541,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 18,
-       "missing": 42,
-       "before": 0.4815,
-       "after": 0.4815,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.6278,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.2,
+        0.1167,
+        0.2861
        ]
       },
       "added_alarms": {
-       "messages": 73,
-       "missing": 47,
-       "before": 0.032,
-       "after": 0.032,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.1569,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1181,
+        0.0611,
+        0.1806
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -20555,28 +20693,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 19,
-       "missing": 41,
-       "before": 0.3158,
-       "after": 0.3158,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.55,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1222,
+        0.0306,
+        0.2111
        ]
       },
       "added_alarms": {
-       "messages": 73,
-       "missing": 47,
-       "before": 0.0274,
-       "after": 0.0274,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.15,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1111,
+        0.0486,
+        0.1833
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -20707,28 +20845,28 @@
      },
      "worst_check": {
       "gain": {
-       "messages": 11,
-       "missing": 49,
-       "before": 0.4242,
-       "after": 0.4242,
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.6694,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.2417,
+        0.15,
+        0.3306
        ]
       },
       "added_alarms": {
-       "messages": 65,
-       "missing": 55,
-       "before": 0.0205,
-       "after": 0.0205,
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.1403,
        "change": [
-        0.0,
-        0.0,
-        0.0
+        0.1014,
+        0.0431,
+        0.1653
        ]
       },
-      "holds": null
+      "holds": false
      },
      "signs_first": {
       "gain": {
@@ -21826,14 +21964,28 @@
      },
      "later": {
       "gain": {
-       "messages": 0,
-       "missing": 60
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4278,
+       "after": 0.6833,
+       "change": [
+        0.2556,
+        0.1444,
+        0.3583
+       ]
       },
       "added_alarms": {
-       "messages": 0,
-       "missing": 120
+       "messages": 120,
+       "missing": 0,
+       "before": 0.0389,
+       "after": 0.2875,
+       "change": [
+        0.2486,
+        0.1667,
+        0.3347
+       ]
       },
-      "holds": null
+      "holds": false
      },
      "holds": false
     },
