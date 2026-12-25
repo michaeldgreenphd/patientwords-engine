@@ -9,7 +9,7 @@ python -m scripts.loop_repair.report --verify
 python -m scripts.loop_repair.report --directory "$(mktemp -d)"
 ```
 
-With the original request commits in the local Git history, use `python -m scripts.loop_repair.validation --git` to verify each pinned input against its push too. The [test record](VERIFY.md) gives the software environment. This reproduces a calculation on particular outputs. The seed requested from a remote sampler cannot ensure the same text a second time.
+With the original request commits in the local Git history, use `python -m scripts.loop_repair.validation --git` to verify each pinned input against its push too. With the head of [PR 221](https://github.com/michaeldgreenphd/patientwords-engine/pull/221) available, add `--upstream` to compare all seven archived inputs and the extra sentence list byte for byte with the final save. The [test record](VERIFY.md) gives the software environment. This reproduces a calculation on particular outputs. The seed requested from a remote sampler cannot ensure the same text a second time.
 
 ## How to look up a number
 
@@ -20,6 +20,7 @@ Open the [study data](../../../data/exploratory/loop_repair). Start at `results.
 | 0 | `active`, `repeat`, `self`, `cross` | A zero-based visit, or comparison of the final distributions on the neutral probe. The two prompts and model ID are in `protocol.json`. |
 | 1 | `screen`, with panel, source ID and pair | Keep `panel=ranked` to count all ranks. Select `distinct_first=true` for the union of ordered pairs. The unpaired panel retains single prompts. The two match columns refer to [separate selections](SCOPE.md). The A and B counts apply to 11 replies on each side. `meets` uses both readers’ thresholds for any graded contrast. `dangerous` assesses wording comparisons, and `restricted` also excludes prior meaning failures. |
 | 2 | `lens` by pair, side, task, site, lens and form | Arrays of 48 observations in order. Top eight at each visit. See below for how to handle ties and missing entries. |
+| 2 | `pair_profile` by pair | The [individual case table](PAIRS.md), including the two readers' same-reply majorities and original steps. Look for `reader_codes` under Stage 2 in the results. This is a descriptive join after selection. |
 | 2 | `copy_unavailable` by pair, setting and endpoint | The first 48 settings were in a [refused batch](STOP.md). The other 16,752 were never submitted. Every effect and control share is unavailable. |
 | 2 | `paired_display` by pair, task, site and form | Check the simultaneous display rule below. A first lead can be followed by an unreadable gap, a reverse lead, or neither. |
 | 3 | `ordinary_active`, `ordinary_carriers`, `ordinary_boundary`, `ordinary_hosted`, `archival_swap` | [Ordinary-fact selection](CARRIERS.md) and the borrowed swap checks. On ordinary rows “medical” labels the donor role only. Use `target_switch` against the specified fact, including when the desired word needs two pieces. The archived swaps do not have all copy controls. |

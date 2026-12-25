@@ -33,7 +33,7 @@ def archive() -> Row:
     if labels != read(scope.PATH) or scope.redo(source, labels) != read(EXTRA):
         raise ValueError("Different restricted selection")
     protocol = read(DATA / "protocol.json")
-    return dict(base="e7c8ea90c441a89c3c1890a60091d67897ce4fad", jobs=jobs,
+    return dict(base="e7c8ea90c441a89c3c1890a60091d67897ce4fad", jobs=jobs, reuse=validation.upstream(),
                 random_seed=protocol["seed"], seeds_by_draw=list(range(1, 11)),
                 sampling="NDIF draw seeds requested only. Hosted seeds unavailable. No deterministic sampling claim.",
                 grading=review_sets.validate(review_sets.available()),

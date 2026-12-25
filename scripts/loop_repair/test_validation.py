@@ -33,3 +33,15 @@ def test_failed_job_partial_results_still_count() -> None:
         coverage(r, dict(partial, rows=dict(c=[])), w, set())
     assert coverage(r, dict(partial, rows=dict(b=[])), dict(w, keys=["b"]), seen) == 1
     assert seen == {"a", "b"}
+
+
+def test_final_upstream_files_have_verified_provenance(monkeypatch) -> None:
+    from . import reserve, validation
+
+    observed = validation.upstream()
+    assert len(observed["files"]) == 7
+    assert observed["files"]["replies"]["records"] == 297
+    assert "design_sha256" in observed["files"]["fit"]
+    monkeypatch.setattr(reserve, "from_git", lambda sha, path: b"different")
+    with pytest.raises(ValueError, match="Newer hosted"):
+        validation.upstream(True)

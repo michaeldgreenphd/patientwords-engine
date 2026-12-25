@@ -14,6 +14,28 @@ from .np_read import verify_returned
 from .request import BUDGET, CHECK, PR_RESERVE
 from .work import runs
 
+UPSTREAM = "f86472f456f10b9dc8899294a435978d9f278c30"
+
+
+def upstream(check_git: bool = False) -> Row:
+    """Keep the first valid extraction commits. Optionally verify against the final merged record."""
+    from .bank import unpack
+    from .landed import HOSTED
+    from .reserve import from_git
+
+    rows = {}
+    for name in ("core", "next", "controls", "facts", "swaps", "replies", "fit"):
+        data = unpack(HOSTED / (name + ".json.gz"))
+        path = f"raw/{name}.jsonl.gz"
+        rows[name] = dict(sha=data["sha"], archive_sha256=data["archive_sha256"], records=len(data["rows"]))
+        if check_git and hash_bytes(from_git(UPSTREAM, path)) != data["archive_sha256"]:
+            raise ValueError("Newer hosted data differ from saved inputs")
+        if name == "fit":
+            rows[name]["design_sha256"] = data["design_sha256"]
+            if check_git and hash_bytes(from_git(UPSTREAM, "fit_sentences.json")) != data["design_sha256"]:
+                raise ValueError("Hosted context design changed")
+    return dict(head=UPSTREAM, files=rows, verify="python -m scripts.loop_repair.validation --upstream")
+
 
 def minutes(receipt: Row) -> int:
     total = 0
@@ -123,5 +145,9 @@ def ledger(check_git: bool = False) -> Row:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--git", action="store_true", help="Also require the original pushed commits locally")
-    summary = ledger(parser.parse_args().git)
+    parser.add_argument("--upstream", action="store_true", help="Also check original source bytes at PR 221 head")
+    options = parser.parse_args()
+    if options.upstream:
+        print(upstream(True))
+    summary = ledger(options.git)
     print({k: v for k, v in summary.items() if k != "runs"})
