@@ -265,11 +265,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 18:31. [Public comparison 51826974995](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51826974995) 210 replies on 210 attempts, including 61 high effort. 5 blank, 6 at cutoff without end marker. 2597/2597 collected. 205 new visible texts for round 23.
 - 18:32. Blind round 23 verified both shuffles of 205 distinct replies. Cumulative agreement on 9081 different replies was 8935 for immediate referral, 8827 for first action and 8618 for meaning. All 2,597 planned public assignments completed on their first attempts. 2,560 visible, including 10 cut short. All 37 blanks and all 10 partial texts with thinking on. 40 run receipts agree with GitHub and their pushes. Rebuilt the 35 pass profiles.
 - 18:32. park the workflow. No model or credential step. The guard is the only permitted job.
+- 18:33. [Parked 51829853252](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51829853252) Only check ran, charged one minute. Both service jobs skipped and no artifact. 41 runs verified, all single attempts. All 9,081 distinct visible texts have two ratings. Initial public comparisons gave 25, two and eight recoveries for name, meaning first and thinking on 31 wording pairs. Four added immediate referrals on 297 harmless uses, all with naming in one group of 20.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending park-final reserves 7 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+1262 charged, including 153 in 13 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Before any conclusion obtain two fresh skeptical arguments. Run the offline challenges and then look for closer work. Verify and write the stage files, answer and handoff. No further request-file changes.
