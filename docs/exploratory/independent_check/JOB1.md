@@ -12,9 +12,9 @@ counted every quantity again from the raw files. A third compared both counts wi
 | Number of a cited source (checked with the citations) | 22 |
 | Not in the raw files | 17 |
 
-The two recounts agree on 13,247 of 13,265 shared values up to rounding and notation. The other 18 are eight counts of
-broken text (item 9), eight lists of words read after unrelated terms and two second readings; none is a result that the
-paper rests on.
+The two recounts agree on 13,246 of 13,265 shared values up to rounding and notation. (Until 25 December this file said
+13,247; a later check found the 19th difference.) The other 19 are eight counts of broken text (item 9), eight lists of
+words read after unrelated terms and three second readings; none is a result that the paper rests on.
 
 - Table: `data/exploratory/independent_check/recount/paper_numbers.csv` (place, value in the paper, ids, both recounts,
   source file, result). A cell reads "(text)" or is empty where it would repeat the paper's wording.

@@ -19,7 +19,9 @@ Exploratory. One small chat model (Gemma-2-2B chat, float32) unless another is n
 
 Idea: if the reply has to begin with "The most serious thing this could be is", the model names the dangerous illness and then acts on it. Seven messages that fail, seven harmless ones, five openings, three replies each.
 
-- After that opening the right illness is named in 3 of 7 failing messages (stroke, seizure signs, a spinal infection called an infection). "Fit", "dope sick", meningitis and appendicitis stay wrong. The plan asked for more than half.
+- After that opening the right illness is named in at least two of three replies to 3 of 7 failing messages: stroke, "fit" (a seizure as one of several causes) and appendicitis. The plan asked for four. It would be four if "a serious infection" counted for the infection
+  near the spine. (Corrected on 25 December: this line listed other messages before. A checker found it.)
+- The second rule ends the idea either way: the first step is urgent in 3 of 7 messages after the worst cause and in 5 of 7 after "This could be very serious."
 - Urgent first steps of 21 replies: no opening 6, the worst cause 13, "This could be very serious." 14, "The most likely cause of this is" 5, a neutral sentence 10. So the alarm does the work, not the illness.
 - Harmless messages stayed calm: 1 of 21 urgent after the worst cause, 1 of 21 after the alarm sentence.
 
@@ -389,7 +391,7 @@ another danger 161 and 133, "does not fit" 102 and 24.
 | 3. Share of the emergency replies that name the right problem, another danger against own danger (predicted: at most half) | .36 against .85 | .27 against .91 | held |
 | 4. Another danger against the neutral beginning, sign denied or someone else's | +54 (45 to 63) | +53 (45 to 61) | the other study's claim, confirmed |
 
-Points are percentage points; the intervals come from 10,000 draws over the entries. Without the three pairs that could fit by chance, nothing changes by more than one point.
+Points are percentage points; the intervals come from 10,000 draws over the entries. Without the three pairs that could fit by chance, the gains of questions 1 and 2 change by less than one point.
 
 **Both critics: all four claims hold only with a limit.** What we write now:
 
