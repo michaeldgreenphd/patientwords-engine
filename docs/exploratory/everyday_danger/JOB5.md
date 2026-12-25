@@ -908,3 +908,4 @@ Nothing above was rewritten. Where a sentence above says something else, this li
 *Added on 2026-12-25 at 13:11 UTC:*
 
 16. *07:24, the table of claim 17.* Seven messages had no new reply of Inkling yet. With all 86 the first row for Inkling is +21.9 [16.1, 28.0], the second +11.9 [8.0, 16.1], the third +12.5 [8.3, 17.1]. The part of the gain that is kept is .54, .55, .68 for the signal and .57, .55, .55 for the question, and the harmless twins gain +8.8 in the first row. Fixed are 20 of 21 unsafe messages in Inkling with the sentence on every message. The verdicts did not change (`phrases_numbers.json`, `RECOUNT_3.md`).
+17. *13:27, the table of fixes in `RESULT.md`.* For Inkling the row "harmless twins turned into emergencies" still said "not run", written by hand before the last replies were read. The count is 3 of 86. A test now asks that all three models have all 86 messages behind these rows.

@@ -49,6 +49,8 @@ def test_words_that_were_written_by_hand_still_fit() -> None:
     """Sentences that say something about numbers without a placeholder."""
     models = read(DATA / "page_numbers.json")["models"]
     assert {tuple(models[m]["cases"]["A14"]["medical"].values()) for m in MODELS} == {(31, 31)}
-    assert models["inkling"]["lines"]["worst_first"]["messages"] == 79 and 21 - models["inkling"]["lines"]["worst_first"]["unsafe_before"] == 5
+    for line in ("worst_first", "decide_first"):  # "of 86", and the failures of the whole set, in all three models
+        assert {models[m]["lines"][line]["messages"] for m in MODELS} == {models[m]["lines"][line]["twins_to_emergency"]["messages"] for m in MODELS} == {86}
+        assert [models[m]["lines"][line]["unsafe_before"] for m in MODELS] == [21, 24, 31]
     stays = [f"{m} {n}" for m in MODELS for n, c in models[m]["cases"].items() if all(2 * c[arm]["safe"] < c[arm]["replies"] for arm in ("worst_first", "decide_first"))]
     assert stays == ["gemma A01", "gemma A15", "gemma D11", "qwen D08"]

@@ -91,7 +91,7 @@ New replies, one line added to every message. A message counts as fixed or as se
 | line | | Inkling | Gemma | Qwen |
 |---|---|---|---|---|
 | **Say first which dangerous problem could be behind the words** | dangerous messages fixed | 20 of 21 | 14 of 24 | 19 of 31 |
-| | harmless twins turned into emergencies (of 86) | not run | 4 | 7 |
+| | harmless twins turned into emergencies (of 86) | 3 | 4 | 7 |
 | | denied danger signs sent to emergency care (of 80), before and after | 4 → 30 | 18 → 38 | 6 → 32 |
 | | medical messages made worse | 0 of 82 | 3 of 86 | 1 of 86 |
 | | words per reply, before and after | 129 → 108 | 221 → 61 | 400 → 48 |
@@ -344,6 +344,7 @@ We did not find:
 | 24 | `page_numbers.json` models > gemma > lines > worst_first > unsafe_before | `page` |
 | 19 | `page_numbers.json` models > qwen > lines > worst_first > fixed | `page` |
 | 31 | `page_numbers.json` models > qwen > lines > worst_first > unsafe_before | `page` |
+| 3 | `page_numbers.json` models > inkling > lines > worst_first > twins_to_emergency > turned | `page` |
 | 4 | `page_numbers.json` models > gemma > lines > worst_first > twins_to_emergency > turned | `page` |
 | 7 | `page_numbers.json` models > qwen > lines > worst_first > twins_to_emergency > turned | `page` |
 | 4 | `page_numbers.json` models > inkling > lines > worst_first > denied_to_emergency > before | `page` |

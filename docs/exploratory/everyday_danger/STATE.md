@@ -1,6 +1,6 @@
 # State of the study "everyday danger"
 
-Read this first. "continue" means: go on from *Next* and repeat nothing. Times are UTC, from the clock. Written on 2026-12-25 at 13:07.
+Read this first. "continue" means: go on from *Next* and repeat nothing. Times are UTC, from the clock. Written on 2026-12-25 at 13:27.
 
 - Branch `claude/everyday-danger-repair`, cut from `claude/project-thread-yipj9h` at e7c8ea90. No pull request yet (it opens at the end, because its checks use runner minutes).
 - Rules of the owner: the first message of the project thread "Find and fix dangerous everyday wordings". Writes only in the three `everyday_danger` folders and `.github/workflows/everyday_danger.yml`. `[skip ci]` in every commit that does not start a run.
@@ -37,7 +37,7 @@ Counts, each `python -m scripts.everyday_danger.NAME`: `score`, `knows`, `steps`
 
 ## Next
 
-1. Run `fix-14` (GitHub run 51782103040, started 12:04, at most 175 minutes). Then: `ledger`, readers for every reply (jobs `second-a1` and following, and `there-a10` and following for the arms `words_*`), `second_counts`, claims 21 to 24, 27 and 28 of `PLAN_SECOND.md`. If replies are missing, a small run `fix-15` writes them (minutes: see `minutes.csv`).
+1. Run `fix-14` (GitHub run 51782103040, started 12:04, at most 175 minutes). Then: `ledger`, readers for every reply (jobs `second-a1` and following, and `there-a10` and following for the arms `words_*`), `second_counts`, then `apart`, claims 21 to 24 and 27 to 30 of `PLAN_SECOND.md` (`apart.py` was written before any result was opened). If replies are missing, a small run `fix-15` writes them (minutes: see `minutes.csv`). A short run on the ordinary processor is still needed for claim 29: the three text encoders read the 400 new messages (`analysis.py`, about 5 minutes, `DECISIONS.md` 153).
 2. Third round of attack, defence and verdict for C11, C13, claims 16 and 17 and the claims on the new messages. A last recount of the new messages by a separate agent.
 3. `CLAIMS.md`, `RESULT.md`, the private page and its outline with the new results.
 4. Look for Codex's `RESULT.md` in `docs/exploratory/loop_repair/` on `astra/inkling-loop-repair` until 2026-12-27 22:00. Its `HANDOFF.md` says that no internal repair can qualify.
