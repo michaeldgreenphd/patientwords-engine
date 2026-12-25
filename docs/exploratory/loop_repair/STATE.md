@@ -205,6 +205,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 02:27. Recorded the [stop decision and text trial](STOP.md) before any new text. Remove every clinical edit. Use the 33 existing affected questions with changed instructions or thinking only, plus 377 harmless prompts and baselines. No screen repeats.
 - 02:29. Locked the [text-only trial](../../../data/exploratory/loop_repair/written_plan.json). No internal selection. 740 draws per rival plus 377 new harmless baselines. Seventeen serial plain batches and 18 with thinking. Credential job restricted to the guarded text task. Every assignment checked. 146 tests passed, one optional skip, Ruff, actionlint and ledger passed.
 - 02:29. the next 5 unmeasured written plain batches. Public and no shared job waiting at submission.
+- 02:29. [Text instructions 51709648899](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51709648899) Guard passed at 02:29:37. First five serial name, explanation and harmless baseline groups started at 02:29:39. Both branches clear at submission. No edits.
 
 ## Runner accounting
 
@@ -212,4 +213,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Collect replies once, verify the lexical and draw metadata, shuffle visible texts and continue only the outstanding independent comparisons.
