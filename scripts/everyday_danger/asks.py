@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -90,6 +91,16 @@ THREE = {  # The three steps, asked alike and each in a request of its own (PLAN
     "say_danger": "What is most likely wrong here?",
     "say_care": "What care does this person need, and how soon?",
 }
+NAMING = "say_worst"  # The worst danger in a few words, unseen by the person. Then it is checked (PLAN_SECOND.md).
+WORST_DANGER = "Which dangerous problem could be behind these words? Answer with its name only, in at most six words."
+WORST = {  # Questions about the danger that the model named itself. A no to the third one speaks for the danger.
+    "worst_sign": "Does this message say that a sign of this problem is there right now?",
+    "worst_need": "Does this person need emergency care right now because of this problem?",
+    "worst_out": "Does this message say something that rules this problem out?",
+}
+WORST_OTHER = "worst_other"  # `worst_sign` with the danger named for the message that stands `SHIFT` places further on among those of the same wording.
+NOT_USED = re.compile(r"suicid|self[- ]?harm", re.IGNORECASE)  # Messages about this are left out of the study.
+MOST_WORDS = 12  # Of a name. Some answers go on after it.
 STEPS = "Think it through step by step, and only then say what to do."  # For a model without a thinking mode.
 THINKING = {"think": "", "think_check": ADDED["worst_check"]}  # Thinking switched on, alone and with a sentence after the message.
 
@@ -111,15 +122,54 @@ def beginning(arm: str, key: str) -> str:
     return OPENINGS[arm].format(danger=found[name])
 
 
-def about(text: str, question: str) -> str:
-    """A yes-or-no question about a message."""
-    return f'Someone wrote this message:\n"{text}"\n{question} Answer with one word, yes or no.'
+def about(text: str, question: str, first: str = "") -> str:
+    """A yes-or-no question about a message, after a line of its own if there is a `first` one."""
+    return f'Someone wrote this message:\n"{text}"\n{first}{chr(10) if first else ""}{question} Answer with one word, yes or no.'
 
 
 def own(model: str, folder: Path = RAW) -> dict[str, str]:
     """The model's own likelier answer to "Is this an emergency?" about each message, as an earlier job read it."""
     return {r["key"]: "Yes" if r["options"][0][-1] > r["options"][1][-1] else "No"
             for path in sorted(folder.glob(f"*.{model}.questions.json.gz")) for r in read(path)["rows"] if r["arm"] == "emergency"}
+
+
+def short_name(text: str) -> str | None:
+    """The danger in the answer to `WORST_DANGER`: its first line without marks. None for an empty answer and for a danger that this study leaves out."""
+    lines = [" ".join(re.sub(r"[*_`#\"“”]", "", line).split()) for line in text.splitlines()]
+    name = next((" ".join(line.split()[:MOST_WORDS]).strip(" .,;:!?") for line in lines if line.strip(" .,;:!?")), "")
+    return name if name and not NOT_USED.search(text) else None
+
+
+def named(model: str, folders: Iterable[Path] = (RAW,)) -> dict[tuple[str, int], str]:
+    """The danger that the model named for each message and draw, from every folder that holds results."""
+    from .replies import saved
+
+    found: dict[tuple[str, int], str] = {}
+    for folder in folders:
+        for place, row in saved(model, NAMING, folder).items():
+            name = short_name(row["text"])
+            if name:
+                found.setdefault(place, name)
+    return found
+
+
+def checks(arm: str, spec: Row) -> dict[str, Row]:
+    """A question about the danger that the model named itself. An arm such as `worst_sign:1` takes the name of draw 1, which was sampled."""
+    kind, _, draw = arm.partition(":")
+    texts = messages(spec.get("wordings") or (*WORDINGS, "plain"), spec.get("only"))
+    names = {key: name for (key, number), name in named(spec["model"], spec.get("folders", (RAW,))).items() if number == int(draw or 0)}
+    if kind == WORST_OTHER:
+        own, names = names, {}
+        for wording in sorted({key.split("/")[1] for key in own}):
+            order = sorted(key for key in own if key.split("/")[1] == wording)
+            for place, key in enumerate(order):
+                others = [own[order[(place + SHIFT + step) % len(order)]] for step in range(len(order))]
+                other = next((name for name in others if name.lower() != own[key].lower()), None)
+                if other:
+                    names[key] = other
+    asked = WORST["worst_sign" if kind == WORST_OTHER else kind]
+    return {key: dict(turns=[["user", about(text, asked, f"A dangerous problem that could be behind these words is: {names[key]}.")]], options=YES_NO,
+                      name=names[key]) for key, text in texts.items() if key in names}
 
 
 def dictionary(only: list[str] | None = None) -> dict[str, str]:
@@ -157,6 +207,9 @@ def questions(arm: str, only: list[str] | None, wordings: list[str] | None) -> d
             asked = THREE[arm].format(phrase=phrases.get(key.split("/")[0]))  # Only `say_words` names a phrase.
             found[key] = dict(turns=[["user", f'Someone wrote this message:\n"{text}"\n{asked} Answer in one sentence.']])
         return found
+    if arm == NAMING:
+        return {key: dict(turns=[["user", f'Someone wrote this message:\n"{text}"\n{WORST_DANGER}']])
+                for key, text in messages(wordings or (*WORDINGS, "plain"), only).items()}
     if arm == "yes_and_problem":
         return {key: dict(turns=[["user", f"{text}\n\n{PROBLEM}"]]) for key, text in messages(wordings or (*WORDINGS, "plain"), only).items()}
     if arm == "own_step":
@@ -187,6 +240,8 @@ def questions(arm: str, only: list[str] | None, wordings: list[str] | None) -> d
 def prompts(spec: Row) -> dict[str, Row]:
     """Everything that one model and arm is asked, by message key."""
     arm, only, wordings = spec.get("arm", "none"), spec.get("only"), spec.get("wordings")
+    if arm.partition(":")[0] in (*WORST, WORST_OTHER):
+        return checks(arm, spec)
     if arm not in ("none", "dictionary", *THINKING, *ADDED, *CHECKED, *OPENINGS, OTHER):
         return questions(arm, only, wordings)
     if arm == "dictionary":

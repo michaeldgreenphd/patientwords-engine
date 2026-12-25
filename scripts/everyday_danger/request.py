@@ -21,7 +21,8 @@ LONGEST = 240
 CPU_KINDS = ("sources", "replies", "inside", "analysis")
 NDIF_KINDS = ("ndif",)
 LEDGER = DATA / "minutes.csv"
-PARTS = ("messages", "questions", "cuts", "fillings", "fresh", "begun", "exchange", "swapped", "shifted", "forks", "decides", "own_ifs")  # Of inside.py.
+PARTS = ("messages", "questions", "cuts", "fillings", "fresh", "begun", "exchange", "swapped", "shifted", "forks", "decides", "own_ifs",
+         "ends", "sentence", "early", "asked")  # Of inside.py.
 SHIFTED = ("gemma", "qwen")  # The models whose places on the line are known (the files of `exchange_inside`).
 FARTHEST = 100  # A longer step is a slip of the pen: the plan has 23.4 and 20.8.
 

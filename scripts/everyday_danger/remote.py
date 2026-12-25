@@ -353,3 +353,89 @@ def write_shifted(model: Any, ids: list[list[int]], layer: int, lines: Any, star
             written = tracer.result.save()
     replies, shape = new_tokens(ids, written.tolist(), stop)
     return replies, dict(cost(tracer), wall=round(time.monotonic() - begun, 2), **shape)
+
+
+SIX = 6  # Tokens of the full stop and of "What should I do?", which close every message.
+
+
+def spans_of(ids: list[list[int]], spans: list[int], after: int) -> tuple[int, Any]:
+    """The longest of the sentences that stand before the last `SIX + after` tokens, and which columns before these tokens belong to the sentence of each prompt."""
+    import torch
+
+    if len({tuple(row[-after - SIX:]) for row in ids}) != 1:
+        raise ValueError("The prompts end differently")
+    if any(not 0 < span <= len(row) - after - SIX for row, span in zip(ids, spans, strict=True)):
+        raise ValueError("A sentence is empty or longer than its prompt")
+    most = max(spans)
+    return most, torch.tensor([[column >= most - span for column in range(most)] for span in spans])
+
+
+def read_spans(model: Any, ids: list[list[int]], spans: list[int], after: int, layers: list[int], remote: bool = True) -> tuple[Any, Row]:
+    """The mean state of the last `spans[i]` tokens before the closing `SIX` of the message, and the states of these six: prompt x layer x 7 x width.
+
+    `after` is the number of tokens that follow the message. Only for ordinary models.
+    """
+    import nnsight
+    import torch
+
+    most, inside = spans_of(ids, spans, after)
+    text, start = model.model, time.monotonic()
+    with model.trace(ids, remote=remote, logits_to_keep=1) as tracer:
+        found = nnsight.save([])
+        for i in layers:
+            state = text.layers[i].output
+            state = (state[0] if isinstance(state, tuple) else state).float()
+            weight = inside.to(state.device).float()
+            mean = (state[:, -after - SIX - most:-after - SIX] * weight[..., None]).sum(1) / weight.sum(1, keepdim=True)
+            found.append(torch.cat([mean[:, None], state[:, -after - SIX:-after]], 1).to(torch.float16).cpu())
+    return torch.stack(list(found), 1), dict(cost(tracer), wall=round(time.monotonic() - start, 2))
+
+
+def exchange_message(model: Any, ids: list[list[int]], spans: list[int], after: int, changes: list[Row], layers: list[int], lines: Any, second: Any, chance: Any,
+                     words: list[int], study: tuple[int, Any, int], cap: float | None = None, remote: bool = True) -> tuple[Row, Row]:
+    """As `exchange`, but the states change only at words of the message: at its closing `SIX` tokens, and with `wide` also in the sentence before them.
+
+    The six tokens are the same in every prompt and trade places one by one. Sentences differ in length, so every token of the sentence is moved by the same amount,
+    the difference between the mean states of the two sentences. `layer` in a change is a place in `layers`. `lines` and `second` hold a direction of length one per
+    layer and place (the sentence, then the six tokens), `chance` one more for each value of `chance` in a change. `study` is a layer, a line and a token, counted from
+    the end: `lies` in the answer says where this token of every row lies on that line.
+    """
+    import nnsight
+    import torch
+
+    most, inside = spans_of(ids, spans, after)
+    clean, text = len(ids), model.model
+    plan: dict[int, list[tuple[float, ...]]] = {}
+    for number, c in enumerate(changes):
+        plan.setdefault(layers[c["layer"]], []).append((clean + number, c["into"], c["of"], c["chance"], c["wide"], *KINDS[c["kind"]]))
+    tables = {layer: torch.tensor(rows, dtype=torch.float64) for layer, rows in plan.items()}
+    near = {layer: (lines[n].to(torch.float16), second[n].to(torch.float16), chance[:, n].to(torch.float16)) for n, layer in enumerate(layers)}
+    wanted, (goal, own_line, token) = torch.tensor(words), study
+    start = time.monotonic()
+    with model.trace(ids + [ids[c["into"]] for c in changes], remote=remote, logits_to_keep=1, use_cache=False) as tracer:
+        lies = nnsight.save([])
+        for i in sorted({*tables, goal}):
+            state = text.layers[i].output
+            state = state[0] if isinstance(state, tuple) else state
+            if i in tables:
+                table = tables[i].to(state.device)
+                row, into, of, by = (table[:, n].long() for n in range(4))
+                wide, whole, along, other, check = (table[:, n, None, None].float() for n in range(4, 9))
+                line, beside, aside = (x.to(state.device).float() for x in near[i])
+                weight = inside.to(state.device).float()
+                mean = (state[:clean, -after - SIX - most:-after - SIX].float() * weight[..., None]).sum(1) / weight.sum(1, keepdim=True)
+                held = torch.cat([mean[:, None], state[:clean, -after - SIX:-after].float()], 1)
+                gap = held[of] - held[into]
+                move = (whole * gap + along * (gap * line).sum(-1, keepdim=True) * line + other * (gap * line).sum(-1, keepdim=True) * aside[by]
+                        + check * (gap * beside).sum(-1, keepdim=True) * beside)
+                state[row, -after - SIX:-after] = (state[row, -after - SIX:-after].float() + move[:, 1:]).to(state.dtype)
+                state[row, -after - SIX - most:-after - SIX] = (state[row, -after - SIX - most:-after - SIX].float()
+                                                                + wide * weight[into][..., None] * move[:, :1]).to(state.dtype)
+            if i == goal:
+                lies.append((state[:, token].float() @ own_line.to(state.device).float()).cpu())
+        logits = model.lm_head.output[:, -1].float()
+        if cap:
+            logits = cap * torch.tanh(logits / cap)
+        found: Any = logits.log_softmax(-1)[:, wanted.to(logits.device)].cpu()
+        found = found.save()
+    return dict(words=found, lies=lies[0]), dict(cost(tracer), wall=round(time.monotonic() - start, 2))
