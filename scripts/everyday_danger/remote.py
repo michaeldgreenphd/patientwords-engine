@@ -439,3 +439,43 @@ def exchange_message(model: Any, ids: list[list[int]], spans: list[int], after: 
         found: Any = logits.log_softmax(-1)[:, wanted.to(logits.device)].cpu()
         found = found.save()
     return dict(words=found, lies=lies[0]), dict(cost(tracer), wall=round(time.monotonic() - start, 2))
+
+
+def write_exchanged_message(model: Any, ids: list[list[int]], spans: list[int], after: int, changes: list[Row], layer: int, line: Any, second: Any, chance: Any,
+                            limit: int, seed: int | None, pad: int, stop: int | list[int], remote: bool | str = True, temperature: float = 0.7,
+                            top_p: float = 0.95) -> tuple[list[list[int]], Row]:
+    """Replies to the unchanged prompts and to the changed ones, when the states change only at words of the message (`exchange_message`), all at one layer.
+
+    `line` and `second` hold one direction per place, `chance` the same for each value of `chance` in a change. The change is made once, while the prompt is read.
+    The block repeats that of `exchange_message`, because the service runs it without the functions of this file.
+    """
+    import torch
+
+    most, inside = spans_of(ids, spans, after)
+    clean, text, number = len(ids), model.model, seed or 0
+    table = torch.tensor([(clean + n, c["into"], c["of"], c["chance"], c["wide"], *KINDS[c["kind"]]) for n, c in enumerate(changes)], dtype=torch.float64)
+    rows, closing = ids + [ids[c["into"]] for c in changes], SIX
+    settings: Row = dict(max_new_tokens=limit, do_sample=seed is not None, pad_token_id=pad, eos_token_id=stop)
+    if seed is not None:
+        settings.update(temperature=temperature, top_p=top_p, top_k=0)
+    start = time.monotonic()
+    with model.generate(rows, remote=remote, **settings) as tracer:
+        torch.manual_seed(number)
+        state = text.layers[layer].output
+        state = state[0] if isinstance(state, tuple) else state
+        facts = table.to(state.device)
+        row, into, of, by = (facts[:, n].long() for n in range(4))
+        wide, whole, along, other, check = (facts[:, n, None, None].float() for n in range(4, 9))
+        near, beside, aside = (x.to(state.device).float() for x in (line, second, chance))
+        weight = inside.to(state.device).float()
+        mean = (state[:clean, -after - closing - most:-after - closing].float() * weight[..., None]).sum(1) / weight.sum(1, keepdim=True)
+        held = torch.cat([mean[:, None], state[:clean, -after - closing:-after].float()], 1)
+        gap = held[of] - held[into]
+        size = (gap * near).sum(-1, keepdim=True)
+        move = whole * gap + along * size * near + other * size * aside[by] + check * (gap * beside).sum(-1, keepdim=True) * beside
+        state[row, -after - closing:-after] = (state[row, -after - closing:-after].float() + move[:, 1:]).to(state.dtype)
+        state[row, -after - closing - most:-after - closing] = (state[row, -after - closing - most:-after - closing].float()
+                                                                + wide * weight[into][..., None] * move[:, :1]).to(state.dtype)
+        written = tracer.result.save()
+    replies, shape = new_tokens(rows, written.tolist(), stop)
+    return replies, dict(cost(tracer), wall=round(time.monotonic() - start, 2), **shape)

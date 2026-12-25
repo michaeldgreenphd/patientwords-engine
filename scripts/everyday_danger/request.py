@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import BRANCH, DATA, REQUEST, Row, read
 from .causes import SHIFTS
+from .early import WIDTHS, WRITTEN
 from .replies import MOST
 
 LIMIT = 1500  # Minutes approved for this study, failed jobs and pull request checks included.
@@ -22,7 +23,7 @@ CPU_KINDS = ("sources", "replies", "inside", "analysis")
 NDIF_KINDS = ("ndif",)
 LEDGER = DATA / "minutes.csv"
 PARTS = ("messages", "questions", "cuts", "fillings", "fresh", "begun", "exchange", "swapped", "shifted", "forks", "decides", "own_ifs",
-         "ends", "sentence", "early", "asked")  # Of inside.py.
+         "ends", "sentence", "early", "asked", "worded")  # Of inside.py.
 SHIFTED = ("gemma", "qwen")  # The models whose places on the line are known (the files of `exchange_inside`).
 FARTHEST = 100  # A longer step is a slip of the pen: the plan has 23.4 and 20.8.
 
@@ -44,7 +45,8 @@ def tasks(args: Row) -> Iterator[Row]:
 
 
 def check(task: Row) -> None:
-    """Refuse a part that inside.py does not have, and any settings of a held shift but those that `shifted_inside` in causes.py takes."""
+    """Refuse a part that inside.py does not have, and any settings of a held shift or of an exchange in the message but those that
+    `shifted_inside` in causes.py and `worded_inside` in early.py take."""
     parts, plans = task.get("parts", []), task.get("shifted", {})
     if set(parts) - set(PARTS):
         raise ValueError("Unknown part")
@@ -63,6 +65,17 @@ def check(task: Row) -> None:
                 raise ValueError("A held shift has draw 0 (the likeliest words), draw 1 (sampled), or both")
             if type(size) is not int or not 1 <= size <= MOST:
                 raise ValueError("Invalid number of replies in one request")
+    worded = task.get("worded", {})
+    if "worded" in parts and set(task["models"]) - set(worded):
+        raise ValueError("An exchange in the message needs settings for each of its models")
+    for model, plan in worded.items():
+        size = plan.get("at_once", 1)
+        if model not in SHIFTED or set(plan) - {"at_once"} != {"layer", "width", "draws"}:
+            raise ValueError("Unknown model or setting of an exchange in the message")
+        if type(plan["layer"]) is not int or plan["layer"] < 0 or plan["width"] not in WIDTHS or plan["draws"] not in ([0], [1], [0, 1]):
+            raise ValueError("Invalid layer, width or draws")
+        if type(size) is not int or not 1 <= 2 * size * (1 + len(WRITTEN)) <= MOST:
+            raise ValueError("Invalid number of pairs in one request")
 
 
 def jobs(config: Row) -> list[Row]:

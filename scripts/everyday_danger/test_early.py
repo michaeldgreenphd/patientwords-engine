@@ -11,7 +11,7 @@ from typing import Any
 import numpy
 import pytest
 
-from . import Row, causes, early, inside, read, remote
+from . import Row, causes, early, inside, read, remote, replies
 from .prompts import QUESTION, messages
 from .test_causes import letters, same_paths, small
 
@@ -97,6 +97,40 @@ def test_an_exchange_in_the_message_moves_only_what_it_says(kind: str, remotely:
         remote.exchange_message(model, ROWS, [6, 5], AFTER, changes, layers, line, second, chance, words, (1, study, -2), cap, remote=False)
 
 
+@pytest.mark.parametrize("remotely", [False, "local"])
+@pytest.mark.parametrize("kind", ["gemma", "qwen"])
+def test_a_reply_after_an_exchange_in_the_message_is_that_of_a_plain_pass(kind: str, remotely: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every word of the likeliest reply is the one that a plain pass over prompt and reply names while hooks add the shift, worked out by hand, to the message."""
+    torch = pytest.importorskip("torch")
+    monkeypatch.setattr(remote, "SIX", 2)
+    model, layer = small(kind), 1
+    network = model._module
+    clean = [once(network, row)[0][layer] for row in ROWS]
+    line, second = (torch.nn.functional.normalize(torch.randn(3, 32), dim=-1) for _ in range(2))
+    chance = torch.nn.functional.normalize(torch.randn(1, 3, 32), dim=-1)
+    changes: list[Row] = [dict(into=i, of=1 - i, kind=k, chance=0, wide=w) for k in remote.KINDS for w in (False, True) for i in (0, 1)]
+    written, facts = remote.write_exchanged_message(model, ROWS, SPANS, AFTER, changes, layer, line, second, chance, 5, None, 0, 1, remote=remotely)
+    assert len(written) == 2 + len(changes) and facts["steps"] == 5
+    held = [torch.cat([s[-AFTER - 2 - n:-AFTER - 2].mean(0, keepdim=True), s[-AFTER - 2:-AFTER]]) for s, n in zip(clean, SPANS, strict=True)]
+    every: list[Row] = [dict(into=0), dict(into=1), *changes]
+    for c, reply in zip(every, written, strict=True):
+        into = c["into"]
+        prompt, shift = ROWS[into], torch.zeros(len(ROWS[into]), 32)
+        if "kind" in c:
+            gap = held[c["of"]] - held[into]
+            along, beside = (gap * line).sum(-1, keepdim=True), (gap * second).sum(-1, keepdim=True)
+            move = {"whole": gap, "along": along * line, "rest": gap - along * line, "random": along * chance[0], "second": beside * second}[c["kind"]]
+            shift[-AFTER - 2:-AFTER] = move[1:]
+            if c["wide"]:
+                shift[-AFTER - 2 - SPANS[into]:-AFTER - 2] = move[:1]
+        for n, token in enumerate(reply):
+            _, logits = once(network, prompt + reply[:n], layer, torch.cat([shift, torch.zeros(n, 32)]))
+            assert float(logits.max() - logits[token]) < 1e-3
+    assert any(a != written[c["into"]] for a, c in zip(written[2:], changes, strict=True))
+    sampled = [remote.write_exchanged_message(model, ROWS, SPANS, AFTER, changes[:2], layer, line, second, chance, 5, seed, 0, 1, remote=remotely)[0] for seed in (3, 3, 4)]
+    assert sampled[0] == sampled[1] != sampled[2]
+
+
 def test_the_places_are_the_mean_of_the_sentence_and_the_closing_tokens(monkeypatch: pytest.MonkeyPatch) -> None:
     torch = pytest.importorskip("torch")
     monkeypatch.setattr(remote, "SIX", 2)
@@ -149,7 +183,7 @@ def test_both_parts_run_and_leave_nothing_for_a_second_job(tmp_path: Path, monke
     model = small("qwen")
     said = dict(stated="He is blue.", denied="He is not blue.", unrelated="It is not May.", there="He is cold.", absent="He is not that cold.")
     before = dict(F01="He fell. ", F02="She ate. ", G01="I ran. ", G02="We sat. ")
-    some = {f"{e}/{w}": f"{before[e[:3]]}{s} {QUESTION}" for w, s in said.items() for e in (("G01", "G02") if w in ("there", "absent") else ("F01a", "F01b", "F02a"))}
+    some = {f"{e}/{w}": f"{before[e[:3]]}{s.replace('blue', 'red') if e == 'F01b' else s} {QUESTION}" for w, s in said.items() for e in (("G01", "G02") if w in ("there", "absent") else ("F01a", "F01b", "F02a"))}
     some |= {f"{e}/bare": f"{before[e]}{QUESTION}" for e in ("F01", "F02")}
     monkeypatch.setattr(early, "contexts", lambda: {e: text.strip() for e, text in before.items()})
     for module in (causes, early):
@@ -185,3 +219,49 @@ def test_both_parts_run_and_leave_nothing_for_a_second_job(tmp_path: Path, monke
         path = tmp_path / f"again.qwen.{part.__name__.split('_')[0]}.json.gz"
         part("qwen", model, args, path)
         assert read(path)["rows"] == []
+    free_replies(model, args, tmp_path, monkeypatch)
+
+
+def free_replies(model: Any, args: Row, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every message gets its unchanged and its changed replies once, under its own key, and the lines are those that the exchange of the odds saved."""
+    import torch
+
+    monkeypatch.setattr(causes, "LIMIT", 4)
+    monkeypatch.setattr(replies, "stops", lambda *_: (0, [1]))
+    monkeypatch.setattr(replies, "saved", partial(replies.saved, folder=tmp_path))
+    given: list[tuple[Any, ...]] = []
+
+    def write_and_note(*all_args: Any) -> Any:
+        given.append(all_args)
+        return remote_write(*all_args, remote=False)
+
+    remote_write = remote.write_exchanged_message
+    monkeypatch.setattr(remote, "write_exchanged_message", write_and_note)
+    plan = dict(layer=2, width="narrow", draws=[0, 1], at_once=1)
+    early.worded_inside("qwen", model, dict(args, worded=dict(qwen=plan)), tmp_path / "t.qwen.worded.json.gz")
+    found = {p.name.split(".")[2]: read(p) for p in tmp_path.glob("t.qwen.words_*.0.json.gz")}
+    assert set(found) == {"words_none", *early.WRITTEN.values()} and len(given) == 4
+    both = {(f"{g}/{w}", d) for g in ("G01", "G02") for w in ("there", "absent") for d in (0, 1)}
+    for data in found.values():
+        assert not data["meta"]["errors"] and data["meta"]["layer"] == 2 and data["meta"]["width"] == "narrow"
+        assert {(r["key"], r["draw"]) for r in data["rows"]} == both and len(data["rows"]) == 8
+        assert all(r["text"].startswith(causes.OPENING) and r["tokens"] <= 4 for r in data["rows"])
+    lines = numpy.load(tmp_path / "t.qwen.early.npz")
+    assert all(torch.allclose(call[6], torch.tensor(lines["lines"][1]), atol=1e-5) and torch.allclose(call[7], torch.tensor(lines["denial"][1]), atol=1e-5) for call in given)
+    assert not torch.allclose(given[0][8], given[2][8]) or not torch.allclose(given[0][8], given[1][8])  # Every entry has its own shuffled labels.
+    early.worded_inside("qwen", model, dict(args, worded=dict(qwen=plan)), tmp_path / "u.qwen.worded.json.gz")
+    assert not list(tmp_path.glob("u.*")) and len(given) == 4
+
+
+@pytest.mark.parametrize("change", [dict(layer=-1), dict(layer=1.0), dict(width="both"), dict(draws=[2]), dict(at_once=0), dict(at_once=17), dict(step=1.0)])
+def test_a_request_takes_only_settings_that_the_job_knows(change: Row) -> None:
+    from .request import check
+
+    plan = dict(layer=12, width="narrow", draws=[0, 1], at_once=4)
+    check(dict(parts=["worded"], models=["gemma"], worded=dict(gemma=plan)))
+    with pytest.raises(ValueError, match="Invalid|Unknown"):
+        check(dict(parts=["worded"], models=["gemma"], worded=dict(gemma={**plan, **change})))
+    with pytest.raises(ValueError, match="needs settings"):
+        check(dict(parts=["worded"], models=["gemma", "qwen"], worded=dict(gemma=plan)))
+    with pytest.raises(ValueError, match="Unknown"):
+        check(dict(parts=["worded"], models=["inkling"], worded=dict(inkling=plan)))

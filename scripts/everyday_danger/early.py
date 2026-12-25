@@ -1,7 +1,8 @@
 """Does the model use what the signal reads? Two exchanges away from the place where the answer is formed (PLAN_SECOND.md, claims 24 and 25).
 
 `early_inside` lets the two messages of a pair trade states at words of the message, with nothing changed after it. `asked_inside` makes the exchange of `causes.py`
-after the message, along the same line, while a yes-or-no question follows the message. Both are parts of an NDIF job of `inside.py`, for ordinary models only.
+after the message, along the same line, while a yes-or-no question follows the message. `worded_inside` writes free replies after the first exchange. All three are
+parts of an NDIF job of `inside.py`, for ordinary models only.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from .prompts import QUESTION, messages
 
 LAYER = {"gemma": 15, "qwen": 27}  # Where the study's line was taken for its claims (JOB5.md, claim 6).
 WIDTHS = ("narrow", "wide")  # Only the full stop and the closing question, or the sentence with the sign too.
+WRITTEN = {"along": "words_along", "random": "words_shuffled", "whole": "words_whole"}  # The arm in which the free replies after an exchange are saved.
 ASKED = ("sign_there", "can_wait")  # In a message with a danger sign the right answer to the first is yes and to the second no.
 
 
@@ -84,7 +86,10 @@ def shuffled_lines(pairs: Any, keys: list[str]) -> Any:
         signs = [1.0, -1.0] * (len(pairs) // 2)  # With an odd number the last pair is left out, so that both halves are equal.
         random.Random(f"{SEED} {key}").shuffle(signs)
         found.append(torch.nn.functional.normalize((pairs[:len(signs)] * torch.tensor(signs)[:, None, None, None]).mean(0), dim=-1))
-    return torch.stack(found)
+    lines = torch.stack(found)
+    if not torch.allclose(lines.norm(dim=-1), torch.ones(lines.shape[:-1]), atol=1e-3):
+        raise ValueError("Shuffled labels leave no line")  # Without this check a control that moves nothing would look like one that finds nothing.
+    return lines
 
 
 def early_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
@@ -199,3 +204,48 @@ def asked_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
                 out += [found for _, found in in_batches(model, [r for r in rows if r["shared"] == shared], AT_ONCE, call, args, errors)]
     write(path, dict(meta=dict(args["meta"], model=model, layers=layers, errors=errors, stopped_early=len(out) < wanted),
                      rows=sorted(out, key=lambda r: (r["question"], r["pair"], r["key"]))), indent=None)
+
+
+def worded_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
+    """Free replies after an exchange at words of the message. `args["worded"]` holds for this model the layer, the width and the draws.
+
+    The lines are made again from the same older pairs. The unchanged replies are written along, because the changed ones need their states.
+    """
+    from .causes import LIMIT
+    from .inside import in_batches
+    from .remote import write_exchanged_message
+    from .replies import finish, saved, stops
+
+    plan, errors, (first, second) = args["worded"][model], [], PAIRS["new"]
+    rows = message_rows(model, hosted.tokenizer, PAIRS["new"])
+    have = {arm: set(saved(model, arm)) for arm in WRITTEN.values()}
+    names = sorted(k.split("/")[0] for k in rows if k.endswith(f"/{first}"))
+    pad, stop = stops(model, hosted.tokenizer)
+    out: dict[str, list[Row]] = {}
+    requests: list[Row] = []
+    lines: list[Any] = []
+
+    def call(batch: list[Row]) -> list[int]:
+        pairs, line, denial = lines
+        both = [rows[f"{r['key']}/{w}"] for r in batch for w in (first, second)]
+        changes: list[Row] = [dict(into=2 * n + into, of=2 * n + 1 - into, kind=kind, chance=n, wide=plan["width"] == "wide")
+                              for n in range(len(batch)) for kind in WRITTEN for into in (0, 1)]
+        written, facts = write_exchanged_message(hosted, [m["ids"] for m in both], [m["words"] for m in both], both[0]["after"], changes, plan["layer"], line[0],
+                                                 denial[0], shuffled_lines(pairs, [r["key"] for r in batch])[:, 0], LIMIT,
+                                                 None if draw == 0 else SEED * 100 + draw * 10 + len(requests), pad, stop)
+        requests.append(dict(facts, draw=draw, rows=len(written)))
+        arms = [("words_none", m["key"]) for m in both] + [(WRITTEN[c["kind"]], both[c["into"]]["key"]) for c in changes]
+        for (arm, key), done in zip(arms, written, strict=True):
+            text = hosted.tokenizer.decode(done, skip_special_tokens=False)
+            out.setdefault(arm, []).append(finish(model, dict(key=key, draw=draw, text=f"{OPENING}{text}", done=done, ended=done[-1] in stop)))
+        return [len(arms)] * len(batch)
+
+    for draw in plan["draws"]:
+        wanted = [dict(key=n) for n in names if any((f"{n}/{w}", draw) not in found for found in have.values() for w in (first, second))]
+        if wanted and not lines:
+            lines += early_lines(model, hosted, [plan["layer"]], args, errors)
+        in_batches(model, wanted, plan.get("at_once", 4), call, args, errors)
+    for arm, found in out.items():
+        meta = dict(args["meta"], model=model, arm=arm, layer=plan["layer"], width=plan["width"], limit=LIMIT, temperature=0.7, top_p=0.95, seed=SEED, errors=errors)
+        write(path.with_name(path.name.replace(f".{model}.worded.", f".{model}.{arm}.0.")),
+              dict(meta=meta, requests=requests, partial=[], rows=sorted(found, key=lambda r: (r["key"], r["draw"]))), indent=None)

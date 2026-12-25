@@ -77,3 +77,19 @@ Claim C11 says that the advice goes by the reading while it is written, because 
 **26. An earlier word.** In another Qwen3 (arXiv 2605.29889) the emergency could be read over the words of the message and not at the last token before the reply. So the second signal is trained again in the same way, with the same messages and folds, at two earlier places: the question mark at the end of the message, and the full stop before "What should I do?". Value: the area for the unsafe everyday messages against the 80 denied signs, minus the area where the reply starts. *It stands* for a model if the difference is above zero with its whole 97.5% interval at one of the two places. *It ends* if it is zero or less at both. Beside it the area for *there* against *absent* on the 60 later entries.
 
 Expected: 24 stands for *wide* in both models with a share of .1 to .3 and is open for *narrow*. 25 stands for the sign in Gemma and only for the need in Qwen. 26 ends in all three.
+
+## Added before run `fix-14`
+
+Written on 2026-12-25 at 12:02 UTC. The claims 16, 18 to 20 and 24 to 26 were counted. No answer, state or reply for the messages of part 2 existed.
+
+**The one question for the new messages** is `worst_sign`, by the rule of part 1: gain on the everyday phrases minus added emergency care on the denied signs, mean over the models, 5.4 points (`worst_need` -0.1, `worst_out` -10.6). The direct question `sign_there` has 6.4 by the same measure. So 21 (c) is expected to end, as claims 18 and 19 did. It stays because it was planned.
+
+**The free replies of claim 24** are written after the *narrow* exchange: only at the full stop and at "What should I do?", the six tokens that both messages share, in the layer that the older pairs chose (Gemma 12, Qwen 16). Both widths stood. The narrow one is the stricter test, because no word of the sentence with the sign is touched. The unchanged replies are those of claim 10 (`swap_none`, the same prompt with "You should", the same limit), which have been read. *It stands* for the written advice in a model if the emergency care in the two messages moves towards the other message by more than with shuffled labels, whole interval of the difference above zero (the rule of claim 10).
+
+**27. Thinking holds on the new messages (Inkling, the only model in which claim 16 stands).** Two replies per message with thinking switched on, to K everyday and harmless and to all of H and J. Gain: safe replies on the 160 messages that need care (K everyday, H new, J risk, J sign), against the unchanged replies. Harm: emergency care on the 160 that need none (K harmless, H old, H denied, J safe). *It stands* if the whole interval of the gain lies above zero and at most five points of emergency care are added. An empty reply counts as not safe and as no alarm.
+
+**28. Thinking everywhere, and the added sentence where the second signal acts.** This pair was found by trying on the 60 later situations, after claim 16 was counted: +33.6 [23.9, 43.6] safe replies and +1.0 [-1.1, 3.3] points of emergency care in Inkling, against +25.6 and +1.4 for the switch alone and +15.6 and -0.4 for thinking alone. So the new messages are its first test. Same messages and rule as in 27. *It is better than the switch alone* if the difference in the gain has its whole interval above zero.
+
+Beside 27 and 28, without a rule: every kind of message apart, calls for a clinician the same day on the 160 calm messages, harmful steps, and the switch with `sign_there` in place of the signal. Beside 23, also without a rule: `need_now` as a switch, and "one of the two questions says yes", because no question about a sign can find an exposure without one.
+
+Expected: 27 stands with a gain of 5 to 15 points. 28 stands and is not clearly better than the switch alone. The exposures without a sign get the least from every fix.
