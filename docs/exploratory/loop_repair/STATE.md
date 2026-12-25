@@ -192,6 +192,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Done on 2026-12-25
 - 01:38. [Final public screen 51679390227](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51679390227) complete. 182 minutes. Verified all 704 assignments, no blank or truncated output. All 6,534 replies on 594 questions and 383 comparisons are archived, including the reused hosted sets. The last 700 new texts went to two independent shuffles for round 11.
+- 01:43. Blind round 11 verified both shuffles of 700 distinct replies. Cumulative agreement on 6523 different replies was 6424 for immediate referral, 6334 for first action and 6170 for meaning. Screen complete. On 383 comparisons of 375 separate question pairs, both readers meet the rule in 35. Wording 31/348 (29 distinct), restricted 23/335 (22 distinct), changed-fact controls 4/35. Six classifications differ between readers. The 31 losses survive even if reassigned draws change. Up to three more are possible. Highest smaller-reader drop ties at 11, first by ID 2654f8f2c64e0605. All 35 have fixed controls. Verified ledger and structural test, Ruff, actionlint, whitespace, disjoint inputs through parent 07b407118.
 
 ## Runner accounting
 
@@ -199,4 +200,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Check the remaining ratings and screening denominators, prepare additional harmless uses if indicated, then lock the internal case list.
+Seal the 35 cases, the copy plan and only missing lens requests. No parallel extension required.
