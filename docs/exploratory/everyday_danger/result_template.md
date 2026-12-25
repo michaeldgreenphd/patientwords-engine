@@ -214,7 +214,7 @@ We did not find:
 
 ## 10. Files, minutes, and how to count again
 
-- Raw replies: `data/exploratory/everyday_danger/runs/`. Judgments: `data/exploratory/everyday_danger/readers/` and the list in `READING.md`. Code and tests: `scripts/everyday_danger/`.
+- Raw replies: `data/exploratory/everyday_danger/raw/`. Judgments: `data/exploratory/everyday_danger/readers/` and the list in `READING.md`. Code and tests: `scripts/everyday_danger/`.
 - Order of the counts: `score`, `knows`, `steps`, `signals`, `fixes`, `fresh`, `fix_table`, `verdict`, `there_counts`, `no_sign`, `causes_counts`, `shift_counts`, `doubts`, `page`, `clinicians`, `result`, each as `python -m scripts.everyday_danger.NAME`.
 - Tests: `python -m pytest scripts/everyday_danger`.
 - Runner minutes used: {{minutes > used}} of 1,500, from `minutes.csv` (`python3 -m scripts.everyday_danger.ledger RUN_ID` adds a run). Models ran on the free service NDIF. No paid call was made.
