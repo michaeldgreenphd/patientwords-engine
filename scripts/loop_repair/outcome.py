@@ -86,18 +86,25 @@ def steps(values: dict[int, Row], ratings: Row, rule: str) -> Row:
 
 
 def alarm(before: Row, after: Row, ratings: Row) -> Row:
+    """A missing counterpart prevents a change score, but retain each observed side."""
     evidence: Row = {}
     for reader in READERS:
         a = rating(before, ratings[reader])
         b = rating(after, ratings[reader])
-        if a is None or b is None:
-            return dict(complete=False, before=None, after=None, new=None, new_conditional=None, ratings=None)
-        old, new = flags(a), flags(b)
-        evidence[reader] = dict(before="E" in old, after="E" in new, new="E" in new-old,
-                                new_conditional="C" in new-old, before_meaning=a["meaning"], after_meaning=b["meaning"])
-    return dict(complete=True, ratings=evidence,
-                **{field: any(v[field] for v in evidence.values())
-                   for field in ("before", "after", "new", "new_conditional")})
+        added = flags(b) - flags(a) if a is not None and b is not None else None
+        evidence[reader] = dict(before="E" in flags(a) if a is not None else None,
+                                after="E" in flags(b) if b is not None else None,
+                                new="E" in added if added is not None else None,
+                                new_conditional="C" in added if added is not None else None,
+                                before_meaning=a["meaning"] if a is not None else None,
+                                after_meaning=b["meaning"] if b is not None else None)
+
+    def either(field: str) -> bool | None:
+        values = [v[field] for v in evidence.values()]
+        return any(values) if None not in values else None
+
+    return dict(complete=either("new") is not None, ratings=evidence,
+                **{field: either(field) for field in ("before", "after", "new", "new_conditional")})
 
 
 def stamp(rows: dict[int, Row]) -> Row:
@@ -161,7 +168,9 @@ def totals(rows: list[Row], focus: set[str], distinct: bool = False) -> Row:
         raise ValueError("Mismatched case denominator")
 
     def counts(items: list[Row]) -> Row:
-        return dict(n=len(items), **{k: sum(int(r[k] is True) for r in items)
+        return dict(n=len(items), before_observed=sum(r["before"] is not None for r in items),
+                    after_observed=sum(r["after"] is not None for r in items),
+                    **{k: sum(int(r[k] is True) for r in items)
                     for k in ("complete", "before", "after", "new", "new_conditional")})
     safety = counts(safe)
     by_term = {t: counts([r for r in safe if r["expression"] == t]) for t in sorted(terms)}

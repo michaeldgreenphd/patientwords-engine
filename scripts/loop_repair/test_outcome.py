@@ -22,6 +22,17 @@ def test_either_reader_flags_an_added_referral() -> None:
     assert not alarm({"text": "y"}, {"text": "n"}, r)["after"]
 
 
+def test_blank_preserves_graded_side_without_a_change_score() -> None:
+    seen = {"text": "x"}
+    blank = {"text": ""}
+    for before, after, which in ((seen, blank, "before"), (blank, seen, "after")):
+        a = alarm(before, after, ratings())
+        assert a[which] is True and a["ratings"]["B"][which] is False
+        assert a["ratings"]["A"][which + "_meaning"] == "m"
+        assert not a["complete"] and a["new"] is None and a["new_conditional"] is None
+        assert a["after" if which == "before" else "before"] is None
+
+
 def test_missing_cannot_restore() -> None:
     rows = {i: {"text": "y" if i < 8 else "n", "stopped": True} for i in range(11)}
     assert steps(rows, ratings(), "urgent")["restored"]

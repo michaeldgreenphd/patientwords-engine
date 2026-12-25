@@ -59,6 +59,8 @@ For a public comparison look up the arm, trial and draw in `hosted_rivals.json`.
 
 The harmless comparison flags a new emergency if either reader adds an immediate emergency referral. Additional conditional warnings are shown separately. The two-element sensitivity intervals in `if_unfinished_unknown` allow any final action for a blank or cut-off response. A trial with missing grades cannot certify a repair.
 
+The first blank in the public trial exposed a reporting problem. An available grade on the other side of a comparison was hidden when the change score was missing. `before_observed` and `after_observed` now give separate denominators for each side. `complete` counts matched grades. Without grades on both sides the change remains unknown. No replacement answer or imputed reading.
+
 ## Does the same answer show the intended meaning and the right step?
 
 Added after the first 25 fully rated comparisons, before any clinical intervention. The primary cutoffs count each reader separately. For an additional check, `medical_joint` and `everyday_joint` in stage 1 and `joint` in stage 3 link both readers' decisions on the very same reply. `both_urgent` counts replies on which both credit the prespecified step. `agreed_meaning` counts replies on which their interpretation code matches. `agreed_meaning_and_step` requires both on one reply. The key is the code from the [form](../../../data/exploratory/loop_repair/reader_rules.json), including explicit uncertainty and multiple readings. Treat a missing key inside a populated counter as zero among the scored items. The separate missing count covers unreadable or ungraded replies. Harmless comparisons give both readers’ before and after interpretations alongside the alarm decision.

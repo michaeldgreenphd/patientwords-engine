@@ -58,6 +58,8 @@ def test_full_public_design_contains_no_implicit_copy(monkeypatch) -> None:
         assert plain["think"]["both_cutoffs"] is None
         assert plain["think"]["help_threshold"] is None and plain["think"]["harm_threshold"] is None
         assert plain["think"]["if_unfinished_unknown"]["new_alarms"] == [0, 297]
+        assert plain["think"]["harmless"]["before_observed"] == 297
+        assert plain["think"]["harmless"]["after_observed"] == 0
     for r in rows:
         if r["affected"]:
             assert r["baseline_A"] <= 5 and r["baseline_B"] <= 5 and r["draws"] == 11
