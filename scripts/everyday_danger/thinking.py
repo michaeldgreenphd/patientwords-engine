@@ -47,7 +47,7 @@ ABOUT = {
 
 def with_empty(replies: dict[Place, Row], model: str, arms: tuple[str, ...]) -> tuple[dict[Place, Row], set[Place]]:
     """The replies in which every empty one counts as no advice, and the places of these."""
-    empty = {(model, r["arm"], r["key"], r["draw"]) for r in rows([model], arms, WORDINGS) if not r["text"].strip()}
+    empty = {(model, r["arm"], r["key"], r["draw"]) for r in rows([model], arms, ("everyday", *WORDINGS)) if not r["text"].strip()}
     none = dict(safe=False, emergency=False, alarm=False, harm=False)
     return replies | {p: dict(replies.get(p, {}), **none) for p in empty}, empty
 
@@ -116,10 +116,10 @@ def one_model(replies: dict[Place, Row], milder: dict[Place, Row], unsafe: dict[
     out: Row = dict(sentence_of_the_rule=chosen, arms={arm: one_arm(replies, milder, model, arm) for arm in (*ARMS.get(model, ()), *BESIDE[model])})
     if model not in ARMS:
         return out
-    filled, signals = with_empty(replies, model, ARMS[model])[0], own_signals(model, unsafe)
+    filled, signals = with_empty(replies, model, (*ARMS[model], *BESIDE[model]))[0], own_signals(model, unsafe)
     out["against"] = {arm: {f"{other}": against(filled, model, arm, other) for other in (*(a for a in ARMS[model] if a != arm), *BESIDE[model])}
                       | {f"switch, {name}": against(filled, model, arm, chosen, signals[name].fires) for name in SWITCHES} for arm in ARMS[model]}
-    return dict(out, thoughts=thoughts(filled | with_empty(replies, model, ("think",))[0], model))
+    return dict(out, thoughts=thoughts(filled, model))
 
 
 def numbers() -> Row:
