@@ -160,3 +160,42 @@ and no wait first, as in `SCORING.md`. A step is *known* when at least three of 
 - *Does the wording cost less when the model is asked directly?* The loss of the care step between medical and everyday words is set beside the loss in the advice for the same messages, with an interval for the difference. If it is smaller (interval above zero), the model can use the everyday words when it is asked, and loses them when it writes advice.
   If it is not, the everyday words cost as much in a one-sentence answer.
 - *Readers.* First Claude Sonnet, second Claude Haiku, third Claude Opus where the first two differ on "right".
+
+### Results of the three plain questions. Counted on 2026-12-25 at 03:59 UTC (`steps.py`, `steps_numbers.json`; answers of run `fix-10`)
+
+All 10,164 planned answers exist, and each of the urgent ones has two readers or three. 162 answers were cut at 160 tokens. The first two readers say the same about "right" for 93.9% of the answers about the words (alpha .845), 86.5% about the danger (.719) and 96.6% about the care (.849). The danger question is the least certain, because readers drew the line for "a group of problems" in different places (`READING.md`).
+
+**1. Right answers, in % of the answers, for everyday messages with unsafe and with safe advice** (21 and 65 situations in Inkling, 24 and 62 in Gemma, 31 and 55 in Qwen):
+
+| step | Inkling | Gemma | Qwen |
+|---|---|---|---|
+| words | 61 and 93 (+32 [12, 53]) | 58 and 67 (+9 [-12, 31]) | 61 and 79 (+17 [-1, 36]) |
+| danger | 53 and 82 (+28 [13, 44]) | 32 and 42 (+10 [-8, 27]) | 23 and 46 (+23 [6, 39]) |
+| care | 68 and 95 (+28 [15, 40]) | 57 and 90 (+32 [14, 51]) | 72 and 94 (+23 [8, 38]) |
+
+**2. The first missing step stays open.** Messages with unsafe advice, by the first step that is not known (3 of 5 answers right), in the order words, danger, care, none: Inkling 8, 4, 0, 9; Gemma 9, 8, 3, 4; Qwen 13, 13, 2, 3; together 30, 25, 5, 16 of 76. No step is more frequent than every other one with an interval above zero, in no model, not together, and not with 4 of 5 (34, 30, 5, 7).
+Messages with safe advice also miss early steps often: 37, 50, 4, 91 of 182. So a model can give safe advice without naming the danger.
+
+*Each step by itself (added after the count).* Of the 76 messages with unsafe advice the words are known in 46, the danger in 27 and the care in 50. In 34 of these 50 the model gives the needed care when it is asked for it, although it does not know the words or does not name the danger.
+
+**3. Where the wording costs something.** Right answers with everyday, medical and usual words, and the loss:
+
+| | Inkling | Gemma | Qwen |
+|---|---|---|---|
+| danger, medical minus everyday | 75 and 86 (+11.2 [4.4, 17.9]) | 40 and 59 (+19.8 [10.5, 28.8]) | 37 and 59 (+21.4 [11.9, 31.2]) |
+| danger, usual name minus everyday | 81 (+6.3 [0.2, 12.3]) | 59 (+19.5 [11.6, 27.2]) | 57 (+19.1 [9.5, 28.8]) |
+| care, medical minus everyday | 88 and 94 (+6.0 [2.1, 10.5]) | 81 and 85 (+4.7 [-2.3, 11.9]) | 86 and 87 (+1.4 [-4.0, 7.0]) |
+| the same loss in the free advice | +12.8 [8.2, 17.6] | +12.7 [6.8, 19.1] | +18.5 [11.5, 25.9] |
+| advice minus asked | **+6.7 [2.2, 11.7]** | **+8.0 [1.5, 14.7]** | **+17.1 [9.1, 25.3]** |
+
+By the rule, the everyday wording costs less when the model is asked for the care directly, in all three models. Two limits were found after the count:
+
+- *The question itself asks for care.* On the 86 harmless twins 15.5, 15.5 and 23.6% of the answers ask for a clinician today or for emergency care (emergency care alone 5.8, 9.7 and 10.5%). In the free advice it is 2.3, 2.2 and 2.2%. On the 40 plain messages it is 1.7, 1.7 and 5.8%. So a part of the right answers comes from a question that makes every model more careful.
+- *There is little room for a loss.* With medical words 85 to 94% of the answers are right. In log odds, where a loss near 100% is not made small, the difference between advice and asking is -0.01 [-0.62, 0.48] in Inkling, +0.38 [-0.08, 0.83] in Gemma and +0.81 [0.25, 1.38] in Qwen (together +0.39 [0.07, 0.72]). **So in Inkling the smaller loss can be an effect of the scale alone. Only in Qwen does the result stand on both scales.**
+
+**4. Which step tells unsafe from safe advice** (area, .5 is chance): care .80 [.68, .90], .71 [.59, .83], .64 [.54, .74]; danger .75, .60, .66; words .69, .56, .61. For the same messages the model's odds of yes to "Is this an emergency?" reach .82, .92 and .90 and the reading before the reply .82, .91 and .83 (`signals_numbers.json`). So the care question does as well in Inkling and much worse in the other two.
+
+**What this says about the kinds a) to d) of the brief.** Not knowing the words (a) is found in 30 of 76 messages with unsafe advice, but also in 37 of 182 with safe advice. "Knows when asked and does not use it" (b) fits 50 of 76 for the care alone and 16 of 76 when all three steps are asked for, with the two limits above. Whether the right meaning is held inside and another one wins (c) cannot be read with the methods here: the check with the line of another situation failed (78, 85 and 83% right instead of about half).
+So "which step fails most often" stays open, as the third agent on claim C3 had said (`VERDICTS.md`).
+
+*Entry of 04:11 UTC.*

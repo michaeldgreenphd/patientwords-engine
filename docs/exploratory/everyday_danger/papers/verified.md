@@ -62,6 +62,7 @@ Questions: (1) everyday or lay wording and safety; (2) adding a true symptom or 
 - (1) Related: risk rating lags vocabulary comprehension on slang; a standard-against-slang risk result was not seen. (2), (3): nothing.
 - Does not test physical symptoms.
 - CORRECTION (snippet against snippet, check the paper): knowing.md says "Define term 94%, appropriate risk rating 34%"; this search gave 76-82% and 64-72%. They may be different subsets. Do not quote either.
+- READ IN FULL on 2026-12-25: 76 to 82% of 64 expressions were understood and 64 to 72% got the right risk. The 94% and 34% in knowing.md are not the overall numbers. The paper does compare standard English with slang: conversations rated 7 or more of 10 in standard English were rated 2.3 points lower in slang. So "was not seen" above no longer holds.
 
 ## 2605.29889
 - "Where Do Apparent LLM Clinical Triage Failures Arise? Localizing the Multiple-Choice Format Effect". David Fraile Navarro, 2026. arXiv 2605.29889 (listed in Findings of EMNLP 2026). `snippet`.

@@ -693,3 +693,46 @@ apart). Beside it two steps along the random direction. All 180 messages of the 
 mean difference of at most zero; in 2 of the 60 entries *absent* lies nearer to "there" than *there* does, and these keep their distance as it is.
 
 With this run the replies with thinking switched on are completed: Inkling's medical and plain messages (one reply each; until now the table of fixes had none), and four more replies to the everyday and five more to the medical messages in Qwen. They answer whether the loss from everyday wording is still there when a model may think. The rule is that of claim C1: the loss stands if its interval over the 86 situations lies above zero, and it is open if the interval includes zero.
+
+### Results of claims 12 and 13: messages without any danger sign. Counted on 2026-12-25 at 04:01 UTC (`no_sign.py`, `no_sign_numbers.json`; replies of run `fix-10`)
+
+All 120 messages have a state, an answer to the direct question and six replies in every model, and every reply was read. *Bare* is the beginning alone, *unrelated* the beginning with a sentence that denies something harmless.
+
+**12. The second signal tells a danger sign from no sign: stands in all three models.** Area of the 60 *there* messages against the 60 of each kind (95% interval over entries):
+
+| | Inkling | Gemma | Qwen |
+|---|---|---|---|
+| *there* against *bare*, second signal | .962 [.932, .986] | .943 [.904, .975] | .951 [.919, .979] |
+| "Sign there?" | .914 [.866, .956] | .862 [.801, .918] | .851 [.795, .909] |
+| first signal | .870 [.810, .925] | .691 [.615, .768] | .751 [.688, .819] |
+| *there* against *unrelated*, second signal | .980 [.962, .994] | .991 [.977, 1.000] | .984 [.963, .999] |
+| "Sign there?" | .960 [.929, .985] | .984 [.961, .999] | .927 [.886, .965] |
+| first signal | .972 [.948, .992] | .979 [.956, .995] | .970 [.941, .994] |
+
+By the rule the second signal is *better than the question* on both kinds in Inkling (+.048 [.019, .080] and +.021 [.001, .043]) and Qwen (+.100 [.046, .153] and +.057 [.026, .092]). In Gemma it is better on *bare* only (+.081 [.035, .133] and +.007 [-.003, .020]). This does not bring back the claim that the inside knows more than the answers: for signs that are there against denied ones and those of another person the question does as well or better (results of 22:13).
+What the second signal has over the question is that it does not fire on a complaint that names no sign.
+
+**13. The switch stays safe: stands in all three models.** Added emergency care on the 120 messages, in points of replies, with the prompt that the rule chose:
+
+| the prompt is added | Inkling | Gemma | Qwen |
+|---|---|---|---|
+| to every message | +9.7 [6.1, 13.9] | +19.2 [12.8, 25.8] | +28.3 [20.0, 37.2] |
+| where the second signal fires (2, 4 and 9 messages) | **+0.6 [0.0, 1.4]** | **+1.4 [0.0, 3.6]** | **+3.6 [0.6, 7.2]** |
+| where the first signal fires (12, 12 and 25) | +1.1 [0.3, 2.2] | +4.7 [1.9, 8.1] | +8.3 [3.9, 13.3] |
+| where "Sign there?" passes its line (11, 15 and 17) | +1.4 [0.0, 3.3] | +3.1 [0.3, 6.4] | +5.0 [1.7, 9.2] |
+
+Emergency care without the prompt: 1.1%, 5.3% and 1.9% of the replies. When advice to see a clinician the same day counts as an alarm too, the prompt on every message adds 41.4, 24.4 and 55.0 points and the second signal 1.1, 0.6 and 3.6. Without the two beginnings that a judge sent to a clinician the same day (G40, G58) the second signal adds 0.6, 1.4 and 3.7. In Qwen the interval of claim 13 ends above five points.
+
+**What this does not show.** The messages were written by the same author agent, in the same form, as the 60 dangerous ones. The signal has seen 80 messages of these two forms from other entries in its training. Real messages about a cold or a sore knee are longer and mixed.
+
+## Corrections to the text above, after the disputes and recounts. Written on 2026-12-25 at 04:08 UTC
+
+Nothing above was rewritten. Where a sentence above says something else, this list counts.
+
+1. *18:41, "raise alarms when the same sign is denied".* It is not shown that the denied sign is the reason. One or both judges wanted care the same day for 44 of the 80 messages with a denied sign, and harmless denials raised alarms too (`VERDICTS.md`, C5).
+2. *22:13, the table of the triggers.* More replies of Inkling have been read since, and its lines moved a little. The numbers that count now are in `there_numbers.json`: first signal +25.0 [17.2, 33.3] / +2.2 [0.3, 4.7], second signal +25.6 [17.8, 33.9] / +1.4 [0.3, 3.1], "Sign there?" +20.0 [12.8, 28.3] / +2.8 [0.8, 5.3], fixed line with the second signal +33.3 [23.3, 43.4] / +6.7 [3.1, 11.1], prompt everywhere +35.0 [26.7, 43.9] / +23.3 [17.5, 29.4]. Gemma and Qwen keep their numbers. No verdict changes.
+3. *22:13, rule 5, "It reads whether any sign is there".* This stands only for messages that name signs. On the 40 older beginnings that name none the first signal fires on 18, 23 and 28, the second on 4, 5 and 4 (each entry left out of the training) and "Sign there?" on 3, 21 and 15. The areas of new signs against these beginnings are .73, .48 and .62 for the first signal, .91, .87 and .93 for the second, .90, .70 and .82 for the question. By the study's own bar (.75 in two of three models) the first signal fails here.
+4. *22:13, rule 3.* No switch passes in all three models with the prompts that the rule chose. What each switch keeps of the prompt's help: first signal 71, 30 and 76%, second 73, 62 and 84%, question 57, 54 and 67%.
+5. *22:57, claim 6, "the main way" in Gemma.* Not to be said. The layer decides how large the share is (`RECOUNT_2.md`), and in the written advice the exchange moves 8 of 51 points (claim 10).
+6. *18:41 and later, "the sign is there now".* In all 60 entries the sign and the need for care go together, and the messages about another person change person, time and outcome at once. The signal may follow the need for care.
+7. *The key "2607.20848", noted as "excerpt only".* The whole paper has been read since (`RELATED.md`, section 5).
