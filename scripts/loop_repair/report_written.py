@@ -112,7 +112,7 @@ def evidence(plan: Row, data: list[Row], table: Index, routes: dict[tuple, Row])
             for reader in READERS:
                 for field, value in r["readers"][reader].items():
                     item[f"{reader}_{field}"] = value
-            base = plan["selected"][0] if s == "text" else s
+            base = plan["selected"][0] if s == "text" and not plan.get("text_only") else s
             matched = table[k, base, "base"]
             sample = table[k, s, a]
             item["identical_to_untouched"] = sum(matched[i]["text"] == v["text"] for i, v in sample.items())

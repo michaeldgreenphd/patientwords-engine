@@ -112,7 +112,7 @@ def stamp(rows: dict[int, Row]) -> Row:
 
 def assess(plan: Row, table: Index, ratings: Row, cases: dict[str, Row]) -> list[Row]:
     output = []
-    first = plan["selected"][0]
+    first = "text" if plan.get("text_only") else plan["selected"][0]
     for key, item in plan["tests"].items():
         ids = [k for k, v in plan["affected"].items() if v == key]
         positive = item["affected"]

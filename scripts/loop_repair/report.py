@@ -6,8 +6,8 @@ import argparse
 from pathlib import Path
 
 from . import DATA, REQUEST, Row, encode, read
-from . import artifacts, bank, extension, hosted_swaps, ordinary, report_lens, report_screen, report_written
-from . import boundary, review_sets, scope, stopped, study, validation
+from . import artifacts, bank, extension, hosted_swaps, ordinary, report_lens, report_screen, public_report
+from . import boundary, review_sets, scope, stopped, study, text_trial, validation
 from .choose import calibration, layers, with_boundary
 from .clinical import sweep_plan
 from .replies import EXTRA
@@ -110,7 +110,7 @@ def choices(groups: Row, ranked: Row) -> tuple[dict[str, list[str]], set[str]]:
 
 
 def writing(cases: Row, groups: Row, ordinary_data: Row) -> Stage:
-    ranked, plan = study.trial()
+    ranked, plan = text_trial.freeze()
     if study.RANK.read_bytes() != encode(ranked) or TRIAL.read_bytes() != encode(plan):
         raise ValueError("Changed intervention or written plan")
     positions = calibration()
@@ -122,7 +122,9 @@ def writing(cases: Row, groups: Row, ordinary_data: Row) -> Stage:
               for s, panel in cold["settings"].items() for f, r in panel["details"].items()]
     swaps, changes = hosted_swaps.table()
     focuses, certified = choices(groups, ranked)
-    trial, records = report_written.analyze(cases, review_sets.history(), focuses, certified)
+    if certified or ranked["tested"]:
+        raise ValueError("Cannot certify an unmeasured intervention")
+    trial, records = public_report.analyze(cases, review_sets.history(), focuses)
     summary = dict(calibration=dict(locked=positions, active=initial, carriers=additional, boundary=timing,
                                     hosted={k: v["hits"] for k, v in cold["settings"].items()}),
                    ranking=ranked, hosted_comparison=swaps, written=trial)

@@ -209,6 +209,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 02:32. [Text instructions 51709648899](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51709648899) The serial non-editing call also returned sandbox_refusal, after preparing all tokenizer metadata and before a visible response. Three minutes including guard. Retire NDIF entirely. No retries, including thinking on NDIF. All 12 earlier tokenizations agree with the 35-case table. Verified the missing-data audit for 48 settings in the stopped batch and 16,752 never submitted. 149 tests passed, one optional skip.
 - 02:34. Verified the public chat contract and [wrote the assignment, pacing and missing-answer rules](STOP.md) before public comparisons. No NDIF retries. No intervention. The hosted thinking ceiling is 1,024 pieces. First eligible public time is an hour after the earlier lens job ended.
 - 02:37. Locked [2,597 hosted assignments](../../../data/exploratory/loop_repair/hosted_rivals.json). All public prompts and original links verified. Checked timing, caps, reader separation, template and rejection of incomplete hidden messages on synthetic responses. No further NDIF operation can pass the ledger guard. Ruff, actionlint, 161 tests passed, one optional skip.
+- 02:39. Joined the public reply assessments to the original affected baselines and paired harmless baselines. The code requires all 2,597 assignments. Seven of the 31 wording losses use Neuronpedia on all 22 original replies. Added this subset, unique trial counts, unfinished-answer bounds and an explicit null comparison with internal repairs. 163 tests passed, one optional skip. Ruff, actionlint and original push hashes passed.
 
 ## Runner accounting
 
@@ -216,4 +217,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Before the first eligible start at 03:12:54 UTC, check the offline integration of readers, help and harm plus the strongest pair across both templates.
+Check whether the ordinary fact comparisons agree on the carried entry, verify all reading series and wait until the public window opens at 03:12:54 UTC.
