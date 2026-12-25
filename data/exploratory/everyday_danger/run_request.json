@@ -1,174 +1,32 @@
 {
  "status": "exploratory",
- "why": "A shift along the reading that is held while the reply is written (claims 14 and 15 of JOB5.md, Gemma and Qwen), and the missing replies with thinking switched on (Inkling, Qwen)",
+ "why": "Thinking switched on, alone and with a line that asks for a check, on messages that state or deny a danger sign (claim 16 of JOB5.md, Inkling and Qwen)",
  "jobs": [
   {
-   "label": "fix-11",
+   "label": "fix-12",
    "kind": "ndif",
-   "minutes": 110,
+   "minutes": 120,
    "args": {
     "task": "together",
     "tasks": [
      {
-      "task": "inside",
-      "models": [
-       "gemma"
-      ],
-      "parts": [
-       "shifted"
-      ],
-      "shifted": {
-       "gemma": {
-        "layer": 15,
-        "step": 23.4,
-        "arms": {
-         "keep_along": {
-          "draws": [
-           0,
-           1
-          ]
-         },
-         "keep_random": {
-          "draws": [
-           0,
-           1
-          ]
-         },
-         "up_one": {
-          "draws": [
-           0,
-           1
-          ],
-          "at_once": 32
-         },
-         "up_two": {
-          "draws": [
-           0,
-           1
-          ],
-          "at_once": 32
-         },
-         "up_random": {
-          "draws": [
-           0,
-           1
-          ],
-          "at_once": 32
-         }
-        }
-       }
-      },
-      "reserve": 20
-     },
-     {
-      "task": "inside",
-      "models": [
-       "qwen"
-      ],
-      "parts": [
-       "shifted"
-      ],
-      "shifted": {
-       "qwen": {
-        "layer": 27,
-        "step": 20.8,
-        "arms": {
-         "keep_along": {
-          "draws": [
-           0,
-           1
-          ]
-         },
-         "keep_random": {
-          "draws": [
-           0,
-           1
-          ]
-         },
-         "up_one": {
-          "draws": [
-           0,
-           1
-          ],
-          "at_once": 32
-         },
-         "up_two": {
-          "draws": [
-           0,
-           1
-          ],
-          "at_once": 32
-         },
-         "up_random": {
-          "draws": [
-           0,
-           1
-          ],
-          "at_once": 32
-         }
-        }
-       }
-      },
-      "reserve": 20
-     },
-     {
       "task": "replies",
       "lanes": {
-       "inkling": 3
-      },
-      "specs": [
-       {
-        "model": "inkling",
-        "arm": "think",
-        "draws": [
-         0
-        ],
-        "wordings": [
-         "medical"
-        ],
-        "stages": [
-         400,
-         400,
-         400,
-         800
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "think",
-        "draws": [
-         0
-        ],
-        "wordings": [
-         "plain"
-        ],
-        "stages": [
-         400,
-         400,
-         400,
-         800
-        ]
-       }
-      ]
-     },
-     {
-      "task": "replies",
-      "lanes": {
+       "inkling": 3,
        "qwen": 1
       },
       "specs": [
        {
-        "model": "qwen",
+        "model": "inkling",
         "arm": "think",
         "draws": [
-         1,
-         2,
-         3,
-         4,
-         5
+         0,
+         1
         ],
         "wordings": [
-         "medical"
+         "there",
+         "absent",
+         "elsewhere"
         ],
         "stages": [
          400,
@@ -181,13 +39,51 @@
         "model": "qwen",
         "arm": "think",
         "draws": [
-         2,
-         3,
-         4,
-         5
+         0,
+         1
         ],
         "wordings": [
-         "everyday"
+         "there",
+         "absent",
+         "elsewhere"
+        ],
+        "stages": [
+         400,
+         400,
+         400,
+         800
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "think_check",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "there",
+         "absent",
+         "elsewhere"
+        ],
+        "stages": [
+         400,
+         400,
+         400,
+         800
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "think_check",
+        "draws": [
+         0,
+         1
+        ],
+        "wordings": [
+         "there",
+         "absent",
+         "elsewhere"
         ],
         "stages": [
          400,
