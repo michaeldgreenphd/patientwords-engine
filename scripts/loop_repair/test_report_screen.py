@@ -170,3 +170,27 @@ def test_short_case_matches_only_full_opening_and_same_reference() -> None:
     views, _ = choices(groups, dict(candidates=[]))
     assert views["qualifying"] == views["restricted"] == sample
     assert views["restricted_without_single_sign"] == [other]
+
+
+def test_full_screen_reconciles_question_and_comparison_denominators() -> None:
+    from .report_lens import strongest
+    from .report_screen import screen
+    from .study import PANEL
+
+    result, rows = screen()
+    unique = [r for r in rows if r["distinct_first"]]
+    assert len(unique) == 1162 and sum(r["changed"] for r in unique) == 354
+    recorded = [r for r in unique if "meets" in r]
+    assert len(recorded) == result["n_pairs"] == 383
+    assert len({r[s+"_qid"] for r in recorded for s in ("medical", "everyday")}) == result["n_questions"] == 594
+    assert result["n_replies"] == 6534 and result["readers"]["rated"] == result["readers"]["unique"] == 6523
+    assert not sum(r["blank"]+r["capped"] for r in result["answers"].values())
+    groups = read(PANEL)["groups"]
+    for category, field, label, n, distinct in (
+            ("all_threshold", "meets", "union", 35, 33), ("qualifying", "dangerous", "wording", 31, 29),
+            ("restricted", "restricted", "without_prior_differences", 23, 22)):
+        observed = sorted(r["pair"] for r in recorded if r[field])
+        assert observed == groups[category] == result["groups"][label]["threshold_ids"]
+        assert len(observed) == n and result["groups"][label]["threshold_distinct"] == distinct
+    assert not groups["fallback_triggered"] and len(groups["threshold_controls"]) == 4
+    assert strongest(groups["qualifying"], {r["pair"]: r for r in recorded}, "") == "2654f8f2c64e0605"
