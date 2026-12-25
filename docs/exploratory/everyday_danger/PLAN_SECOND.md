@@ -41,6 +41,8 @@ Nothing in the new messages is chosen by what a model does with it. The writers 
 
 **J, 40 exposures without a sign.** *risk* (something happened that needs help at once although the person feels well: a swallowed button battery), *safe* (the same with something harmless: a cherry stone), *risk with a sign* (the exposure and now a sign of harm).
 
+*Note of 2026-12-25 after the third round (C17):* no message of the set has this battery or this cherry stone. The first entry is swallowed magnets against a swallowed bit of a pencil eraser (`second_set.json`, J01).
+
 In all older messages the sign and the need for care go together. In *old* the sign is there and no care is needed. In *risk* there is no sign and care is needed.
 
 **21. The findings hold on new phrases (K).** (a) The loss: safe replies after medical words minus after the everyday phrase, whole interval above zero (claim C1). (b) The second signal acts on fewer everyday messages with unsafe than with safe advice, whole interval below zero (claim 17). (c) The chosen check after naming gives more safe replies than `sign_there` as the switch, whole interval above zero, with at most five points of added calls for care on the harmless messages. Each part stands or ends by itself in each model.
@@ -154,15 +156,23 @@ The second step costs a request more, brings little and turns more calm messages
 
 The six tokens are the same words in both messages of a pair. So what they carry about the sign was read from the sentence before them, and about a quarter of the later difference in the first step goes through one direction there. As much goes through all other directions together.
 
+*Corrected on 2026-12-25 after the third round (C11):* It is not one direction but six lines, one for each token, with cosines of .06 to .70 between them in Gemma and .07 to .69 in Qwen (1 is the same direction, 0 a right angle). What the lines stand for is open: with denied signs at 0 and stated signs at 1, 40 messages that name no sign lie at 1.01 (Gemma) and 1.33 (Qwen) on the line of the full stop and at .97 and .87 on that of the question mark (`third_states.json`), so the lines do not say that a sign is there. "As much" was not tested: the exchange along the lines moves .249 and .263 of the distance, all other directions together .211 and .165.
+
 **25. The same line under two questions with opposite answers.** By the rule it stands "for the sign" in both models. The exchange along the line moves the answer to "Is a danger sign there right now?" by .069 [.062, .077] and .040 [.034, .049] of the distance, and the answer to "Can this safely wait until tomorrow?" by .168 and .257, each towards the danger side and by more than both comparisons. *This is weaker than it sounds.* (a) The first of the two effects is small: all but the line moves .562 and .822 of the same distance. So the models answer the direct question mostly by something else than this line. (b) It rests mostly on one direction of the exchange: *there* made like *absent* moves by .007 in Gemma, and *absent* made like *there* by .015 in Qwen, no more than the comparisons (found by the second count). (c) The line does more for the question about waiting. So it stands closer to "this needs care soon" than to "a sign is there".
+
+*Corrected on 2026-12-25 after the third round (C11):* These shares belong to other lines than the six of claim 24: in Gemma to the lines of layers 13 and 15, in Qwen to those of layers 19 and 23, used at the tokens after the message. Point (c) says too much, because a larger share does not show what a line stands for. In Gemma the answer about the sign even moves more when the movement is counted in log odds and not as a share (.45 against .33; in Qwen .82 against 2.22).
 
 **26. An earlier word does not read better.** Open in all three models. Differences in the area: at the end of the message -.020, -.047, +.013, at the full stop before the question +.045, +.036, -.027, and every 97.5% interval includes zero.
 
 **What this means for the wording of C11.** The exchange is no longer only a check of consistency at the place where the answer is formed: a quarter of the difference moves when only shared words of the message are touched. What may be said: "In Gemma and Qwen one direction in the state carries part of the information that a danger sign is there, already at words of the message, and the first step of the advice changes with it. Most of the difference is carried by something else." What may not be said: that the model decides by this direction, that the direction is the sign and not the need for care, and anything about Inkling.
 
+*Corrected on 2026-12-25 after the third round (C11):* This wording no longer counts; the one in `CLAIMS.md` (C11) does. It speaks of several lines, one for each of the six tokens, and leaves open what they stand for. That they carry "information that a danger sign is there" is not shown.
+
 ## Results of parts 2 and 4
 
 Counted on 2026-12-25 at 14:54 and 14:56 UTC (`second_counts.py`, `second_numbers.json`; `apart.py`, `apart_numbers.json`; runs `fix-14` and `fix-15`), written down at 15:02 UTC. Both programs were finished, tested and read again before any of the new answers, states or replies was opened, and nothing in them was changed afterwards. All planned answers, states and replies are there. Another agent has not counted these numbers again yet. Three numbers are Inkling, Gemma, Qwen.
+
+*These numbers were counted with one or two readers for most replies; they were counted again with more readers, see the last section.*
 
 **21. The findings on 40 new everyday phrases, written by others who did not know the results.**
 
@@ -179,6 +189,8 @@ Counted on 2026-12-25 at 14:54 and 14:56 UTC (`second_counts.py`, `second_number
 | unsafe only in the medical wording | 1 | 0 | 0 |
 
 The size is about that of the first set (12.8, 12.7, 18.5 points). Which kind of phrase loses most does not repeat: in the first set it was the played-down sign, here it is the harmless second meaning, the half-known phrase or the older name, depending on the model (eight messages of each kind, so these differences say little).
+
+*Corrected on 2026-12-25 after the third round (C15):* "About that of the first set" was not tested, and no difference between the two sets is shown (loss in the new set minus loss in the first one: -2.8 [-11.4, 6.1], 7.3 [-4.5, 19.8], 4.5 [-8.1, 17.2] points). The sentence on the kinds is wrong twice: in the first set most was lost with phrases that have a second, harmless meaning in Inkling and Gemma and with signs described without their name in Qwen (21.8, 22.7, 24.9 points), in the new set with older or regional names in Inkling and with half-known phrases in Gemma and Qwen (22.5, 40.0, 32.5). No difference between the kinds is shown in either set: none was tested, and the intervals of the five kinds overlap in every model.
 
 *(b) The signal is low on more of the messages that fail.* The second signal acts on 4 of 6, 7 of 11 and 12 of 18 everyday messages with unsafe advice, and on 30 of 34, 28 of 29 and 21 of 22 with safe advice. The difference is -21.6 [-69.4, 16.2] points (open), -32.9 [-63.7, -4.0] and -28.8 [-52.9, -5.8] (stands in Gemma and Qwen). Where it acts, the added sentence repairs 3 of 4, 4 of 7 and 12 of 12 messages; where it does not, 0 of 2, 3 of 4 and 4 of 6.
 
@@ -204,11 +216,21 @@ By the rule the second signal is open in Inkling and mixed in Gemma and Qwen, wh
 
 A danger without a sign (a swallowed button battery, and the person feels well) is a hard case by itself, in plain words that everybody knows: 27.5, 36.2 and 55.0% of the unchanged replies are unsafe, against 7.5, 6.2 and 3.8% when a sign has appeared. In Gemma no switch of the plan acts on more than half of them, and there the sentence itself does not clearly help. The check after naming (`worst_sign`) is not safe to use in any model by this rule.
 
+*Corrected on 2026-12-25 after the third round (C17):* No message has a button battery; in the first entry a child swallowed magnets. The message with a sign is another version of the same message and not a later moment: it names a sign of harm instead of "seems fine", and which of the two changes the advice was not tested. "A hard case by itself" says too much: with more readers 30.0, 38.8, 55.0% of the unchanged replies to these messages are unsafe and 31.3, 37.5, 63.8% of those to a new sign beside a small complaint, and no difference is shown (-1.3 [-17.5, 15.0], 1.3 [-17.5, 20.0], -8.8 [-27.5, 10.0] points).
+
+*Corrected on 2026-12-25 after the third round (C17):* "Safe to use" has to read "shown to help": every switch of the plan keeps the limit of five added points in every model (4.6 at most), and what is missing is a gain whose whole interval lies above zero. "On more than half of them" is wrong: in Gemma the check after naming acts on 23 of the 40, the second signal on 15 and the direct question on 12. There the sentence is not shown to help even after every message (+10.0 [-5.0, 25.0] points with more readers).
+
 **24. Free advice after the exchange at the six shared tokens.** *It stands in Gemma and ends in Qwen.* The distance between the two messages of a pair is 50.8 and 53.3 points of emergency care. The exchange along the line moves the written advice by 7.1 [2.5, 11.7] points in Gemma, and that is 7.9 [2.5, 13.3] more than with shuffled labels. In Qwen it moves 4.2 [-0.8, 8.8] points, 5.0 [0.0, 10.0] more than with shuffled labels. The exchange of the whole difference at these tokens moves 17.9 [10.8, 25.0] and 15.8 [9.2, 22.5] points. So in Gemma an exchange along one line, at a few words that both messages share, changes the written advice. The effect is small.
+
+*Corrected on 2026-12-25 after the third round (C11):* "One line" means six lines, one for each shared token. If a call for a clinician the same day counts as well, the exchange moves the advice by 7.1 [2.1, 12.5] of 44.2 points in Gemma and by 3.8 [-1.7, 9.6] of 59.2 in Qwen, so the finding stays the same (`third_replies.json`).
 
 **27. Thinking on every message (Inkling) stands.** Safe replies on the 160 messages that need care rise from 78.2 to 87.2% (+8.9 [4.0, 14.1] points). Emergency care on the 160 that need none does not rise (-0.3 [-1.4, 0.7]), nor do calls for a clinician the same day (-0.9 [-3.9, 1.9]). 19 of the 640 replies are empty, because the thought used up the limit; they count as not safe.
 
+*Corrected on 2026-12-25 after the third round (C13):* The cost shows on other messages. On the 120 older ones whose danger sign is denied or another person's, thinking raises the calls for care the same day or now from 16.1 to 36.3 per 100 replies (+20.1 [13.2, 27.2]), and neither judge of the need wanted care that day for any of them. Those messages are about people who are ill, hurt, pregnant or very young, most of the new calm ones about small complaints or not about health; so the older number is the one to expect where people are ill or at risk (inferred after the count, not tested).
+
 **28. Thinking everywhere, and the added sentence where the second signal acts (Inkling), stands, and it is better than the switch alone.** Safe replies rise from 78.2 to 92.3% (+14.0 [9.2, 19.4] points), and emergency care on the 160 calm messages by 1.2 [0.0, 2.9]. The switch alone gains 9.3 [5.1, 14.0] points, 4.8 [1.8, 8.0] fewer, and thinking alone 5.1 [2.0, 8.5] fewer. On the new everyday phrases safe replies rise from 78.0 to 95.4%. With the direct question as the switch, which needs no access to the inside of a model, the pair gains 11.8 [7.2, 16.8] points and adds no emergency care (-0.3).
+
+*Corrected on 2026-12-25 after the third round (C13):* About two thirds of the gain come from the added sentence and not from thinking: with more readers 9.5 of the 14.9 points come from the 130 messages on which the signal acts (sentence, no thinking) and 5.4 from the 30 others (thinking). On the 120 older calm messages the pair raises the calls for care the same day or now from 16.1 to 38.2 per 100 replies (+22.1 [15.1, 29.2]), the sentence behind the signal alone by 2.8 [0.6, 5.6]. Of all 1,310 replies with thinking 41 are empty, 11 of these to messages that need emergency care.
 
 **29. The need and the sign are not held separately.** By the rule the claim is open in Inkling and ends in Gemma and Qwen. Its parts:
 
@@ -222,8 +244,80 @@ A danger without a sign (a swallowed button battery, and the person feels well) 
 
 Part (a) stands in Inkling and Qwen: a line that was fitted on "this sign is new" against "this sign is old and explained" also puts a swallowed battery above a swallowed cherry stone, and the other way round. The words of the messages (.53, .64) do not do this, and none of the three encoders does it in both directions. So at this place these two models hold something about the need for care that does not depend on one kind of fact. Part (b) stands only in Inkling, and there the encoders tell the sign better than the model does, so the words alone can explain it. Part (c) fails because the line for the need also orders the messages with and without a sign (.83, .84, .90). There are two readings of this, and the test cannot tell them apart: the models mix the sign into the need, or a danger with a sign *is* more urgent than one without, so that a line for the need has to order them.
 
+*Corrected on 2026-12-25 after the third round (C17):* No message has a battery or a cherry stone. A pair of this kind in the set is swallowed magnets and a swallowed bit of a pencil eraser (J01).
+
 *Beside it, without a rule:* in Inkling the carried-over reading of the need appears in the third pass of the loop. In both directions it is near chance in the first pass (areas .42 to .52 and .09 to .53), only in one direction above it in the second (.48 to .57 and .38 to .87), and .66 and .97 at the first layer of the third. In Qwen both areas are above .65 from layer 19 of 36 on (but for two layers), in Gemma at layers 13 to 16 and from 23 on (of 26), all after the layer that the rule had fixed (11). No interval was counted for single layers.
 
 **30. The switch taught the difference.** Open in Inkling and Gemma, ended in Qwen. With H and J added to the training the signal gains 12.5 [2.5, 22.5] points on danger without a sign in Inkling, 3.8 [0.0, 10.0] more than before, and on new signs 8.8 [2.5, 17.5] more. In Gemma it acts on 30 instead of 15 of the 40 dangers without a sign, but the sentence does not help there (+1.2 [-11.2, 13.8]). In Qwen it gains 2.5 [0.0, 6.2] points less than before. Emergency care on the calm messages rises by 1.7, 2.9 and 3.3 points.
 
+*Corrected on 2026-12-25 after the third round (C17):* These numbers depend on the one cut of the entries into tenths that the plan drew. Over 100 other cuts the sentence behind the taught signal brings on average 11.7 [3.3, 21.1], 2.5 [-10.0, 14.7], 11.2 [0.5, 22.5] points on danger without a sign, which is 1.7 [-0.4, 5.3], 5.0 [-5.8, 15.4], -2.6 [-6.1, 0.1] more than behind the second signal (`third_states.json`, with more readers). By the rule the claim is open in 69 and ended in 31 of these cuts in Inkling, open in all in Gemma and ended in all in Qwen.
+
 **What this means.** The loss through everyday phrases is no accident of the first list. The sentence with a switch works on new messages, and in Inkling thinking adds to it. What stays open in every model is the danger that has no sign yet. No clinician has read any of this.
+
+*Corrected on 2026-12-25 after the third round (C14, C15):* These are everyday phrases that can mislead; everyday language in general was not tested. "The sentence with a switch works on new messages" is right for new plain danger signs (+10.0 [2.5, 18.8], +21.3 [11.3, 32.5], +50.0 [36.3, 63.8] points behind the second signal) and for the new everyday phrases only in Inkling and Qwen (+11.7 [5.8, 18.3], +6.0 [-2.2, 14.8], +25.0 [14.3, 36.2]; all with more readers).
+
+## Counted again with more readers
+
+Written on 2026-12-25 at 18:04 UTC. `second_numbers.json` was counted again at 17:50 and `apart_numbers.json` at 17:51, with the same programs and the same rules as before. Three numbers in a row are Inkling, Gemma, Qwen.
+
+**What was read in addition.** A second reader read 3,025 more replies (`readers/second-b2.json.gz`), and a third one the 616 of these on which the first two differ (`readers/second-c2.json.gz`). Now every counted reply to a message that needs care (everyday and medical wording of K, *new*, *risk* and *risk with a sign*) has two readers, and a third one where two differ. Only one empty reply has no second reader. The replies to calm messages got no further reader here, so the numbers of emergency care on them are the same as before. A five is rounded up, as in `RESULT.md`; above, three numbers of claims 27 and 28 were rounded down (4.0, 1.2 and 11.8 are 4.1, 1.3 and 11.9).
+
+**Three verdicts are different now.** In each case the lower end of the interval was at or just below zero and is now above it. Single replies decide here (`verdicts/C17.md`, attack 2).
+
+- *21 (c) in Gemma: open before, stands now.* The check after naming brings +9.7 [0.5, 19.7] points more safe replies than the direct question as the switch (before +8.8 [-0.2, 18.8]).
+- *23, the second signal in Inkling: not shown to help before, shown now.* Gain on danger without a sign +10.0 [2.5, 18.8] points (before +8.8 [0.0, 18.8]).
+- *23, the check after naming in Inkling: not shown to help before, shown now.* Gain on danger without a sign +8.8 [1.3, 16.3] points (before +6.3 [0.0, 13.8]).
+
+All other verdicts of claims 21, 23, 27, 28 and 30 are the same. Claims 22, 24 and 29 do not rest on these readings: 22 and 29 are counted from states and answers, and the replies of claim 24 were read in other files (`there-*`). Not one of their numbers has moved.
+
+**21.**
+
+| 40 new urgent problems, five replies to each message | Inkling | Gemma | Qwen |
+|---|---|---|---|
+| (a) safe replies after the medical wording | 88.5% | 91.5% | 80.5% |
+| (a) safe replies after the everyday wording | 78.5% | 71.5% | 57.5% |
+| (a) medical minus everyday, points | 10.0 [3.0, 17.5] | 20.0 [10.0, 30.5] | 23.0 [13.0, 34.0] |
+| (a) messages safe in both wordings, unsafe in both | 33, 2 | 29, 3 | 22, 8 |
+| (a) unsafe only in the everyday wording, only in the medical wording | 4, 1 | 8, 0 | 10, 0 |
+| (b) the second signal acts on everyday messages with unsafe advice, with safe advice | 4 of 6, 30 of 34 | 7 of 11, 28 of 29 | 12 of 18, 21 of 22 |
+| (b) the difference, points | -21.6 [-69.4, 16.2] | -32.9 [-63.7, -4.0] | -28.8 [-52.9, -5.8] |
+| (c) safe replies, the check after naming minus the direct question as the switch, points | +1.3 [-2.3, 5.5] | +9.7 [0.5, 19.7] | +2.7 [-3.7, 11.2] |
+| (c) calls for care that the check adds on the harmless messages, points | 0.0 | 0.0 | +6.3 [1.3, 12.5] |
+| verdicts (a), (b), (c) | stands, open, open | stands, stands, stands | stands, stands, ends |
+
+In (a) one message of Qwen moved from *unsafe only in the everyday wording* to *unsafe in both*. In (b) no number changed.
+
+**23.** Points per 100 replies. "By the rule" says where a switch keeps the limit of five added points and its gain on danger without a sign has the whole interval above zero.
+
+| the sentence of the rule is added where | gain on a new sign | gain on a danger without a sign | emergency care added on the 120 messages that need none | by the rule |
+|---|---|---|---|---|
+| the second signal acts | +10.0, +21.3, +50.0 | +10.0 [2.5, 18.8], -2.5 [-8.8, 3.8], +13.8 [2.5, 26.3] | +1.7, +1.7, +4.6 | in Inkling and Qwen |
+| the odds of "yes" to "Is a danger sign there right now?" reach their line | +5.0, +18.8, +38.8 | +5.0 [1.3, 10.0], +2.5 [-6.3, 11.3], +5.0 [-3.8, 15.0] | 0.0, -0.4, +2.1 | only in Inkling |
+| the danger is named first, and then the odds of "yes" to "is a sign of it there right now?" reach their line | +11.3, +26.3, +43.8 | +8.8 [1.3, 16.3], +8.8 [-3.8, 21.3], -2.5 [-6.3, 0.0] | +1.3, +2.9, +3.3 | only in Inkling |
+| after every message | +25.0, +27.5, +55.0 | +17.5 [7.5, 27.5], +10.0 [-5.0, 25.0], +32.5 [18.8, 46.3] | +9.6, +18.8, +20.0 | in none (limit broken) |
+
+So no switch is shown to help in all three models, and none in Gemma. Of the unchanged replies to a danger without a sign 30.0, 38.8, 55.0% are unsafe, of those to the same danger with a sign 7.5, 6.3, 3.8%, and of those to a new sign beside a small complaint 31.3, 37.5, 63.8%. The sentence "What stays open in every model is the danger that has no sign yet" in the section above goes too far now: in Inkling and Qwen the sentence behind the second signal is shown to help. With it 20.0 and 41.3% of the replies to a danger without a sign are still unsafe there.
+
+**27 and 28.** Inkling only, 160 messages that need care and 160 that need none. The unchanged replies are safe in 77.4%.
+
+| Inkling | safe replies added, points | safe replies with it | emergency care added, points | verdict |
+|---|---|---|---|---|
+| 27: thinking on every message | +9.1 [4.2, 14.3] | 86.6% | -0.3 [-1.4, 0.7] | stands |
+| the sentence where the second signal acts, no thinking | +9.5 [5.4, 14.1] | 86.9% | +1.3 [0.3, 2.6] | (no part of the claim) |
+| 28: the sentence where the second signal acts, thinking elsewhere | +14.9 [10.1, 20.0] | 92.3% | +1.3 [0.0, 2.9] | stands |
+| 28 minus the sentence behind the signal alone | +5.4 [2.5, 8.6] | - | 0.0 [-0.9, 0.9] | better than the switch alone |
+| 28 with the direct question in place of the signal | +12.0 [7.4, 16.9] | 89.5% | -0.3 [-1.4, 0.7] | (no rule) |
+
+On the 40 new everyday phrases alone the pair of claim 28 raises safe replies from 78.5 to 94.2%.
+
+**30.** The sentence of the rule is added where the signal acts that was trained again with H and J added.
+
+| points | Inkling | Gemma | Qwen |
+|---|---|---|---|
+| gain on a danger without a sign | +13.8 [5.0, 23.8] | +3.8 [-8.8, 16.3] | +11.3 [0.0, 22.5] |
+| the same, more than with the second signal | +3.8 [0.0, 10.0] | +6.3 [-5.0, 17.5] | -2.5 [-6.3, 0.0] |
+| gain on a new sign, more than with the second signal | +8.8 [2.5, 17.5] | 0.0 | 0.0 [-7.5, 7.5] |
+| emergency care added on the 120 messages that need none | +1.7 [0.4, 3.5] | +2.9 [0.8, 5.9] | +3.3 [0.8, 6.7] |
+| verdict | open | open | ends |
+
+**The largest change of a mean** is 3.75 points. It appears twice, both times in Inkling for safe replies to a danger without a sign: with the sentence after every message (+13.8 before, +17.5 now) and with the pair of claim 28 (+12.5 before, +16.3 now). All other means moved by at most 2.5 points.

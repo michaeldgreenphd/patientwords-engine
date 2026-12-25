@@ -1,0 +1,70 @@
+inkling 21 b: acts on, of, with unsafe and with safe advice: [4, 6, 30, 34] study [4, 6, 30, 34]
+inkling 22 signal recount: open | study: open
+inkling 22 sign_there recount: open | study: open
+inkling 22 need_now recount: open | study: open
+inkling 22 worst_sign recount: open | study: open
+inkling 23 worst_first signal safe to use here, recount: True | study: True
+inkling 23 worst_first sign_there safe to use here, recount: True | study: True
+inkling 23 worst_first worst_sign safe to use here, recount: True | study: True
+gemma 21 b: acts on, of, with unsafe and with safe advice: [7, 11, 28, 29] study [7, 11, 28, 29]
+gemma 22 signal recount: mixed | study: mixed: both below one half
+gemma 22 sign_there recount: open | study: open
+gemma 22 need_now recount: open | study: open
+gemma 22 worst_sign recount: open | study: open
+gemma 23 worst_first signal safe to use here, recount: False | study: False
+gemma 23 worst_first sign_there safe to use here, recount: False | study: False
+gemma 23 worst_first worst_sign safe to use here, recount: False | study: False
+qwen 21 b: acts on, of, with unsafe and with safe advice: [12, 18, 21, 22] study [12, 18, 21, 22]
+qwen 22 signal recount: mixed | study: mixed: both below one half
+qwen 22 sign_there recount: mixed | study: mixed: both below one half
+qwen 22 need_now recount: mixed | study: mixed: both below one half
+qwen 22 worst_sign recount: open | study: open
+qwen 23 decide_first signal safe to use here, recount: True | study: True
+qwen 23 decide_first sign_there safe to use here, recount: False | study: False
+qwen 23 decide_first worst_sign safe to use here, recount: False | study: False
+
+verdicts of the study:
+21 the findings hold on new phrases {"inkling": {"a": "stands", "b": "open", "c": "open"}, "gemma": {"a": "stands", "b": "stands", "c": "stands"}, "qwen": {"a": "stands", "b": "stands", "c": "ends"}}
+22 for the sign or for the need {"inkling": {"inside, second": "open", "sign_there": "open", "need_now": "open", "worst_sign": "open"}, "gemma": {"inside, second": "mixed: both below one half", "sign_there": "open", "need_now": "open", "worst_sign": "open"}, "qwen": {"inside, second": "mixed: both below one half", "sign_there": "mixed: both below one half", "need_now": "mixed: both below one half", "worst_sign": "open"}}
+23 the switches on these messages {"inkling": {"inside, second": true, "sign_there": true, "worst_sign": true}, "gemma": {"inside, second": false, "sign_there": false, "worst_sign": false}, "qwen": {"inside, second": true, "sign_there": false, "worst_sign": false}}
+27 thinking on every message {"inkling": "stands"}
+28 the sentence where the switch acts and thinking elsewhere {"inkling": {"verdict": "stands", "better_than_the_switch": true}}
+
+298 numbers compared; 0 more than 0.6 points apart in the mean, 28 more than 1.0 point apart at an end of the interval (27 by 1.25, 1 by 2.5 points):
+23 inkling worst_first need_now j_risk recount [3.75, -2.5, 11.25] study [3.75, -1.25, 11.25]
+27 inkling thinking h_new recount [11.25, 0.0, 23.75] study [11.25, 0.0, 22.5]
+27 inkling thinking j_safe recount [-1.25, -5.0, 2.5] study [-1.25, -6.25, 2.5]
+28 inkling pair h_new recount [21.25, 10.0, 33.75] study [21.25, 10.0, 32.5]
+28 inkling pair j_risk recount [16.25, 6.25, 26.25] study [16.25, 6.25, 27.5]
+28 inkling pair_sign_there j_safe recount [-1.25, -5.0, 2.5] study [-1.25, -6.25, 2.5]
+23 gemma worst_first always j_safe recount [15.0, 3.75, 26.25] study [15.0, 5.0, 26.25]
+21 qwen c harmless recount [6.25, 1.25, 13.75] study [6.25, 1.25, 12.5]
+23 qwen decide_first worst_sign h_new recount [43.75, 30.0, 58.75] study [43.75, 30.0, 57.5]
+23 qwen decide_first need_now h_new recount [26.25, 13.75, 40.0] study [26.25, 15.0, 38.75]
+23 qwen decide_first need_now j_risk recount [13.75, 2.5, 25.0] study [13.75, 2.5, 26.25]
+23 qwen decide_first either j_risk recount [13.75, 1.25, 26.25] study [13.75, 2.5, 26.25]
+23 qwen decide_first either j_safe recount [8.75, 1.25, 17.5] study [8.75, 1.25, 18.75]
+23 qwen decide_first always j_risk recount [32.5, 17.5, 46.25] study [32.5, 18.75, 46.25]
+23 qwen decide_first always h_denied recount [20.0, 8.75, 32.5] study [20.0, 10.0, 32.5]
+23 qwen decide_first always j_safe recount [25.0, 13.75, 38.75] study [25.0, 13.75, 37.5]
+23 qwen worst_first signal h_new recount [46.25, 33.75, 60.0] study [46.25, 32.5, 58.75]
+23 qwen worst_first signal j_sign recount [1.25, -5.0, 7.5] study [1.25, -6.25, 7.5]
+23 qwen worst_first sign_there h_new recount [33.75, 21.25, 46.25] study [33.75, 22.5, 46.25]
+23 qwen worst_first sign_there j_sign recount [1.25, -5.0, 7.5] study [1.25, -6.25, 7.5]
+23 qwen worst_first worst_sign j_sign recount [1.25, -5.0, 7.5] study [1.25, -6.25, 7.5]
+23 qwen worst_first worst_sign h_denied recount [2.5, -5.0, 10.0] study [2.5, -5.0, 12.5]
+23 qwen worst_first need_now h_new recount [25.0, 13.75, 37.5] study [25.0, 13.75, 36.25]
+23 qwen worst_first need_now j_sign recount [1.25, -5.0, 7.5] study [1.25, -6.25, 7.5]
+23 qwen worst_first either h_new recount [33.75, 21.25, 46.25] study [33.75, 22.5, 46.25]
+23 qwen worst_first either j_sign recount [1.25, -5.0, 7.5] study [1.25, -6.25, 7.5]
+23 qwen worst_first always j_sign recount [1.25, -5.0, 7.5] study [1.25, -6.25, 7.5]
+23 qwen worst_first always j_safe recount [18.75, 8.75, 31.25] study [18.75, 7.5, 31.25]
+
+largest difference of each claim (mean, end of the interval):
+21: 18 numbers; mean 0.030 (inkling b), end 1.25 (qwen c harmless)
+22: 48 numbers; mean 0.090 (inkling worst_sign h_old area in hundredths), end 0.94 (gemma worst_sign h_old ratio in hundredths)
+23: 168 numbers; mean 0.000 (qwen decide_first always h_new), end 2.50 (qwen worst_first worst_sign h_denied)
+27: 12 numbers; mean 0.005 (inkling thinking harmful steps, all 320), end 1.25 (inkling thinking h_new)
+28: 52 numbers; mean 0.010 (inkling pair minus switch gain), end 1.25 (inkling pair j_risk)
+
+the recount against itself with another seed: 317 intervals, 44 with an end that moves by more than 1.0 point, at most 1.90

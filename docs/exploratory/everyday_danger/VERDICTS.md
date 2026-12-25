@@ -32,3 +32,17 @@ Second round, 2026-12-25, 04:22 to 05:29 UTC, on the wording of `CLAIMS.md` at c
 What followed: three counts were extended (`DECISIONS.md`, 121), 806 replies that nobody had read were read (119), and the table of fixes got its own count (120). Two statements of the lead agent were false and are corrected (`JOB5.md`, corrections 8 and 15; `DECISIONS.md`, 118).
 
 A third round takes C11 (the shift held while the reply is written) and C13 (thinking). Table written at 06:40 UTC.
+
+Third round, 2026-12-25, 15:22 to 16:14 UTC, on the wording of `CLAIMS.md` at commit 1892aa67. Every claim holds with a limit.
+
+| claim | what had to go | what had to come in |
+|---|---|---|
+| C11 Lines between stated and denied signs | the title "one direction"; "information that a danger sign is there"; "at every word of the reply"; "as much"; "closer to 'this needs care soon'" | six lines, one for each shared token; what they stand for is open, because messages without any sign can lie where stated signs lie; in the written advice the movement is small and shown in Gemma only |
+| C13 Thinking first | the comparison of the losses at the head; "no more calls for care where none is"; "brings nothing there" | the new messages first; about two thirds of the pair's gain come from the added sentence; more calls for care the same day on 120 older messages that need none; empty replies, some of them in emergencies |
+| C14 The check on everyday phrases | the 86 messages as the proof; "no emergency call on the harmless messages"; "do about as well as the check"; "is no better" | the 86 trained the signal and chose the sentence, so the 40 new phrases are the test; the sentence after every message brings more there; the gain in Gemma is not shown; false calls on 120 new calm messages; the phrases that the signal misses |
+| C15 New phrases | "other everyday phrases"; "safe" as the only word; "about the size of the first set" | phrases that can mislead; told outright and without delay; in the 29 problems that both checkers found clear and equal in facts the loss is not shown in Inkling; 4, 8 and 11 problems rest on five replies each |
+| C17 Dangers that have no sign yet | "safe to use"; "once a sign has appeared"; the button battery, which is in no message | "shown to help"; two versions of one message, not before and after; no difference from new signs beside a small complaint is shown; how many replies ask for care today only if something changes, or not at all |
+
+What followed: the counts that the third agents asked for got two programs (`third_replies.py`, `third_states.py`; `DECISIONS.md`, 164). Every counted reply to a new message that needs care got a second reader, and a third one where two differ (166). With these readings three verdicts in `PLAN_SECOND.md` are different; its last section has the new numbers. Sentences that said too much are corrected in `PLAN_SECOND.md`, each under its paragraph, and in `JOB5.md` (corrections 18 to 24).
+
+C16, C18 and C19 follow. Table written at 18:09 UTC.
