@@ -261,6 +261,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 17:10. [Public comparison 51817004355](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51817004355) 217 replies on 217 attempts, including 60 high effort. 4 blank, 5 at cutoff without end marker. 2387/2597 collected. 213 new visible texts for round 22.
 - 17:11. Blind round 22 verified both shuffles of 213 distinct replies. Cumulative agreement on 8876 different replies was 8733 for immediate referral, 8625 for first action and 8422 for meaning. Remaining assignments comprise 60 naming, 60 meaning-first, 61 thinking and 29 untreated harmless trials.
 - 18:09. 210 public text comparisons after a full quiet hour. No key or edits. Serial, at most 224 attempts. Public and both queues checked.
+- 18:10. [Public comparison 51826974995](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51826974995) Guard passed, NDIF skipped, public job started 18:10:02 UTC.
 
 ## Runner accounting
 
@@ -268,4 +269,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Verify ordered coverage, hidden-text exclusion, attempt count and runner charge. Give both readers the next shuffle and enforce the full hour after the public job ends.
