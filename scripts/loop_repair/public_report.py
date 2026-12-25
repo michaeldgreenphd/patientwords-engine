@@ -121,6 +121,29 @@ def inventory(items: Row, raw: Row) -> Row:
     return summary
 
 
+def collection(plan: Row, items: Row, raw: Row) -> Row:
+    """Check all assignments of a question and draw, keeping splits across collection hours."""
+    sets: dict[str, Row] = {"affected": {}, "harmless": {}}
+    blocks: dict[tuple[str, int], Row] = defaultdict(dict)
+    for k, item in items.items():
+        trial, arm = item["trial"], item["arm"]
+        affected = plan["tests"][trial]["affected"]
+        sets["affected" if affected else "harmless"][k] = item
+        block = blocks[trial, item["draw"]]
+        if arm in block:
+            raise ValueError("Repeated public condition")
+        block[arm] = raw[k]["run"]
+    split = []
+    for (trial, draw), runs in sorted(blocks.items()):
+        required = set(PLAIN) if plan["tests"][trial]["affected"] else {"base", *PLAIN}
+        if set(runs) != required:
+            raise ValueError("Missing public condition")
+        if len(set(runs.values())) > 1:
+            split.append(dict(trial=trial, draw=draw, runs=runs))
+    return dict(blocks=len(blocks), split=split,
+                by_population={k: inventory(v, raw) for k, v in sets.items()})
+
+
 def anchor_sets(focuses: dict[str, list[str]], cases: Row, panel: Row, original: Row, ratings: Row) -> Row:
     """Additional descriptive sets based solely on the original answers. See DATA.md."""
     term, = {cases[k]["term"] for k in focuses["anchors"]}
@@ -194,5 +217,6 @@ def analyze(cases: Row, ratings: Row, focuses: dict[str, list[str]]) -> tuple[Ro
                      "No evaluated clinical copy. Neither relative efficacy nor repair qualification is known.",
                 provider="Neuronpedia", prior_archive=saved("replies")["sha"],
                 caps=public_trial.CAPS, assignments=public_trial.PATH.name, draws=inventory(items, raw),
+                collection=collection(plan, items, raw),
                 harmless={k: len(v) for k, v in plan["harmless"].items()},
                 distinct_trials=len(set(plan["affected"].values())), pairs=len(plan["affected"])), records

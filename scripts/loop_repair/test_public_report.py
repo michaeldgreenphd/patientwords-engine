@@ -40,6 +40,10 @@ def test_full_public_design_contains_no_implicit_copy(monkeypatch) -> None:
     assert counts["pairs"]["methods"] == {}
     assert result["draws"]["think"]["blank"] == 410
     assert result["draws"]["think"]["thinking_then_visible"] == 330
+    assert result["collection"]["blocks"] == 740 and result["collection"]["split"] == []
+    by_group = result["collection"]["by_population"]
+    assert by_group["affected"]["think"]["blank"] == 33
+    assert by_group["harmless"]["think"]["blank"] == 377
     assert len(result["groups"]["hosted_both"]["pairs"]["cases"]) == 7
     shifted = result["groups"]["anchor_shift"]
     assert len(shifted["pairs"]["cases"]) == 5
@@ -84,6 +88,19 @@ def test_action_and_meaning_must_occur_in_same_replies() -> None:
         trial.same_replies([row, row], {"a"}, "think")
     with pytest.raises(ValueError, match="Incomplete"):
         trial.same_replies([row], {"b", "c"}, "think")
+
+
+def test_split_job_blocks_are_by_draw() -> None:
+    plan = dict(tests={"x": {"affected": True}})
+    items = {f"{a}{i}": dict(trial="x", draw=i, arm=a, prompt=a) for i in (0, 1) for a in trial.PLAIN}
+    raw = {k: synthetic(item["arm"], 1 + item["draw"], item) for k, item in items.items()}
+    raw["name1"]["run"] = 1
+    view = trial.collection(plan, items, raw)
+    assert view["blocks"] == 2
+    assert view["split"] == [dict(trial="x", draw=1, runs=dict(name=1, think=2, explain=2))]
+    items.pop("think0")
+    with pytest.raises(ValueError, match="Missing"):
+        trial.collection(plan, items, raw)
 
 
 def test_cutoffs_exact_equality_and_preexisting_alarms() -> None:
