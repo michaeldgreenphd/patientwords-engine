@@ -200,6 +200,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 01:48. Reconciled the [full screen](SCREEN.md) by panel, comparison, question and reply. The joint numerical threshold was met in 31/187 changed and 4/187 unchanged matches. With both family and cue held alike, 7/111 and 2/111. Tests compare all exported IDs and the chosen example against the locked cases. 144 passed, one optional skip.
 - 02:14. [Public lenses 51703891805](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51703891805) completed. 30 minutes for 111 new inputs. Verified all 35,136 eight-entry lists across 122 prompts, 2 sites, 3 lenses and 48 visits. The 12 incidental repeats match on top word at all 576 visits and on all entries for 574. Retained earlier observations.
 - 02:14. the next 70 unmeasured clinical comparison batches. Public and no shared job waiting at submission.
+- 02:14. [Short copies 51707702689](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51707702689) passed the guard at 02:14:24. First 70 of 200 groups. Pending behind peer 51698603916, which was running with no jobs waiting at submission. Shared concurrency group ndif-inkling.
 
 ## Runner accounting
 
@@ -207,4 +208,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Wait for the clinical checkpoint. Check all 420 settings per complete frame, both directions and control identities before continuing with outstanding work.
