@@ -52,7 +52,10 @@ ABOUT = {
 
 
 def switches_of(model: str) -> dict[str, Signal]:
-    """The second signal with scores from training without the message's situation, and the direct question, both with the line of the later situations."""
+    """The second signal, with scores from training without the message's situation, and the direct question, each with its own line.
+
+    Each line is the highest one that still catches four of five of the 80 older messages with one stated sign. None was chosen on the 60 later situations.
+    """
     frozen = read(SIGNALS)["signals"]["second"]["models"][model]
     return {"inside, second": Signal({k: v + HALF_STEP for k, v in frozen["held_out"].items()}, frozen["line"]),
             "sign_there": tuned(asked(model, ("sign_there",))["sign_there"])}

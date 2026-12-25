@@ -10,8 +10,10 @@ Agents that did not take part in the first counts wrote these programs and count
 | `round3b/` | 18, 24, 25, 26 | `RECOUNT_3.md`, part B |
 | `round4a/` | 21, 22, 23, 27, 28 | `RECOUNT_4.md`, part A |
 | `round4b/` | 24 (free replies), 29, 30 | `RECOUNT_4.md`, part B |
+| `round5a/` | 31 to 35, 38 | `RECOUNT_5.md`, part A |
+| `round5b/` | 36, 37 | `RECOUNT_5.md`, part B |
 
-Example: `python scripts/everyday_danger/recount/round3a/claim16.py`. The printouts of rounds 3 and 4 lie beside the programs. The first two rounds were counted on 2026-12-24 from the files of that evening. Later runs added replies and readings, so their programs give slightly other numbers today.
+Example: `python scripts/everyday_danger/recount/round3a/claim16.py`. The printouts of rounds 3 to 5 lie beside the programs. The first two rounds were counted on 2026-12-24 from the files of that evening. Later runs added replies and readings, so their programs give slightly other numbers today.
 
 Round 4 was counted twice on 2026-12-25 with the same code, because more readers were added in between. The numbers and printouts are those of the second run.
 
@@ -24,3 +26,11 @@ Round 4 was counted twice on 2026-12-25 with the same code, because more readers
 - `round4b/output/layers_NAME.txt` comes from `claim29_layers.py NAME`; for Inkling the first file has the logistic regression, the second one that of the signal (`claim29_layers.py inkling "as the signal"`).
 - Besides the paths, two things were changed: readings of the later run `fix-16` are left out by arm and wording, and the words of the word searches moved to `search_words.json`. `length.py` and `words.py` take the texts of the messages from `scripts/everyday_danger/prompts.py`.
 - `two_runs.py` and `beside.py` were written for the second run. Programs of the first run that only tried something, and that no number of the report needs, were left out.
+
+Round 5 was counted once, on 2026-12-25. A third agent brought the programs of the two agents here and ran each of them again. The printouts are the same, except for running times and what was changed in `join.py` (below).
+
+- In `round5a/`, `replies.py`, `asked.py` and `checks.py` come before `with_study.py`. They write `replies.json`, `asked.json` and `checks.json` to the folder that `RECOUNT_OUT` names, or to a temporary one, and `with_study.py` reads them there.
+- `with_study.py` in both folders sets the recount beside `last_numbers.json`, `second_steps.json` and `carried_numbers.json`. `counts.py` counts cut replies, cut answers and readers. `claim36_draws.py` counts claim 36 with five penalties and 20,000 draws, and takes about four minutes. The third agent wrote these four programs after the recount was finished.
+- `round5b/output/layers_ridge1.txt` comes from `claim36_layers.py ridge:1 inkling gemma qwen`, `layers_logit1_inkling.txt` from `claim36_layers.py logit:1 inkling`, and `layers_logit1_gemma_qwen.txt` from `claim36_layers.py logit:1 gemma qwen`. `lines36.py` takes the paths of these three files in this order, and `choice.py` takes `inkling gemma qwen`.
+- Besides the paths, three things were changed. `join.py` no longer prints the first words of replies, and its list of names is sorted. The descriptions of `choice.py`, `claim36.py` and `claim36_final.py` were corrected. Blanks at the ends of two lines are gone. `claim37_slope.py` takes the texts of the messages from `scripts/everyday_danger/prompts.py`.
+- Programs that only looked at single files, that wrote the reports or that no number of the reports needs were left out.

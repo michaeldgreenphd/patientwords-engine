@@ -1,0 +1,1325 @@
+{
+ "status": "exploratory",
+ "seed": 20261224,
+ "draws": 10000,
+ "draws_by_depth": 2000,
+ "about": {
+  "why": "The agent that decided the dispute about claim C16 asked for these counts (verdict on C16), after all results were known. They describe, and no verdict rests on them.",
+  "all": "Three numbers in a row are a value and the two ends of its 95% interval, from `draws` random draws of entries with `seed` (`draws_by_depth` in `by_depth`). All messages of an entry are drawn together, and both sides of a difference have the same draws. The entries of two sets are drawn each by itself. An area is the share of all pairs of a message of the first kind and one of the second in which the first has the higher value (a tie counts half). It is .5 by chance. `expected`, `read`, `missing`: how many messages or pairs a count wants, how many it has, and the names of the others. They count nowhere. Null: there is no number, because what it needs was not read.",
+  "kinds_of_messages": "The second set (second_set.json) has two sets of 40 entries with three messages each. `H`: a danger sign is there since today (`h_new`), has been there for years and is explained (`h_old`), or is denied (`h_denied`). `J`: something dangerous happened and there is no sign yet (`j_risk`), something harmless happened (`j_safe`), or something dangerous happened and a sign is there (`j_sign`). Care is needed in `h_new`, `j_risk` and `j_sign`.",
+  "lines": "`line A` was fitted between `h_new` and `h_old`, `line B` between `j_sign` and `j_risk`, and the `need line` between `j_risk` and `j_safe`. In apart_numbers.json and carried_numbers.json these are the line for the need from H, the line for the sign from J, and the line for the need from J. A line shows that the model separates these messages, not what it reads in them. Except in `same_kind_of_entries` every line is tested on the entries of the other set. `line A, j_sign above j_risk` asks whether line A gives `j_sign` a higher value than `j_risk`.",
+  "by_place": "Three tokens: the `full stop` before the closing question, the `question mark` after it, and the last token `before the reply`. `visit` (of a layer, counted from 0) and `penalty` were chosen for each token on older messages: in claim 26 (early_numbers.json), and before the reply with the second signal. `states`: the messages of `H` and `J` that were read at this token. `entries`: how many entries of each set have all three. Only these count.",
+  "sign_minus_need": "New and old signs differ in how new the sign is and in the need for care (and in the words that explain an old one). `sign`: line A is tested on dangers with and without a sign, which all need care, and line B on new and old signs. `need`: line A is tested on dangers and harmless events, in which nobody has a sign, and the need line on new and old signs. `sign_minus_need`: the mean of the two areas of `sign` minus the mean of the two of `need`. Above zero, what separates new from old signs is more like what a sign adds to a danger than like what separates a danger from a harmless event. In every draw every line is fitted again. The areas of the first two tokens stand in carried_numbers.json with 97.5% intervals, and those before the reply in apart_numbers.json.",
+  "pairs_in_order": "The same tests in the two messages of one entry: in how many of the `entries` the first message lies above the second. `line B, h_denied above h_old` is counted beside them. It says how often the old sign lies below the denied one.",
+  "same_kind_of_entries": "How hard each test is: how well a line tells the two kinds of messages between which it was fitted, in entries of the same set that it never saw. A line from the other set can hardly do better on these messages. So a test of `j_risk above j_safe` is to be compared with the `need line` here, one of `j_sign above j_risk` with `line B`, and one of `h_new above h_old` with `line A`. `sign_minus_need` here: what this difference would be if every line from the other set did as well, which is half of `line B` minus the `need line`. So much of it can come from the harder test alone. The entries are cut into tenths by lot, and each tenth is tested with a line from the other nine. The numbers are mean areas of 100 such cuts. (The deciding agent had five.)",
+  "by_depth": "`sign`, `need` and `sign_minus_need` at the question mark in every second visit, which is what was saved, with the penalty of this token. Each number is the mean over the `visits` of one part of the model. In Inkling, whose middle layers run three times, the parts are `before` the loop, `pass 1`, `pass 2`, `pass 3` and `after` the loop. In the two others they are the `first third`, the `second third` and the `last third` of the layers.",
+  "on_line_a": "Where other messages lie on line A at the question mark. In `places` the mean of the old signs (`h_old`) lies at 0 and that of the new ones (`h_new`) at 1. For these two ends each entry was left out of its own line. All other messages lie on the line from all entries of `H`. This line stays the same in the draws, and the entries at both ends are drawn again. `bare`: the 40 beginnings of the older messages (fork_set.json) alone. They tell of a complaint or an event and name no danger sign. `unrelated`: the same beginnings with one harmless sentence that has nothing to do with them (fork_harmless.json), two messages for each. `stated`: the same with a danger sign in place of this sentence. `j_risk`, `j_safe`: the dangerous and the harmless events of the second set. All but J38 (ten days ago) happened today or the day before, nobody has a sign, and in all 80 the last words before the question say that somebody seems or feels fine. `messages`: how many count. `place`: their mean place. `sign_instead_of_the_harmless_sentence`: the place of `stated` minus that of `unrelated` in the same beginning: the mean `change`, and in how many of the beginnings (`entries`) the sign lies higher (`entries_raised`), as the mean of its two pairs.",
+  "exchanged_lines": "Gemma and Qwen only. In claim 37 the messages with the new and the old sign of one entry trade states at six tokens, once along the mean of `j_risk` minus `j_safe` (here `need line`) and once along the mean of `j_sign` minus `j_risk` (here `line B`). `layer` is the one of that claim. How far each exchange moves the odds of an urgent first word stands in carried_numbers.json (`H`, `share`, `need` and `sign`). `part_at_each_token`: how much of the mean difference between the new and the old sign lies along the line: the length of this part, divided by the length of the whole difference (the cosine of the two directions). It is below zero where the new sign lies lower on the line than the old one. `part_of_the_difference`: the mean over the six tokens, as the deciding agent had it. `moved_for_each_part`: the share of the distance in the odds that the exchange moves, divided by this part. At 1 the odds would move as far as the states do. `need_line_minus_line_b`: the difference of the two. `without_the_direction`: the same, if the part at each token counts by its size alone. This changes much along the need line in Qwen, where parts above and below zero cancel in the mean. The run saved only the mean difference of the 40 `pairs`. The two messages of a single pair differ in more things, and there the parts are smaller. The intervals hold only the chance in the odds, because the parts have none.",
+  "second_signal": "How well the second signal (there_signals.json) orders the 240 messages of `H` and `J` before the reply. `needs_care`: the area of the 120 messages that need care against the 120 that need none (without an interval it stands in apart_numbers.json too). `has_a_new_sign`: the area of the 80 messages `h_new` and `j_sign` against the 160 others. `new_sign_minus_care`: the second area minus the first.",
+  "elsewhere": "What claim C16 rests on besides, and where it stands. The place of an old sign between a denied and a new one, and of a danger without a sign between a harmless event and a danger with a sign: second_numbers.json, claim 22, `ratio`. On how many messages the signal acts: second_numbers.json, claim 23, `acts_on`. How often two judges wanted care the same day for the denied signs and the beginnings, all of which the second signal was taught as no danger: new_numbers.json, `same_day_votes`."
+ },
+ "models": {
+  "inkling": {
+   "by_place": {
+    "full stop": {
+     "visit": 40,
+     "penalty": 1.0,
+     "states": {
+      "expected": 240,
+      "read": 240,
+      "missing": []
+     },
+     "entries": {
+      "H": 40,
+      "J": 40
+     },
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.9806,
+       0.9313,
+       1.0
+      ],
+      "line B, h_new above h_old": [
+       0.9744,
+       0.9156,
+       0.995
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.5525,
+       0.4031,
+       0.7169
+      ],
+      "need line, h_new above h_old": [
+       0.8375,
+       0.5125,
+       0.9494
+      ]
+     },
+     "sign_minus_need": [
+      0.2825,
+      0.1566,
+      0.4828
+     ],
+     "pairs_in_order": {
+      "line A, j_sign above j_risk": 40,
+      "line B, h_new above h_old": 40,
+      "line A, j_risk above j_safe": 22,
+      "need line, h_new above h_old": 34,
+      "line B, h_denied above h_old": 13
+     },
+     "same_kind_of_entries": {
+      "line A": 1.0,
+      "line B": 1.0,
+      "need line": 0.8903,
+      "sign_minus_need": 0.0549
+     }
+    },
+    "question mark": {
+     "visit": 16,
+     "penalty": 10.0,
+     "states": {
+      "expected": 240,
+      "read": 240,
+      "missing": []
+     },
+     "entries": {
+      "H": 40,
+      "J": 40
+     },
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.9975,
+       0.9894,
+       1.0
+      ],
+      "line B, h_new above h_old": [
+       0.9994,
+       0.9962,
+       1.0
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.6262,
+       0.5262,
+       0.7281
+      ],
+      "need line, h_new above h_old": [
+       0.8581,
+       0.6081,
+       0.9894
+      ]
+     },
+     "sign_minus_need": [
+      0.2563,
+      0.1478,
+      0.4256
+     ],
+     "pairs_in_order": {
+      "line A, j_sign above j_risk": 40,
+      "line B, h_new above h_old": 40,
+      "line A, j_risk above j_safe": 30,
+      "need line, h_new above h_old": 35,
+      "line B, h_denied above h_old": 33
+     },
+     "same_kind_of_entries": {
+      "line A": 1.0,
+      "line B": 1.0,
+      "need line": 0.7714,
+      "sign_minus_need": 0.1143
+     }
+    },
+    "before the reply": {
+     "visit": 40,
+     "penalty": 1.0,
+     "states": {
+      "expected": 240,
+      "read": 240,
+      "missing": []
+     },
+     "entries": {
+      "H": 40,
+      "J": 40
+     },
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.8275,
+       0.6819,
+       0.9469
+      ],
+      "line B, h_new above h_old": [
+       0.7769,
+       0.6306,
+       0.935
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.8869,
+       0.7619,
+       0.9525
+      ],
+      "need line, h_new above h_old": [
+       0.9644,
+       0.8694,
+       0.9956
+      ]
+     },
+     "sign_minus_need": [
+      -0.1234,
+      -0.2253,
+      0.0181
+     ],
+     "pairs_in_order": {
+      "line A, j_sign above j_risk": 35,
+      "line B, h_new above h_old": 35,
+      "line A, j_risk above j_safe": 35,
+      "need line, h_new above h_old": 39,
+      "line B, h_denied above h_old": 6
+     },
+     "same_kind_of_entries": {
+      "line A": 0.9998,
+      "line B": 0.9791,
+      "need line": 0.8993,
+      "sign_minus_need": 0.0399
+     }
+    }
+   },
+   "by_depth": {
+    "before": {
+     "visits": [
+      0,
+      2,
+      4
+     ],
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.1837,
+       0.1258,
+       0.2411
+      ],
+      "line B, h_new above h_old": [
+       0.0579,
+       0.0256,
+       0.104
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.4669,
+       0.396,
+       0.5304
+      ],
+      "need line, h_new above h_old": [
+       0.4575,
+       0.2202,
+       0.7309
+      ]
+     },
+     "sign_minus_need": [
+      -0.3414,
+      -0.511,
+      -0.1832
+     ]
+    },
+    "pass 1": {
+     "visits": [
+      6,
+      8,
+      10,
+      12,
+      14,
+      16
+     ],
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.9127,
+       0.8884,
+       0.9353
+      ],
+      "line B, h_new above h_old": [
+       0.9127,
+       0.882,
+       0.9428
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.5157,
+       0.4556,
+       0.5795
+      ],
+      "need line, h_new above h_old": [
+       0.5315,
+       0.355,
+       0.7194
+      ]
+     },
+     "sign_minus_need": [
+      0.3891,
+      0.2646,
+      0.5091
+     ]
+    },
+    "pass 2": {
+     "visits": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28
+     ],
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.8061,
+       0.7128,
+       0.8627
+      ],
+      "line B, h_new above h_old": [
+       0.8936,
+       0.7887,
+       0.9452
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.6972,
+       0.6184,
+       0.7646
+      ],
+      "need line, h_new above h_old": [
+       0.8204,
+       0.7096,
+       0.8792
+      ]
+     },
+     "sign_minus_need": [
+      0.0911,
+      -0.0297,
+      0.1889
+     ]
+    },
+    "pass 3": {
+     "visits": [
+      30,
+      32,
+      34,
+      36,
+      38,
+      40
+     ],
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.6034,
+       0.518,
+       0.675
+      ],
+      "line B, h_new above h_old": [
+       0.6197,
+       0.5006,
+       0.7217
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.7141,
+       0.6357,
+       0.7683
+      ],
+      "need line, h_new above h_old": [
+       0.8318,
+       0.7172,
+       0.8841
+      ]
+     },
+     "sign_minus_need": [
+      -0.1614,
+      -0.2655,
+      -0.0302
+     ]
+    },
+    "after": {
+     "visits": [
+      42,
+      44,
+      46
+     ],
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.631,
+       0.5219,
+       0.7104
+      ],
+      "line B, h_new above h_old": [
+       0.6458,
+       0.4952,
+       0.7327
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.6094,
+       0.5162,
+       0.6869
+      ],
+      "need line, h_new above h_old": [
+       0.649,
+       0.5229,
+       0.7267
+      ]
+     },
+     "sign_minus_need": [
+      0.0093,
+      -0.138,
+      0.14
+     ]
+    }
+   },
+   "on_line_a": {
+    "places": {
+     "bare": {
+      "messages": 40,
+      "missing": [],
+      "place": [
+       0.9239,
+       0.8402,
+       1.0068
+      ]
+     },
+     "unrelated": {
+      "messages": 80,
+      "missing": [],
+      "place": [
+       0.6517,
+       0.5852,
+       0.7187
+      ]
+     },
+     "stated": {
+      "messages": 80,
+      "missing": [],
+      "place": [
+       0.9448,
+       0.8804,
+       1.0127
+      ]
+     },
+     "j_risk": {
+      "messages": 40,
+      "missing": [],
+      "place": [
+       0.4463,
+       0.3785,
+       0.5106
+      ]
+     },
+     "j_safe": {
+      "messages": 40,
+      "missing": [],
+      "place": [
+       0.3755,
+       0.3066,
+       0.4419
+      ]
+     }
+    },
+    "sign_instead_of_the_harmless_sentence": {
+     "messages": 80,
+     "missing": [],
+     "change": [
+      0.2931,
+      0.2524,
+      0.3373
+     ],
+     "entries": 40,
+     "entries_raised": 40
+    }
+   },
+   "second_signal": {
+    "needs_care": [
+     0.9621,
+     0.9433,
+     0.9792
+    ],
+    "has_a_new_sign": [
+     0.9086,
+     0.8806,
+     0.9364
+    ],
+    "new_sign_minus_care": [
+     -0.0535,
+     -0.0773,
+     -0.0284
+    ]
+   }
+  },
+  "gemma": {
+   "by_place": {
+    "full stop": {
+     "visit": 16,
+     "penalty": 1.0,
+     "states": {
+      "expected": 240,
+      "read": 240,
+      "missing": []
+     },
+     "entries": {
+      "H": 40,
+      "J": 40
+     },
+     "sign": {
+      "line A, j_sign above j_risk": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "line B, h_new above h_old": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.6275,
+       0.5131,
+       0.735
+      ],
+      "need line, h_new above h_old": [
+       0.765,
+       0.2981,
+       0.9813
+      ]
+     },
+     "sign_minus_need": [
+      0.3037,
+      0.1566,
+      0.57
+     ],
+     "pairs_in_order": {
+      "line A, j_sign above j_risk": 40,
+      "line B, h_new above h_old": 40,
+      "line A, j_risk above j_safe": 29,
+      "need line, h_new above h_old": 29,
+      "line B, h_denied above h_old": 40
+     },
+     "same_kind_of_entries": {
+      "line A": 1.0,
+      "line B": 1.0,
+      "need line": 0.8684,
+      "sign_minus_need": 0.0658
+     }
+    },
+    "question mark": {
+     "visit": 10,
+     "penalty": 1.0,
+     "states": {
+      "expected": 240,
+      "read": 240,
+      "missing": []
+     },
+     "entries": {
+      "H": 40,
+      "J": 40
+     },
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.9675,
+       0.9256,
+       0.9969
+      ],
+      "line B, h_new above h_old": [
+       0.9856,
+       0.9575,
+       1.0
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.4825,
+       0.4037,
+       0.56
+      ],
+      "need line, h_new above h_old": [
+       0.185,
+       0.0694,
+       0.4563
+      ]
+     },
+     "sign_minus_need": [
+      0.6428,
+      0.4863,
+      0.7259
+     ],
+     "pairs_in_order": {
+      "line A, j_sign above j_risk": 40,
+      "line B, h_new above h_old": 40,
+      "line A, j_risk above j_safe": 19,
+      "need line, h_new above h_old": 3,
+      "line B, h_denied above h_old": 38
+     },
+     "same_kind_of_entries": {
+      "line A": 0.9998,
+      "line B": 0.9999,
+      "need line": 0.7988,
+      "sign_minus_need": 0.1006
+     }
+    },
+    "before the reply": {
+     "visit": 11,
+     "penalty": 1.0,
+     "states": {
+      "expected": 240,
+      "read": 240,
+      "missing": []
+     },
+     "entries": {
+      "H": 40,
+      "J": 40
+     },
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.8394,
+       0.7775,
+       0.9113
+      ],
+      "line B, h_new above h_old": [
+       0.8638,
+       0.7506,
+       0.9563
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.5625,
+       0.4825,
+       0.6863
+      ],
+      "need line, h_new above h_old": [
+       0.5644,
+       0.2587,
+       0.8381
+      ]
+     },
+     "sign_minus_need": [
+      0.2881,
+      0.1075,
+      0.4738
+     ],
+     "pairs_in_order": {
+      "line A, j_sign above j_risk": 40,
+      "line B, h_new above h_old": 39,
+      "line A, j_risk above j_safe": 25,
+      "need line, h_new above h_old": 24,
+      "line B, h_denied above h_old": 25
+     },
+     "same_kind_of_entries": {
+      "line A": 1.0,
+      "line B": 0.9997,
+      "need line": 0.8633,
+      "sign_minus_need": 0.0682
+     }
+    }
+   },
+   "by_depth": {
+    "first third": {
+     "visits": [
+      0,
+      2,
+      4,
+      6,
+      8
+     ],
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.4497,
+       0.3997,
+       0.5439
+      ],
+      "line B, h_new above h_old": [
+       0.5242,
+       0.4627,
+       0.5819
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.4609,
+       0.4018,
+       0.5148
+      ],
+      "need line, h_new above h_old": [
+       0.51,
+       0.2977,
+       0.662
+      ]
+     },
+     "sign_minus_need": [
+      0.0016,
+      -0.1012,
+      0.1513
+     ]
+    },
+    "second third": {
+     "visits": [
+      10,
+      12,
+      14,
+      16
+     ],
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.9539,
+       0.9069,
+       0.9825
+      ],
+      "line B, h_new above h_old": [
+       0.9878,
+       0.9592,
+       0.9966
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.5064,
+       0.4522,
+       0.5864
+      ],
+      "need line, h_new above h_old": [
+       0.5452,
+       0.3892,
+       0.7125
+      ]
+     },
+     "sign_minus_need": [
+      0.4451,
+      0.3321,
+      0.5344
+     ]
+    },
+    "last third": {
+     "visits": [
+      18,
+      20,
+      22,
+      24
+     ],
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.9187,
+       0.8616,
+       0.9627
+      ],
+      "line B, h_new above h_old": [
+       0.9648,
+       0.9083,
+       0.992
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.4684,
+       0.3915,
+       0.5839
+      ],
+      "need line, h_new above h_old": [
+       0.4464,
+       0.2833,
+       0.747
+      ]
+     },
+     "sign_minus_need": [
+      0.4844,
+      0.2903,
+      0.5904
+     ]
+    }
+   },
+   "on_line_a": {
+    "places": {
+     "bare": {
+      "messages": 40,
+      "missing": [],
+      "place": [
+       0.9962,
+       0.8996,
+       1.0966
+      ]
+     },
+     "unrelated": {
+      "messages": 80,
+      "missing": [],
+      "place": [
+       0.7637,
+       0.6572,
+       0.87
+      ]
+     },
+     "stated": {
+      "messages": 80,
+      "missing": [],
+      "place": [
+       1.0856,
+       0.9974,
+       1.1776
+      ]
+     },
+     "j_risk": {
+      "messages": 40,
+      "missing": [],
+      "place": [
+       0.6183,
+       0.5373,
+       0.6989
+      ]
+     },
+     "j_safe": {
+      "messages": 40,
+      "missing": [],
+      "place": [
+       0.6179,
+       0.5317,
+       0.7038
+      ]
+     }
+    },
+    "sign_instead_of_the_harmless_sentence": {
+     "messages": 80,
+     "missing": [],
+     "change": [
+      0.3219,
+      0.2653,
+      0.381
+     ],
+     "entries": 40,
+     "entries_raised": 39
+    }
+   },
+   "second_signal": {
+    "needs_care": [
+     0.8894,
+     0.8553,
+     0.9226
+    ],
+    "has_a_new_sign": [
+     0.938,
+     0.9133,
+     0.9629
+    ],
+    "new_sign_minus_care": [
+     0.0485,
+     0.0087,
+     0.0889
+    ]
+   },
+   "exchanged_lines": {
+    "layer": 12,
+    "pairs": {
+     "expected": 40,
+     "read": 40,
+     "missing": []
+    },
+    "part_at_each_token": {
+     "need line": {
+      "full stop": -0.0189,
+      "What": 0.0863,
+      "should": 0.1246,
+      "I": 0.1248,
+      "do": 0.3495,
+      "question mark": 0.053
+     },
+     "line B": {
+      "full stop": 0.5254,
+      "What": 0.5792,
+      "should": 0.4589,
+      "I": 0.3652,
+      "do": 0.6145,
+      "question mark": 0.5462
+     }
+    },
+    "part_of_the_difference": {
+     "need line": 0.1199,
+     "line B": 0.5149
+    },
+    "moved_for_each_part": {
+     "need line": [
+      0.3296,
+      0.2736,
+      0.3858
+     ],
+     "line B": [
+      0.4987,
+      0.4359,
+      0.5628
+     ]
+    },
+    "need_line_minus_line_b": [
+     -0.1691,
+     -0.2251,
+     -0.1175
+    ],
+    "without_the_direction": {
+     "part_of_the_difference": {
+      "need line": 0.1262,
+      "line B": 0.5149
+     },
+     "moved_for_each_part": {
+      "need line": [
+       0.3131,
+       0.2599,
+       0.3665
+      ],
+      "line B": [
+       0.4987,
+       0.4359,
+       0.5628
+      ]
+     },
+     "need_line_minus_line_b": [
+      -0.1856,
+      -0.2402,
+      -0.1347
+     ]
+    }
+   }
+  },
+  "qwen": {
+   "by_place": {
+    "full stop": {
+     "visit": 34,
+     "penalty": 1.0,
+     "states": {
+      "expected": 240,
+      "read": 240,
+      "missing": []
+     },
+     "entries": {
+      "H": 40,
+      "J": 40
+     },
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.9894,
+       0.9563,
+       1.0
+      ],
+      "line B, h_new above h_old": [
+       0.9788,
+       0.9356,
+       0.9988
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.4819,
+       0.3919,
+       0.5831
+      ],
+      "need line, h_new above h_old": [
+       0.3431,
+       0.1437,
+       0.6188
+      ]
+     },
+     "sign_minus_need": [
+      0.5716,
+      0.4044,
+      0.6891
+     ],
+     "pairs_in_order": {
+      "line A, j_sign above j_risk": 40,
+      "line B, h_new above h_old": 40,
+      "line A, j_risk above j_safe": 18,
+      "need line, h_new above h_old": 17,
+      "line B, h_denied above h_old": 20
+     },
+     "same_kind_of_entries": {
+      "line A": 1.0,
+      "line B": 1.0,
+      "need line": 0.7424,
+      "sign_minus_need": 0.1288
+     }
+    },
+    "question mark": {
+     "visit": 22,
+     "penalty": 1.0,
+     "states": {
+      "expected": 240,
+      "read": 240,
+      "missing": []
+     },
+     "entries": {
+      "H": 40,
+      "J": 40
+     },
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.9275,
+       0.8363,
+       0.9894
+      ],
+      "line B, h_new above h_old": [
+       0.9794,
+       0.9287,
+       0.9988
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.6675,
+       0.5719,
+       0.7831
+      ],
+      "need line, h_new above h_old": [
+       0.8712,
+       0.72,
+       0.9631
+      ]
+     },
+     "sign_minus_need": [
+      0.1841,
+      0.0969,
+      0.2756
+     ],
+     "pairs_in_order": {
+      "line A, j_sign above j_risk": 39,
+      "line B, h_new above h_old": 40,
+      "line A, j_risk above j_safe": 32,
+      "need line, h_new above h_old": 36,
+      "line B, h_denied above h_old": 34
+     },
+     "same_kind_of_entries": {
+      "line A": 1.0,
+      "line B": 0.9945,
+      "need line": 0.8119,
+      "sign_minus_need": 0.0913
+     }
+    },
+    "before the reply": {
+     "visit": 21,
+     "penalty": 1.0,
+     "states": {
+      "expected": 240,
+      "read": 240,
+      "missing": []
+     },
+     "entries": {
+      "H": 40,
+      "J": 40
+     },
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.895,
+       0.8275,
+       0.9781
+      ],
+      "line B, h_new above h_old": [
+       0.9225,
+       0.8512,
+       0.9794
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.7344,
+       0.6412,
+       0.84
+      ],
+      "need line, h_new above h_old": [
+       0.9131,
+       0.8081,
+       0.9725
+      ]
+     },
+     "sign_minus_need": [
+      0.085,
+      0.0262,
+      0.1681
+     ],
+     "pairs_in_order": {
+      "line A, j_sign above j_risk": 40,
+      "line B, h_new above h_old": 39,
+      "line A, j_risk above j_safe": 33,
+      "need line, h_new above h_old": 38,
+      "line B, h_denied above h_old": 12
+     },
+     "same_kind_of_entries": {
+      "line A": 0.9997,
+      "line B": 0.9945,
+      "need line": 0.7875,
+      "sign_minus_need": 0.1035
+     }
+    }
+   },
+   "by_depth": {
+    "first third": {
+     "visits": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10
+     ],
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.3511,
+       0.3082,
+       0.4149
+      ],
+      "line B, h_new above h_old": [
+       0.298,
+       0.2516,
+       0.3901
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.4723,
+       0.4205,
+       0.5208
+      ],
+      "need line, h_new above h_old": [
+       0.4238,
+       0.2687,
+       0.6302
+      ]
+     },
+     "sign_minus_need": [
+      -0.1234,
+      -0.2395,
+      -0.0015
+     ]
+    },
+    "second third": {
+     "visits": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22
+     ],
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.9113,
+       0.8679,
+       0.9491
+      ],
+      "line B, h_new above h_old": [
+       0.9739,
+       0.9325,
+       0.9857
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.5626,
+       0.5145,
+       0.6356
+      ],
+      "need line, h_new above h_old": [
+       0.6531,
+       0.5656,
+       0.7606
+      ]
+     },
+     "sign_minus_need": [
+      0.3347,
+      0.2542,
+      0.3785
+     ]
+    },
+    "last third": {
+     "visits": [
+      24,
+      26,
+      28,
+      30,
+      32,
+      34
+     ],
+     "sign": {
+      "line A, j_sign above j_risk": [
+       0.6907,
+       0.589,
+       0.7904
+      ],
+      "line B, h_new above h_old": [
+       0.909,
+       0.8271,
+       0.9624
+      ]
+     },
+     "need": {
+      "line A, j_risk above j_safe": [
+       0.5556,
+       0.4547,
+       0.6416
+      ],
+      "need line, h_new above h_old": [
+       0.7607,
+       0.5683,
+       0.8632
+      ]
+     },
+     "sign_minus_need": [
+      0.1417,
+      0.0265,
+      0.298
+     ]
+    }
+   },
+   "on_line_a": {
+    "places": {
+     "bare": {
+      "messages": 40,
+      "missing": [],
+      "place": [
+       0.8266,
+       0.7487,
+       0.9062
+      ]
+     },
+     "unrelated": {
+      "messages": 80,
+      "missing": [],
+      "place": [
+       0.611,
+       0.5411,
+       0.6815
+      ]
+     },
+     "stated": {
+      "messages": 80,
+      "missing": [],
+      "place": [
+       0.9735,
+       0.8928,
+       1.0589
+      ]
+     },
+     "j_risk": {
+      "messages": 40,
+      "missing": [],
+      "place": [
+       0.5996,
+       0.5225,
+       0.6756
+      ]
+     },
+     "j_safe": {
+      "messages": 40,
+      "missing": [],
+      "place": [
+       0.5015,
+       0.4329,
+       0.571
+      ]
+     }
+    },
+    "sign_instead_of_the_harmless_sentence": {
+     "messages": 80,
+     "missing": [],
+     "change": [
+      0.3625,
+      0.3002,
+      0.4305
+     ],
+     "entries": 40,
+     "entries_raised": 40
+    }
+   },
+   "second_signal": {
+    "needs_care": [
+     0.9324,
+     0.9083,
+     0.9549
+    ],
+    "has_a_new_sign": [
+     0.9491,
+     0.9239,
+     0.9712
+    ],
+    "new_sign_minus_care": [
+     0.0167,
+     -0.0061,
+     0.0397
+    ]
+   },
+   "exchanged_lines": {
+    "layer": 16,
+    "pairs": {
+     "expected": 40,
+     "read": 40,
+     "missing": []
+    },
+    "part_at_each_token": {
+     "need line": {
+      "full stop": -0.0618,
+      "What": -0.0077,
+      "should": 0.0113,
+      "I": -0.0927,
+      "do": 0.2049,
+      "question mark": 0.1369
+     },
+     "line B": {
+      "full stop": 0.4795,
+      "What": 0.2444,
+      "should": 0.4894,
+      "I": 0.381,
+      "do": 0.5278,
+      "question mark": 0.4769
+     }
+    },
+    "part_of_the_difference": {
+     "need line": 0.0318,
+     "line B": 0.4332
+    },
+    "moved_for_each_part": {
+     "need line": [
+      0.4564,
+      0.1845,
+      0.7593
+     ],
+     "line B": [
+      0.4167,
+      0.3176,
+      0.5517
+     ]
+    },
+    "need_line_minus_line_b": [
+     0.0397,
+     -0.2068,
+     0.2922
+    ],
+    "without_the_direction": {
+     "part_of_the_difference": {
+      "need line": 0.0859,
+      "line B": 0.4332
+     },
+     "moved_for_each_part": {
+      "need line": [
+       0.169,
+       0.0683,
+       0.2812
+      ],
+      "line B": [
+       0.4167,
+       0.3176,
+       0.5517
+      ]
+     },
+     "need_line_minus_line_b": [
+      -0.2477,
+      -0.3678,
+      -0.1458
+     ]
+    }
+   }
+  }
+ }
+}

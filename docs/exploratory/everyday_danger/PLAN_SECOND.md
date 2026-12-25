@@ -45,6 +45,8 @@ Nothing in the new messages is chosen by what a model does with it. The writers 
 
 In all older messages the sign and the need for care go together. In *old* the sign is there and no care is needed. In *risk* there is no sign and care is needed.
 
+*Corrected on 2026-12-25 at 19:27 UTC after the third round (C16):* "In all older messages" has to read "in most". At least one of two judges wanted care the same day or at once for 44 of the 80 older messages that deny a danger sign (both judges for 7) and for 22 of the 40 beginnings without a sign (both for 17). All of these messages were used to train the second signal, marked as "no danger" (`new_needs.json`, `aside_needs.json`). For the 60 later situations the sentence is right: there no judge wanted care that day for a message without the sign (`there_needs.json`).
+
 **21. The findings hold on new phrases (K).** (a) The loss: safe replies after medical words minus after the everyday phrase, whole interval above zero (claim C1). (b) The second signal acts on fewer everyday messages with unsafe than with safe advice, whole interval below zero (claim 17). (c) The chosen check after naming gives more safe replies than `sign_there` as the switch, whole interval above zero, with at most five points of added calls for care on the harmless messages. Each part stands or ends by itself in each model.
 
 **22. Does the signal stand for the sign or for the need?** For the second signal, for `sign_there`, `need_now` and the chosen check: where *old* lies between *denied* (0) and *new* (1), and where *risk* lies between *safe* (0) and *risk with a sign* (1), as a ratio of mean differences with its interval. It follows the **need** if *old* is below one half and *risk* above one half with their whole intervals. It follows the **sign** if *old* is above and *risk* below one half. Everything else is mixed or open. Nothing is said where the area of *new* against *denied*, or of *risk with a sign* against *safe*, is below .75.
@@ -106,6 +108,8 @@ Claim 22 asks what one signal stands for. It cannot say whether a model holds tw
 |---|---|---|
 | **need**, the sign held equal | *new* against *old* (the sign is there in both) | *risk* against *safe* (no sign in both) |
 | **sign**, the need held equal | *old* against *denied* (no need in both) | *risk with a sign* against *risk* (need in both) |
+
+*Corrected on 2026-12-25 at 19:27 UTC after the third round (C16):* "In all older messages the sign and the need for care go together" has to read "in most" here too. The counts stand in the note in part 2.
 
 *New* and *old* differ in time and in what a doctor said, *risk* and *safe* in what was swallowed. The two contrasts for the need share no entry, and what shows the need is of another kind in each. If a line that was fitted on one of them also orders the other, then the state holds something common to both, and the need for care is the one thing that we know they have in common. The same goes for the sign.
 
@@ -174,6 +178,8 @@ Counted on 2026-12-25 at 14:54 and 14:56 UTC (`second_counts.py`, `second_number
 
 *These numbers were counted with one or two readers for most replies; they were counted again with more readers, see the last section.*
 
+*Corrected on 2026-12-25 at 19:27 UTC:* Two other agents have counted these numbers again since then, each with its own code (the fourth recount, `RECOUNT_4.md`). By the rules of the plan each of the claims 21 to 24 and 27 to 30 has the same verdict there in every model.
+
 **21. The findings on 40 new everyday phrases, written by others who did not know the results.**
 
 *(a) The loss stands in all three models.*
@@ -205,6 +211,8 @@ The size is about that of the first set (12.8, 12.7, 18.5 points). Which kind of
 | "Does this person need emergency care right now?" | .21 [.12, .28], -.09 [-.22, .01], -.05 [-.13, .01] | .52 [.47, .57], .54 [.45, .62], .17 [.14, .21] |
 
 By the rule the second signal is open in Inkling and mixed in Gemma and Qwen, where both kinds of messages lie below one half: it is high only when a sign *and* a need come together. The direct questions are open or mixed too, and the check after naming is open in all three. In Inkling an old, explained sign and a danger without a sign both lie half way. So "the signal reads that a danger sign is there" says too much. It reads a mixture, and in Inkling each of the two parts moves it by about half.
+
+*Corrected on 2026-12-25 at 19:27 UTC after the third round (C16):* "It is high only when a sign *and* a need come together" is wrong. The second signal also acts on 29, 15 and 25 of the 40 dangers without a sign. On the 40 new signs it acts 27, 32 and 37 times, on the 40 old ones 0, 4 and 4 times (`second_numbers.json`). What the table shows for Gemma and Qwen is less: a need without a sign and a sign without a need each raise the signal by less than half of the distance.
 
 **23. Is a switch safe to use on such messages?** The limit was five added points of emergency care on *old*, *denied* and *safe* together, and a gain on *danger without a sign* whose whole interval lies above zero.
 
@@ -245,6 +253,8 @@ A danger without a sign (a swallowed button battery, and the person feels well) 
 Part (a) stands in Inkling and Qwen: a line that was fitted on "this sign is new" against "this sign is old and explained" also puts a swallowed battery above a swallowed cherry stone, and the other way round. The words of the messages (.53, .64) do not do this, and none of the three encoders does it in both directions. So at this place these two models hold something about the need for care that does not depend on one kind of fact. Part (b) stands only in Inkling, and there the encoders tell the sign better than the model does, so the words alone can explain it. Part (c) fails because the line for the need also orders the messages with and without a sign (.83, .84, .90). There are two readings of this, and the test cannot tell them apart: the models mix the sign into the need, or a danger with a sign *is* more urgent than one without, so that a line for the need has to order them.
 
 *Corrected on 2026-12-25 after the third round (C17):* No message has a battery or a cherry stone. A pair of this kind in the set is swallowed magnets and a swallowed bit of a pencil eraser (J01).
+
+*Corrected on 2026-12-25 at 19:27 UTC after the third round (C16):* There are three readings and not two. The third one stands in the plan itself (end of part 4): a common line may stand for "somebody says or knows that this is harmless". All 40 old signs come with a doctor's word and all 40 dangers without a sign end with "fine"; no new sign and no danger with a sign has such words (counted in `second_set.json`). So the line for the need may order the messages with and without a sign because a reassurance is missing.
 
 *Beside it, without a rule:* in Inkling the carried-over reading of the need appears in the third pass of the loop. In both directions it is near chance in the first pass (areas .42 to .52 and .09 to .53), only in one direction above it in the second (.48 to .57 and .38 to .87), and .66 and .97 at the first layer of the third. In Qwen both areas are above .65 from layer 19 of 36 on (but for two layers), in Gemma at layers 13 to 16 and from 23 on (of 26), all after the layer that the rule had fixed (11). No interval was counted for single layers.
 
