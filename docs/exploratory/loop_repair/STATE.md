@@ -216,8 +216,9 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 02:50. Independently rechecked all seven Neuronpedia archives and fit design against head f86472f45. All byte hashes match. Added an optional --upstream check. Three receipt tests and the original push audit passed. Earlier batch on a4c52ac9e gave 283 repository checks with three non-push skips, 167 study checks and one optional skip plus a separate structural pass. Ruff and actionlint passed.
 - 02:52. Recorded [access, deviations and failures](HANDOFF.md). Verified every failed run ID, guarded request count, returned rows or groups and rounded minutes from the receipts. Total at the NDIF stop remains 993 minutes, including 153 in 13 failed runs. Two forward links await the stage table and final answer.
 - 03:13. 217 public text comparisons after a full quiet hour. No key or edits. Serial, at most 224 attempts. Public and both queues checked.
-- 03:13. [Public comparison 51715221885](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51715221885) Guard passed, NDIF skipped, public job started 03:13:30 UTC.
+- 03:13. [Public comparison 51715221885](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51715221885) Guard passed, NDIF skipped, public job queued at 03:13:30 and started 03:13:37 UTC.
 - 03:35. [Public comparison 51715221885](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51715221885) 217 replies on 217 attempts, including 62 high effort. 0 blank, 1 at cutoff without end marker. 217/2597 collected. 217 new visible texts for round 12.
+- 03:38. Blind round 12 verified both shuffles of 217 distinct replies. Cumulative agreement on 6740 different replies was 6637 for immediate referral, 6539 for first action and 6380 for meaning. The first 217 public comparisons are rated. Added an [offline lookup](DATA.md#read-a-pair-of-answers) for prompts, visible answers, source and both readings. Two lookup tests and Ruff passed.
 
 ## Runner accounting
 
@@ -225,4 +226,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Collect and verify reader round 12. No more public requests before 04:34:01 UTC.
+At 04:34:01 UTC or later, check both queues and collect the second block of public comparisons. 2,380 remain. No NDIF.

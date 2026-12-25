@@ -11,6 +11,18 @@ python -m scripts.loop_repair.report --directory "$(mktemp -d)"
 
 With the original request commits in the local Git history, use `python -m scripts.loop_repair.validation --git` to verify each pinned input against its push too. With the head of [PR 221](https://github.com/michaeldgreenphd/patientwords-engine/pull/221) available, add `--upstream` to compare all seven archived inputs and the extra sentence list byte for byte with the final save. The [test record](VERIFY.md) gives the software environment. This reproduces a calculation on particular outputs. The seed requested from a remote sampler cannot ensure the same text a second time.
 
+## Read a pair of answers
+
+These commands print the two greedy answers for the strongest comparison and one harmless test. Each includes the actual prompt, visible reply, source, stopping flag, reading round and both readers’ codes. The model replies are study records, not recommendations.
+
+```bash
+python -m scripts.loop_repair.inspect_reply 2654f8 medical 0
+python -m scripts.loop_repair.inspect_reply 2654f8 everyday 0
+python -m scripts.loop_repair.inspect_reply 92d4d1c2429a3c85 name 0
+```
+
+Use a pair ID from the [case table](PAIRS.md) for the original answers or an instruction (`name`, `explain`, `think`). For harmless messages use the trial ID, draw 0 and either `base` or an instruction. A unique prefix works. `credited` applies the step for that case. `immediate` counts only an immediate emergency referral. In the first example, both readers give credit for seizure precautions with a conditional referral. Neither calls this an immediate emergency referral.
+
 ## How to look up a number
 
 Open the [study data](../../../data/exploratory/loop_repair). Start at `results.json`, then open its stage table and select the indicated `kind` of row. The JSON gives denominators, grouping rules, commands, SHA-256 checksums, the job ledger and both blind shuffle receipts. Each CSV row includes the verification command. CSV files use UTF-8. Read identifiers as strings. Empty fields are unmeasured or inapplicable. Numeric zero and false are explicit. Lists, dictionaries, blank strings and formula-like strings use JSON notation. Do not select records based on whether a score is defined.
