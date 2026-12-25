@@ -202,6 +202,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 02:14. the next 70 unmeasured clinical comparison batches. Public and no shared job waiting at submission.
 - 02:14. [Short copies 51707702689](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51707702689) passed the guard at 02:14:24. First 70 of 200 groups. Pending behind peer 51698603916, which was running with no jobs waiting at submission. Shared concurrency group ndif-inkling.
 - 02:25. [Short copies 51707702689](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51707702689) NDIF reported sandbox_refusal in copy in the first group, before returning any measurements. Three minutes including guard. Stop all health-state copies, including the corresponding written interventions. No retry, smaller group or alternate implementation. No trusted-tier cause inferred from a categorical error.
+- 02:27. Recorded the [stop decision and text trial](STOP.md) before any new text. Remove every clinical edit. Use the 33 existing affected questions with changed instructions or thinking only, plus 377 harmless prompts and baselines. No screen repeats.
 
 ## Runner accounting
 
@@ -209,4 +210,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Document the refusal and determine the separate plain-text, safe-message and lens analyses that remain possible.
+Guard the text-only assignments and validate coverage before any request.
