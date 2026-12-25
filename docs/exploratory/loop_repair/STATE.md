@@ -190,10 +190,13 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 22:41. Fixed [the facial comparison](ENDPOINTS.md) and added forty harmless sentences for the two new expressions. All 517 distinct benign inputs in 25 groups checked. Preliminary panel of 29 comparisons gives 27 distinct trials and 100 lens inputs, ten with full and eight with partial reuse. 141 checks passed, one optional skip.
 - 22:42. Added the [single-sign sensitivity check](SCOPE.md) without altering selection. All four longer descriptions with the same opening retain immediate referrals on 11/11 replies, two using only the same public provider as the short description. 142 checks passed, one optional skip. [Current companion d48dd53c and parent d058f864](VERIFY.md) checked with no affected consumer or changed input. Paired checks and all 23 pages passed.
 
+## Done on 2026-12-25
+- 01:38. [Final public screen 51679390227](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51679390227) complete. 182 minutes. Verified all 704 assignments, no blank or truncated output. All 6,534 replies on 594 questions and 383 comparisons are archived, including the reused hosted sets. The last 700 new texts went to two independent shuffles for round 11.
+
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending public-advice-04 reserves 199 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+957 charged, including 147 in 11 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Monitor final public screen run 51679390227. Verify every remaining reply, collect round 11 and seal the comparison list.
+Check the remaining ratings and screening denominators, prepare additional harmless uses if indicated, then lock the internal case list.
