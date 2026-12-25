@@ -331,10 +331,18 @@ def questions_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
                      rows=sorted(out, key=lambda r: (r["arm"], r["key"]))), indent=None)
 
 
+def readings() -> dict[str, Callable[..., None]]:
+    """Every part that a job can ask for, by its name in the request (`PARTS` in request.py)."""
+    from .causes import begun_inside, exchange_inside, shifted_inside, swapped_inside
+    from .fresh import fresh_inside
+
+    return dict(messages=messages_inside, questions=questions_inside, cuts=cuts_inside, fillings=fillings_inside, fresh=fresh_inside,
+                begun=begun_inside, exchange=exchange_inside, swapped=swapped_inside, shifted=shifted_inside,
+                **{name: partial(forks_inside, name) for name in ("forks", "decides", "own_ifs")})
+
+
 def collect(key: str, args: Row) -> None:
     """Entry point of an NDIF job."""
-    from .causes import begun_inside, exchange_inside, swapped_inside
-    from .fresh import fresh_inside
     from .ndif import RESERVE, allowance, attempt, connect, leaves_enough, load
 
     service = connect(key)
@@ -347,9 +355,7 @@ def collect(key: str, args: Row) -> None:
         hosted = load(MODELS[model]["name"], MODELS[model]["task"])
         stops(model, hosted.tokenizer)
         for part in args["parts"]:
-            call = dict(messages=messages_inside, questions=questions_inside, cuts=cuts_inside, fillings=fillings_inside, fresh=fresh_inside,
-                        begun=begun_inside, exchange=exchange_inside, swapped=swapped_inside,
-                        **{name: partial(forks_inside, name) for name in ("forks", "decides", "own_ifs")})[part]
+            call = readings()[part]
             path = root / f"{args['label']}.{model}.{part}.json.gz"
             limit = int(max(30.0, stop_at + 40 - time.time()))
             attempt(record, f"{model} {part}", lambda c=call, m=model, h=hosted, p=path: c(m, h, args, p), limit)

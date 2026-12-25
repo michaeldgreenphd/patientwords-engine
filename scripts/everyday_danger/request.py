@@ -6,9 +6,12 @@ import csv
 import json
 import os
 import re
+from collections.abc import Iterator
 from pathlib import Path
 
 from . import BRANCH, DATA, REQUEST, Row, read
+from .causes import SHIFTS
+from .replies import MOST
 
 LIMIT = 1500  # Minutes approved for this study, failed jobs and pull request checks included.
 KEPT = 60  # Held back for the checks that run when the draft pull request opens.
@@ -18,6 +21,9 @@ LONGEST = 240
 CPU_KINDS = ("sources", "replies", "inside", "analysis")
 NDIF_KINDS = ("ndif",)
 LEDGER = DATA / "minutes.csv"
+PARTS = ("messages", "questions", "cuts", "fillings", "fresh", "begun", "exchange", "swapped", "shifted", "forks", "decides", "own_ifs")  # Of inside.py.
+SHIFTED = ("gemma", "qwen")  # The models whose places on the line are known (the files of `exchange_inside`).
+FARTHEST = 100  # A longer step is a slip of the pen: the plan has 23.4 and 20.8.
 
 
 def used() -> int:
@@ -26,6 +32,36 @@ def used() -> int:
         return 0
     with LEDGER.open(encoding="utf-8", newline="") as stream:
         return sum(int(row["minutes"]) for row in csv.DictReader(stream))
+
+
+def tasks(args: Row) -> Iterator[Row]:
+    """The single tasks of an NDIF job. Each takes over what stands around it, as in ndif.py."""
+    if "tasks" not in args:
+        yield args
+    for task in args.get("tasks", []):
+        yield from tasks({**{k: v for k, v in args.items() if k != "tasks"}, **task})
+
+
+def check(task: Row) -> None:
+    """Refuse a part that inside.py does not have, and any settings of a held shift but those that `shifted_inside` in causes.py takes."""
+    parts, plans = task.get("parts", []), task.get("shifted", {})
+    if set(parts) - set(PARTS):
+        raise ValueError("Unknown part")
+    if "shifted" in parts and set(task["models"]) - set(plans):
+        raise ValueError("A held shift needs settings for each of its models")
+    for model, plan in plans.items():
+        if model not in SHIFTED or set(plan) != {"layer", "step", "arms"}:
+            raise ValueError("Unknown model or setting of a held shift")
+        if type(plan["layer"]) is not int or plan["layer"] < 0 or type(plan["step"]) not in (int, float) or not 0 < plan["step"] < FARTHEST:
+            raise ValueError("Invalid layer or step")
+        if not plan["arms"] or set(plan["arms"]) - set(SHIFTS):
+            raise ValueError("Unknown arm, or none")
+        for spec in plan["arms"].values():
+            draws, size = spec.get("draws"), spec.get("at_once", 1)
+            if set(spec) - {"draws", "at_once"} or draws not in ([0], [1], [0, 1]) or any(type(d) is not int for d in draws):
+                raise ValueError("A held shift has draw 0 (the likeliest words), draw 1 (sampled), or both")
+            if type(size) is not int or not 1 <= size <= MOST:
+                raise ValueError("Invalid number of replies in one request")
 
 
 def jobs(config: Row) -> list[Row]:
@@ -45,6 +81,8 @@ def jobs(config: Row) -> list[Row]:
             raise ValueError("Unsafe label")
         if type(item["minutes"]) is not int or not 3 <= item["minutes"] <= LONGEST:
             raise ValueError("Invalid time limit")
+        for task in tasks(item.get("args", {})) if item["kind"] in NDIF_KINDS else ():
+            check(task)
     if sum(item["kind"] in NDIF_KINDS for item in items) > 1:
         raise ValueError("One NDIF job at a time")
     reserved = used() + OVERHEAD + sum(item["minutes"] for item in items)

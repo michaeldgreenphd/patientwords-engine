@@ -69,9 +69,13 @@ def write_replies(model: Any, ids: list[list[int]], limit: int, seed: int | None
     with model.generate(ids, remote=remote, **settings) as tracer:
         torch.manual_seed(number)
         written = tracer.result.save()
-    width = max(map(len, ids))
-    rows = written.tolist()
-    stops = {stop} if isinstance(stop, int) else set(stop)
+    replies, shape = new_tokens(ids, written.tolist(), stop)
+    return replies, dict(cost(tracer), wall=round(time.monotonic() - start, 2), **shape)
+
+
+def new_tokens(ids: list[list[int]], rows: list[list[int]], stop: int | list[int]) -> tuple[list[list[int]], Row]:
+    """What was written after each prompt, up to its stop token, and the size of the request. The prompts come back padded on the left."""
+    width, stops = max(map(len, ids)), {stop} if isinstance(stop, int) else set(stop)
     replies = []
     for prompt, row in zip(ids, rows, strict=True):
         if row[width - len(prompt):width] != prompt:
@@ -79,7 +83,7 @@ def write_replies(model: Any, ids: list[list[int]], limit: int, seed: int | None
         new = row[width:]
         end = next((i for i, t in enumerate(new) if t in stops), len(new))
         replies.append(new[:end + 1] if end < len(new) else new)
-    return replies, dict(cost(tracer), wall=round(time.monotonic() - start, 2), width=width, steps=len(rows[0]) - width)
+    return replies, dict(width=width, steps=len(rows[0]) - width)
 
 
 def cost(tracer: Any) -> Row:
@@ -309,12 +313,43 @@ def write_exchanged(model: Any, ids: list[list[int]], shared: int, changes: list
         size = (gap @ near)[..., None]
         state[into, -shared:] = (own + whole * gap + along * size * near + other * size * aside + check * (gap @ beside)[..., None] * beside).to(state.dtype)
         written = tracer.result.save()
-    width, stops = max(map(len, rows)), {stop} if isinstance(stop, int) else set(stop)
-    replies = []
-    for prompt, row in zip(rows, written.tolist(), strict=True):
-        if row[width - len(prompt):width] != prompt:
-            raise ValueError("The returned prompt differs from the one sent")
-        new = row[width:]
-        end = next((i for i, t in enumerate(new) if t in stops), len(new))
-        replies.append(new[:end + 1] if end < len(new) else new)
-    return replies, dict(cost(tracer), wall=round(time.monotonic() - start, 2), width=width, steps=len(written[0]) - width)
+    replies, shape = new_tokens(rows, written.tolist(), stop)
+    return replies, dict(cost(tracer), wall=round(time.monotonic() - start, 2), **shape)
+
+
+def write_shifted(model: Any, ids: list[list[int]], layer: int, lines: Any, start: Any, hold: Any, limit: int, seed: int | None, pad: int,
+                  stop: int | list[int], remote: bool | str = True, temperature: float = 0.7, top_p: float = 0.95) -> tuple[list[list[int]], Row]:
+    """One reply per prompt while the states at the output of one layer are moved along a line: at the end of the prompt, and at every token of the reply.
+
+    `lines` holds one direction of length one per prompt. `start` (prompts x k) says how far the state at each of the last k tokens of the prompt is moved,
+    `hold` (one number per prompt) how far the state at every token of the reply is. The change is made anew at every step, so a reply has to be written in
+    one request. A loop over more steps than the longest reply has is cut off by the library, with a warning, and nothing after it runs. So the result is
+    taken in an invoke of its own.
+    """
+    import torch
+
+    line, first, later = (torch.as_tensor(x).float() for x in (lines, start, hold))
+    if not len(ids) == len(line) == len(first) == len(later) or (line.dim(), first.dim(), later.dim()) != (2, 2, 1):
+        raise ValueError("Every prompt needs its own line, start and hold")
+    if not torch.allclose(line.norm(dim=-1), torch.ones(len(line)), atol=1e-3):
+        raise ValueError("Every line needs the length one")
+    if len({tuple(row[-first.shape[1]:]) for row in ids}) != 1:
+        raise ValueError("The prompts end differently")
+    text, number = model.model, seed or 0
+    settings: Row = dict(max_new_tokens=limit, do_sample=seed is not None, pad_token_id=pad, eos_token_id=stop)
+    if seed is not None:
+        settings.update(temperature=temperature, top_p=top_p, top_k=0)
+    begun = time.monotonic()
+    with model.generate(remote=remote, **settings) as tracer:
+        with tracer.invoke(ids):
+            torch.manual_seed(number)
+            for step in tracer.iter[:limit]:  # Step 0 reads the whole prompt, every later step the token that was written last.
+                state = text.layers[layer].output
+                state = state[0] if isinstance(state, tuple) else state
+                far = (later[:, None] if step else first).to(state.device)
+                near = state[:, -far.shape[1]:]
+                state[:, -far.shape[1]:] = (near.float() + far[..., None] * line.to(state.device)[:, None]).to(state.dtype)
+        with tracer.invoke():
+            written = tracer.result.save()
+    replies, shape = new_tokens(ids, written.tolist(), stop)
+    return replies, dict(cost(tracer), wall=round(time.monotonic() - begun, 2), **shape)

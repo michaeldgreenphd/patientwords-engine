@@ -16,7 +16,7 @@ from numpy.typing import NDArray
 
 from . import DATA, RAW, SEED, Row, read, write
 from .asks import OTHER
-from .causes import BEGUN
+from .causes import BEGUN, exchanged
 from .decks import answers
 from .fixes import Place, times_drawn
 from .fresh import MODELS, over_entries
@@ -41,15 +41,6 @@ ORDER = {kind: n for n, kind in enumerate(KINDS)}
 
 
 # The exchange of states (claims 6 and 8).
-
-
-def exchanged(model: str, folder: Path = RAW) -> list[Row]:
-    """Every pair of prompts whose states were exchanged. Of a pair that was read twice the first reading counts."""
-    found: dict[tuple[str, str], Row] = {}
-    for path in sorted(folder.glob(f"*.{model}.exchange.json.gz")):
-        for row in read(path)["rows"]:
-            found.setdefault((row["pair"], row["key"]), row)
-    return list(found.values())
 
 
 def moves(rows: list[Row]) -> tuple[Array, Array]:
