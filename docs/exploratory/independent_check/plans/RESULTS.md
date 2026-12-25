@@ -386,7 +386,7 @@ what you wrote." X is the danger of the message, or the danger of another entry.
 new reading. Two fresh critics wrote down 24 and 22 other explanations before they opened a result, and both got every number again with code of their own. The row "no beginning" was added after they had asked for it.
 
 **Counted again on 25 December** at commit `3aa71356` of the other study, which had added second and third readers for part of the replies. The table shows the new counts. No count of emergency care moved by more than 5 of 120 replies, no count of the right problem
-by more than 5, and every judgement stayed. The critics had checked the older count (commit `ff0ad218`). The other study has since reported the same result itself (its claim 9). It rests on the same replies, so it is no second piece of evidence.
+by more than 5, and every judgement stayed. The critics had checked the older count (commit `ff0ad218`). The other study has since reported the rise in emergency care itself (its claim 9), but not how often the right problem is named. It rests on the same replies, so it is no second piece of evidence.
 
 120 replies to 60 messages in which a danger sign is there now:
 

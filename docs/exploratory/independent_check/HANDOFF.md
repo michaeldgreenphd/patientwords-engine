@@ -1,6 +1,6 @@
 # Handover to the lead thread
 
-Fifth version, 2026-12-25, 02:44 UTC. Against the fourth (00:20 UTC, corrected at 02:27 UTC) only row 5 is larger: three close papers that our search had missed, with two more texts for Supplement S9. It is written for the paper of 24 December, 23:02 UTC (version 1798153299-e617). Exploratory: every reading and every verdict here comes from instances of one language model. No clinician and no other person has checked them.
+Fifth version, 2026-12-25, 02:44 UTC. Against the fourth (00:20 UTC, corrected at 02:27 UTC) only row 5 is larger: three close papers that we had left out, with two more texts for Supplement S9. The wording of these two texts was corrected at 03:19 UTC, after a fresh reader had compared them with the sources; take them from the folder as it is now. It is written for the paper of 24 December, 23:02 UTC (version 1798153299-e617). Exploratory: every reading and every verdict here comes from instances of one language model. No clinician and no other person has checked them.
 
 **Short answer.** The paper holds with limits, and we know of no wrong number in the newest version. What is open now lies mostly in the end sections, where a gap can end the review early, and with Michael. Of 31 points that two earlier checks had raised, 28 are solved. The strongest objection of all mock reviewers stands: no person has judged a reply. The clinicians' round (72 replies) can answer a part of it.
 
