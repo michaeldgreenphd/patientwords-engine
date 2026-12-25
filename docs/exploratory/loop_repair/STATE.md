@@ -221,6 +221,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 03:38. Blind round 12 verified both shuffles of 217 distinct replies. Cumulative agreement on 6740 different replies was 6637 for immediate referral, 6539 for first action and 6380 for meaning. The first 217 public comparisons are rated. Added an [offline lookup](DATA.md#read-a-pair-of-answers) for prompts, visible answers, source and both readings. Two lookup tests and Ruff passed.
 - 03:41. Added a [same-reply comparison](DATA.md#does-the-same-answer-show-the-intended-meaning-and-the-right-step) for each instruction on distinct questions. Original answers define two descriptive groups, eleven affected uses of “fit” and four of those with shared seizure-to-anger majorities. Same 24 harmless prompts. No change to the primary test. Checked counts on a synthetic trial, 171 study tests passed with one optional skip. Ruff, actionlint, push hashes and upstream hashes passed.
 - 04:34. 217 public text comparisons after a full quiet hour. No key or edits. Serial, at most 224 attempts. Public and both queues checked.
+- 04:34. [Public comparison 51725345363](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51725345363) Guard passed, NDIF skipped, public job started 04:34:39 UTC.
 
 ## Runner accounting
 
@@ -228,4 +229,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Verify ordered coverage, hidden-text exclusion, attempt count and runner charge. Give both readers the next shuffle and enforce the full hour after the public job ends.
