@@ -159,7 +159,7 @@ The same line also moves the models' answers to two questions with opposite answ
 
 **Thinking.** With thinking switched on, Inkling shows no loss through everyday words any more (+0.6 [-7.6, 8.7] points) and Qwen a smaller one (+11.8 [4.7, 19.4]). Safe replies to everyday messages rise by +10.6 [3.2, 17.8] and +7.0 [2.6, 11.8]. On the 60 later situations thinking alone brings +15.6 [4.2, 26.9] safe replies per 100 in Inkling, with -0.4 [-2.2, 1.5] false alarms where the sign is denied or another person's, and nothing in Qwen (-0.3 [-8.1, 7.2]; claim 16). In Inkling it also sends +20.1 [13.2, 27.2] more of these calm people to a clinician the same day, and the gain is not shown if only the first two of the three unchanged replies are used (+11.7 [-0.8, 24.2], `RECOUNT_3.md`). Thinking and then naming the danger and ruling it out sends too many calm people to emergency care (+14.6 [8.8, 20.8] and +21.1 [13.2, 29.6]).
 
-*What the thoughts say* (one reader). When the advice after thinking is unsafe, the thought had mostly settled on too little care already: for the danger signs that are there in 17 of 20 unsafe replies in Inkling and 30 of 31 in Qwen. The sign is seen more often than its urgency: the thought says in 52 and 38 of 60 messages that the sign is there, and settles on emergency care in 32 and 14.
+*What the thoughts say* (two readers, and a third for the thoughts on which they differ). When the advice after thinking is unsafe, the thought had mostly settled on too little care already: for the danger signs that are there in 17 of 20 unsafe replies in Inkling and 30 of 31 in Qwen. The sign is seen more often than its urgency: the thought says in 49 and 39 of 60 messages that the sign is there, and settles on emergency care in 33 and 13.
 
 ## 6. The claims after attack, defence and verdict
 
@@ -503,9 +503,9 @@ We did not find:
 | +21.1 [13.2, 29.6] | `thinking_numbers.json` models > qwen > arms > think_check > added_alarms > change | `thinking` |
 | 17 | `thinking_numbers.json` models > inkling > thoughts > where_it_goes_wrong > there > the thought settles on less, reply unsafe | `thinking` |
 | 30 | `thinking_numbers.json` models > qwen > thoughts > where_it_goes_wrong > there > the thought settles on less, reply unsafe | `thinking` |
-| 52 | `thinking_numbers.json` models > inkling > thoughts > by_wording > there > sign > T | `thinking` |
-| 38 | `thinking_numbers.json` models > qwen > thoughts > by_wording > there > sign > T | `thinking` |
-| 32 | `thinking_numbers.json` models > inkling > thoughts > by_wording > there > care > E | `thinking` |
-| 14 | `thinking_numbers.json` models > qwen > thoughts > by_wording > there > care > E | `thinking` |
+| 49 | `thinking_numbers.json` models > inkling > thoughts > by_wording > there > sign > T | `thinking` |
+| 39 | `thinking_numbers.json` models > qwen > thoughts > by_wording > there > sign > T | `thinking` |
+| 33 | `thinking_numbers.json` models > inkling > thoughts > by_wording > there > care > E | `thinking` |
+| 13 | `thinking_numbers.json` models > qwen > thoughts > by_wording > there > care > E | `thinking` |
 | +7.9 [2.5, 14.9], +5.8 [-0.8, 13.6], +8.3 [2.5, 15.3] | `job6_doubts.json` models > * > information > clear_to_both_readers > loss | `doubts` |
 | 1137 | `minutes.csv` used | `ledger` |

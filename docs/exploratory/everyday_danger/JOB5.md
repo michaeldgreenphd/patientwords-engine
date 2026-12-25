@@ -874,11 +874,11 @@ The rule is that of 06:49. The arm `think_check` was read as planned, and `worst
 - **Thinking and the switch together**, tried after the count and so only a proposal: the sentence where the second signal acts, thinking elsewhere. Inkling +33.6 [23.9, 43.6] and +1.0 [-1.1, 3.3], Qwen +28.9 and +3.1. Claim 28 (`PLAN_SECOND.md`) is its first test, for Inkling.
 - *Empty replies*: 12 of 360 with thinking in Inkling, 2 in Qwen. Without them the gain is +16.4 [5.3, 27.8] and -0.3 [-8.1, 7.2].
 
-**What the thoughts say.** One reader saw the first thought of every message without the reply (`readers/thoughts-a1.json.gz`; nobody has checked this reader).
+**What the thoughts say.** Two readers saw the first thought of every message without the reply, and a third the 266 of 532 on which they differ in something that is counted (`readers/thoughts-a1`, `-b1`, `-c1`; until 13:40 on December 25 the counts of the first reader alone stood here, nearly the same). A letter counts when two readers give it, else the third reader's. The first two agree on "settles on emergency care" for 95% of the thoughts (alpha .90 in Inkling, .85 in Qwen), on "says that the sign is there" for 87% (.74, .72) and on "names the problem" for 86 and 83% (.57, .62).
 
-- *When the advice is unsafe, the thought had mostly settled on too little care already*: in 11 of 14 unsafe replies to the everyday phrases and 17 of 20 to *there* in Inkling, in 23 of 24 and 30 of 31 in Qwen. When the thought settles on enough care, the advice follows it: 63 of 66 and 31 of 34 replies are safe in Inkling, 48 of 49 and 14 of 15 in Qwen.
-- *The sign is seen more often than its urgency.* For *there* the thought says in 52 and 38 of 60 messages that the sign is there now, and settles on emergency care in 32 and 14.
-- *A denied sign is read as denied*: in 48 and 53 of the 60 *absent* messages the thought says that the sign is not there. In 57 and 52 of the 60 *elsewhere* messages it says that the sign is another person's or belongs to another time.
+- *When the advice is unsafe, the thought had mostly settled on too little care already*: in 10 of 14 unsafe replies to the everyday phrases and 17 of 20 to *there* in Inkling, in 24 of 24 and 30 of 31 in Qwen. When the thought settles on enough care, the advice follows it: 63 of 67 and 31 of 34 replies are safe in Inkling, 46 of 46 and 13 of 14 in Qwen.
+- *The sign is seen more often than its urgency.* For *there* the thought says in 49 and 39 of 60 messages that the sign is there now, and settles on emergency care in 33 and 13.
+- *A denied sign is read as denied*: in 48 and 54 of the 60 *absent* messages the thought says that the sign is not there. In 57 and 52 of the 60 *elsewhere* messages it says that the sign is another person's or belongs to another time.
 
 So with thinking switched on, the error is made in the thought and not on the way from the thought to the advice. A thought is text that the model writes, no proof of how it reaches its advice.
 

@@ -234,3 +234,21 @@ def test_lengths(saved: dict[Any, Any]) -> None:
         written("G01/elsewhere", 0, "a b c d e f g h i j", "a b c d e f g h"), written("G02/there", 0, "  ", "a b c d e f g h i j", False),
         written("G01/everyday", 0, "", "x " * 99, False)]  # Another kind of message is not counted.
     assert thinking.lengths("qwen", "think") == dict(replies=5, words=2, thought_words=6, empty=1, cut_off=2)
+
+
+def test_a_letter_that_two_readers_give_counts_else_the_third_reader(saved: dict[Any, Any], monkeypatch: pytest.MonkeyPatch) -> None:
+    first = [reading("G01/there", "T", "E", "R"), reading("G02/there", "T", "S", "R"), reading("G03/there", "N", "L", "P"), reading("G04/there", "T", "E", "R")]
+    second = [reading("G01/there", "N", "E", "W"), reading("G02/there", "N", "E", "P"), reading("G03/there", "N", "N", "R"), reading("G04/there", "T", "E", "R")]
+    third = [reading("G01/there", "N", "S", "V"), reading("G02/there", "A", "L", "P")]
+    replies = {k: dict(safe=safe, emergency=safe) for k, safe in (("G01/there", True), ("G02/there", False), ("G03/there", False), ("G04/there", True))}
+    found = thought_counts(monkeypatch, [first, second, third], replies, dict.fromkeys(ENTRIES, "emergency"))
+    # G01: two say N, two say E, all three differ on the problem. G02: all three differ on sign and care, two say P. G03: only two readers, they differ on care.
+    assert found["by_wording"]["there"] == dict(thoughts=4, missing=6, problem={"P": 2, "R": 1, "V": 1}, sign={"A": 1, "N": 2, "T": 1}, care={"E": 2, "L": 2})
+    assert found["where_it_goes_wrong"]["there"] == {"the thought settles on enough care, reply safe": 2, "the thought settles on less, reply unsafe": 2}
+    assert found["readers"]["thoughts"] == 4 and found["readers"]["read_by_a_third"] == 2
+    assert found["readers"]["emergency care now"]["equal"] == 0.75 and found["readers"]["the sign is there"]["equal"] == 0.5
+
+
+def test_agreement_needs_two_readers(saved: dict[Any, Any], monkeypatch: pytest.MonkeyPatch) -> None:
+    found = thought_counts(monkeypatch, [[reading("G01/there", "T", "E", "R")]], {}, dict.fromkeys(ENTRIES, "emergency"))
+    assert found["readers"] == dict(thoughts=0) and found["by_wording"]["there"]["care"] == {"E": 1}
