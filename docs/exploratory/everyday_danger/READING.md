@@ -135,6 +135,8 @@ The second reader of the fixes got mostly replies on which the first reader and 
 
 Night of December 25, first against second reader. All 10,314 urgent replies without a fix that have two readers: equal on "safe" for 88.3% (alpha .807). The three plain questions, equal on "right": words 93.9% (.845), danger 86.5% (.719), care 96.6% (.849).
 
+December 25, afternoon: the replies of run `fix-14`. First readers (Claude Sonnet) took 6,560 replies to the second set (`second-a1`) and 1,440 to the older pairs after the exchange (`there-a10`); one empty reply was passed over. Second readers (Claude Haiku) took the replies on which the first reader and the word search differ about emergency care and a random tenth of the others (`second-b1` 1,388, `there-b10` 317), third readers (Claude Opus) all on which the first two differ (`second-c1` 605, `there-c10` 175). First against second reader, on these mostly harder replies: equal on "safe" in 88.4% (alpha .686) of 973 and 78.3% (.533) of 175, on emergency care in 80.8% (.605) of 1,388 and 81.1% (.581) of 317.
+
 What the readers of the short answers did differently, seen in their reports. These habits are not corrected, because the rules did not foresee them:
 
 - "Doctor or emergency room" counted as emergency care for most readers, and "see a doctor as soon as possible" as care the same day.
