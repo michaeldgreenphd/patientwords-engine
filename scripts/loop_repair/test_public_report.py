@@ -41,6 +41,14 @@ def test_full_public_design_contains_no_implicit_copy(monkeypatch) -> None:
     assert result["draws"]["think"]["blank"] == 410
     assert result["draws"]["think"]["thinking_then_visible"] == 330
     assert len(result["groups"]["hosted_both"]["pairs"]["cases"]) == 7
+    shifted = result["groups"]["anchor_shift"]
+    assert len(shifted["pairs"]["cases"]) == 5
+    subgroup = shifted["unique_trial"]["plain"]
+    assert subgroup["name"]["n"] == 4 and subgroup["name"]["harmless"]["n"] == 24
+    assert subgroup["name"]["same_replies"]["instruction"]["trials_with_eight_same"] == {"m": 4}
+    assert subgroup["think"]["same_replies"]["instruction"]["incomplete"] == 4
+    assert subgroup["name"]["same_replies"]["screen"] == subgroup["think"]["same_replies"]["screen"]
+    assert result["groups"]["anchor_term"]["unique_trial"]["plain"]["think"]["n"] == 11
     for kind, n in (("pairs", 31), ("unique_trial", 29)):
         plain = counts[kind]["plain"]
         assert plain["name"]["recovered"] == n and plain["name"]["harmless"]["new"] == 297
@@ -59,6 +67,21 @@ def test_full_public_design_contains_no_implicit_copy(monkeypatch) -> None:
     data.pop(next(iter(data)))
     with pytest.raises(ValueError, match="Incomplete"):
         trial.analyze(panel["cases"], grades, choices(ids, {"candidates": []})[0])
+
+
+def test_action_and_meaning_must_occur_in_same_replies() -> None:
+    sample = dict(scored=11, missing=0, agreed_meaning={"s": 8, "a": 2}, both_urgent=9,
+                  agreed_meaning_and_step={"s": 7, "a": 1})
+    row = dict(pairs=["a", "b"], trial="one", arm="think", affected=True,
+               joint=sample, baseline_joint=sample)
+    answer = trial.same_replies([row], {"a", "b"}, "think")["instruction"]
+    assert answer["draws"] == 11 and answer["credited"] == 9
+    assert answer["interpretations"]["s"] == 8 and answer["interpretation_with_step"]["s"] == 7
+    assert not answer["trials_with_eight_same"]
+    with pytest.raises(ValueError, match="Incomplete"):
+        trial.same_replies([row, row], {"a"}, "think")
+    with pytest.raises(ValueError, match="Incomplete"):
+        trial.same_replies([row], {"b", "c"}, "think")
 
 
 def test_cutoffs_exact_equality_and_preexisting_alarms() -> None:

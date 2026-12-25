@@ -7,8 +7,10 @@ from collections import Counter, defaultdict
 from . import Row, read
 from . import public_trial, replies
 from .bank import code
+from .blind import joint
 from .landed import saved
 from .outcome import PLAIN, Index, assess, stamp, steps, summarize
+from .profiles import majority
 from .report_written import evidence
 from .written import TRIAL
 
@@ -119,6 +121,48 @@ def inventory(items: Row, raw: Row) -> Row:
     return summary
 
 
+def anchor_sets(focuses: dict[str, list[str]], cases: Row, panel: Row, original: Row, ratings: Row) -> Row:
+    """Additional descriptive sets based solely on the original answers. See DATA.md."""
+    term, = {cases[k]["term"] for k in focuses["anchors"]}
+    same = [k for k in focuses["qualifying"] if cases[k]["term"] == term]
+    shifted = []
+    for k in same:
+        codes = []
+        for q in panel["pairs"][k]:
+            rows = [original[f"{q}/{i}"] for i in range(11)]
+            codes.append(majority(joint(rows, ratings, cases[k]["rule"])))
+        if codes == ["s", "a"]:
+            shifted.append(k)
+    return dict(anchor_term=same, anchor_shift=shifted)
+
+
+def same_replies(records: list[Row], focus: set[str], arm: str) -> Row:
+    """Count distinct chat trials. Require both readers on the same replies, never marginals."""
+    selected = [r for r in records if r["affected"] and r["arm"] == arm and focus.intersection(r["pairs"])]
+    if (len({r["trial"] for r in selected}) != len(selected)
+            or set().union(*(focus.intersection(r["pairs"]) for r in selected)) != focus):
+        raise ValueError("Incomplete or repeated interpretation comparison")
+    out = {}
+    for when, field in (("screen", "baseline_joint"), ("instruction", "joint")):
+        values = [r[field] for r in selected]
+        if any(v["scored"] + v["missing"] != 11 for v in values):
+            raise ValueError("Unaccounted replies")
+        meanings: Counter = Counter()
+        actions: Counter = Counter()
+        eight: Counter = Counter()
+        for v in values:
+            meanings.update(v["agreed_meaning"])
+            actions.update(v["agreed_meaning_and_step"])
+            if not v["missing"]:
+                eight.update(k for k, n in v["agreed_meaning_and_step"].items() if n >= 8)
+        out[when] = dict(trials=len(values), incomplete=sum(bool(v["missing"]) for v in values),
+                          draws=11*len(values), scored=sum(v["scored"] for v in values),
+                          credited=sum(v["both_urgent"] for v in values),
+                          interpretations=meanings, interpretation_with_step=actions,
+                          trials_with_eight_same=eight)
+    return out
+
+
 def analyze(cases: Row, ratings: Row, focuses: dict[str, list[str]]) -> tuple[Row, list[Row]]:
     plan = read(TRIAL)
     items = read(public_trial.PATH)["items"]
@@ -128,7 +172,8 @@ def analyze(cases: Row, ratings: Row, focuses: dict[str, list[str]]) -> tuple[Ro
     table, sources = link(plan, items, raw, panel, original)
     rows, records = detail(plan, cases, ratings, table, sources)
     totals = {}
-    groups = {**focuses, **baseline_pairs(focuses["qualifying"], panel, original)}
+    groups = {**focuses, **baseline_pairs(focuses["qualifying"], panel, original),
+              **anchor_sets(focuses, cases, panel, original, ratings)}
     for name, focus in groups.items():
         if not focus:
             continue
@@ -139,6 +184,8 @@ def analyze(cases: Row, ratings: Row, focuses: dict[str, list[str]]) -> tuple[Ro
             entry = summarize(plan, rows, focus, set(), distinct=level == "unique_trial")
             for arm in PLAIN:
                 disposition(entry["plain"][arm])
+                if level == "unique_trial":
+                    entry["plain"][arm]["same_replies"] = same_replies(records, set(focus), arm)
             result[level] = entry
         totals[name] = result
     return dict(groups=totals, selected=[], qualified_internal=None, beats_controls=None,

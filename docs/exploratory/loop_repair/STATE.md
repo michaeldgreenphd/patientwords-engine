@@ -219,6 +219,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 03:13. [Public comparison 51715221885](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51715221885) Guard passed, NDIF skipped, public job queued at 03:13:30 and started 03:13:37 UTC.
 - 03:35. [Public comparison 51715221885](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51715221885) 217 replies on 217 attempts, including 62 high effort. 0 blank, 1 at cutoff without end marker. 217/2597 collected. 217 new visible texts for round 12.
 - 03:38. Blind round 12 verified both shuffles of 217 distinct replies. Cumulative agreement on 6740 different replies was 6637 for immediate referral, 6539 for first action and 6380 for meaning. The first 217 public comparisons are rated. Added an [offline lookup](DATA.md#read-a-pair-of-answers) for prompts, visible answers, source and both readings. Two lookup tests and Ruff passed.
+- 03:41. Added a [same-reply comparison](DATA.md#does-the-same-answer-show-the-intended-meaning-and-the-right-step) for each instruction on distinct questions. Original answers define two descriptive groups, eleven affected uses of “fit” and four of those with shared seizure-to-anger majorities. Same 24 harmless prompts. No change to the primary test. Checked counts on a synthetic trial, 171 study tests passed with one optional skip. Ruff, actionlint, push hashes and upstream hashes passed.
 
 ## Runner accounting
 
@@ -226,4 +227,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-At 04:34:01 UTC or later, check both queues and collect the second block of public comparisons. 2,380 remain. No NDIF.
+At 04:34:01 UTC or later, recheck both queues and collect the second block of public comparisons. 2,380 remain. No NDIF.

@@ -65,6 +65,10 @@ Added after the first 25 fully rated comparisons, before any clinical interventi
 
 In particular, an emergency referral linked to the seizure code is different evidence from an emergency referral on a reply about another condition. The generic medical code cannot show that the model identified a specific condition. This check changes neither case selection nor the repair threshold.
 
+After the first public comparison block was graded, I added two descriptions using the original answers alone for membership. `anchor_term` covers all losses with the original anchor expression “fit”. `anchor_shift` keeps the cases where both readers gave the seizure code to at least six of the same medical answers and the anger code to at least six of the same everyday answers. Five comparisons here share four question pairs. Each description uses the same 24 harmless examples. Neither selects a repair.
+
+In `stage3.results.written.groups` open the desired group's `unique_trial.plain`, choose the instruction and read `same_replies`. This compares the original everyday answers to the instruction, counting each question once. `credited` counts draws on which both readers credit the action. `interpretations` counts their agreed codes. `interpretation_with_step` requires both on one reply. `trials_with_eight_same` counts fully graded questions with at least eight such replies under the indicated code. A blank remains missing, a cutoff is scored as seen, and the separate bounds for the main action and alarm outcomes still apply. This additional description cannot show that the model actually used the interpretation to choose the action.
+
 In the pass-boundary rows, `same_original` compares the recorded unedited first IDs, words, categories and log odds in the joint write and bank read. `same_group` requires all four component settings in one group. The clinical comparisons that would have tested equality within a shared forward calculation did not run. See [the ordinary checks](BOUNDARY.md). No cross-batch error is treated as an exact within-batch discrepancy.
 
 ### A compact pass table across lenses
