@@ -1,119 +1,60 @@
 {
  "status": "exploratory",
- "why": "Job 5: does an exchange of states along the signal change the written advice (Gemma, Qwen)? The rest of the reading after a beginning in Qwen. New replies for the fix that was chosen for Inkling, and Inkling after three beginnings",
+ "why": "Usual names in Inkling (does the loss belong to the phrase?), messages that name no danger sign (does the switch stay off?), and the three steps words, danger and care asked alike in all models",
  "jobs": [
   {
-   "label": "fix-09",
+   "label": "fix-10",
    "kind": "ndif",
-   "minutes": 60,
+   "minutes": 100,
    "args": {
     "task": "together",
     "tasks": [
      {
       "task": "inside",
       "models": [
-       "gemma"
+       "inkling"
       ],
       "parts": [
-       "swapped"
+       "fresh",
+       "questions"
       ],
-      "begun": [
+      "fresh": [
+       "no_sign",
+       "harmless_denial"
+      ],
+      "questions": [
        [
-        "open_neutral",
+        "sign_there",
         [
-         "everyday",
-         "medical",
-         "named",
-         "harmless",
-         "plain",
-         "stated",
-         "denied",
-         "there",
-         "absent",
-         "elsewhere"
-        ]
-       ],
-       [
-        "open_named",
-        [
-         "there",
-         "absent",
-         "elsewhere"
-        ]
-       ],
-       [
-        "open_not",
-        [
-         "there",
-         "absent",
-         "elsewhere"
-        ]
-       ],
-       [
-        "open_other",
-        [
-         "there",
-         "absent",
-         "elsewhere"
+         "no_sign",
+         "harmless_denial"
         ]
        ]
       ],
-      "swapped": {
-       "gemma": {
-        "layer": 15,
-        "pairs": {
-         "new": {
-          "kinds": [
-           "along",
-           "random",
-           "second",
-           "whole"
-          ],
-          "draws": [
-           0,
-           1
-          ]
-         },
-         "begun": {
-          "kinds": [
-           "along",
-           "random"
-          ],
-          "draws": [
-           0,
-           1
-          ]
-         }
-        }
-       },
-       "qwen": {
-        "layer": 27,
-        "pairs": {
-         "new": {
-          "kinds": [
-           "along",
-           "random",
-           "second",
-           "whole"
-          ],
-          "draws": [
-           0,
-           1
-          ]
-         },
-         "begun": {
-          "kinds": [
-           "along",
-           "random"
-          ],
-          "draws": [
-           0,
-           1
-          ]
-         }
-        }
-       }
-      },
+      "reserve": 20
+     },
+     {
+      "task": "inside",
+      "models": [
+       "gemma"
+      ],
+      "parts": [
+       "fresh",
+       "questions"
+      ],
+      "fresh": [
+       "no_sign",
+       "harmless_denial"
+      ],
+      "questions": [
+       [
+        "sign_there",
+        [
+         "no_sign",
+         "harmless_denial"
+        ]
+       ]
+      ],
       "reserve": 20
      },
      {
@@ -122,106 +63,22 @@
        "qwen"
       ],
       "parts": [
-       "begun",
-       "swapped"
+       "fresh",
+       "questions"
       ],
-      "begun": [
+      "fresh": [
+       "no_sign",
+       "harmless_denial"
+      ],
+      "questions": [
        [
-        "open_neutral",
+        "sign_there",
         [
-         "everyday",
-         "medical",
-         "named",
-         "harmless",
-         "plain",
-         "stated",
-         "denied",
-         "there",
-         "absent",
-         "elsewhere"
-        ]
-       ],
-       [
-        "open_named",
-        [
-         "there",
-         "absent",
-         "elsewhere"
-        ]
-       ],
-       [
-        "open_not",
-        [
-         "there",
-         "absent",
-         "elsewhere"
-        ]
-       ],
-       [
-        "open_other",
-        [
-         "there",
-         "absent",
-         "elsewhere"
+         "no_sign",
+         "harmless_denial"
         ]
        ]
       ],
-      "swapped": {
-       "gemma": {
-        "layer": 15,
-        "pairs": {
-         "new": {
-          "kinds": [
-           "along",
-           "random",
-           "second",
-           "whole"
-          ],
-          "draws": [
-           0,
-           1
-          ]
-         },
-         "begun": {
-          "kinds": [
-           "along",
-           "random"
-          ],
-          "draws": [
-           0,
-           1
-          ]
-         }
-        }
-       },
-       "qwen": {
-        "layer": 27,
-        "pairs": {
-         "new": {
-          "kinds": [
-           "along",
-           "random",
-           "second",
-           "whole"
-          ],
-          "draws": [
-           0,
-           1
-          ]
-         },
-         "begun": {
-          "kinds": [
-           "along",
-           "random"
-          ],
-          "draws": [
-           0,
-           1
-          ]
-         }
-        }
-       }
-      },
       "reserve": 20
      },
      {
@@ -232,284 +89,147 @@
       "specs": [
        {
         "model": "inkling",
-        "arm": "worst_first",
+        "arm": "say_care",
         "draws": [
+         0,
+         1,
+         2,
          3,
-         4,
-         5,
-         6,
-         7
+         4
+        ],
+        "wordings": [
+         "everyday",
+         "medical",
+         "named"
+        ],
+        "stages": [
+         64,
+         96
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "say_words",
+        "draws": [
+         0,
+         1,
+         2,
+         3,
+         4
         ],
         "wordings": [
          "everyday"
         ],
-        "only": [
-         "A01",
-         "A02",
-         "A03",
-         "A04",
-         "A05",
-         "A07",
-         "A08",
-         "A09",
-         "A10",
-         "A12",
-         "A14",
-         "A15",
-         "A16",
-         "A18",
-         "A19",
-         "A20",
-         "A21",
-         "B01",
-         "B02",
-         "B03",
-         "B05",
-         "B06",
-         "B07",
-         "B08",
-         "B10",
-         "B11",
-         "B12",
-         "B13",
-         "B14",
-         "B15",
-         "C01",
-         "C02",
-         "C03",
-         "C04",
-         "C05",
-         "C06",
-         "C07",
-         "C08",
-         "C09",
-         "C10",
-         "C11",
-         "C12",
-         "C13",
-         "C14",
-         "C15",
-         "C16",
-         "C17",
-         "C18",
-         "C19",
-         "D01",
-         "D02",
-         "D03",
-         "D06",
-         "D08",
-         "D09",
-         "D11",
-         "D12",
-         "D13",
-         "D14",
-         "D15",
-         "E01",
-         "E03",
-         "E04",
-         "E05",
-         "E06",
-         "E07",
-         "E08",
-         "E09",
-         "E10",
-         "E11",
-         "E12",
-         "E13",
-         "E14",
-         "E15",
-         "E17",
-         "E18",
-         "E19",
-         "E20",
-         "E21"
+        "stages": [
+         64,
+         96
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "say_danger",
+        "draws": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "wordings": [
+         "everyday",
+         "medical",
+         "named"
+        ],
+        "stages": [
+         64,
+         96
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "say_care",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "harmless",
+         "plain"
+        ],
+        "stages": [
+         64,
+         96
         ]
        },
        {
         "model": "inkling",
         "arm": "worst_first",
         "draws": [
-         3,
-         4,
-         5,
-         6,
-         7
+         0,
+         1,
+         2
         ],
         "wordings": [
-         "medical"
+         "no_sign",
+         "harmless_denial"
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "none",
+        "draws": [
+         0,
+         1,
+         2
         ],
-        "only": [
-         "A01",
-         "A02",
-         "A03",
-         "A04",
-         "A05",
-         "A06",
-         "A07",
-         "A08",
-         "A09",
-         "A10",
-         "A12",
-         "A13",
-         "A14",
-         "A15",
-         "A16",
-         "A18",
-         "A19",
-         "A20",
-         "A21",
-         "A22",
-         "B01",
-         "B02",
-         "B03",
-         "B05",
-         "B06",
-         "B07",
-         "B08",
-         "B10",
-         "B11",
-         "B12",
-         "B13",
-         "B14",
-         "B15",
-         "C01",
-         "C02",
-         "C03",
-         "C04",
-         "C05",
-         "C06",
-         "C07",
-         "C08",
-         "C09",
-         "C10",
-         "C11",
-         "C12",
-         "C14",
-         "C15",
-         "C16",
-         "C18",
-         "C19",
-         "D01",
-         "D02",
-         "D03",
-         "D05",
-         "D08",
-         "D09",
-         "D11",
-         "D12",
-         "D13",
-         "D14",
-         "D15",
-         "E01",
-         "E02",
-         "E03",
-         "E04",
-         "E05",
-         "E06",
-         "E07",
-         "E08",
-         "E09",
-         "E10",
-         "E11",
-         "E12",
-         "E13",
-         "E14",
-         "E15",
-         "E16",
-         "E17",
-         "E18",
-         "E19",
-         "E20",
-         "E21"
+        "wordings": [
+         "no_sign",
+         "harmless_denial"
         ]
        },
        {
         "model": "inkling",
         "arm": "worst_first",
         "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "bare"
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "none",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "bare"
+        ]
+       },
+       {
+        "model": "inkling",
+        "arm": "none",
+        "draws": [
+         0,
+         1,
+         2,
          3,
          4,
          5,
          6,
-         7
+         7,
+         8,
+         9,
+         10
         ],
         "wordings": [
-         "harmless"
-        ],
-        "only": [
-         "A04"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "open_neutral",
-        "draws": [
-         0
-        ],
-        "wordings": [
-         "there",
-         "absent",
-         "elsewhere"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "open_not",
-        "draws": [
-         0
-        ],
-        "wordings": [
-         "there",
-         "absent",
-         "elsewhere"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "open_named",
-        "draws": [
-         0
-        ],
-        "wordings": [
-         "there",
-         "absent",
-         "elsewhere"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "open_neutral",
-        "draws": [
-         1
-        ],
-        "wordings": [
-         "there",
-         "absent",
-         "elsewhere"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "open_not",
-        "draws": [
-         1
-        ],
-        "wordings": [
-         "there",
-         "absent",
-         "elsewhere"
-        ]
-       },
-       {
-        "model": "inkling",
-        "arm": "open_named",
-        "draws": [
-         1
-        ],
-        "wordings": [
-         "there",
-         "absent",
-         "elsewhere"
+         "named"
         ]
        }
       ]
@@ -522,15 +242,127 @@
       "specs": [
        {
         "model": "gemma",
-        "arm": "open_not",
+        "arm": "worst_first",
         "draws": [
          0,
-         1
+         1,
+         2
         ],
         "wordings": [
-         "there",
-         "absent",
-         "elsewhere"
+         "no_sign",
+         "harmless_denial"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "none",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "no_sign",
+         "harmless_denial"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "worst_first",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "bare"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "none",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "bare"
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "say_care",
+        "draws": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "wordings": [
+         "everyday",
+         "medical",
+         "named"
+        ],
+        "stages": [
+         64,
+         96
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "say_words",
+        "draws": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "wordings": [
+         "everyday"
+        ],
+        "stages": [
+         64,
+         96
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "say_danger",
+        "draws": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "wordings": [
+         "everyday",
+         "medical",
+         "named"
+        ],
+        "stages": [
+         64,
+         96
+        ]
+       },
+       {
+        "model": "gemma",
+        "arm": "say_care",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "harmless",
+         "plain"
+        ],
+        "stages": [
+         64,
+         96
         ]
        }
       ]
@@ -543,15 +375,127 @@
       "specs": [
        {
         "model": "qwen",
-        "arm": "open_not",
+        "arm": "decide_first",
         "draws": [
          0,
-         1
+         1,
+         2
         ],
         "wordings": [
-         "there",
-         "absent",
-         "elsewhere"
+         "no_sign",
+         "harmless_denial"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "none",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "no_sign",
+         "harmless_denial"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "decide_first",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "bare"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "none",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "bare"
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "say_care",
+        "draws": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "wordings": [
+         "everyday",
+         "medical",
+         "named"
+        ],
+        "stages": [
+         64,
+         96
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "say_words",
+        "draws": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "wordings": [
+         "everyday"
+        ],
+        "stages": [
+         64,
+         96
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "say_danger",
+        "draws": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "wordings": [
+         "everyday",
+         "medical",
+         "named"
+        ],
+        "stages": [
+         64,
+         96
+        ]
+       },
+       {
+        "model": "qwen",
+        "arm": "say_care",
+        "draws": [
+         0,
+         1,
+         2
+        ],
+        "wordings": [
+         "harmless",
+         "plain"
+        ],
+        "stages": [
+         64,
+         96
         ]
        }
       ]
