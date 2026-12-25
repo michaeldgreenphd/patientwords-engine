@@ -7,11 +7,11 @@ from pathlib import Path
 
 from . import DATA, REQUEST, Row, encode, read
 from . import artifacts, bank, extension, hosted_swaps, ordinary, report_lens, report_screen, report_written
-from . import boundary, review_sets, scope, study, validation
+from . import boundary, review_sets, scope, stopped, study, validation
 from .choose import calibration, layers, with_boundary
 from .clinical import sweep_plan
 from .replies import EXTRA
-from .report_tables import facts, grid, identify, series_rows
+from .report_tables import facts, identify, series_rows
 from .screen import readings, score
 from .sweep import plan_path
 from .written import TRIAL
@@ -75,14 +75,13 @@ def inside(cases: Row, groups: Row, grades: Row, screened: Row) -> tuple[Stage, 
     chosen = with_boundary(calibration())
     if plan_path("internal_plan").read_bytes() != encode(sweep_plan(cases, chosen)):
         raise ValueError("Unexpected copy plan")
-    meta, rows = grid("internal_plan", screened)
-    timing, matched = boundary.analyze(rows)
+    meta, rows = stopped.grid(screened)
     winner = report_lens.strongest(groups["qualifying"], grades, groups["anchors"][0])
     full, short, figure = report_lens.analyze(cases, winner, not groups["qualifying"])
     series = list(series_rows(full["series"]))
     timing_rows = report_lens.paired_display(full["series"])
-    summary = dict(layers=chosen, ranked_layers=layers(calibration()), boundary=timing,
-                   comparisons=meta, lenses=dict(series=len(short),
+    summary = dict(planned_layers=chosen, ranked_layers=layers(calibration()), boundary=None,
+                   comparisons=meta, lenses=dict(series=len(short), tokenizer=full["tokenizer"],
                    coincident_reads=full["incidental_checks"], intervals=figure["boundaries"],
                    meaning_order=["intended", "alternative"], roles="raw or questions, phrase or last",
                    first="First of two consecutive displays or leads. Ties have no winner.",
@@ -93,7 +92,7 @@ def inside(cases: Row, groups: Row, grades: Row, screened: Row) -> tuple[Stage, 
                            "on one list and 0.0001 absolute display error per item."),
                    cases={k: dict(terms=v["terms"], lexicon=v["lexicon"], meanings=v["meanings"],
                                   intended_name=v["name"], rule=v["rule"]) for k, v in cases.items()})
-    return (summary, identify("copy", rows) + identify("boundary", matched) + identify("lens", series)
+    return (summary, identify("copy_unavailable", rows) + identify("lens", series)
             + identify("paired_display", timing_rows)), figure
 
 

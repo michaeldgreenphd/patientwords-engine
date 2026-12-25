@@ -76,7 +76,7 @@ def words_and_tokens(screen: Row, grades: Row, inputs: Row, exact: Row) -> tuple
             metrics.update(span=span, ids=differing[i], n=len(ids[i]), pieces=len(differing[i]))
             if k in exact:
                 if exact[k]["ids"][i] != ids[i]:
-                    raise ValueError("Raw completion and copy tokenizations disagree")
+                    raise ValueError("Raw completion and lexical tokenizations disagree")
                 metrics["marked_pieces"] = len(exact[k]["phrase"][i])
             row.update({s + "_" + name: v for name, v in metrics.items()})
         for item in ("pieces", "marked_pieces", "minimum", "mean"):
@@ -87,7 +87,7 @@ def words_and_tokens(screen: Row, grades: Row, inputs: Row, exact: Row) -> tuple
     stats["marked_pieces"] = conditions(measured, "everyday_marked_pieces_relative")
     return dict(groups=stats, proxy=estimates["source"], n=len(records), measured=len(measured),
                 note="All source-linked comparisons. Pieces exclude common token prefixes and suffixes. "
-                     "Marked pieces use actual offsets in copy inputs. Lower Zipf means rarer individual words "
+                     "Marked pieces use actual offsets in planned inputs. Lower Zipf means rarer individual words "
                      "in an external corpus. A zero is below coverage. No expression or sense frequency."), records
 
 

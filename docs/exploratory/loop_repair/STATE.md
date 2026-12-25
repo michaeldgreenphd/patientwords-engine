@@ -206,11 +206,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 02:29. Locked the [text-only trial](../../../data/exploratory/loop_repair/written_plan.json). No internal selection. 740 draws per rival plus 377 new harmless baselines. Seventeen serial plain batches and 18 with thinking. Credential job restricted to the guarded text task. Every assignment checked. 146 tests passed, one optional skip, Ruff, actionlint and ledger passed.
 - 02:29. the next 5 unmeasured written plain batches. Public and no shared job waiting at submission.
 - 02:29. [Text instructions 51709648899](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51709648899) Guard passed at 02:29:37. First five serial name, explanation and harmless baseline groups started at 02:29:39. Both branches clear at submission. No edits.
+- 02:32. [Text instructions 51709648899](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51709648899) The serial non-editing call also returned sandbox_refusal, after preparing all tokenizer metadata and before a visible response. Three minutes including guard. Retire NDIF entirely. No retries, including thinking on NDIF. All 12 earlier tokenizations agree with the 35-case table. Verified the missing-data audit for 48 settings in the stopped batch and 16,752 never submitted. 149 tests passed, one optional skip.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending written-plain-01 reserves 67 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+993 charged, including 153 in 13 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Collect replies once, verify the lexical and draw metadata, shuffle visible texts and continue only the outstanding independent comparisons.
+Check the approved public chat service for the independent prompt comparisons within its limits. No clinical interventions.

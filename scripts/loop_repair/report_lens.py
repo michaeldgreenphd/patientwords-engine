@@ -6,19 +6,14 @@ from . import DATA, Row, place, read
 from .bank import SIDES
 from .depth import POSITIONS
 from .hosted import PLAN, combined
-from .sweep import results
+from .stopped import lexicon
 from .trajectory import course, first_twice, fitted, text_sets
 
 FORMS = ("exact", "widened")
 
 
-def vocabulary(name: str = "internal_plan") -> Row:
-    table: Row = {}
-    for _, _, data, _ in results(name):
-        for k, entry in data.items():
-            if table.setdefault(k, entry) != entry:
-                raise ValueError("Inputs changed between copies")
-    return table
+def vocabulary() -> Row:
+    return lexicon()[0]
 
 
 def strongest(qualifying: list[str], grades: Row, anchor: str) -> str:
@@ -121,9 +116,10 @@ def compute(cases: dict[str, Row], vocabulary_table: Row, table: Row, links: lis
         vocab = vocabulary_table[k]
         arm = SIDES.index(link["side"])
         token = obs["positions"][0]
-        if link["task"] == "raw" and (obs["ids"] != vocab["ids"][arm]
-                                     or token-len(obs["ids"]) != vocab["phrase"][arm][-1]):
-            raise ValueError("Unmatched raw tokenization")
+        prepared = vocab if link["task"] == "raw" else vocab.get("questions", vocab)
+        if (obs["ids"] != prepared["ids"][arm] or token-len(obs["ids"]) != prepared["phrase"][arm][-1]
+                or obs["positions"][1] != len(obs["ids"])-1):
+            raise ValueError("Unmatched tokenization or readout site")
         for name in read(DATA / "protocol.json")["lenses"]:
             for site in POSITIONS:
                 for form in FORMS:
@@ -144,7 +140,8 @@ def compute(cases: dict[str, Row], vocabulary_table: Row, table: Row, links: lis
 
 def analyze(cases: dict[str, Row], figure_key: str, fallback: bool) -> tuple[Row, list[Row], Row]:
     source = combined()
-    data = compute(cases, vocabulary(), source["table"], read(PLAN)["links"])
+    vocab, meta = lexicon()
+    data = compute(cases, vocab, source["table"], read(PLAN)["links"])
     figure = plot(data, figure_key, cases[figure_key], fallback)
     short = [{key: v for key, v in r.items() if key != "points"} for r in data]
-    return dict(series=data, incidental_checks=source["incidental_checks"]), short, figure
+    return dict(series=data, incidental_checks=source["incidental_checks"], tokenizer=meta), short, figure
