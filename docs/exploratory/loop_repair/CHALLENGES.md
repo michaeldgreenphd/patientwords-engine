@@ -16,6 +16,8 @@ After both readers finished and the workflow closed, two new agents reviewed the
 
 The [reviewed commit](https://github.com/michaeldgreenphd/patientwords-engine/commit/370bd0a9f729bc1dc28b29f2192b16317f1c5c71) includes the plans, the sealed grades and the last runner receipt. The challenges are a check against overstatement, not a new search for cases.
 
+The [written comparisons](ADVICE.md) give the second review's checks on meaning, frame, scoring, warnings and selection. On the four distinct seizure-to-anger questions with thinking, 34 of 35 credited answers explicitly left multiple meanings open. Counting any new emergency warning rather than just immediate referrals changes the naming count from 4/297 to 33/297.
+
 ## How sensitive is the apparent pass?
 
 Of the 348 wording comparisons with answers, the changed part used fewer tokens in 124, the same number in 56 and more in 168. The corresponding loss counts were 22, 4 and 5. In 30 of the 31 losses the mean external word frequency on the everyday side was higher. Compare “fit” (one piece, 4.95 on the Zipf scale) with “seizure” (two pieces, 3.74). More splitting or rarer words on the everyday side cannot be a necessary explanation. Rarity of a *sense* is open.

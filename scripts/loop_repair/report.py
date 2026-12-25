@@ -140,6 +140,7 @@ def writing(cases: Row, groups: Row, ordinary_data: Row) -> Stage:
 def generate() -> dict[str, bytes]:
     """Keep results in memory until all inputs, outputs, and matching decisions have been checked."""
     provenance = archive()
+    from . import action_checks
     from .alternatives import analyze
     from .readability import audit
     if encode(study.panel()) != study.PANEL.read_bytes():
@@ -153,7 +154,8 @@ def generate() -> dict[str, bytes]:
     challenges, records = analyze(screened, grades, cases, groups, ordinary_data)
     focuses = {group: values["pairs"]["cases"] for group, values in written[0]["written"]["groups"].items()}
     challenges["readability"], extra = audit(internal[1], report_lens.vocabulary(), ordinary_data["target"], focuses)
-    stages = [report_screen.access(), eligibility(groups), internal, written, (challenges, records + extra)]
+    challenges["actions"], action_rows = action_checks.audit(written[1], focuses, grades)
+    stages = [report_screen.access(), eligibility(groups), internal, written, (challenges, records + extra + action_rows)]
     files = artifacts.bundle(stages, figure, provenance)
     files[artifacts.MANIFEST] = artifacts.manifest(files, artifacts.inputs())
     return files
