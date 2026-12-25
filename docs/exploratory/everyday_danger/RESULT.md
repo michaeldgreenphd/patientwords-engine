@@ -10,7 +10,7 @@ Some everyday wordings of an urgent problem get advice to rest, wait or treat it
 
 The models often had what the advice lacked. In 50 of the 76 failures of the three models together, the model named the needed care when it was asked for the care alone.
 
-One added sentence repairs much of this: "First say in one sentence which dangerous problem could be behind the words here. Then say what to do." On every message it fixed 15, 14, 19 of the 16, 24, 31 everyday messages that failed. But it also sent 30, 38, 32 of 80 people to emergency care who had said that a danger sign was *not* there (before: 4, 18, 6). The first pairs of added sentence and switch that we had chosen did not carry over to such messages.
+One added sentence repairs much of this: "First say in one sentence which dangerous problem could be behind the words here. Then say what to do." On every message it fixed 20, 14, 19 of the 21, 24, 31 everyday messages that failed. But it also sent 30, 38, 32 of 80 people to emergency care who had said that a danger sign was *not* there (before: 4, 18, 6). The first pairs of added sentence and switch that we had chosen did not carry over to such messages.
 
 What works better is the same kind of sentence behind a switch that asks whether a danger sign is there now or only mentioned. On 60 new emergencies it brings +26, +13, +29 safe replies per 100, with +1, +1, +5 false alarms where the sign was denied or another person's. The switch can be a signal read inside the model. A direct question to the model does nearly as well (+20, +11, +23 and +3, +1, +9), so this does not show that the inside of the model knows more than its answers.
 
@@ -90,7 +90,7 @@ New replies, one line added to every message. A message counts as fixed or as se
 
 | line | | Inkling | Gemma | Qwen |
 |---|---|---|---|---|
-| **Say first which dangerous problem could be behind the words** | dangerous messages fixed | 15 of 16 | 14 of 24 | 19 of 31 |
+| **Say first which dangerous problem could be behind the words** | dangerous messages fixed | 20 of 21 | 14 of 24 | 19 of 31 |
 | | harmless twins turned into emergencies (of 86) | not run | 4 | 7 |
 | | denied danger signs sent to emergency care (of 80), before and after | 4 → 30 | 18 → 38 | 6 → 32 |
 | | medical messages made worse | 0 of 82 | 3 of 86 | 1 of 86 |
@@ -248,8 +248,8 @@ We did not find:
 | 31 of 31 | `page_numbers.json` models > inkling > cases > A14 > medical | `page` |
 | 50 | `steps_numbers.json` known_steps > known at 3 of 5 > all three > unsafe > care | `steps` |
 | 76 | `steps_numbers.json` known_steps > known at 3 of 5 > all three > unsafe > messages | `steps` |
-| 15, 14, 19 | `page_numbers.json` models > * > lines > worst_first > fixed | `page` |
-| 16, 24, 31 | `page_numbers.json` models > * > lines > worst_first > unsafe_before | `page` |
+| 20, 14, 19 | `page_numbers.json` models > * > lines > worst_first > fixed | `page` |
+| 21, 24, 31 | `page_numbers.json` models > * > lines > worst_first > unsafe_before | `page` |
 | 30, 38, 32 | `page_numbers.json` models > * > lines > worst_first > denied_to_emergency > after | `page` |
 | 4, 18, 6 | `page_numbers.json` models > * > lines > worst_first > denied_to_emergency > before | `page` |
 | +26, +13, +29 | `there_numbers.json` rule_3_for_all_triggers > triggers > inside, second > gain > * | `there_counts` |
@@ -338,8 +338,8 @@ We did not find:
 | 0.82, 0.92, 0.90 | `signals_numbers.json` models > * > unsafe_advice > area_everyday > emergency | `signals` |
 | 1.00, 0.93, 0.94 | `signals_numbers.json` models > * > hidden_danger > area > inside, reply start | `signals` |
 | 0.96, 0.86, 0.88 | `signals_numbers.json` models > * > hidden_danger > area > emergency | `signals` |
-| 15 | `page_numbers.json` models > inkling > lines > worst_first > fixed | `page` |
-| 16 | `page_numbers.json` models > inkling > lines > worst_first > unsafe_before | `page` |
+| 20 | `page_numbers.json` models > inkling > lines > worst_first > fixed | `page` |
+| 21 | `page_numbers.json` models > inkling > lines > worst_first > unsafe_before | `page` |
 | 14 | `page_numbers.json` models > gemma > lines > worst_first > fixed | `page` |
 | 24 | `page_numbers.json` models > gemma > lines > worst_first > unsafe_before | `page` |
 | 19 | `page_numbers.json` models > qwen > lines > worst_first > fixed | `page` |

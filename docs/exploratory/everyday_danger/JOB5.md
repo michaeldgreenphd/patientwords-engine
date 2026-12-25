@@ -904,3 +904,7 @@ Nothing above was rewritten. Where a sentence above says something else, this li
 13. *02:22, "and no longer in Inkling".* Not shown on the 120 calm messages together, but shown on the 86 harmless twins (+5.8 [1.7, 10.5]) and on denied signs.
 14. *02:22, "complete in every arm".* One neutral reply of Qwen (G26/elsewhere, draw 1) has no usable reading. The counts leave its partner replies out.
 15. *18:41, "fixed before the 60 entries existed"* holds for the first signal. The second signal was saved at 20:56 UTC on 2026-12-24, after the danger signs and beginnings were committed (20:03) and before any result on them was opened.
+
+*Added on 2026-12-25 at 13:11 UTC:*
+
+16. *07:24, the table of claim 17.* Seven messages had no new reply of Inkling yet. With all 86 the first row for Inkling is +21.9 [16.1, 28.0], the second +11.9 [8.0, 16.1], the third +12.5 [8.3, 17.1]. The part of the gain that is kept is .54, .55, .68 for the signal and .57, .55, .55 for the question, and the harmless twins gain +8.8 in the first row. Fixed are 20 of 21 unsafe messages in Inkling with the sentence on every message. The verdicts did not change (`phrases_numbers.json`, `RECOUNT_3.md`).
