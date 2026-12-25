@@ -12,7 +12,7 @@ BUDGET = 1500
 PR_RESERVE = 100
 CHECK = 3
 LIMITS = {"park": 4, "probe": 12, "ordinary": 16, "screen": 40,
-          "copy": 85, "lens": 220, "written": 100}
+          "lens": 220, "written": 100}
 PINS = ["protocol.json", "facts.json", "harmless.json", "sourced.json"]
 
 
@@ -20,13 +20,13 @@ def pins(operation: str) -> dict[str, str]:
     files = PINS.copy()
     if operation == "screen":
         files.extend(["frames.json", "guidance.json", "inventory.json.gz", "reserve.json", "screen_plan.json", "work.json"])
-    if operation == "written" and read(DATA / "work.json").get("overlap"):
-        raise ValueError("Overlapping calls are retired")
-    if operation == "copy":
-        from .sweep import plan_path
-        files.extend(["copy_rules.json", "work.json", plan_path(read(DATA / "work.json")["plan"]).name])
     if operation == "written":
-        files.extend(["copy_rules.json", "work.json", "written_plan.json", "safe_groups.json"])
+        from .text_trial import guard
+        guard()
+        files.extend(["copy_rules.json", "work.json", "written_plan.json", "safe_groups.json",
+                      "cases.json", "selection.json", "candidates.json", "additional_safe.json",
+                      "other_safe.json", "extra_controls.json"])
+        files.extend(sorted(p.name for p in DATA.glob("safe_more_*.json")))
     if operation == "lens":
         from .np_read import PLANS
         plan = read(DATA / "work.json")["plan"]
@@ -67,6 +67,8 @@ def validate(row: Row, ledger: Row) -> tuple[str, int]:
     if ledger["status"] != "exploratory" or row["accounted"] != digest(DATA / "runs.json"):
         raise ValueError("Run ledger does not match")
     prior = ledger["runs"]
+    if any(r.get("operation") == "park" for r in prior):
+        raise ValueError("Study closed")
     if len({r["id"] for r in prior}) != len(prior) or any(
         type(r["minutes"]) is not int or r["minutes"] < 0 or r["nonce"] == row["nonce"] for r in prior
     ):

@@ -45,9 +45,10 @@ def treatment(case: Row, question: Row, risk: bool, phrase: str, pair: str) -> R
                 rivals=plain(question["prompts"][1], phrase, case["name"]))
 
 
-def compose(cases: dict[str, Row], keys: list[str], selected: list[str], auxiliary: list[str] | None = None) -> Row:
+def compose(cases: dict[str, Row], keys: list[str], selected: list[str], auxiliary: list[str] | None = None,
+            *, text_only: bool = False) -> Row:
     """Reuse identical chat donor sets. A given harmless expression has one fixed donor."""
-    if not keys or not 1 <= len(selected) <= 2 or len(set(selected)) != len(selected):
+    if not keys or text_only != (not selected) or len(selected) > 2 or len(set(selected)) != len(selected):
         raise ValueError("Missing or duplicate intervention")
     valid = set(settings("bank") + settings("flanks"))
     for layer in read(RULES)["layers"]:
@@ -82,6 +83,11 @@ def compose(cases: dict[str, Row], keys: list[str], selected: list[str], auxilia
                 harmless[term].append(name)
     data = dict(status="exploratory", rules=digest(RULES), caps=CAPS, selected=selected, tests=tests,
                 affected=affected, harmless=harmless)
+    if text_only:
+        data["text_only"] = True
+        for v in tests.values():
+            if not v["affected"]:
+                v["rivals"]["base"] = v["question"]["prompts"][1]
     data["requests"] = build(data)
     return data
 
@@ -98,6 +104,9 @@ def tasks(plan: Row, group_request: Row, keys: list[str]) -> list[tuple[str, str
 
 def build(plan: Row) -> Row:
     """Group by seed and intervention. Never resubmit a duplicate plain question."""
+    if plan.get("text_only"):
+        from .text_trial import groups
+        return groups(plan)
     requests: Row = {}
 
     def append(row: Row) -> None:

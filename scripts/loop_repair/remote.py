@@ -11,10 +11,8 @@ from pathlib import Path
 from typing import Any
 
 from . import DATA, REQUEST, Row, digest, place, read
-from .generate import ordinary, screen
 from .request import runtime, validate
-from .sweep import run as copy_run
-from .written import run as written_run
+from .text_trial import run as text_run
 
 
 def failure_class(error: BaseException) -> str:
@@ -186,7 +184,7 @@ def main() -> int:
     runtime()
     request = read(REQUEST)
     op, _ = validate(request, read(DATA / "runs.json"))
-    if op not in ("probe", "ordinary", "screen", "copy", "written"):
+    if op != "written":
         raise ValueError("No NDIF operation")
     key = os.environ.pop("NDIF_API_KEY", "").strip()
     presence = "present" if key else "absent"
@@ -225,18 +223,7 @@ def main() -> int:
         save()
         config = read(DATA / "protocol.json")
         model = load_model(config, out)
-        if op == "probe":
-            probe(model, config["probe"], out, save)
-        elif op == "ordinary":
-            ordinary(model, out, save)
-        elif op == "screen":
-            screen(model, out, save)
-        elif op == "copy":
-            copy_run(model, out, save)
-        elif op == "written":
-            written_run(model, out, save)
-        else:
-            raise ValueError("Unexpected operation")
+        text_run(model, out, save)
     except (Exception, KeyboardInterrupt) as error:
         out["outcome"] = reason(error)
         out["exception"] = failure_class(error)

@@ -203,6 +203,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 02:14. [Short copies 51707702689](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51707702689) passed the guard at 02:14:24. First 70 of 200 groups. Pending behind peer 51698603916, which was running with no jobs waiting at submission. Shared concurrency group ndif-inkling.
 - 02:25. [Short copies 51707702689](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51707702689) NDIF reported sandbox_refusal in copy in the first group, before returning any measurements. Three minutes including guard. Stop all health-state copies, including the corresponding written interventions. No retry, smaller group or alternate implementation. No trusted-tier cause inferred from a categorical error.
 - 02:27. Recorded the [stop decision and text trial](STOP.md) before any new text. Remove every clinical edit. Use the 33 existing affected questions with changed instructions or thinking only, plus 377 harmless prompts and baselines. No screen repeats.
+- 02:29. Locked the [text-only trial](../../../data/exploratory/loop_repair/written_plan.json). No internal selection. 740 draws per rival plus 377 new harmless baselines. Seventeen serial plain batches and 18 with thinking. Credential job restricted to the guarded text task. Every assignment checked. 146 tests passed, one optional skip, Ruff, actionlint and ledger passed.
 
 ## Runner accounting
 
@@ -210,4 +211,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Guard the text-only assignments and validate coverage before any request.
+Queue five plain batches after the shared queue and public status checks.
