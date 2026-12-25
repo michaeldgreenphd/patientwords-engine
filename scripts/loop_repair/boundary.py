@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from statistics import median
 
 from . import Row
 from .design import SEND
@@ -60,6 +61,48 @@ def equivalent(values: Iterable[float | None]) -> Row:
     known = [abs(x) for x in items if x is not None]
     return dict(n=len(items), observed=len(known), exact=known.count(0.0), tolerance=1e-5,
                 within_tolerance=sum(x <= 1e-5 for x in known), max_error=max(known, default=None))
+
+
+def fact_check(entries: list[Row], matched: list[Row]) -> Row:
+    """Compare the two outgoing entries on the same facts. Distinct batches can drift."""
+    settings: dict[str, list[Row]] = {}
+    for r in entries:
+        settings.setdefault(r["setting"], []).append(r)
+    stats = {}
+    facts = {r["pair"] for r in entries}
+    for setting, cases in settings.items():
+        if len(cases) != len(facts) or {r["pair"] for r in cases} != facts:
+            raise ValueError("Unpaired ordinary fact")
+        valid = [r for r in cases if r["gap"] is not None and r["gap"] > 0]
+        if any(r[a+"_share"] is None for a in ARMS for r in valid):
+            raise ValueError("Missing ordinary control")
+        stats[setting] = dict(n=len(cases), positive_gap=len(valid),
+                              measured_ids=sorted(r["pair"] for r in valid),
+                              beats_all=sum(r["beats_all"] is True for r in valid),
+                              switches={a: sum(r[a+"_target_switch"] for r in cases) for a in ARMS},
+                              median_share={a: median(r[a+"_share"] for r in valid) if valid else None for a in ARMS})
+    at_exit = {}
+    for position in ("phrase", "last"):
+        for receive, send in SEND.items():
+            items = [r for r in matched if r["position"] == position and r["receives"] == receive]
+            if len(items) != len(facts) or {r["pair"] for r in items} != facts:
+                raise ValueError("Incomplete ordinary boundary")
+            valid = [r for r in items if all(r["donor_"+t+"_share"] is not None
+                     for t in ("first_entry", "second_entry", "bank", "joint"))]
+            contrasts = {r["pair"]: r["donor_first_entry_share"] - r["donor_second_entry_share"] for r in valid}
+            at_exit[f"{position}/{send}"] = dict(
+                position=position, sends=send, receives=receive, n=len(items), comparable=len(valid),
+                bank_joint_same_original=sum(r["same_original"] for r in items),
+                bank_joint_same_first=sum(r["donor_same_first"] for r in items),
+                bank_joint_same_first_and_odds=sum(r["donor_same_first"] and r["donor_L_difference"] == 0
+                                                   for r in valid),
+                first_minus_second=contrasts, first_larger=sum(v > 1e-5 for v in contrasts.values()),
+                second_larger=sum(v < -1e-5 for v in contrasts.values()),
+                median_difference=median(contrasts.values()) if contrasts else None)
+    return dict(by_setting=stats, at_exit=at_exit,
+                note="Separate ordinary-fact batches. First minus second compares the share closed by the "
+                     "finished-block copy to the active-only copy at the same position and layer-17 exit. "
+                     "Require four positive gaps. Differences within 0.00001 are ties. Pass 3 has no outgoing bank.")
 
 
 def closing(entries: list[Row]) -> Row:

@@ -20,3 +20,18 @@ Across 210 settings at both positions, 27 cleared six with the required checks. 
 Self-copies matched exactly on all 2,520 comparisons. The supplemental sweep included 9,240 checks before a change or at an untouched site. All passed. In separate batches, 284 of 288 comparisons of the bank with the preceding joint write gave the same first ID. All four disagreements occurred with different unmodified readings. At layer 23, every phrase copy left the final logits unchanged (180/180). All 48 deterministic complete copies at the last position exactly reproduced their source logits. The planned within-batch clinical comparison was [stopped](STOP.md).
 
 Reproduce with `python -m scripts.loop_repair.report --verify`. See `stage3.results.calibration` in `results.json`, the `source_checks` fields of `active` and `carriers`, and the `ordinary_` rows in `stage3.csv`. The exact target list, switches and within-batch source words are in [the original](../../../data/exploratory/loop_repair/calibration.json) and [supplemental](../../../data/exploratory/loop_repair/carrier_calibration.json) calibration files.
+
+## Which input reached pass three on ordinary facts?
+
+Additional summary after the [clinical stop](STOP.md), without changing any choice. Use `stage3.results.calibration.boundary.fact_check`. At the end of pass two the previous-block copy affects the layer-11 entry that survives into pass three. The active output supplies the second entry. The table gives the median share of the original log-odds gap closed on eight facts with whole target and competitor pieces and a positive gap. It counts target-word switches on all twelve. Each copy has four controls. “Other” here means another fact. An unrelated fact cannot stand in for an emergency.
+
+| At the phrase | Median share | Beat all four controls, of 8 | Word switches, of 12 |
+|---|---:|---:|---:|
+| Active state at exit 17 on pass 2 | −0.3% | 2 | 0 |
+| Finished blocks at exit 17 on pass 2 | 31.6% | 8 | 1 |
+| Both at exit 17 on pass 2 | 39.5% | 8 | 1 |
+| Whole bank on entry to pass 3 | 39.5% | 8 | 1 |
+
+The two-entry write and the bank transfer gave identical first IDs on all twelve and identical intended-versus-other log odds on all eight measurable facts. The finished-block share exceeded the active share on 8/8 at the phrase and 2/8 at the last position. For the earlier handoff, from pass one to two, the corresponding counts were 6/8 and 1/8. These comparisons use separate computations and each has its own unmodified rows. Do not add the single-entry estimates. The two entries can interact.
+
+A pass-three change to the finished blocks at layer 17 switched 7/12 target words, compared with 0/12 on pass one and 1/12 on pass two. Applying it on passes two and three gave 11/12. The closing layers read the entire surviving set on pass three. There is no fourth pass. A change there cannot identify what was passed between loops. See `by_setting` for every setting, target switches and control medians and `at_exit` for the comparisons on each fact. This is a diagnostic on selected ordinary facts. The clinical effect is unknown.

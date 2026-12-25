@@ -58,3 +58,23 @@ def test_common_batch_is_distinct_from_independent_ordinary_repetitions() -> Non
     for change in ({"group": "b"}, {"base_medical_first_id": 0}):
         with pytest.raises(ValueError, match="common baselines"):
             analyze([rows[0], rows[1] | change, *rows[2:]])
+
+
+def test_both_sides_and_all_four_measured_shares_needed() -> None:
+    from .boundary import analyze, fact_check
+    from .report_tables import facts
+
+    rows = facts("fact_plan")[1] + facts("carriers")[1]
+    _, matched = analyze(rows)
+    check = fact_check(rows, matched)
+    assert len(check["by_setting"]) == 210 and len(check["at_exit"]) == 6
+    cell = check["at_exit"]["phrase/2"]
+    assert cell["n"] == 12 and cell["comparable"] == cell["first_larger"] == 8
+    actual = check["by_setting"]["bank.6.3.phrase.forward"]
+    assert actual["positive_gap"] == actual["beats_all"] == 8
+    assert actual["switches"]["donor"] == 1 and actual["switches"]["self"] == 0
+    name = next(iter(cell["first_minus_second"]))
+    one = next(r for r in matched if r["pair"] == name and r["position"] == "phrase" and r["sends"] == "2")
+    one["donor_bank_share"] = None
+    cell = fact_check(rows, matched)["at_exit"]["phrase/2"]
+    assert cell["comparable"] == 7 and name not in cell["first_minus_second"]

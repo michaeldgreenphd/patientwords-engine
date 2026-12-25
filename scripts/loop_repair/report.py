@@ -118,6 +118,7 @@ def writing(cases: Row, groups: Row, ordinary_data: Row) -> Stage:
     initial, a = facts("fact_plan")
     additional, b = facts("carriers")
     timing, matched = boundary.analyze(a + b)
+    timing["fact_check"] = boundary.fact_check(a + b, matched)
     cold = ordinary_data["swaps"]
     checks = [dict(fact=f, setting=s, selected=s == cold["chosen"], **r)
               for s, panel in cold["settings"].items() for f, r in panel["details"].items()]
