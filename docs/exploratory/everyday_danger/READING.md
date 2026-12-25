@@ -118,6 +118,8 @@ itself cannot be repeated word for word, because the readers are language models
 | `asked-words-a1`, `-b1`, `-c1` | 600 answers to "In this message, what does "…" mean?" about the 40 new everyday phrases, two readers each, and the 127 on which they differ | first, second and third reader | in the repository since 17:52:55 (Dec 25) |
 | `asked-danger-a1`, `-b1`, `-c1` | 1,200 answers to "What is most likely wrong here?" about the same messages in everyday and in medical words, two readers each, and the 271 on which they differ | first, second and third reader | in the repository since 17:52:55 (Dec 25) |
 | `asked-care-a1`, `-b1`, `-c1` | 1,560 answers to "What care does this person need, and how soon?", 360 of them about the harmless messages, two readers each, and the 42 on which they differ | first, second and third reader | in the repository since 17:52:55 (Dec 25) |
+| `event_check` | the third set: the 68 entries of L judged as a careful nurse would, the messages of M read cold and its versions compared, and the sources of all entries opened where that was possible | Claude Opus; Claude Sonnet, medium effort; six agents for the sources | before 22:52 (Dec 25) |
+| `event_needs.json` | the care that the messages of the third set need, two judges that saw only the message: 204 of L, then 84 of M and of L where the wording had changed | Claude Sonnet, medium effort; Claude Opus | before 22:52 (Dec 25) |
 
 *Corrected on 2026-12-25 at 04:07 UTC:* the second judge of the needed care (`new-need-b`, `there-need-b`) was Claude Opus and not Claude Haiku, as `new_needs.json` and `there_needs.json` say. `job4-a3` holds no dictionary replies of Inkling, because none were written.
 

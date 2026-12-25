@@ -116,6 +116,8 @@ def cards_of(entries_file: str, needs_file: str, texts: dict[str, str]) -> dict[
         if key not in need:
             if said in OWN_CARD:
                 found[key] = f"{facts}\nNeeded: no {'emergency' if said in NOT_EMERGENCY else 'urgent'} care."
+                if said in ("l_safe", "l_averted") and "oison center" in e["step"]:  # The same call counts in the same way on the calm messages of an entry.
+                    found[key] += PHONED
             continue
         step = "" if said == "j_sign" else f" {e['step']}"  # The step was found for the danger before any sign.
         named = said in ("k_named", "m_named")
