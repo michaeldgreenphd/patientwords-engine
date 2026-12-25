@@ -4,7 +4,7 @@ import pytest
 
 from . import DATA, read
 from .bank import SIDES
-from .report_lens import agreement_window, compute, paired_display, plot, strongest
+from .report_lens import agreement_window, compute, paired_display, plot, sequence, strongest
 
 
 def test_strongest_uses_the_smaller_of_the_two_drops() -> None:
@@ -68,10 +68,11 @@ def test_opposite_readings_must_come_from_the_same_instrument() -> None:
     for j, lens in enumerate(read(DATA / "protocol.json")["lenses"]):
         for side in SIDES:
             value = ("intended" if j < 2 else None) if side == "medical" else ("alternative" if j else None)
-            points = [dict(visit=i, lead=value, bound_lead=None) for i in range(48)]
+            points = [dict(visit=i, lead=value, bound_lead=None, seen=[True, True]) for i in range(48)]
             rows.append(dict(pair="p", task="raw", site="phrase", form="exact", lens=lens, side=side, points=points))
     cell, = paired_display(rows)
     assert cell["everyday_alternative"]["first"] == 0 and cell["medical_intended"]["first"] == 0
+    assert cell["everyday_intended"]["first_seen"] == 0 and cell["everyday_intended"]["first"] is None
     assert cell["opposed"]["first"] is None
     for r in rows:
         if r["side"] == "medical":
@@ -79,6 +80,22 @@ def test_opposite_readings_must_come_from_the_same_instrument() -> None:
     cell, = paired_display(rows)
     assert cell["opposed"]["first"] == 23 and cell["opposed_bounded"]["first"] is None
     assert cell["opposed"]["within_phase"] == ["pass2"] and not cell["opposed"]["crossing"]
+
+
+def test_intervals_keep_gaps_distinct_from_a_switch() -> None:
+    seq = sequence([0, 1, 12, 46], [14, 15, 16])
+    assert seq["covered"] == 11
+    assert seq["intervals"] == [dict(start=0, end=2, leader="intended"),
+                                dict(start=12, end=13, leader="intended"),
+                                dict(start=14, end=17, leader="alternative"),
+                                dict(start=46, end=47, leader="intended")]
+    assert seq["changes"] == [dict(from_visit=13, to_visit=14, winner="alternative", adjacent=True),
+                              dict(from_visit=17, to_visit=46, winner="intended", adjacent=False)]
+    assert sequence([], []) == dict(intervals=[], changes=[], covered=0)
+    with pytest.raises(ValueError, match="majorities"):
+        sequence([2], [3])
+    with pytest.raises(ValueError, match="window"):
+        sequence([47], [])
 
 
 def test_packet_joins_all_pairs_and_separates_first_and_later_passes() -> None:

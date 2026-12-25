@@ -56,6 +56,10 @@ def assemble(cases: Row, groups: Row, grades: Row, screen: Row, timing: list[Row
             row[side+"_steps"] = [result["readers"][r][side]["urgent"] for r in ("A", "B")]
         for name, task in (("chat", "questions"), ("raw", "raw")):
             exact = lookup[k, task, "exact"]
+            for side in ("medical", "everyday"):
+                keys = [side+"_"+s for s in ("intended", "alternative")]
+                row[name+"_"+side+"_appear"] = [exact[key]["first_seen"] for key in keys]
+                row[name+"_"+side+"_runs"] = exact[side+"_sequence"]
             row[name+"_alternative"] = exact["everyday_alternative"]["first"]
             row[name+"_alternative_windows"] = exact["everyday_alternative"]["windows"]
             row[name+"_alternative_bounded"] = exact["alternative_bounded"]["first"]
@@ -75,6 +79,15 @@ def marker(visit: int | None) -> str:
         return "–"
     phase = place(visit)[0]
     return f"{phase.removeprefix('pass')} ({visit})"
+
+
+def trajectory_cells(row: Row, side: str) -> list[str]:
+    """Show both appearances before the leader intervals. Include the last visit of each interval."""
+    starts = row["chat_"+side+"_appear"]
+    runs = row["chat_"+side+"_runs"]["intervals"]
+    labels = {"intended": "I", "alternative": "A"}
+    return [" / ".join("–" if v is None else str(v) for v in starts),
+            ", ".join(f'{labels[r["leader"]]} {r["start"]}–{r["end"]}' for r in runs) or "–"]
 
 
 def markdown(rows: list[Row]) -> str:
@@ -123,6 +136,21 @@ def markdown(rows: list[Row]) -> str:
                      times(r["medical_steps"]) + " → " + times(r["everyday_steps"]),
                      (r["medical_code"] or "–") + " → " + (r["everyday_code"] or "–"), *first]
             text.append("| " + " | ".join(cells) + " |")
+    text += ["", "## Which list appeared and which led?", "",
+             "Whole tokens at the marked phrase in each question. I is the intended list, A the alternative. "
+             "The two first appearances are given in that order. Each appearance or lead needs the same two "
+             "or more lenses at two consecutive visits. Lead intervals include both endpoints. Each qualifying "
+             "window can use a different pair of lenses. Gaps contain no qualifying window for those visits. "
+             "A dash does not mean absence inside the model. Inspect the matching words, probabilities and "
+             "single-lens reversals in the `lens` rows. The `paired_display` rows also cover short completions, "
+             "last positions and the wider lists.", "",
+             "Visits 0–5 precede the loop. Passes span 6–17, 18–29 and 30–41. Visits 42–47 follow the loop. "
+             "The last four rows change facts.", "",
+             "| Case | Medical I / A first | Medical leads | Everyday I / A first | Everyday leads |",
+             "|---|---|---|---|---|"]
+    for r in sorted(rows, key=lambda v: (v["stratum"] == "control", v["pair"])):
+        cells = [f'`{r["pair"][:6]}`', *trajectory_cells(r, "medical"), *trajectory_cells(r, "everyday")]
+        text.append("| " + " | ".join(cells) + " |")
     text += ["", "The [eligibility audit](SCOPE.md) explains disputed meanings, missing signs and changed facts. "
              "The [column guide](DATA.md) covers individual lenses, reversals and final readings. "
              "Run `python -m scripts.loop_repair.profiles --verify` to compare this table with the saved observations."]

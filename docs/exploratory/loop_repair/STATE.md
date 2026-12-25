@@ -269,6 +269,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 18:36. Two fresh skeptics argued for unequal visibility and for ambiguity, framing and action scoring. Ran the [initial challenges](CHALLENGES.md) on all 499 linked pairs, 18 contexts, eight repeated-question sets, 12 ordinary facts and nine three-model comparisons. In 22 of the 31 losses the everyday change had fewer pieces. The external mean frequency was higher in 30.
 - 18:39. Rebuilt all five tables to a temporary folder. Verified [rank sensitivity](CHALLENGES.md) and a check at the phrase on nine ordinary nonblank targets. In four distinct seizure-to-anger cases limiting the display to its top entry moved all first leads to visit 34 from visits 20–22. At 24–29 and at 36–41 both fitted lenses together showed 0/108 ordinary targets per interval. Six tests and Ruff passed.
 - 18:46. Verified the [written outcomes](ADVICE.md) and added tests of the alternative action, alarm and selection explanations. Of the 35 credited thinking replies on four distinct seizure-to-anger questions, 34 left several senses open. By either reader, 33/297 new emergency warnings of any kind when naming, 4/297 immediate. Split halves gave 24 losses in common out of 26 and 40. Regenerated five tables in scratch. Twelve checks and Ruff passed.
+- 18:49. Added the first appearances and lead intervals for each side of all 35 questions in [PAIRS](PAIRS.md). Only one of 31 wording losses had both lists take the lead on the everyday question. Only one alternative lead lasted through 47. These are different cases. Nine tests, Ruff and exact table regeneration passed. Confirmed the prior hosted swaps reached only 5/12 ordinary targets.
 
 ## Runner accounting
 
@@ -276,4 +277,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Finish the offline cross-checks, then search for closer work. No further inference.
+Check reproducibility and complete the literature search. No further inference.

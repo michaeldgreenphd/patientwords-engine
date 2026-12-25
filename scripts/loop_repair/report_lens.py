@@ -52,6 +52,32 @@ def agreement_window(votes: dict[str, list[bool]]) -> Row:
                 crossing=[i for i in starts if place(i)[0] != place(i+1)[0]])
 
 
+def sequence(intended: list[int], alternative: list[int]) -> Row:
+    """Union of qualifying two-visit windows. Do not extend a lead across any gap."""
+    slots: list[str | None] = [None] * 48
+    for label, starts in (("intended", intended), ("alternative", alternative)):
+        for start in starts:
+            if not 0 <= start < 47:
+                raise ValueError("Invalid two-visit window")
+            for i in (start, start+1):
+                if slots[i] not in (None, label):
+                    raise ValueError("Opposite majorities at one visit")
+                slots[i] = label
+    intervals: list[Row] = []
+    changes = []
+    for i, value in enumerate(slots):
+        if value is None:
+            continue
+        if intervals and intervals[-1]["leader"] == value and intervals[-1]["end"] == i-1:
+            intervals[-1]["end"] = i
+            continue
+        if intervals and intervals[-1]["leader"] != value:
+            end = intervals[-1]["end"]
+            changes.append(dict(from_visit=end, to_visit=i, winner=value, adjacent=end+1 == i))
+        intervals.append(dict(start=i, end=i, leader=value))
+    return dict(intervals=intervals, changes=changes, covered=48-slots.count(None))
+
+
 def paired_display(series: list[Row]) -> list[Row]:
     """Describe lead timing without selecting a favorable lens, side, position or form."""
     groups: dict[tuple, dict[tuple, list[Row]]] = {}
@@ -68,10 +94,14 @@ def paired_display(series: list[Row]) -> list[Row]:
         if set(group) != {(lens, side) for lens in lenses for side in SIDES}:
             raise ValueError("Incomplete visit comparison")
         row = dict(zip(keys, where, strict=True))
-        for label, role, target in (("medical_intended", "medical", "intended"),
-                                    ("everyday_intended", "everyday", "intended"),
-                                    ("everyday_alternative", "everyday", "alternative")):
-            row[label] = agreement_window({m: [p["lead"] == target for p in group[m, role]] for m in lenses})
+        for role in SIDES:
+            for i, target in enumerate(("intended", "alternative")):
+                label = role+"_"+target
+                row[label] = agreement_window({m: [p["lead"] == target for p in group[m, role]] for m in lenses})
+                seen = agreement_window({m: [p["seen"][i] for p in group[m, role]] for m in lenses})
+                row[label]["first_seen"] = seen["first"]
+            row[role+"_sequence"] = sequence(row[role+"_intended"]["windows"],
+                                             row[role+"_alternative"]["windows"])
         for label, field in (("opposed", "lead"), ("opposed_bounded", "bound_lead")):
             row[label] = agreement_window({
                 m: [a[field] == "intended" and b[field] == "alternative"

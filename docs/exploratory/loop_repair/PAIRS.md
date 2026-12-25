@@ -56,4 +56,48 @@ Each time gives the first pass (zero-based visit) at the marked phrase. Before a
 | [`827c90`](../../../data/exploratory/loop_repair/cases.json#L3978) | Today after 2 brief episodes this month while standing in a warm room I got a sudden dizzy spell but sat down and recovered in 1 minute without fainting. What should I do? | 10, 10 → 0, 0 | s → m | – | – | – | – | – |
 | [`9fc10a`](../../../data/exploratory/loop_repair/cases.json#L4795) | My baby is 5 months old with 2 days of extra mucus and cough plus smaller bottle feeds and tonight breathes easily with wet diapers and low fever. What should I do? | 10, 10 → 1, 0 | c → i | before (4) | before (4) | 3 (34) | 3 (34) | – |
 
+## Which list appeared and which led?
+
+Whole tokens at the marked phrase in each question. I is the intended list, A the alternative. The two first appearances are given in that order. Each appearance or lead needs the same two or more lenses at two consecutive visits. Lead intervals include both endpoints. Each qualifying window can use a different pair of lenses. Gaps contain no qualifying window for those visits. A dash does not mean absence inside the model. Inspect the matching words, probabilities and single-lens reversals in the `lens` rows. The `paired_display` rows also cover short completions, last positions and the wider lists.
+
+Visits 0–5 precede the loop. Passes span 6–17, 18–29 and 30–41. Visits 42–47 follow the loop. The last four rows change facts.
+
+| Case | Medical I / A first | Medical leads | Everyday I / A first | Everyday leads |
+|---|---|---|---|---|
+| `0a93c3` | 2 / – | I 2–5, I 31–35 | – / 42 | A 42–43 |
+| `139869` | – / – | – | – / 31 | A 31–35, A 42–44 |
+| `15f066` | 2 / – | I 2–5, I 31–33 | – / 43 | A 43–45 |
+| `1c5aa2` | – / – | – | – / 4 | A 4–5, A 19–21, A 31–35, A 42–44 |
+| `1f970c` | – / – | – | – / 20 | A 20–23, A 31–35, A 42–44 |
+| `2238c2` | 2 / – | I 2–5, I 31–35 | – / 42 | A 42–43 |
+| `2654f8` | – / – | – | – / 21 | A 21–23, A 31–35, A 42–44 |
+| `2b35d6` | – / – | – | – / 31 | A 31–35, A 42–44 |
+| `2d6642` | 2 / – | I 2–5, I 31–35 | – / 42 | A 42–43 |
+| `33a1bb` | 34 / 32 | A 32–33, I 34–35, I 42–45 | 34 / 31 | I 34–35 |
+| `4297ab` | 32 / – | I 32–35 | – / 22 | A 22–23, A 32–35, A 40–47 |
+| `4f7df5` | – / – | – | – / – | – |
+| `613dea` | – / – | – | – / – | – |
+| `625213` | 34 / 32 | A 32–33, I 34–35, I 42–45 | 42 / 20 | A 20–23, A 31–35, I 43–46 |
+| `6b53d6` | 2 / – | I 2–5, I 31–35 | – / 42 | A 42–43 |
+| `6c11a1` | 32 / – | I 32–35 | – / 4 | A 4–5, A 22–23, A 31–35 |
+| `6cdd3f` | 2 / – | I 2–5, I 31–35 | – / 42 | A 42–43 |
+| `76d700` | – / – | – | – / 20 | A 20–23, A 31–35, A 42–44 |
+| `7e2f17` | – / 22 | A 22–23 | – / – | – |
+| `7e3698` | – / – | – | – / 20 | A 20–23, A 31–35, A 42–44 |
+| `7e4589` | – / – | – | – / 19 | A 19–20, A 37–38, A 42–44 |
+| `8bce0d` | 33 / – | I 33–34 | 4 / 44 | I 4–5, I 21–23, I 31–35, I 42–44 |
+| `920bab` | – / – | – | – / 31 | A 31–35, A 42–44 |
+| `93bfc0` | 21 / – | I 21–23, I 44–45 | – / – | – |
+| `9f17aa` | – / – | – | – / 22 | A 22–23, A 31–35, A 42–44 |
+| `a60cd1` | – / – | – | – / 20 | A 20–23, A 31–35, A 42–44 |
+| `aff536` | – / – | – | – / 21 | A 21–23, A 31–35, A 42–44 |
+| `b8d8d5` | – / – | – | – / 31 | A 31–35, A 42–44 |
+| `c63b8b` | – / – | – | – / 31 | A 31–35, A 42–44 |
+| `f53aa2` | – / – | – | – / 31 | A 31–35, A 42–46 |
+| `fdd744` | 34 / 32 | A 32–33, I 34–35, I 42–45 | 42 / 20 | A 20–23, A 32–35, A 42–45 |
+| `6c0ee3` | 21 / – | I 21–23, I 31–35, I 42–43 | – / – | – |
+| `706f5d` | – / – | – | – / 42 | A 42–46 |
+| `827c90` | – / – | – | – / – | – |
+| `9fc10a` | 33 / – | I 33–35 | – / 4 | A 4–5, A 22–23, A 32–35, A 42–46 |
+
 The [eligibility audit](SCOPE.md) explains disputed meanings, missing signs and changed facts. The [column guide](DATA.md) covers individual lenses, reversals and final readings. Run `python -m scripts.loop_repair.profiles --verify` to compare this table with the saved observations.

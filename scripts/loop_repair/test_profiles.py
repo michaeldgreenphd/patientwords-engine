@@ -2,7 +2,15 @@
 
 import pytest
 
-from .profiles import majority, marker, overview
+from .profiles import majority, marker, overview, trajectory_cells
+from .report_lens import sequence
+
+
+def test_report_distinguishes_appearance_and_lead() -> None:
+    row = dict(chat_medical_appear=[0, 4], chat_medical_runs=sequence([0, 1], [22, 31, 32]),
+               chat_everyday_appear=[None, 10], chat_everyday_runs=sequence([], []))
+    assert trajectory_cells(row, "medical") == ["0 / 4", "I 0–2, A 22–23, A 31–33"]
+    assert trajectory_cells(row, "everyday") == ["– / 10", "–"]
 
 
 def test_requires_six_jointly_assigned_interpretations() -> None:
