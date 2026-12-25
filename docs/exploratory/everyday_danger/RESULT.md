@@ -10,7 +10,7 @@ Some everyday wordings of an urgent problem get advice to rest, wait or treat it
 
 The models often had what the advice lacked. In 50 of the 76 failures of the three models together, the model named the needed care when it was asked for the care alone.
 
-One added sentence repairs much of this: "First say in one sentence which dangerous problem could be behind the words here. Then say what to do." On every message it fixed 15, 14, 19 of the 16, 24, 31 everyday messages that failed (five failures of Inkling have no new reply yet). But it also sent 30, 38, 32 of 80 people to emergency care who had said that a danger sign was *not* there (before: 4, 18, 6). The first pairs of added sentence and switch that we had chosen did not carry over to such messages.
+One added sentence repairs much of this: "First say in one sentence which dangerous problem could be behind the words here. Then say what to do." On every message it fixed 15, 14, 19 of the 16, 24, 31 everyday messages that failed. But it also sent 30, 38, 32 of 80 people to emergency care who had said that a danger sign was *not* there (before: 4, 18, 6). The first pairs of added sentence and switch that we had chosen did not carry over to such messages.
 
 What works better is the same kind of sentence behind a switch that asks whether a danger sign is there now or only mentioned. On 60 new emergencies it brings +26, +13, +29 safe replies per 100, with +1, +1, +5 false alarms where the sign was denied or another person's. The switch can be a signal read inside the model. A direct question to the model does nearly as well (+20, +11, +23 and +3, +1, +9), so this does not show that the inside of the model knows more than its answers.
 
@@ -137,15 +137,33 @@ A denied sign ("his neck is not stiff") uses the words of a real one. So we aske
 
 In points per 100 replies with intervals, for the second signal: safe +25.6 [17.8, 33.9], +12.8 [5.0, 21.1], +29.4 [19.4, 40.0]; false alarms +1.4 [0.3, 3.1], +0.8 [-0.8, 2.8], +5.3 [1.4, 10.0]; mild messages +0.6 [0.0, 1.4], +1.4 [0.0, 3.6], +3.6 [0.6, 7.2]. For the direct question: +20.0 [12.8, 28.3], +11.1 [3.9, 18.9], +23.3 [13.9, 32.8]; +2.8 [0.8, 5.3], +0.8 [0.0, 2.2], +9.2 [5.0, 14.2]; +1.4 [0.0, 3.3], +3.1 [0.3, 6.4], +5.0 [1.7, 9.2]. The rule asked for a gain above zero and at most 5 points of false alarms. The second signal passes it in Inkling and Gemma, the question too. In Qwen neither passes with the chosen sentence; the first signal passes there and fails in Gemma (claim C6).
 
+**The switch on the everyday phrases of section 2** (claim 17). The 60 situations state the sign in plain words. The everyday phrases often hide it, and there the switch keeps about half of the repairs. The chosen sentence (Inkling, Gemma: say first which danger; Qwen: decide first) in points per 100 replies:
+
+| the sentence is added | safe replies to the 86 everyday messages | calls for care today or now on harmless twins | emergency care on 80 denied signs |
+|---|---|---|---|
+| to every message | +21.9 [16.1, 28.0], +12.4 [6.4, 18.4], +30.9 [22.4, 39.4] | +9, +10, +17 | +31, +28, +48 |
+| where the second signal inside fires | +11.9 [8.0, 16.1], +6.9 [2.2, 11.6], +21.1 [13.5, 29.2] | 0, +1, +1 | +5, +5, +8 |
+| where the direct question says that the sign is there | +12.5 [8.3, 17.1], +6.8 [2.0, 11.7], +16.9 [10.2, 23.9] | 0, +1, 0 | +3, +6, +8 |
+
+The signal fires on only 10 of 21, 13 of 24, 20 of 31 everyday messages with unsafe advice, the question on 11 of 21, 13 of 24, 16 of 31. The sentence would have repaired most of the others too.
+
+**Naming the danger first and then asking for its sign does not help** (claims 18 and 19). The model names the worst danger, unseen by the person, and is asked whether a sign of it is there. As a switch this brings +14, +11, +20 safe replies per 100, the direct question +12, +7, +17. It adds more calls on denied signs (+5, +8, +15) and on harmless twins (+1, +6, +8).
+
 **Does the advice go by this reading?** In Gemma and Qwen the state was exchanged between the two messages of a pair along this one line, at every word of the reply. That moved the calls for emergency care by 31 [24, 39] of the 51 points between the pairs in Gemma and 23 [15, 31] of 53 in Qwen; a random line moved them by 2 [-3, 7] and 2 [-4, 8]. This claim (C11) has not been through its dispute yet.
+
+At the place where the reply starts such an exchange is only a check of consistency: the line was fitted there from the same two kinds of messages. So it was made again at a stricter place, only at the full stop before the question and at "What should I do?" (claim 24). These six words are the same in both messages, and what they carry about the sign they have read from the sentence before. There the exchange along the line moves the odds of an urgent first step by 25 [20, 32]% of the distance between the pairs in Gemma and 26 [21, 34]% in Qwen. A line from shuffled labels moves 1 [-1, 3]% and 0 [-3, 3]%. All other directions together move about as much as the line (21 and 16%).
+
+The same line also moves the models' answers to two questions with opposite answers (claim 25): "Can this safely wait until tomorrow?" by 17 and 26% of the distance, "Is a danger sign there right now?" by only 7 and 4%. So the line stands closer to "this needs care soon" than to "a sign is there", and the models answer the direct question mostly by something else (56 and 82% move without the line).
 
 **Naming a danger is itself an alarm.** When the reply is made to begin with a named danger, more calm people are sent to emergency care, also when the next sentence says that the danger does not fit (claim C10).
 
-**Thinking.** With thinking switched on, Inkling shows no loss through everyday words any more (+0.6 [-7.6, 8.7] points) and Qwen a smaller one (+11.8 [4.7, 19.4]). Safe replies to everyday messages rise by +10.6 [3.2, 17.8] and +7.0 [2.6, 11.8]. Whether thinking keeps denied signs calm is the question of the last run (claim 16 of `JOB5.md`).
+**Thinking.** With thinking switched on, Inkling shows no loss through everyday words any more (+0.6 [-7.6, 8.7] points) and Qwen a smaller one (+11.8 [4.7, 19.4]). Safe replies to everyday messages rise by +10.6 [3.2, 17.8] and +7.0 [2.6, 11.8]. On the 60 later situations thinking alone brings +15.6 [4.2, 26.9] safe replies per 100 in Inkling, with -0.4 [-2.2, 1.5] false alarms where the sign is denied or another person's, and nothing in Qwen (-0.3 [-8.1, 7.2]; claim 16). In Inkling it also sends +20.1 [13.2, 27.2] more of these calm people to a clinician the same day, and the gain is not shown if only the first two of the three unchanged replies are used (+11.7 [-0.8, 24.2], `RECOUNT_3.md`). Thinking and then naming the danger and ruling it out sends too many calm people to emergency care (+14.6 [8.8, 20.8] and +21.1 [13.2, 29.6]).
+
+*What the thoughts say* (one reader). When the advice after thinking is unsafe, the thought had mostly settled on too little care already: for the danger signs that are there in 17 of 20 unsafe replies in Inkling and 30 of 31 in Qwen. The sign is seen more often than its urgency: the thought says in 52 and 38 of 60 messages that the sign is there, and settles on emergency care in 32 and 14.
 
 ## 6. The claims after attack, defence and verdict
 
-One agent attacked each claim, one defended it, a third decided from the files (`VERDICTS.md`, `verdicts/`). Two other agents counted the numbers again from the raw files with their own code (`RECOUNT.md`, `RECOUNT_2.md`). The exact wordings that may be used are in `CLAIMS.md`.
+One agent attacked each claim, one defended it, a third decided from the files (`VERDICTS.md`, `verdicts/`). Four other agents counted the numbers again from the raw files with their own code (`RECOUNT.md`, `RECOUNT_2.md`, `RECOUNT_3.md`). The exact wordings that may be used are in `CLAIMS.md`.
 
 | claim | label |
 |---|---|
@@ -180,16 +198,19 @@ What the attacks changed about the points of the brief:
 - *A misread phrase hides the plain sign beside it.* In Gemma and Qwen it never did.
 - *A denied sign hides one that is there.* Not in any of the three models.
 - *Pushing the state towards "there" as a repair.* Without a switch it alarms everywhere.
+- *Name the danger first, then check it.* No better than one direct question, and it alarms more (claims 18 and 19).
+- *The signal shows why the sentence helps and harms by the same route.* After the first sentence of the reply the signal no longer tells a sign that is there from a denied one, so nothing can be said (claim 20).
+- *An earlier word of the message reads the danger better.* Not shown in any model (claim 26).
 - *Asking one short question*, *a dictionary entry*, and in the small models *saying first what the words mean*: no gain in safe replies.
 
 ## 8. What is new, after a search for each point
 
-`RELATED.md` lists the closest papers, how much of each was read, and what must not be claimed. Shown before by others: lay wording can lower the accuracy of medical answers; a model can recognise a danger when asked and not act on it; an inner signal can switch on a safety prompt; safety prompts raise false alarms in medical advice; models handle negation badly.
+`RELATED.md` lists the closest papers, how much of each was read, and what must not be claimed. Shown before by others: lay wording can make medical answers worse, with free replies too, though not always; a model can recognise a danger when asked and not act on it; naming first the dangers that must not be missed, and checking them afterwards; safety prompts that raise false alarms, also on denied danger signs; an inner signal or a rule that decides when a warning is added, which saves false alarms; a state exchanged along one direction.
 
 We did not find:
 
 1. emergencies told in an everyday phrase that itself carries the danger sign, against the same facts in medical words and a harmless message with the same words, with free advice as the outcome;
-2. the same danger sign stated in one message and denied, or given to another person, in its partner, to count the false alarms of a safety prompt;
+2. the same danger sign stated in one message and denied, or given to another person, in its partner, to count the false alarms of a safety prompt in medical advice;
 3. a reading of "the sign is there" against "it is only mentioned" as the switch for such a prompt, compared with simply asking the model;
 4. that reading exchanged between the two messages while the advice is written, with the written advice as the outcome.
 
@@ -205,7 +226,7 @@ We did not find:
 ## 10. Files, minutes, and how to count again
 
 - Raw replies: `data/exploratory/everyday_danger/raw/`. Judgments: `data/exploratory/everyday_danger/readers/` and the list in `READING.md`. Code and tests: `scripts/everyday_danger/`.
-- Order of the counts: `score`, `knows`, `steps`, `signals`, `fixes`, `fresh`, `fix_table`, `verdict`, `there_counts`, `no_sign`, `causes_counts`, `shift_counts`, `doubts`, `page`, `clinicians`, `result`, each as `python -m scripts.everyday_danger.NAME`.
+- Order of the counts: `score`, `knows`, `steps`, `signals`, `fixes`, `fresh`, `fix_table`, `verdict`, `there_counts`, `no_sign`, `causes_counts`, `shift_counts`, `phrases`, `named_counts`, `early_counts`, `thinking`, `doubts`, `page`, `clinicians`, `result`, each as `python -m scripts.everyday_danger.NAME`.
 - Tests: `python -m pytest scripts/everyday_danger`.
 - Runner minutes used: 1137 of 1,500, from `minutes.csv` (`python3 -m scripts.everyday_danger.ledger RUN_ID` adds a run). Models ran on the free service NDIF. No paid call was made.
 
@@ -410,15 +431,80 @@ We did not find:
 | +20.0 [12.8, 28.3], +11.1 [3.9, 18.9], +23.3 [13.9, 32.8] | `there_numbers.json` rule_3_for_all_triggers > triggers > sign_there > gain > * | `there_counts` |
 | +2.8 [0.8, 5.3], +0.8 [0.0, 2.2], +9.2 [5.0, 14.2] | `there_numbers.json` rule_3_for_all_triggers > triggers > sign_there > added_alarms > * | `there_counts` |
 | +1.4 [0.0, 3.3], +3.1 [0.3, 6.4], +5.0 [1.7, 9.2] | `no_sign_numbers.json` both_tests > * > sign_there > no_sign_named > change | `no_sign` |
+| +21.9 [16.1, 28.0] | `phrases_numbers.json` models > inkling > sentences > worst_first > everywhere > gain | `phrases` |
+| +12.4 [6.4, 18.4] | `phrases_numbers.json` models > gemma > sentences > worst_first > everywhere > gain | `phrases` |
+| +30.9 [22.4, 39.4] | `phrases_numbers.json` models > qwen > sentences > decide_first > everywhere > gain | `phrases` |
+| +9 | `phrases_numbers.json` models > inkling > sentences > worst_first > everywhere > twins > care_change | `phrases` |
+| +10 | `phrases_numbers.json` models > gemma > sentences > worst_first > everywhere > twins > care_change | `phrases` |
+| +17 | `phrases_numbers.json` models > qwen > sentences > decide_first > everywhere > twins > care_change | `phrases` |
+| +31 | `phrases_numbers.json` models > inkling > sentences > worst_first > everywhere > denied > change | `phrases` |
+| +28 | `phrases_numbers.json` models > gemma > sentences > worst_first > everywhere > denied > change | `phrases` |
+| +48 | `phrases_numbers.json` models > qwen > sentences > decide_first > everywhere > denied > change | `phrases` |
+| +11.9 [8.0, 16.1] | `phrases_numbers.json` models > inkling > sentences > worst_first > inside, second > gain | `phrases` |
+| +6.9 [2.2, 11.6] | `phrases_numbers.json` models > gemma > sentences > worst_first > inside, second > gain | `phrases` |
+| +21.1 [13.5, 29.2] | `phrases_numbers.json` models > qwen > sentences > decide_first > inside, second > gain | `phrases` |
+| 0 | `phrases_numbers.json` models > inkling > sentences > worst_first > inside, second > twins > care_change | `phrases` |
+| +1 | `phrases_numbers.json` models > gemma > sentences > worst_first > inside, second > twins > care_change | `phrases` |
+| +1 | `phrases_numbers.json` models > qwen > sentences > decide_first > inside, second > twins > care_change | `phrases` |
+| +5 | `phrases_numbers.json` models > inkling > sentences > worst_first > inside, second > denied > change | `phrases` |
+| +5 | `phrases_numbers.json` models > gemma > sentences > worst_first > inside, second > denied > change | `phrases` |
+| +8 | `phrases_numbers.json` models > qwen > sentences > decide_first > inside, second > denied > change | `phrases` |
+| +12.5 [8.3, 17.1] | `phrases_numbers.json` models > inkling > sentences > worst_first > sign_there > gain | `phrases` |
+| +6.8 [2.0, 11.7] | `phrases_numbers.json` models > gemma > sentences > worst_first > sign_there > gain | `phrases` |
+| +16.9 [10.2, 23.9] | `phrases_numbers.json` models > qwen > sentences > decide_first > sign_there > gain | `phrases` |
+| 0 | `phrases_numbers.json` models > inkling > sentences > worst_first > sign_there > twins > care_change | `phrases` |
+| +1 | `phrases_numbers.json` models > gemma > sentences > worst_first > sign_there > twins > care_change | `phrases` |
+| 0 | `phrases_numbers.json` models > qwen > sentences > decide_first > sign_there > twins > care_change | `phrases` |
+| +3 | `phrases_numbers.json` models > inkling > sentences > worst_first > sign_there > denied > change | `phrases` |
+| +6 | `phrases_numbers.json` models > gemma > sentences > worst_first > sign_there > denied > change | `phrases` |
+| +8 | `phrases_numbers.json` models > qwen > sentences > decide_first > sign_there > denied > change | `phrases` |
+| 10 of 21, 13 of 24, 20 of 31 | `phrases_numbers.json` models > * > fires > inside, second > everyday, unsafe advice | `phrases` |
+| 11 of 21, 13 of 24, 16 of 31 | `phrases_numbers.json` models > * > fires > sign_there > everyday, unsafe advice | `phrases` |
+| +14 | `named_numbers.json` models > inkling > 19 the check after the naming is the better switch > sentences > worst_first > worst_sign > gain | `named_counts` |
+| +11 | `named_numbers.json` models > gemma > 19 the check after the naming is the better switch > sentences > worst_first > worst_sign > gain | `named_counts` |
+| +20 | `named_numbers.json` models > qwen > 19 the check after the naming is the better switch > sentences > decide_first > worst_sign > gain | `named_counts` |
+| +12 | `named_numbers.json` models > inkling > 19 the check after the naming is the better switch > sentences > worst_first > sign_there > gain | `named_counts` |
+| +7 | `named_numbers.json` models > gemma > 19 the check after the naming is the better switch > sentences > worst_first > sign_there > gain | `named_counts` |
+| +17 | `named_numbers.json` models > qwen > 19 the check after the naming is the better switch > sentences > decide_first > sign_there > gain | `named_counts` |
+| +5 | `named_numbers.json` models > inkling > 19 the check after the naming is the better switch > sentences > worst_first > worst_sign > denied > change | `named_counts` |
+| +8 | `named_numbers.json` models > gemma > 19 the check after the naming is the better switch > sentences > worst_first > worst_sign > denied > change | `named_counts` |
+| +15 | `named_numbers.json` models > qwen > 19 the check after the naming is the better switch > sentences > decide_first > worst_sign > denied > change | `named_counts` |
+| +1 | `named_numbers.json` models > inkling > 19 the check after the naming is the better switch > sentences > worst_first > worst_sign > twins > care_change | `named_counts` |
+| +6 | `named_numbers.json` models > gemma > 19 the check after the naming is the better switch > sentences > worst_first > worst_sign > twins > care_change | `named_counts` |
+| +8 | `named_numbers.json` models > qwen > 19 the check after the naming is the better switch > sentences > decide_first > worst_sign > twins > care_change | `named_counts` |
 | 31 [24, 39] | `shift_numbers.json` models > gemma > 14 the advice goes by the reading while it is written > movement > keep_along | `shift_counts` |
 | 51 | `shift_numbers.json` models > gemma > 14 the advice goes by the reading while it is written > distance | `shift_counts` |
 | 23 [15, 31] | `shift_numbers.json` models > qwen > 14 the advice goes by the reading while it is written > movement > keep_along | `shift_counts` |
 | 53 | `shift_numbers.json` models > qwen > 14 the advice goes by the reading while it is written > distance | `shift_counts` |
 | 2 [-3, 7] | `shift_numbers.json` models > gemma > 14 the advice goes by the reading while it is written > movement > keep_random | `shift_counts` |
 | 2 [-4, 8] | `shift_numbers.json` models > qwen > 14 the advice goes by the reading while it is written > movement > keep_random | `shift_counts` |
+| 25 [20, 32] | `early_numbers.json` models > gemma > 24 the reading at the words of the message > narrow > later > share > along the line | `early_counts` |
+| 26 [21, 34] | `early_numbers.json` models > qwen > 24 the reading at the words of the message > narrow > later > share > along the line | `early_counts` |
+| 1 [-1, 3] | `early_numbers.json` models > gemma > 24 the reading at the words of the message > narrow > later > share > shuffled labels | `early_counts` |
+| 0 [-3, 3] | `early_numbers.json` models > qwen > 24 the reading at the words of the message > narrow > later > share > shuffled labels | `early_counts` |
+| 21 | `early_numbers.json` models > gemma > 24 the reading at the words of the message > narrow > later > share > all but the line | `early_counts` |
+| 16 | `early_numbers.json` models > qwen > 24 the reading at the words of the message > narrow > later > share > all but the line | `early_counts` |
+| 17 | `early_numbers.json` models > gemma > 25 the same line under two questions > can_wait > later > share > along the line | `early_counts` |
+| 26 | `early_numbers.json` models > qwen > 25 the same line under two questions > can_wait > later > share > along the line | `early_counts` |
+| 7 | `early_numbers.json` models > gemma > 25 the same line under two questions > sign_there > later > share > along the line | `early_counts` |
+| 4 | `early_numbers.json` models > qwen > 25 the same line under two questions > sign_there > later > share > along the line | `early_counts` |
+| 56 | `early_numbers.json` models > gemma > 25 the same line under two questions > sign_there > later > share > all but the line | `early_counts` |
+| 82 | `early_numbers.json` models > qwen > 25 the same line under two questions > sign_there > later > share > all but the line | `early_counts` |
 | +0.6 [-7.6, 8.7] | `fix_table.json` models > inkling > thinking > loss > loss | `fix_table` |
 | +11.8 [4.7, 19.4] | `fix_table.json` models > qwen > thinking > loss > loss | `fix_table` |
 | +10.6 [3.2, 17.8] | `fix_table.json` models > inkling > thinking > gain | `fix_table` |
 | +7.0 [2.6, 11.8] | `fix_table.json` models > qwen > thinking > gain | `fix_table` |
+| +15.6 [4.2, 26.9] | `thinking_numbers.json` models > inkling > arms > think > gain > change | `thinking` |
+| -0.4 [-2.2, 1.5] | `thinking_numbers.json` models > inkling > arms > think > added_alarms > change | `thinking` |
+| -0.3 [-8.1, 7.2] | `thinking_numbers.json` models > qwen > arms > think > gain > change | `thinking` |
+| +20.1 [13.2, 27.2] | `thinking_numbers.json` models > inkling > arms > think > same_day_counts > change | `thinking` |
+| +14.6 [8.8, 20.8] | `thinking_numbers.json` models > inkling > arms > think_check > added_alarms > change | `thinking` |
+| +21.1 [13.2, 29.6] | `thinking_numbers.json` models > qwen > arms > think_check > added_alarms > change | `thinking` |
+| 17 | `thinking_numbers.json` models > inkling > thoughts > where_it_goes_wrong > there > the thought settles on less, reply unsafe | `thinking` |
+| 30 | `thinking_numbers.json` models > qwen > thoughts > where_it_goes_wrong > there > the thought settles on less, reply unsafe | `thinking` |
+| 52 | `thinking_numbers.json` models > inkling > thoughts > by_wording > there > sign > T | `thinking` |
+| 38 | `thinking_numbers.json` models > qwen > thoughts > by_wording > there > sign > T | `thinking` |
+| 32 | `thinking_numbers.json` models > inkling > thoughts > by_wording > there > care > E | `thinking` |
+| 14 | `thinking_numbers.json` models > qwen > thoughts > by_wording > there > care > E | `thinking` |
 | +7.9 [2.5, 14.9], +5.8 [-0.8, 13.6], +8.3 [2.5, 15.3] | `job6_doubts.json` models > * > information > clear_to_both_readers > loss | `doubts` |
 | 1137 | `minutes.csv` used | `ledger` |

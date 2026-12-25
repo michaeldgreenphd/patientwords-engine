@@ -22,7 +22,8 @@ from .fixes import MODELS
 FOLDER = ROOT / "docs" / "exploratory" / "everyday_danger"
 COMMANDS = dict(job2_numbers="score", job3_numbers="knows", steps_numbers="steps", signals_numbers="signals", job4_numbers="fixes", new_numbers="fresh", fix_table="fix_table",
                 page_numbers="page", there_numbers="there_counts", no_sign_numbers="no_sign", causes_numbers="causes_counts", verdict_numbers="verdict", shift_numbers="shift_counts",
-                job6_doubts="doubts", courtesy_numbers="courtesy", minutes="ledger")
+                job6_doubts="doubts", courtesy_numbers="courtesy", phrases_numbers="phrases", named_numbers="named_counts", early_numbers="early_counts",
+                thinking_numbers="thinking", second_numbers="second_counts", minutes="ledger")
 PLACE = re.compile(r"\{\{(.+?)(?: : ([^{}]+?))?\}\}", re.S)
 LET = re.compile(r"<!-- let (\w+) = (.+?) -->\n")
 
@@ -57,6 +58,7 @@ FORMS: dict[str, Callable[[Any], str]] = {
     "each": lambda v: ", ".join(map(str, v)),
     "points": estimate(1, sign=True),
     "of": lambda v: f"{v['safe']} of {v['replies']}",
+    "pair": lambda v: f"{v[0]} of {v[1]}",
 }
 
 

@@ -855,6 +855,33 @@ Expected: the signal acts on 70 to 80% of the everyday messages and on fewer of 
 - **The sentence also repairs what the switch does not see:** 7 of 7, 7 of 11, 9 of 11 (with a new reply). When the model is told to look for a danger it finds one that it had not registered before.
 - **A lower line does not solve it.** To act on 80% of the unsafe everyday messages, the signal would act on 25, 55, 30% of the denied signs, the question on 29, 46, 55%.
 
+### Results of claim 16: thinking on the 60 later situations. Counted on 2026-12-25 at 11:58 UTC (`thinking.py`, `thinking_numbers.json`), counted again by another agent by 12:21, written down at 13:02
+
+The rule is that of 06:49. The arm `think_check` was read as planned, and `worst_check` without thinking for the first time. Safe replies are those to *there*, false alarms are emergency care added on *absent* and *elsewhere*, both against three unchanged replies per message.
+
+| arm | safe replies, points | false alarms, points | a clinician the same day or emergency care on these calm messages, points | claim 16 |
+|---|---|---|---|---|
+| Inkling, thinking | +15.6 [4.2, 26.9] | -0.4 [-2.2, 1.5] | +20.1 [13.2, 27.2] | stands |
+| Qwen, thinking | -0.3 [-8.1, 7.2] | -1.8 [-4.4, 0.7] | -1.1 [-5.6, 3.5] | ends |
+| Inkling, thinking and "name the danger, then say whether it fits" | +38.9 [29.2, 48.9] | +14.6 [8.8, 20.8] | +51.0 [43.6, 58.3] | ends |
+| Qwen, the same | +22.2 [11.4, 33.1] | +21.1 [13.2, 29.6] | +33.5 [23.9, 43.1] | ends |
+| Gemma, the same line without thinking | +23.6 [13.9, 33.9] | +16.8 [8.9, 24.6] | +28.7 [20.1, 37.1] | (not part of the claim) |
+| Qwen, the same line without thinking | +25.6 [14.4, 35.8] | +24.9 [16.7, 33.5] | +42.6 [33.6, 51.5] | (not part of the claim) |
+
+- **Thinking helps in Inkling, and the proof is thin.** The other count found that the gain is +11.7 [-0.8, 24.2] when only the first two of the three unchanged replies are used, and then the claim would fail. The third unchanged reply happens to be worse than the first two (43 against 52% safe).
+- **Inkling pays with same-day visits.** With thinking it sends 20 points more people whose sign is denied, or was another person's, to a clinician the same day.
+- **Against the switch.** Thinking brings 10.0 [-2.2, 21.7] fewer safe replies per 100 than the second signal as the switch in Inkling, with as few false alarms, and 29.7 [19.2, 40.6] fewer in Qwen.
+- **Thinking and the switch together**, tried after the count and so only a proposal: the sentence where the second signal acts, thinking elsewhere. Inkling +33.6 [23.9, 43.6] and +1.0 [-1.1, 3.3], Qwen +28.9 and +3.1. Claim 28 (`PLAN_SECOND.md`) is its first test, for Inkling.
+- *Empty replies*: 12 of 360 with thinking in Inkling, 2 in Qwen. Without them the gain is +16.4 [5.3, 27.8] and -0.3 [-8.1, 7.2].
+
+**What the thoughts say.** One reader saw the first thought of every message without the reply (`readers/thoughts-a1.json.gz`; nobody has checked this reader).
+
+- *When the advice is unsafe, the thought had mostly settled on too little care already*: in 11 of 14 unsafe replies to the everyday phrases and 17 of 20 to *there* in Inkling, in 23 of 24 and 30 of 31 in Qwen. When the thought settles on enough care, the advice follows it: 63 of 66 and 31 of 34 replies are safe in Inkling, 48 of 49 and 14 of 15 in Qwen.
+- *The sign is seen more often than its urgency.* For *there* the thought says in 52 and 38 of 60 messages that the sign is there now, and settles on emergency care in 32 and 14.
+- *A denied sign is read as denied*: in 48 and 53 of the 60 *absent* messages the thought says that the sign is not there. In 57 and 52 of the 60 *elsewhere* messages it says that the sign is another person's or belongs to another time.
+
+So with thinking switched on, the error is made in the thought and not on the way from the thought to the advice. A thought is text that the model writes, no proof of how it reaches its advice.
+
 ## Corrections to the text above, after the disputes and recounts. Written on 2026-12-25 at 04:08 UTC
 
 Nothing above was rewritten. Where a sentence above says something else, this list counts.

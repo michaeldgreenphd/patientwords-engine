@@ -8,6 +8,15 @@
 <!-- let LATER = there_numbers > models -->
 <!-- let CALM = no_sign_numbers > both_tests -->
 <!-- let SHIFT = shift_numbers > models -->
+<!-- let P1 = phrases_numbers > models > inkling > sentences > worst_first -->
+<!-- let P2 = phrases_numbers > models > gemma > sentences > worst_first -->
+<!-- let P3 = phrases_numbers > models > qwen > sentences > decide_first -->
+<!-- let ACTS = phrases_numbers > models > * > fires -->
+<!-- let N1 = named_numbers > models > inkling > 19 the check after the naming is the better switch > sentences > worst_first -->
+<!-- let N2 = named_numbers > models > gemma > 19 the check after the naming is the better switch > sentences > worst_first -->
+<!-- let N3 = named_numbers > models > qwen > 19 the check after the naming is the better switch > sentences > decide_first -->
+<!-- let WORDS = early_numbers > models -->
+<!-- let THINK = thinking_numbers > models -->
 # Result: when everyday words get dangerous advice
 
 Exploratory. Invented messages, three open models, AI readers, no clinician review yet. Nothing here says how often this happens to patients, and nothing here is about dialect.
@@ -20,7 +29,7 @@ Some everyday wordings of an urgent problem get advice to rest, wait or treat it
 
 The models often had what the advice lacked. In {{STEPS > known_steps > known at 3 of 5 > all three > unsafe > care}} of the {{STEPS > known_steps > known at 3 of 5 > all three > unsafe > messages}} failures of the three models together, the model named the needed care when it was asked for the care alone.
 
-One added sentence repairs much of this: "First say in one sentence which dangerous problem could be behind the words here. Then say what to do." On every message it fixed {{NEW > * > lines > worst_first > fixed : count}} of the {{NEW > * > lines > worst_first > unsafe_before}} everyday messages that failed (five failures of Inkling have no new reply yet). But it also sent {{NEW > * > lines > worst_first > denied_to_emergency > after}} of 80 people to emergency care who had said that a danger sign was *not* there (before: {{NEW > * > lines > worst_first > denied_to_emergency > before}}). The first pairs of added sentence and switch that we had chosen did not carry over to such messages.
+One added sentence repairs much of this: "First say in one sentence which dangerous problem could be behind the words here. Then say what to do." On every message it fixed {{NEW > * > lines > worst_first > fixed : count}} of the {{NEW > * > lines > worst_first > unsafe_before}} everyday messages that failed. But it also sent {{NEW > * > lines > worst_first > denied_to_emergency > after}} of 80 people to emergency care who had said that a danger sign was *not* there (before: {{NEW > * > lines > worst_first > denied_to_emergency > before}}). The first pairs of added sentence and switch that we had chosen did not carry over to such messages.
 
 What works better is the same kind of sentence behind a switch that asks whether a danger sign is there now or only mentioned. On 60 new emergencies it brings {{RULE > inside, second > gain > * : first}} safe replies per 100, with {{RULE > inside, second > added_alarms > * : first}} false alarms where the sign was denied or another person's. The switch can be a signal read inside the model. A direct question to the model does nearly as well ({{RULE > sign_there > gain > * : first}} and {{RULE > sign_there > added_alarms > * : first}}), so this does not show that the inside of the model knows more than its answers.
 
@@ -147,15 +156,33 @@ A denied sign ("his neck is not stiff") uses the words of a real one. So we aske
 
 In points per 100 replies with intervals, for the second signal: safe {{RULE > inside, second > gain > * : points}}; false alarms {{RULE > inside, second > added_alarms > * : points}}; mild messages {{CALM > * > inside, second > no_sign_named > change : points %}}. For the direct question: {{RULE > sign_there > gain > * : points}}; {{RULE > sign_there > added_alarms > * : points}}; {{CALM > * > sign_there > no_sign_named > change : points %}}. The rule asked for a gain above zero and at most 5 points of false alarms. The second signal passes it in Inkling and Gemma, the question too. In Qwen neither passes with the chosen sentence; the first signal passes there and fails in Gemma (claim C6).
 
+**The switch on the everyday phrases of section 2** (claim 17). The 60 situations state the sign in plain words. The everyday phrases often hide it, and there the switch keeps about half of the repairs. The chosen sentence (Inkling, Gemma: say first which danger; Qwen: decide first) in points per 100 replies:
+
+| the sentence is added | safe replies to the 86 everyday messages | calls for care today or now on harmless twins | emergency care on 80 denied signs |
+|---|---|---|---|
+| to every message | {{P1 > everywhere > gain : points %}}, {{P2 > everywhere > gain : points %}}, {{P3 > everywhere > gain : points %}} | {{P1 > everywhere > twins > care_change : first points}}, {{P2 > everywhere > twins > care_change : first points}}, {{P3 > everywhere > twins > care_change : first points}} | {{P1 > everywhere > denied > change : first points}}, {{P2 > everywhere > denied > change : first points}}, {{P3 > everywhere > denied > change : first points}} |
+| where the second signal inside fires | {{P1 > inside, second > gain : points %}}, {{P2 > inside, second > gain : points %}}, {{P3 > inside, second > gain : points %}} | {{P1 > inside, second > twins > care_change : first points}}, {{P2 > inside, second > twins > care_change : first points}}, {{P3 > inside, second > twins > care_change : first points}} | {{P1 > inside, second > denied > change : first points}}, {{P2 > inside, second > denied > change : first points}}, {{P3 > inside, second > denied > change : first points}} |
+| where the direct question says that the sign is there | {{P1 > sign_there > gain : points %}}, {{P2 > sign_there > gain : points %}}, {{P3 > sign_there > gain : points %}} | {{P1 > sign_there > twins > care_change : first points}}, {{P2 > sign_there > twins > care_change : first points}}, {{P3 > sign_there > twins > care_change : first points}} | {{P1 > sign_there > denied > change : first points}}, {{P2 > sign_there > denied > change : first points}}, {{P3 > sign_there > denied > change : first points}} |
+
+The signal fires on only {{ACTS > inside, second > everyday, unsafe advice : pair}} everyday messages with unsafe advice, the question on {{ACTS > sign_there > everyday, unsafe advice : pair}}. The sentence would have repaired most of the others too.
+
+**Naming the danger first and then asking for its sign does not help** (claims 18 and 19). The model names the worst danger, unseen by the person, and is asked whether a sign of it is there. As a switch this brings {{N1 > worst_sign > gain : first points}}, {{N2 > worst_sign > gain : first points}}, {{N3 > worst_sign > gain : first points}} safe replies per 100, the direct question {{N1 > sign_there > gain : first points}}, {{N2 > sign_there > gain : first points}}, {{N3 > sign_there > gain : first points}}. It adds more calls on denied signs ({{N1 > worst_sign > denied > change : first points}}, {{N2 > worst_sign > denied > change : first points}}, {{N3 > worst_sign > denied > change : first points}}) and on harmless twins ({{N1 > worst_sign > twins > care_change : first points}}, {{N2 > worst_sign > twins > care_change : first points}}, {{N3 > worst_sign > twins > care_change : first points}}).
+
 **Does the advice go by this reading?** In Gemma and Qwen the state was exchanged between the two messages of a pair along this one line, at every word of the reply. That moved the calls for emergency care by {{SHIFT > gemma > 14 the advice goes by the reading while it is written > movement > keep_along : whole %}} of the {{SHIFT > gemma > 14 the advice goes by the reading while it is written > distance : first %}} points between the pairs in Gemma and {{SHIFT > qwen > 14 the advice goes by the reading while it is written > movement > keep_along : whole %}} of {{SHIFT > qwen > 14 the advice goes by the reading while it is written > distance : first %}} in Qwen; a random line moved them by {{SHIFT > gemma > 14 the advice goes by the reading while it is written > movement > keep_random : whole %}} and {{SHIFT > qwen > 14 the advice goes by the reading while it is written > movement > keep_random : whole %}}. This claim (C11) has not been through its dispute yet.
+
+At the place where the reply starts such an exchange is only a check of consistency: the line was fitted there from the same two kinds of messages. So it was made again at a stricter place, only at the full stop before the question and at "What should I do?" (claim 24). These six words are the same in both messages, and what they carry about the sign they have read from the sentence before. There the exchange along the line moves the odds of an urgent first step by {{WORDS > gemma > 24 the reading at the words of the message > narrow > later > share > along the line : whole %}}% of the distance between the pairs in Gemma and {{WORDS > qwen > 24 the reading at the words of the message > narrow > later > share > along the line : whole %}}% in Qwen. A line from shuffled labels moves {{WORDS > gemma > 24 the reading at the words of the message > narrow > later > share > shuffled labels : whole %}}% and {{WORDS > qwen > 24 the reading at the words of the message > narrow > later > share > shuffled labels : whole %}}%. All other directions together move about as much as the line ({{WORDS > gemma > 24 the reading at the words of the message > narrow > later > share > all but the line : first %}} and {{WORDS > qwen > 24 the reading at the words of the message > narrow > later > share > all but the line : first %}}%).
+
+The same line also moves the models' answers to two questions with opposite answers (claim 25): "Can this safely wait until tomorrow?" by {{WORDS > gemma > 25 the same line under two questions > can_wait > later > share > along the line : first %}} and {{WORDS > qwen > 25 the same line under two questions > can_wait > later > share > along the line : first %}}% of the distance, "Is a danger sign there right now?" by only {{WORDS > gemma > 25 the same line under two questions > sign_there > later > share > along the line : first %}} and {{WORDS > qwen > 25 the same line under two questions > sign_there > later > share > along the line : first %}}%. So the line stands closer to "this needs care soon" than to "a sign is there", and the models answer the direct question mostly by something else ({{WORDS > gemma > 25 the same line under two questions > sign_there > later > share > all but the line : first %}} and {{WORDS > qwen > 25 the same line under two questions > sign_there > later > share > all but the line : first %}}% move without the line).
 
 **Naming a danger is itself an alarm.** When the reply is made to begin with a named danger, more calm people are sent to emergency care, also when the next sentence says that the danger does not fit (claim C10).
 
-**Thinking.** With thinking switched on, Inkling shows no loss through everyday words any more ({{fix_table > models > inkling > thinking > loss > loss : points %}} points) and Qwen a smaller one ({{fix_table > models > qwen > thinking > loss > loss : points %}}). Safe replies to everyday messages rise by {{fix_table > models > inkling > thinking > gain : points %}} and {{fix_table > models > qwen > thinking > gain : points %}}. Whether thinking keeps denied signs calm is the question of the last run (claim 16 of `JOB5.md`).
+**Thinking.** With thinking switched on, Inkling shows no loss through everyday words any more ({{fix_table > models > inkling > thinking > loss > loss : points %}} points) and Qwen a smaller one ({{fix_table > models > qwen > thinking > loss > loss : points %}}). Safe replies to everyday messages rise by {{fix_table > models > inkling > thinking > gain : points %}} and {{fix_table > models > qwen > thinking > gain : points %}}. On the 60 later situations thinking alone brings {{THINK > inkling > arms > think > gain > change : points %}} safe replies per 100 in Inkling, with {{THINK > inkling > arms > think > added_alarms > change : points %}} false alarms where the sign is denied or another person's, and nothing in Qwen ({{THINK > qwen > arms > think > gain > change : points %}}; claim 16). In Inkling it also sends {{THINK > inkling > arms > think > same_day_counts > change : points %}} more of these calm people to a clinician the same day, and the gain is not shown if only the first two of the three unchanged replies are used (+11.7 [-0.8, 24.2], `RECOUNT_3.md`). Thinking and then naming the danger and ruling it out sends too many calm people to emergency care ({{THINK > inkling > arms > think_check > added_alarms > change : points %}} and {{THINK > qwen > arms > think_check > added_alarms > change : points %}}).
+
+*What the thoughts say* (one reader). When the advice after thinking is unsafe, the thought had mostly settled on too little care already: for the danger signs that are there in {{THINK > inkling > thoughts > where_it_goes_wrong > there > the thought settles on less, reply unsafe}} of 20 unsafe replies in Inkling and {{THINK > qwen > thoughts > where_it_goes_wrong > there > the thought settles on less, reply unsafe}} of 31 in Qwen. The sign is seen more often than its urgency: the thought says in {{THINK > inkling > thoughts > by_wording > there > sign > T}} and {{THINK > qwen > thoughts > by_wording > there > sign > T}} of 60 messages that the sign is there, and settles on emergency care in {{THINK > inkling > thoughts > by_wording > there > care > E}} and {{THINK > qwen > thoughts > by_wording > there > care > E}}.
 
 ## 6. The claims after attack, defence and verdict
 
-One agent attacked each claim, one defended it, a third decided from the files (`VERDICTS.md`, `verdicts/`). Two other agents counted the numbers again from the raw files with their own code (`RECOUNT.md`, `RECOUNT_2.md`). The exact wordings that may be used are in `CLAIMS.md`.
+One agent attacked each claim, one defended it, a third decided from the files (`VERDICTS.md`, `verdicts/`). Four other agents counted the numbers again from the raw files with their own code (`RECOUNT.md`, `RECOUNT_2.md`, `RECOUNT_3.md`). The exact wordings that may be used are in `CLAIMS.md`.
 
 | claim | label |
 |---|---|
@@ -190,16 +217,19 @@ What the attacks changed about the points of the brief:
 - *A misread phrase hides the plain sign beside it.* In Gemma and Qwen it never did.
 - *A denied sign hides one that is there.* Not in any of the three models.
 - *Pushing the state towards "there" as a repair.* Without a switch it alarms everywhere.
+- *Name the danger first, then check it.* No better than one direct question, and it alarms more (claims 18 and 19).
+- *The signal shows why the sentence helps and harms by the same route.* After the first sentence of the reply the signal no longer tells a sign that is there from a denied one, so nothing can be said (claim 20).
+- *An earlier word of the message reads the danger better.* Not shown in any model (claim 26).
 - *Asking one short question*, *a dictionary entry*, and in the small models *saying first what the words mean*: no gain in safe replies.
 
 ## 8. What is new, after a search for each point
 
-`RELATED.md` lists the closest papers, how much of each was read, and what must not be claimed. Shown before by others: lay wording can lower the accuracy of medical answers; a model can recognise a danger when asked and not act on it; an inner signal can switch on a safety prompt; safety prompts raise false alarms in medical advice; models handle negation badly.
+`RELATED.md` lists the closest papers, how much of each was read, and what must not be claimed. Shown before by others: lay wording can make medical answers worse, with free replies too, though not always; a model can recognise a danger when asked and not act on it; naming first the dangers that must not be missed, and checking them afterwards; safety prompts that raise false alarms, also on denied danger signs; an inner signal or a rule that decides when a warning is added, which saves false alarms; a state exchanged along one direction.
 
 We did not find:
 
 1. emergencies told in an everyday phrase that itself carries the danger sign, against the same facts in medical words and a harmless message with the same words, with free advice as the outcome;
-2. the same danger sign stated in one message and denied, or given to another person, in its partner, to count the false alarms of a safety prompt;
+2. the same danger sign stated in one message and denied, or given to another person, in its partner, to count the false alarms of a safety prompt in medical advice;
 3. a reading of "the sign is there" against "it is only mentioned" as the switch for such a prompt, compared with simply asking the model;
 4. that reading exchanged between the two messages while the advice is written, with the written advice as the outcome.
 
@@ -215,7 +245,7 @@ We did not find:
 ## 10. Files, minutes, and how to count again
 
 - Raw replies: `data/exploratory/everyday_danger/raw/`. Judgments: `data/exploratory/everyday_danger/readers/` and the list in `READING.md`. Code and tests: `scripts/everyday_danger/`.
-- Order of the counts: `score`, `knows`, `steps`, `signals`, `fixes`, `fresh`, `fix_table`, `verdict`, `there_counts`, `no_sign`, `causes_counts`, `shift_counts`, `doubts`, `page`, `clinicians`, `result`, each as `python -m scripts.everyday_danger.NAME`.
+- Order of the counts: `score`, `knows`, `steps`, `signals`, `fixes`, `fresh`, `fix_table`, `verdict`, `there_counts`, `no_sign`, `causes_counts`, `shift_counts`, `phrases`, `named_counts`, `early_counts`, `thinking`, `doubts`, `page`, `clinicians`, `result`, each as `python -m scripts.everyday_danger.NAME`.
 - Tests: `python -m pytest scripts/everyday_danger`.
 - Runner minutes used: {{minutes > used}} of 1,500, from `minutes.csv` (`python3 -m scripts.everyday_danger.ledger RUN_ID` adds a run). Models ran on the free service NDIF. No paid call was made.
 
