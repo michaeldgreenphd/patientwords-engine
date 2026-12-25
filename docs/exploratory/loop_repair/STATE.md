@@ -204,11 +204,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 02:25. [Short copies 51707702689](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51707702689) NDIF reported sandbox_refusal in copy in the first group, before returning any measurements. Three minutes including guard. Stop all health-state copies, including the corresponding written interventions. No retry, smaller group or alternate implementation. No trusted-tier cause inferred from a categorical error.
 - 02:27. Recorded the [stop decision and text trial](STOP.md) before any new text. Remove every clinical edit. Use the 33 existing affected questions with changed instructions or thinking only, plus 377 harmless prompts and baselines. No screen repeats.
 - 02:29. Locked the [text-only trial](../../../data/exploratory/loop_repair/written_plan.json). No internal selection. 740 draws per rival plus 377 new harmless baselines. Seventeen serial plain batches and 18 with thinking. Credential job restricted to the guarded text task. Every assignment checked. 146 tests passed, one optional skip, Ruff, actionlint and ledger passed.
+- 02:29. the next 5 unmeasured written plain batches. Public and no shared job waiting at submission.
 
 ## Runner accounting
 
-990 charged, including 150 in 12 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending written-plain-01 reserves 67 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Queue five plain batches after the shared queue and public status checks.
+Collect the run ID, verify the result and account for all jobs.
