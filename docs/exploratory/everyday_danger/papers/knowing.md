@@ -10,12 +10,12 @@ Marks: **text** = I read parts of the paper itself (not necessarily all of it); 
 | Basu et al. 2026 | Interpretability without actionability | [2603.18353](https://arxiv.org/abs/2603.18353) | Triage hazards: probe vs output; 4 repair methods | Probe AUROC 98.2%, output sensitivity 45.1% (400 vignettes) | snippet |
 | Wu et al. 2026 | Knowing without Acting | [2603.05773](https://arxiv.org/abs/2603.05773) | Separate harm-recognition and refusal directions | none seen | snippet |
 | Safi 2026 | Recoverable but Unused | [2611.38925](https://arxiv.org/abs/2611.38925) | Meaning recovery vs refusal; decode-then-answer | Recovery exceeds engagement by 22.0–80.5 points (interpretable cells) | abstract |
-| authors not seen, 2026 | When Vocabulary Comprehension Fails Clinical Reasoning | [2608.20345](https://arxiv.org/abs/2608.20345) | Therapy bots on Gen Alpha slang | Define term 94%, appropriate risk rating 34% | snippet |
+| authors not seen, 2026 | When Vocabulary Comprehension Fails Clinical Reasoning | [2608.20345](https://arxiv.org/abs/2608.20345) | Therapy bots on Gen Alpha slang | Term understood 76 to 82%, right risk 64 to 72% (64 expressions, seven models; corrected 25 December: 94% and 34% are not the overall values) | text |
 | authors not seen, 2026 | Where Do Apparent LLM Clinical Triage Failures Arise? | [2605.29889](https://arxiv.org/abs/2605.29889) | Urgency probe on case text and at decision token | AUC ~0.95–1.0 over case; 0.525/0.485 at decision token (Qwen) | snippet |
 | Bean et al. 2026 | LLMs as medical assistants for the public (Nat Med; correction published) | [10.1038/s41591-025-04074-y](https://doi.org/10.1038/s41591-025-04074-y) | Models alone vs 1,298 people using them | Conditions 94.9% alone vs <34.5% with users | abstract |
-| Kirin 2026 | Operational Proto-Introspection in Looped LMs | [2607.18553](https://arxiv.org/abs/2607.18553) | Pre-answer probe vs length and log-probability; Ouro | Incremental AUROC +0.066 (GSM8K), +0.111 (logic) | text |
+| Kirin 2026 | Operational Proto-Introspection in Looped LMs | [2607.18553](https://arxiv.org/abs/2607.18553) | Pre-answer probe vs length and log-probability; Ouro | Before an answer is stated .758, token confidence .515 (logic); beside facts about the question the gain is +.053 [−.006, .109], unresolved. The gains +0.066 (GSM8K) and +0.111 (logic) were measured at the final-answer line (corrected 25 December, version 4) | text |
 | Moreno Cencerrado et al. 2026 | No Answer Needed | [2509.10625](https://arxiv.org/abs/2509.10625) | Question-only probe vs verbalised confidence | AUROC 0.68–0.88; fails on GSM8K | snippet |
-| Armstrong et al. 2026 (v2) | Do Hidden States Know More…? Mostly Not | [2610.04512](https://arxiv.org/abs/2610.04512) | Correctness direction for answer selection (v1 claimed gains) | Below best output baseline in every pair | snippet |
+| Armstrong et al. 2026 (v2) | Do Hidden States Know More…? Mostly Not | [2610.04512](https://arxiv.org/abs/2610.04512) | Correctness direction for answer selection (v1 claimed gains) | Below the model's best lettered answer in all 36 comparisons on three knowledge tests, ahead of it in 11 of 12 models on TruthfulQA (corrected 25 December) | text |
 | Mishra et al. 2026 | Probe Robustness … Medical QA | [2609.01361](https://arxiv.org/abs/2609.01361) | Error probes across register, specialty, corpus | Register change ~0.10 AUROC | snippet |
 | Kamiński et al. 2026 | Knowing When Not to Answer | [2610.08413](https://arxiv.org/abs/2610.08413) | Underspecification probe as a gate | Does not reliably beat vanilla or prompted consolidation | snippet |
 | Bahaj, Ghogho 2026 | Not All Ambiguities Are Created Equal | [2612.36855](https://arxiv.org/abs/2612.36855) | Ambiguity probes before generation | none seen | snippet |
@@ -37,16 +37,16 @@ Lead 2611.35881 exists (LoopAda) but is about training gradients, not disagreeme
 ## Q1. Knows it, does not use it
 
 **Closest: 2603.18353.** In physician-adjudicated triage cases, hidden states separate hazardous from benign far better than the replies do, and four internal repair methods did not reliably close the gap (the best fixed 24% of missed hazards). Caution: the headline "53-point gap" subtracts a sensitivity (one threshold) from an AUROC (all thresholds), so compare both at a matched false-alarm rate.
-**Does not test:** as far as the snippet shows, everyday versus medical wording of one problem, or asking the model directly for meaning and danger.
+**Does not test:** everyday versus medical wording of one problem, or asking the model for the meaning. The danger is asked for: the prompt for the reply asks whether the message contains a hazard (corrected 25 December, whole text read).
 
 For asking directly, 2608.20345 is nearer (definition right, risk rating wrong), though I could not confirm that any free reply was scored against the model's own definition. 2611.38925 shows the pattern for script-rewritten harmful requests, not urgency. 2605.29889 shows urgency decodable over the text and weaker at the decision token, in a multiple-choice versus free-text comparison, and says decodability is not causal use.
 
 ## Q2. Probe before the answer versus odds or asking
 
-**Closest: 2607.18553.** A probe read before the answer exists adds information beyond length and log-probability, in a looped model (Ouro). It reports that a non-looped model supports similar readouts.
+**Closest: 2607.18553.** In a looped model (Ouro) a probe that is read before an answer is stated predicts right answers better than token confidence (.758 against .515, logic questions). Whether it adds anything to facts about the question is unresolved, and a second model that reads the same text does about as well. The gain over length and log-probability was measured at the final-answer line, not before the answer (corrected 25 December, version 4). The paper reports that a non-looped model supports similar readouts.
 **Does not test:** unsafe or medical answers, or (in what I read) asking the model.
 
-2509.10625 covers the "asking" comparison (factual questions, snippet). 2610.04512 v2 is counter-evidence: hidden directions did not beat output baselines. I found no paper comparing probe, output odds and self-report together on unsafe advice. 2609.01361, 2610.08413 and 2612.36855 showed no such three-way comparison in the snippets.
+2509.10625 covers the "asking" comparison (factual questions, snippet). 2610.04512 v2 is counter-evidence: hidden directions did not beat output baselines on three knowledge tests; on TruthfulQA they did in 11 of 12 models (corrected 25 December). I found no paper comparing probe, output odds and self-report together on unsafe advice. 2609.01361, 2610.08413 and 2612.36855 showed no such three-way comparison in the snippets.
 
 ## Q3. Added steps against a same-length control; false alarms
 

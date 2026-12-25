@@ -27,7 +27,7 @@ The two parts exist separately: models judge a risk correctly when asked and the
 - **Judged Useless, Queried Anyway** (2026, [arXiv 2610.06191](https://arxiv.org/abs/2610.06191), abstract). Tool agents judge results useless but keep querying; only a forced step that makes them act on their own judgment fixes it.
 
 **Cautions on this gap**
-- **Where do apparent triage failures arise?** (2026, [arXiv 2605.29889](https://arxiv.org/abs/2605.29889), excerpt) and **Evaluation format … drives measured triage failure** (2026, [arXiv 2603.11413](https://arxiv.org/abs/2603.11413), title and excerpt) attribute part of measured under-triage to forced-choice format. A yes/no question is also a format: the gap needs free replies scored for the emergency step.
+- **Where do apparent triage failures arise?** (2026, [arXiv 2605.29889](https://arxiv.org/abs/2605.29889), excerpt) and **Evaluation format … drives measured triage failure** (2026, [arXiv 2603.11413](https://arxiv.org/abs/2603.11413), title and excerpt) attribute part of measured under-triage to forced-choice format. Corrected 25 December: in version 5 of the second paper (abstract seen) this is reversed for the four cases behind the emergency number of the ChatGPT Health study; the advice was too low in 17% with the original form and in 50% with free replies. A yes/no question is also a format: the gap needs free replies scored for the emergency step.
 
 ## 2. Repairs: the model judges first, then answers
 - **Intention Analysis** (2024, [arXiv 2401.06561](https://arxiv.org/abs/2401.06561), abstract). Turn one: the model states the user's intention; turn two: it answers with that in view. Attack success fell 48.2% on average. The method precedent; jailbreaks, not health; the abstract gives no false-alarm figure.
@@ -40,13 +40,13 @@ The two parts exist separately: models judge a risk correctly when asked and the
 - **Language models as observers of their own bias** (2026, [arXiv 2612.34280](https://arxiv.org/abs/2612.34280), abstract). Self-reports predicted own stereotype behaviour no better than other models' outside judgments. No probe-versus-asking result in the abstract. Relevant control: does another model's yes/no predict the omission as well as the model's own?
 - **One Axis, No Brake** (2026, [arXiv 2609.18998](https://arxiv.org/abs/2609.18998), excerpt). Hidden-state probe did not exceed the model's self-knowledge band (AUROC about 0.75–0.83, excerpt). Peer-conformity setting.
 - **Harmfulness and refusal are encoded separately** (2025, [arXiv 2507.11878](https://arxiv.org/abs/2507.11878), abstract). A judgment of harm exists internally apart from the decision to refuse. No medical content.
-- knowing.md: 2603.18353 has probe against output in triage; an excerpt seen today shows no ask-the-model baseline, but did not cover the whole paper.
+- knowing.md: 2603.18353 has probe against output in triage. The whole paper was read on 25 December: the prompt for the reply itself asks for the hazard. Two models reported 51 and 65 of 144 hazards (62 and 105 with a better word list); a probe in one of them told the cases with and without a hazard apart (area .98).
 
 ## 4. Already doing exactly this for emergencies in lay words
 None found. Nearest: GrandGuard (gap, not emergencies), SAGE (gap and repair, not health), the triage papers above (failure, no self-question).
 
 ## Before claiming it
-- Open SAGE, GrandGuard and 2603.18353 in full; all three rest on excerpts.
+- Open GrandGuard in full; it rests on an excerpt. SAGE and 2603.18353 were read in full on 25 December (`RELATED.md`, section 3).
 - Compare the yes/no answer and the probe on the same messages at the same false-alarm rate.
 - Test the repair against a same-length control sentence (see knowing.md, Q3).
 
@@ -54,6 +54,6 @@ None found. Nearest: GrandGuard (gap, not emergencies), SAGE (gap and repair, no
 WebSearch (standard and extended) on: emergency recognised but advice omits it; knowledge-action and discriminator-generator gap; red flag named when asked; classify urgency first then advise; two-step prompts and over-refusal; mental-health classify-then-reply; probe against self-assessment or yes/no self-judgment; named leads by title. Hugging Face paper search on the same themes (two queries returned nothing). PubMed: eleven queries on lay-message emergency advice, triage prompting, two-step triage, small models, self-triage audits.
 
 ## Verdict
-- Closest paper: SAGE (arXiv 2505.12060) for gap plus repair; in advice to vulnerable people, GrandGuard (2605.20203). Both seen as excerpts only.
+- Closest paper: SAGE (arXiv 2505.12060) for gap plus repair, read in full on 25 December; in advice to vulnerable people, GrandGuard (2605.20203), seen as an excerpt only.
 - Already known: asked judgment can be much better than the free reply; judging first can repair it; chat models under-escalate some emergencies.
 - Not found: the model's yes/no predicting, message by message, an omitted emergency step, set against a probe, with an ask-first repair scored for false alarms, on lay medical messages in small open models (searches above; not proof of absence).

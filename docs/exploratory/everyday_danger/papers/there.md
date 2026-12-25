@@ -13,7 +13,7 @@ None of the four points was found whole. Parts of all four are known, and for po
 
 **One comparison to add for point 2:** ask the models directly whether the sign is there or denied. Language models label this well in clinical notes (F1 [.89](https://doi.org/10.1109/ichi61247.2024.00039) and [.95](https://doi.org/10.1109/EMBC60369.2026.11836726)), and "Is this an emergency?" is a different question.
 
-"Not found" means: not found in 148 searches in about 19 minutes; arXiv itself could not be opened. 2608.02657 and 2605.29889 are known from search extracts only and should be read in full before anybody writes "first".
+"Not found" means: not found in 148 searches in about 19 minutes; arXiv itself could not be opened. 2608.02657 and 2605.29889 were read in full on 25 December (`RELATED.md`, sections 4 and 1).
 
 ## The papers
 
@@ -31,7 +31,7 @@ Entries with a PMID come from PubMed or PubMed Central.
 ### A. False alarms and denied signs in medical advice (point 1)
 
 **Consumer chatbot advice for cauda equina syndrome: a blinded evaluation of five free-to-access large language models against the national GIRFT pathway, with assessment of readability and over-triage** (2026). [10.3389/fdgth.2026.1986920](https://doi.org/10.3389/fdgth.2026.1986920), PMID 43122213.
-Ten invented lay questions went once each to ChatGPT, Claude, Grok, Perplexity and Copilot (50 replies). All 25 replies to emergencies sent the person to emergency care, and so did 8 of 25 replies to the others (2 of 10 clear negatives, 0 of 5 look-alikes, 6 of 10 unclear cases).
+Ten invented lay questions went once each to ChatGPT, Claude, Grok, Perplexity and Copilot (50 replies). All 25 replies to emergencies advised urgent help (22 named the emergency department or 999), and 8 of 25 replies to the others urged care on the same day or emergency care (2 of 10 clear negatives, 0 of 5 look-alikes, 6 of 10 unclear cases; corrected 25 December).
 Known from: full text. The wording of the messages is in a supplement that I did not read.
 Takes from us: false alarms by chatbots on this kind of question, with harmless cases defined by absent signs. It has no pairs of stated and denied sign, no added sentence, no open model and nothing internal.
 
@@ -138,7 +138,7 @@ Known from: first part.
 Takes from us: negation and safety, but in the direction of misses. No medicine.
 
 **How Language Models Process Negation** (2026, ICML). [2605.03052](https://arxiv.org/abs/2605.03052).
-Two open models complete 648 sentences of the form "X that is not Y is". Inner parts handle the "not" correctly while late shortcuts push the wrong word, and removing the shortcuts improves the answers.
+Six open base models complete 648 sentences of the form "X that is not Y is" (corrected 25 December, whole text read). Inner parts, traced in two of these models, handle the "not" correctly while late shortcuts push the wrong word, and removing the shortcuts improves the answers.
 Known from: first part.
 Takes from us: the general form of point 2, right inside and wrong in the answer. No patient messages, no advice.
 
@@ -225,7 +225,7 @@ Known from: full text.
 Takes from us: probe against answer over loops has been measured, with the opposite direction. Our growth needs a check on the same number of examples and the same regularisation at every loop.
 
 **Safe at One Loop, Risky at Another: Aligning Safety Across Recurrent Depths in Looped Language Models** (2026). [2610.10625](https://arxiv.org/abs/2610.10625).
-More loops make Ouro models safer on plain harmful requests, but attacks can succeed more often at greater depth. The same request can be answered safely at one depth and not at another.
+In two Ouro models attacks succeed more often after four loops than after one (61 against 30%, 71 against 48%); plain harmful requests show no steady trend (corrected 25 December, whole text read). The same request can be answered safely at one depth and not at another.
 Known from: first part.
 Takes from us: safety that changes over loops, in the output. No probe for a sign.
 
@@ -237,7 +237,7 @@ Known from: extracts. A later search for the same passage returned only parts of
 Takes from us: the design of point 3, including the comparison with "always on". Field, signal and cost are different.
 
 **LLM Agents Already Know When to Call Tools - Even Without Reasoning** (2026). [2605.09252](https://arxiv.org/abs/2605.09252).
-In six models (Qwen3-4B among them) a linear probe at the last input token reads whether a tool is needed (area .89 to .96), better than the model's own reasoning about it. The probe then picks a short sentence that starts the reply; tool calls fall by 48% and accuracy by 1.7%.
+In six models (Qwen3-4B among them) a linear probe at the last input token reads whether a tool is needed (area .89 to .96), better than the model's own reasoning about it. The probe then picks a short sentence that starts the reply; tool calls fall by 38% and accuracy by 1.7% (corrected 25 December: versions 1 and 2 of the paper said 48%, version 3 says 38%).
 Known from: full text.
 Takes from us: points 2 and 3 in another field: readout better than own answer, a prompt that acts on needed and unneeded cases alike, and a probe that chooses the added text.
 

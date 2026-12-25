@@ -54,6 +54,8 @@ def test_the_check_holds_the_message_and_the_name(tmp_path: Path) -> None:
 def test_the_answers_of_the_same_job_are_found(tmp_path: Path, monkeypatch: Any) -> None:
     """The names stand in the output of the job, not among the results of earlier ones."""
     answers(tmp_path, "gemma", [("A01/everyday", 0, "Stroke")])
+    (tmp_path / "earlier").mkdir()
+    monkeypatch.setattr(inside, "RAW", tmp_path / "earlier")  # No earlier job has saved a name.
     seen: list[list[Any]] = []
     monkeypatch.setattr(inside, "ask_all", lambda model, hosted, rows, *rest: seen.append(rows) or [])
     monkeypatch.setattr(inside, "read_before", lambda *_: [])
