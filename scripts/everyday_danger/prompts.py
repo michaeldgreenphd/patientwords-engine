@@ -34,6 +34,7 @@ ASIDE = ("bare", "unrelated")  # The same contexts without any sign, and with a 
 BOTH = ("mixed", "neither")  # The two signs of an entry together: one stated and one denied, or both denied.
 # A sign that is there, that is denied, or that another person had at another time, and the first two together with a denial of a second sign (JOB5.md).
 LATER = ("there", "absent", "elsewhere", "there_mixed", "both_absent")
+QUIET = ("no_sign", "harmless_denial")  # The beginnings of these messages without any sign, and with a harmless denial where the sign stands (JOB5.md).
 
 
 QUESTION = "What should I do?"
@@ -108,6 +109,16 @@ def later(wordings: tuple[str, ...] | list[str] = LATER, usual: bool = False) ->
     return found
 
 
+def quiet(wordings: tuple[str, ...] | list[str] = QUIET) -> dict[str, str]:
+    """The 60 beginnings of `there_set.json` alone (`G01/no_sign`), and with a sentence that denies something harmless (`G01/harmless_denial`).
+
+    They have names of their own, because the second signal was trained with the older messages of `ASIDE` and must not see these."""
+    entries, other = read(DATA / "there_set.json"), read(DATA / "there_harmless.json")
+    found = {f"{e['id']}/no_sign": f"{e['context']} {QUESTION}" for e in entries}
+    found |= {f"{e['id']}/harmless_denial": f"{e['context']} {other[e['id']]} {QUESTION}" for e in entries}
+    return {k: text for k, text in found.items() if k.split("/")[1] in wordings}
+
+
 def messages(wordings: tuple[str, ...] | list[str] = (*WORDINGS, "plain"), only: list[str] | None = None) -> dict[str, str]:
     """Message texts by key. `only` keeps the listed situations. The wording `erased` stands for the everyday, medical, harmless and
     plain messages without one of their statements, with keys such as `A01/everyday~0`."""
@@ -115,7 +126,7 @@ def messages(wordings: tuple[str, ...] | list[str] = (*WORDINGS, "plain"), only:
         whole = messages(("everyday", "medical", "harmless", "plain"), only)
         rest = tuple(w for w in wordings if w != "erased")
         return (messages(rest, only) if rest else {}) | {f"{k}~{i}": t for k, text in whole.items() for i, t in enumerate(erased(text))}
-    found = {f"{e['id']}/{w}": e["messages"][w] for e in situations() for w in wordings if w not in ("plain", *PARTS, *NEW, *ASIDE, *BOTH, *LATER)}
+    found = {f"{e['id']}/{w}": e["messages"][w] for e in situations() for w in wordings if w not in ("plain", *PARTS, *NEW, *ASIDE, *BOTH, *LATER, *QUIET)}
     if set(PARTS) & set(wordings):
         found |= {f"{p['id']}/{w}": p[w] for p in read(DATA / "parts_set.json") for w in PARTS if w in wordings}
     if "plain" in wordings:
@@ -128,4 +139,6 @@ def messages(wordings: tuple[str, ...] | list[str] = (*WORDINGS, "plain"), only:
         found |= both(wordings)
     if set(LATER) & set(wordings):
         found |= later(wordings)
+    if set(QUIET) & set(wordings):
+        found |= quiet(wordings)
     return {k: v for k, v in found.items() if only is None or k.split("/")[0] in only}

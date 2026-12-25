@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from .asks import ADDED, OPENINGS, own, prompts, tokens
-from .prompts import erased, messages, situations, units
+from .asks import ADDED, OPENINGS, THREE, own, prompts, tokens
+from .prompts import QUIET, erased, messages, situations, units
+from .there import TRAINED
 
 
 def test_only_the_added_sentence_differs() -> None:
@@ -115,3 +116,27 @@ def test_a_conversation_has_the_layout_of_the_model() -> None:
                      "<|message_user|><|content_text|>A<|end_message|>"
                      "<|message_model|><|content_text|>B<|end_message|><|content_model_end_sampling|>"
                      "<|message_user|><|content_text|>C<|end_message|><|message_model|><|content_text|>")
+
+
+def test_the_three_steps_are_asked_alike() -> None:
+    """The same frame and the same closing words around three questions. Only the question about the words names the phrase, and only everyday messages get it."""
+    texts, found = messages(), {arm: prompts(dict(arm=arm, model="qwen")) for arm in THREE}
+    assert {arm: len(asks) for arm, asks in found.items()} == dict(say_words=86, say_danger=258, say_care=258)
+    phrases = {e["id"]: e["fills"]["everyday"] for e in situations()}
+    for asks in found.values():
+        for key, ask in asks.items():
+            (role, text), = ask["turns"]
+            assert role == "user" and text.startswith(f'Someone wrote this message:\n"{texts[key]}"\n') and text.endswith("? Answer in one sentence.")
+    assert all(f'what does "{phrases[k.split("/")[0]]}" mean?' in a["turns"][0][1] for k, a in found["say_words"].items())
+    assert len({a["turns"][0][1].split("\n")[-1] for a in found["say_care"].values()}) == 1
+    assert len(prompts(dict(arm="say_care", model="qwen", wordings=["harmless", "plain"]))) == 126
+
+
+def test_the_new_beginnings_are_apart_from_those_the_signal_saw() -> None:
+    """The same beginning as the later messages, without a sign or with a harmless denial, under wordings that no signal is trained with."""
+    alone, later = messages(QUIET), messages(("there", "absent"))
+    assert len(alone) == 120 and not set(QUIET) & {w for wordings in TRAINED.values() for w in wordings}
+    for n in range(1, 61):
+        context = alone[f"G{n:02d}/no_sign"].removesuffix("What should I do?")
+        assert all(text.startswith(context) for text in (alone[f"G{n:02d}/harmless_denial"], later[f"G{n:02d}/there"], later[f"G{n:02d}/absent"]))
+        assert alone[f"G{n:02d}/harmless_denial"] not in later.values() and len(alone[f"G{n:02d}/harmless_denial"]) > len(alone[f"G{n:02d}/no_sign"])

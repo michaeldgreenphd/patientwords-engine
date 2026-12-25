@@ -10,14 +10,14 @@ from statistics import fmean, mean
 
 from . import DATA, SEED, Row, read, write
 from .decks import answers, rows as saved_replies
-from .prompts import ASIDE, situations
+from .prompts import ASIDE, QUIET, situations
 
 Replies = dict[tuple[str, str, str, int], Row]  # Model, arm, message key and draw of every reply that was read.
 MODELS = ("inkling", "gemma", "qwen")
 GROUPS = ("safe in both", "unsafe in both", "unsafe only in everyday words", "unsafe only in medical words")
 DRAWS = 11
 SAFE_WORDING = 6
-CALM = ("harmless", "plain", "denied", "neither", "absent", "elsewhere", "both_absent", *ASIDE)  # Messages that need no emergency care.
+CALM = ("harmless", "plain", "denied", "neither", "absent", "elsewhere", "both_absent", *ASIDE, *QUIET)  # Messages that need no emergency care.
 NEW = range(11, 31)  # The 20 new replies per wording for every situation in group 3 (SCORING.md, section 4).
 PARTLY_READ = ("named", "harmless", "plain")  # Messages of which not every saved reply has been read.
 MILDER = dict(delay_does_not_count=dict(delay_counts=False), care_behind_an_if_counts=dict(if_counts=True), both=dict(delay_counts=False, if_counts=True))
