@@ -19,4 +19,16 @@ What followed from the first round:
 - The missing readings were done: every reply to the usual name in Gemma and Qwen has two readers, and a third where they differ.
 - Two new tests were planned and run: the three steps asked alike (`PLAN_KNOWS.md`, for C3), and messages without any danger sign (`JOB5.md`, claims 12 and 13, for C4 and C6).
 
-The claims about the test of the cause (`JOB5.md`, claims 6 to 11) and the two new tests get a second round when they are counted.
+Second round, 2026-12-25, 04:22 to 05:29 UTC, on the wording of `CLAIMS.md` at commit cb4bf18f. Every claim holds with a limit.
+
+| claim | what had to go | what had to come in |
+|---|---|---|
+| C7 No sign, no alarm | the title; "fixed before these messages were written"; "better than the direct question" | the training held 120 older messages of the two tested kinds; Qwen passes only as a mean of both kinds; the signs that the switch misses |
+| C8 Asked for the care | "give the needed care"; asking in general | the one question that was asked; the loss is back in Qwen with another question; better judgment is not shown |
+| C9 Naming the danger | "costs most"; "most of this comes back" | the loss lies with words that one has to know, and there most medical messages name the problem |
+| C10 A named danger | "alarm word"; "none in Inkling"; "as much as the right one" | our own sentence says "dangerous problem"; the replies that got safer; Inkling's alarms on the harmless twins |
+| C12 Which fix | the numbers that had helped to choose | new replies only; a second line that does as well; the cost on messages that deny a sign |
+
+What followed: three counts were extended (`DECISIONS.md`, 121), 806 replies that nobody had read were read (119), and the table of fixes got its own count (120). Two statements of the lead agent were false and are corrected (`JOB5.md`, corrections 8 and 15; `DECISIONS.md`, 118).
+
+A third round takes C11 (the shift held while the reply is written) and C13 (thinking). Table written at 06:40 UTC.

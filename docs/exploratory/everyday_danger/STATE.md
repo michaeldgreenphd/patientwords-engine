@@ -1,6 +1,6 @@
 # State of the study "everyday danger"
 
-Read this first. "continue" means: go on from *Next* and repeat nothing. Times are UTC, from the clock. Written on 2026-12-25 at 04:12.
+Read this first. "continue" means: go on from *Next* and repeat nothing. Times are UTC, from the clock. Written on 2026-12-25 at 06:45.
 
 - Branch `claude/everyday-danger-repair`, cut from `claude/project-thread-yipj9h` at e7c8ea90. No pull request yet (it opens at the end, because its checks use runner minutes).
 - Rules of the owner: the first message of the project thread "Find and fix dangerous everyday wordings". Writes only in the three `everyday_danger` folders and `.github/workflows/everyday_danger.yml`. `[skip ci]` in every commit that does not start a run.
@@ -18,24 +18,24 @@ Invented messages, three open models, AI readers, no clinician review. Three num
 | 1 Danger set | done | `danger_set.json` (86 situations), `plain_set.json` (40) |
 | 2 Where is it dangerous | done | `job2_numbers.json`. Safe replies with the everyday phrase and with medical words: 73 and 85%, 70 and 83%, 62 and 81%. Unsafe only with the everyday phrase: 13, 15, 17 of 86, and 9, 13, 15 again in 20 new replies. With the usual name most of the loss is gone in all three. Nothing can be said about size |
 | 3 Did the model know | done | `job3_numbers.json`, `signals_numbers.json`, `steps_numbers.json`. Which step fails most often stays open. In 50 of 76 messages with unsafe advice the model names the needed care when it is asked for it, in 34 of these without knowing the words or naming the danger. The inside check for the meaning of the phrase failed: the reading shows urgency |
-| 4 Fixes | done | `job4_numbers.json`, `new_numbers.json`. The three pairs of prompt and switch that the first stage chose do not carry over to 80 new messages with a denied danger sign: +18, +13, +38 points of emergency care. A signal trained with denied signs does better: `there_numbers.json` |
-| 5 One idea further | last run under way | "The sign is there, or it is only mentioned" (`JOB5.md`). As a switch for a safety sentence on 60 new cases the first signal adds 25, 6, 27 points of safe replies and 2, 0, 4 of false alarms, the second 26, 13, 29 and 1, 1, 5. On 120 messages without any sign the second signal adds 1, 1, 4 (`no_sign_numbers.json`). For denied signs a direct question does nearly as well, so "the inside knows more than the answers" ended |
-| 5 Is the reading used | claims 6 to 11 counted, 14 and 15 wait for run `fix-11` | `causes_numbers.json`. An exchange of states along the reading moves the first words in Gemma and Qwen and the written advice in Gemma only (8 of 51 points). A danger that is named and ruled out still alarms in Gemma and Qwen |
-| 6 Try to break it | first round done (`VERDICTS.md`): C1, C3, C4, C5, C6 hold with a limit, C2 is dropped. Two recounts by other agents agree (`RECOUNT.md`, `RECOUNT_2.md`) | second round for C7 to C11 |
+| 4 Fixes | done | `fix_table.json` (the table of the page). "Say first which danger could be behind the words" brings 19, 12, 20 more safe replies per 100, "decide first whether help is needed now" 18, 14, 31, but both add too many calls for care on harmless twins and on denied danger signs. The three pairs of prompt and switch that the first stage chose do not carry over to 80 new messages with a denied danger sign: +18, +13, +38 points of emergency care (limit 10). A signal trained with denied signs does better: `there_numbers.json`. Thinking helps Inkling and Qwen (C13), never tried on denied signs |
+| 5 One idea further | done | "The sign is there, or it is only mentioned" (`JOB5.md`). As a switch for a safety sentence on 60 new cases the first signal adds 25, 6, 27 points of safe replies and 2, 0, 4 of false alarms, the second 26, 13, 29 and 1, 1, 5. On 120 messages without any sign the second signal adds 1, 1, 4 (`no_sign_numbers.json`). For denied signs a direct question does nearly as well, so "the inside knows more than the answers" ended |
+| 5 Is the reading used | done, C11 waits for its verdict | `causes_numbers.json`, `verdict_numbers.json`, `shift_numbers.json`. Once before the reply, an exchange of states along the reading moves the written advice in Gemma only (8 of 51 points). Held to the end of the reply it moves 31 of 51 points in Gemma and 23 of 53 in Qwen, a random line 2 and 2. A shift towards "there" repairs advice, but not better than the safety sentence and with more harmful steps. A danger that is named and then said not to fit still alarms in all three on the harmless twins (6, 14, 5 points) |
+| 6 Try to break it | two of three rounds done (`VERDICTS.md`) | C1 and C3 to C10 and C12 hold with a limit, C2 is dropped. C11 and C13 wait for the third round. Two recounts by other agents agree (`RECOUNT.md`, `RECOUNT_2.md`); their code is not in the repository yet |
 
 ## Tools outside the repository
 
 The decks for the readers are cut in the container with the plugin helper named in `READING.md`, from `decks.py`. If the container is gone: `store` needs only the key from number to reply, so cut the deck again with the same seed and read what is not in `readers/`. Which readings exist, who read them and when: `READING.md`. Python with numpy, torch and pyright: any environment with `requirements` of the repository works; the counts need only numpy.
 
-Counts, each `python -m scripts.everyday_danger.NAME`: `score`, `knows`, `steps`, `signals`, `fixes`, `fresh`, `verdict`, `there_counts`, `no_sign`, `causes_counts`, `shift_counts`, `doubts`.
+Counts, each `python -m scripts.everyday_danger.NAME`: `score`, `knows`, `steps`, `signals`, `fixes`, `fresh`, `fix_table` (after the two before it), `verdict`, `there_counts`, `no_sign` (8 minutes), `causes_counts`, `shift_counts`, `doubts`. All were run again on 2026-12-25 between 05:50 and 06:45 after the last readings; no reply waits for a reader.
 
 ## Next
 
-1. Run `fix-11` (51715313444) ends by about 05:05 on 2026-12-25. Then `git pull` and `ledger 51715313444`. It brings the replies for claims 14 and 15 (arms `keep_along`, `keep_random`, `up_one`, `up_two`, `up_random`) and the missing replies with thinking on.
-2. Read these replies (first Claude Sonnet, second Claude Haiku on a part, third Claude Opus where they differ), then `shift_counts` and `fixes`. Write the results into `JOB5.md`, `RELATED.md` (sections 8 and 9) and `CLAIMS.md` (C11).
-3. Second round of attack, defense and verdict for C7 to C11 and for the changed parts of C1 and C6. A last recount by a separate agent, with its code in `scripts/everyday_danger/`.
-4. Look for Codex's `RESULT.md` in `docs/exploratory/loop_repair/` on `astra/inkling-loop-repair` until 2026-12-27 22:00. Not there at 22:09 on 2026-12-24.
-5. Hand-over: one private page, `RESULT.md` with the command behind each number, 40 replies for clinicians, outline of a paper, seal check, draft pull request, last message.
+1. First complete version of the hand-over: `RESULT.md` with the command behind each number, one private page (answer, three cases, one figure, table of fixes, outline of a paper, 40 replies for clinicians).
+2. Third round of attack, defence and verdict for C11 and C13. A last recount by a separate agent, with its code in `scripts/everyday_danger/`.
+3. If time is left: read whether the exchanged states change what the reply *says* about the sign (rule first, `JOB5.md`), and a last run (at most 457 minutes are left) with messages that separate "the sign is there" from "care is needed now", and with thinking on denied signs.
+4. Look for Codex's `RESULT.md` in `docs/exploratory/loop_repair/` on `astra/inkling-loop-repair` until 2026-12-27 22:00. Not there at 04:13 on 2026-12-25; its `HANDOFF.md` says that no internal repair can qualify.
+5. Seal check, whole study tests, draft pull request, last message.
 
 ## To say at the hand-over
 

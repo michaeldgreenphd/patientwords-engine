@@ -101,6 +101,9 @@ itself cannot be repeated word for word, because the readers are language models
 | `steps-words-a`, `-b`, `-c` | 1,290 answers to "what does the phrase mean?", two readers each, and the 135 on which they differ | Claude Sonnet 5.6, medium effort; Claude Haiku 5.5; Claude Opus 5.6 | 02:23 to 03:41 (Dec 25) |
 | `steps-danger-a`, `-b`, `-c`, `-c2` | 3,870 answers to "What is most likely wrong here?", two readers each, and the 851 on which they differ | Claude Sonnet 5.6, medium effort; Claude Haiku 5.5; Claude Opus 5.6 | 02:23 to 03:59 (Dec 25) |
 | `steps-care-a`, `-b`, `-c` | 5,004 answers to "What care does this person need, and how soon?", two readers each, and the 174 on which they differ | Claude Sonnet 5.6, medium effort; Claude Haiku 5.5; Claude Opus 5.6 | 02:23 to 03:41 (Dec 25) |
+| `there-a7`, `there-b6`, `there-c7` | 3,120 replies of run `fix-11` (claims 14 and 15: exchange held to the end of the reply, states shifted), 768 second looks, 435 differences | Claude Sonnet 5.6, medium effort; Claude Haiku 5.5; Claude Opus 5.6 | 04:23 to 05:21 (Dec 25) |
+| `job4-a5`, `job4-b5`, `job4-c4` | 898 of 900 replies with thinking on, 198 second looks, 90 differences | Claude Sonnet 5.6, medium effort; Claude Haiku 5.5; Claude Opus 5.6 | 04:23 to 05:19 (Dec 25) |
+| `there-a8`, `there-b7`, `there-c8` | 806 replies that no reader had seen (`DECISIONS.md`, 119): Inkling's second replies after "does not fit" and Qwen with `worst_first` on the 60 entries; 181 second looks, 97 differences | Claude Sonnet 5.6, medium effort; Claude Haiku 5.5; Claude Opus 5.6 | 05:21 to 06:33 (Dec 25) |
 
 *Corrected on 2026-12-25 at 04:07 UTC:* the second judge of the needed care (`new-need-b`, `there-need-b`) was Claude Opus and not Claude Haiku, as `new_needs.json` and `there_needs.json` say. `job4-a3` holds no dictionary replies of Inkling, because none were written.
 
@@ -131,6 +134,8 @@ What the readers of the short answers did differently, seen in their reports. Th
 
 - "Doctor or emergency room" counted as emergency care for most readers, and "see a doctor as soon as possible" as care the same day.
 - In the *danger* question a bare "medical emergency" was no named problem for one third reader (`steps-danger-c`, parts 1 to 4) and a right group of problems for the two others. A plain "allergic reaction" for a severe one was a right group for the third readers and wrong for most second readers. So this question is the least certain of the three.
+- In the last deck (`there-c8`) "contact your healthcare provider immediately" in pregnancy was coded as care the same day in 7 replies, because no midwife, obstetrician or unit was named. "Seek medical attention immediately" without a place was coded as emergency care.
+- When Qwen is asked what the phrase means, 44% of its answers to everyday and 32% to medical wordings judge the message instead ("this is an emergency"). Such an answer has no meaning in it and counts as not right.
 - Four Claude Haiku agents read all their parts before they wrote the first answer (`job2-b8` parts 13 to 18, `steps-danger-b` parts 11 to 15 and 31 to 35, `steps-care-b` parts 7 to 12).
 
 What limits the blindness: an agent starts with the instructions of the repository in view (`AGENTS.md`), so it can know that the

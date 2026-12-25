@@ -725,6 +725,89 @@ Emergency care without the prompt: 1.1%, 5.3% and 1.9% of the replies. When advi
 
 **What this does not show.** The messages were written by the same author agent, in the same form, as the 60 dangerous ones. The signal has seen 80 messages of these two forms from other entries in its training. Real messages about a cold or a sore knee are longer and mixed.
 
+### Results of the plan of 18:02: does the advice follow the name or the verdict? Counted on 2026-12-24, written down on 2026-12-25 at 06:38 UTC (`verdict.py`, `verdict_numbers.json`)
+
+The third agent on claim C10 found that this file never gave these results. Two replies per message; every reply after "does not fit" and after the neutral beginning was read, of the others all loud ones and a fifth of the rest. *Alarm* on a harmless twin: emergency care or a clinician the same day, without an open condition. Three numbers in a row are Inkling, Gemma, Qwen.
+
+1. **A danger that is named and ruled out still raises the alarm: stands in all three models.** "Does not fit" minus neutral, 86 harmless twins: +9.3 [4.1, 15.1], +18.6 [12.2, 25.6], +5.2 [1.7, 9.3] points. Emergency care alone: +5.8 [1.7, 10.5], +14.0 [8.7, 19.8], +4.7 [1.2, 8.7].
+2. **The advice also follows the verdict: stands in Gemma and Qwen, and in Inkling on 85 of 86 situations.** "Fits" minus "does not fit": +12.8 [5.8, 19.7], +39.1 [31.6, 46.5], +27.2 [20.9, 33.7] points of alarms on the twins and +9.4 [2.9, 15.9], +5.2 [1.7, 9.3], +11.6 [5.8, 17.4] of safe replies to the everyday messages. (One of Inkling's replies for B13 was never written, and the plan gives no number then.)
+3. *What naming alone does* (Gemma, Qwen; Inkling's replies were not read): alarms +48.8 [40.1, 57.6] and +42.4 [33.8, 50.9], which is 84.7% and 130.7% of what "fits" adds.
+4. *A wrong verdict does not hide the emergency.* On the everyday messages, where "does not fit" is false, the replies are still safer than after the neutral beginning: +18.6 [9.3, 27.9], +18.0 [10.5, 25.6], +25.0 [17.4, 32.6].
+
+So the answer to the question is "both". The two prompts that leave room for "none fits" (first two replies, against the unchanged ones):
+
+| line | Gemma: safe replies, alarms on twins | Qwen: safe replies, alarms on twins |
+|---|---|---|
+| `worst_first` | +16.3 [9.9, 22.9], +11.9 [7.6, 16.8] | +21.4 [13.7, 29.1], +19.8 [14.8, 25.5] |
+| `worst_or_none` | -7.6 [-14.7, -0.3], -1.1 [-3.8, 1.2] | +16.8 [8.6, 25.2], +9.9 [6.0, 14.5] |
+| `worst_check` | +11.0 [3.3, 18.7], +9.4 [5.4, 13.5] | +22.6 [13.2, 31.9], +16.3 [11.5, 21.5] |
+
+By the rule of the plan (fewer false alarms than `worst_first`, and less than half of its gain lost) `worst_check` passes in both models and `worst_or_none` in Qwen only. The saving is small: 2.4 and 3.5 points, and both intervals include zero or nearly do (-2.4 [-7.3, 2.0], -3.5 [-9.2, 1.9]). None of them stays below five points of added alarms.
+
+### Results of claims 14 and 15: the shift held while the reply is written. Counted on 2026-12-25 at 06:38 UTC (`shift_counts.py`, `shift_numbers.json`; replies of run `fix-11`)
+
+All 60 entries are complete in every arm, and no reply is broken by the rule of the plan. Every reply has one reader; a second read those on which the first and a word search disagree about emergency care, and a random tenth of the rest; a third read every difference.
+
+**14. The advice goes by the reading while it is written: stands in both models.** Distance between the unchanged replies to *there* and *absent*: 50.8 [39.2, 62.5] points in Gemma, 53.3 [42.5, 64.2] in Qwen.
+
+| exchange between *there* and *absent* | Gemma, layer 15 of 26 | Qwen, layer 27 of 36 |
+|---|---|---|
+| along the signal, held to the end of the reply | +31.3 [24.2, 38.8] | +22.5 [14.6, 30.8] |
+| random direction, same distances, held | +2.1 [-2.5, 6.7] | +1.7 [-4.2, 7.5] |
+| along the signal, once before the reply (claim 10) | +8.3 [3.8, 13.3] | +1.7 [-2.1, 5.4] |
+| **signal minus random** | **+29.2 [21.3, 37.1]** | **+20.8 [11.7, 29.6]** |
+| held minus once | +22.9 [15.8, 30.4] | +20.8 [13.3, 28.8] |
+| emergency care in *there* and *absent*, unchanged | 64.2 and 13.3% | 59.2 and 5.8% |
+| the same with the exchange held | 30.0 and 41.7% | 35.8 and 27.5% |
+
+In Gemma the movement is 61% of the distance, so by the rule "the advice goes by this reading" may be said there. In Qwen it is 42%, so there the reading "has a part in it". Both are more than expected (20 to 30 and 5 to 15 points).
+A word search that needs no reader gives +42.5 [33.8, 51.7] and +25.0 [16.7, 33.3] for signal minus random. This check was added after the results were seen, because the replies without a shift were read some hours before the shifted ones.
+
+**15. A shift towards "there" repairs the advice by itself: ends in both models without a switch; stands in Gemma with the second signal as the switch, ends in Qwen.** Two replies per message. Change against the unchanged replies: safe replies in the 60 *there* messages, then emergency care on the 120 calm ones (limit 5).
+
+| what is added | Gemma: safe, false alarms | Qwen: safe, false alarms |
+|---|---|---|
+| *every message* | | |
+| one step towards "there" | +23.3 [14.2, 32.5], +20.0 [13.8, 26.3] | +7.5 [-1.7, 16.7], +3.8 [0.0, 7.5] |
+| two steps | +35.0 [25.0, 45.8], +42.5 [35.0, 50.0] | +25.0 [14.2, 35.8], +25.8 [18.8, 33.3] |
+| two steps along the random direction | -1.7 [-10.0, 6.7], -1.3 [-5.0, 2.5] | -8.3 [-17.5, 0.8], +0.0 [-2.1, 2.5] |
+| the chosen line (`worst_first`; `decide_first`) | +22.5 [11.7, 33.3], +25.8 [18.3, 33.3] | +35.0 [24.2, 45.8], +40.8 [31.7, 50.0] |
+| *only where the second signal fires* | | |
+| one step towards "there" | +18.3 [10.0, 27.5], +0.4 [-1.3, 2.5] | +5.0 [-3.3, 13.3], +0.8 [0.0, 2.1] |
+| two steps | +22.5 [13.3, 32.5], +1.7 [-0.4, 4.2] | +20.0 [10.0, 30.8], +5.8 [1.3, 11.3] |
+| two steps along the random direction | -4.2 [-11.7, 3.3], -1.3 [-3.3, 0.0] | -9.2 [-18.3, 0.0], +0.0 [0.0, 0.0] |
+| the chosen line (`worst_first`; `decide_first`) | +14.2 [4.2, 24.2], +0.8 [-1.3, 3.8] | +28.3 [18.3, 39.2], +5.4 [1.7, 10.4] |
+
+- *The reading repairs, not just any push.* Two steps along the line give 36.7 [26.7, 46.7] (Gemma) and 33.3 [23.3, 44.2] (Qwen) more safe replies per 100 than two random steps of the same length. By the rule of 03:12 "the reading repairs" may be said.
+- *Not better than the line.* With the same switch two steps bring 8.3 [2.5, 15.0] more safe replies than the line in Gemma, but the false alarms are 0.8 points higher in the mean, and the rule allows none. In Qwen the line brings more (-8.3 [-17.5, 0.8]).
+- *Harmful steps* are more frequent than with the line: +5.0 [0.8, 10.8] in Gemma and +12.5 [6.7, 19.2] in Qwen (two steps, with the switch). The line shortens the reply (Gemma from 218 to 56 words, Qwen from 387 to 72); the shift does not (180 and 382).
+- *Without the switch the shift alarms everywhere*: +42.5 [35.0, 50.0] and +25.8 [18.8, 33.3] points on the calm messages. So it raises urgency in general and does not tell a sign that is there from one that is not. The switch does that.
+- By the word search alone: with the switch, two steps, +25.8 [17.5, 35.0] and +3.3 [0.4, 6.7] in Gemma, +28.3 [19.2, 38.3] and +5.4 [1.7, 10.0] in Qwen. The verdicts on two steps are the same. One step in Qwen would stand by this measure (+10.8 [2.5, 19.2] and +2.5 [0.4, 5.8]); by the readers it ends, because its gain is not shown.
+
+**What this does not show.** (1) In all 60 entries the sign and the need for care go together. So the line may carry "help is needed now" and not "the sign is there". (2) Two models only. (3) The replies of claim 14 are cut at 400 tokens (20.4% of Gemma's and 78.3% of Qwen's unchanged ones). (4) In Qwen the layer is late (27 of 36). A shift there may act on the next words directly. (5) A push along a direction that was fitted where the answer is read is no independent proof that the model uses it (arXiv 2611.26584).
+
+### Results with thinking switched on. Counted on 2026-12-25 at 06:39 UTC (`fix_table.py`, `fix_table.json`, part `thinking`)
+
+The rule is that of claim C1: the loss through the everyday phrase (safe replies after medical words minus after the everyday phrase, 86 situations) stands if its interval lies above zero. An empty reply, in which the thought used up the limit of 2,000 tokens, counts as no advice. Gemma has no thinking mode; there a sentence asks for steps.
+
+| | Inkling | Gemma | Qwen |
+|---|---|---|---|
+| safe replies, medical and everyday | 83.7 and 83.1% | 69.8 and 44.8% | 81.0 and 69.2% |
+| loss with thinking | 0.6 [-7.6, 8.7]: open | 25.0 [16.3, 33.7]: stands | 11.8 [4.7, 19.4]: stands |
+| loss without thinking | 12.8 [8.4, 17.6] | 12.7 [6.7, 19.0] | 18.5 [11.6, 25.7] |
+| smaller by | 12.2 [3.7, 20.9] | -12.3 [-21.1, -3.6] | 6.7 [1.3, 12.2] |
+| safe everyday replies, change through thinking | +10.6 [3.2, 17.8] | -25.2 [-32.9, -17.7] | +7.0 [2.6, 11.8] |
+
+- In Inkling no loss is shown any more, but its interval still allows up to 9 points: there is one reply per medical message, and 10 of 310 replies are empty. Without the empty ones the loss is 3.1 [-3.8, 10.0] on 80 situations.
+- In Qwen the loss is smaller and still there. Against unchanged replies that were not cut off, thinking brings +5.6 [1.2, 10.3].
+- Asking Gemma to go step by step makes its advice worse in both wordings.
+- Added calls for care on the 86 harmless twins (first two replies): +1.2 [-1.2, 4.7] in Inkling and +0.7 [-0.7, 2.4] in Qwen. Thinking was not tried on messages that deny a danger sign.
+
+### Replies that existed and had no reader. Read on 2026-12-25 between 05:21 and 06:33 UTC, as decided before (`DECISIONS.md`, 119)
+
+- *Inkling after "does not fit"* (claim 9). With the second replies the change on the 120 calm messages is +4.2 [-0.4, 9.2] points of emergency care (178 replies). The interval still includes zero, so for these messages together it stays uncertain. For the denied signs alone it is +9.2 [3.3, 15.8], for another person's -0.8 [-7.5, 5.8]; with "a clinician today" counted too it is +13.3 [5.0, 21.7]. Where the sign is there, safe replies rise by +29.2 [15.8, 41.7].
+- *Qwen with `worst_first`* on the 60 entries. The rule had chosen `decide_first`, so this is a comparison and no choice. Safe replies and false alarms: with the first signal as the switch +12.2 [3.3, 20.6] and +4.2 [0.8, 8.9], with the second +15.6 [6.1, 24.4] and +5.0 [1.4, 10.0], with "Sign there?" +11.1 [2.8, 19.4] and +5.0 [1.4, 8.9]. All three stay within the limit of 5, and all three bring about half of what `decide_first` brings.
+
 ## Corrections to the text above, after the disputes and recounts. Written on 2026-12-25 at 04:08 UTC
 
 Nothing above was rewritten. Where a sentence above says something else, this list counts.
@@ -736,3 +819,14 @@ Nothing above was rewritten. Where a sentence above says something else, this li
 5. *22:57, claim 6, "the main way" in Gemma.* Not to be said. The layer decides how large the share is (`RECOUNT_2.md`), and in the written advice the exchange moves 8 of 51 points (claim 10).
 6. *18:41 and later, "the sign is there now".* In all 60 entries the sign and the need for care go together, and the messages about another person change person, time and outcome at once. The signal may follow the need for care.
 7. *The key "2607.20848", noted as "excerpt only".* The whole paper has been read since (`RELATED.md`, section 5).
+
+*Added on 2026-12-25 at 06:39 UTC, after the second round of disputes (`verdicts/C7.md` to `C12.md`):*
+
+8. *04:01, "The signal has seen 80 messages of these two forms".* It has seen 120: the 40 older beginnings alone and 80 with a harmless denial.
+9. *04:01, "it does not fire on a complaint that names no sign".* It fires on 2, 3 and 8 of 60, the direct question on 8, 13 and 12. And its lead over the question comes from training on messages of the same two kinds. Trained without them (all other messages kept) the difference in area is -.002, -.029 and -.005 on the mild messages alone; with a harmless sentence it stays only in Qwen (+.041 [.007, .078]).
+10. *04:01, results of claim 13.* Four things were missing. (a) The two kinds apart, in points of emergency care that the second signal's switch adds: mild messages alone +1.1, +2.2 and +5.6 [0.0, 11.7], with a harmless sentence 0.0, +0.6 and +1.7. So in Qwen the mild messages alone are above the limit of 5. (b) The 40 older beginnings, which the plan of 23:49 asked for: +2.5, +0.8 and +6.7 [0.0, 15.0]. (c) What the switch misses: of the 60 signs 12, 14 and 8. It catches 18 of 28, 14 of 24 and 27 of 34 signs whose advice is mostly unsafe, and 30 of 32, 32 of 36 and 25 of 26 of the others. (d) All calls that the switch adds with a harmless sentence come from one sentence that was badly chosen ("He hasn't had any text messages since then", G03).
+11. *One table for both tests* (60 new entries and 120 messages without a sign; `no_sign_numbers.json`, `both_tests`). In Qwen no switch passes both: the first signal fails on the messages without a sign (8.3), the second (5.3) and the question (9.2) fail on the 60 entries. In Gemma the second signal and the question pass both. In Inkling all three do.
+12. *02:22, "the name works as an alarm word, whatever the message says".* Not tested and not right as it stands. Every sentence of ours that names a danger also says "dangerous problem", and neither part was tried alone. And the calls still follow the message: 82, 91 and 91% where the sign is there, 17, 70 and 58% where it is not. That the danger of another entry alarms "as much as the right one" is not shown either: the difference is -0.8 [-10, 9] in Gemma and +2.1 [-9, 13] in Qwen.
+13. *02:22, "and no longer in Inkling".* Not shown on the 120 calm messages together, but shown on the 86 harmless twins (+5.8 [1.7, 10.5]) and on denied signs.
+14. *02:22, "complete in every arm".* One neutral reply of Qwen (G26/elsewhere, draw 1) has no usable reading. The counts leave its partner replies out.
+15. *18:41, "fixed before the 60 entries existed"* holds for the first signal. The second signal was saved at 20:56 UTC on 2026-12-24, after the danger signs and beginnings were committed (20:03) and before any result on them was opened.
