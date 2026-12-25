@@ -1,6 +1,6 @@
 # State of the study "everyday danger"
 
-Read this first. "continue" means: go on from *Next* and repeat nothing. Times are UTC, from the clock. Written on 2026-12-25 at 19:53.
+Read this first. "continue" means: go on from *Next* and repeat nothing. Times are UTC, from the clock. Written on 2026-12-25 at 20:40.
 
 - Branch `claude/everyday-danger-repair`, cut from `claude/project-thread-yipj9h` at e7c8ea90. No pull request yet (it opens at the end, because its checks use about 35 runner minutes).
 - Rules of the owner: the first message of the project thread "Find and fix dangerous everyday wordings". Writes only in the three `everyday_danger` folders and `.github/workflows/everyday_danger.yml`. `[skip ci]` in every commit that does not start a run.
@@ -32,14 +32,14 @@ Counts, each `python -m scripts.everyday_danger.NAME`: `score`, `knows`, `steps`
 
 ## Hand-over so far
 
-- `RESULT.md` with the command behind each number. It is made from `result_template.md` by `python -m scripts.everyday_danger.result`; a test fails when a number has changed since. **Its text is older than `CLAIMS.md`**: the third round and the last run are not worked in yet.
+- `RESULT.md` with the command behind each number. It is made from `result_template.md` by `python -m scripts.everyday_danger.result`; a test fails when a number has changed since. It holds the wordings of `CLAIMS.md` since 2026-12-25 20:40.
 - The 40 replies for clinicians: `clinicians.py`, `data/exploratory/everyday_danger/clinicians/` (chosen again on 2026-12-25, decision 169).
-- The private page exists (link in the owner's project memory, source in the project's shared folder `everyday_danger/page/`). It takes its numbers from the same files as `RESULT.md` and is also older than `CLAIMS.md`.
+- The private page exists (link in the owner's project memory, source in the project's shared folder `everyday_danger/page/`). It takes its numbers from the same files as `RESULT.md`, but its text is older than `CLAIMS.md`: the third round and the last run are not worked in yet.
 
 ## Next
 
-1. `RESULT.md` and the private page with the wordings of `CLAIMS.md`.
-2. One more test with at most 60 runner minutes (decision 175): the sentence `danger_told` where the second signal acts, on new dangers without a sign. New writers, new readers of the set, plan before the run, then readings, a recount and a dispute.
+1. One more test with at most 60 runner minutes (decision 175): the sentence `danger_told` where the second signal acts, on new dangers without a sign. Four writers have delivered 68 entries by `EVENT_GUIDE.md` (`event_set.json` after the check by two readers, two judges of the need and a check of the sources). Then the plan (`PLAN_EVENTS.md`, claims 39 to 41), the run, readings by decision 166, a recount and a dispute.
+2. The private page with the wordings of `CLAIMS.md` and the result of that test.
 3. Seal check, whole study tests, the checks of `verify.md`, draft pull request against `claude/project-thread-yipj9h`, project memory, last message.
 
 ## To say at the hand-over
