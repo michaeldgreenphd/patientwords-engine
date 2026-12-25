@@ -277,6 +277,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 19:06. Checked the updated [concurrent report](RELATED.md) at 24dc6b64. It rejects a phrase-specific interpretation after a different situation gave a nominally correct reading 78% of the time for Inkling. Its data do not replace our missing different-emergency control. No cases or scores changed.
 - 19:12. Verified 181/181 study tests together with the pinned client. Recounted 9,081 texts from both sets of blind ratings and 8,400 measured shares from raw fact outputs. A compact archive reproduced the [analysis](DATA.md) with Python 3.12 and no Git history. Recorded [software and paired check evidence](VERIFY.md).
 - 19:15. Reproduced the Petri expiry on untouched target 07b40711. All nine new target tests passed alone and again alongside this study in a temporary directory, 190/190 in 56.85 s. No changes to the target.
+- 19:19. The [full suite](VERIFY.md#final-full-run) finished with 9,057 passes, 37 skips and only the previously reproduced Petri fixture failure. All study tests passed in the pinned setup. The [answer](RESULT.md), [data](DATA.md) and [handoff](HANDOFF.md) are ready. No overlapping changes on the parent. All 41 study runs still match the ledger. No service work remains.
 
 ## Runner accounting
 
@@ -284,4 +285,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Complete the full repository test run. Record counts, then open the draft and post one review request.
+Only the [single stacked draft](https://github.com/michaeldgreenphd/patientwords-engine/pulls?q=is%3Apr+head%3Aastra%2Finkling-loop-repair), one review request and any confirmed fixes. The draft description records live check IDs, outcomes and minutes so logging checks does not start new jobs. Keep the workflow parked. Leave merge and any further experiment to the owner.
