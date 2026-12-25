@@ -180,6 +180,8 @@ def series_rows(records: list[Row]) -> Iterator[Row]:
         item = {k: v for k, v in r.items() if k != "points"}
         for key in ("mass", "seen", "top", "lead", "ranges", "bound_lead", "undisplayed_max"):
             item[key] = [p[key] for p in points]
+        if "matches" in points[0]:
+            item["matches"] = {str(p["visit"]): p["matches"] for p in points if any(p["matches"])}
         yield item
 
 

@@ -85,6 +85,7 @@ def inside(cases: Row, groups: Row, grades: Row, screened: Row) -> tuple[Stage, 
                    coincident_reads=full["incidental_checks"], intervals=figure["boundaries"],
                    meaning_order=["intended", "alternative"], roles="raw or questions, phrase or last",
                    first="First of two consecutive displays or leads. Ties have no winner.",
+                   counts_by_pass=report_lens.by_pass(timing_rows, groups),
                    paired_display=timing_rows,
                    paired_rule="Same two or more lenses at both visits. Opposed requires the intended list "
                                "on the first input and the alternative on the second, within the same lens.",

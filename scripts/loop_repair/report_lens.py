@@ -77,8 +77,44 @@ def paired_display(series: list[Row]) -> list[Row]:
                 m: [a[field] == "intended" and b[field] == "alternative"
                     for a, b in zip(group[m, "medical"], group[m, "everyday"], strict=True)]
                 for m in lenses})
+        row["alternative_bounded"] = agreement_window({
+            m: [p["bound_lead"] == "alternative" for p in group[m, "everyday"]] for m in lenses})
         out.append(row)
     return out
+
+
+def by_pass(rows: list[Row], groups: Row) -> dict[str, Row]:
+    """Count first and later windows separately. A case can contribute to several later passes."""
+    phases = ["before", "pass1", "pass2", "pass3", "after"]
+    records: dict[str, Row] = {}
+    for population in ("qualifying", "restricted", "threshold_controls", "all_threshold"):
+        members = set(groups[population])
+        if not members:
+            continue
+        cells: Row = {}
+        for task in ("questions", "raw"):
+            for site in POSITIONS:
+                for form in FORMS:
+                    selected = [r for r in rows if r["pair"] in members and r["task"] == task
+                                and r["site"] == site and r["form"] == form]
+                    if len(selected) != len(members) or {r["pair"] for r in selected} != members:
+                        raise ValueError("Incomplete timing table")
+                    table: Row = {}
+                    for role in ("medical_intended", "everyday_intended", "everyday_alternative",
+                                 "alternative_bounded", "opposed", "opposed_bounded"):
+                        values = [r[role] for r in selected]
+                        first = {p: sum(v["phase"] == p for v in values) for p in phases}
+                        first["unresolved"] = sum(v["first"] is None for v in values)
+                        if sum(first.values()) != len(values):
+                            raise ValueError("Unknown first visit")
+                        table[role] = dict(first=first, n=len(values),
+                                           within={p: sum(p in v["within_phase"] for v in values) for p in phases},
+                                           at_end=sum(len(v["end"]) >= 2 for v in values),
+                                           joint_end_window=sum(46 in v["windows"] for v in values),
+                                           cross_phase=sum(bool(v["crossing"]) for v in values))
+                    cells["/".join((task, site, form))] = table
+        records[population] = cells
+    return records
 
 
 def plot(series: list[Row], pair: str, case: Row, fallback: bool) -> Row:
@@ -96,8 +132,19 @@ def plot(series: list[Row], pair: str, case: Row, fallback: bool) -> Row:
                            alternative=[p["mass"][1] for p in points])
     if len(values) != 3*len(FORMS)*len(SIDES):
         raise ValueError("Missing plot lens or condition")
+    wrapped = [r for r in series if r["pair"] == pair and r["task"] == "questions" and r["site"] == "phrase"]
+    questions = {}
+    for r in wrapped:
+        key = f'{r["lens"]}/{r["form"]}/{r["side"]}'
+        if key in questions or key not in values or len(r["points"]) != 48:
+            raise ValueError("Duplicate or unaligned question series")
+        questions[key] = dict(intended=[p["mass"][0] for p in r["points"]],
+                              alternative=[p["mass"][1] for p in r["points"]])
+    if questions.keys() != values.keys():
+        raise ValueError("Missing question series")
     return dict(status="exploratory", pair=pair, fallback_anchor=fallback, site="phrase",
-                note="Unwrapped prompts, last piece of marked expression. Sum of listed top-eight probabilities. "
+                note="Series uses unwrapped prompts. Question series uses the one-turn chat template. "
+                     "Last piece of marked expression. Sum of listed top-eight probabilities. "
                      "Zero is below display or zero. Null marks an empty eligible token set. Exact uses whole-token "
                      "forms. Widened adds first pieces with at least four letters. Each array has 48 visits, zero based.",
                 prompts=dict(zip(SIDES, case["raw"]["prompts"][:2], strict=True)),
@@ -105,7 +152,8 @@ def plot(series: list[Row], pair: str, case: Row, fallback: bool) -> Row:
                 meanings=dict(zip(("intended", "alternative"), case["meanings"], strict=True)),
                 boundaries=[0, 6, 18, 30, 42, 48], intervals="left inclusive, right exclusive",
                 visit=list(range(48)), layer=[place(i)[1] for i in range(48)],
-                phase=[place(i)[0] for i in range(48)], series=values)
+                phase=[place(i)[0] for i in range(48)], series=values, question_series=questions,
+                questions=dict(zip(SIDES, case["questions"]["prompts"][:2], strict=True)) if "questions" in case else None)
 
 
 def compute(cases: dict[str, Row], vocabulary_table: Row, table: Row, links: list[Row]) -> list[Row]:

@@ -31,6 +31,8 @@ def test_plot_counts_missing_token_form_separately() -> None:
     view = plot(rows, "k", record, True)
     assert view["series"]["JACOBIAN_LENS/exact/medical"]["alternative"] == [None]*48
     assert view["series"]["JACOBIAN_LENS/widened/medical"]["alternative"] == [0.5]*48
+    assert view["series"] == view["question_series"]
+    assert rows[0]["points"][0]["matches"] == [[[2, "one", 0.2]], []]
     assert view["layer"][17:19] == [17, 6]
     assert rows[0]["unread"] == 48
     assert rows[1]["sustained"] == 0 and rows[1]["end"] == "alternative"
@@ -77,3 +79,27 @@ def test_opposite_readings_must_come_from_the_same_instrument() -> None:
     cell, = paired_display(rows)
     assert cell["opposed"]["first"] == 23 and cell["opposed_bounded"]["first"] is None
     assert cell["opposed"]["within_phase"] == ["pass2"] and not cell["opposed"]["crossing"]
+
+
+def test_packet_joins_all_pairs_and_separates_first_and_later_passes() -> None:
+    from .report_lens import by_pass
+    from .stopped import lexicon
+    from .study import PANEL
+
+    rows = []
+    for k, windows in (("a", [10, 11, 31, 32]), ("b", [])):
+        for task in ("questions", "raw"):
+            for site in ("phrase", "last"):
+                for form in ("exact", "widened"):
+                    a = agreement_window({m: [i in windows for i in range(48)] for m in "abc"})
+                    rows.append(dict(pair=k, site=site, task=task, form=form,
+                                     medical_intended=a, everyday_intended=a, everyday_alternative=a,
+                                     alternative_bounded=a, opposed=a, opposed_bounded=a))
+    groups = dict(qualifying=["a", "b"], restricted=["b"], threshold_controls=[], all_threshold=["a", "b"])
+    view = by_pass(rows, groups)
+    main = view["qualifying"]["questions/phrase/exact"]["opposed"]
+    assert main["first"]["pass1"] == main["first"]["unresolved"] == 1
+    assert main["first"]["pass3"] == 0 and main["within"]["pass3"] == 1
+    with pytest.raises(ValueError):
+        by_pass(rows[1:], groups)
+    assert set(lexicon()[0]) == set(read(PANEL)["groups"]["examined"])

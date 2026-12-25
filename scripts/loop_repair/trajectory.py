@@ -94,8 +94,13 @@ def text_sets(record: Row, form: str) -> list[set[str]]:
 def fitted(record: Row, name: str, site: str, words: list[set[str]]) -> list[Row]:
     idx = POSITIONS.index(site)
     top, probs = record["readings"][idx][name]
-    return [observed(i, [w.strip().casefold() for w in ts], ps, words) | {"top": ts[0]}
-            for i, (ts, ps) in enumerate(zip(top, probs, strict=True))]
+    rows = []
+    for i, (ts, ps) in enumerate(zip(top, probs, strict=True)):
+        normalized = [w.strip().casefold() for w in ts]
+        point = observed(i, normalized, ps, words)
+        hits = [[[j+1, ts[j], ps[j]] for j, token in enumerate(normalized) if token in side] for side in words]
+        rows.append(dict(point, top=ts[0], matches=hits))
+    return rows
 
 
 def agreement(series: list[list[Row]]) -> dict[str, Row]:

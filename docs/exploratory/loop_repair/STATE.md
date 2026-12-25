@@ -210,6 +210,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 02:34. Verified the public chat contract and [wrote the assignment, pacing and missing-answer rules](STOP.md) before public comparisons. No NDIF retries. No intervention. The hosted thinking ceiling is 1,024 pieces. First eligible public time is an hour after the earlier lens job ended.
 - 02:37. Locked [2,597 hosted assignments](../../../data/exploratory/loop_repair/hosted_rivals.json). All public prompts and original links verified. Checked timing, caps, reader separation, template and rejection of incomplete hidden messages on synthetic responses. No further NDIF operation can pass the ledger guard. Ruff, actionlint, 161 tests passed, one optional skip.
 - 02:39. Joined the public reply assessments to the original affected baselines and paired harmless baselines. The code requires all 2,597 assignments. Seven of the 31 wording losses use Neuronpedia on all 22 original replies. Added this subset, unique trial counts, unfinished-answer bounds and an explicit null comparison with internal repairs. 163 tests passed, one optional skip. Ruff, actionlint and original push hashes passed.
+- 02:43. Rebuilt all 1,680 trajectories and 280 cross-lens comparisons. Both templates in the 35,853-byte figure data. The 31 wording cases show a first alternative in 2/0/11/6/6 before, on 1/2/3 or after the loop in the question, six unresolved. Four opposite whole-word leads on both prompts, all first on pass 3. None survive the missing-mass check. The widened proxy gives 12 bounded contrasts, all first after. Updated [lookup notes](DATA.md). 164 tests passed and one optional skip. Ruff and actionlint passed.
 
 ## Runner accounting
 
@@ -217,4 +218,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Check whether the ordinary fact comparisons agree on the carried entry, verify all reading series and wait until the public window opens at 03:12:54 UTC.
+Check ordinary transfer by bank entry and pass against the exact cases. First public text window at 03:12:54 UTC or later.
