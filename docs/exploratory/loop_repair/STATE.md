@@ -199,11 +199,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 01:46. Fixed [final written grouping](REPAIR.md) with the sealed case counts and the prior timing rule. The 33 matched trials with 377 harmless prompts project to 303 minutes for one setting instead of 368. Both layouts contain identical assignments, controls and per-reply limits. Before any health edit. 143 offline tests, the separate optional structural test, Ruff and actionlint passed.
 - 01:48. Reconciled the [full screen](SCREEN.md) by panel, comparison, question and reply. The joint numerical threshold was met in 31/187 changed and 4/187 unchanged matches. With both family and cue held alike, 7/111 and 2/111. Tests compare all exported IDs and the chosen example against the locked cases. 144 passed, one optional skip.
 - 02:14. [Public lenses 51703891805](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51703891805) completed. 30 minutes for 111 new inputs. Verified all 35,136 eight-entry lists across 122 prompts, 2 sites, 3 lenses and 48 visits. The 12 incidental repeats match on top word at all 576 visits and on all entries for 574. Retained earlier observations.
+- 02:14. the next 70 unmeasured clinical comparison batches. Public and no shared job waiting at submission.
 
 ## Runner accounting
 
-987 charged, including 147 in 11 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending clinical-01 reserves 86 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Collect the clinical short-copy groups, both positions and directions, after checking the shared queue and all reservations.
+Collect the run ID, verify the result and account for all jobs.
