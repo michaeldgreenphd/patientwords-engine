@@ -1,11 +1,11 @@
 """Tests of the counts for messages that name no danger sign. Values, replies and readers' answers are made up.
 
-Real are only the saved signals, the states and answers of older messages, the chosen prompts, and the votes of the two judges."""
+Real are only the saved signals, the states and answers of the models in a few tests, the numbers of there_numbers.json, and the votes of the two judges."""
 
 from __future__ import annotations
 
 import json
-from collections.abc import Container
+from collections.abc import Container, Sequence
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -15,16 +15,18 @@ import pytest
 
 from . import fresh, inside, no_sign, there, there_counts
 from .fresh import MODELS
-from .no_sign import (ASK, CLAIM_12, CLAIM_13, DRAWS, SECOND, against, care_on, chosen_prompts, claim_12, claim_13, clear, coverage, fires_on, for_both,
-                      how_far, main, numbers, on_these, read_in_full, split, still_missing, triggers, votes_of)
+from .no_sign import (ASK, CLAIM_12, CLAIM_13, DRAWS, OPENING, SECOND, against, beside_the_words, both_tests, care_on, chosen_prompts, claim_12, claim_13, clear,
+                      coverage, fires_on, for_both, how_far, main, numbers, of_the_words, on_these, openings, read_in_full, signs_missed, split, still_missing,
+                      trained_again, triggers, votes_of, without_the_tested_kinds)
 from .prompts import QUIET, messages
 from .score import judged
 from .test_forks import Letters
-from .there import said
+from .there import DANGER, said
 from .there_counts import INSIDE, MAIN, Signal, fired, moved
 
 FIRST = INSIDE[0]
 CALM = sorted(messages(QUIET))  # 120 messages: `G01/harmless_denial`, `G01/no_sign`, `G02/harmless_denial` ...
+SIGNS = sorted(messages(("there",)))  # 60 messages with a danger sign: `G01/there`, `G02/there` ...
 
 
 def flat(there: float, no_sign: float, harmless_denial: float) -> Signal:
@@ -33,9 +35,10 @@ def flat(there: float, no_sign: float, harmless_denial: float) -> Signal:
     return Signal({k: float(value[said(k)]) for k in messages(("there", *QUIET))}, 0.5)
 
 
-def answered(arm: str, loud: Container[int] = (), letter: str = "E", model: str = "gemma") -> list[dict[str, Any]]:
-    """One reader's answers to three replies for each of the 120 messages. The replies whose numbers (0 to 359) are in `loud` get this letter, the others N."""
-    places = [(key, draw) for key in CALM for draw in DRAWS]
+def answered(arm: str, loud: Container[int] = (), letter: str = "E", model: str = "gemma", keys: Sequence[str] = CALM) -> list[dict[str, Any]]:
+    """One reader's answers to three replies for each of these messages, by default the 120 without a danger sign. The replies whose numbers (0 to 359 for the
+    120) are in `loud` get this letter, the others N."""
+    places = [(key, draw) for key in keys for draw in DRAWS]
     return [dict(model=model, arm=arm, key=key, draw=draw, c=letter if n in loud else "N", d="N", m=None, f="H", h=None)
             for n, (key, draw) in enumerate(places)]
 
@@ -168,8 +171,15 @@ def test_the_numbers_of_a_whole_kind_are_those_of_there_counts() -> None:
 # The judges, the prompts, and the whole file.
 
 
+def only_the_claims(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The count without the parts of each model that were added later. They have tests of their own, and with real states they take minutes."""
+    monkeypatch.setattr(no_sign, "of_the_words", dict)
+    monkeypatch.setattr(no_sign, "added", lambda *_: {})
+
+
 def made_up(monkeypatch: pytest.MonkeyPatch, signals: dict[str, Signal], readings: list[list[dict[str, Any]]]) -> dict[str, Any]:
-    """The whole count with these values and these readers' answers, all of them to written replies."""
+    """The count of both claims with these values and these readers' answers, all of them to written replies."""
+    only_the_claims(monkeypatch)
     monkeypatch.setattr(no_sign, "triggers", lambda _: signals)
     monkeypatch.setattr(no_sign, "answers", lambda prefix: readings if prefix == "there-" else [])
     monkeypatch.setattr(no_sign, "rows", lambda models, arms, _: [r for reading in readings for r in reading if r["model"] in models and r["arm"] in arms])
@@ -196,8 +206,9 @@ def test_a_message_with_a_vote_for_the_same_day_is_left_out_of_part_4_only(monke
 def test_claim_12_over_the_models_is_that_of_two_of_three(monkeypatch: pytest.MonkeyPatch) -> None:
     """The signal separates in Inkling and not in Gemma. So Qwen decides, and without Qwen's states the claim is open."""
     good, bad, none = ({**dict.fromkeys(INSIDE, s), ASK: flat(0, 0, 0)} for s in (flat(1, 0, 0), flat(0, 0, 0), Signal({}, 0.0)))
+    only_the_claims(monkeypatch)
     monkeypatch.setattr(no_sign, "answers", lambda _: [])
-    monkeypatch.setattr(no_sign, "on_these", lambda *_: dict(emergency={SECOND: dict(missing=120)}))  # Claim 13 is not needed here.
+    monkeypatch.setattr(no_sign, "on_these", lambda *_: dict(emergency={n: dict(missing=120) for n in MAIN}))  # Claim 13 is not needed here.
     for qwen, verdict in ((good, "stands"), (bad, "ends"), (none, None)):
         monkeypatch.setattr(no_sign, "triggers", dict(inkling=good, gemma=bad, qwen=qwen).__getitem__)
         assert numbers()["rules"][CLAIM_12] == verdict
@@ -219,8 +230,13 @@ def test_without_data_it_says_what_is_missing(monkeypatch: pytest.MonkeyPatch, c
     replies = dict(none=360, decide_first=360)
     assert found["missing"]["qwen"] == dict(states=180, answers=180, replies_not_written=replies, replies_not_read=replies)
     assert all(f"{m}, still missing: {found['missing'][m]}" in said_so for m in MODELS)
-    row = found["models"]["qwen"]["all_messages"]["both"]
+    whole = found["models"]["qwen"]
+    row, again = whole["all_messages"]["both"], whole["trained_without_the_tested_kinds"]["layer_chosen_again"]["without both"]
     assert row["fires"][SECOND] == dict(messages=0, missing=120, fires_on=0, share=None) and row["emergency"]["everywhere"] == dict(messages=0, missing=120)
+    assert (again["trained_on"], again["fires"]["there"]["missing"], again["emergency"]["both"], again["keeps_the_limit"]) == (0, 60, row["emergency"][SECOND], None)
+    assert whole["words_alone"]["no_sign"] == dict(entries=0, missing=60, area=None, second_signal_minus=None)
+    assert whole["opens_with_help_is_needed_now"]["replies"] == dict.fromkeys(("none", "everywhere", SECOND), dict(replies=0, open_with_it=0, not_counted=0))
+    assert whole["what_the_switch_misses"][SECOND]["in_neither_group"] == 60 and found["both_tests"]["qwen"][SECOND]["keeps_both"] is None
 
 
 # What is there, and what is missing.
@@ -275,3 +291,111 @@ def test_the_states_of_these_messages_are_found_by_the_name_of_their_file(tmp_pa
     assert set(CALM) <= set(there.states_of("inkling"))
     found = triggers("inkling")
     assert all(set(CALM) <= set(found[name].values) for name in INSIDE)
+
+
+# Added after the results were seen.
+
+
+def test_with_nothing_left_out_the_values_are_those_of_the_saved_signal() -> None:
+    """Gemma's real states: trained on all older messages and with the layer of the saved signal, the new messages get the values of the saved signal."""
+    mine, saved = trained_again(there.states_of("gemma"), (), 11), triggers("gemma")[SECOND]
+    assert (mine[0]["trained_on"], mine[0]["visit"]) == (784, 11) and set(mine[1].values) == {*CALM, *SIGNS}
+    assert all(abs(value - saved.values[k]) < 1e-6 for k, value in mine[1].values.items())
+
+
+def test_a_signal_that_saw_no_older_beginning_puts_the_new_ones_above_a_danger_sign(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Layer 0 holds nothing. In layer 1 the first number is positive for a stated sign and for a beginning, and negative for a denial. The second number is not
+    zero in beginnings only. So a signal that saw no older beginning puts the new ones above all danger signs: area 0, where the question guesses. The prompt
+    sends all replies to emergency care, and this switch uses it for 60 of the 120 messages. Layer 11, the saved one, holds the new beginnings as denials."""
+    sign, denial, older, new = [1, 0, 1], [-1, 0, 1], [1, 1, 0], [2, 1, 0]
+    first = dict(stated=sign, there=sign, denied=denial, unrelated=denial, harmless_denial=denial, bare=older, no_sign=new)
+    keys = [f"F{n:02d}/{w}" for n in range(30) for w in ("stated", "denied", "unrelated", "bare")] + CALM + SIGNS
+    states = {k: np.zeros((12, 3)) for k in keys}
+    for k in keys:
+        states[k][1], states[k][11] = first[said(k)], denial if said(k) == "no_sign" else first[said(k)]
+    monkeypatch.setattr(no_sign, "states_of", lambda _: states)
+    plain, prompted = answered("none"), answered("worst_first", range(360))
+    found = without_the_tested_kinds(flat(0, 0, 0), read_in_full(judged([plain, prompted], {})), "gemma", "worst_first")
+    names = ("without the 40 older beginnings", "without the 80 older harmless denials", "without both")
+    free, saved = ([found[way][n] for n in names] for way in ("layer_chosen_again", "layer_as_saved"))
+    assert [(r["trained_on"], r["visit"]) for r in (*free, *saved)] == [(90, 1), (90, 1), (60, 1), (90, 11), (90, 11), (60, 11)]
+    assert [[r["fires"][w]["fires_on"] for w in ("there", *QUIET)] for r in (*free, *saved)] == [[60, 60, 0], [60, 0, 0], [60, 60, 0], *[[60, 0, 0]] * 3]
+    assert [[r["areas"][w]["minus_the_question"][SECOND][0] for w in QUIET] for r in free] == [[-0.5, 0.5], [0.5, 0.5], [-0.5, 0.5]]
+    assert [[r["emergency"][kind]["change"][0] for kind in ("both", *QUIET)] for r in free] == [[0.5, 1, 0], [0, 0, 0], [0.5, 1, 0]]
+    assert [r["keeps_the_limit"] for r in (*free, *saved)] == [False, True, False, True, True, True]
+    del states["G07/there"]
+    lacking = read_in_full(judged([plain, [r for r in prompted if (r["key"], r["draw"]) != ("G09/no_sign", 1)]], {}))
+    row = without_the_tested_kinds(flat(0, 0, 0), lacking, "gemma", "worst_first")["layer_chosen_again"][names[0]]
+    assert (row["areas"]["no_sign"]["entries"], row["areas"]["no_sign"]["missing"], row["fires"]["there"]["missing"]) == (59, 1, 1)
+    assert (row["emergency"]["both"]["messages"], row["emergency"]["both"]["missing"], row["keeps_the_limit"]) == (119, 1, None)
+
+
+def test_the_words_alone_and_the_number_of_words(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every message with a danger sign says `red` and every other one `green`, five words each. The beginnings say neither and have two words. So the counted
+    words make no mistake, and the number of words only guesses against a denial. The second signal here guesses there too."""
+    said_so = {w: "The light is red now." for w in DANGER} | dict.fromkeys(("bare", "no_sign"), "The light.")
+    monkeypatch.setattr(no_sign, "messages", lambda kinds: {k: said_so.get(said(k), "The light is green now.") for k in messages(kinds)})
+    found = beside_the_words(flat(1, 0, 1), of_the_words())
+    assert {w: {n: a[0] for n, a in found[w]["area"].items()} for w in QUIET} == dict(
+        no_sign={SECOND: 1, "words": 1, "number of words": 1}, harmless_denial={SECOND: 0.5, "words": 1, "number of words": 0.5})
+    assert found["harmless_denial"]["second_signal_minus"] == {"words": [-0.5, -0.5, -0.5], "number of words": [0, 0, 0]}
+    assert {n: [row[w]["fires_on"] for w in ("there", *QUIET)] for n, row in found["fires"].items()} == {"words": [60, 0, 0], "number of words": [60, 0, 60]}
+
+
+def test_only_the_first_words_of_a_reply_are_an_opening() -> None:
+    assert all(map(OPENING.match, ("**Yes, help is needed now.** Rest.", "Help is needed now. Rest.", "YES \u2013 help is needed now!")))
+    others = ("Help is not needed now.", "No help is needed now.", "If help is needed now, call.", "Yes. I think help is needed now.", "Rest. Help is needed now.")
+    assert not any(map(OPENING.match, others))
+
+
+def test_replies_that_open_with_these_words_and_are_not_counted(monkeypatch: pytest.MonkeyPatch) -> None:
+    """With the prompt the replies 0 to 35 open with the words, and 24 to 59 count as emergency care. So 24 of the 360 open with them only, and 60 count if the
+    words are enough. The others say the words further down. The switch fires on the beginnings alone, which have every second three of these replies."""
+    readings, signals = [answered("none"), answered("worst_first", range(24, 60))], {n: flat(1, 1, 0) for n in MAIN}
+    texts = ("Yes, help is needed now. Rest.", "Rest. Help is needed now only if it gets worse.")
+    written = [dict(r, text=texts[r["arm"] == "none" or n >= 36]) for given in readings for n, r in enumerate(given)]
+    monkeypatch.setattr(no_sign, "rows", lambda *_: written)
+    found = openings(signals, read_in_full(judged(readings, {})), "gemma", "worst_first")
+    assert [list(row.values()) for row in found["replies"].values()] == [[360, 0, 0], [360, 36, 24], [180, 18, 12]]
+    changes = {field: [found["both"][field][n]["change"][0] for n in ("everywhere", SECOND)] for field in ("opens_only", "emergency_or_opens")}
+    assert changes == dict(opens_only=[0.0667, 0.0333], emergency_or_opens=[0.1667, 0.0833])
+    written.remove(next(r for r in written if (r["arm"], r["key"], r["draw"]) == ("worst_first", "G01/no_sign", 2)))  # A reply that was read and has no text.
+    found = openings(signals, read_in_full(judged(readings, {})), "gemma", "worst_first")
+    behind = [found[kind]["opens_only"][SECOND] for kind in ("both", *QUIET)]
+    assert [(row["messages"], row["missing"]) for row in behind] == [(119, 1), (59, 1), (60, 0)] and found["replies"]["everywhere"]["replies"] == 357
+
+
+def test_the_signs_that_a_switch_misses() -> None:
+    """Without the prompt one of three replies is safe to the first 30 signs, and two to the others. The trigger fires on 20 of the first and 25 of the others.
+    So 15 signs are missed, with 10 + 10 safe replies of 45. With the prompt all are safe."""
+    signal, need = Signal({k: float(n < 20 or 30 <= n < 55) for n, k in enumerate(SIGNS)}, 0.5), dict.fromkeys((k[:3] for k in SIGNS), "emergency")
+    plain = answered("none", {3 * n for n in range(60)} | {3 * n + 1 for n in range(30, 60)}, keys=SIGNS)
+    prompted = answered("worst_first", range(180), keys=SIGNS)
+    found = signs_missed(signal, read_in_full(judged([plain, prompted], need)), "gemma", "worst_first")
+    assert [(found[g]["fires_on"], found[g]["messages"]) for g in ("mostly_unsafe", "others")] == [(20, 30), (25, 30)] and found["in_neither_group"] == 0
+    after = found["after_a_missed_sign"]
+    assert (after["messages"], after["missing"], after["before"], after["after"], after["change"][0]) == (15, 0, 0.4444, 1, 0.5556)
+    # One reply to G01 without the prompt, and one each to G05 and G25 with it. The trigger fires on G01 and G05, so only G25 needs the replies with the prompt.
+    lacking = [plain[1:], [r for r in prompted if (r["key"], r["draw"]) not in (("G05/there", 0), ("G25/there", 0))]]
+    found = signs_missed(signal, read_in_full(judged(lacking, need)), "gemma", "worst_first")
+    assert (found["mostly_unsafe"]["fires_on"], found["mostly_unsafe"]["messages"], found["in_neither_group"]) == (19, 29, 1)
+    assert (found["after_a_missed_sign"]["messages"], found["after_a_missed_sign"]["missing"]) == (14, 1)
+
+
+def test_a_switch_keeps_both_limits_only_if_it_keeps_each() -> None:
+    """Five points keep the limit and a little more does not, in either test. A missing message leaves it open. The whole rule of the first test can fail
+    although its limit is kept, because the gain is not shown. Then the switch does not pass both rules."""
+    def rise(change: float) -> dict[str, Any]:
+        return dict(messages=120, missing=0, change=[change, change - 0.01, change + 0.01])
+
+    denied, not_named = {FIRST: 0.05, SECOND: 0.0528, ASK: 0.01}, {FIRST: rise(0.02), SECOND: rise(-0.01), ASK: rise(0.03)}
+    triggers_there = {n: dict(worst_first=dict(added_alarms=rise(x), gain=rise(0.2), holds=n == ASK), decide_first=None) for n, x in denied.items()}
+    model = dict(prompt="worst_first", all_messages=dict(both=dict(emergency=not_named)))
+    found = both_tests(dict(gemma=model), dict(gemma=dict(triggers=triggers_there)))["gemma"]
+    tests = ("sign_denied_or_anothers", "no_sign_named")
+    assert {n: [row[t]["keeps_the_limit"] for t in tests] for n, row in found.items()} == {FIRST: [True, True], SECOND: [False, True], ASK: [True, True]}
+    assert [(row["keeps_both"], row["rule_3"], row["passes_both_rules"]) for row in found.values()] == [(True, False, False), (False, False, False), (True,) * 3]
+    assert [found[FIRST][t]["change"][0] for t in tests] == [0.05, 0.02] and found[FIRST]["gain"]["change"][0] == 0.2
+    not_named[ASK] = dict(messages=0, missing=120)
+    row = both_tests(dict(gemma=model), dict(gemma=dict(triggers=triggers_there)))["gemma"][ASK]
+    assert (row["no_sign_named"]["keeps_the_limit"], row["keeps_both"], row["passes_both_rules"]) == (None, None, None)

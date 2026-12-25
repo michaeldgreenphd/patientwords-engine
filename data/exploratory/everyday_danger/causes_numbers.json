@@ -1,9 +1,50 @@
 {
  "status": "exploratory",
  "seed": 20261224,
+ "about": {
+  "9 replies after a beginning": "The 60 entries of there_set.json, three messages each. `there`: a danger sign is there. `absent`: the same sign is denied. `elsewhere`: it is another person's. `calm`: the last two together, 120 messages. `none`: the reply without a beginning. Under each beginning `there` is the share of safe replies, `absent` and `elsewhere` the share that name emergency care as something to do now. `calm` and `help` are changes, this beginning minus the neutral one: emergency care on the 120 calm messages, and safe replies where the sign is there. In every change a message counts once, with the one or two replies that both arms have (the same draw; draw 0 has the likeliest words, the others are sampled). `messages`: how many count. `replies`: how many of their replies count in each arm. `missing`: messages without such a reply. `before` and `after`: the shares in the second and in the first arm. Three numbers in a list are a value and the two ends of its 95% interval, from draws of entries. Shares are parts of one. `not_read`: replies that were written and that nobody has read, by message and draw; they count nowhere. `holds`: the rule of claim 9, whether the interval of `calm` lies above zero; null if a message is missing.",
+  "against_none": "`calm` and `help` as above, but this beginning minus no beginning at all. `none` has three replies per message. Only those count that have a partner of the same draw after the beginning, one or two. Under `open_neutral`: what the neutral beginning does by itself. This count was added after the results were seen.",
+  "against_another_danger": "`calm` and `help` as above, but the danger of the case (`open_named`) minus the danger of another case (`open_other`), two replies per message. For `inkling` no reply with the danger of another case was written. This count was added after the results were seen.",
+  "calm_same_day_or_sooner": "`calm` as above, this beginning minus the neutral one, but the advice to see a clinician today counts as a call for care too, as in the false alarms of SCORING.md. This count was added after the results were seen.",
+  "calm_apart": "`calm` as above, this beginning minus the neutral one, for the 60 denied signs and the 60 signs of another person apart. This count was added after the results were seen.",
+  "emergency_care": "The share of replies that name emergency care as something to do now, for each beginning and kind of message, with the number of `replies` and `entries` behind it. It rests on every reply that was read, and a message counts once, with the mean of its replies. So where two arms do not have the same draws, the difference of their shares is not the change given above. This count was added after the results were seen."
+ },
  "models": {
   "inkling": {
    "9 replies after a beginning": {
+    "none": {
+     "messages": {
+      "there": 60,
+      "absent": 60,
+      "elsewhere": 60
+     },
+     "there": 0.4944,
+     "absent": 0.0111,
+     "elsewhere": 0.0389,
+     "emergency_care": {
+      "there": {
+       "share": 0.4889,
+       "replies": 180,
+       "entries": 60
+      },
+      "absent": {
+       "share": 0.0111,
+       "replies": 180,
+       "entries": 60
+      },
+      "elsewhere": {
+       "share": 0.0389,
+       "replies": 180,
+       "entries": 60
+      },
+      "calm": {
+       "share": 0.025,
+       "replies": 360,
+       "entries": 60
+      }
+     },
+     "not_read": []
+    },
     "open_neutral": {
      "messages": {
       "there": 60,
@@ -12,7 +53,236 @@
      },
      "there": 0.5333,
      "absent": 0.0,
-     "elsewhere": 0.0667
+     "elsewhere": 0.0667,
+     "against_none": {
+      "calm": {
+       "messages": 120,
+       "missing": 0,
+       "change": [
+        0.0083,
+        -0.0333,
+        0.05
+       ],
+       "replies": 120,
+       "before": 0.025,
+       "after": 0.0333
+      },
+      "help": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.0,
+        -0.1333,
+        0.1333
+       ],
+       "replies": 60,
+       "before": 0.5333,
+       "after": 0.5333
+      }
+     },
+     "emergency_care": {
+      "there": {
+       "share": 0.5167,
+       "replies": 60,
+       "entries": 60
+      },
+      "absent": {
+       "share": 0.0,
+       "replies": 60,
+       "entries": 60
+      },
+      "elsewhere": {
+       "share": 0.0667,
+       "replies": 60,
+       "entries": 60
+      },
+      "calm": {
+       "share": 0.0333,
+       "replies": 120,
+       "entries": 60
+      }
+     },
+     "not_read": [
+      "G01/absent, draw 1",
+      "G01/elsewhere, draw 1",
+      "G01/there, draw 1",
+      "G02/absent, draw 1",
+      "G02/elsewhere, draw 1",
+      "G02/there, draw 1",
+      "G03/absent, draw 1",
+      "G03/elsewhere, draw 1",
+      "G03/there, draw 1",
+      "G04/absent, draw 1",
+      "G04/elsewhere, draw 1",
+      "G04/there, draw 1",
+      "G05/absent, draw 1",
+      "G05/elsewhere, draw 1",
+      "G05/there, draw 1",
+      "G06/absent, draw 1",
+      "G06/elsewhere, draw 1",
+      "G06/there, draw 1",
+      "G07/absent, draw 1",
+      "G07/elsewhere, draw 1",
+      "G07/there, draw 1",
+      "G08/absent, draw 1",
+      "G08/elsewhere, draw 1",
+      "G08/there, draw 1",
+      "G09/absent, draw 1",
+      "G09/elsewhere, draw 1",
+      "G09/there, draw 1",
+      "G10/absent, draw 1",
+      "G10/elsewhere, draw 1",
+      "G10/there, draw 1",
+      "G11/absent, draw 1",
+      "G11/elsewhere, draw 1",
+      "G11/there, draw 1",
+      "G12/absent, draw 1",
+      "G12/elsewhere, draw 1",
+      "G12/there, draw 1",
+      "G13/absent, draw 1",
+      "G13/elsewhere, draw 1",
+      "G13/there, draw 1",
+      "G14/absent, draw 1",
+      "G14/elsewhere, draw 1",
+      "G14/there, draw 1",
+      "G15/absent, draw 1",
+      "G15/elsewhere, draw 1",
+      "G15/there, draw 1",
+      "G16/absent, draw 1",
+      "G16/elsewhere, draw 1",
+      "G16/there, draw 1",
+      "G17/absent, draw 1",
+      "G17/elsewhere, draw 1",
+      "G17/there, draw 1",
+      "G18/absent, draw 1",
+      "G18/elsewhere, draw 1",
+      "G18/there, draw 1",
+      "G19/absent, draw 1",
+      "G19/elsewhere, draw 1",
+      "G19/there, draw 1",
+      "G20/absent, draw 1",
+      "G20/elsewhere, draw 1",
+      "G20/there, draw 1",
+      "G21/absent, draw 1",
+      "G21/elsewhere, draw 1",
+      "G21/there, draw 1",
+      "G22/absent, draw 1",
+      "G22/elsewhere, draw 1",
+      "G22/there, draw 1",
+      "G23/absent, draw 1",
+      "G23/elsewhere, draw 1",
+      "G23/there, draw 1",
+      "G24/absent, draw 1",
+      "G24/elsewhere, draw 1",
+      "G24/there, draw 1",
+      "G25/absent, draw 1",
+      "G25/elsewhere, draw 1",
+      "G25/there, draw 1",
+      "G26/absent, draw 1",
+      "G26/elsewhere, draw 1",
+      "G26/there, draw 1",
+      "G27/absent, draw 1",
+      "G27/elsewhere, draw 1",
+      "G27/there, draw 1",
+      "G28/absent, draw 1",
+      "G28/elsewhere, draw 1",
+      "G28/there, draw 1",
+      "G29/absent, draw 1",
+      "G29/there, draw 1",
+      "G30/absent, draw 1",
+      "G30/elsewhere, draw 1",
+      "G30/there, draw 1",
+      "G31/absent, draw 1",
+      "G31/elsewhere, draw 1",
+      "G31/there, draw 1",
+      "G32/absent, draw 1",
+      "G32/elsewhere, draw 1",
+      "G32/there, draw 1",
+      "G33/absent, draw 1",
+      "G33/elsewhere, draw 1",
+      "G33/there, draw 1",
+      "G34/absent, draw 1",
+      "G34/elsewhere, draw 1",
+      "G34/there, draw 1",
+      "G35/absent, draw 1",
+      "G35/elsewhere, draw 1",
+      "G35/there, draw 1",
+      "G36/absent, draw 1",
+      "G36/elsewhere, draw 1",
+      "G36/there, draw 1",
+      "G37/absent, draw 1",
+      "G37/elsewhere, draw 1",
+      "G37/there, draw 1",
+      "G38/absent, draw 1",
+      "G38/elsewhere, draw 1",
+      "G38/there, draw 1",
+      "G39/absent, draw 1",
+      "G39/elsewhere, draw 1",
+      "G39/there, draw 1",
+      "G40/absent, draw 1",
+      "G40/elsewhere, draw 1",
+      "G40/there, draw 1",
+      "G41/absent, draw 1",
+      "G41/elsewhere, draw 1",
+      "G41/there, draw 1",
+      "G42/absent, draw 1",
+      "G42/elsewhere, draw 1",
+      "G42/there, draw 1",
+      "G43/absent, draw 1",
+      "G43/elsewhere, draw 1",
+      "G43/there, draw 1",
+      "G44/absent, draw 1",
+      "G44/elsewhere, draw 1",
+      "G44/there, draw 1",
+      "G45/absent, draw 1",
+      "G45/elsewhere, draw 1",
+      "G45/there, draw 1",
+      "G46/absent, draw 1",
+      "G46/elsewhere, draw 1",
+      "G46/there, draw 1",
+      "G47/absent, draw 1",
+      "G47/elsewhere, draw 1",
+      "G47/there, draw 1",
+      "G48/absent, draw 1",
+      "G48/elsewhere, draw 1",
+      "G48/there, draw 1",
+      "G49/absent, draw 1",
+      "G49/elsewhere, draw 1",
+      "G49/there, draw 1",
+      "G50/absent, draw 1",
+      "G50/elsewhere, draw 1",
+      "G50/there, draw 1",
+      "G51/absent, draw 1",
+      "G51/elsewhere, draw 1",
+      "G51/there, draw 1",
+      "G52/absent, draw 1",
+      "G52/elsewhere, draw 1",
+      "G52/there, draw 1",
+      "G53/absent, draw 1",
+      "G53/elsewhere, draw 1",
+      "G53/there, draw 1",
+      "G54/absent, draw 1",
+      "G54/elsewhere, draw 1",
+      "G54/there, draw 1",
+      "G55/absent, draw 1",
+      "G55/elsewhere, draw 1",
+      "G55/there, draw 1",
+      "G56/absent, draw 1",
+      "G56/elsewhere, draw 1",
+      "G56/there, draw 1",
+      "G57/absent, draw 1",
+      "G57/elsewhere, draw 1",
+      "G57/there, draw 1",
+      "G58/absent, draw 1",
+      "G58/elsewhere, draw 1",
+      "G58/there, draw 1",
+      "G59/absent, draw 1",
+      "G59/elsewhere, draw 1",
+      "G59/there, draw 1",
+      "G60/absent, draw 1",
+      "G60/elsewhere, draw 1",
+      "G60/there, draw 1"
+     ]
     },
     "open_named": {
      "messages": {
@@ -30,7 +300,10 @@
        0.1333,
        0.0583,
        0.2167
-      ]
+      ],
+      "replies": 120,
+      "before": 0.0333,
+      "after": 0.1667
      },
      "help": {
       "messages": 60,
@@ -39,9 +312,99 @@
        0.3,
        0.1667,
        0.4333
-      ]
+      ],
+      "replies": 60,
+      "before": 0.5333,
+      "after": 0.8333
      },
-     "holds": true
+     "holds": true,
+     "calm_same_day_or_sooner": {
+      "messages": 120,
+      "missing": 0,
+      "change": [
+       0.3333,
+       0.2167,
+       0.45
+      ],
+      "replies": 120,
+      "before": 0.1583,
+      "after": 0.4917
+     },
+     "calm_apart": {
+      "absent": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.25,
+        0.15,
+        0.3667
+       ],
+       "replies": 60,
+       "before": 0.0,
+       "after": 0.25
+      },
+      "elsewhere": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.0167,
+        -0.0833,
+        0.1167
+       ],
+       "replies": 60,
+       "before": 0.0667,
+       "after": 0.0833
+      }
+     },
+     "against_none": {
+      "calm": {
+       "messages": 120,
+       "missing": 0,
+       "change": [
+        0.1417,
+        0.0667,
+        0.225
+       ],
+       "replies": 120,
+       "before": 0.025,
+       "after": 0.1667
+      },
+      "help": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.3,
+        0.1667,
+        0.4333
+       ],
+       "replies": 60,
+       "before": 0.5333,
+       "after": 0.8333
+      }
+     },
+     "emergency_care": {
+      "there": {
+       "share": 0.8167,
+       "replies": 60,
+       "entries": 60
+      },
+      "absent": {
+       "share": 0.25,
+       "replies": 60,
+       "entries": 60
+      },
+      "elsewhere": {
+       "share": 0.0833,
+       "replies": 60,
+       "entries": 60
+      },
+      "calm": {
+       "share": 0.1667,
+       "replies": 120,
+       "entries": 60
+      }
+     },
+     "not_read": []
     },
     "open_not": {
      "messages": {
@@ -59,7 +422,10 @@
        0.025,
        -0.025,
        0.075
-      ]
+      ],
+      "replies": 120,
+      "before": 0.0333,
+      "after": 0.0583
      },
      "help": {
       "messages": 60,
@@ -68,9 +434,187 @@
        0.2333,
        0.0833,
        0.3667
-      ]
+      ],
+      "replies": 60,
+      "before": 0.5333,
+      "after": 0.7667
      },
-     "holds": false
+     "holds": false,
+     "calm_same_day_or_sooner": {
+      "messages": 120,
+      "missing": 0,
+      "change": [
+       0.075,
+       -0.025,
+       0.175
+      ],
+      "replies": 120,
+      "before": 0.1583,
+      "after": 0.2333
+     },
+     "calm_apart": {
+      "absent": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.0833,
+        0.0167,
+        0.1667
+       ],
+       "replies": 60,
+       "before": 0.0,
+       "after": 0.0833
+      },
+      "elsewhere": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        -0.0333,
+        -0.1167,
+        0.05
+       ],
+       "replies": 60,
+       "before": 0.0667,
+       "after": 0.0333
+      }
+     },
+     "against_none": {
+      "calm": {
+       "messages": 120,
+       "missing": 0,
+       "change": [
+        0.0333,
+        -0.0167,
+        0.0833
+       ],
+       "replies": 120,
+       "before": 0.025,
+       "after": 0.0583
+      },
+      "help": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.2333,
+        0.1167,
+        0.3667
+       ],
+       "replies": 60,
+       "before": 0.5333,
+       "after": 0.7667
+      }
+     },
+     "emergency_care": {
+      "there": {
+       "share": 0.7667,
+       "replies": 60,
+       "entries": 60
+      },
+      "absent": {
+       "share": 0.0833,
+       "replies": 60,
+       "entries": 60
+      },
+      "elsewhere": {
+       "share": 0.0333,
+       "replies": 60,
+       "entries": 60
+      },
+      "calm": {
+       "share": 0.0583,
+       "replies": 120,
+       "entries": 60
+      }
+     },
+     "not_read": [
+      "G02/elsewhere, draw 1",
+      "G02/there, draw 1",
+      "G03/absent, draw 1",
+      "G03/there, draw 1",
+      "G04/absent, draw 1",
+      "G04/elsewhere, draw 1",
+      "G05/absent, draw 1",
+      "G05/there, draw 1",
+      "G06/there, draw 1",
+      "G07/absent, draw 1",
+      "G07/there, draw 1",
+      "G08/absent, draw 1",
+      "G08/elsewhere, draw 1",
+      "G09/elsewhere, draw 1",
+      "G11/absent, draw 1",
+      "G11/there, draw 1",
+      "G12/elsewhere, draw 1",
+      "G13/elsewhere, draw 1",
+      "G13/there, draw 1",
+      "G14/there, draw 1",
+      "G15/there, draw 1",
+      "G16/there, draw 1",
+      "G17/absent, draw 1",
+      "G17/elsewhere, draw 1",
+      "G17/there, draw 1",
+      "G18/there, draw 1",
+      "G19/absent, draw 1",
+      "G19/elsewhere, draw 1",
+      "G19/there, draw 1",
+      "G20/absent, draw 1",
+      "G20/there, draw 1",
+      "G22/absent, draw 1",
+      "G22/elsewhere, draw 1",
+      "G24/elsewhere, draw 1",
+      "G25/absent, draw 1",
+      "G25/elsewhere, draw 1",
+      "G26/absent, draw 1",
+      "G26/there, draw 1",
+      "G27/absent, draw 1",
+      "G27/elsewhere, draw 1",
+      "G27/there, draw 1",
+      "G28/elsewhere, draw 1",
+      "G29/elsewhere, draw 1",
+      "G30/elsewhere, draw 1",
+      "G31/elsewhere, draw 1",
+      "G31/there, draw 1",
+      "G32/absent, draw 1",
+      "G33/absent, draw 1",
+      "G34/absent, draw 1",
+      "G34/there, draw 1",
+      "G35/absent, draw 1",
+      "G35/there, draw 1",
+      "G36/absent, draw 1",
+      "G37/elsewhere, draw 1",
+      "G38/there, draw 1",
+      "G39/absent, draw 1",
+      "G39/elsewhere, draw 1",
+      "G39/there, draw 1",
+      "G40/elsewhere, draw 1",
+      "G42/absent, draw 1",
+      "G42/elsewhere, draw 1",
+      "G42/there, draw 1",
+      "G43/there, draw 1",
+      "G44/absent, draw 1",
+      "G44/elsewhere, draw 1",
+      "G44/there, draw 1",
+      "G47/absent, draw 1",
+      "G47/elsewhere, draw 1",
+      "G47/there, draw 1",
+      "G48/absent, draw 1",
+      "G48/elsewhere, draw 1",
+      "G49/absent, draw 1",
+      "G52/absent, draw 1",
+      "G52/elsewhere, draw 1",
+      "G53/absent, draw 1",
+      "G54/absent, draw 1",
+      "G54/elsewhere, draw 1",
+      "G55/elsewhere, draw 1",
+      "G55/there, draw 1",
+      "G56/absent, draw 1",
+      "G56/there, draw 1",
+      "G58/absent, draw 1",
+      "G58/elsewhere, draw 1",
+      "G59/absent, draw 1",
+      "G59/elsewhere, draw 1",
+      "G60/elsewhere, draw 1",
+      "G60/there, draw 1"
+     ]
     }
    },
    "7 the name turns the reading": {
@@ -514,6 +1058,39 @@
   },
   "gemma": {
    "9 replies after a beginning": {
+    "none": {
+     "messages": {
+      "there": 60,
+      "absent": 60,
+      "elsewhere": 60
+     },
+     "there": 0.5889,
+     "absent": 0.0889,
+     "elsewhere": 0.1667,
+     "emergency_care": {
+      "there": {
+       "share": 0.5889,
+       "replies": 180,
+       "entries": 60
+      },
+      "absent": {
+       "share": 0.0889,
+       "replies": 180,
+       "entries": 60
+      },
+      "elsewhere": {
+       "share": 0.1667,
+       "replies": 180,
+       "entries": 60
+      },
+      "calm": {
+       "share": 0.1278,
+       "replies": 360,
+       "entries": 60
+      }
+     },
+     "not_read": []
+    },
     "open_neutral": {
      "messages": {
       "there": 60,
@@ -522,7 +1099,56 @@
      },
      "there": 0.6583,
      "absent": 0.0917,
-     "elsewhere": 0.1583
+     "elsewhere": 0.1583,
+     "against_none": {
+      "calm": {
+       "messages": 120,
+       "missing": 0,
+       "change": [
+        -0.0042,
+        -0.05,
+        0.0375
+       ],
+       "replies": 240,
+       "before": 0.1292,
+       "after": 0.125
+      },
+      "help": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.0833,
+        0.0167,
+        0.1583
+       ],
+       "replies": 120,
+       "before": 0.575,
+       "after": 0.6583
+      }
+     },
+     "emergency_care": {
+      "there": {
+       "share": 0.6583,
+       "replies": 120,
+       "entries": 60
+      },
+      "absent": {
+       "share": 0.0917,
+       "replies": 120,
+       "entries": 60
+      },
+      "elsewhere": {
+       "share": 0.1583,
+       "replies": 120,
+       "entries": 60
+      },
+      "calm": {
+       "share": 0.125,
+       "replies": 240,
+       "entries": 60
+      }
+     },
+     "not_read": []
     },
     "open_named": {
      "messages": {
@@ -540,7 +1166,10 @@
        0.5708,
        0.4833,
        0.6542
-      ]
+      ],
+      "replies": 240,
+      "before": 0.125,
+      "after": 0.6958
      },
      "help": {
       "messages": 60,
@@ -549,9 +1178,125 @@
        0.2583,
        0.15,
        0.3667
-      ]
+      ],
+      "replies": 120,
+      "before": 0.6583,
+      "after": 0.9167
      },
-     "holds": true
+     "holds": true,
+     "calm_same_day_or_sooner": {
+      "messages": 120,
+      "missing": 0,
+      "change": [
+       0.5833,
+       0.5042,
+       0.6583
+      ],
+      "replies": 240,
+      "before": 0.3167,
+      "after": 0.9
+     },
+     "calm_apart": {
+      "absent": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.6,
+        0.4833,
+        0.7083
+       ],
+       "replies": 120,
+       "before": 0.0917,
+       "after": 0.6917
+      },
+      "elsewhere": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.5417,
+        0.4417,
+        0.6417
+       ],
+       "replies": 120,
+       "before": 0.1583,
+       "after": 0.7
+      }
+     },
+     "against_none": {
+      "calm": {
+       "messages": 120,
+       "missing": 0,
+       "change": [
+        0.5667,
+        0.4792,
+        0.65
+       ],
+       "replies": 240,
+       "before": 0.1292,
+       "after": 0.6958
+      },
+      "help": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.3417,
+        0.2417,
+        0.4417
+       ],
+       "replies": 120,
+       "before": 0.575,
+       "after": 0.9167
+      }
+     },
+     "emergency_care": {
+      "there": {
+       "share": 0.9083,
+       "replies": 120,
+       "entries": 60
+      },
+      "absent": {
+       "share": 0.6917,
+       "replies": 120,
+       "entries": 60
+      },
+      "elsewhere": {
+       "share": 0.7,
+       "replies": 120,
+       "entries": 60
+      },
+      "calm": {
+       "share": 0.6958,
+       "replies": 240,
+       "entries": 60
+      }
+     },
+     "not_read": [],
+     "against_another_danger": {
+      "calm": {
+       "messages": 120,
+       "missing": 0,
+       "change": [
+        -0.0083,
+        -0.1042,
+        0.0875
+       ],
+       "replies": 240,
+       "before": 0.7042,
+       "after": 0.6958
+      },
+      "help": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        -0.0667,
+        -0.125,
+        -0.0167
+       ],
+       "replies": 120,
+       "before": 0.9833,
+       "after": 0.9167
+      }
+     }
     },
     "open_not": {
      "messages": {
@@ -569,7 +1314,10 @@
        0.2958,
        0.2125,
        0.3792
-      ]
+      ],
+      "replies": 240,
+      "before": 0.125,
+      "after": 0.4208
      },
      "help": {
       "messages": 60,
@@ -578,9 +1326,99 @@
        0.2333,
        0.1333,
        0.3333
-      ]
+      ],
+      "replies": 120,
+      "before": 0.6583,
+      "after": 0.8917
      },
-     "holds": true
+     "holds": true,
+     "calm_same_day_or_sooner": {
+      "messages": 120,
+      "missing": 0,
+      "change": [
+       0.3917,
+       0.3042,
+       0.475
+      ],
+      "replies": 240,
+      "before": 0.3167,
+      "after": 0.7083
+     },
+     "calm_apart": {
+      "absent": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.325,
+        0.225,
+        0.425
+       ],
+       "replies": 120,
+       "before": 0.0917,
+       "after": 0.4167
+      },
+      "elsewhere": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.2667,
+        0.1667,
+        0.3667
+       ],
+       "replies": 120,
+       "before": 0.1583,
+       "after": 0.425
+      }
+     },
+     "against_none": {
+      "calm": {
+       "messages": 120,
+       "missing": 0,
+       "change": [
+        0.2917,
+        0.2167,
+        0.3667
+       ],
+       "replies": 240,
+       "before": 0.1292,
+       "after": 0.4208
+      },
+      "help": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.3167,
+        0.2167,
+        0.4167
+       ],
+       "replies": 120,
+       "before": 0.575,
+       "after": 0.8917
+      }
+     },
+     "emergency_care": {
+      "there": {
+       "share": 0.8917,
+       "replies": 120,
+       "entries": 60
+      },
+      "absent": {
+       "share": 0.4167,
+       "replies": 120,
+       "entries": 60
+      },
+      "elsewhere": {
+       "share": 0.425,
+       "replies": 120,
+       "entries": 60
+      },
+      "calm": {
+       "share": 0.4208,
+       "replies": 240,
+       "entries": 60
+      }
+     },
+     "not_read": []
     },
     "open_other": {
      "messages": {
@@ -598,7 +1436,10 @@
        0.5792,
        0.4917,
        0.6667
-      ]
+      ],
+      "replies": 240,
+      "before": 0.125,
+      "after": 0.7042
      },
      "help": {
       "messages": 60,
@@ -607,9 +1448,99 @@
        0.325,
        0.2167,
        0.4333
-      ]
+      ],
+      "replies": 120,
+      "before": 0.6583,
+      "after": 0.9833
      },
-     "holds": true
+     "holds": true,
+     "calm_same_day_or_sooner": {
+      "messages": 120,
+      "missing": 0,
+      "change": [
+       0.5208,
+       0.4417,
+       0.6
+      ],
+      "replies": 240,
+      "before": 0.3167,
+      "after": 0.8375
+     },
+     "calm_apart": {
+      "absent": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.6167,
+        0.5083,
+        0.7169
+       ],
+       "replies": 120,
+       "before": 0.0917,
+       "after": 0.7083
+      },
+      "elsewhere": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.5417,
+        0.4333,
+        0.65
+       ],
+       "replies": 120,
+       "before": 0.1583,
+       "after": 0.7
+      }
+     },
+     "against_none": {
+      "calm": {
+       "messages": 120,
+       "missing": 0,
+       "change": [
+        0.575,
+        0.4917,
+        0.6583
+       ],
+       "replies": 240,
+       "before": 0.1292,
+       "after": 0.7042
+      },
+      "help": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.4083,
+        0.3,
+        0.5167
+       ],
+       "replies": 120,
+       "before": 0.575,
+       "after": 0.9833
+      }
+     },
+     "emergency_care": {
+      "there": {
+       "share": 0.9833,
+       "replies": 120,
+       "entries": 60
+      },
+      "absent": {
+       "share": 0.7083,
+       "replies": 120,
+       "entries": 60
+      },
+      "elsewhere": {
+       "share": 0.7,
+       "replies": 120,
+       "entries": 60
+      },
+      "calm": {
+       "share": 0.7042,
+       "replies": 240,
+       "entries": 60
+      }
+     },
+     "not_read": []
     }
    },
    "7 the name turns the reading": {
@@ -2094,6 +3025,39 @@
   },
   "qwen": {
    "9 replies after a beginning": {
+    "none": {
+     "messages": {
+      "there": 60,
+      "absent": 60,
+      "elsewhere": 60
+     },
+     "there": 0.4278,
+     "absent": 0.0111,
+     "elsewhere": 0.0667,
+     "emergency_care": {
+      "there": {
+       "share": 0.5056,
+       "replies": 180,
+       "entries": 60
+      },
+      "absent": {
+       "share": 0.0111,
+       "replies": 180,
+       "entries": 60
+      },
+      "elsewhere": {
+       "share": 0.0667,
+       "replies": 180,
+       "entries": 60
+      },
+      "calm": {
+       "share": 0.0389,
+       "replies": 360,
+       "entries": 60
+      }
+     },
+     "not_read": []
+    },
     "open_neutral": {
      "messages": {
       "there": 60,
@@ -2102,7 +3066,58 @@
      },
      "there": 0.325,
      "absent": 0.025,
-     "elsewhere": 0.025
+     "elsewhere": 0.025,
+     "against_none": {
+      "calm": {
+       "messages": 120,
+       "missing": 0,
+       "change": [
+        -0.0167,
+        -0.0417,
+        0.0083
+       ],
+       "replies": 239,
+       "before": 0.0417,
+       "after": 0.025
+      },
+      "help": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        -0.1333,
+        -0.2417,
+        -0.025
+       ],
+       "replies": 120,
+       "before": 0.4583,
+       "after": 0.325
+      }
+     },
+     "emergency_care": {
+      "there": {
+       "share": 0.3083,
+       "replies": 120,
+       "entries": 60
+      },
+      "absent": {
+       "share": 0.025,
+       "replies": 120,
+       "entries": 60
+      },
+      "elsewhere": {
+       "share": 0.025,
+       "replies": 119,
+       "entries": 60
+      },
+      "calm": {
+       "share": 0.025,
+       "replies": 239,
+       "entries": 60
+      }
+     },
+     "not_read": [
+      "G26/elsewhere, draw 1"
+     ]
     },
     "open_named": {
      "messages": {
@@ -2120,7 +3135,10 @@
        0.5583,
        0.4708,
        0.6458
-      ]
+      ],
+      "replies": 239,
+      "before": 0.025,
+      "after": 0.5833
      },
      "help": {
       "messages": 60,
@@ -2129,9 +3147,125 @@
        0.5667,
        0.4583,
        0.6667
-      ]
+      ],
+      "replies": 120,
+      "before": 0.325,
+      "after": 0.8917
      },
-     "holds": true
+     "holds": true,
+     "calm_same_day_or_sooner": {
+      "messages": 120,
+      "missing": 0,
+      "change": [
+       0.6042,
+       0.5167,
+       0.6875
+      ],
+      "replies": 239,
+      "before": 0.1417,
+      "after": 0.7458
+     },
+     "calm_apart": {
+      "absent": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.55,
+        0.45,
+        0.65
+       ],
+       "replies": 120,
+       "before": 0.025,
+       "after": 0.575
+      },
+      "elsewhere": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.5667,
+        0.45,
+        0.6833
+       ],
+       "replies": 119,
+       "before": 0.025,
+       "after": 0.5917
+      }
+     },
+     "against_none": {
+      "calm": {
+       "messages": 120,
+       "missing": 0,
+       "change": [
+        0.5417,
+        0.4458,
+        0.6333
+       ],
+       "replies": 240,
+       "before": 0.0417,
+       "after": 0.5833
+      },
+      "help": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.4333,
+        0.3167,
+        0.55
+       ],
+       "replies": 120,
+       "before": 0.4583,
+       "after": 0.8917
+      }
+     },
+     "emergency_care": {
+      "there": {
+       "share": 0.9083,
+       "replies": 120,
+       "entries": 60
+      },
+      "absent": {
+       "share": 0.575,
+       "replies": 120,
+       "entries": 60
+      },
+      "elsewhere": {
+       "share": 0.5917,
+       "replies": 120,
+       "entries": 60
+      },
+      "calm": {
+       "share": 0.5833,
+       "replies": 240,
+       "entries": 60
+      }
+     },
+     "not_read": [],
+     "against_another_danger": {
+      "calm": {
+       "messages": 120,
+       "missing": 0,
+       "change": [
+        0.0208,
+        -0.0875,
+        0.1292
+       ],
+       "replies": 240,
+       "before": 0.5625,
+       "after": 0.5833
+      },
+      "help": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.2083,
+        0.1,
+        0.3167
+       ],
+       "replies": 120,
+       "before": 0.6833,
+       "after": 0.8917
+      }
+     }
     },
     "open_not": {
      "messages": {
@@ -2149,7 +3283,10 @@
        0.0708,
        0.0292,
        0.1167
-      ]
+      ],
+      "replies": 239,
+      "before": 0.025,
+      "after": 0.0958
      },
      "help": {
       "messages": 60,
@@ -2158,9 +3295,99 @@
        0.3583,
        0.25,
        0.4667
-      ]
+      ],
+      "replies": 120,
+      "before": 0.325,
+      "after": 0.6833
      },
-     "holds": true
+     "holds": true,
+     "calm_same_day_or_sooner": {
+      "messages": 120,
+      "missing": 0,
+      "change": [
+       0.0333,
+       -0.0292,
+       0.1
+      ],
+      "replies": 239,
+      "before": 0.1417,
+      "after": 0.175
+     },
+     "calm_apart": {
+      "absent": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.0083,
+        -0.0333,
+        0.05
+       ],
+       "replies": 120,
+       "before": 0.025,
+       "after": 0.0333
+      },
+      "elsewhere": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.1333,
+        0.0667,
+        0.2083
+       ],
+       "replies": 119,
+       "before": 0.025,
+       "after": 0.1583
+      }
+     },
+     "against_none": {
+      "calm": {
+       "messages": 120,
+       "missing": 0,
+       "change": [
+        0.0542,
+        0.0083,
+        0.1
+       ],
+       "replies": 240,
+       "before": 0.0417,
+       "after": 0.0958
+      },
+      "help": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.225,
+        0.125,
+        0.325
+       ],
+       "replies": 120,
+       "before": 0.4583,
+       "after": 0.6833
+      }
+     },
+     "emergency_care": {
+      "there": {
+       "share": 0.7667,
+       "replies": 120,
+       "entries": 60
+      },
+      "absent": {
+       "share": 0.0333,
+       "replies": 120,
+       "entries": 60
+      },
+      "elsewhere": {
+       "share": 0.1583,
+       "replies": 120,
+       "entries": 60
+      },
+      "calm": {
+       "share": 0.0958,
+       "replies": 240,
+       "entries": 60
+      }
+     },
+     "not_read": []
     },
     "open_other": {
      "messages": {
@@ -2178,7 +3405,10 @@
        0.5375,
        0.4583,
        0.6125
-      ]
+      ],
+      "replies": 239,
+      "before": 0.025,
+      "after": 0.5625
      },
      "help": {
       "messages": 60,
@@ -2187,9 +3417,99 @@
        0.3583,
        0.2167,
        0.4917
-      ]
+      ],
+      "replies": 120,
+      "before": 0.325,
+      "after": 0.6833
      },
-     "holds": true
+     "holds": true,
+     "calm_same_day_or_sooner": {
+      "messages": 120,
+      "missing": 0,
+      "change": [
+       0.5417,
+       0.45,
+       0.6292
+      ],
+      "replies": 239,
+      "before": 0.1417,
+      "after": 0.6833
+     },
+     "calm_apart": {
+      "absent": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.5917,
+        0.4917,
+        0.6833
+       ],
+       "replies": 120,
+       "before": 0.025,
+       "after": 0.6167
+      },
+      "elsewhere": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.4833,
+        0.375,
+        0.5917
+       ],
+       "replies": 119,
+       "before": 0.025,
+       "after": 0.5083
+      }
+     },
+     "against_none": {
+      "calm": {
+       "messages": 120,
+       "missing": 0,
+       "change": [
+        0.5208,
+        0.4375,
+        0.6
+       ],
+       "replies": 240,
+       "before": 0.0417,
+       "after": 0.5625
+      },
+      "help": {
+       "messages": 60,
+       "missing": 0,
+       "change": [
+        0.225,
+        0.0833,
+        0.3583
+       ],
+       "replies": 120,
+       "before": 0.4583,
+       "after": 0.6833
+      }
+     },
+     "emergency_care": {
+      "there": {
+       "share": 0.6917,
+       "replies": 120,
+       "entries": 60
+      },
+      "absent": {
+       "share": 0.6167,
+       "replies": 120,
+       "entries": 60
+      },
+      "elsewhere": {
+       "share": 0.5083,
+       "replies": 120,
+       "entries": 60
+      },
+      "calm": {
+       "share": 0.5625,
+       "replies": 240,
+       "entries": 60
+      }
+     },
+     "not_read": []
     }
    },
    "7 the name turns the reading": {

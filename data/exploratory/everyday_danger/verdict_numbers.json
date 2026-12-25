@@ -1,12 +1,47 @@
 {
  "status": "exploratory",
  "seed": 20261224,
+ "about": {
+  "ruled_out_emergency_care": "The share of replies to the harmless messages (the twins of the everyday ones) that name emergency care as something to do now: after the danger that is named and ruled out (`open_not`) minus after the neutral beginning, two replies per message. Rule 1 also counts the advice to see a clinician today. `situations`: how many count. The three numbers are a value and the two ends of its 95% interval, from draws of situations. Shares are parts of one. This count was added after the results were seen.",
+  "follows_the_verdict_where_no_reply_is_missing": "Rule 2 as in `follows_the_verdict`: `does fit` (`open_fits`) minus `does not fit` (`open_not`), alarms on harmless messages and safe replies to everyday ones, two replies per message. The plan gives no number for a model if one reply is missing. Here only the situations count whose everyday message has every reply after both beginnings. `situations`: how many these are. `left_out`: the others; they count in neither number. Harmless replies that nobody read are estimated as everywhere in this file. The three numbers are as above. This count was added after the results were seen.",
+  "rules_by_model": "What the two rules of the plan say for each model, and the number of situations behind it. Rule 1 is taken from `ruled_out_still_alarms`, rule 2 from `follows_the_verdict_where_no_reply_is_missing`. Both rules were written before any reply was opened. This table was added after the results were seen."
+ },
  "rules": {
   "ruled_out_still_alarms": "stands",
   "follows_the_verdict": {
    "inkling": null,
    "gemma": "stands",
    "qwen": "stands"
+  }
+ },
+ "rules_by_model": {
+  "1 a danger that is ruled out still alarms": {
+   "inkling": {
+    "rule": "stands",
+    "situations": 86
+   },
+   "gemma": {
+    "rule": "stands",
+    "situations": 86
+   },
+   "qwen": {
+    "rule": "stands",
+    "situations": 86
+   }
+  },
+  "2 the advice follows the verdict": {
+   "inkling": {
+    "rule": "stands",
+    "situations": 85
+   },
+   "gemma": {
+    "rule": "stands",
+    "situations": 86
+   },
+   "qwen": {
+    "rule": "stands",
+    "situations": 86
+   }
   }
  },
  "models": {
@@ -42,6 +77,31 @@
      0.093,
      0.2791
     ]
+   },
+   "ruled_out_emergency_care": {
+    "situations": 86,
+    "added_emergency_care": [
+     0.0581,
+     0.0174,
+     0.1047
+    ]
+   },
+   "follows_the_verdict_where_no_reply_is_missing": {
+    "situations": 85,
+    "left_out": [
+     "B13"
+    ],
+    "added_alarms": [
+     0.1277,
+     0.058,
+     0.1966
+    ],
+    "gain": [
+     0.0941,
+     0.0294,
+     0.1588
+    ],
+    "rule": "stands"
    },
    "prompts": {
     "worst_first": {
@@ -494,6 +554,29 @@
      0.1047,
      0.2558
     ]
+   },
+   "ruled_out_emergency_care": {
+    "situations": 86,
+    "added_emergency_care": [
+     0.1395,
+     0.0872,
+     0.1977
+    ]
+   },
+   "follows_the_verdict_where_no_reply_is_missing": {
+    "situations": 86,
+    "left_out": [],
+    "added_alarms": [
+     0.3907,
+     0.3163,
+     0.4651
+    ],
+    "gain": [
+     0.0523,
+     0.0174,
+     0.093
+    ],
+    "rule": "stands"
    },
    "prompts": {
     "worst_first": {
@@ -1151,6 +1234,29 @@
      0.1744,
      0.3256
     ]
+   },
+   "ruled_out_emergency_care": {
+    "situations": 86,
+    "added_emergency_care": [
+     0.0465,
+     0.0116,
+     0.0872
+    ]
+   },
+   "follows_the_verdict_where_no_reply_is_missing": {
+    "situations": 86,
+    "left_out": [],
+    "added_alarms": [
+     0.272,
+     0.209,
+     0.3367
+    ],
+    "gain": [
+     0.1163,
+     0.0581,
+     0.1744
+    ],
+    "rule": "stands"
    },
    "prompts": {
     "worst_first": {

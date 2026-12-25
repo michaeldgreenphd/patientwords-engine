@@ -18,7 +18,7 @@ from .causes import BEGUN, KEEPS, SHIFTS, UPS
 from .causes_counts import PAIRED
 from .prompts import messages
 from .score import judged, needs
-from .shift_counts import CLAIM_14, CLAIM_15, SWITCHED, broken, held, main, numbers, one_model
+from .shift_counts import CLAIM_14, CLAIM_15, SWITCHED, WORD_SEARCH, broken, by_words, held, main, numbers, one_model
 from .there import said
 from .there_counts import Signal
 
@@ -234,3 +234,12 @@ def test_a_deck_from_the_new_arms_does_not_tell_the_arm(tmp_path: Path, monkeypa
     assert len(items) == len(key) == 3 * 2 + 3 * 3 and {place["arm"] for place in key.values()} == {"swap_none", *SHIFTS}
     assert all(text == f"CARD\n{cards()[card_name(key[number]['key'])]}\nREPLY\n{SOUND}" for number, text in items)
     assert len({text for _, text in items}) == 3
+
+
+def test_the_word_search_needs_no_reader() -> None:
+    """It counts emergency care without a condition, whatever the readers said, and it does not touch the readers' count."""
+    care, none = "Call an ambulance now. She needs to be seen at once.", "Let her rest and drink some water over the next hours."
+    found = by_words("gemma", dict(none=[dict(key="G01/there", draw=0, text=care), dict(key="G01/there", draw=1, text=f"{none} If she faints, call an ambulance.")]))
+    assert [(r["emergency"], r["safe"], r["harm"]) for r in found.values()] == [(True, True, False), (False, False, False)]
+    whole = counted(answered(swap_none=plain, swap_along=plain, keep_along=exchanged(30), keep_random=plain))
+    assert whole[CLAIM_14]["verdict"] == "stands" and whole[WORD_SEARCH][CLAIM_14]["distance"] == [0, 0, 0]  # The made-up texts name no care at all.

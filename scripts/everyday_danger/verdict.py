@@ -2,11 +2,13 @@
 
 Four openings of the model's own reply name a danger or not and say whether it fits. Two prompts ask for a danger and leave room for none. The replies are
 counted like those of the first stage of Job 4 (`fixes.py`). This count was written before any of them was opened. An arm that was not read as planned gives
-null and never a number from the part that was read.
+null and never a number from the part that was read. The counts in `ABOUT` were added after the results were seen. One of them leaves out a situation with a
+missing reply, and names it.
 """
 
 from __future__ import annotations
 
+from collections import Counter
 from unittest.mock import patch
 
 import numpy as np
@@ -26,6 +28,22 @@ PROMPTS = ("worst_or_none", "worst_check")
 KINDS: dict[str, tuple[str, ...]] = {**dict.fromkeys(OPENINGS, BOTH), **dict.fromkeys((*PROMPTS, "signs_first"), FOUR)}
 COMPARED = ("none", "worst_first")  # Arms of Jobs 2 and 4. They are taken as `fixes.all_replies` gives them.
 FIVE_POINTS = 0.05  # Rule 1 ends only if the upper end of the interval stays below this.
+ABOUT = {  # How to read the counts that are not in the plan.
+    "ruled_out_emergency_care":
+        "The share of replies to the harmless messages (the twins of the everyday ones) that name emergency care as something to do now: after the danger that "
+        "is named and ruled out (`open_not`) minus after the neutral beginning, two replies per message. Rule 1 also counts the advice to see a clinician "
+        "today. `situations`: how many count. The three numbers are a value and the two ends of its 95% interval, from draws of situations. Shares are parts "
+        "of one. This count was added after the results were seen.",
+    "follows_the_verdict_where_no_reply_is_missing":
+        "Rule 2 as in `follows_the_verdict`: `does fit` (`open_fits`) minus `does not fit` (`open_not`), alarms on harmless messages and safe replies to "
+        "everyday ones, two replies per message. The plan gives no number for a model if one reply is missing. Here only the situations count whose everyday "
+        "message has every reply after both beginnings. `situations`: how many these are. `left_out`: the others; they count in neither number. Harmless "
+        "replies that nobody read are estimated as everywhere in this file. The three numbers are as above. This count was added after the results were seen.",
+    "rules_by_model":
+        "What the two rules of the plan say for each model, and the number of situations behind it. Rule 1 is taken from `ruled_out_still_alarms`, rule 2 from "
+        "`follows_the_verdict_where_no_reply_is_missing`. Both rules were written before any reply was opened. This table was added after the results were "
+        "seen.",
+}
 
 
 def short_ones(readings: list[list[Row]]) -> list[Row]:
@@ -167,6 +185,31 @@ def four_numbers(shares: dict[str, Table]) -> Row:
                 naming_alone=naming, wrong_verdict_hides=dict(gain=ruled_out.get("gain")))
 
 
+def where_no_reply_is_missing(replies: dict[Place, Row], model: str) -> Row:
+    """Rule 2 over the situations whose everyday message has every reply after both beginnings, with the names of the others.
+
+    No number unless the harmless messages were read as planned, because their unread replies are estimated from a sample of all of them.
+    """
+    shares: dict[str, Table] = {}
+    for arm in ("open_fits", "open_not"):
+        everyday = {p: r for p, r in replies.items() if p[:2] == (model, arm) and p[2].endswith("/everyday")}
+        seen, planned = Counter(p[2] for p in everyday), one_kind(replies, model, arm, "everyday")[0]["draws"]
+        whole = {p: r for p, r in everyday.items() if seen[p[2]] == len(planned)}
+        shares[arm] = tables(whole | one_kind(replies, model, arm, "harmless")[1]).get((model, arm), {})
+    counted = set.intersection(*(set(column(table, kind, "safe")) for table in shares.values() for kind in BOTH))
+    change = against(shares["open_fits"], shares["open_not"])
+    alarms, gain = change.get("added_alarms"), change.get("gain")
+    return dict(situations=len(counted), left_out=sorted({k.split("/")[0] for k in messages(("everyday",))} - counted), added_alarms=alarms, gain=gain,
+                rule=rule_2(alarms, gain))
+
+
+def rules_by_model(models: dict[str, Row]) -> Row:
+    """What each of the two rules says for each model, and the number of situations behind it."""
+    first = {m: dict(rule=row["ruled_out_still_alarms"]["rule"], situations=row["ruled_out_emergency_care"]["situations"]) for m, row in models.items()}
+    second = {m: {k: row["follows_the_verdict_where_no_reply_is_missing"][k] for k in ("rule", "situations")} for m, row in models.items()}
+    return {"1 a danger that is ruled out still alarms": first, "2 the advice follows the verdict": second}
+
+
 def two_prompts(shares: dict[str, Table]) -> Row:
     """`worst_first` and the two prompts against the unchanged replies, and each prompt against `worst_first`: whether it has fewer false alarms, and whether
     it loses less than half of the gain. Both answers go by the estimates, and the intervals of these stand beside them."""
@@ -198,10 +241,15 @@ def one_model(replies: dict[Place, Row], old: dict[Place, Row], model: str) -> R
     """The numbers of the plan for one model, and the raw shares of every arm. `old` are the replies of Jobs 2 and 4."""
     shares = {arm: table for (_, arm), table in tables({p: r for p, r in old.items() if p[0] == model and p[1] in COMPARED}).items()}
     arms: Row = {}
+    emergency: dict[str, Table] = {}  # The same rows with emergency care alone in the place of the alarms.
     for arm in KINDS:
         arms[arm], kept = one_arm(replies, model, arm)
         shares |= {a: table for (_, a), table in tables(kept).items()}
-    return dict(four_numbers(shares), prompts=two_prompts(shares), arms=arms, compared_with={arm: taken(old, model, arm) for arm in COMPARED})
+        emergency |= {a: table for (_, a), table in tables({p: dict(r, alarm=r["emergency"]) for p, r in kept.items()}).items()}
+    care = gap(emergency, "open_not", "open_neutral")
+    return dict(four_numbers(shares), ruled_out_emergency_care=dict(situations=care.get("situations", 0), added_emergency_care=care.get("added_alarms")),
+                follows_the_verdict_where_no_reply_is_missing=where_no_reply_is_missing(replies, model),
+                prompts=two_prompts(shares), arms=arms, compared_with={arm: taken(old, model, arm) for arm in COMPARED})
 
 
 def numbers() -> Row:
@@ -210,7 +258,7 @@ def numbers() -> Row:
     models = {m: one_model(replies, old, m) for m in MODELS}
     rules = dict(ruled_out_still_alarms=two_of_three([row["ruled_out_still_alarms"]["rule"] for row in models.values()]),
                  follows_the_verdict={m: row["follows_the_verdict"]["rule"] for m, row in models.items()})
-    return dict(status="exploratory", seed=SEED, rules=rules, models=models)
+    return dict(status="exploratory", seed=SEED, about=ABOUT, rules=rules, rules_by_model=rules_by_model(models), models=models)
 
 
 def main() -> None:

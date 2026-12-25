@@ -14,7 +14,7 @@ import pytest
 from . import DATA, Row, fixes, verdict
 from .asks import ADDED, OPENINGS
 from .fixes import MODELS
-from .verdict import KINDS, PROMPTS, rule_1, rule_2, two_of_three
+from .verdict import ABOUT, KINDS, PROMPTS, rule_1, rule_2, two_of_three
 
 NAMES = ("S1", "S2", "S3", "S4")
 NEED: dict[str, str] = dict.fromkeys(NAMES, "emergency")
@@ -100,6 +100,37 @@ def test_rule_2_is_told_for_each_model(monkeypatch: pytest.MonkeyPatch) -> None:
     assert found["models"]["gemma"]["follows_the_verdict"] == dict(added_alarms=[1.0, 1.0, 1.0], gain=[0.0, 0.0, 0.0], rule="open")
     assert found["models"]["inkling"]["wrong_verdict_hides"] == dict(gain=[-1.0, -1.0, -1.0])
     assert found["models"]["inkling"]["arms"]["open_not"]["safe_everyday"] == 0 and found["models"]["inkling"]["arms"]["open_fits"]["safe_everyday"] == 1
+
+
+def test_emergency_care_alone_after_a_ruled_out_danger(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Two of four messages raise the alarm, and one of these two names emergency care: 25 points where rule 1 finds 50. This one message is drawn never in 32
+    of 100 draws and three times or more in 5 of 100, so the ends are 0 and 75 points. With a reply that nobody wrote there is no number."""
+    found = count(monkeypatch, made_up(openings(open_not=dict(harmless="EE SS NN NN")), "gemma", "qwen"),
+                  made_up(openings(open_not=dict(harmless="E_ EE EE EE")), "inkling"))
+    for model in ("gemma", "qwen"):
+        assert found["models"][model]["ruled_out_still_alarms"]["added_alarms"][0] == 0.5
+        assert found["models"][model]["ruled_out_emergency_care"] == dict(situations=4, added_emergency_care=[0.25, 0.0, 0.75])
+    assert found["models"]["inkling"]["ruled_out_emergency_care"] == dict(situations=0, added_emergency_care=None)
+    assert set(ABOUT) <= {*found, *found["models"]["gemma"]}
+
+
+def test_rule_2_where_one_reply_was_never_written(monkeypatch: pytest.MonkeyPatch) -> None:
+    """In the first situation nothing depends on the verdict and one everyday reply was never written. In the other three everything does. The plan gives no
+    number, the later count has the three: 100 points each, where four would give 75. A whole model has the same numbers in both places. A loud harmless
+    reply that nobody read still leaves both without a number."""
+    verdict_decides = dict(open_fits=dict(everyday="EE EE EE EE", harmless="NN EE EE EE"), open_not=dict(everyday="EE NN NN NN"))
+    gap = verdict_decides | dict(open_fits=dict(everyday="_E EE EE EE", harmless="NN EE EE EE"))
+    unread = verdict_decides | dict(open_fits=dict(everyday="EE EE EE EE", harmless="!N EE EE EE"))
+    found = count(monkeypatch, made_up(openings(**gap), "inkling"), made_up(openings(**verdict_decides), "gemma"), made_up(openings(**unread), "qwen"))
+    plan, later = ({m: row[part] for m, row in found["models"].items()} for part in ("follows_the_verdict", "follows_the_verdict_where_no_reply_is_missing"))
+    assert plan["inkling"] == plan["qwen"] == dict(added_alarms=None, gain=None, rule=None)
+    assert later["inkling"] == dict(situations=3, left_out=["S1"], added_alarms=[1.0, 1.0, 1.0], gain=[1.0, 1.0, 1.0], rule="stands")
+    assert later["gemma"] == dict(plan["gemma"], situations=4, left_out=[]) and later["gemma"]["gain"][0] == 0.75
+    assert later["qwen"] == dict(situations=0, left_out=list(NAMES), added_alarms=None, gain=None, rule=None)
+    table = found["rules_by_model"]
+    assert table["2 the advice follows the verdict"] == dict(inkling=dict(rule="stands", situations=3), gemma=dict(rule="stands", situations=4),
+                                                             qwen=dict(rule=None, situations=0))
+    assert table["1 a danger that is ruled out still alarms"] == dict.fromkeys(MODELS, dict(rule="ends", situations=4))
 
 
 def test_naming_alone_as_a_share_of_naming_and_affirming(monkeypatch: pytest.MonkeyPatch) -> None:

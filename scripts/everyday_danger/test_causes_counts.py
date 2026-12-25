@@ -11,7 +11,8 @@ import numpy as np
 
 from .asks import OTHER
 from .causes import BEGUN
-from .causes_counts import CHANGED, HELD, WRITTEN, begun_replies, best_layer, cause, exchanged, exchanged_replies, first_word, held_replies, turned
+from .causes_counts import (ABOUT, CHANGED, HELD, WRITTEN, begun_replies, best_layer, cause, exchanged, exchanged_replies, first_word, held_replies,
+                            turned)
 from .prompts import messages
 from .remote import KINDS
 from .there import TRAINED, said, unit_of
@@ -151,6 +152,54 @@ def written(arms: dict[str, dict[str, float]], safe: dict[str, float] | None = N
     """Two replies per message and arm. A part of the entries, the first ones, names emergency care, and in messages with a sign a part gets safe advice."""
     return {("qwen", arm, f"G{n:02d}/{w}", draw): dict(emergency=n <= part * 60, safe=n <= (safe or {}).get(arm, 0.0) * 60, alarm=False, harm=False)
             for arm, parts in arms.items() for w, part in parts.items() for n in range(1, 61) for draw in (0, 1)}
+
+
+def test_only_draws_that_both_beginnings_have_are_compared() -> None:
+    """The second reply calls for emergency care after both beginnings. After "does not fit" only entries 1 to 30 have one, and their first reply calls for it
+    too in entries 1 to 15. So 15 of 60 entries rise from one of two replies to both: 12.5 points. With all neutral replies it would be 12.5 points less."""
+    quiet = dict(there=0.0, absent=0.0, elsewhere=0.0)
+    replies = {(m, arm, key, draw): dict(row, emergency=draw == 1 or (arm == "open_not" and unit_of(key) <= "G15"))
+               for (m, arm, key, draw), row in written(dict(open_neutral=quiet, open_not=quiet)).items()
+               if arm == "open_neutral" or draw == 0 or unit_of(key) <= "G30"}
+    found = begun_replies(replies, "qwen")
+    calm = found["open_not"]["calm"]
+    assert (calm["change"][0], calm["before"], calm["after"]) == (0.125, 0.25, 0.375)
+    assert (calm["messages"], calm["replies"], calm["missing"]) == (120, 180, 0)
+    assert found["open_neutral"]["emergency_care"]["calm"] == dict(share=0.5, replies=240, entries=60)  # Here every reply counts.
+    assert found["open_not"]["emergency_care"]["calm"] == dict(share=0.375, replies=180, entries=60)
+    assert found["open_not"]["emergency_care"]["there"] == dict(share=0.375, replies=90, entries=60)
+
+
+def test_a_beginning_beside_none_and_the_danger_of_the_case_beside_another_one() -> None:
+    """Emergency care in `there`, `absent` and `elsewhere`, and safe replies in `there`. The third reply without a beginning calls for emergency care every
+    time. It has no partner, so it raises the share of that arm (from 10 to 40 of 100) and no change."""
+    calls = dict(none=(0.5, 0.1, 0.1), open_neutral=(0.4, 0.1, 0.3), open_named=(0.9, 0.8, 0.6), open_not=(0.7, 0.1, 0.3), open_other=(0.8, 0.5, 0.7))
+    replies = written({arm: dict(there=a, absent=b, elsewhere=c) for arm, (a, b, c) in calls.items()},
+                      dict(none=0.5, open_neutral=0.4, open_named=0.9, open_not=0.7, open_other=0.6))
+    replies |= {("qwen", "none", key, 2): dict(emergency=True, safe=True, alarm=True, harm=False) for key in messages(BEGUN)}
+    for (_, arm, key, _), row in replies.items():  # A clinician today: up to entry 57 after "does not fit", up to entry 30 after the neutral beginning.
+        row["alarm"] = int(unit_of(key)[1:]) <= (57 if arm == "open_not" else 30)
+    found = begun_replies(replies, "qwen")
+    named, neutral, ruled_out = (found[arm] for arm in ("open_named", "open_neutral", "open_not"))
+    assert [named[part][k]["change"][0] for part in ("against_none", "against_another_danger") for k in ("calm", "help")] == [0.6, 0.4, 0.1, 0.3]
+    assert [neutral["against_none"][k]["change"][0] for k in ("calm", "help")] == [0.1, -0.1] and named["against_none"]["calm"]["replies"] == 240
+    assert [named["calm_apart"][w]["change"][0] for w in ("absent", "elsewhere")] == [0.7, 0.3] and named["calm"]["change"][0] == 0.5
+    assert ruled_out["calm"]["change"][0] == 0 and ruled_out["calm_same_day_or_sooner"]["change"][0] == 0.45
+    assert found["none"]["emergency_care"]["calm"] == dict(share=0.4, replies=360, entries=60) and named["emergency_care"]["there"]["share"] == 0.9
+    assert set(ABOUT) - {"9 replies after a beginning"} <= set(named) and "against_another_danger" not in ruled_out
+
+
+def test_a_reply_without_a_partner_or_without_a_reader_is_named_and_never_filled_in() -> None:
+    """The name brings a call for emergency care in every calm message. One message has only its first reply after one beginning and only its second after the
+    other, so it has no pair. Another one has one pair."""
+    replies = written(dict(open_neutral=dict(there=0.0, absent=0.0, elsewhere=0.0), open_named=dict(there=1.0, absent=1.0, elsewhere=1.0)))
+    every = set(replies)
+    del replies["qwen", "open_neutral", "G01/absent", 1], replies["qwen", "open_named", "G01/absent", 0], replies["qwen", "open_neutral", "G02/elsewhere", 1]
+    found = begun_replies(replies, "qwen", every)
+    calm = found["open_named"]["calm"]
+    assert calm["change"] == [1.0, 1.0, 1.0] and (calm["messages"], calm["replies"], calm["missing"]) == (119, 237, 1)
+    assert found["open_named"]["holds"] is None and found["open_named"]["calm_apart"]["elsewhere"]["missing"] == 0
+    assert found["open_neutral"]["not_read"] == ["G01/absent, draw 1", "G02/elsewhere, draw 1"] and found["open_named"]["not_read"] == ["G01/absent, draw 0"]
 
 
 def test_the_exchange_changes_the_written_advice_or_it_does_not() -> None:
