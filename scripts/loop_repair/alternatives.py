@@ -10,7 +10,7 @@ from .bank import SIDES, unpack
 from .baselines import FREQUENCY, OLD, words
 from .hosted import SOURCE
 from .replies import panel
-from .report_lens import FORMS, phase_summary, vocabulary
+from .report_lens import FORMS, agreement_window, phase_summary, vocabulary
 from .report_tables import identify
 from .screen import frequency, leading, membership, readings
 from .trajectory import course, fitted, text_sets
@@ -99,12 +99,15 @@ def lexical_loss(a: str, b: str, allowed: set[str]) -> bool:
 def models(screen: Row) -> tuple[Row, list[Row]]:
     source = unpack(OLD)
     inventory = unpack()
+    examples = {r["id"]: r for r in read(DATA/"base/examples.json")["examples"]}
     rows = []
     for k in sorted(source["data"]["base"]):
         p = inventory["pairs"][k]
         allowed = set(inventory["lexicons"][p["lexicon"]]["care"])
         item = screen[k]
-        row = dict(pair=k, id=source["data"]["base"][k]["id"], allowed=sorted(allowed),
+        ident = source["data"]["base"][k]["id"]
+        record = examples[ident]
+        row = dict(pair=k, id=ident, allowed=sorted(allowed), example_kind=record.get("shown_as", record["kind"]),
                    inkling_word_loss=item["lost"])
         for name in ("base", "chat", "inkling"):
             parts = []
@@ -122,8 +125,11 @@ def models(screen: Row) -> tuple[Row, list[Row]]:
             row[name + "_loss"] = lexical_loss(*parts, allowed)
         rows.append(row)
     losses = {m: sum(r[m + "_loss"] for r in rows) for m in ("base", "chat", "inkling")}
+    flips = [r for r in rows if r["example_kind"] == "flip"]
+    six = {m: sum(r[m + "_loss"] for r in flips) for m in losses}
     cross = Counter((r["base_loss"], r["chat_loss"]) for r in rows)
     return dict(archive=source["sha"], gemma=source["models"], n=len(rows), lost_first_piece=losses,
+                original_wording_losses=dict(n=len(flips), lost_first_piece=six, ids=[r["id"] for r in flips]),
                 base_only=cross[True, False], chat_only=cross[False, True], both=cross[True, True],
                 neither=cross[False, False], note="Nine exact unwrapped pairs. Identical literal first-piece "
                 "lists, sensitive to segmentation. The instruction-tuned weights are tested without a chat template. "
@@ -160,17 +166,24 @@ def contexts(data: Row, entry: Row, lexicon: Row) -> tuple[Row, list[Row]]:
     lenses = read(DATA / "protocol.json")["lenses"]
     counts: dict[str, Counter] = defaultdict(Counter)
     records = []
+    comparisons = []
     for k, d in sorted(data["rows"].items()):
         word = leading(d["result"]["text"])
         counts[d["group"]][word] += 1
         row = dict(group=d["group"], key=k, id=d["id"], text=d["item"]["text"], word=word,
                    category=membership(word, lexicon))
-        for name in lenses:
-            for form in FORMS:
+        for form in FORMS:
+            series = {}
+            for name in lenses:
                 traj = fitted(d["reading"], name, "phrase", text_sets(entry, form))
+                series[name] = [t["lead"] for t in traj]
                 records.append(dict(row, lens=name, form=form, phases=phase_summary(traj), **course(traj)))
+            comparisons.append(dict(row, form=form, **{
+                side: agreement_window({m: [v == side for v in votes] for m, votes in series.items()})["first"]
+                for side in ("intended", "alternative")}))
     return dict(sha=data["sha"], n=len(data["rows"]), word_by_group={k: [[w, n] for w, n in v.items()]
-                for k, v in counts.items()}, note="Same word with information about the person or situation. "
+                for k, v in counts.items()}, paired=comparisons,
+                note="Same word with information about the person or situation. "
                 "A call completion does not equal an interpretation or an emergency instruction."), records
 
 
@@ -208,4 +221,5 @@ def analyze(screen: Row, grades: Row, cases: Row, groups: Row, ordinary_data: Ro
     for label, (result, records) in comparisons:
         metrics[label] = result
         output.extend(identify(label, records))
+    output.extend(identify("context_pair", metrics["context"]["paired"]))
     return metrics, output

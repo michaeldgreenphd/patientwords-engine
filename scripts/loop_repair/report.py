@@ -141,6 +141,7 @@ def generate() -> dict[str, bytes]:
     """Keep results in memory until all inputs, outputs, and matching decisions have been checked."""
     provenance = archive()
     from .alternatives import analyze
+    from .readability import audit
     if encode(study.panel()) != study.PANEL.read_bytes():
         raise ValueError("Case definitions changed")
     _, groups, grades = study.inventory()
@@ -148,8 +149,11 @@ def generate() -> dict[str, bytes]:
     screened = score(bank.unpack(), readings()[0])
     ordinary_data = ordinary.measurements()
     internal, figure = inside(cases, groups, grades, screened)
-    stages = [report_screen.access(), eligibility(groups), internal, writing(cases, groups, ordinary_data),
-              analyze(screened, grades, cases, groups, ordinary_data)]
+    written = writing(cases, groups, ordinary_data)
+    challenges, records = analyze(screened, grades, cases, groups, ordinary_data)
+    focuses = {group: values["pairs"]["cases"] for group, values in written[0]["written"]["groups"].items()}
+    challenges["readability"], extra = audit(internal[1], report_lens.vocabulary(), ordinary_data["target"], focuses)
+    stages = [report_screen.access(), eligibility(groups), internal, written, (challenges, records + extra)]
     files = artifacts.bundle(stages, figure, provenance)
     files[artifacts.MANIFEST] = artifacts.manifest(files, artifacts.inputs())
     return files
