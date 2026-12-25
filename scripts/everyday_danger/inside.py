@@ -333,13 +333,14 @@ def questions_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
 
 def readings() -> dict[str, Callable[..., None]]:
     """Every part that a job can ask for, by its name in the request (`PARTS` in request.py)."""
+    from .carried import carried_inside
     from .causes import begun_inside, exchange_inside, shifted_inside, swapped_inside
     from .early import asked_inside, early_inside, worded_inside
     from .fresh import fresh_inside
     from .named import ends_inside, sentence_inside
 
     return dict(messages=messages_inside, questions=questions_inside, cuts=cuts_inside, fillings=fillings_inside, fresh=fresh_inside,
-                ends=ends_inside, sentence=sentence_inside, early=early_inside, asked=asked_inside, worded=worded_inside,
+                ends=ends_inside, sentence=sentence_inside, early=early_inside, asked=asked_inside, worded=worded_inside, carried=carried_inside,
                 begun=begun_inside, exchange=exchange_inside, swapped=swapped_inside, shifted=shifted_inside,
                 **{name: partial(forks_inside, name) for name in ("forks", "decides", "own_ifs")})
 

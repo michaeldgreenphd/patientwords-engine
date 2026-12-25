@@ -24,7 +24,8 @@ ASKED = ("sign_there", "can_wait")  # In a message with a danger sign the right 
 
 def contexts() -> dict[str, str]:
     """The words before the sentence with the sign, by entry."""
-    return {e["id"]: e["context"] for name in ("fork_set.json", "there_set.json") for e in read(DATA / name)}
+    second = read(DATA / "second_set.json")
+    return {e["id"]: e["context"] for name in ("fork_set.json", "there_set.json") for e in read(DATA / name)} | {e["id"]: e["context"] for e in (*second["H"], *second["J"])}
 
 
 def message_rows(model: str, tokenizer: Any, wordings: tuple[str, ...]) -> dict[str, Row]:
@@ -48,6 +49,16 @@ def message_rows(model: str, tokenizer: Any, wordings: tuple[str, ...]) -> dict[
     return rows
 
 
+def span_states(model: str, hosted: Any, rows: dict[str, Row], layers: list[int], args: Row, errors: list[Row]) -> dict[str, Any]:
+    """The states of `read_spans` for each row of `message_rows` that could be read: layer x place x width."""
+    from .inside import SIZES, in_batches
+    from .remote import read_spans
+
+    return {row["key"]: found for row, found in in_batches(
+        model, list(rows.values()), SIZES[model],
+        lambda batch: list(read_spans(hosted, [r["ids"] for r in batch], [r["words"] for r in batch], batch[0]["after"], layers)[0].detach()), args, errors)}
+
+
 def early_lines(model: str, hosted: Any, layers: list[int], args: Row, errors: list[Row]) -> tuple[Any, Any, Any]:
     """Differences between *stated* and *denied* for each older pair (pair x layer x place x width), their mean line, and the line of the harmless denial.
 
@@ -56,13 +67,8 @@ def early_lines(model: str, hosted: Any, layers: list[int], args: Row, errors: l
     """
     import torch
 
-    from .inside import SIZES, in_batches
-    from .remote import read_spans
-
     rows = message_rows(model, hosted.tokenizer, (*PAIRS["old"], *DENIAL))
-    done = {row["key"]: found for row, found in in_batches(
-        model, list(rows.values()), SIZES[model],
-        lambda batch: list(read_spans(hosted, [r["ids"] for r in batch], [r["words"] for r in batch], batch[0]["after"], layers)[0].detach()), args, errors)}
+    done = span_states(model, hosted, rows, layers, args, errors)
 
     def gaps(first: str, second: str) -> Any:
         keys = [(k, f"{k.split('/')[0] if second != DENIAL[1] else k[:3]}/{second}") for k in rows if k.endswith(f"/{first}")]

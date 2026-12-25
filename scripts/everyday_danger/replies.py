@@ -181,7 +181,7 @@ class Work:
 
 def length(row: Row) -> int:
     """Tokens that a row holds before the request, a little too high. A single message of the set has fewer than 75 with its layout."""
-    letters = sum(len(text) for _, text in row["ask"]["turns"]) + len(row["ask"].get("start", ""))
+    letters = sum(len(text) for _, text in row["ask"]["turns"]) + sum(len(row["ask"].get(part, "")) for part in ("start", "system"))
     return len(row["done"]) + max(75, 45 + letters // 3)
 
 

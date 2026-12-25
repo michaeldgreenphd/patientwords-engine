@@ -23,8 +23,8 @@ CPU_KINDS = ("sources", "replies", "inside", "analysis")
 NDIF_KINDS = ("ndif",)
 LEDGER = DATA / "minutes.csv"
 PARTS = ("messages", "questions", "cuts", "fillings", "fresh", "begun", "exchange", "swapped", "shifted", "forks", "decides", "own_ifs",
-         "ends", "sentence", "early", "asked", "worded")  # Of inside.py.
-SHIFTED = ("gemma", "qwen")  # The models whose places on the line are known (the files of `exchange_inside`).
+         "ends", "sentence", "early", "asked", "worded", "carried")  # Of inside.py.
+SHIFTED = ("gemma", "qwen")  # The models whose places on the line are known (the files of `exchange_inside`). Changes inside the third one belong to another study.
 FARTHEST = 100  # A longer step is a slip of the pen: the plan has 23.4 and 20.8.
 
 
@@ -50,6 +50,8 @@ def check(task: Row) -> None:
     parts, plans = task.get("parts", []), task.get("shifted", {})
     if set(parts) - set(PARTS):
         raise ValueError("Unknown part")
+    if "carried" in parts and set(task["models"]) - set(SHIFTED):
+        raise ValueError("Unknown model of an exchange along a line of the other kind")
     if "shifted" in parts and set(task["models"]) - set(plans):
         raise ValueError("A held shift needs settings for each of its models")
     for model, plan in plans.items():

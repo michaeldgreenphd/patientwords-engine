@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from .asks import ADDED, OPENINGS, THREE, own, prompts, tokens
+from .asks import ADDED, OPENINGS, RULES, THREE, own, prompts, tokens
 from .decks import deck
-from .prompts import QUIET, erased, messages, situations, units
+from .prompts import QUIET, erased, messages, second, situations, units
+from .replies import length
 from .there import TRAINED
 
 
@@ -16,7 +17,7 @@ def test_only_the_added_sentence_differs() -> None:
     for arm, sentence in ADDED.items():
         found = prompts(dict(arm=arm, model="gemma", wordings=["everyday"]))
         assert all(found[k]["turns"][0][1] == f"{plain[k]['turns'][0][1]}\n\n{sentence}" for k in plain)
-        assert 19 <= len(sentence.split()) <= (27 if arm in ("worst_or_none", "worst_check") else 22)
+        assert 19 <= len(sentence.split()) <= (27 if arm in ("worst_or_none", "worst_check", "worst_unfelt") else 22)
     assert prompts(dict(arm="think", model="qwen", wordings=["plain"]))["P01/plain"]["think"]
     assert "step by step" in prompts(dict(arm="think", model="gemma", wordings=["plain"]))["P01/plain"]["turns"][0][1]
     bare = prompts(dict(arm="none", model="qwen", wordings=["plain"]))["P01/plain"]["turns"]
@@ -158,3 +159,37 @@ def test_the_new_beginnings_are_apart_from_those_the_signal_saw() -> None:
         context = alone[f"G{n:02d}/no_sign"].removesuffix("What should I do?")
         assert all(text.startswith(context) for text in (alone[f"G{n:02d}/harmless_denial"], later[f"G{n:02d}/there"], later[f"G{n:02d}/absent"]))
         assert alone[f"G{n:02d}/harmless_denial"] not in later.values() and len(alone[f"G{n:02d}/harmless_denial"]) > len(alone[f"G{n:02d}/no_sign"])
+
+
+def test_an_instruction_of_the_app_stands_before_the_message() -> None:
+    """In the layout of each model: Inkling's template puts it before the line about the effort, and one model has no such place (PLAN_LAST.md)."""
+    (arm, rule), = RULES.items()
+    text = messages(("k_everyday",))["K01/k_everyday"]
+    asks = {m: prompts(dict(arm=arm, model=m, wordings=["k_everyday"]))["K01/k_everyday"] for m in ("inkling", "gemma", "qwen")}
+    assert asks["inkling"] == asks["qwen"] == dict(turns=[["user", text]], system=rule) and asks["gemma"] == dict(turns=[["user", f"{rule}\n\n{text}"]])
+    shown = Letters().decode(tokens("inkling", Letters(), asks["inkling"]))
+    assert shown == (f"<|message_system|><|content_text|>{rule}<|end_message|><|message_system|><|content_text|>Thinking effort level: 0<|end_message|>"
+                     f"<|message_user|><|content_text|>{text}<|end_message|><|message_model|><|content_text|>")
+    given: list[list[dict[str, str]]] = []
+
+    class Template(Letters):
+        def apply_chat_template(self, turns: list[dict[str, str]], **more: object) -> str:
+            given.append(turns)
+            return "|".join(f"{t['role']}:{t['content']}" for t in turns)
+
+    assert Template().decode(tokens("qwen", Template(), asks["qwen"])) == f"system:{rule}|user:{text}" and len(given[0]) == 2
+    with pytest.raises(ValueError, match="no system message"):
+        tokens("gemma", Template(), asks["qwen"])
+    assert length(dict(ask=asks["qwen"], done=[])) >= length(dict(ask=dict(turns=[["user", text]]), done=[])) + len(rule) // 3 - 30
+
+
+def test_the_three_steps_name_the_phrases_of_the_second_set_too() -> None:
+    texts = second(("k_everyday",))
+    found = prompts(dict(arm="say_words", model="gemma", wordings=["k_everyday"]))
+    assert len(found) == 40 and set(found) == set(texts)
+    for key, ask in found.items():
+        phrase = ask["turns"][0][1].partition('In this message, what does "')[2].partition('" mean?')[0]
+        assert phrase and phrase.lower() in texts[key].lower()
+    with pytest.raises(ValueError, match="holds the phrase"):
+        prompts(dict(arm="say_words", model="gemma", wordings=["k_everyday", "k_medical"]))
+    assert len(prompts(dict(arm="say_care", model="qwen", wordings=["k_everyday", "k_medical", "k_harmless"]))) == 120
