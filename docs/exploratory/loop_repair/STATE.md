@@ -263,6 +263,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 18:09. 210 public text comparisons after a full quiet hour. No key or edits. Serial, at most 224 attempts. Public and both queues checked.
 - 18:10. [Public comparison 51826974995](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51826974995) Guard passed, NDIF skipped, public job started 18:10:02 UTC.
 - 18:31. [Public comparison 51826974995](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51826974995) 210 replies on 210 attempts, including 61 high effort. 5 blank, 6 at cutoff without end marker. 2597/2597 collected. 205 new visible texts for round 23.
+- 18:32. Blind round 23 verified both shuffles of 205 distinct replies. Cumulative agreement on 9081 different replies was 8935 for immediate referral, 8827 for first action and 8618 for meaning. All 2,597 planned public assignments completed on their first attempts. 2,560 visible, including 10 cut short. All 37 blanks and all 10 partial texts with thinking on. 40 run receipts agree with GitHub and their pushes. Rebuilt the 35 pass profiles.
 
 ## Runner accounting
 
@@ -270,4 +271,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Check all remaining reader packets. Park the trigger on the branch with only the guard.
+Park with the public guard only. No service calls. Then check help and harm and ask two fresh skeptics before the alternative explanations.
