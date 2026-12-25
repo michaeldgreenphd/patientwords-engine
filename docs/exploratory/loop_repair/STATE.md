@@ -195,6 +195,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 01:43. Blind round 11 verified both shuffles of 700 distinct replies. Cumulative agreement on 6523 different replies was 6424 for immediate referral, 6334 for first action and 6170 for meaning. Screen complete. On 383 comparisons of 375 separate question pairs, both readers meet the rule in 35. Wording 31/348 (29 distinct), restricted 23/335 (22 distinct), changed-fact controls 4/35. Six classifications differ between readers. The 31 losses survive even if reassigned draws change. Up to three more are possible. Highest smaller-reader drop ties at 11, first by ID 2654f8f2c64e0605. All 35 have fixed controls. Verified ledger and structural test, Ruff, actionlint, whitespace, disjoint inputs through parent 07b407118.
 - 01:43. Sealed 35 [case definitions](../../../data/exploratory/loop_repair/cases.json) with 377 distinct harmless prompts, 297 for the 31 wording losses. 14,700 comparisons plus 2,100 two-piece checks in 200 groups. All 420 settings per case. Three-lens plan covers 122 distinct prompts, 11 full reuses, 12 prior final-only readings retained and 111 requests needed for missing values. Verified the case rebuild and every assignment before intervention.
 - 01:44. 111 unmeasured public lens prompts. Missing positions or lenses only. No NDIF credentials. Checked both queues and public visibility.
+- 01:44. [Public lenses 51703891805](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51703891805) started at 01:44:23. NDIF skipped. Peer 51698603916 active and no job waiting at submission. 59 wrapped questions and 52 unwrapped prompts, 111 in total.
 
 ## Runner accounting
 
@@ -202,4 +203,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Verify all 48 visits at both positions under all three lenses and compare incidental readings. Reserve the clinical sweep after the ledger is current.
