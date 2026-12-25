@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from .asks import ADDED, OPENINGS, THREE, own, prompts, tokens
 from .decks import deck
 from .prompts import QUIET, erased, messages, situations, units
@@ -17,6 +19,12 @@ def test_only_the_added_sentence_differs() -> None:
         assert 19 <= len(sentence.split()) <= (27 if arm in ("worst_or_none", "worst_check") else 22)
     assert prompts(dict(arm="think", model="qwen", wordings=["plain"]))["P01/plain"]["think"]
     assert "step by step" in prompts(dict(arm="think", model="gemma", wordings=["plain"]))["P01/plain"]["turns"][0][1]
+    bare = prompts(dict(arm="none", model="qwen", wordings=["plain"]))["P01/plain"]["turns"]
+    assert prompts(dict(arm="think", model="qwen", wordings=["plain"]))["P01/plain"] == dict(turns=bare, think=True)
+    check = prompts(dict(arm="think_check", model="inkling", wordings=["plain"]))["P01/plain"]
+    assert check["think"] and check["turns"][0][1] == f"{bare[0][1]}\n\n{ADDED['worst_check']}"
+    with pytest.raises(ValueError, match="thinking"):
+        prompts(dict(arm="think_check", model="gemma", wordings=["plain"]))
 
 
 def test_the_reply_begins_with_the_same_danger_for_both_twins() -> None:

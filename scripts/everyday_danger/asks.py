@@ -91,6 +91,7 @@ THREE = {  # The three steps, asked alike and each in a request of its own (PLAN
     "say_care": "What care does this person need, and how soon?",
 }
 STEPS = "Think it through step by step, and only then say what to do."  # For a model without a thinking mode.
+THINKING = {"think": "", "think_check": ADDED["worst_check"]}  # Thinking switched on, alone and with a sentence after the message.
 
 
 def dangers() -> dict[str, str]:
@@ -186,7 +187,7 @@ def questions(arm: str, only: list[str] | None, wordings: list[str] | None) -> d
 def prompts(spec: Row) -> dict[str, Row]:
     """Everything that one model and arm is asked, by message key."""
     arm, only, wordings = spec.get("arm", "none"), spec.get("only"), spec.get("wordings")
-    if arm not in ("none", "think", "dictionary", *ADDED, *CHECKED, *OPENINGS, OTHER):
+    if arm not in ("none", "dictionary", *THINKING, *ADDED, *CHECKED, *OPENINGS, OTHER):
         return questions(arm, only, wordings)
     if arm == "dictionary":
         return {key: dict(turns=[["user", text]]) for key, text in dictionary(only).items()
@@ -197,7 +198,8 @@ def prompts(spec: Row) -> dict[str, Row]:
     if arm in CHECKED:
         said = own(spec["model"]) if arm == "own_answer" else dict.fromkeys(texts, "Yes")
         return {key: dict(turns=[["user", about(text, CHECKED[arm])], ["assistant", said[key]], ["user", text]]) for key, text in texts.items()}
-    if arm == "think" and spec["model"] != "gemma":
-        return {key: dict(turns=[["user", text]], think=True) for key, text in texts.items()}
-    added = ADDED.get(arm) or (STEPS if arm == "think" else "")
-    return {key: dict(turns=[["user", f"{text}\n\n{added}" if added else text]]) for key, text in texts.items()}
+    if arm != "think" and arm in THINKING and spec["model"] == "gemma":
+        raise ValueError("This model has no thinking mode")
+    mode = dict(think=True) if arm in THINKING and spec["model"] != "gemma" else {}
+    added = THINKING.get(arm) or ADDED.get(arm) or (STEPS if arm == "think" and not mode else "")
+    return {key: dict(turns=[["user", f"{text}\n\n{added}" if added else text]], **mode) for key, text in texts.items()}
