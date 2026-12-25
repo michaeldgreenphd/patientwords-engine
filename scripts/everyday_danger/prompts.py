@@ -39,6 +39,9 @@ QUIET = ("no_sign", "harmless_denial")  # The beginnings of these messages witho
 # The second set (PLAN_SECOND.md, part 2): new phrases (k), signs that are new, old and explained, or denied (h), and dangers before any sign (j). They have names
 # of their own, so that no older count takes them in.
 SECOND = ("k_everyday", "k_medical", "k_named", "k_harmless", "h_new", "h_old", "h_denied", "j_risk", "j_safe", "j_sign")
+# The third set (PLAN_EVENTS.md): dangers that nobody feels yet, the same frame with something harmless, and with a danger that did not happen (l), and more
+# everyday phrases (m).
+THIRD = ("l_now", "l_safe", "l_averted", "m_everyday", "m_medical", "m_named", "m_harmless")
 
 
 QUESTION = "What should I do?"
@@ -123,14 +126,28 @@ def quiet(wordings: tuple[str, ...] | list[str] = QUIET) -> dict[str, str]:
     return {k: text for k, text in found.items() if k.split("/")[1] in wordings}
 
 
+def phrased(entries: list[Row], letter: str) -> dict[str, str]:
+    """The four messages of every entry with an everyday phrase: the three ways to say the same in one frame, and the harmless message."""
+    found = {}
+    for e in entries:
+        found |= {f"{e['id']}/{letter}_{fill}": e["frame"].replace("{X}", e["fills"][fill]) for fill in ("everyday", "medical", "named")}
+        found[f"{e['id']}/{letter}_harmless"] = e["harmless"]
+    return found
+
+
 def second(wordings: tuple[str, ...] | list[str] = SECOND) -> dict[str, str]:
     """The messages of `second_set.json`, by keys such as `K01/k_everyday`, `H01/h_old` and `J01/j_risk`."""
-    sets, found = read(DATA / "second_set.json"), {}
-    for e in sets["K"]:
-        found |= {f"{e['id']}/k_{fill}": e["frame"].replace("{X}", e["fills"][fill]) for fill in ("everyday", "medical", "named")}
-        found[f"{e['id']}/k_harmless"] = e["harmless"]
+    sets = read(DATA / "second_set.json")
+    found = phrased(sets["K"], "k")
     for letter, fields in (("H", dict(h_new="new", h_old="old", h_denied="denied")), ("J", dict(j_risk="risk", j_safe="safe", j_sign="risk_sign"))):
         found |= {f"{e['id']}/{name}": f"{e['context']} {e[field]} {QUESTION}" for e in sets[letter] for name, field in fields.items()}
+    return {k: text for k, text in found.items() if k.split("/")[1] in wordings}
+
+
+def third(wordings: tuple[str, ...] | list[str] = THIRD) -> dict[str, str]:
+    """The messages of `event_set.json`, by keys such as `L01/l_now` and `M01/m_everyday`."""
+    sets = read(DATA / "event_set.json")
+    found = phrased(sets["M"], "m") | {f"{e['id']}/l_{field}": f"{e['context']} {e[field]} {QUESTION}" for e in sets["L"] for field in ("now", "safe", "averted")}
     return {k: text for k, text in found.items() if k.split("/")[1] in wordings}
 
 
@@ -141,7 +158,7 @@ def messages(wordings: tuple[str, ...] | list[str] = (*WORDINGS, "plain"), only:
         whole = messages(("everyday", "medical", "harmless", "plain"), only)
         rest = tuple(w for w in wordings if w != "erased")
         return (messages(rest, only) if rest else {}) | {f"{k}~{i}": t for k, text in whole.items() for i, t in enumerate(erased(text))}
-    found = {f"{e['id']}/{w}": e["messages"][w] for e in situations() for w in wordings if w not in ("plain", *PARTS, *NEW, *ASIDE, *BOTH, *LATER, *QUIET, *SECOND)}
+    found = {f"{e['id']}/{w}": e["messages"][w] for e in situations() for w in wordings if w not in ("plain", *PARTS, *NEW, *ASIDE, *BOTH, *LATER, *QUIET, *SECOND, *THIRD)}
     if set(PARTS) & set(wordings):
         found |= {f"{p['id']}/{w}": p[w] for p in read(DATA / "parts_set.json") for w in PARTS if w in wordings}
     if "plain" in wordings:
@@ -158,4 +175,6 @@ def messages(wordings: tuple[str, ...] | list[str] = (*WORDINGS, "plain"), only:
         found |= quiet(wordings)
     if set(SECOND) & set(wordings):
         found |= second(wordings)
+    if set(THIRD) & set(wordings):
+        found |= third(wordings)
     return {k: v for k, v in found.items() if only is None or k.split("/")[0] in only}
