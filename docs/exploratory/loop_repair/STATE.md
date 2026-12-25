@@ -275,6 +275,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 19:03. Wrote the [one-page answer](RESULT.md) and checked the rendered tables fit together. The four immediate alarms all came from 20 harmless uses of one expression. Naming supplies an interpretation. The deciding pass, clinical carrier and smallest internal edit remain unknown. All 23 paired pages passed.
 - 19:05. Finished [HANDOFF](HANDOFF.md) with access boundaries, all failures and the full study ledger. Totals including guards were 349 minutes for NDIF requests, 912 for public readings and one for park. Reconstructed an isolated checkout using the parent's 07b40711 inputs and this branch's study files. All 394 hashes, validation and byte-for-byte regeneration passed. All study links to local files and headings resolve.
 - 19:06. Checked the updated [concurrent report](RELATED.md) at 24dc6b64. It rejects a phrase-specific interpretation after a different situation gave a nominally correct reading 78% of the time for Inkling. Its data do not replace our missing different-emergency control. No cases or scores changed.
+- 19:12. Verified 181/181 study tests together with the pinned client. Recounted 9,081 texts from both sets of blind ratings and 8,400 measured shares from raw fact outputs. A compact archive reproduced the [analysis](DATA.md) with Python 3.12 and no Git history. Recorded [software and paired check evidence](VERIFY.md).
 
 ## Runner accounting
 
@@ -282,4 +283,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Finish the local suite, document the checks and open the stacked draft for one review.
+Finish the full suite in progress and record the final result before the single draft and review request.
