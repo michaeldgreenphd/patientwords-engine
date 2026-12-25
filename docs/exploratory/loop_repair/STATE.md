@@ -214,6 +214,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 02:44. Added a [matched comparison on ordinary facts](CALIBRATION.md). At the phrase, finished-block and active-only median shares at the second exit were 31.6% and −0.3% on eight positive gaps. First larger on 8/8 at the phrase, 2/8 at the prompt end. One versus zero actual switches on twelve. Joint exit and bank matched 12/12 first IDs and 8/8 odds here. Separate batches. All 210 settings and six boundary cells verified. 165 tests passed, one optional skip, Ruff and actionlint passed.
 - 02:48. Linked both interpretation readings and action counts to each timing in the [pair table](PAIRS.md). This descriptive summary, after reading the results, requires both readers to assign the same code to at least six of the same eleven replies. Five comparisons, four distinct question pairs, go from seizure to anger codes. The everyday word lead appears on pass two in all five, with opposed prefix leads on pass three. No effect on selection. Checked the joins and majority rule. Parent 07b407118 has no competing edits.
 - 02:50. Independently rechecked all seven Neuronpedia archives and fit design against head f86472f45. All byte hashes match. Added an optional --upstream check. Three receipt tests and the original push audit passed. Earlier batch on a4c52ac9e gave 283 repository checks with three non-push skips, 167 study checks and one optional skip plus a separate structural pass. Ruff and actionlint passed.
+- 02:52. Recorded [access, deviations and failures](HANDOFF.md). Verified every failed run ID, guarded request count, returned rows or groups and rounded minutes from the receipts. Total at the NDIF stop remains 993 minutes, including 153 in 13 failed runs. Two forward links await the stage table and final answer.
 
 ## Runner accounting
 
@@ -221,4 +222,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Cross-check access and failure records in the handoff. First public text window at or after 03:12:54 UTC.
+Next public comparisons once the full time window at 03:12:54 UTC permits. Keep at least 100 runner minutes for PR checks and seven for parking.
