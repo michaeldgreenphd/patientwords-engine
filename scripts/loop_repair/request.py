@@ -29,10 +29,15 @@ def pins(operation: str) -> dict[str, str]:
         files.extend(sorted(p.name for p in DATA.glob("safe_more_*.json")))
     if operation == "lens":
         from .np_read import PLANS
-        plan = read(DATA / "work.json")["plan"]
+        work = read(DATA / "work.json")
+        plan = work["plan"]
         if plan not in PLANS:
             raise ValueError("Unknown hosted plan")
         files.extend(["work.json", plan + ".json"])
+        if plan == "hosted_rivals":
+            from .public_trial import guard
+            guard(work)
+            files.extend(["written_plan.json", "cases.json", "candidates.json", "selection.json"])
         if plan == "hosted_remaining":
             files.extend(["reserve.json", "selection.json", "restricted.json", "hosted_advice.json"])
     return {p: digest(DATA / p) for p in files}
@@ -69,6 +74,8 @@ def validate(row: Row, ledger: Row) -> tuple[str, int]:
     prior = ledger["runs"]
     if any(r.get("operation") == "park" for r in prior):
         raise ValueError("Study closed")
+    if any(r["id"] == 51709648899 for r in prior) and op not in ("lens", "park"):
+        raise ValueError("NDIF operations ended")
     if len({r["id"] for r in prior}) != len(prior) or any(
         type(r["minutes"]) is not int or r["minutes"] < 0 or r["nonce"] == row["nonce"] for r in prior
     ):

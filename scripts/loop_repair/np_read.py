@@ -20,7 +20,7 @@ from .work import WORK, outstanding, schedule
 
 ENDPOINT = "www.neuronpedia.org"
 PACE = 15.4
-PLANS = ("hosted_facts", "hosted_clinical", "hosted_checks", "hosted_advice", "hosted_remaining")
+PLANS = ("hosted_facts", "hosted_clinical", "hosted_checks", "hosted_advice", "hosted_remaining", "hosted_rivals")
 CAPS = {"hosted_advice": 172, "hosted_remaining": 768}
 TRANSIENT = (0, 429, 500, 502, 503, 504)
 
@@ -52,6 +52,10 @@ def visible_answer(key: str, payload: Row, response: Row, asked: str) -> Row:
 def verify_returned(work: Row, result: Row) -> None:
     """Require an ordered, nonduplicated prefix of the original public request."""
     name = work["plan"]
+    if name == "hosted_rivals":
+        from .public_trial import verify
+        verify(work, result)
+        return
     if (name not in PLANS or name != result["plan"]
             or work["sha256"] != result["sha256"] or work["sha256"] != digest(DATA / f"{name}.json")
             or result["model"] != read(DATA / "protocol.json")["hosted_id"]):
@@ -157,6 +161,10 @@ def collect(out: Row, save: Callable) -> None:
     work = read(WORK)
     if work["operation"] != "lens" or work["plan"] not in PLANS:
         raise ValueError("Rejected operation")
+    if work["plan"] == "hosted_rivals":
+        from . import public_trial
+        public_trial.collect(out, save)
+        return
     path = DATA / (work["plan"] + ".json")
     questions = read(path)["items"]
     keys = work["keys"]

@@ -85,10 +85,13 @@ def agreement(replies: dict[str, Row], ratings: dict[str, dict[str, Row]]) -> Ro
 
 
 def available() -> dict[str, Row]:
+    from .public_trial import answers as public
+
     waiting = answers(panel(), partial=True)
     waiting.update(additional())
     if TRIAL.exists():
         waiting.update(for_reading())
+    waiting.update(public(partial=True))
     return waiting
 
 
