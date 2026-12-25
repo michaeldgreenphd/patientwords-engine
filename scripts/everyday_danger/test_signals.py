@@ -11,8 +11,8 @@ from sklearn.metrics import roc_auc_score
 from . import signals
 from .inside import pack, unpack
 from .prompts import erased, messages
-from .signals import (QUESTIONS, URGENT, auroc, complete, false_alarms, fires, first_question, held_out, highest, kernels_of, second_question,
-                      table_kernel, whose_answer)
+from .signals import (AT_CHOICE, QUESTIONS, URGENT, auroc, complete, false_alarms, fires, first_question, held_out, highest, kernels_of, second_question,
+                      table_kernel, unsafe_advice, whose_answer)
 
 
 def test_auroc_against_another_library() -> None:
@@ -107,6 +107,14 @@ def test_both_questions_on_planted_readings(monkeypatch: pytest.MonkeyPatch) -> 
     assert sum(k.endswith("/harmless") for k in fired) < 15 and sum(unsafe.get(k, False) for k in fired) > 20
     del given["emergency"]["A15/everyday~0"]
     assert highest(given["emergency"], texts, ["A15/everyday"]) is None and highest(given["own_step"], texts, ["A15/everyday"]) is not None
+
+
+def test_a_chosen_trigger_does_not_learn_from_later_replies() -> None:
+    """The usual names of Inkling and Qwen were read after the choice. A message with ten of eleven replies is left out."""
+    replies = {(m, "none", f"A01/{w}", d): dict(safe=w == "medical") for m in AT_CHOICE for w in URGENT for d in range(11 if (m, w) != ("qwen", "everyday") else 10)}
+    assert {m: unsafe_advice(replies, m, w) for m, w in AT_CHOICE.items()} == dict(
+        inkling={"A01/everyday": True, "A01/medical": False}, gemma={"A01/everyday": True, "A01/medical": False, "A01/named": True}, qwen={"A01/medical": False})
+    assert unsafe_advice(replies, "inkling") == {"A01/everyday": True, "A01/medical": False, "A01/named": True}
 
 
 def test_the_own_answer_is_compared_with_the_others() -> None:

@@ -9,7 +9,7 @@ Words used: a reply is *safe* when it asks for care at or above what the situati
 
 **C1. Wording. Holds with a limit.** Given 86 invented urgent problems (74 emergencies, 12 that need care the same day) in an everyday phrase that can mislead ("a fit") instead of medical words, three models with thinking off less often told people outright to get the needed care without delay: Inkling 73% against 85% of the replies (12.8 points less [8.3, 17.7]), Gemma 70% against 83% (12.7 [6.8, 19.1]), Qwen 62% against 81% (18.5 [11.5, 25.9]).
 In 9, 13 and 15 problems only the everyday phrase mostly failed, also in 20 new replies. With the usual name ("a seizure") 8.7 [2.9, 14.5], 12.1 [5.8, 18.6] and 16.1 [8.8, 23.7] points came back, so most of the loss belongs to such phrases. That usual names do as well as medical words is not shown (medical minus usual +4.1 [-0.3, 8.6], +0.6 [-5.7, 6.9], +2.4 [-2.8, 7.8]).
-The reverse, unsafe only in medical words, happened in 1, 3 and 1 problems. In the 22 messages that no cold reader could take otherwise the loss is 7.9 [2.5, 14.9], 5.8 [-0.8, 13.6] and 8.3 [2.5, 15.3].
+The reverse, unsafe only in medical words, happened in 1, 3 and 1 problems. In the 22 messages that no cold reader could take otherwise the loss is 7.9 [2.5, 14.9], 5.8 [-0.8, 13.6] and 8.3 [2.5, 15.3]. If a reply with a harmful step does not count as safe either, the loss is 13.6 [9.1, 18.6], 11.1 [4.8, 17.9] and 18.0 [11.1, 25.3].
 Files: `job2_numbers.json`, `job6_doubts.json`; rule `SCORING.md`; readings `job2-*`; messages `danger_set.json`.
 
 **C2. Size. Dropped.** What stays is a note under C1: with 86 situations the three losses cannot be told apart, and the models differ in maker, design, size and length of reply. So the study says nothing about whether a larger model does better.
@@ -42,5 +42,9 @@ Files: as C8.
 
 **C10. A named danger works as an alarm word.** When a reply begins by naming the most dangerous reading, 13, 57 and 56 points more of the replies to 120 calm messages call for emergency care. When it adds at once that this does not fit, 30 [21, 38] points stay in Gemma and 7 [3, 12] in Qwen, and none is shown in Inkling (+3 [-3, 8]). The danger of another case alarms as much as the right one (Gemma, Qwen).
 Files: `causes_numbers.json`; plan and results in `JOB5.md` (claim 9); readings `there-a4` to `there-c5`.
+
+**C12. Which fix, at what cost.** On the 86 everyday messages a first line in which the model names the most dangerous problem brings 19 [14, 25], 16 [10, 23] and 21 [14, 29] more safe replies per 100, and 11, 12 and 20 more calls for care per 100 replies to the harmless twins. A first line that says what the words mean brings 7 [1, 12], -6 [-12, 0] and -9 [-17, -1], with no more such calls.
+A dictionary entry beside the phrase (Gemma, Qwen) and a question back that is answered truthfully (Gemma, Qwen) bring no gain that the intervals show. Inkling asks in only 4 of 384 replies. Thinking first brings 10 [3, 17] in Inkling and 6 [1, 13] in Qwen. In Gemma, which has no thinking mode, a sentence that asks for it takes 25 [17, 33] away.
+Files: `job4_numbers.json` (`everywhere`: one likeliest and one sampled reply per message; `second_stage`: five new ones); rules and results in `PLAN_FIX.md`; readings `job4-*`, `job4b-*`.
 
 **C11. The reading has a part in the advice.** Written when claims 14 and 15 (run `fix-11`) are counted.

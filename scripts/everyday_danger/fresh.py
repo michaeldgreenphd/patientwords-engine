@@ -22,7 +22,7 @@ from .decks import answers, rows
 from .fixes import FIRST_STAGE, all_replies, bare, times_drawn
 from .prompts import NEW, messages, new_messages
 from .score import judged, needs
-from .signals import URGENT, asked, auroc, carried_over, held_out, kernels_of, line_for, load, unsafe_advice
+from .signals import AT_CHOICE, URGENT, asked, auroc, carried_over, held_out, kernels_of, line_for, load, unsafe_advice
 from .verdict import estimates
 
 Array = NDArray[Any]
@@ -269,7 +269,7 @@ def main() -> None:
     study = judged(answers("job2-"), needs())
     replies, every = judged(answers("new-"), needs()), every_reply()
     write(DATA / "new_numbers.json", dict(status="exploratory", seed=SEED, same_day_votes=same_day_votes(votes()),
-                                          models={m: one_model(replies, m, unsafe_advice(study, m), every) for m in MODELS}))
+                                          models={m: one_model(replies, m, unsafe_advice(study, m, AT_CHOICE[m]), every) for m in MODELS}))
     print("written")
 
 
