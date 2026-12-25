@@ -272,6 +272,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 18:49. Added the first appearances and lead intervals for each side of all 35 questions in [PAIRS](PAIRS.md). Only one of 31 wording losses had both lists take the lead on the everyday question. Only one alternative lead lasted through 47. These are different cases. Nine tests, Ruff and exact table regeneration passed. Confirmed the prior hosted swaps reached only 5/12 ordinary targets.
 - 18:54. Reproduced the [five tables](DATA.md) and 48-visit figure data under three hash seeds. All 394 checksums, original pushes, seven upstream archives and input designs verified. Independently counted 51, 1,616, 18,795, 3,966 and 5,476 records. Cross-checked figure values, reader cutoffs, nulls and two-visit rules. The focused gates gave 283 passes and three non-push skips. Study tests gave 180 passes plus a separate pass under the pinned client. Ruff and actionlint passed.
 - 18:57. Finished the [search for closer work](RELATED.md) after the skeptical tests. Located directly relevant clinical patching, Inkling binding and message experiments, and the paired specialist comparison. Kept the concurrent project separate. Full and paired local checks in progress at f80f0f44.
+- 19:03. Wrote the [one-page answer](RESULT.md) and checked the rendered tables fit together. The four immediate alarms all came from 20 harmless uses of one expression. Naming supplies an interpretation. The deciding pass, clinical carrier and smallest internal edit remain unknown. All 23 paired pages passed.
 
 ## Runner accounting
 
@@ -279,4 +280,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Write the one-page answer and handoff. Complete offline verification before opening the draft.
+Finish the offline and target checks and record the final ledger in the handoff.
