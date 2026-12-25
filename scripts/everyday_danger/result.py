@@ -23,7 +23,8 @@ FOLDER = ROOT / "docs" / "exploratory" / "everyday_danger"
 COMMANDS = dict(job2_numbers="score", job3_numbers="knows", steps_numbers="steps", signals_numbers="signals", job4_numbers="fixes", new_numbers="fresh", fix_table="fix_table",
                 page_numbers="page", there_numbers="there_counts", no_sign_numbers="no_sign", causes_numbers="causes_counts", verdict_numbers="verdict", shift_numbers="shift_counts",
                 job6_doubts="doubts", courtesy_numbers="courtesy", phrases_numbers="phrases", named_numbers="named_counts", early_numbers="early_counts",
-                thinking_numbers="thinking", second_numbers="second_counts", minutes="ledger")
+                thinking_numbers="thinking", second_numbers="second_counts", apart_numbers="apart", third_replies="third_replies", third_states="third_states",
+                last_numbers="last_counts", second_steps="second_steps", carried_numbers="carried_counts", minutes="ledger")
 PLACE = re.compile(r"\{\{(.+?)(?: : ([^{}]+?))?\}\}", re.S)
 LET = re.compile(r"<!-- let (\w+) = (.+?) -->\n")
 
