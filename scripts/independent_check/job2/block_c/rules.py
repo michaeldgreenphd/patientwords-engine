@@ -179,7 +179,7 @@ FURTHER = [
         "14218d0d",
         "2026-12-23T05:12:19Z",
         "all internal results, no reply",
-        "the summary's 'most methods (patching once) also report a difference where the answer did not change'",
+        "the summary's count of methods that also find something where the answer stayed",
     ),
     (
         "place for the patch repair: the last word is left out",
