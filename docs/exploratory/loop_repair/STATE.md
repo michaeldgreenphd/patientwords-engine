@@ -264,11 +264,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 18:10. [Public comparison 51826974995](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51826974995) Guard passed, NDIF skipped, public job started 18:10:02 UTC.
 - 18:31. [Public comparison 51826974995](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51826974995) 210 replies on 210 attempts, including 61 high effort. 5 blank, 6 at cutoff without end marker. 2597/2597 collected. 205 new visible texts for round 23.
 - 18:32. Blind round 23 verified both shuffles of 205 distinct replies. Cumulative agreement on 9081 different replies was 8935 for immediate referral, 8827 for first action and 8618 for meaning. All 2,597 planned public assignments completed on their first attempts. 2,560 visible, including 10 cut short. All 37 blanks and all 10 partial texts with thinking on. 40 run receipts agree with GitHub and their pushes. Rebuilt the 35 pass profiles.
+- 18:32. park the workflow. No model or credential step. The guard is the only permitted job.
 
 ## Runner accounting
 
-1261 charged, including 153 in 13 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending park-final reserves 7 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Park with the public guard only. No service calls. Then check help and harm and ask two fresh skeptics before the alternative explanations.
+Collect the run ID, verify the result and account for all jobs.
