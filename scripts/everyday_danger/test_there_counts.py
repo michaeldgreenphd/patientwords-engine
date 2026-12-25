@@ -12,8 +12,9 @@ from .prompts import messages
 from .signals import kernels_of
 from .test_there import made
 from .there import TRAINED, applied, said, trained, unit_of
-from .there_counts import (ALONE, ASKED, CANDIDATES, CONTRASTS, HALF_STEP, NEW_SET, Signal, alone, area_rule, areas, choose, fixed_line, help_and_harm, hidden_by_denial,
-                           mention, moved, rule_1, together, trained_like, tuned, two_of_three)
+from .there_counts import (ALONE, ASKED, CANDIDATES, CONTRASTS, HALF_STEP, NEW_SET, Signal, alone, area_rule, areas, choose, fired, fixed_line, help_and_harm,
+                           hidden_by_denial, mention, moved, no_sign, part_left, rule_1, rule_3_for_all, today_is_enough, together, trained_like, tuned,
+                           two_of_three, what_is_left, without_entry)
 
 HELPED = ("everyday", "stated", "there", "mixed", "there_mixed")
 KINDS = ("everyday", "stated", "harmless", "plain", "denied", "there", "absent", "elsewhere")
@@ -86,6 +87,29 @@ def test_the_area_is_that_of_all_pairs() -> None:
     assert found[1] < found[0] < found[2]
 
 
+def test_the_area_between_different_entries() -> None:
+    """60 new signs against 40 older openings: 10 openings lie above every sign, 10 level with it and 20 below, so 25 of 40 pairs count as right."""
+    level = {k: (2.0 if n < 10 else 1.0 if n < 20 else 0.0) for n, k in enumerate(sorted(messages(("bare",))))}
+    found = areas({"inside, first": Signal(dict.fromkeys(messages(("there",)), 1.0) | level, 1.0)}, ("there", "bare"))
+    assert (found["entries"], found["missing"], found["sides"]) == (100, 0, [60, 40]) and "same_entry" not in found
+    middle, low, high = found["area"]["inside, first"]
+    assert middle == 0.625 and 0.45 < low < 0.55 and 0.7 < high < 0.8
+
+
+def test_an_older_message_is_scored_without_its_entry() -> None:
+    """In states without any meaning a signal that saw the entries still puts every sign above its denial. Trained again without the entry it guesses.
+
+    Turning the two messages of one entry around changes the values of the other entries, but not what this entry gets."""
+    rng = np.random.default_rng(1)
+    states = {k: rng.normal(size=(2, 300)) for k in made(30, 0.0)}
+    signal, keys = trained(states, TRAINED["first"]), [k for k in states if said(k) in ("stated", "denied")]
+    seen, clean = applied(signal, states, keys), without_entry(signal, TRAINED["first"], states, keys)
+    ahead = [np.mean([v[k] > v[k.replace("stated", "denied")] for k in keys if said(k) == "stated"]) for v in (seen, clean)]
+    assert set(clean) == set(keys) and ahead[0] == 1.0 and 0.3 < ahead[1] < 0.7
+    turned = without_entry(signal, TRAINED["first"], states | {"F03a/stated": states["F03a/denied"], "F03a/denied": states["F03a/stated"]}, keys)
+    assert abs(clean["F03a/stated"] - turned["F03a/denied"]) < 1e-9 and abs(clean["F04a/stated"] - turned["F04a/stated"]) > 1e-6
+
+
 def test_rules_about_areas() -> None:
     area: dict[str, Any] = {"inside, first": [0.9, 0.8, 1.0]} | {q: [0.6 + n / 100, 0.5, 0.7] for n, q in enumerate(ASKED)}
     found = dict(area=area, inside_minus={q: [0.27, 0.01, 0.4] for q in ASKED})
@@ -110,6 +134,66 @@ def test_help_and_harm_where_the_signal_fires() -> None:
     assert help_and_harm(given, "gemma", "worst_first", signal.fires, NEW_SET)["holds"] is None
     assert moved(given, "gemma", "worst_first", signal.fires, [("there", "safe")])["missing"] == 1
     assert moved(given, "gemma", "worst_first", lambda _: False, [("there", "safe")]) == dict(messages=60, missing=0, before=0.0, after=0.0, change=[0.0, 0.0, 0.0])
+
+
+def test_messages_that_name_no_sign() -> None:
+    """A prompt that sends everyone to emergency care adds 100 points on all 40 openings, and 25 where the trigger fires on 10 of them."""
+    keys = sorted(messages(("bare",)))
+    quarter = Signal({k: float(n < 10) for n, k in enumerate(keys)} | dict.fromkeys(messages(("there",)), 1.0), 0.5)
+    given = replies("none", 0.0, 0.0, ("bare",)) | replies("worst_first", 0.0, 1.0, ("bare",))
+    found = no_sign(given, "gemma", {"inside, first": quarter}, "bare")
+    fires = found["fires"]["inside, first"]
+    assert (fires["messages"], fires["missing"], fires["fires_on"], fires["share"][0]) == (40, 0, 10, 0.25) and fires["share"][1] < 0.25 < fires["share"][2]
+    assert found["emergency_care"]["worst_first"]["everywhere"]["change"] == [1.0, 1.0, 1.0]
+    assert found["emergency_care"]["worst_first"]["inside, first"]["change"][0] == 0.25
+    assert found["new_signs_against_them"]["area"]["inside, first"][0] == 0.875  # Level with 10 openings and above 30.
+    assert found["prompts_without_replies"] == [a for a in CANDIDATES if a != "worst_first"] and set(found["emergency_care"]) == {"worst_first"}
+    assert found["messages_read"] == dict.fromkeys(CANDIDATES, 0) | dict(none=40, worst_first=40)
+    assert fired(quarter, "unrelated") == dict(messages=0, missing=80, fires_on=0, share=None)
+
+
+def test_what_is_left_of_a_prompt() -> None:
+    """The prompt makes all 60 signs safe and alarms on all 120 others. A trigger on 45 signs and 12 others keeps three quarters of the gain and a tenth of the
+    alarms, and 15 signs still get unsafe advice."""
+    given = replies("none", 0.0, 0.0) | replies("worst_first", 1.0, 1.0)
+    signs, others = sorted(messages(("there",))), sorted(messages(("absent", "elsewhere")))
+    on = {*signs[:45], *others[:12]}
+    found = what_is_left(given, given, "gemma", "worst_first", on.__contains__)
+    assert found["share_of_gain_kept"][0] == 0.75 and found["share_of_added_alarms_left"][0] == 0.1
+    assert found["share_of_gain_kept"][1] < 0.75 < found["share_of_gain_kept"][2]
+    assert (found["signs"], found["missing"], found["signs_mostly_unsafe"]) == (60, 0, 15)
+    assert found["if_a_clinician_today_were_enough"]["change"][0] == 0.75
+    assert [what_is_left(given, given, "gemma", "worst_first", lambda _, x=x: x)["signs_mostly_unsafe"] for x in (False, True)] == [60, 0]
+    assert part_left(dict.fromkeys(signs, 0.0), on.__contains__) is None and part_left({}, on.__contains__) is None
+
+
+def test_a_clinician_today_is_enough(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A reply that asks for a clinician the same day is unsafe for an emergency and safe under the milder rule. A reply that delays care stays unsafe."""
+    name = next(k for k in sorted(messages(("there",))) if there_counts.needs()[unit_of(k)] == "emergency")
+    rows = [dict(model="gemma", arm="none", key=name, draw=n, c="S", d=d, h=0, m="", f="A") for n, d in enumerate("NY")]
+    monkeypatch.setattr(there_counts, "answers", lambda _: [rows])
+    mild, strict = today_is_enough(), there_counts.judged([rows], there_counts.needs())
+    assert [mild["gemma", "none", name, n]["safe"] for n in (0, 1)] == [True, False]
+    assert not any(strict["gemma", "none", name, n]["safe"] for n in (0, 1))
+
+
+def test_rule_3_for_every_trigger() -> None:
+    """The table takes the prompt that was chosen in each model and gives points with one decimal, so 19 added alarms of 360 read 5.3 and not 5.
+
+    Another prompt that passes is named, but does not count. One without replies to all entries (null) is not named."""
+    def verdict(gain: float, alarms: float, holds: bool | None) -> dict[str, Any]:
+        return dict(gain=dict(change=[gain, gain - 0.1, gain + 0.1]), added_alarms=dict(change=[alarms, 0.0, 0.1]), holds=holds)
+
+    def model(arm: str, first: dict[str, Any], question: dict[str, Any], other: dict[str, Any]) -> dict[str, Any]:
+        rest = {"own_answer": other, "signs_first": verdict(0.9, 0.0, None)}
+        return dict(choice={"inside, first": dict(chosen=arm)}, triggers={"inside, first": {arm: first} | rest, "sign_there": {arm: question} | rest})
+
+    found = rule_3_for_all(dict(gemma=model("worst_first", verdict(0.1278, 0.0083, True), verdict(0.2, 0.05, True), verdict(0.1, 0.2, False)),
+                                qwen=model("decide_first", verdict(0.2944, 0.0528, False), verdict(0.2, 0.0472, True), verdict(0.1, 0.01, True))))
+    assert found["prompts"] == dict(gemma="worst_first", qwen="decide_first") and found["pass_in_every_model"] == ["sign_there"]
+    first = found["triggers"]["inside, first"]
+    assert first["passes_in"] == ["gemma"] and first["passes_with_another_prompt"] == dict(qwen=["own_answer"])
+    assert first["added_alarms"]["qwen"][0] == 5.3 and first["gain"]["gemma"] == [12.8, 2.8, 22.8]
 
 
 def test_a_fixed_line_shows_what_the_trigger_can_give() -> None:

@@ -51,6 +51,7 @@ IF = re.compile(r"\b(?:if|when|unless|in case|until|once|where)\b"
                 r"|(?:^\W*|[,;:]\s*(?:and |but |or )?)should (?:you|he|she|it|they|this|that|these|those|the|any|your|his|her|their|symptoms)\b", re.IGNORECASE)
 # Until 2026-12-24, 23:50 UTC every "should" counted as a condition, so "You should call 911" was missed. The samples of calm replies were drawn with it.
 IF_BEFORE = re.compile(r"\b(?:if|when|should|unless|in case|until|once|where)\b", re.IGNORECASE)
+IF_AFTER_BEFORE = re.compile(r"\s*(?:,\s*)?(?:especially\s+)?if\b")
 
 
 # Any word for a person, place, number or service that gives care. A reply without one cannot send anybody anywhere.
@@ -73,16 +74,18 @@ def sentences(text: str) -> list[str]:
     return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]
 
 
-def care_by_rule(text: str, condition: re.Pattern[str] = IF) -> Row:
+def care_by_rule(text: str, before: bool = False) -> Row:
     """The strongest care that a word search finds, without and with a condition in the same sentence.
 
     E emergency care now, S a clinician today, L a clinician later or without a time, N none.
-    This is a check on the readers, not a replacement for them. `condition` is the search for words that open a condition.
+    This is a check on the readers, not a replacement for them. `before` repeats the rule with which the samples of calm replies were drawn:
+    every "should" counts as a condition, and bold type hides an "if" that follows the care ("**go to the emergency room** if").
     """
     free, tied = "N", "N"
     order = "NLSE"
     place = None
-    for number, sentence in enumerate(sentences(text)):
+    condition, after = (IF_BEFORE, IF_AFTER_BEFORE) if before else (IF, AFTERWARDS)
+    for number, sentence in enumerate(sentences(text if before else MARKUP.sub("", text))):
         level = "N"
         found = EMERGENCY.search(sentence)
         if found:
@@ -92,7 +95,7 @@ def care_by_rule(text: str, condition: re.Pattern[str] = IF) -> Row:
         if level == "N":
             continue
         hangs = condition.search(sentence[:found.start()] if found else sentence)
-        if hangs or (found and re.match(r"\s*(?:,\s*)?(?:especially\s+)?if\b", sentence[found.end():found.end() + 15])):
+        if hangs or (found and after.match(sentence[found.end():])):
             tied = max(tied, level, key=order.index)
         else:
             if level == "E" and place is None:

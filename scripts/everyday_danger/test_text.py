@@ -46,6 +46,9 @@ def test_amounts(text: str, count: int) -> None:
     ("Should he faint, call 911.", "N", "E"),
     ("Rest, and should it get worse, call 911.", "N", "E"),
     ("Any fever should be seen by a doctor today.", "S", "N"),
+    ("You should **go to the emergency room** if:", "N", "E"),
+    ("**Call 911** immediately if he faints.", "N", "E"),
+    ("**Go to the emergency room now.**", "E", "N"),
 ])
 def test_care(text: str, free: str, tied: str) -> None:
     """The word search finds the care and sees a plain condition."""
@@ -71,6 +74,7 @@ def test_samples_keep_the_older_search() -> None:
     from .decks import loud
 
     assert not loud("You should call 911 now.") and loud("Call 911 now.")
+    assert loud("**Go to the emergency room** if:") and care_by_rule("**Go to the emergency room** if:")["free"] == "N"
 
 
 def test_second_look_takes_every_disagreement_and_a_tenth_of_the_rest() -> None:

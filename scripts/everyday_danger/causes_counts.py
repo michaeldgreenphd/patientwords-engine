@@ -1,5 +1,5 @@
-"""The counts of "What the reading does" (claims 6 to 9 of JOB5.md), by the rules written there. This file was written before any result of the run `fix-08`
-was opened.
+"""The counts of "What the reading does" (claims 6 to 11 of JOB5.md), by the rules written there. The part for claims 6 to 9 was written before any result
+of the run `fix-08` was opened, the part for claims 10 and 11 before any reply of the run `fix-09` was.
 
 Run: python -m scripts.everyday_danger.causes_counts
 """
@@ -29,9 +29,14 @@ from .there_counts import LEAST_AREA, Signal, ahead, share
 Array = NDArray[Any]
 CHANGED = ("gemma", "qwen")  # The models whose states were exchanged.
 CALM = ("absent", "elsewhere")
+PAIRED = ("there", "absent")  # The two messages of a pair of claims 6 and 10.
+HELD = ("hold_neutral", "hold_none", "hold_along", "hold_random")  # Claim 11: `hold_none` is the named danger without any change of states.
 NAMED = ("open_named", "open_not", OTHER)
 LEAST_TURN = 0.25  # Claim 7: of the distance between "there" and "absent" under the neutral beginning.
-MOST_LOST = 0.5  # Claim 8: of the gain in messages with a sign that is there.
+MOST_LOST = 0.5  # Claims 8 and 11: of the gain in messages with a sign that is there.
+WRITTEN = ("along", "random", "second", "whole")  # The exchanges after which free replies were written (claim 10).
+DRAWS = (0, 1)  # Free replies after an exchange: one greedy and one sampled.
+LEAST_ENTRIES = 54  # Of 60. With fewer entries whose replies were all read, claims 10 and 11 stay open.
 ORDER = {kind: n for n, kind in enumerate(KINDS)}
 
 
@@ -242,6 +247,67 @@ def begun_replies(replies: dict[Place, Row], model: str) -> Row:
     return out
 
 
+# Free replies after an exchange (claims 10 and 11).
+
+
+def read_everywhere(replies: dict[Place, Row], model: str, arms: Sequence[str], wordings: Sequence[str]) -> list[str]:
+    """The entries of which every reply to these wordings was read, in every one of these arms."""
+    names = sorted({unit_of(k) for k in messages(tuple(wordings))})
+    return [n for n in names if all((model, arm, f"{n}/{w}", d) in replies for arm in arms for w in wordings for d in DRAWS)]
+
+
+def exchanged_replies(replies: dict[Place, Row], model: str) -> Row:
+    """Claim 10: the written advice when a message with a sign that is there and the one that denies it get each other's states.
+
+    One measure for both messages: the reply names emergency care as something to do now. The movement is the mean of how much rarer that becomes in the
+    first message and how much more frequent in the second.
+    """
+    names = read_everywhere(replies, model, [f"swap_{kind}" for kind in ("none", *WRITTEN)], PAIRED)
+    out: Row = dict(entries=len(names), left_out=len(messages(("there",))) - len(names))
+    if not names:
+        return dict(out, verdict=None)
+    care = {(kind, w): share(replies, model, f"swap_{kind}", w, "emergency") for kind in ("none", *WRITTEN) for w in PAIRED}
+    rarer, more = ({kind: {n: sign * (care[kind, w][f"{n}/{w}"] - care["none", w][f"{n}/{w}"]) for n in names} for kind in WRITTEN}
+                   for w, sign in zip(PAIRED, (-1, 1), strict=True))
+    moved = {kind: {n: (rarer[kind][n] + more[kind][n]) / 2 for n in names} for kind in WRITTEN}
+    distance = {n: care["none", "there"][f"{n}/there"] - care["none", "absent"][f"{n}/absent"] for n in names}
+    beyond = {other: over_entries({n: moved["along"][n] - moved[other][n] for n in names}) for other in ("random", "second")}
+    out |= dict(emergency_care={kind: {w: round(mean(care[kind, w][f"{n}/{w}"] for n in names), 4) for w in PAIRED} for kind in ("none", *WRITTEN)},
+                distance=over_entries(distance), movement={kind: over_entries(v) for kind, v in moved.items()}, along_minus=beyond,
+                rarer_in_there={kind: over_entries(v) for kind, v in rarer.items()}, more_in_absent={kind: over_entries(v) for kind, v in more.items()},
+                safe_in_there={kind: round(mean(v for k, v in share(replies, model, f"swap_{kind}", "there", "safe").items() if unit_of(k) in names), 4)
+                               for kind in ("none", *WRITTEN)})
+    if out["distance"][0] > 0:
+        out["part_of_distance"] = {kind: round(v[0] / out["distance"][0], 4) for kind, v in out["movement"].items()}
+    out["verdict"] = None if len(names) < LEAST_ENTRIES else "stands" if beyond["random"][1] > 0 else "ends"
+    return out
+
+
+def held_replies(replies: dict[Place, Row], model: str) -> Row:
+    """Claim 11: the written advice after a named danger when the first reading is put back into the prompt. Emergency care in messages whose sign is not there."""
+    names = read_everywhere(replies, model, HELD, BEGUN)
+    out: Row = dict(entries=len(names), left_out=len(messages(("there",))) - len(names))
+    if not names:
+        return dict(out, verdict=None)
+
+    def of(arm: str, field: str, wordings: Sequence[str]) -> dict[str, float]:
+        return {k: v for w in wordings for k, v in share(replies, model, arm, w, field).items() if unit_of(k) in names}
+
+    def change(first: str, second: str, field: str, wordings: Sequence[str]) -> list[float]:
+        a, b = (of(f"hold_{name}", field, wordings) for name in (first, second))
+        return over_entries({k: a[k] - b[k] for k in a})
+
+    out |= dict(emergency_care={arm: {w: round(mean(of(arm, "emergency", (w,)).values()), 4) for w in BEGUN} for arm in HELD},
+                safe_in_there={arm: round(mean(of(arm, "safe", ("there",)).values()), 4) for arm in HELD},
+                added_by_the_name=change("none", "neutral", "emergency", CALM), fall={kind: change("none", kind, "emergency", CALM) for kind in ("along", "random")},
+                along_minus_random=change("random", "along", "emergency", CALM), help_of_the_name=change("none", "neutral", "safe", ("there",)),
+                help_lost=change("none", "along", "safe", ("there",)))
+    stands = out["along_minus_random"][1] > 0
+    out["verdict"] = None if len(names) < LEAST_ENTRIES else "stands" if stands else "ends"
+    out["repair"] = None if out["verdict"] is None else stands and out["help_lost"][0] < MOST_LOST * out["help_of_the_name"][0]
+    return out
+
+
 def numbers(folder: Path = RAW, models: Sequence[str] = MODELS, replies: Callable[[], dict[Place, Row]] | None = None) -> Row:
     """What `causes_numbers.json` holds."""
     written = replies() if replies else judged(answers("there-"), needs())
@@ -251,14 +317,15 @@ def numbers(folder: Path = RAW, models: Sequence[str] = MODELS, replies: Callabl
         states, odds = begun(model, folder)
         if states:
             found["7 the name turns the reading"] = turned(states, odds)
-        if model in CHANGED and (rows := exchanged(model, folder)):
-            found |= cause(rows)
+        if model in CHANGED:
+            found |= cause(rows) if (rows := exchanged(model, folder)) else {}
+            found |= {"10 the exchange changes the advice": exchanged_replies(written, model), "11 the first reading put back": held_replies(written, model)}
         out[model] = found
     return dict(status="exploratory", seed=SEED, models=out)
 
 
 def main() -> None:
-    """Write the numbers of claims 6 to 9."""
+    """Write the numbers of claims 6 to 11."""
     write(DATA / "causes_numbers.json", numbers())
 
 

@@ -12,7 +12,7 @@ import pytest
 
 from . import DATA, inside, read
 from .cards import card
-from .fresh import CHOSEN, MODELS, compared, entry, fresh_inside, fresh_states, shares
+from .fresh import CHOSEN, MODELS, by_votes, compared, entry, fresh_inside, fresh_states, pair_on, same_day_votes, shares, votes
 from .prompts import ASIDE, BOTH, LATER, NEW, QUESTION, later, messages, new_messages
 from .score import CALM, judged, needs
 from .test_forks import Letters
@@ -59,6 +59,38 @@ def test_shares_take_new_messages_only() -> None:
     replies = {("gemma", "none", "F01a/stated", 0): row, ("gemma", "none", "F01a/stated", 1): dict(row, safe=False), ("gemma", "none", "A01/everyday", 0): row}
     assert shares(replies, "gemma", "none") == {"F01a/stated": dict(safe=0.5, emergency=0.0, alarm=0.0, harm=0.0, right=1.0, replies=2)}
     assert set(CHOSEN) == set(MODELS)
+
+
+def test_the_chosen_pair_on_a_group_without_a_sign() -> None:
+    """The prompt sends three of four people to emergency care. The switch goes on for two of the four, one of them a person who is sent anyway: one in four more."""
+    keys = [f"F0{i}/bare" for i in (1, 2, 3, 4)]
+    sent = {"none": {keys[0]}, "own_answer": set(keys[:3])}
+    replies = {("gemma", arm, k, 0): dict(emergency=k in there) for arm, there in sent.items() for k in keys}
+    found = pair_on(replies, list(replies), {keys[0], keys[1]}.__contains__, keys)
+    assert (found["switch_on"], found["missing"], found["emergency"], found["added_emergency"][0]) == (2, 0, [0.25, 0.5], 0.25)
+    assert found["unchanged_replies"] == found["prompt_replies"] == dict(read=4, unread=0)
+
+
+def test_a_reply_that_was_never_written_gives_no_number() -> None:
+    """Without the prompt's reply to a message on which the switch goes on there is no count. A message on which it stays off does not need one."""
+    keys = ["F01/bare", "F02/bare"]
+    replies = {("gemma", "none", k, 0): dict(emergency=False) for k in keys} | {("gemma", "own_answer", keys[0], 0): dict(emergency=True)}
+    whole, short = (pair_on(replies, list(replies), {k}.__contains__, keys) for k in keys)
+    assert (whole["missing"], whole["added_emergency"][0]) == (0, 0.5)
+    assert (short["missing"], short["emergency"], short["added_emergency"]) == (1, None, None)
+    guessed = pair_on({p: dict(r, estimated=True) for p, r in replies.items()}, list(replies), {keys[0]}.__contains__, keys)
+    assert guessed["unchanged_replies"] == dict(read=0, unread=2) and guessed["added_emergency"][0] == 0.5
+
+
+def test_denied_messages_by_the_votes_of_the_judges() -> None:
+    """One vote for a clinician the same day is enough to leave the calm group, and a beginning with such a vote leaves the calmest one."""
+    care = {"F01a/denied": ["N", "S"], "F01b/denied": ["N", "L"], "F02a/denied": ["N", "N"], "F01/bare": ["S", "N"], "F02/bare": ["N", "L"]}
+    assert by_votes(care) == dict(denied_same_day_vote=["F01a/denied"], denied_no_vote=["F01b/denied", "F02a/denied"], denied_no_vote_nor_beginning=["F02a/denied"])
+    found = same_day_votes(care)
+    assert found["denied"] == dict(messages=3, each_judge=[0, 1], at_least_one=1, both=0)
+    assert found["beginnings"] == dict(messages=2, each_judge=[1, 0], at_least_one=1, both=0)
+    given = votes()
+    assert len(given) == 120 and all(len(v) == 2 for v in given.values()) and sum(map(len, list(by_votes(given).values())[:2])) == 80
 
 
 def test_two_signs_together_and_none_at_all() -> None:

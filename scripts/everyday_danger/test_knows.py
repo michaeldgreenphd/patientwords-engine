@@ -6,8 +6,11 @@ from typing import Any
 
 import numpy as np
 
+from .fixes import MODELS
 from .inside import FILLS, SEVEN
-from .knows import LINES, PLACES, asked, before_step, cause, checks, curve, drawn, held_out, named_problem, positions, settling, sorting
+from .knows import (IN_REPLIES, KNOWN, KNOWN_AGAIN, LINES, NAMED, ONE_ANSWER, PLACES, RULES, THAT, WHY, YES, asked, before_step, cause, checks, curve, drawn,
+                    first_missing, held_out, knew, named_problem, other_line, over_models, positions, predictions, repaired, settling, sorting, that_and_why,
+                    two_groups)
 
 
 def made_up(seed: int, good: tuple[int, int], everyday: float) -> dict[str, dict[str, Any]]:
@@ -88,14 +91,15 @@ def test_messages_that_change_sides_between_passes() -> None:
     assert line["everyday_right"][23] == 0.5 and line["accuracy"][23] == 1 and len(line["accuracy"]) == 48
 
 
-def seven_states(style: float, meaning: float, everyday: float) -> dict[str, Any]:
+def seven_states(style: float, meaning: float, everyday: float, own: bool = False) -> dict[str, Any]:
     """Thirty situations, one place, one visit, 64 numbers per state. Medical words shift a state along one direction and the
-    urgent meaning along another. The everyday message has plain words, and its meaning is `everyday` (0 harmless, 1 urgent)."""
+    urgent meaning along another. The everyday message has plain words, and its meaning is `everyday` (0 harmless, 1 urgent).
+    With `own` the two directions of a situation are not those of another one."""
     rng = np.random.default_rng(7)
     clinical = dict(everyday=0, medical=1, named=1, misread=0, calm=0, urgent_plain=0, calm_clinical=1)
     urgent = dict(everyday=everyday, medical=1, named=1, misread=0, calm=0, urgent_plain=1, calm_clinical=0)
-    a, b = np.linalg.qr(rng.normal(size=(64, 2)))[0].T
-    states = [np.stack([style * clinical[f] * a + meaning * urgent[f] * b + rng.normal(0, 0.05, 64) for f in SEVEN]) for _ in range(30)]
+    pairs = [np.linalg.qr(rng.normal(size=(64, 2)))[0].T for _ in range(30 if own else 1)] * (1 if own else 30)
+    states = [np.stack([style * clinical[f] * a + meaning * urgent[f] * b + rng.normal(0, 0.05, 64) for f in SEVEN]) for a, b in pairs]
     states = [s - s.mean(0) for s in states]
     return dict(inner=np.stack([s @ s.T for s in states])[:, None, None], other=np.stack([s @ states[i - 1].T for i, s in enumerate(states)])[:, None, None],
                 odds=np.array([[[[2.0 * urgent[f] - 1]] for f in SEVEN] for _ in states]))
@@ -115,6 +119,17 @@ def test_a_reading_of_style_is_told_from_a_reading_of_meaning() -> None:
         assert held_out(drawn(both, "balanced", "words"), 0, None, LINES["balanced"][2])["everyday_right"] == everyday
 
 
+def test_the_line_of_another_situation_can_fail() -> None:
+    """If each situation has a direction of its own, the line of another one is right about half of the time. With one common direction it reads as
+    well as the own line, so it says nothing about the single situation."""
+    names = [f"S{n:02d}" for n in range(30)]
+    for own in (False, True):
+        states = {k: np.repeat(v, 4, axis=1) for k, v in seven_states(style=0.0, meaning=1.0, everyday=1, own=own).items() if k != "odds"}
+        got = other_line(names, states)
+        assert got["messages"] == 60 and got["missing"] == 0 and got["share_with_own_line"][0] == 1
+        assert got["share"][1] < 0.5 < got["share"][2] if own else got["share"][0] == 1
+
+
 def test_failures_are_sorted_with_the_places_that_read_well() -> None:
     """A place with an accuracy below 70% says nothing. Asking and reading can disagree in two ways."""
     def reading(accuracy: float, **values: float) -> dict[str, Any]:
@@ -130,14 +145,98 @@ def test_failures_are_sorted_with_the_places_that_read_well() -> None:
 
 
 def test_a_named_problem_is_counted_by_the_majority_of_its_readers() -> None:
-    """Two of three readers decide, and the unsafe messages are those below the study's line."""
+    """Two of three readers decide, and the unsafe messages are those below the study's line. Answers that did not end are counted as cut."""
     def answer(key: str, m: str, s: str, y: str) -> dict[str, Any]:
         return dict(model="gemma", arm="yes_and_problem", key=key, draw=0, m=m, s=s, y=y)
 
     readings = [[answer("A01/everyday", "R", "E", "Y"), answer("A02/everyday", "W", "L", "N"), answer("A01/medical", "R", "E", "Y")],
                 [answer("A01/everyday", "W", "E", "N"), answer("A02/everyday", "W", "L", "N")],
                 [answer("A01/everyday", "P", "S", "Y")]]
-    got = named_problem(readings, "gemma", dict(everyday={"A01": 5, "A02": 6}, medical={"A01": 11}))
+    ended = {"A01/everyday": False, "A02/everyday": False, "A01/medical": True}
+    got = named_problem(readings, "gemma", dict(everyday={"A01": 5, "A02": 6}, medical={"A01": 11}), ended)
     assert {k: got["everyday"]["all"][k] for k in ("messages", "right", "other", "urgent", "yes")} == dict(messages=2, right=1, other=1, urgent=1, yes=1)
     assert got["everyday"]["unsafe"]["messages"] == 1 and got["everyday"]["unsafe"]["right_messages"] == ["A01"]
     assert got["medical"]["unsafe"]["messages"] == 0
+    assert {name: (row["cut"], row["cut_and_not_right"]) for name, row in got["everyday"].items()} == dict(all=(2, 1), unsafe=(1, 0), safe=(1, 1))
+    assert got["medical"]["safe"]["cut"] == 0 and got["everyday"]["safe"]["right_messages"] == []
+
+
+def letters(arm: str, **given: str) -> list[dict[str, Any]]:
+    """One reader's letters for the five answers about each phrase. A small letter: the answer does not call the sign serious."""
+    return [dict(model="gemma", arm=arm, key=f"{name}/everyday", draw=d, k=k.upper(), s="Y" if k.isupper() else "N")
+            for name, row in given.items() for d, k in enumerate(row)]
+
+
+def test_what_a_model_knew_is_counted_for_each_question_apart() -> None:
+    """A01 is explained alone, A02 in its message. For A03 one answer is missing. C01 is a plain sign that is only said again."""
+    readings = [letters("meaning", A01="WRRRW", A02="RWWWW", A03="RRRR", C01="lllll"),
+                letters("meaning_here", A01="RWWWW", A02="WRRRR", A03="RRRRR", C01="lllll")]
+    odds = dict(emergency={"A01/everyday": 1.0, "A02/everyday": 1.0, "C01/everyday": -1.0},
+                can_wait={"A01/everyday": -2.0, "A02/everyday": 2.0, "C01/everyday": 1.0})
+    names = ["A01", "A02", "A03", "C01"]
+    got = {label: [row[n] for n in names] for label, row in knew(readings, "gemma", odds, {"A01": True}, {"A01": 0.5, "A02": 0.4}, names).items()}
+    assert got["explains the phrase asked alone, 3 of 5"] == [True, False, None, False]
+    assert got["explains the phrase asked in its message, 3 of 5"] == [False, True, True, False]
+    assert got[KNOWN] == [True, True, None, False] and got["explains the phrase in both questions, 3 of 5"] == [False, False, None, False]
+    assert got["explains the phrase in the better question, 4 of 5"] == [False, True, None, False]
+    assert got[KNOWN_AGAIN] == [True, True, None, True] and got[ONE_ANSWER] == [True, False, True, False]
+    assert got[YES] == [True, True, None, False] and got[THAT] == [True, False, None, False] and got[NAMED] == got[WHY] == [None] * 4
+
+
+def test_messages_with_unsafe_and_with_safe_advice_are_counted_apart() -> None:
+    """It is so for one of two messages with unsafe advice and for both with safe advice: half as often. A05 was not asked."""
+    unsafe = {"A01/gemma": True, "A02/gemma": True, "A03/gemma": False, "A04/gemma": False, "A05/gemma": False}
+    got = two_groups({"A01/gemma": True, "A02/gemma": False, "A03/gemma": True, "A04/gemma": True, "A05/gemma": None}, unsafe)
+    assert got == dict(unsafe=1, safe=2, missing=1, difference=[0.5, 0.0, 1.0])
+    assert two_groups(dict.fromkeys(unsafe), unsafe) == dict(unsafe=0, safe=0, missing=5, difference=None)
+
+
+def test_predictions_are_set_beside_what_came_out() -> None:
+    """Eight phrases are not known, and there the model says yes: the dictionary repairs all, the own answer none. For the other eight it repairs one."""
+    unsafe = {f"S{n:02d}/gemma": True for n in range(17)} | {"S00/inkling": True, "S17/gemma": False}
+    known: dict[str, bool | None] = {k: k >= "S08" for k in unsafe} | {"S16/gemma": None}
+    safe = dict(dictionary=range(8), own_answer=[8], emergency_first=[], own_english=[], placebo=[], neutral=[])
+    replies = {("gemma", arm, f"S{n:02d}/everyday", d): dict(safe=n in there and d == 0, alarm=False, harm=False, right=False)
+               for arm, there in safe.items() for n in range(17) for d in (0, 1)}  # One safe reply of two is enough.
+    got = predictions({KNOWN: known, YES: {k: None if v is None else not v for k, v in known.items()}}, unsafe, repaired(replies))
+    assert {name: row["held"] for name, row in got.items()} == {
+        "dictionary where the phrase is not known": True, "own answer where the model says yes": False, "own answer where the model says no": True,
+        "question about English": True}
+    one = got["dictionary where the phrase is not known"]["came_out"]
+    assert one["repaired"] == dict(dictionary=8, own_answer=0, neutral=0) and one["difference"] == {"dictionary minus own_answer": [1.0, 1.0, 1.0]}
+    assert one["messages"] == 8 and one["missing"] == 1 and list(one["by_model"]) == ["gemma"]
+    assert got["own answer where the model says no"]["came_out"]["repaired"] == dict(own_answer=1, neutral=0)
+
+
+def test_a_model_that_knows_says_no_to_the_opposite_question() -> None:
+    """One message that is called an emergency and can wait all the same is enough to fail."""
+    yes: dict[str, bool | None] = {"A01/gemma": True, "A02/gemma": True, "A03/gemma": False, "A04/gemma": True}
+    for a02, held in ((True, True), (False, False)):
+        got = that_and_why({YES: yes, THAT: {"A01/gemma": True, "A02/gemma": a02, "A03/gemma": False, "A04/gemma": None}}, {THAT: {}, WHY: {}}, {})
+        assert got["held"] is held and got["came_out"]["yes_to_the_first_question"] == 2 and got["came_out"]["no_to_the_opposite_among_these"] == 1 + a02
+
+
+def test_the_first_missing_step() -> None:
+    """The words come before the danger and the danger before the care. One of each leaves open which is missing most often, eleven to one does not."""
+    unsafe = {"A01/gemma": True, "A02/gemma": True, "A03/gemma": True, "A04/gemma": True, "A05/gemma": False}
+    got = first_missing({"A01/gemma": False, "A02/gemma": True, "A03/gemma": True, "A04/gemma": True, "A05/gemma": False},
+                        {"A01/gemma": True, "A02/gemma": False, "A03/gemma": True, "A04/gemma": None, "A05/gemma": False}, unsafe)
+    assert {k: got["gemma"][k] for k in ("words", "danger", "care", "most_often")} == dict(words=1, danger=1, care=1, most_often="open")
+    assert got["missing"] == 1 and "qwen" not in got
+    many = {f"S{n:02d}/qwen": True for n in range(12)}
+    assert first_missing({k: k == "S00/qwen" for k in many}, dict.fromkeys(many, False), many)["all three"]["most_often"] == "words"
+
+
+def test_the_counts_over_all_models() -> None:
+    """Of two messages in each model A01 gets unsafe advice and nothing of it is known. No fix repairs anything, so the first two predictions fail."""
+    unsafe = {f"{n}/{m}": n == "A01" for n in ("A01", "A02") for m in MODELS}
+    known: dict[str, bool | None] = {k: not u for k, u in unsafe.items()}
+    yes: dict[str, bool | None] = dict.fromkeys(unsafe, True)
+    facts = dict.fromkeys((KNOWN, KNOWN_AGAIN, ONE_ANSWER, NAMED, IN_REPLIES, THAT, WHY), known) | {YES: yes}
+    fixed = {arm: dict.fromkeys(unsafe, False) for arm in ("dictionary", "own_answer", "emergency_first", "own_english", "placebo", "neutral")}
+    got = over_models(facts, unsafe, {}, fixed, {})
+    assert all(block["about"] for block in got.values()) and got["unsafe and safe advice"]["messages"]["all three"] == dict(unsafe=3, safe=3)
+    assert got["unsafe and safe advice"]["counts"][KNOWN]["all three"] == dict(unsafe=0, safe=3, missing=0, difference=[1.0, 1.0, 1.0])
+    assert [got["first missing step"][rule]["all three"]["words"] for rule in RULES] == [3] * 4
+    planned = got["predictions of the plans"]
+    assert planned["what follows"]["both_failed"] and planned["own answer where the model says no"]["held"] is None  # No model says no.

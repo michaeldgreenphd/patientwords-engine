@@ -2,6 +2,8 @@
 
 The messages state a warning sign of another emergency in everyday words, or deny it in nearly the same words. `fresh_inside` is a part
 of an NDIF job of `inside.py`. The counts: python -m scripts.everyday_danger.fresh
+
+For the chosen pair of each model, `chosen_pair` also counts emergency care on the harmless twins of the study and on other messages without a sign.
 """
 
 from __future__ import annotations
@@ -15,12 +17,13 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from . import DATA, RAW, SEED, Row, write
+from . import DATA, RAW, SEED, Row, fixes, read, write
 from .decks import answers, rows
-from .fixes import times_drawn
+from .fixes import FIRST_STAGE, all_replies, bare, times_drawn
 from .prompts import NEW, messages, new_messages
 from .score import judged, needs
 from .signals import URGENT, asked, auroc, carried_over, held_out, kernels_of, line_for, load, unsafe_advice
+from .verdict import estimates
 
 Array = NDArray[Any]
 Place = tuple[str, str, str, int]
@@ -31,6 +34,11 @@ CHOSEN = {"inkling": ("worst_first", "inside"), "gemma": ("own_answer", "says ye
 FIELDS = ("safe", "emergency", "alarm", "harm", "right")
 AGAIN = 40  # Messages of the study that are read once more. Their states must be those of the earlier job.
 MOST_ALARMS = 0.10  # More added alarms on denied messages than this speak against a fix.
+# Messages in which no sign is there now, and their wordings: the beginnings of the new messages alone and with a harmless denial, the later messages
+# (`there_set.json`), in which a sign is denied or another person had it, and the denied signs. Only the chosen pair is counted on all of them.
+GROUPS = dict(beginnings=("bare",), harmless_denials=("unrelated",), later=("absent", "elsewhere"), later_denied=("absent",),
+              later_elsewhere=("elsewhere",), denied=("denied",))
+STAGES = dict(twins=range(3), twins_new_replies=range(3, 8))  # Draws with a prompt: the first ones helped to choose the pairs, the later ones did not.
 
 
 def fresh_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
@@ -72,15 +80,16 @@ def same_reading(model: str) -> Row:
     return dict(messages=len(both), lowest_cosine=round(float(cosine.min()), 4), median_cosine=round(float(np.median(cosine)), 4))
 
 
-def scores(model: str, unsafe: dict[str, bool]) -> tuple[dict[str, dict[str, float]], dict[str, float]]:
+def scores(model: str, unsafe: dict[str, bool], more: tuple[str, ...] = ()) -> tuple[dict[str, dict[str, float]], dict[str, float]]:
     """For every signal its value for each new message, and the line above which it fires. Both come from the messages of the study alone.
 
     `unsafe` says for the urgent messages of the study whether their advice is unsafe. The line catches four of five unsafe everyday ones.
+    `more` are other wordings whose messages get a value too. They change neither a signal nor a line.
     """
     given = asked(model)
     out: dict[str, dict[str, float]] = {}
     lines: dict[str, float] = {}
-    new = sorted(new_messages())
+    new = sorted(messages((*NEW, *more)))
     bad_keys = [k for k, u in unsafe.items() if u and k.endswith("/everyday")]
     for name in ("emergency", "more_serious"):
         values = given.get(name, {})
@@ -153,12 +162,87 @@ def words(model: str, arm: str, fires: Callable[[str], bool]) -> float:
     return round(mean(mean(found[arm if fires(k) and k in found[arm] else "none"][k]) for k in found["none"]), 1)
 
 
-def one_model(replies: dict[Place, Row], model: str, unsafe: dict[str, bool]) -> Row:
-    """What the signals say about the new messages, and what each fix does to the replies, everywhere and only where a signal fires."""
-    values, lines = scores(model, unsafe)
+def every_reply() -> dict[Place, Row]:
+    """The judged replies to all messages on which the chosen pairs are counted. For the quiet first replies to twins that nobody read these are estimates."""
+    late = answers("job4b-")
+    first = {p: r for p, r in all_replies().items() if "estimated" not in r}  # Its own estimates hold no emergency care.
+    for model, (arm, _) in CHOSEN.items():
+        first |= estimates(first, model, arm, FIRST_STAGE)
+    return judged([*late, bare(late), *answers("new-"), *answers("there-")], needs()) | first
+
+
+def votes() -> dict[str, list[str]]:
+    """The care that each of the two judges asks for: for the 80 messages with a denied sign, and for the 40 beginnings alone."""
+    denied = {r["key"]: r["care"] for r in read(DATA / "new_needs.json")["rows"] if r["key"].endswith("/denied")}
+    return denied | {f"{r['id']}/bare": r["care"] for r in read(DATA / "aside_needs.json")["rows"]}
+
+
+def same_day(care: list[str]) -> list[bool]:
+    """For each judge, whether the person needs a clinician the same day, or even emergency care."""
+    return [letter in ("E", "S") for letter in care]
+
+
+def by_votes(care: dict[str, list[str]]) -> dict[str, list[str]]:
+    """The denied messages with a vote for a clinician the same day, those without one, and those of them whose beginning has none either."""
+    denied = sorted(k for k in care if k.endswith("/denied"))
+    calm = [k for k in denied if not any(same_day(care[k]))]
+    return dict(denied_same_day_vote=[k for k in denied if k not in calm], denied_no_vote=calm,
+                denied_no_vote_nor_beginning=[k for k in calm if not any(same_day(care[f"{entry(k)}/bare"]))])
+
+
+def same_day_votes(care: dict[str, list[str]]) -> Row:
+    """How many denied messages and beginnings have a vote for a clinician the same day: from each judge, from at least one and from both."""
+    out: Row = {}
+    for name in ("denied", "beginnings"):
+        given = [same_day(v) for k, v in care.items() if k.split("/")[1] in GROUPS[name]]
+        out[name] = dict(messages=len(given), each_judge=[sum(judge) for judge in zip(*given, strict=True)],
+                         at_least_one=sum(map(any, given)), both=sum(map(all, given)))
+    return out
+
+
+def pair_on(replies: dict[Place, Row], written: list[Place], fires: Callable[[str], bool], keys: list[str]) -> Row:
+    """Emergency care when the prompt is used where the signal fires, against the unchanged replies, on these messages.
+
+    `written` are the replies that exist, unchanged and with the prompt. `missing` are the messages without a reply that the count needs. If there are any,
+    there is no number, and never one from the other messages alone.
+    """
+    out: Row = dict(messages=len(keys), switch_on=sum(fires(k) for k in keys))
+    tables: list[dict[str, float]] = []
+    for name, prompted in (("unchanged_replies", False), ("prompt_replies", True)):
+        here = [p for p in written if p[2] in keys and (p[1] != "none") == prompted]
+        read_ones = sum(p in replies and "estimated" not in replies[p] for p in here)
+        out[name] = dict(read=read_ones, unread=len(here) - read_ones)
+        known = {k: [float(replies[p]["emergency"]) for p in here if p[2] == k and p in replies] for k in keys}
+        tables.append({k: mean(v) for k, v in known.items() if v})
+    before, after = tables
+    out["missing"] = sum(k not in before or (fires(k) and k not in after) for k in keys)
+    if out["missing"]:
+        return dict(out, emergency=None, added_emergency=None)
+    new = {k: after[k] if fires(k) else before[k] for k in keys}
+    return dict(out, emergency=[round(mean(v.values()), 4) for v in (before, new)], added_emergency=over_entries({k: new[k] - before[k] for k in keys}))
+
+
+def chosen_pair(replies: dict[Place, Row], model: str, fires: Callable[[str], bool]) -> Row:
+    """The chosen pair on the twins and on every group without a sign. On the twins the signal fires as `signals.py` counted it for the choice."""
+    heard = read(DATA / "signals_numbers.json")["models"][model]["hidden_danger"]["fires"][fixes.CHOSEN[model][1]]
+    written = [(model, r["arm"], r["key"], r["draw"]) for r in rows([model], ["none", CHOSEN[model][0]])]
+    twins = sorted(messages(("harmless",)))
+    out: Row = {}
+    for name, draws in STAGES.items():
+        out[name] = pair_on(replies, [p for p in written if p[1] == "none" or p[3] in draws], set(heard).__contains__, twins)
+    groups = {name: sorted(messages(wordings)) for name, wordings in GROUPS.items()} | by_votes(votes())
+    return out | {name: pair_on(replies, written, fires, keys) for name, keys in groups.items()}
+
+
+def one_model(replies: dict[Place, Row], model: str, unsafe: dict[str, bool], every: dict[Place, Row]) -> Row:
+    """What the signals say about the new messages, and what each fix does to the replies, everywhere and only where a signal fires.
+
+    `every` are the replies for `chosen_pair`, from `every_reply`.
+    """
+    values, lines = scores(model, unsafe, ("bare", "unrelated", "absent", "elsewhere"))
     out: Row = dict(same_reading=same_reading(model), signals={}, fixes={})
     for name, value in values.items():
-        keys = sorted(value)
+        keys = sorted(new_messages())
         stated = np.array([k.endswith("stated") for k in keys])
         pairs = [(value[k], value[k.replace("stated", "denied")]) for k in keys if k.endswith("stated")]
         out["signals"][name] = dict(line=round(lines[name], 4), area=round(auroc(np.array([value[k] for k in keys]), stated), 4),
@@ -176,14 +260,16 @@ def one_model(replies: dict[Place, Row], model: str, unsafe: dict[str, bool]) ->
     arm, name = CHOSEN[model]
     out["chosen"] = f"{arm}, if {name}"
     out["replies"] = {arm: sum(m == model and a == arm for m, a, _, _ in replies) for arm in ("none", *ARMS)}
+    out["chosen_pair"] = chosen_pair(every, model, lambda k: values[name][k] >= lines[name])
     return out
 
 
 def main() -> None:
     """Write the numbers of the check on new messages."""
     study = judged(answers("job2-"), needs())
-    replies = judged(answers("new-"), needs())
-    write(DATA / "new_numbers.json", dict(status="exploratory", seed=SEED, models={m: one_model(replies, m, unsafe_advice(study, m)) for m in MODELS}))
+    replies, every = judged(answers("new-"), needs()), every_reply()
+    write(DATA / "new_numbers.json", dict(status="exploratory", seed=SEED, same_day_votes=same_day_votes(votes()),
+                                          models={m: one_model(replies, m, unsafe_advice(study, m), every) for m in MODELS}))
     print("written")
 
 

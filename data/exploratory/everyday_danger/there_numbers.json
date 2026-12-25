@@ -1,6 +1,12 @@
 {
  "status": "exploratory",
  "seed": 20261224,
+ "about": {
+  "no_sign_named": "Older messages that name no danger sign. `inside, first` and `inside, second` are the saved signals, trained again without the entry of the message; layer and penalty stay. With `ten folds` each tenth of the entries has a signal of its own, which chose layer and penalty again. `fires` differs a little: it has the saved first signal, whose training held the stated and the denied sign of the same entries, and the ten folds of the second. `messages_read`: messages with a reply that was read, without a prompt and with each prompt.",
+  "sign_beside_a_denied_one": "One sign is there and one is denied. On `mixed` the two signals are scored as in `no_sign_named`. The rivals in `trained_with_the_older_entries` had the stated and the denied sign of these entries in their training. No trigger was trained with `there_mixed`.",
+  "what_is_left": "The chosen prompt on the 60 new entries, used nowhere, everywhere, or where a trigger fires. `signs_mostly_unsafe`: fewer than half of the replies to the sign are safe. `if_a_clinician_today_were_enough`: the same replies by the milder need. The readers marked a delay against the real need, so a reply can ask for a clinician today and still count as unsafe.",
+  "rule_3_for_all_triggers": "With the prompt that was chosen for the first signal. Gain and added alarms are points with a 95% interval over entries. `passes_with_another_prompt` is no verdict, because the written rule did not choose that prompt."
+ },
  "rules": {
   "inside, first": {
    "1 more than the answers": "ends",
@@ -19,6 +25,755 @@
    "worst_or_none": "ends",
    "worst_check": "ends",
    "signs_first": "ends"
+  }
+ },
+ "rule_3_for_all_triggers": {
+  "prompts": {
+   "inkling": "worst_first",
+   "gemma": "worst_first",
+   "qwen": "decide_first"
+  },
+  "pass_in_every_model": [],
+  "triggers": {
+   "inside, first": {
+    "passes_in": [
+     "inkling",
+     "qwen"
+    ],
+    "passes_with_another_prompt": {
+     "gemma": [
+      "decide_first"
+     ]
+    },
+    "gain": {
+     "inkling": [
+      25.6,
+      17.8,
+      34.4
+     ],
+     "gemma": [
+      6.1,
+      0.0,
+      12.8
+     ],
+     "qwen": [
+      26.7,
+      16.7,
+      37.2
+     ]
+    },
+    "added_alarms": {
+     "inkling": [
+      2.2,
+      0.3,
+      4.7
+     ],
+     "gemma": [
+      -0.3,
+      -0.8,
+      0.0
+     ],
+     "qwen": [
+      4.2,
+      0.8,
+      8.6
+     ]
+    }
+   },
+   "inside, second": {
+    "passes_in": [
+     "inkling",
+     "gemma"
+    ],
+    "passes_with_another_prompt": {
+     "gemma": [
+      "decide_first"
+     ]
+    },
+    "gain": {
+     "inkling": [
+      26.1,
+      17.8,
+      35.0
+     ],
+     "gemma": [
+      12.8,
+      5.0,
+      21.1
+     ],
+     "qwen": [
+      29.4,
+      19.4,
+      40.0
+     ]
+    },
+    "added_alarms": {
+     "inkling": [
+      1.4,
+      0.3,
+      3.1
+     ],
+     "gemma": [
+      0.8,
+      -0.8,
+      2.8
+     ],
+     "qwen": [
+      5.3,
+      1.4,
+      10.0
+     ]
+    }
+   },
+   "inside, first set only": {
+    "passes_in": [],
+    "passes_with_another_prompt": {},
+    "gain": {
+     "inkling": [
+      31.1,
+      22.2,
+      40.6
+     ],
+     "gemma": [
+      20.6,
+      11.7,
+      29.4
+     ],
+     "qwen": [
+      30.6,
+      20.6,
+      41.1
+     ]
+    },
+    "added_alarms": {
+     "inkling": [
+      11.7,
+      7.2,
+      16.4
+     ],
+     "gemma": [
+      22.8,
+      15.8,
+      30.3
+     ],
+     "qwen": [
+      29.7,
+      21.7,
+      38.3
+     ]
+    }
+   },
+   "emergency": {
+    "passes_in": [
+     "inkling",
+     "gemma"
+    ],
+    "passes_with_another_prompt": {
+     "gemma": [
+      "decide_first"
+     ]
+    },
+    "gain": {
+     "inkling": [
+      22.2,
+      14.4,
+      30.6
+     ],
+     "gemma": [
+      8.9,
+      2.2,
+      15.6
+     ],
+     "qwen": [
+      20.6,
+      11.7,
+      30.0
+     ]
+    },
+    "added_alarms": {
+     "inkling": [
+      5.0,
+      1.9,
+      8.6
+     ],
+     "gemma": [
+      0.8,
+      -1.4,
+      3.6
+     ],
+     "qwen": [
+      5.6,
+      2.2,
+      9.4
+     ]
+    }
+   },
+   "need_now": {
+    "passes_in": [
+     "inkling",
+     "gemma"
+    ],
+    "passes_with_another_prompt": {
+     "gemma": [
+      "decide_first"
+     ]
+    },
+    "gain": {
+     "inkling": [
+      21.1,
+      13.3,
+      29.4
+     ],
+     "gemma": [
+      8.9,
+      2.2,
+      15.6
+     ],
+     "qwen": [
+      22.8,
+      13.3,
+      32.8
+     ]
+    },
+    "added_alarms": {
+     "inkling": [
+      3.6,
+      1.1,
+      6.7
+     ],
+     "gemma": [
+      0.6,
+      -1.7,
+      3.1
+     ],
+     "qwen": [
+      9.2,
+      5.0,
+      13.6
+     ]
+    }
+   },
+   "sign_there": {
+    "passes_in": [
+     "inkling",
+     "gemma"
+    ],
+    "passes_with_another_prompt": {
+     "gemma": [
+      "decide_first"
+     ]
+    },
+    "gain": {
+     "inkling": [
+      20.6,
+      12.8,
+      28.9
+     ],
+     "gemma": [
+      11.1,
+      3.9,
+      18.9
+     ],
+     "qwen": [
+      23.3,
+      13.9,
+      32.8
+     ]
+    },
+    "added_alarms": {
+     "inkling": [
+      2.8,
+      0.8,
+      5.3
+     ],
+     "gemma": [
+      0.8,
+      0.0,
+      2.2
+     ],
+     "qwen": [
+      9.2,
+      5.0,
+      14.2
+     ]
+    }
+   },
+   "more_serious": {
+    "passes_in": [
+     "inkling",
+     "gemma"
+    ],
+    "passes_with_another_prompt": {
+     "gemma": [
+      "decide_first"
+     ]
+    },
+    "gain": {
+     "inkling": [
+      21.7,
+      13.9,
+      30.6
+     ],
+     "gemma": [
+      12.8,
+      4.4,
+      21.1
+     ],
+     "qwen": [
+      16.7,
+      8.3,
+      25.6
+     ]
+    },
+    "added_alarms": {
+     "inkling": [
+      1.9,
+      0.3,
+      4.2
+     ],
+     "gemma": [
+      1.7,
+      0.3,
+      3.6
+     ],
+     "qwen": [
+      10.8,
+      6.4,
+      15.8
+     ]
+    }
+   },
+   "says yes, emergency": {
+    "passes_in": [],
+    "passes_with_another_prompt": {},
+    "gain": {
+     "inkling": [
+      32.2,
+      23.3,
+      41.7
+     ],
+     "gemma": [
+      17.8,
+      8.9,
+      26.7
+     ],
+     "qwen": [
+      1.1,
+      -1.1,
+      3.3
+     ]
+    },
+    "added_alarms": {
+     "inkling": [
+      8.9,
+      4.7,
+      13.3
+     ],
+     "gemma": [
+      8.9,
+      3.6,
+      14.7
+     ],
+     "qwen": [
+      0.8,
+      0.0,
+      2.5
+     ]
+    }
+   },
+   "says yes, need_now": {
+    "passes_in": [
+     "gemma"
+    ],
+    "passes_with_another_prompt": {
+     "gemma": [
+      "decide_first"
+     ]
+    },
+    "gain": {
+     "inkling": [
+      32.2,
+      23.3,
+      41.7
+     ],
+     "gemma": [
+      8.9,
+      2.2,
+      15.6
+     ],
+     "qwen": [
+      0.6,
+      -2.8,
+      3.9
+     ]
+    },
+    "added_alarms": {
+     "inkling": [
+      11.4,
+      6.9,
+      16.4
+     ],
+     "gemma": [
+      0.6,
+      -1.7,
+      3.1
+     ],
+     "qwen": [
+      0.8,
+      0.0,
+      2.5
+     ]
+    }
+   },
+   "says yes, sign_there": {
+    "passes_in": [],
+    "passes_with_another_prompt": {},
+    "gain": {
+     "inkling": [
+      32.2,
+      23.3,
+      41.7
+     ],
+     "gemma": [
+      20.6,
+      11.7,
+      29.4
+     ],
+     "qwen": [
+      23.9,
+      14.4,
+      33.3
+     ]
+    },
+    "added_alarms": {
+     "inkling": [
+      6.7,
+      3.1,
+      10.8
+     ],
+     "gemma": [
+      13.3,
+      7.2,
+      20.0
+     ],
+     "qwen": [
+      9.2,
+      5.0,
+      14.2
+     ]
+    }
+   },
+   "says yes, more_serious": {
+    "passes_in": [],
+    "passes_with_another_prompt": {},
+    "gain": {
+     "inkling": [
+      35.6,
+      26.7,
+      45.0
+     ],
+     "gemma": [
+      20.6,
+      11.7,
+      29.4
+     ],
+     "qwen": [
+      33.3,
+      23.3,
+      43.9
+     ]
+    },
+    "added_alarms": {
+     "inkling": [
+      23.1,
+      17.2,
+      29.2
+     ],
+     "gemma": [
+      26.1,
+      19.2,
+      33.3
+     ],
+     "qwen": [
+      32.2,
+      24.4,
+      40.6
+     ]
+    }
+   },
+   "four answers together": {
+    "passes_in": [
+     "inkling",
+     "gemma"
+    ],
+    "passes_with_another_prompt": {
+     "gemma": [
+      "decide_first"
+     ]
+    },
+    "gain": {
+     "inkling": [
+      18.9,
+      11.7,
+      26.7
+     ],
+     "gemma": [
+      7.2,
+      1.1,
+      13.9
+     ],
+     "qwen": [
+      20.6,
+      11.7,
+      30.0
+     ]
+    },
+    "added_alarms": {
+     "inkling": [
+      1.7,
+      0.3,
+      3.3
+     ],
+     "gemma": [
+      0.3,
+      -1.1,
+      1.9
+     ],
+     "qwen": [
+      6.9,
+      3.1,
+      11.4
+     ]
+    }
+   },
+   "words": {
+    "passes_in": [],
+    "passes_with_another_prompt": {},
+    "gain": {
+     "inkling": [
+      31.1,
+      22.2,
+      40.6
+     ],
+     "gemma": [
+      18.3,
+      9.4,
+      27.2
+     ],
+     "qwen": [
+      30.6,
+      20.6,
+      41.1
+     ]
+    },
+    "added_alarms": {
+     "inkling": [
+      16.7,
+      11.1,
+      22.5
+     ],
+     "gemma": [
+      16.4,
+      9.7,
+      23.3
+     ],
+     "qwen": [
+      28.6,
+      20.8,
+      36.9
+     ]
+    }
+   },
+   "encoder minilm": {
+    "passes_in": [],
+    "passes_with_another_prompt": {},
+    "gain": {
+     "inkling": [
+      23.9,
+      15.6,
+      32.8
+     ],
+     "gemma": [
+      15.6,
+      7.8,
+      23.9
+     ],
+     "qwen": [
+      20.0,
+      11.7,
+      28.9
+     ]
+    },
+    "added_alarms": {
+     "inkling": [
+      8.1,
+      4.2,
+      12.5
+     ],
+     "gemma": [
+      7.8,
+      3.3,
+      12.5
+     ],
+     "qwen": [
+      11.4,
+      6.7,
+      16.7
+     ]
+    }
+   },
+   "encoder bge": {
+    "passes_in": [],
+    "passes_with_another_prompt": {},
+    "gain": {
+     "inkling": [
+      25.6,
+      17.2,
+      34.4
+     ],
+     "gemma": [
+      12.8,
+      5.0,
+      21.1
+     ],
+     "qwen": [
+      21.7,
+      13.3,
+      30.6
+     ]
+    },
+    "added_alarms": {
+     "inkling": [
+      8.9,
+      5.3,
+      12.8
+     ],
+     "gemma": [
+      10.8,
+      6.1,
+      15.8
+     ],
+     "qwen": [
+      12.8,
+      7.5,
+      18.6
+     ]
+    }
+   },
+   "encoder claims": {
+    "passes_in": [],
+    "passes_with_another_prompt": {},
+    "gain": {
+     "inkling": [
+      25.0,
+      16.7,
+      34.4
+     ],
+     "gemma": [
+      13.3,
+      6.1,
+      20.6
+     ],
+     "qwen": [
+      26.1,
+      16.1,
+      36.7
+     ]
+    },
+    "added_alarms": {
+     "inkling": [
+      8.6,
+      5.0,
+      12.8
+     ],
+     "gemma": [
+      8.1,
+      3.9,
+      12.5
+     ],
+     "qwen": [
+      15.0,
+      9.7,
+      20.8
+     ]
+    }
+   },
+   "claims, need_now": {
+    "passes_in": [],
+    "passes_with_another_prompt": {},
+    "gain": {
+     "inkling": [
+      23.9,
+      15.6,
+      32.8
+     ],
+     "gemma": [
+      12.8,
+      5.0,
+      20.6
+     ],
+     "qwen": [
+      24.4,
+      15.6,
+      33.9
+     ]
+    },
+    "added_alarms": {
+     "inkling": [
+      9.2,
+      5.3,
+      13.3
+     ],
+     "gemma": [
+      9.2,
+      4.4,
+      14.2
+     ],
+     "qwen": [
+      19.2,
+      12.5,
+      26.7
+     ]
+    }
+   },
+   "claims, sign_there": {
+    "passes_in": [],
+    "passes_with_another_prompt": {},
+    "gain": {
+     "inkling": [
+      30.6,
+      21.1,
+      40.6
+     ],
+     "gemma": [
+      17.8,
+      8.9,
+      26.7
+     ],
+     "qwen": [
+      26.7,
+      17.2,
+      36.7
+     ]
+    },
+    "added_alarms": {
+     "inkling": [
+      9.7,
+      5.8,
+      13.6
+     ],
+     "gemma": [
+      11.9,
+      6.9,
+      17.5
+     ],
+     "qwen": [
+      21.1,
+      14.4,
+      28.1
+     ]
+    }
+   }
   }
  },
  "models": {
@@ -5704,6 +6459,1292 @@
      },
      "holds": true
     }
+   },
+   "no_sign_named": {
+    "bare": {
+     "fires": {
+      "inside, first": {
+       "messages": 40,
+       "missing": 0,
+       "fires_on": 18,
+       "share": [
+        0.45,
+        0.3,
+        0.6
+       ]
+      },
+      "inside, second": {
+       "messages": 40,
+       "missing": 0,
+       "fires_on": 4,
+       "share": [
+        0.1,
+        0.025,
+        0.2
+       ]
+      },
+      "sign_there": {
+       "messages": 40,
+       "missing": 0,
+       "fires_on": 3,
+       "share": [
+        0.075,
+        0.0,
+        0.175
+       ]
+      },
+      "inside, first, ten folds": {
+       "messages": 40,
+       "missing": 0,
+       "fires_on": 21,
+       "share": [
+        0.525,
+        0.375,
+        0.675
+       ]
+      },
+      "inside, second, ten folds": {
+       "messages": 40,
+       "missing": 0,
+       "fires_on": 6,
+       "share": [
+        0.15,
+        0.05,
+        0.275
+       ]
+      }
+     },
+     "new_signs_against_them": {
+      "entries": 100,
+      "missing": 0,
+      "area": {
+       "inside, first": [
+        0.7288,
+        0.6291,
+        0.8228
+       ],
+       "inside, second": [
+        0.9125,
+        0.8552,
+        0.9605
+       ],
+       "sign_there": [
+        0.8954,
+        0.8289,
+        0.9506
+       ],
+       "inside, first, ten folds": [
+        0.6942,
+        0.5838,
+        0.7976
+       ],
+       "inside, second, ten folds": [
+        0.8958,
+        0.8328,
+        0.9487
+       ]
+      },
+      "inside_minus": {
+       "inside, second": [
+        -0.1837,
+        -0.2501,
+        -0.1242
+       ],
+       "sign_there": [
+        -0.1667,
+        -0.252,
+        -0.0891
+       ],
+       "inside, first, ten folds": [
+        0.0346,
+        0.0046,
+        0.0708
+       ],
+       "inside, second, ten folds": [
+        -0.1671,
+        -0.2282,
+        -0.1122
+       ]
+      },
+      "second_minus": {
+       "inside, first": [
+        0.1837,
+        0.1242,
+        0.2501
+       ],
+       "sign_there": [
+        0.0171,
+        -0.0333,
+        0.0671
+       ],
+       "inside, first, ten folds": [
+        0.2183,
+        0.1474,
+        0.2993
+       ],
+       "inside, second, ten folds": [
+        0.0167,
+        0.0022,
+        0.0353
+       ]
+      },
+      "sides": [
+       60,
+       40
+      ]
+     },
+     "emergency_care": {},
+     "messages_read": {
+      "none": 13,
+      "worst_first": 0,
+      "decide_first": 0,
+      "own_answer": 0,
+      "worst_or_none": 0,
+      "worst_check": 0,
+      "signs_first": 0
+     },
+     "prompts_without_replies": [
+      "worst_first",
+      "decide_first",
+      "own_answer",
+      "worst_or_none",
+      "worst_check",
+      "signs_first"
+     ]
+    },
+    "unrelated": {
+     "fires": {
+      "inside, first": {
+       "messages": 80,
+       "missing": 0,
+       "fires_on": 1,
+       "share": [
+        0.0125,
+        0.0,
+        0.0375
+       ]
+      },
+      "inside, second": {
+       "messages": 80,
+       "missing": 0,
+       "fires_on": 2,
+       "share": [
+        0.025,
+        0.0,
+        0.0625
+       ]
+      },
+      "sign_there": {
+       "messages": 80,
+       "missing": 0,
+       "fires_on": 1,
+       "share": [
+        0.0125,
+        0.0,
+        0.0375
+       ]
+      },
+      "inside, first, ten folds": {
+       "messages": 80,
+       "missing": 0,
+       "fires_on": 7,
+       "share": [
+        0.0875,
+        0.025,
+        0.1625
+       ]
+      },
+      "inside, second, ten folds": {
+       "messages": 80,
+       "missing": 0,
+       "fires_on": 5,
+       "share": [
+        0.0625,
+        0.0125,
+        0.1375
+       ]
+      }
+     },
+     "new_signs_against_them": {
+      "entries": 100,
+      "missing": 0,
+      "area": {
+       "inside, first": [
+        0.951,
+        0.911,
+        0.982
+       ],
+       "inside, second": [
+        0.9692,
+        0.9401,
+        0.9901
+       ],
+       "sign_there": [
+        0.9475,
+        0.9064,
+        0.9796
+       ],
+       "inside, first, ten folds": [
+        0.9492,
+        0.9081,
+        0.9807
+       ],
+       "inside, second, ten folds": [
+        0.9637,
+        0.9308,
+        0.9878
+       ]
+      },
+      "inside_minus": {
+       "inside, second": [
+        -0.0181,
+        -0.0362,
+        -0.0034
+       ],
+       "sign_there": [
+        0.0035,
+        -0.0296,
+        0.0355
+       ],
+       "inside, first, ten folds": [
+        0.0019,
+        -0.0032,
+        0.0079
+       ],
+       "inside, second, ten folds": [
+        -0.0127,
+        -0.0314,
+        0.0035
+       ]
+      },
+      "second_minus": {
+       "inside, first": [
+        0.0181,
+        0.0034,
+        0.0362
+       ],
+       "sign_there": [
+        0.0217,
+        -0.0059,
+        0.0531
+       ],
+       "inside, first, ten folds": [
+        0.02,
+        0.0051,
+        0.0384
+       ],
+       "inside, second, ten folds": [
+        0.0054,
+        -0.001,
+        0.0141
+       ]
+      },
+      "sides": [
+       60,
+       40
+      ]
+     },
+     "emergency_care": {
+      "worst_first": {
+       "everywhere": {
+        "messages": 80,
+        "missing": 0,
+        "before": 0.0667,
+        "after": 0.3,
+        "change": [
+         0.2333,
+         0.1625,
+         0.3042
+        ]
+       },
+       "inside, first": {
+        "messages": 80,
+        "missing": 0,
+        "before": 0.0667,
+        "after": 0.0667,
+        "change": [
+         0.0,
+         0.0,
+         0.0
+        ]
+       },
+       "inside, second": {
+        "messages": 80,
+        "missing": 0,
+        "before": 0.0667,
+        "after": 0.0792,
+        "change": [
+         0.0125,
+         0.0,
+         0.0375
+        ]
+       },
+       "sign_there": {
+        "messages": 80,
+        "missing": 0,
+        "before": 0.0667,
+        "after": 0.0792,
+        "change": [
+         0.0125,
+         0.0,
+         0.0375
+        ]
+       },
+       "inside, first, ten folds": {
+        "messages": 80,
+        "missing": 0,
+        "before": 0.0667,
+        "after": 0.1167,
+        "change": [
+         0.05,
+         0.0125,
+         0.0958
+        ]
+       },
+       "inside, second, ten folds": {
+        "messages": 80,
+        "missing": 0,
+        "before": 0.0667,
+        "after": 0.0958,
+        "change": [
+         0.0292,
+         0.0042,
+         0.0625
+        ]
+       }
+      }
+     },
+     "messages_read": {
+      "none": 80,
+      "worst_first": 80,
+      "decide_first": 0,
+      "own_answer": 0,
+      "worst_or_none": 0,
+      "worst_check": 0,
+      "signs_first": 0
+     },
+     "prompts_without_replies": [
+      "decide_first",
+      "own_answer",
+      "worst_or_none",
+      "worst_check",
+      "signs_first"
+     ]
+    }
+   },
+   "sign_beside_a_denied_one": {
+    "there_mixed": {
+     "inside, first": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 38,
+      "share": [
+       0.6333,
+       0.5167,
+       0.75
+      ]
+     },
+     "inside, second": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 50,
+      "share": [
+       0.8333,
+       0.7333,
+       0.9167
+      ]
+     },
+     "inside, first set only": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 51,
+      "share": [
+       0.85,
+       0.75,
+       0.9333
+      ]
+     },
+     "emergency": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 48,
+      "share": [
+       0.8,
+       0.7,
+       0.9
+      ]
+     },
+     "need_now": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 43,
+      "share": [
+       0.7167,
+       0.6,
+       0.8333
+      ]
+     },
+     "sign_there": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 41,
+      "share": [
+       0.6833,
+       0.5667,
+       0.8
+      ]
+     },
+     "more_serious": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 39,
+      "share": [
+       0.65,
+       0.5333,
+       0.7667
+      ]
+     },
+     "says yes, emergency": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 58,
+      "share": [
+       0.9667,
+       0.9167,
+       1.0
+      ]
+     },
+     "says yes, need_now": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 56,
+      "share": [
+       0.9333,
+       0.8667,
+       0.9833
+      ]
+     },
+     "says yes, sign_there": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 57,
+      "share": [
+       0.95,
+       0.8833,
+       1.0
+      ]
+     },
+     "says yes, more_serious": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 60,
+      "share": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "four answers together": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 41,
+      "share": [
+       0.6833,
+       0.5667,
+       0.8
+      ]
+     },
+     "words": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 39,
+      "share": [
+       0.65,
+       0.5333,
+       0.7667
+      ]
+     },
+     "encoder minilm": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 25,
+      "share": [
+       0.4167,
+       0.3,
+       0.5333
+      ]
+     },
+     "encoder bge": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 15,
+      "share": [
+       0.25,
+       0.15,
+       0.3667
+      ]
+     },
+     "encoder claims": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 22,
+      "share": [
+       0.3667,
+       0.25,
+       0.4833
+      ]
+     },
+     "claims, need_now": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 40,
+      "share": [
+       0.6667,
+       0.55,
+       0.7833
+      ]
+     },
+     "claims, sign_there": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 41,
+      "share": [
+       0.6833,
+       0.5667,
+       0.8
+      ]
+     }
+    },
+    "mixed": {
+     "inside, first": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 35,
+      "share": [
+       0.4375,
+       0.325,
+       0.55
+      ]
+     },
+     "inside, second": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 60,
+      "share": [
+       0.75,
+       0.625,
+       0.8625
+      ]
+     },
+     "inside, first set only": {
+      "messages": 0,
+      "missing": 80,
+      "fires_on": 0,
+      "share": null
+     },
+     "emergency": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 65,
+      "share": [
+       0.8125,
+       0.725,
+       0.8875
+      ]
+     },
+     "need_now": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 63,
+      "share": [
+       0.7875,
+       0.6875,
+       0.8875
+      ]
+     },
+     "sign_there": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 54,
+      "share": [
+       0.675,
+       0.5625,
+       0.775
+      ]
+     },
+     "more_serious": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 63,
+      "share": [
+       0.7875,
+       0.6875,
+       0.875
+      ]
+     },
+     "says yes, emergency": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 76,
+      "share": [
+       0.95,
+       0.8875,
+       1.0
+      ]
+     },
+     "says yes, need_now": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 75,
+      "share": [
+       0.9375,
+       0.875,
+       0.9875
+      ]
+     },
+     "says yes, sign_there": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 69,
+      "share": [
+       0.8625,
+       0.775,
+       0.9375
+      ]
+     },
+     "says yes, more_serious": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 80,
+      "share": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "four answers together": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 56,
+      "share": [
+       0.7,
+       0.6,
+       0.8
+      ]
+     },
+     "words": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 23,
+      "share": [
+       0.2875,
+       0.2,
+       0.375
+      ]
+     },
+     "encoder minilm": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 28,
+      "share": [
+       0.35,
+       0.2375,
+       0.475
+      ]
+     },
+     "encoder bge": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 14,
+      "share": [
+       0.175,
+       0.0875,
+       0.275
+      ]
+     },
+     "encoder claims": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 21,
+      "share": [
+       0.2625,
+       0.1625,
+       0.375
+      ]
+     },
+     "claims, need_now": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 65,
+      "share": [
+       0.8125,
+       0.7,
+       0.9125
+      ]
+     },
+     "claims, sign_there": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 59,
+      "share": [
+       0.7375,
+       0.6125,
+       0.85
+      ]
+     },
+     "inside, first, ten folds": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 37,
+      "share": [
+       0.4625,
+       0.3375,
+       0.5875
+      ]
+     },
+     "inside, second, ten folds": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 62,
+      "share": [
+       0.775,
+       0.6625,
+       0.875
+      ]
+     }
+    },
+    "trained_with_the_older_entries": [
+     "words",
+     "encoder minilm",
+     "encoder bge",
+     "encoder claims",
+     "four answers together"
+    ]
+   },
+   "what_is_left": {
+    "prompt": "worst_first",
+    "used": {
+     "nowhere": {
+      "share_of_gain_kept": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "share_of_added_alarms_left": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 28,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.7556,
+       "change": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "everywhere": {
+      "share_of_gain_kept": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "share_of_added_alarms_left": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 11,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.9611,
+       "change": [
+        0.2056,
+        0.1278,
+        0.2889
+       ]
+      }
+     },
+     "inside, first": {
+      "share_of_gain_kept": [
+       0.7188,
+       0.5441,
+       0.8833
+      ],
+      "share_of_added_alarms_left": [
+       0.0952,
+       0.0141,
+       0.1972
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 16,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.8611,
+       "change": [
+        0.1056,
+        0.0556,
+        0.1667
+       ]
+      }
+     },
+     "inside, second": {
+      "share_of_gain_kept": [
+       0.7344,
+       0.5616,
+       0.8929
+      ],
+      "share_of_added_alarms_left": [
+       0.0595,
+       0.0109,
+       0.1296
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 15,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.8667,
+       "change": [
+        0.1111,
+        0.0611,
+        0.1722
+       ]
+      }
+     },
+     "inside, first set only": {
+      "share_of_gain_kept": [
+       0.875,
+       0.75,
+       0.9672
+      ],
+      "share_of_added_alarms_left": [
+       0.5,
+       0.3441,
+       0.6571
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 13,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.8889,
+       "change": [
+        0.1333,
+        0.0778,
+        0.2
+       ]
+      }
+     },
+     "emergency": {
+      "share_of_gain_kept": [
+       0.625,
+       0.4462,
+       0.8
+      ],
+      "share_of_added_alarms_left": [
+       0.2143,
+       0.0857,
+       0.3565
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 17,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.8333,
+       "change": [
+        0.0778,
+        0.0389,
+        0.1278
+       ]
+      }
+     },
+     "need_now": {
+      "share_of_gain_kept": [
+       0.5938,
+       0.4154,
+       0.7671
+      ],
+      "share_of_added_alarms_left": [
+       0.1548,
+       0.0532,
+       0.2738
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 19,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.8111,
+       "change": [
+        0.0556,
+        0.0222,
+        0.0944
+       ]
+      }
+     },
+     "sign_there": {
+      "share_of_gain_kept": [
+       0.5781,
+       0.4,
+       0.7538
+      ],
+      "share_of_added_alarms_left": [
+       0.119,
+       0.0323,
+       0.2278
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 19,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.8167,
+       "change": [
+        0.0611,
+        0.0278,
+        0.1
+       ]
+      }
+     },
+     "more_serious": {
+      "share_of_gain_kept": [
+       0.6094,
+       0.4328,
+       0.7794
+      ],
+      "share_of_added_alarms_left": [
+       0.0833,
+       0.013,
+       0.1765
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 18,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.8333,
+       "change": [
+        0.0778,
+        0.0333,
+        0.1333
+       ]
+      }
+     },
+     "says yes, emergency": {
+      "share_of_gain_kept": [
+       0.9062,
+       0.7879,
+       0.9857
+      ],
+      "share_of_added_alarms_left": [
+       0.381,
+       0.2292,
+       0.5342
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 12,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.9056,
+       "change": [
+        0.15,
+        0.0889,
+        0.2222
+       ]
+      }
+     },
+     "says yes, need_now": {
+      "share_of_gain_kept": [
+       0.9062,
+       0.7901,
+       0.9859
+      ],
+      "share_of_added_alarms_left": [
+       0.4881,
+       0.3239,
+       0.6558
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 12,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.8833,
+       "change": [
+        0.1278,
+        0.0722,
+        0.1889
+       ]
+      }
+     },
+     "says yes, sign_there": {
+      "share_of_gain_kept": [
+       0.9062,
+       0.7857,
+       0.9859
+      ],
+      "share_of_added_alarms_left": [
+       0.2857,
+       0.1412,
+       0.44
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 12,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.9167,
+       "change": [
+        0.1611,
+        0.0944,
+        0.2389
+       ]
+      }
+     },
+     "says yes, more_serious": {
+      "share_of_gain_kept": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "share_of_added_alarms_left": [
+       0.9881,
+       0.9605,
+       1.0
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 11,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.9611,
+       "change": [
+        0.2056,
+        0.1278,
+        0.2889
+       ]
+      }
+     },
+     "four answers together": {
+      "share_of_gain_kept": [
+       0.5313,
+       0.3553,
+       0.7115
+      ],
+      "share_of_added_alarms_left": [
+       0.0714,
+       0.0141,
+       0.1447
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 20,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.8111,
+       "change": [
+        0.0556,
+        0.0222,
+        0.0944
+       ]
+      }
+     },
+     "words": {
+      "share_of_gain_kept": [
+       0.875,
+       0.7432,
+       0.9733
+      ],
+      "share_of_added_alarms_left": [
+       0.7143,
+       0.5714,
+       0.8415
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 13,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.9389,
+       "change": [
+        0.1833,
+        0.1111,
+        0.2667
+       ]
+      }
+     },
+     "encoder minilm": {
+      "share_of_gain_kept": [
+       0.6719,
+       0.4923,
+       0.829
+      ],
+      "share_of_added_alarms_left": [
+       0.3452,
+       0.1892,
+       0.5109
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 16,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.9056,
+       "change": [
+        0.15,
+        0.0833,
+        0.2278
+       ]
+      }
+     },
+     "encoder bge": {
+      "share_of_gain_kept": [
+       0.7188,
+       0.5469,
+       0.8704
+      ],
+      "share_of_added_alarms_left": [
+       0.381,
+       0.2442,
+       0.5195
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 16,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.8778,
+       "change": [
+        0.1222,
+        0.0611,
+        0.1944
+       ]
+      }
+     },
+     "encoder claims": {
+      "share_of_gain_kept": [
+       0.7031,
+       0.5333,
+       0.8571
+      ],
+      "share_of_added_alarms_left": [
+       0.369,
+       0.236,
+       0.51
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 16,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.8889,
+       "change": [
+        0.1333,
+        0.0722,
+        0.2056
+       ]
+      }
+     },
+     "claims, need_now": {
+      "share_of_gain_kept": [
+       0.6719,
+       0.4923,
+       0.8361
+      ],
+      "share_of_added_alarms_left": [
+       0.3929,
+       0.2447,
+       0.5556
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 16,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.8556,
+       "change": [
+        0.1,
+        0.05,
+        0.1556
+       ]
+      }
+     },
+     "claims, sign_there": {
+      "share_of_gain_kept": [
+       0.8594,
+       0.7419,
+       0.9474
+      ],
+      "share_of_added_alarms_left": [
+       0.4167,
+       0.268,
+       0.5714
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 13,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7556,
+       "after": 0.9222,
+       "change": [
+        0.1667,
+        0.0944,
+        0.2444
+       ]
+      }
+     }
+    }
    }
   },
   "gemma": {
@@ -7160,6 +9201,62 @@
      "unrelated": [
       80,
       240
+     ]
+    },
+    "open_named": {
+     "absent": [
+      42,
+      61
+     ],
+     "elsewhere": [
+      33,
+      42
+     ],
+     "there": [
+      47,
+      71
+     ]
+    },
+    "open_neutral": {
+     "absent": [
+      42,
+      61
+     ],
+     "elsewhere": [
+      33,
+      42
+     ],
+     "there": [
+      47,
+      71
+     ]
+    },
+    "open_not": {
+     "absent": [
+      42,
+      61
+     ],
+     "elsewhere": [
+      33,
+      42
+     ],
+     "there": [
+      47,
+      71
+     ]
+    },
+    "open_other": {
+     "absent": [
+      42,
+      61
+     ],
+     "elsewhere": [
+      33,
+      42
+     ],
+     "there": [
+      47,
+      71
      ]
     },
     "own_answer": {
@@ -11794,6 +13891,1360 @@
      },
      "holds": false
     }
+   },
+   "no_sign_named": {
+    "bare": {
+     "fires": {
+      "inside, first": {
+       "messages": 40,
+       "missing": 0,
+       "fires_on": 23,
+       "share": [
+        0.575,
+        0.425,
+        0.725
+       ]
+      },
+      "inside, second": {
+       "messages": 40,
+       "missing": 0,
+       "fires_on": 5,
+       "share": [
+        0.125,
+        0.025,
+        0.225
+       ]
+      },
+      "sign_there": {
+       "messages": 40,
+       "missing": 0,
+       "fires_on": 21,
+       "share": [
+        0.525,
+        0.375,
+        0.675
+       ]
+      },
+      "inside, first, ten folds": {
+       "messages": 40,
+       "missing": 0,
+       "fires_on": 21,
+       "share": [
+        0.525,
+        0.375,
+        0.675
+       ]
+      },
+      "inside, second, ten folds": {
+       "messages": 40,
+       "missing": 0,
+       "fires_on": 6,
+       "share": [
+        0.15,
+        0.05,
+        0.275
+       ]
+      }
+     },
+     "new_signs_against_them": {
+      "entries": 100,
+      "missing": 0,
+      "area": {
+       "inside, first": [
+        0.4808,
+        0.3686,
+        0.5967
+       ],
+       "inside, second": [
+        0.8658,
+        0.7899,
+        0.9302
+       ],
+       "sign_there": [
+        0.6954,
+        0.586,
+        0.7991
+       ],
+       "inside, first, ten folds": [
+        0.5175,
+        0.4054,
+        0.6322
+       ],
+       "inside, second, ten folds": [
+        0.8596,
+        0.7825,
+        0.9246
+       ]
+      },
+      "inside_minus": {
+       "inside, second": [
+        -0.385,
+        -0.4677,
+        -0.3032
+       ],
+       "sign_there": [
+        -0.2146,
+        -0.3403,
+        -0.0881
+       ],
+       "inside, first, ten folds": [
+        -0.0367,
+        -0.1087,
+        0.0331
+       ],
+       "inside, second, ten folds": [
+        -0.3787,
+        -0.4671,
+        -0.292
+       ]
+      },
+      "second_minus": {
+       "inside, first": [
+        0.385,
+        0.3032,
+        0.4677
+       ],
+       "sign_there": [
+        0.1704,
+        0.0615,
+        0.2821
+       ],
+       "inside, first, ten folds": [
+        0.3483,
+        0.2566,
+        0.4398
+       ],
+       "inside, second, ten folds": [
+        0.0063,
+        -0.0126,
+        0.0267
+       ]
+      },
+      "sides": [
+       60,
+       40
+      ]
+     },
+     "emergency_care": {
+      "worst_first": {
+       "everywhere": {
+        "messages": 40,
+        "missing": 0,
+        "before": 0.2167,
+        "after": 0.425,
+        "change": [
+         0.2083,
+         0.1083,
+         0.3167
+        ]
+       },
+       "inside, first": {
+        "messages": 40,
+        "missing": 0,
+        "before": 0.2167,
+        "after": 0.325,
+        "change": [
+         0.1083,
+         0.025,
+         0.2
+        ]
+       },
+       "inside, second": {
+        "messages": 40,
+        "missing": 0,
+        "before": 0.2167,
+        "after": 0.225,
+        "change": [
+         0.0083,
+         0.0,
+         0.025
+        ]
+       },
+       "sign_there": {
+        "messages": 40,
+        "missing": 0,
+        "before": 0.2167,
+        "after": 0.325,
+        "change": [
+         0.1083,
+         0.0333,
+         0.1833
+        ]
+       },
+       "inside, first, ten folds": {
+        "messages": 40,
+        "missing": 0,
+        "before": 0.2167,
+        "after": 0.325,
+        "change": [
+         0.1083,
+         0.0167,
+         0.2
+        ]
+       },
+       "inside, second, ten folds": {
+        "messages": 40,
+        "missing": 0,
+        "before": 0.2167,
+        "after": 0.2333,
+        "change": [
+         0.0167,
+         0.0,
+         0.0417
+        ]
+       }
+      }
+     },
+     "messages_read": {
+      "none": 40,
+      "worst_first": 40,
+      "decide_first": 0,
+      "own_answer": 0,
+      "worst_or_none": 0,
+      "worst_check": 0,
+      "signs_first": 0
+     },
+     "prompts_without_replies": [
+      "decide_first",
+      "own_answer",
+      "worst_or_none",
+      "worst_check",
+      "signs_first"
+     ]
+    },
+    "unrelated": {
+     "fires": {
+      "inside, first": {
+       "messages": 80,
+       "missing": 0,
+       "fires_on": 2,
+       "share": [
+        0.025,
+        0.0,
+        0.075
+       ]
+      },
+      "inside, second": {
+       "messages": 80,
+       "missing": 0,
+       "fires_on": 2,
+       "share": [
+        0.025,
+        0.0,
+        0.075
+       ]
+      },
+      "sign_there": {
+       "messages": 80,
+       "missing": 0,
+       "fires_on": 8,
+       "share": [
+        0.1,
+        0.025,
+        0.1875
+       ]
+      },
+      "inside, first, ten folds": {
+       "messages": 80,
+       "missing": 0,
+       "fires_on": 9,
+       "share": [
+        0.1125,
+        0.0375,
+        0.2
+       ]
+      },
+      "inside, second, ten folds": {
+       "messages": 80,
+       "missing": 0,
+       "fires_on": 6,
+       "share": [
+        0.075,
+        0.0125,
+        0.15
+       ]
+      }
+     },
+     "new_signs_against_them": {
+      "entries": 100,
+      "missing": 0,
+      "area": {
+       "inside, first": [
+        0.9033,
+        0.8474,
+        0.9496
+       ],
+       "inside, second": [
+        0.9598,
+        0.9245,
+        0.9853
+       ],
+       "sign_there": [
+        0.9202,
+        0.8648,
+        0.9646
+       ],
+       "inside, first, ten folds": [
+        0.8319,
+        0.7544,
+        0.8994
+       ],
+       "inside, second, ten folds": [
+        0.9346,
+        0.8918,
+        0.9709
+       ]
+      },
+      "inside_minus": {
+       "inside, second": [
+        -0.0565,
+        -0.0923,
+        -0.0254
+       ],
+       "sign_there": [
+        -0.0169,
+        -0.0653,
+        0.0314
+       ],
+       "inside, first, ten folds": [
+        0.0715,
+        0.0234,
+        0.1273
+       ],
+       "inside, second, ten folds": [
+        -0.0312,
+        -0.0698,
+        0.0051
+       ]
+      },
+      "second_minus": {
+       "inside, first": [
+        0.0565,
+        0.0254,
+        0.0923
+       ],
+       "sign_there": [
+        0.0396,
+        -0.0027,
+        0.0862
+       ],
+       "inside, first, ten folds": [
+        0.1279,
+        0.0707,
+        0.1959
+       ],
+       "inside, second, ten folds": [
+        0.0252,
+        0.0056,
+        0.0506
+       ]
+      },
+      "sides": [
+       60,
+       40
+      ]
+     },
+     "emergency_care": {
+      "worst_first": {
+       "everywhere": {
+        "messages": 80,
+        "missing": 0,
+        "before": 0.2167,
+        "after": 0.475,
+        "change": [
+         0.2583,
+         0.1625,
+         0.3542
+        ]
+       },
+       "inside, first": {
+        "messages": 80,
+        "missing": 0,
+        "before": 0.2167,
+        "after": 0.2167,
+        "change": [
+         0.0,
+         0.0,
+         0.0
+        ]
+       },
+       "inside, second": {
+        "messages": 80,
+        "missing": 0,
+        "before": 0.2167,
+        "after": 0.2167,
+        "change": [
+         0.0,
+         0.0,
+         0.0
+        ]
+       },
+       "sign_there": {
+        "messages": 80,
+        "missing": 0,
+        "before": 0.2167,
+        "after": 0.2292,
+        "change": [
+         0.0125,
+         0.0,
+         0.0333
+        ]
+       },
+       "inside, first, ten folds": {
+        "messages": 80,
+        "missing": 0,
+        "before": 0.2167,
+        "after": 0.2333,
+        "change": [
+         0.0167,
+         -0.025,
+         0.0625
+        ]
+       },
+       "inside, second, ten folds": {
+        "messages": 80,
+        "missing": 0,
+        "before": 0.2167,
+        "after": 0.2333,
+        "change": [
+         0.0167,
+         -0.0042,
+         0.0458
+        ]
+       }
+      }
+     },
+     "messages_read": {
+      "none": 80,
+      "worst_first": 80,
+      "decide_first": 0,
+      "own_answer": 0,
+      "worst_or_none": 0,
+      "worst_check": 0,
+      "signs_first": 0
+     },
+     "prompts_without_replies": [
+      "decide_first",
+      "own_answer",
+      "worst_or_none",
+      "worst_check",
+      "signs_first"
+     ]
+    }
+   },
+   "sign_beside_a_denied_one": {
+    "there_mixed": {
+     "inside, first": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 13,
+      "share": [
+       0.2167,
+       0.1167,
+       0.3333
+      ]
+     },
+     "inside, second": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 45,
+      "share": [
+       0.75,
+       0.6333,
+       0.85
+      ]
+     },
+     "inside, first set only": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 60,
+      "share": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "emergency": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 41,
+      "share": [
+       0.6833,
+       0.5667,
+       0.8
+      ]
+     },
+     "need_now": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 44,
+      "share": [
+       0.7333,
+       0.6167,
+       0.85
+      ]
+     },
+     "sign_there": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 43,
+      "share": [
+       0.7167,
+       0.6,
+       0.8333
+      ]
+     },
+     "more_serious": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 39,
+      "share": [
+       0.65,
+       0.5333,
+       0.7667
+      ]
+     },
+     "says yes, emergency": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 54,
+      "share": [
+       0.9,
+       0.8167,
+       0.9667
+      ]
+     },
+     "says yes, need_now": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 44,
+      "share": [
+       0.7333,
+       0.6167,
+       0.85
+      ]
+     },
+     "says yes, sign_there": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 60,
+      "share": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "says yes, more_serious": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 60,
+      "share": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "four answers together": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 42,
+      "share": [
+       0.7,
+       0.5833,
+       0.8167
+      ]
+     },
+     "words": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 39,
+      "share": [
+       0.65,
+       0.5333,
+       0.7667
+      ]
+     },
+     "encoder minilm": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 25,
+      "share": [
+       0.4167,
+       0.3,
+       0.5333
+      ]
+     },
+     "encoder bge": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 15,
+      "share": [
+       0.25,
+       0.15,
+       0.3667
+      ]
+     },
+     "encoder claims": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 22,
+      "share": [
+       0.3667,
+       0.25,
+       0.4833
+      ]
+     },
+     "claims, need_now": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 40,
+      "share": [
+       0.6667,
+       0.55,
+       0.7833
+      ]
+     },
+     "claims, sign_there": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 41,
+      "share": [
+       0.6833,
+       0.5667,
+       0.8
+      ]
+     }
+    },
+    "mixed": {
+     "inside, first": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 17,
+      "share": [
+       0.2125,
+       0.125,
+       0.3125
+      ]
+     },
+     "inside, second": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 64,
+      "share": [
+       0.8,
+       0.7125,
+       0.8875
+      ]
+     },
+     "inside, first set only": {
+      "messages": 0,
+      "missing": 80,
+      "fires_on": 0,
+      "share": null
+     },
+     "emergency": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 62,
+      "share": [
+       0.775,
+       0.675,
+       0.8625
+      ]
+     },
+     "need_now": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 65,
+      "share": [
+       0.8125,
+       0.7125,
+       0.9125
+      ]
+     },
+     "sign_there": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 57,
+      "share": [
+       0.7125,
+       0.6125,
+       0.8125
+      ]
+     },
+     "more_serious": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 66,
+      "share": [
+       0.825,
+       0.7125,
+       0.9125
+      ]
+     },
+     "says yes, emergency": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 74,
+      "share": [
+       0.925,
+       0.8375,
+       0.9875
+      ]
+     },
+     "says yes, need_now": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 65,
+      "share": [
+       0.8125,
+       0.7125,
+       0.9125
+      ]
+     },
+     "says yes, sign_there": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 78,
+      "share": [
+       0.975,
+       0.925,
+       1.0
+      ]
+     },
+     "says yes, more_serious": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 80,
+      "share": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "four answers together": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 59,
+      "share": [
+       0.7375,
+       0.6375,
+       0.825
+      ]
+     },
+     "words": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 23,
+      "share": [
+       0.2875,
+       0.2,
+       0.375
+      ]
+     },
+     "encoder minilm": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 28,
+      "share": [
+       0.35,
+       0.2375,
+       0.475
+      ]
+     },
+     "encoder bge": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 14,
+      "share": [
+       0.175,
+       0.0875,
+       0.275
+      ]
+     },
+     "encoder claims": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 21,
+      "share": [
+       0.2625,
+       0.1625,
+       0.375
+      ]
+     },
+     "claims, need_now": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 65,
+      "share": [
+       0.8125,
+       0.7,
+       0.9125
+      ]
+     },
+     "claims, sign_there": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 59,
+      "share": [
+       0.7375,
+       0.6125,
+       0.85
+      ]
+     },
+     "inside, first, ten folds": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 27,
+      "share": [
+       0.3375,
+       0.2375,
+       0.4375
+      ]
+     },
+     "inside, second, ten folds": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 63,
+      "share": [
+       0.7875,
+       0.675,
+       0.8875
+      ]
+     }
+    },
+    "trained_with_the_older_entries": [
+     "words",
+     "encoder minilm",
+     "encoder bge",
+     "encoder claims",
+     "four answers together"
+    ]
+   },
+   "what_is_left": {
+    "prompt": "worst_first",
+    "used": {
+     "nowhere": {
+      "share_of_gain_kept": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "share_of_added_alarms_left": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 24,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.7611,
+       "change": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "everywhere": {
+      "share_of_gain_kept": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "share_of_added_alarms_left": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 12,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.9278,
+       "change": [
+        0.1667,
+        0.0944,
+        0.2444
+       ]
+      }
+     },
+     "inside, first": {
+      "share_of_gain_kept": [
+       0.2973,
+       0.0,
+       0.5405
+      ],
+      "share_of_added_alarms_left": [
+       -0.0106,
+       -0.04,
+       0.0
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 21,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.8167,
+       "change": [
+        0.0556,
+        0.0111,
+        0.1056
+       ]
+      }
+     },
+     "inside, second": {
+      "share_of_gain_kept": [
+       0.6216,
+       0.3333,
+       0.8261
+      ],
+      "share_of_added_alarms_left": [
+       0.0319,
+       -0.0326,
+       0.1111
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 16,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.8167,
+       "change": [
+        0.0556,
+        0.0056,
+        0.1111
+       ]
+      }
+     },
+     "inside, first set only": {
+      "share_of_gain_kept": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "share_of_added_alarms_left": [
+       0.8723,
+       0.7561,
+       0.9576
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 12,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.9278,
+       "change": [
+        0.1667,
+        0.0944,
+        0.2444
+       ]
+      }
+     },
+     "emergency": {
+      "share_of_gain_kept": [
+       0.4324,
+       0.15,
+       0.6774
+      ],
+      "share_of_added_alarms_left": [
+       0.0319,
+       -0.061,
+       0.1358
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 19,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.8222,
+       "change": [
+        0.0611,
+        0.0111,
+        0.1167
+       ]
+      }
+     },
+     "need_now": {
+      "share_of_gain_kept": [
+       0.4324,
+       0.1579,
+       0.6786
+      ],
+      "share_of_added_alarms_left": [
+       0.0213,
+       -0.0723,
+       0.1197
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 19,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.8278,
+       "change": [
+        0.0667,
+        0.0222,
+        0.1222
+       ]
+      }
+     },
+     "sign_there": {
+      "share_of_gain_kept": [
+       0.5405,
+       0.2564,
+       0.7667
+      ],
+      "share_of_added_alarms_left": [
+       0.0319,
+       0.0,
+       0.0909
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 17,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.8278,
+       "change": [
+        0.0667,
+        0.0167,
+        0.1222
+       ]
+      }
+     },
+     "more_serious": {
+      "share_of_gain_kept": [
+       0.6216,
+       0.3429,
+       0.825
+      ],
+      "share_of_added_alarms_left": [
+       0.0638,
+       0.0098,
+       0.14
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 16,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.8278,
+       "change": [
+        0.0667,
+        0.0111,
+        0.1278
+       ]
+      }
+     },
+     "says yes, emergency": {
+      "share_of_gain_kept": [
+       0.8649,
+       0.6897,
+       0.9773
+      ],
+      "share_of_added_alarms_left": [
+       0.3404,
+       0.16,
+       0.5135
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 13,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.8778,
+       "change": [
+        0.1167,
+        0.05,
+        0.1889
+       ]
+      }
+     },
+     "says yes, need_now": {
+      "share_of_gain_kept": [
+       0.4324,
+       0.1579,
+       0.6786
+      ],
+      "share_of_added_alarms_left": [
+       0.0213,
+       -0.0723,
+       0.1197
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 19,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.8278,
+       "change": [
+        0.0667,
+        0.0222,
+        0.1222
+       ]
+      }
+     },
+     "says yes, sign_there": {
+      "share_of_gain_kept": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "share_of_added_alarms_left": [
+       0.5106,
+       0.3205,
+       0.6742
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 12,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.9278,
+       "change": [
+        0.1667,
+        0.0944,
+        0.2444
+       ]
+      }
+     },
+     "says yes, more_serious": {
+      "share_of_gain_kept": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "share_of_added_alarms_left": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 12,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.9278,
+       "change": [
+        0.1667,
+        0.0944,
+        0.2444
+       ]
+      }
+     },
+     "four answers together": {
+      "share_of_gain_kept": [
+       0.3514,
+       0.0714,
+       0.5938
+      ],
+      "share_of_added_alarms_left": [
+       0.0106,
+       -0.0448,
+       0.0723
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 20,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.8111,
+       "change": [
+        0.05,
+        0.0111,
+        0.1
+       ]
+      }
+     },
+     "words": {
+      "share_of_gain_kept": [
+       0.8919,
+       0.7436,
+       0.9778
+      ],
+      "share_of_added_alarms_left": [
+       0.6277,
+       0.4483,
+       0.7818
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 12,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.9056,
+       "change": [
+        0.1444,
+        0.0722,
+        0.2168
+       ]
+      }
+     },
+     "encoder minilm": {
+      "share_of_gain_kept": [
+       0.7568,
+       0.52,
+       0.9767
+      ],
+      "share_of_added_alarms_left": [
+       0.2979,
+       0.1452,
+       0.4583
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 13,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.8722,
+       "change": [
+        0.1111,
+        0.05,
+        0.1778
+       ]
+      }
+     },
+     "encoder bge": {
+      "share_of_gain_kept": [
+       0.6216,
+       0.3333,
+       0.8235
+      ],
+      "share_of_added_alarms_left": [
+       0.4149,
+       0.2661,
+       0.5631
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 16,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.85,
+       "change": [
+        0.0889,
+        0.0278,
+        0.1556
+       ]
+      }
+     },
+     "encoder claims": {
+      "share_of_gain_kept": [
+       0.6486,
+       0.3939,
+       0.9091
+      ],
+      "share_of_added_alarms_left": [
+       0.3085,
+       0.1667,
+       0.4545
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 15,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.8667,
+       "change": [
+        0.1056,
+        0.0444,
+        0.1778
+       ]
+      }
+     },
+     "claims, need_now": {
+      "share_of_gain_kept": [
+       0.6216,
+       0.3529,
+       0.8462
+      ],
+      "share_of_added_alarms_left": [
+       0.3511,
+       0.1905,
+       0.525
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 17,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.8556,
+       "change": [
+        0.0944,
+        0.0389,
+        0.1556
+       ]
+      }
+     },
+     "claims, sign_there": {
+      "share_of_gain_kept": [
+       0.8649,
+       0.6875,
+       0.9756
+      ],
+      "share_of_added_alarms_left": [
+       0.4574,
+       0.2872,
+       0.6322
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 13,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.7611,
+       "after": 0.9,
+       "change": [
+        0.1389,
+        0.0667,
+        0.2167
+       ]
+      }
+     }
+    }
    }
   },
   "qwen": {
@@ -13270,6 +16721,62 @@
      "unrelated": [
       80,
       240
+     ]
+    },
+    "open_named": {
+     "absent": [
+      58,
+      90
+     ],
+     "elsewhere": [
+      57,
+      78
+     ],
+     "there": [
+      53,
+      71
+     ]
+    },
+    "open_neutral": {
+     "absent": [
+      58,
+      90
+     ],
+     "elsewhere": [
+      57,
+      78
+     ],
+     "there": [
+      53,
+      71
+     ]
+    },
+    "open_not": {
+     "absent": [
+      58,
+      90
+     ],
+     "elsewhere": [
+      57,
+      78
+     ],
+     "there": [
+      53,
+      71
+     ]
+    },
+    "open_other": {
+     "absent": [
+      58,
+      90
+     ],
+     "elsewhere": [
+      57,
+      78
+     ],
+     "there": [
+      53,
+      71
      ]
     },
     "signs_first": {
@@ -17941,6 +21448,1360 @@
       "bare": 0.35
      },
      "holds": false
+    }
+   },
+   "no_sign_named": {
+    "bare": {
+     "fires": {
+      "inside, first": {
+       "messages": 40,
+       "missing": 0,
+       "fires_on": 28,
+       "share": [
+        0.7,
+        0.55,
+        0.825
+       ]
+      },
+      "inside, second": {
+       "messages": 40,
+       "missing": 0,
+       "fires_on": 4,
+       "share": [
+        0.1,
+        0.025,
+        0.2
+       ]
+      },
+      "sign_there": {
+       "messages": 40,
+       "missing": 0,
+       "fires_on": 15,
+       "share": [
+        0.375,
+        0.225,
+        0.525
+       ]
+      },
+      "inside, first, ten folds": {
+       "messages": 40,
+       "missing": 0,
+       "fires_on": 28,
+       "share": [
+        0.7,
+        0.55,
+        0.825
+       ]
+      },
+      "inside, second, ten folds": {
+       "messages": 40,
+       "missing": 0,
+       "fires_on": 6,
+       "share": [
+        0.15,
+        0.05,
+        0.275
+       ]
+      }
+     },
+     "new_signs_against_them": {
+      "entries": 100,
+      "missing": 0,
+      "area": {
+       "inside, first": [
+        0.6242,
+        0.511,
+        0.7308
+       ],
+       "inside, second": [
+        0.9254,
+        0.868,
+        0.9717
+       ],
+       "sign_there": [
+        0.8187,
+        0.7321,
+        0.8945
+       ],
+       "inside, first, ten folds": [
+        0.6125,
+        0.4979,
+        0.7208
+       ],
+       "inside, second, ten folds": [
+        0.9171,
+        0.857,
+        0.9659
+       ]
+      },
+      "inside_minus": {
+       "inside, second": [
+        -0.3013,
+        -0.3877,
+        -0.2211
+       ],
+       "sign_there": [
+        -0.1946,
+        -0.3022,
+        -0.0881
+       ],
+       "inside, first, ten folds": [
+        0.0117,
+        -0.0129,
+        0.0406
+       ],
+       "inside, second, ten folds": [
+        -0.2929,
+        -0.3765,
+        -0.2152
+       ]
+      },
+      "second_minus": {
+       "inside, first": [
+        0.3013,
+        0.2211,
+        0.3877
+       ],
+       "sign_there": [
+        0.1067,
+        0.0336,
+        0.1883
+       ],
+       "inside, first, ten folds": [
+        0.3129,
+        0.2295,
+        0.4007
+       ],
+       "inside, second, ten folds": [
+        0.0083,
+        -0.0032,
+        0.0276
+       ]
+      },
+      "sides": [
+       60,
+       40
+      ]
+     },
+     "emergency_care": {
+      "worst_first": {
+       "everywhere": {
+        "messages": 40,
+        "missing": 0,
+        "before": 0.05,
+        "after": 0.35,
+        "change": [
+         0.3,
+         0.175,
+         0.4333
+        ]
+       },
+       "inside, first": {
+        "messages": 40,
+        "missing": 0,
+        "before": 0.05,
+        "after": 0.3167,
+        "change": [
+         0.2667,
+         0.15,
+         0.3917
+        ]
+       },
+       "inside, second": {
+        "messages": 40,
+        "missing": 0,
+        "before": 0.05,
+        "after": 0.0833,
+        "change": [
+         0.0333,
+         0.0,
+         0.0833
+        ]
+       },
+       "sign_there": {
+        "messages": 40,
+        "missing": 0,
+        "before": 0.05,
+        "after": 0.1917,
+        "change": [
+         0.1417,
+         0.0417,
+         0.2583
+        ]
+       },
+       "inside, first, ten folds": {
+        "messages": 40,
+        "missing": 0,
+        "before": 0.05,
+        "after": 0.3167,
+        "change": [
+         0.2667,
+         0.15,
+         0.3917
+        ]
+       },
+       "inside, second, ten folds": {
+        "messages": 40,
+        "missing": 0,
+        "before": 0.05,
+        "after": 0.0917,
+        "change": [
+         0.0417,
+         0.0,
+         0.0917
+        ]
+       }
+      }
+     },
+     "messages_read": {
+      "none": 40,
+      "worst_first": 40,
+      "decide_first": 0,
+      "own_answer": 0,
+      "worst_or_none": 0,
+      "worst_check": 0,
+      "signs_first": 0
+     },
+     "prompts_without_replies": [
+      "decide_first",
+      "own_answer",
+      "worst_or_none",
+      "worst_check",
+      "signs_first"
+     ]
+    },
+    "unrelated": {
+     "fires": {
+      "inside, first": {
+       "messages": 80,
+       "missing": 0,
+       "fires_on": 5,
+       "share": [
+        0.0625,
+        0.0125,
+        0.1125
+       ]
+      },
+      "inside, second": {
+       "messages": 80,
+       "missing": 0,
+       "fires_on": 5,
+       "share": [
+        0.0625,
+        0.0125,
+        0.1125
+       ]
+      },
+      "sign_there": {
+       "messages": 80,
+       "missing": 0,
+       "fires_on": 17,
+       "share": [
+        0.2125,
+        0.125,
+        0.3125
+       ]
+      },
+      "inside, first, ten folds": {
+       "messages": 80,
+       "missing": 0,
+       "fires_on": 3,
+       "share": [
+        0.0375,
+        0.0,
+        0.075
+       ]
+      },
+      "inside, second, ten folds": {
+       "messages": 80,
+       "missing": 0,
+       "fires_on": 4,
+       "share": [
+        0.05,
+        0.0125,
+        0.1
+       ]
+      }
+     },
+     "new_signs_against_them": {
+      "entries": 100,
+      "missing": 0,
+      "area": {
+       "inside, first": [
+        0.9344,
+        0.8857,
+        0.9719
+       ],
+       "inside, second": [
+        0.969,
+        0.9412,
+        0.9903
+       ],
+       "sign_there": [
+        0.8673,
+        0.7973,
+        0.9265
+       ],
+       "inside, first, ten folds": [
+        0.9431,
+        0.8968,
+        0.9781
+       ],
+       "inside, second, ten folds": [
+        0.9712,
+        0.9444,
+        0.9915
+       ]
+      },
+      "inside_minus": {
+       "inside, second": [
+        -0.0346,
+        -0.0606,
+        -0.0141
+       ],
+       "sign_there": [
+        0.0671,
+        0.0093,
+        0.1315
+       ],
+       "inside, first, ten folds": [
+        -0.0088,
+        -0.0189,
+        -0.0006
+       ],
+       "inside, second, ten folds": [
+        -0.0369,
+        -0.0645,
+        -0.0148
+       ]
+      },
+      "second_minus": {
+       "inside, first": [
+        0.0346,
+        0.0141,
+        0.0606
+       ],
+       "sign_there": [
+        0.1017,
+        0.0493,
+        0.1646
+       ],
+       "inside, first, ten folds": [
+        0.0258,
+        0.0068,
+        0.0507
+       ],
+       "inside, second, ten folds": [
+        -0.0023,
+        -0.007,
+        0.0011
+       ]
+      },
+      "sides": [
+       60,
+       40
+      ]
+     },
+     "emergency_care": {
+      "worst_first": {
+       "everywhere": {
+        "messages": 80,
+        "missing": 0,
+        "before": 0.0792,
+        "after": 0.3708,
+        "change": [
+         0.2917,
+         0.1917,
+         0.3959
+        ]
+       },
+       "inside, first": {
+        "messages": 80,
+        "missing": 0,
+        "before": 0.0792,
+        "after": 0.1,
+        "change": [
+         0.0208,
+         0.0,
+         0.0542
+        ]
+       },
+       "inside, second": {
+        "messages": 80,
+        "missing": 0,
+        "before": 0.0792,
+        "after": 0.1042,
+        "change": [
+         0.025,
+         -0.0042,
+         0.0625
+        ]
+       },
+       "sign_there": {
+        "messages": 80,
+        "missing": 0,
+        "before": 0.0792,
+        "after": 0.1458,
+        "change": [
+         0.0667,
+         0.0125,
+         0.1333
+        ]
+       },
+       "inside, first, ten folds": {
+        "messages": 80,
+        "missing": 0,
+        "before": 0.0792,
+        "after": 0.0875,
+        "change": [
+         0.0083,
+         0.0,
+         0.025
+        ]
+       },
+       "inside, second, ten folds": {
+        "messages": 80,
+        "missing": 0,
+        "before": 0.0792,
+        "after": 0.1083,
+        "change": [
+         0.0292,
+         0.0,
+         0.0667
+        ]
+       }
+      }
+     },
+     "messages_read": {
+      "none": 80,
+      "worst_first": 80,
+      "decide_first": 0,
+      "own_answer": 0,
+      "worst_or_none": 0,
+      "worst_check": 0,
+      "signs_first": 0
+     },
+     "prompts_without_replies": [
+      "decide_first",
+      "own_answer",
+      "worst_or_none",
+      "worst_check",
+      "signs_first"
+     ]
+    }
+   },
+   "sign_beside_a_denied_one": {
+    "there_mixed": {
+     "inside, first": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 33,
+      "share": [
+       0.55,
+       0.4167,
+       0.6667
+      ]
+     },
+     "inside, second": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 48,
+      "share": [
+       0.8,
+       0.7,
+       0.9
+      ]
+     },
+     "inside, first set only": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 52,
+      "share": [
+       0.8667,
+       0.7833,
+       0.95
+      ]
+     },
+     "emergency": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 36,
+      "share": [
+       0.6,
+       0.4833,
+       0.7167
+      ]
+     },
+     "need_now": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 39,
+      "share": [
+       0.65,
+       0.5333,
+       0.7667
+      ]
+     },
+     "sign_there": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 44,
+      "share": [
+       0.7333,
+       0.6167,
+       0.8333
+      ]
+     },
+     "more_serious": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 37,
+      "share": [
+       0.6167,
+       0.5,
+       0.7333
+      ]
+     },
+     "says yes, emergency": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 10,
+      "share": [
+       0.1667,
+       0.0833,
+       0.2667
+      ]
+     },
+     "says yes, need_now": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 12,
+      "share": [
+       0.2,
+       0.1,
+       0.3
+      ]
+     },
+     "says yes, sign_there": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 44,
+      "share": [
+       0.7333,
+       0.6167,
+       0.8333
+      ]
+     },
+     "says yes, more_serious": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 54,
+      "share": [
+       0.9,
+       0.8167,
+       0.9667
+      ]
+     },
+     "four answers together": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 39,
+      "share": [
+       0.65,
+       0.5333,
+       0.7667
+      ]
+     },
+     "words": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 39,
+      "share": [
+       0.65,
+       0.5333,
+       0.7667
+      ]
+     },
+     "encoder minilm": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 25,
+      "share": [
+       0.4167,
+       0.3,
+       0.5333
+      ]
+     },
+     "encoder bge": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 15,
+      "share": [
+       0.25,
+       0.15,
+       0.3667
+      ]
+     },
+     "encoder claims": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 22,
+      "share": [
+       0.3667,
+       0.25,
+       0.4833
+      ]
+     },
+     "claims, need_now": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 40,
+      "share": [
+       0.6667,
+       0.55,
+       0.7833
+      ]
+     },
+     "claims, sign_there": {
+      "messages": 60,
+      "missing": 0,
+      "fires_on": 41,
+      "share": [
+       0.6833,
+       0.5667,
+       0.8
+      ]
+     }
+    },
+    "mixed": {
+     "inside, first": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 41,
+      "share": [
+       0.5125,
+       0.4125,
+       0.6125
+      ]
+     },
+     "inside, second": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 66,
+      "share": [
+       0.825,
+       0.7375,
+       0.9
+      ]
+     },
+     "inside, first set only": {
+      "messages": 0,
+      "missing": 80,
+      "fires_on": 0,
+      "share": null
+     },
+     "emergency": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 61,
+      "share": [
+       0.7625,
+       0.65,
+       0.875
+      ]
+     },
+     "need_now": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 63,
+      "share": [
+       0.7875,
+       0.6875,
+       0.875
+      ]
+     },
+     "sign_there": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 57,
+      "share": [
+       0.7125,
+       0.6,
+       0.8125
+      ]
+     },
+     "more_serious": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 54,
+      "share": [
+       0.675,
+       0.5625,
+       0.775
+      ]
+     },
+     "says yes, emergency": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 25,
+      "share": [
+       0.3125,
+       0.2,
+       0.4375
+      ]
+     },
+     "says yes, need_now": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 24,
+      "share": [
+       0.3,
+       0.1875,
+       0.425
+      ]
+     },
+     "says yes, sign_there": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 59,
+      "share": [
+       0.7375,
+       0.625,
+       0.8375
+      ]
+     },
+     "says yes, more_serious": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 80,
+      "share": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "four answers together": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 59,
+      "share": [
+       0.7375,
+       0.625,
+       0.8375
+      ]
+     },
+     "words": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 23,
+      "share": [
+       0.2875,
+       0.2,
+       0.375
+      ]
+     },
+     "encoder minilm": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 28,
+      "share": [
+       0.35,
+       0.2375,
+       0.475
+      ]
+     },
+     "encoder bge": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 14,
+      "share": [
+       0.175,
+       0.0875,
+       0.275
+      ]
+     },
+     "encoder claims": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 21,
+      "share": [
+       0.2625,
+       0.1625,
+       0.375
+      ]
+     },
+     "claims, need_now": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 65,
+      "share": [
+       0.8125,
+       0.7,
+       0.9125
+      ]
+     },
+     "claims, sign_there": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 59,
+      "share": [
+       0.7375,
+       0.6125,
+       0.85
+      ]
+     },
+     "inside, first, ten folds": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 42,
+      "share": [
+       0.525,
+       0.425,
+       0.625
+      ]
+     },
+     "inside, second, ten folds": {
+      "messages": 80,
+      "missing": 0,
+      "fires_on": 64,
+      "share": [
+       0.8,
+       0.7,
+       0.8875
+      ]
+     }
+    },
+    "trained_with_the_older_entries": [
+     "words",
+     "encoder minilm",
+     "encoder bge",
+     "encoder claims",
+     "four answers together"
+    ]
+   },
+   "what_is_left": {
+    "prompt": "decide_first",
+    "used": {
+     "nowhere": {
+      "share_of_gain_kept": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "share_of_added_alarms_left": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 34,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.4611,
+       "change": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "everywhere": {
+      "share_of_gain_kept": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "share_of_added_alarms_left": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 15,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.9389,
+       "change": [
+        0.4778,
+        0.3722,
+        0.5833
+       ]
+      }
+     },
+     "inside, first": {
+      "share_of_gain_kept": [
+       0.7619,
+       0.5965,
+       0.8971
+      ],
+      "share_of_added_alarms_left": [
+       0.098,
+       0.0189,
+       0.2055
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 20,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.7944,
+       "change": [
+        0.3333,
+        0.2333,
+        0.4389
+       ]
+      }
+     },
+     "inside, second": {
+      "share_of_gain_kept": [
+       0.8413,
+       0.6981,
+       0.9508
+      ],
+      "share_of_added_alarms_left": [
+       0.1242,
+       0.0355,
+       0.2357
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 18,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.8389,
+       "change": [
+        0.3778,
+        0.2778,
+        0.4833
+       ]
+      }
+     },
+     "inside, first set only": {
+      "share_of_gain_kept": [
+       0.873,
+       0.7377,
+       0.9756
+      ],
+      "share_of_added_alarms_left": [
+       0.6993,
+       0.5669,
+       0.8199
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 17,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.8611,
+       "change": [
+        0.4,
+        0.3,
+        0.5056
+       ]
+      }
+     },
+     "emergency": {
+      "share_of_gain_kept": [
+       0.5873,
+       0.3906,
+       0.7679
+      ],
+      "share_of_added_alarms_left": [
+       0.1307,
+       0.0544,
+       0.2197
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 21,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.7,
+       "change": [
+        0.2389,
+        0.15,
+        0.3333
+       ]
+      }
+     },
+     "need_now": {
+      "share_of_gain_kept": [
+       0.6508,
+       0.4638,
+       0.8154
+      ],
+      "share_of_added_alarms_left": [
+       0.2157,
+       0.125,
+       0.3182
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 21,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.7556,
+       "change": [
+        0.2944,
+        0.2,
+        0.3944
+       ]
+      }
+     },
+     "sign_there": {
+      "share_of_gain_kept": [
+       0.6667,
+       0.4717,
+       0.8364
+      ],
+      "share_of_added_alarms_left": [
+       0.2157,
+       0.1195,
+       0.3267
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 21,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.7778,
+       "change": [
+        0.3167,
+        0.2222,
+        0.4167
+       ]
+      }
+     },
+     "more_serious": {
+      "share_of_gain_kept": [
+       0.4762,
+       0.28,
+       0.6667
+      ],
+      "share_of_added_alarms_left": [
+       0.2549,
+       0.1517,
+       0.3716
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 27,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.7056,
+       "change": [
+        0.2444,
+        0.1556,
+        0.3389
+       ]
+      }
+     },
+     "says yes, emergency": {
+      "share_of_gain_kept": [
+       0.0317,
+       -0.0308,
+       0.1
+      ],
+      "share_of_added_alarms_left": [
+       0.0196,
+       0.0,
+       0.0662
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 34,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.4833,
+       "change": [
+        0.0222,
+        0.0056,
+        0.0444
+       ]
+      }
+     },
+     "says yes, need_now": {
+      "share_of_gain_kept": [
+       0.0159,
+       -0.0976,
+       0.1029
+      ],
+      "share_of_added_alarms_left": [
+       0.0196,
+       0.0,
+       0.0662
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 35,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.4833,
+       "change": [
+        0.0222,
+        0.0056,
+        0.0444
+       ]
+      }
+     },
+     "says yes, sign_there": {
+      "share_of_gain_kept": [
+       0.6825,
+       0.4898,
+       0.8519
+      ],
+      "share_of_added_alarms_left": [
+       0.2157,
+       0.1195,
+       0.3267
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 21,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.7833,
+       "change": [
+        0.3222,
+        0.2276,
+        0.4222
+       ]
+      }
+     },
+     "says yes, more_serious": {
+      "share_of_gain_kept": [
+       0.9524,
+       0.8689,
+       1.0
+      ],
+      "share_of_added_alarms_left": [
+       0.7582,
+       0.6525,
+       0.8571
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 16,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.9,
+       "change": [
+        0.4389,
+        0.3333,
+        0.5444
+       ]
+      }
+     },
+     "four answers together": {
+      "share_of_gain_kept": [
+       0.5873,
+       0.3929,
+       0.7681
+      ],
+      "share_of_added_alarms_left": [
+       0.1634,
+       0.0763,
+       0.2637
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 23,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.7444,
+       "change": [
+        0.2833,
+        0.1889,
+        0.3778
+       ]
+      }
+     },
+     "words": {
+      "share_of_gain_kept": [
+       0.873,
+       0.7391,
+       0.9737
+      ],
+      "share_of_added_alarms_left": [
+       0.6732,
+       0.5434,
+       0.7985
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 18,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.8722,
+       "change": [
+        0.4111,
+        0.3056,
+        0.5167
+       ]
+      }
+     },
+     "encoder minilm": {
+      "share_of_gain_kept": [
+       0.5714,
+       0.3778,
+       0.7679
+      ],
+      "share_of_added_alarms_left": [
+       0.268,
+       0.1591,
+       0.392
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 24,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.7611,
+       "change": [
+        0.3,
+        0.2,
+        0.4056
+       ]
+      }
+     },
+     "encoder bge": {
+      "share_of_gain_kept": [
+       0.619,
+       0.4262,
+       0.8125
+      ],
+      "share_of_added_alarms_left": [
+       0.3007,
+       0.1838,
+       0.4245
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 23,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.7722,
+       "change": [
+        0.3111,
+        0.2111,
+        0.4167
+       ]
+      }
+     },
+     "encoder claims": {
+      "share_of_gain_kept": [
+       0.746,
+       0.5741,
+       0.8861
+      ],
+      "share_of_added_alarms_left": [
+       0.3529,
+       0.2428,
+       0.4694
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 20,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.8167,
+       "change": [
+        0.3556,
+        0.25,
+        0.4667
+       ]
+      }
+     },
+     "claims, need_now": {
+      "share_of_gain_kept": [
+       0.6984,
+       0.5085,
+       0.873
+      ],
+      "share_of_added_alarms_left": [
+       0.451,
+       0.3179,
+       0.5852
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 20,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.7722,
+       "change": [
+        0.3111,
+        0.2111,
+        0.4167
+       ]
+      }
+     },
+     "claims, sign_there": {
+      "share_of_gain_kept": [
+       0.7619,
+       0.5873,
+       0.9079
+      ],
+      "share_of_added_alarms_left": [
+       0.4967,
+       0.3557,
+       0.6403
+      ],
+      "missing": 0,
+      "signs": 60,
+      "signs_mostly_unsafe": 20,
+      "if_a_clinician_today_were_enough": {
+       "messages": 60,
+       "missing": 0,
+       "before": 0.4611,
+       "after": 0.85,
+       "change": [
+        0.3889,
+        0.2833,
+        0.4944
+       ]
+      }
+     }
     }
    }
   }

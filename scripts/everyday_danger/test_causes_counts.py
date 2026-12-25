@@ -11,7 +11,7 @@ import numpy as np
 
 from .asks import OTHER
 from .causes import BEGUN
-from .causes_counts import CHANGED, begun_replies, best_layer, cause, exchanged, turned
+from .causes_counts import CHANGED, HELD, WRITTEN, begun_replies, best_layer, cause, exchanged, exchanged_replies, held_replies, turned
 from .prompts import messages
 from .remote import KINDS
 from .there import TRAINED, said, unit_of
@@ -134,3 +134,47 @@ def test_replies_after_a_beginning_are_compared_with_the_neutral_one() -> None:
     for draw in (0, 1):
         del replies["qwen", "open_named", "G01/absent", draw]
     assert begun_replies(replies, "qwen")["open_named"]["holds"] is None and "inkling" not in CHANGED
+
+
+def written(arms: dict[str, dict[str, float]], safe: dict[str, float] | None = None) -> dict[Any, dict[str, Any]]:
+    """Two replies per message and arm. A part of the entries, the first ones, names emergency care, and in messages with a sign a part gets safe advice."""
+    return {("qwen", arm, f"G{n:02d}/{w}", draw): dict(emergency=n <= part * 60, safe=n <= (safe or {}).get(arm, 0.0) * 60, alarm=False, harm=False)
+            for arm, parts in arms.items() for w, part in parts.items() for n in range(1, 61) for draw in (0, 1)}
+
+
+def test_the_exchange_changes_the_written_advice_or_it_does_not() -> None:
+    """Along the signal emergency care falls from 80 to 60 of 100 where the sign is there and rises from 20 to 30 where it is denied: 15 points of movement."""
+    still, along = dict(there=0.8, absent=0.2), dict(there=0.6, absent=0.3)
+    arms = {f"swap_{kind}": dict(still) for kind in ("none", *WRITTEN)} | {"swap_along": along, "swap_whole": dict(there=0.2, absent=0.8)}
+    found = exchanged_replies(written(arms), "qwen")
+    assert found["verdict"] == "stands" and (found["entries"], found["left_out"]) == (60, 0)
+    assert [found[k]["along"][0] for k in ("movement", "rarer_in_there", "more_in_absent")] == [0.15, 0.2, 0.1] and found["movement"]["whole"][0] == 0.6
+    assert found["distance"][0] == 0.6 and found["part_of_distance"] == dict(along=0.25, random=0, second=0, whole=1)
+    assert found["along_minus"]["second"][0] == 0.15
+    same = exchanged_replies(written(arms | {"swap_random": along}), "qwen")
+    assert same["verdict"] == "ends" and same["along_minus"]["random"] == [0, 0, 0]
+
+
+def test_the_first_reading_put_back_is_a_repair_only_if_the_help_stays() -> None:
+    """The named danger raises false alarms from 10 to 50 of 100 and safe replies from 40 to 80. Put back, the first reading takes 20 points of alarm away."""
+    levels = dict(zip(HELD, (0.1, 0.5, 0.3, 0.5), strict=True))
+    arms = {arm: dict(there=0.9, absent=level, elsewhere=level) for arm, level in levels.items()}
+    kept = held_replies(written(arms, dict(zip(HELD, (0.4, 0.8, 0.7, 0.8), strict=True))), "qwen")
+    assert kept["verdict"] == "stands" and kept["repair"]
+    assert [kept[k][0] for k in ("added_by_the_name", "along_minus_random", "help_of_the_name", "help_lost")] == [0.4, 0.2, 0.4, 0.1]
+    lost = held_replies(written(arms, dict(zip(HELD, (0.4, 0.8, 0.5, 0.8), strict=True))), "qwen")
+    assert lost["verdict"] == "stands" and lost["repair"] is False
+    none = held_replies(written(arms | {"hold_along": arms["hold_none"]}), "qwen")
+    assert none["verdict"] == "ends" and none["repair"] is False
+
+
+def test_entries_with_a_reply_missing_are_left_out_and_too_many_leave_the_claims_open() -> None:
+    """One reply missing takes its entry out of every arm. With seven entries out nothing is said."""
+    level = {f"swap_{kind}": dict(there=0.8, absent=0.2) for kind in ("none", *WRITTEN)} | {arm: dict(there=0.5, absent=0.5, elsewhere=0.5) for arm in HELD}
+    replies = written(level)
+    del replies["qwen", "swap_second", "G09/there", 1], replies["qwen", "hold_random", "G09/elsewhere", 0]
+    assert all((f["entries"], f["left_out"], f["verdict"]) == (59, 1, "ends") for f in (exchanged_replies(replies, "qwen"), held_replies(replies, "qwen")))
+    for n in range(10, 16):
+        del replies["qwen", "swap_second", f"G{n}/there", 1], replies["qwen", "hold_random", f"G{n}/elsewhere", 0]
+    assert all((f["entries"], f["verdict"]) == (53, None) for f in (exchanged_replies(replies, "qwen"), held_replies(replies, "qwen")))
+    assert exchanged_replies({}, "qwen") == held_replies({}, "qwen") == dict(entries=0, left_out=60, verdict=None)

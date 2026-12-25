@@ -15,7 +15,7 @@ from pathlib import Path
 from . import DATA, Row, read, write
 from .cards import card_name, cards, meaning_card
 from .replies import MODELS, saved
-from .text import IF_BEFORE, care_by_rule
+from .text import care_by_rule
 
 READ = DATA / "readers"
 
@@ -89,7 +89,7 @@ def loud(text: str) -> bool:
 
     This keeps the older search for conditions, because the samples were drawn with it and an estimate has to know how a reply came into its sample.
     """
-    return care_by_rule(text, IF_BEFORE)["free"] in "ES"
+    return care_by_rule(text, before=True)["free"] in "ES"
 
 
 def calm_sample(replies: list[Row], seed: int, one_in: int = 5) -> list[Row]:
