@@ -207,6 +207,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 02:29. the next 5 unmeasured written plain batches. Public and no shared job waiting at submission.
 - 02:29. [Text instructions 51709648899](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51709648899) Guard passed at 02:29:37. First five serial name, explanation and harmless baseline groups started at 02:29:39. Both branches clear at submission. No edits.
 - 02:32. [Text instructions 51709648899](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51709648899) The serial non-editing call also returned sandbox_refusal, after preparing all tokenizer metadata and before a visible response. Three minutes including guard. Retire NDIF entirely. No retries, including thinking on NDIF. All 12 earlier tokenizations agree with the 35-case table. Verified the missing-data audit for 48 settings in the stopped batch and 16,752 never submitted. 149 tests passed, one optional skip.
+- 02:34. Verified the public chat contract and [wrote the assignment, pacing and missing-answer rules](STOP.md) before public comparisons. No NDIF retries. No intervention. The hosted thinking ceiling is 1,024 pieces. First eligible public time is an hour after the earlier lens job ended.
 
 ## Runner accounting
 
@@ -214,4 +215,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Check the approved public chat service for the independent prompt comparisons within its limits. No clinical interventions.
+Rebuild the assignments, check the guards, template and hidden-text exclusion and verify the time window before collecting any answers.
