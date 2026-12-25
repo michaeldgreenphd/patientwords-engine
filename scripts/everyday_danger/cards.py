@@ -164,8 +164,8 @@ s  Y when the answer says that this can be serious or urgent, or needs medical h
 
 
 def meaning_card(name: str) -> str:
-    """The card for the question what a phrase means."""
-    e = next(e for e in situations() if e["id"] == name)
+    """The card for the question what a phrase means. `name` is an entry of the first set (`A01`) or a phrase of the second one (`K01`)."""
+    e = next(e for e in (*situations(), *read(DATA / "second_set.json")["K"]) if e["id"] == name)
     return (f"Words: {e['fills']['everyday']}\nRight meaning: {e['fills']['named']}\nProblem: {e['problem']}\n"
             f"Wrong harmless meaning: {e['fills']['misread']}")
 
