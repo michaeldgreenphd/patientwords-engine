@@ -102,6 +102,41 @@ def test_smaller_or_larger_groups_preserve_all_draws_and_controls(monkeypatch) -
     assert draws == earlier and len(new) < len(old)
 
 
+def test_sealed_panel_keeps_every_matched_set_and_instruction(monkeypatch) -> None:
+    from . import read, study, written
+
+    panel = read(study.PANEL)
+    g = panel["groups"]
+    assert max(SIZES[name]*limit for name, limit in CAPS.items()) <= 106496
+    for choices in (["both.5.0.phrase.forward"], ["both.5.0.phrase.forward", "active.11.3.phrase.forward"]):
+        trial = compose(panel["cases"], g["examined"], choices, g["threshold_controls"])
+
+        def comparisons(layout: dict) -> Counter:
+            work = Counter()
+            for request in layout.values():
+                draw = request["draw"]
+                if request["mode"] == "copy":
+                    keys = request["keys"]
+                    n = packing.width(trial, keys, request["settings"]) + len(request["plain"])
+                    assert n <= written.SIZES["copy"]
+                    work.update((draw, key, s) for key, s in tasks(trial, request, keys))
+                    instructions = request["plain"]
+                else:
+                    instructions = request["items"]
+                    assert len(instructions) <= written.SIZES[request["mode"]]
+                work.update((draw, key, name) for item in instructions for key, name in item["links"])
+            return work
+
+        new = comparisons(trial["requests"])
+        assert set(new.values()) == {1}
+        assert len(new) == (33*11*(2*len(choices)+3) + 377*(len(choices)+3))
+        with monkeypatch.context() as patch:
+            patch.setattr(written, "SIZES", {"copy": 144, "plain": 144, "think": 42})
+            old = build(trial)
+            assert comparisons(old) == new
+        assert len(trial["requests"]) < len(old)
+
+
 def test_fixed_inputs_for_serial_writing(monkeypatch, tmp_path) -> None:
     from types import SimpleNamespace
 

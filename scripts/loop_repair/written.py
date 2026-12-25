@@ -18,8 +18,9 @@ from .transfer import observe
 from .work import WORK, outstanding, runs, schedule, transmission
 
 TRIAL = DATA / "written_plan.json"
-# Serial, same sampler and seed per generation. Thinking needs a longer context.
-SIZES = {"copy": 144, "plain": 144, "think": 42}
+# Serial, same sampler and seed per generation. At most 106,496 generated
+# tokens including padding. See REPAIR.md for the fixed-panel budget check.
+SIZES = {"copy": 176, "plain": 176, "think": 52}
 CAPS = {"copy": 600, "plain": 600, "think": 2048}
 
 

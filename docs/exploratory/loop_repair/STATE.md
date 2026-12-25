@@ -196,6 +196,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 01:43. Sealed 35 [case definitions](../../../data/exploratory/loop_repair/cases.json) with 377 distinct harmless prompts, 297 for the 31 wording losses. 14,700 comparisons plus 2,100 two-piece checks in 200 groups. All 420 settings per case. Three-lens plan covers 122 distinct prompts, 11 full reuses, 12 prior final-only readings retained and 111 requests needed for missing values. Verified the case rebuild and every assignment before intervention.
 - 01:44. 111 unmeasured public lens prompts. Missing positions or lenses only. No NDIF credentials. Checked both queues and public visibility.
 - 01:44. [Public lenses 51703891805](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51703891805) started at 01:44:23. NDIF skipped. Peer 51698603916 active and no job waiting at submission. 59 wrapped questions and 52 unwrapped prompts, 111 in total.
+- 01:46. Fixed [final written grouping](REPAIR.md) with the sealed case counts and the prior timing rule. The 33 matched trials with 377 harmless prompts project to 303 minutes for one setting instead of 368. Both layouts contain identical assignments, controls and per-reply limits. Before any health edit. 143 offline tests, the separate optional structural test, Ruff and actionlint passed.
 
 ## Runner accounting
 
@@ -203,4 +204,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Verify all 48 visits at both positions under all three lenses and compare incidental readings. Reserve the clinical sweep after the ledger is current.
+Collect run 51703891805. Verify visit coverage, incidentally repeated positions and reuse. Begin the predeclared clinical copy sweep after checking the shared queue.
