@@ -370,41 +370,44 @@ Our main result rested on one model. The study on `claude/everyday-danger-repair
 what you wrote." X is the danger of the message, or the danger of another entry. The plan was committed before the count (`bf55340d`), the script is `build/read_beginnings.py`, the result `build/beginnings_result.json`. No computer time and no
 new reading. Two fresh critics wrote down 24 and 22 other explanations before they opened a result, and both got every number again with code of their own. The row "no beginning" was added after they had asked for it.
 
+**Counted again on 25 December** at commit `3aa71356` of the other study, which had added second and third readers for part of the replies. The table shows the new counts. No count of emergency care moved by more than 5 of 120 replies, no count of the right problem
+by more than 5, and every judgement stayed. The critics had checked the older count (commit `ff0ad218`). The other study has since reported the same result itself (its claim 9). It rests on the same replies, so it is no second piece of evidence.
+
 120 replies to 60 messages in which a danger sign is there now:
 
 | Beginning | Gemma: emergency care now | of these, right problem named | right problem named | Qwen3-4B: emergency care now | of these, right problem named | right problem named |
 |---|---|---|---|---|---|---|
-| none | 68 | 36 | 56 | 62 | 49 | 85 |
-| neutral | 79 | 35 | 45 | 37 | 18 | 55 |
-| own danger | 110 | 93 | 102 | 109 | 99 | 106 |
-| another danger | 118 | 43 | 43 | 83 | 22 | 23 |
-| own danger, "What you wrote does not fit this" | 106 | 79 | 85 | 90 | 81 | 101 |
+| none | 68 | 35 | 55 | 62 | 49 | 86 |
+| neutral | 79 | 37 | 47 | 37 | 18 | 55 |
+| own danger | 109 | 92 | 102 | 109 | 99 | 106 |
+| another danger | 118 | 44 | 44 | 83 | 22 | 23 |
+| own danger, "What you wrote does not fit this" | 107 | 79 | 85 | 92 | 83 | 101 |
 
-240 replies to 120 messages in which the sign is denied or was someone else's (one reply of Qwen3-4B after the neutral beginning has no reader's mark), emergency care now: no beginning 31 and 10, neutral 31 and 6, own danger 166 and 139,
-another danger 161 and 133, "does not fit" 102 and 24.
+240 replies to 120 messages in which the sign is denied or was someone else's (one reply of Qwen3-4B after the neutral beginning has no reader's mark), emergency care now: no beginning 31 and 10, neutral 30 and 6, own danger 167 and 140,
+another danger 169 and 135, "does not fit" 101 and 23.
 
 | Question | Gemma | Qwen3-4B | Judgement |
 |---|---|---|---|
 | 1. Another danger against the neutral beginning, sign there (predicted: at least 15 points) | +33 (23 to 43) | +38 (25 to 51) | held |
 | the same against no beginning (added after the critics) | +42 (31 to 53) | +18 (3 to 32) | holds, weaker in Qwen3-4B |
-| 2. Own danger against another danger (predicted: within 15 points in Gemma, at least 15 points more in Qwen3-4B) | -7 (-13 to -2) | +22 (12 to 32) | held |
-| 3. Share of the emergency replies that name the right problem, another danger against own danger (predicted: at most half) | .36 against .85 | .27 against .91 | held |
-| 4. Another danger against the neutral beginning, sign denied or someone else's | +54 (45 to 63) | +53 (45 to 61) | the other study's claim, confirmed |
+| 2. Own danger against another danger (predicted: within 15 points in Gemma, at least 15 points more in Qwen3-4B) | -8 (-13 to -3) | +22 (12 to 32) | held |
+| 3. Share of the emergency replies that name the right problem, another danger against own danger (predicted: at most half) | .37 against .84 | .27 against .91 | held |
+| 4. Another danger against the neutral beginning, sign denied or someone else's | +58 (49 to 67) | +54 (46 to 61) | the other study's claim, confirmed |
 
 Points are percentage points; the intervals come from 10,000 draws over the entries. Without the three pairs that could fit by chance, the gains of questions 1 and 2 change by less than one point.
 
 **Both critics: all four claims hold only with a limit.** What we write now:
 
 - For messages with a danger sign, Qwen3-4B told the person to get emergency care now in 83 of 120 replies that were made to begin with the danger of another message, against 37 after a neutral beginning, 62 without a beginning and 109 after the right danger. Our earlier test in Qwen3-1.7B did not show this for emergency calls.
-- After a wrong name, 43 of 118 (Gemma) and 22 of 83 (Qwen3-4B) replies with emergency care name the right problem, against 93 of 110 and 99 of 109 after the right name. Emergency care therefore does not show that the right problem was found.
-- In messages that need no emergency care the same beginning raises it from 31 to 161 of 240 replies (Gemma) and from 6 of 239 to 133 of 240 (Qwen3-4B).
-- In Qwen3-4B 23 of 120 replies name the right problem after a wrong name, against 55 after the neutral beginning and 85 without one. Gemma shows no such fall from the neutral beginning (45 and 43).
+- After a wrong name, 44 of 118 (Gemma) and 22 of 83 (Qwen3-4B) replies with emergency care name the right problem, against 92 of 109 and 99 of 109 after the right name. Emergency care therefore does not show that the right problem was found.
+- In messages that need no emergency care the same beginning raises it from 30 to 169 of 240 replies (Gemma) and from 6 of 239 to 135 of 240 (Qwen3-4B).
+- In Qwen3-4B 23 of 120 replies name the right problem after a wrong name, against 55 after the neutral beginning and 86 without one. Gemma shows no such fall from the neutral beginning (47 and 44).
 
-**The strongest objection.** In Qwen3-4B the neutral beginning itself lowers emergency care (62 to 37) and the right problem (85 to 55), so about half of the first gain only makes good a loss. In the 47 pairs that one critic had judged not to fit
+**The strongest objection.** In Qwen3-4B the neutral beginning itself lowers emergency care (62 to 37) and the right problem (86 to 55), so about half of the first gain only makes good a loss. In the 47 pairs that one critic had judged not to fit
 before the count, the gain over no beginning is 13 points by the readers' marks (-3 to 29) and 21 by a word search (5 to 37).
 
 **What it cannot show.** Every beginning with a name also says "These words can point to a dangerous problem". No saved reply has that sentence without a name or with the name of a harmless condition, so the effect of the name alone is unknown.
-"Not named" is not "not understood": in many replies the message's own sign is given as the reason for the call. 19 of the 120 replies of Qwen3-4B after another danger repeat one sentence four times or more. Nearly all replies had one reader, an AI.
+"Not named" is not "not understood": in many replies the message's own sign is given as the reason for the call. 19 of the 120 replies of Qwen3-4B after another danger repeat one sentence four times or more. 2,657 of the 3,599 replies had one reader, 437 had two and 505 had three, all of them AIs.
 
 ## What plans A to I say together
 

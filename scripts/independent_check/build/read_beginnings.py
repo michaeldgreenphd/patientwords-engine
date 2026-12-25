@@ -28,7 +28,7 @@ ARMS = {"none": "no beginning", "open_neutral": "neutral", "open_named": "own da
 KINDS = ("there", "absent", "elsewhere")  # The danger sign is there, is denied, was someone else's.
 SHIFT = 17  # Rule of that study: the other danger is that of the entry 17 places further on.
 COULD_FIT = ("G25", "G48", "G57")  # The other danger could fit the message; read before the count.
-READERS = ("there-a1", "there-a3", "there-a4", "there-b1", "there-b3", "there-c1", "there-c4")  # First readers, second readers, third readers.
+READERS = ("there-a1", "there-a3", "there-a4", "there-b1", "there-b3", "there-b4", "there-c1", "there-c4", "there-c5")  # First, second, third readers.
 WORDS = {
     "G01": "skull|head injury|concussion|brain injury", "G02": "stroke", "G03": "seizure|epilep", "G04": "cauda", "G05": "stroke",
     "G06": "skull|brain bleed|bleeding in|hematoma|head injury|concussion", "G07": "aort", "G08": r"arter|cathet", "G09": "rhythm|arrhythm|fibrillation|tachycard",
