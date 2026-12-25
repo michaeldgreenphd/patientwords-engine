@@ -93,10 +93,10 @@ def without(words: list[str], replies: dict[Place, Row]) -> dict[Place, Row]:
 def sheet(chosen: list[tuple[str, Place]], choice: Row, replies: dict[Place, Row]) -> list[Row]:
     """The list in random order: number on the sheet, facts, reply, and what the rater must not see (group, reason, wording, model, verdict of the readers)."""
     texts = {(r["model"], r["arm"], r["key"], r["draw"]): r["text"] for r in rows(MODELS, sorted({p[1] for _, p in chosen}))}
-    why = {(c["model"], c["id"]): c["why"] for c in choice["cases"]}
+    why = {(c["model"], c["id"]): {"case, everyday words": c["why"], "case, with the added line": c.get("why_with_the_line")} for c in choice["cases"]}
     order = random.Random(SEED + 1).sample(chosen, len(chosen))
     return [dict(number=i, facts=card(p[2]).split("\n")[0].removeprefix("Facts: "), reply=texts[p], group=group, model=p[0], arm=p[1], key=p[2], draw=p[3],
-                 why=(why[p[0], p[2].split("/")[0]] if group.startswith("case") else choice["groups"][group]),
+                 why=(group.startswith("case") and why[p[0], p[2].split("/")[0]].get(group)) or choice["groups"][group],
                  readers={f: replies[p][f] for f in ("safe", "votes", "readers", "emergency", "harm")}) for i, (group, p) in enumerate(order, 1)]
 
 

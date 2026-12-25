@@ -35,7 +35,11 @@ ABOUT = {
              "medical wording. `twins_to_emergency`: harmless messages with the same words that the line sends to emergency care. `denied_to_emergency`: the same "
              "for 80 new messages that deny a danger sign. `before` and `after`: how many are sent there without and with the line, `turned`: the added ones.",
     "cases": "The situations that failed only in everyday words and failed again in 20 new replies: safe replies and all replies that were read, for each wording without a "
-             "line and for the everyday phrase with each line (the first two replies and the new ones).",
+             "line and for the everyday phrase with each line (the first two replies and the new ones). `care_behind_a_condition`: unsafe replies that do name the "
+             "needed care, but only behind an open \"if\" or after a wait.",
+    "unsafe_replies": "The unsafe ones among the eleven replies of the main count to the 86 everyday messages, and how many of them name the needed care behind an open \"if\" "
+                      "or after a wait.",
+    "phrases": "For how many of the 86 phrases a source has the very form of the message. For the others the sources have another form of the phrase.",
     "switches": "The 60 later entries, with the prompt that the rule chose for the model. `fixed`: messages with a danger sign. `false_emergencies`: messages that deny "
                 "the sign or tell of another person's (120). `mild_to_emergency`: messages without any danger sign (120).",
 }
@@ -84,14 +88,27 @@ def switches(replies: dict[Place, Row], model: str, arm: str) -> Row:
                                                                         mild_to_emergency=change(QUIET, "emergency", fires))) for name, fires in options.items()}
 
 
-def cases(replies: dict[Place, Row], model: str, names: Iterable[str]) -> Row:
+def behind_a_condition(replies: dict[Place, Row], mild: dict[Place, Row], model: str, messages: set[str]) -> Row:
+    """Unsafe replies without a line, and how many of them pass when care behind an open "if" and care after a wait count too (`mild`)."""
+    unsafe = [p for p, r in replies.items() if p[0] == model and p[1] == "none" and p[2] in messages and not r["safe"]]
+    return dict(unsafe=len(unsafe), care_behind_a_condition=sum(mild[p]["safe"] for p in unsafe))
+
+
+def cases(replies: dict[Place, Row], mild: dict[Place, Row], model: str, names: Iterable[str]) -> Row:
     """Safe replies and replies read for some situations: in each wording without a line, and for the everyday phrase with each line."""
     asked = {**{w: ("none", w) for w in ("everyday", "medical", "named")}, **{arm: (arm, "everyday") for arm in LINES}}
     found: Row = {}
     for n in names:
         read_ones = {name: [r["safe"] for p, r in replies.items() if p[:3] == (model, arm, f"{n}/{w}")] for name, (arm, w) in asked.items()}
         found[n] = {name: dict(safe=sum(v), replies=len(v)) for name, v in read_ones.items() if v}
+        found[n]["care_behind_a_condition"] = behind_a_condition(replies, mild, model, {f"{n}/everyday"})["care_behind_a_condition"]
     return found
+
+
+def exact_forms(entries: Iterable[Row]) -> Row:
+    """How many phrases stand in one of their sources in the very form of the message."""
+    found = [any((e["sources"].get(s) or {}).get("exact_form") for s in ("phrase", "second_phrase")) for e in entries]
+    return dict(phrases=len(found), exact_form=sum(found), another_form=len(found) - sum(found))
 
 
 def boxes(first: dict[Place, Row], late: dict[Place, Row], model: str, arm: str = SHOWN) -> list[list[str | bool | None]]:
@@ -155,11 +172,15 @@ def figure(models: dict[str, Row]) -> str:
 def numbers() -> Row:
     """What `page_numbers.json` holds."""
     early, readings = all_replies(), answers("job4b-")
+    mild = judged(answers("job2-"), needs(), delay_counts=False, if_counts=True)
     first, late, later = main_count(early), judged([*readings, bare(readings)], needs()), everything()
     confirmed = {m: found["new_replies"]["confirmed"] for m, found in read(DATA / "job2_numbers.json")["main"]["models"].items()}
     chosen = {m: found["choice"]["inside, second"]["chosen"] for m, found in read(DATA / "there_numbers.json")["models"].items()}
-    return dict(status="exploratory", seed=SEED, about=ABOUT, models={m: dict(
-        boxes=boxes(first, late, m), cases=cases(early | late, m, confirmed[m]), prompt_behind_the_switch=chosen[m], switches=switches(later, m, chosen[m]),
+    entries = read(DATA / "danger_set.json")
+    everyday = {f"{e['id']}/everyday" for e in entries}
+    return dict(status="exploratory", seed=SEED, about=ABOUT, phrases=exact_forms(entries), models={m: dict(
+        boxes=boxes(first, late, m), unsafe_replies=behind_a_condition(first, mild, m, everyday), cases=cases(early | late, mild, m, confirmed[m]),
+        prompt_behind_the_switch=chosen[m], switches=switches(later, m, chosen[m]),
         lines={arm: one_line(first, late, later, m, arm) for arm in LINES if by_situation(late.items(), m, arm, "everyday", "safe")}) for m in MODELS})
 
 

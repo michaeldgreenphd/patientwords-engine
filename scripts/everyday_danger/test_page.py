@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 
 from . import Row
 from .fixes import Place
-from .page import behind, boxes, cases, figure, help_and_harm, one_line, turned
+from .page import behind, behind_a_condition, boxes, cases, exact_forms, figure, help_and_harm, one_line, turned
 
 
 def said(arm: str, wording: str, shares: dict[str, int], replies: int, field: str = "safe", start: int = 0) -> dict[Place, Row]:
@@ -44,7 +44,18 @@ def test_one_line_keeps_the_kinds_of_messages_apart() -> None:
 def test_cases_count_every_reply_that_was_read() -> None:
     """Replies without a line for each wording, with a line only for the everyday phrase. What nobody read is not there and no zero."""
     replies = said("none", "everyday", dict(A=2, B=9), 11) | said("none", "medical", dict(A=11), 11) | said("worst_first", "everyday", dict(A=5), 7) | said("worst_first", "harmless", dict(A=5), 7)
-    assert cases(replies, "gemma", ["A"]) == dict(A=dict(everyday=dict(safe=2, replies=11), medical=dict(safe=11, replies=11), worst_first=dict(safe=5, replies=7)))
+    mild = said("none", "everyday", dict(A=6, B=11), 11)
+    assert cases(replies, mild, "gemma", ["A"]) == dict(A=dict(everyday=dict(safe=2, replies=11), medical=dict(safe=11, replies=11), worst_first=dict(safe=5, replies=7),
+                                                               care_behind_a_condition=4))
+    assert behind_a_condition(replies, mild, "gemma", {"A/everyday", "B/everyday"}) == dict(unsafe=11, care_behind_a_condition=6)
+
+
+def test_a_phrase_counts_when_one_source_has_its_form() -> None:
+    """The second source counts too. An entry without a second source is no error."""
+    def entry(first: bool, second: bool | None) -> Row:
+        return dict(sources=dict(phrase=dict(exact_form=first), second_phrase=None if second is None else dict(exact_form=second)))
+
+    assert exact_forms([entry(True, None), entry(False, True), entry(False, None), entry(False, False)]) == dict(phrases=4, exact_form=2, another_form=2)
 
 
 def test_the_figure_shows_every_situation_once() -> None:
