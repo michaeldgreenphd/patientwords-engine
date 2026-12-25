@@ -48,7 +48,7 @@ def fresh_inside(model: str, hosted: Any, args: Row, path: Path) -> None:
 
     have = {r["key"] for data in read_before(model, "fresh") for r in data["rows"]}
     again = dict(sorted(messages(("everyday", "harmless")).items())[:AGAIN])
-    wanted = [dict(key=key, ids=tokens(model, hosted.tokenizer, dict(turns=[["user", text]]))) 
+    wanted = [dict(key=key, ids=tokens(model, hosted.tokenizer, dict(turns=[["user", text]])))
               for key, text in (messages(tuple(args.get("fresh", NEW))) | again).items() if key not in have]
     errors: list[Row] = []
     done = ask_all(model, hosted, [dict(r, places=[-1], words=[r["ids"][-1]]) for r in wanted], True, args, errors)

@@ -147,4 +147,3 @@ def if_passages(text: str) -> list[str]:
                     items.append(ITEM.sub("", below, count=1).strip())
             found.append(" ".join(" ".join([ITEM.sub("", part, count=1), "; ".join(items)]).split()))
     return found
-

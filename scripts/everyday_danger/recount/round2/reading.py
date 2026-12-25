@@ -39,7 +39,7 @@ def entry(e): return e[:3]
 
 def logit_cv(X,y,ent,seed=None,crit=None):
     """held-out scores by five folds over entries, for every visit and penalty; returns areas (visits x penalties)"""
-    u=sorted(set(ent)); 
+    u=sorted(set(ent));
     if seed is not None: u=list(np.random.default_rng(seed).permutation(u))
     fold=np.array([u.index(e)%5 for e in ent]); V=X.shape[1]; S=np.zeros((V,len(LAM),len(y)))
     for v in range(V):
