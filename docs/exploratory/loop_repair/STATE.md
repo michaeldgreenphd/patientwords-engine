@@ -216,6 +216,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 02:50. Independently rechecked all seven Neuronpedia archives and fit design against head f86472f45. All byte hashes match. Added an optional --upstream check. Three receipt tests and the original push audit passed. Earlier batch on a4c52ac9e gave 283 repository checks with three non-push skips, 167 study checks and one optional skip plus a separate structural pass. Ruff and actionlint passed.
 - 02:52. Recorded [access, deviations and failures](HANDOFF.md). Verified every failed run ID, guarded request count, returned rows or groups and rounded minutes from the receipts. Total at the NDIF stop remains 993 minutes, including 153 in 13 failed runs. Two forward links await the stage table and final answer.
 - 03:13. 217 public text comparisons after a full quiet hour. No key or edits. Serial, at most 224 attempts. Public and both queues checked.
+- 03:13. [Public comparison 51715221885](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51715221885) Guard passed, NDIF skipped, public job started 03:13:30 UTC.
 
 ## Runner accounting
 
@@ -223,4 +224,4 @@ See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs.
 
 ## Next
 
-Collect the run ID, verify the result and account for all jobs.
+Verify ordered coverage, hidden-text exclusion, attempt count and runner charge. Give both readers the next shuffle and enforce the full hour after the public job ends.
