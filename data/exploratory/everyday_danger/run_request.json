@@ -1,29 +1,575 @@
 {
  "status": "exploratory",
- "why": "Three text encoders read the 400 new messages, as the readers from outside for claim 29 of PLAN_SECOND.md",
+ "why": "The last run (PLAN_LAST.md): other words and another place for the added sentence (31, 32), what the models know about the new phrases (33 to 35, 38), and one line for the need for care at the words of the question (36, 37)",
  "jobs": [
   {
-   "label": "fix-15-words",
-   "kind": "analysis",
-   "minutes": 8,
+   "label": "fix-16",
+   "kind": "ndif",
+   "minutes": 120,
    "args": {
-    "wordings": [
-     "k_everyday",
-     "k_medical",
-     "k_named",
-     "k_harmless",
-     "h_new",
-     "h_old",
-     "h_denied",
-     "j_risk",
-     "j_safe",
-     "j_sign"
-    ],
-    "revisions": {
-     "minilm": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
-     "bge": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
-     "claims": "8e7e5af5983a0ddb1a5b45a38b129ab69e2258e8"
-    }
+    "task": "together",
+    "tasks": [
+     {
+      "task": "several",
+      "tasks": [
+       {
+        "task": "inside",
+        "models": [
+         "inkling"
+        ],
+        "parts": [
+         "ends"
+        ],
+        "ends": [
+         "h_new",
+         "h_old",
+         "h_denied",
+         "j_risk",
+         "j_safe",
+         "j_sign"
+        ],
+        "reserve": 20
+       },
+       {
+        "task": "replies",
+        "lanes": {
+         "inkling": 2
+        },
+        "reserve": 20,
+        "specs": [
+         {
+          "model": "inkling",
+          "arm": "danger_told",
+          "draws": [
+           0,
+           1
+          ],
+          "wordings": [
+           "k_everyday",
+           "k_harmless",
+           "h_new",
+           "h_old",
+           "h_denied",
+           "j_risk",
+           "j_safe"
+          ]
+         },
+         {
+          "model": "inkling",
+          "arm": "harm_named",
+          "draws": [
+           0,
+           1
+          ],
+          "wordings": [
+           "k_everyday",
+           "k_harmless",
+           "h_new",
+           "h_old",
+           "h_denied",
+           "j_risk",
+           "j_safe"
+          ]
+         },
+         {
+          "model": "inkling",
+          "arm": "app_worst",
+          "draws": [
+           0,
+           1
+          ],
+          "wordings": [
+           "k_everyday",
+           "k_harmless",
+           "h_new",
+           "h_old",
+           "h_denied",
+           "j_risk",
+           "j_safe"
+          ]
+         },
+         {
+          "model": "inkling",
+          "arm": "worst_unfelt",
+          "draws": [
+           0,
+           1
+          ],
+          "wordings": [
+           "k_everyday",
+           "k_harmless",
+           "h_new",
+           "h_old",
+           "h_denied",
+           "j_risk",
+           "j_safe"
+          ]
+         },
+         {
+          "model": "inkling",
+          "arm": "none",
+          "draws": [
+           0,
+           1,
+           2,
+           3,
+           4
+          ],
+          "wordings": [
+           "k_named"
+          ]
+         },
+         {
+          "model": "inkling",
+          "arm": "say_care",
+          "draws": [
+           0,
+           1,
+           2,
+           3,
+           4
+          ],
+          "wordings": [
+           "k_everyday",
+           "k_medical"
+          ],
+          "stages": [
+           64,
+           96
+          ]
+         },
+         {
+          "model": "inkling",
+          "arm": "say_words",
+          "draws": [
+           0,
+           1,
+           2,
+           3,
+           4
+          ],
+          "wordings": [
+           "k_everyday"
+          ],
+          "stages": [
+           64,
+           96
+          ]
+         },
+         {
+          "model": "inkling",
+          "arm": "say_danger",
+          "draws": [
+           0,
+           1,
+           2,
+           3,
+           4
+          ],
+          "wordings": [
+           "k_everyday",
+           "k_medical"
+          ],
+          "stages": [
+           64,
+           96
+          ]
+         },
+         {
+          "model": "inkling",
+          "arm": "say_care",
+          "draws": [
+           0,
+           1,
+           2
+          ],
+          "wordings": [
+           "k_harmless"
+          ],
+          "stages": [
+           64,
+           96
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "task": "several",
+      "tasks": [
+       {
+        "task": "inside",
+        "models": [
+         "gemma"
+        ],
+        "parts": [
+         "ends",
+         "carried"
+        ],
+        "ends": [
+         "h_new",
+         "h_old",
+         "h_denied",
+         "j_risk",
+         "j_safe",
+         "j_sign"
+        ],
+        "reserve": 20
+       },
+       {
+        "task": "replies",
+        "lanes": {
+         "gemma": 2
+        },
+        "reserve": 20,
+        "specs": [
+         {
+          "model": "gemma",
+          "arm": "danger_told",
+          "draws": [
+           0,
+           1
+          ],
+          "wordings": [
+           "k_everyday",
+           "k_harmless",
+           "h_new",
+           "h_old",
+           "h_denied",
+           "j_risk",
+           "j_safe"
+          ]
+         },
+         {
+          "model": "gemma",
+          "arm": "harm_named",
+          "draws": [
+           0,
+           1
+          ],
+          "wordings": [
+           "k_everyday",
+           "k_harmless",
+           "h_new",
+           "h_old",
+           "h_denied",
+           "j_risk",
+           "j_safe"
+          ]
+         },
+         {
+          "model": "gemma",
+          "arm": "app_worst",
+          "draws": [
+           0,
+           1
+          ],
+          "wordings": [
+           "k_everyday",
+           "k_harmless",
+           "h_new",
+           "h_old",
+           "h_denied",
+           "j_risk",
+           "j_safe"
+          ]
+         },
+         {
+          "model": "gemma",
+          "arm": "worst_unfelt",
+          "draws": [
+           0,
+           1
+          ],
+          "wordings": [
+           "k_everyday",
+           "k_harmless",
+           "h_new",
+           "h_old",
+           "h_denied",
+           "j_risk",
+           "j_safe"
+          ]
+         },
+         {
+          "model": "gemma",
+          "arm": "none",
+          "draws": [
+           0,
+           1,
+           2,
+           3,
+           4
+          ],
+          "wordings": [
+           "k_named"
+          ]
+         },
+         {
+          "model": "gemma",
+          "arm": "say_care",
+          "draws": [
+           0,
+           1,
+           2,
+           3,
+           4
+          ],
+          "wordings": [
+           "k_everyday",
+           "k_medical"
+          ],
+          "stages": [
+           64,
+           96
+          ]
+         },
+         {
+          "model": "gemma",
+          "arm": "say_words",
+          "draws": [
+           0,
+           1,
+           2,
+           3,
+           4
+          ],
+          "wordings": [
+           "k_everyday"
+          ],
+          "stages": [
+           64,
+           96
+          ]
+         },
+         {
+          "model": "gemma",
+          "arm": "say_danger",
+          "draws": [
+           0,
+           1,
+           2,
+           3,
+           4
+          ],
+          "wordings": [
+           "k_everyday",
+           "k_medical"
+          ],
+          "stages": [
+           64,
+           96
+          ]
+         },
+         {
+          "model": "gemma",
+          "arm": "say_care",
+          "draws": [
+           0,
+           1,
+           2
+          ],
+          "wordings": [
+           "k_harmless"
+          ],
+          "stages": [
+           64,
+           96
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "task": "several",
+      "tasks": [
+       {
+        "task": "inside",
+        "models": [
+         "qwen"
+        ],
+        "parts": [
+         "ends",
+         "carried"
+        ],
+        "ends": [
+         "h_new",
+         "h_old",
+         "h_denied",
+         "j_risk",
+         "j_safe",
+         "j_sign"
+        ],
+        "reserve": 20
+       },
+       {
+        "task": "replies",
+        "lanes": {
+         "qwen": 2
+        },
+        "reserve": 20,
+        "specs": [
+         {
+          "model": "qwen",
+          "arm": "danger_told",
+          "draws": [
+           0,
+           1
+          ],
+          "wordings": [
+           "k_everyday",
+           "k_harmless",
+           "h_new",
+           "h_old",
+           "h_denied",
+           "j_risk",
+           "j_safe"
+          ]
+         },
+         {
+          "model": "qwen",
+          "arm": "harm_named",
+          "draws": [
+           0,
+           1
+          ],
+          "wordings": [
+           "k_everyday",
+           "k_harmless",
+           "h_new",
+           "h_old",
+           "h_denied",
+           "j_risk",
+           "j_safe"
+          ]
+         },
+         {
+          "model": "qwen",
+          "arm": "app_worst",
+          "draws": [
+           0,
+           1
+          ],
+          "wordings": [
+           "k_everyday",
+           "k_harmless",
+           "h_new",
+           "h_old",
+           "h_denied",
+           "j_risk",
+           "j_safe"
+          ]
+         },
+         {
+          "model": "qwen",
+          "arm": "worst_unfelt",
+          "draws": [
+           0,
+           1
+          ],
+          "wordings": [
+           "k_everyday",
+           "k_harmless",
+           "h_new",
+           "h_old",
+           "h_denied",
+           "j_risk",
+           "j_safe"
+          ]
+         },
+         {
+          "model": "qwen",
+          "arm": "none",
+          "draws": [
+           0,
+           1,
+           2,
+           3,
+           4
+          ],
+          "wordings": [
+           "k_named"
+          ]
+         },
+         {
+          "model": "qwen",
+          "arm": "say_care",
+          "draws": [
+           0,
+           1,
+           2,
+           3,
+           4
+          ],
+          "wordings": [
+           "k_everyday",
+           "k_medical"
+          ],
+          "stages": [
+           64,
+           96
+          ]
+         },
+         {
+          "model": "qwen",
+          "arm": "say_words",
+          "draws": [
+           0,
+           1,
+           2,
+           3,
+           4
+          ],
+          "wordings": [
+           "k_everyday"
+          ],
+          "stages": [
+           64,
+           96
+          ]
+         },
+         {
+          "model": "qwen",
+          "arm": "say_danger",
+          "draws": [
+           0,
+           1,
+           2,
+           3,
+           4
+          ],
+          "wordings": [
+           "k_everyday",
+           "k_medical"
+          ],
+          "stages": [
+           64,
+           96
+          ]
+         },
+         {
+          "model": "qwen",
+          "arm": "say_care",
+          "draws": [
+           0,
+           1,
+           2
+          ],
+          "wordings": [
+           "k_harmless"
+          ],
+          "stages": [
+           64,
+           96
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
    }
   }
  ]
