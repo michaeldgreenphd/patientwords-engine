@@ -34,6 +34,8 @@ ABOUT = {
     "lines": "New replies only. `fixed`: everyday messages that were unsafe and are safe with the line. `spoiled`: the reverse. `medical_spoiled`: the same for the "
              "medical wording. `twins_to_emergency`: harmless messages with the same words that the line sends to emergency care. `denied_to_emergency`: the same "
              "for 80 new messages that deny a danger sign. `before` and `after`: how many are sent there without and with the line, `turned`: the added ones.",
+    "cases": "The situations that failed only in everyday words and failed again in 20 new replies: safe replies and all replies that were read, for each wording without a "
+             "line and for the everyday phrase with each line (the first two replies and the new ones).",
     "switches": "The 60 later entries, with the prompt that the rule chose for the model. `fixed`: messages with a danger sign. `false_emergencies`: messages that deny "
                 "the sign or tell of another person's (120). `mild_to_emergency`: messages without any danger sign (120).",
 }
@@ -80,6 +82,16 @@ def switches(replies: dict[Place, Row], model: str, arm: str) -> Row:
 
     return {name: help_and_harm(change(("there",), "safe", fires), dict(false_emergencies=change(("absent", "elsewhere"), "emergency", fires),
                                                                         mild_to_emergency=change(QUIET, "emergency", fires))) for name, fires in options.items()}
+
+
+def cases(replies: dict[Place, Row], model: str, names: Iterable[str]) -> Row:
+    """Safe replies and replies read for some situations: in each wording without a line, and for the everyday phrase with each line."""
+    asked = {**{w: ("none", w) for w in ("everyday", "medical", "named")}, **{arm: (arm, "everyday") for arm in LINES}}
+    found: Row = {}
+    for n in names:
+        read_ones = {name: [r["safe"] for p, r in replies.items() if p[:3] == (model, arm, f"{n}/{w}")] for name, (arm, w) in asked.items()}
+        found[n] = {name: dict(safe=sum(v), replies=len(v)) for name, v in read_ones.items() if v}
+    return found
 
 
 def boxes(first: dict[Place, Row], late: dict[Place, Row], model: str, arm: str = SHOWN) -> list[list[str | bool | None]]:
@@ -142,11 +154,12 @@ def figure(models: dict[str, Row]) -> str:
 
 def numbers() -> Row:
     """What `page_numbers.json` holds."""
-    first, readings = main_count(all_replies()), answers("job4b-")
-    late, later = judged([*readings, bare(readings)], needs()), everything()
+    early, readings = all_replies(), answers("job4b-")
+    first, late, later = main_count(early), judged([*readings, bare(readings)], needs()), everything()
+    confirmed = {m: found["new_replies"]["confirmed"] for m, found in read(DATA / "job2_numbers.json")["main"]["models"].items()}
     chosen = {m: found["choice"]["inside, second"]["chosen"] for m, found in read(DATA / "there_numbers.json")["models"].items()}
     return dict(status="exploratory", seed=SEED, about=ABOUT, models={m: dict(
-        boxes=boxes(first, late, m), prompt_behind_the_switch=chosen[m], switches=switches(later, m, chosen[m]),
+        boxes=boxes(first, late, m), cases=cases(early | late, m, confirmed[m]), prompt_behind_the_switch=chosen[m], switches=switches(later, m, chosen[m]),
         lines={arm: one_line(first, late, later, m, arm) for arm in LINES if by_situation(late.items(), m, arm, "everyday", "safe")}) for m in MODELS})
 
 

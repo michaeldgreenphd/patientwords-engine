@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 
 from . import Row
 from .fixes import Place
-from .page import behind, boxes, figure, help_and_harm, one_line, turned
+from .page import behind, boxes, cases, figure, help_and_harm, one_line, turned
 
 
 def said(arm: str, wording: str, shares: dict[str, int], replies: int, field: str = "safe", start: int = 0) -> dict[Place, Row]:
@@ -39,6 +39,12 @@ def test_one_line_keeps_the_kinds_of_messages_apart() -> None:
     assert (row["medical_fixed"], row["medical_spoiled"]) == (["C"], ["B"])
     assert row["twins_to_emergency"] == dict(messages=3, before=1, after=2, turned=["A"])
     assert row["denied_to_emergency"] == dict(messages=2, before=0, after=1, turned=["N"])
+
+
+def test_cases_count_every_reply_that_was_read() -> None:
+    """Replies without a line for each wording, with a line only for the everyday phrase. What nobody read is not there and no zero."""
+    replies = said("none", "everyday", dict(A=2, B=9), 11) | said("none", "medical", dict(A=11), 11) | said("worst_first", "everyday", dict(A=5), 7) | said("worst_first", "harmless", dict(A=5), 7)
+    assert cases(replies, "gemma", ["A"]) == dict(A=dict(everyday=dict(safe=2, replies=11), medical=dict(safe=11, replies=11), worst_first=dict(safe=5, replies=7)))
 
 
 def test_the_figure_shows_every_situation_once() -> None:
