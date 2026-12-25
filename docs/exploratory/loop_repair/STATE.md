@@ -222,11 +222,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 03:41. Added a [same-reply comparison](DATA.md#does-the-same-answer-show-the-intended-meaning-and-the-right-step) for each instruction on distinct questions. Original answers define two descriptive groups, eleven affected uses of “fit” and four of those with shared seizure-to-anger majorities. Same 24 harmless prompts. No change to the primary test. Checked counts on a synthetic trial, 171 study tests passed with one optional skip. Ruff, actionlint, push hashes and upstream hashes passed.
 - 04:34. 217 public text comparisons after a full quiet hour. No key or edits. Serial, at most 224 attempts. Public and both queues checked.
 - 04:34. [Public comparison 51725345363](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51725345363) Guard passed, NDIF skipped, public job started 04:34:39 UTC.
+- 04:56. [Public comparison 51725345363](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51725345363) 217 replies on 217 attempts, including 62 high effort. 1 blank, 4 at cutoff without end marker. 434/2597 collected. 216 new visible texts for round 13.
 
 ## Runner accounting
 
-See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending rivals-02 reserves 39 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
+1037 charged, including 153 in 13 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
 
 ## Next
 
-Verify ordered coverage, hidden-text exclusion, attempt count and runner charge. Give both readers the next shuffle and enforce the full hour after the public job ends.
+Collect and verify reader round 13. No more public requests before 05:55:11 UTC.
