@@ -215,11 +215,12 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 02:48. Linked both interpretation readings and action counts to each timing in the [pair table](PAIRS.md). This descriptive summary, after reading the results, requires both readers to assign the same code to at least six of the same eleven replies. Five comparisons, four distinct question pairs, go from seizure to anger codes. The everyday word lead appears on pass two in all five, with opposed prefix leads on pass three. No effect on selection. Checked the joins and majority rule. Parent 07b407118 has no competing edits.
 - 02:50. Independently rechecked all seven Neuronpedia archives and fit design against head f86472f45. All byte hashes match. Added an optional --upstream check. Three receipt tests and the original push audit passed. Earlier batch on a4c52ac9e gave 283 repository checks with three non-push skips, 167 study checks and one optional skip plus a separate structural pass. Ruff and actionlint passed.
 - 02:52. Recorded [access, deviations and failures](HANDOFF.md). Verified every failed run ID, guarded request count, returned rows or groups and rounded minutes from the receipts. Total at the NDIF stop remains 993 minutes, including 153 in 13 failed runs. Two forward links await the stage table and final answer.
+- 03:13. 217 public text comparisons after a full quiet hour. No key or edits. Serial, at most 224 attempts. Public and both queues checked.
 
 ## Runner accounting
 
-993 charged, including 153 in 13 failed or cancelled runs. At least 100 held for PR checks. [Ledger](../../../data/exploratory/loop_repair/runs.json).
+See [runs.json](../../../data/exploratory/loop_repair/runs.json) for prior jobs. Pending rivals-01 reserves 39 minutes including checks. Limit 1,500 minutes with at least 100 held back for PR checks.
 
 ## Next
 
-Next public comparisons once the full time window at 03:12:54 UTC permits. Keep at least 100 runner minutes for PR checks and seven for parking.
+Collect the run ID, verify the result and account for all jobs.
