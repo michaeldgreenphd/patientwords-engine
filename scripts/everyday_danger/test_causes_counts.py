@@ -11,7 +11,7 @@ import numpy as np
 
 from .asks import OTHER
 from .causes import BEGUN
-from .causes_counts import CHANGED, HELD, WRITTEN, begun_replies, best_layer, cause, exchanged, exchanged_replies, held_replies, turned
+from .causes_counts import CHANGED, HELD, WRITTEN, begun_replies, best_layer, cause, exchanged, exchanged_replies, first_word, held_replies, turned
 from .prompts import messages
 from .remote import KINDS
 from .there import TRAINED, said, unit_of
@@ -64,6 +64,17 @@ def test_a_share_that_is_no_larger_than_the_random_one_ends_the_claim() -> None:
     assert eight["holds"] and eight["more_than_the_form_of_a_denial"] is False and eight["repair"] is False
     quiet = cause(rows(flat(whole=0.9), flat(along=0.8), flat(), false_alarm=0.0))["8 the first reading takes the alarm back"]
     assert quiet["holds"] is None and quiet["repair"] is None
+
+
+def test_the_first_word_on_the_scale_of_the_replies() -> None:
+    """Half of a distance from 3 to -3 in log odds ends in the middle. The whole of it swaps the two prompts, and nothing moves nothing."""
+    given = [pair("new", f"G{n:02d}", 6.0, flat(whole=1.0, along=0.5)) for n in range(1, 61)]
+    found = first_word(given, 2)
+    likely, seldom = 1 / (1 + np.exp(-3.0)), 1 / (1 + np.exp(3.0))
+    assert np.allclose(found["urgent"]["none"], [likely, seldom], atol=1e-4) and np.allclose(found["urgent"]["along"], [0.5, 0.5], atol=1e-4)
+    assert np.allclose(found["urgent"]["whole"], [seldom, likely], atol=1e-4)
+    assert np.allclose(found["movement"]["whole"], found["distance"], atol=1e-4) and np.allclose(found["movement"]["along"], found["distance"][0] / 2, atol=1e-4)
+    assert found["movement"]["random"] == [0.0, 0.0, 0.0] and np.allclose(found["into_second"]["along"], 0.5 - seldom, atol=1e-4)
 
 
 def test_an_incomplete_pair_is_left_out_and_counted(tmp_path: Path) -> None:

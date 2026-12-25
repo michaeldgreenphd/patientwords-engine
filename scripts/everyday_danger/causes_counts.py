@@ -117,6 +117,25 @@ def used(rows: list[Row], layer: int) -> Row:
                 main_way=half[0] >= 0 and share_of["whole"][1] > 0, curves={kind: found.curve(kind) for kind in KINDS})
 
 
+def first_word(rows: list[Row], layer: int) -> Row:
+    """The exchange on the scale of the written replies: how likely an urgent first word after "You should" is in each prompt, and how far each exchange moves that.
+
+    Not part of any rule. It was added after the results of claims 10 and 11 were seen, to compare the first word with the whole advice. `into second`
+    is the exchange into the second prompt alone (claim 11 changes only that one).
+    """
+    before = 1 / (1 + np.exp(-np.array([r["odds"] for r in rows], dtype=float)))
+    after = 1 / (1 + np.exp(-np.array([[[way[layer] for way in r["changed"][kind]] for kind in KINDS] for r in rows], dtype=float)))  # pairs x kinds x prompt
+    names = [f"{r['key']}/{n}" for n, r in enumerate(rows)]  # The entry comes first in a key.
+
+    def spread_of(values: Array) -> list[float]:
+        return over_entries(dict(zip(names, values.tolist(), strict=True)))
+
+    moved = {kind: np.stack([before[:, 0] - after[:, n, 0], after[:, n, 1] - before[:, 1]]) for kind, n in ORDER.items()}
+    return dict(urgent={"none": before.mean(0).round(4).tolist(), **{kind: after[:, n].mean(0).round(4).tolist() for kind, n in ORDER.items()}},
+                distance=spread_of(before[:, 0] - before[:, 1]), movement={kind: spread_of(v.mean(0)) for kind, v in moved.items()},
+                into_second={kind: spread_of(v[1]) for kind, v in moved.items()})
+
+
 def cause(rows: list[Row]) -> Row:
     """Claims 6 and 8 for one model."""
     whole = [r for r in rows if all(v is not None for kind in r["changed"].values() for way in kind for v in way) and None not in r["odds"]]
@@ -127,12 +146,12 @@ def cause(rows: list[Row]) -> Row:
     layer = best_layer(of["old"])
     out |= dict(layer=layer, layers=len(of["old"][0]["changed"]["along"][0]), old=used(of["old"], layer))
     if of["new"]:
-        out["6 the advice uses the reading"] = used(of["new"], layer)
+        out["6 the advice uses the reading"] = dict(used(of["new"], layer), first_word=first_word(of["new"], layer))
     calm, there = ([r for r in of["begun"] if (said(r["key"]) in CALM) == quiet] for quiet in (True, False))
     if calm and there:
         lost = Shares(there, (1,)).at(layer, {"along": 1.0})
         found = used(calm, layer)
-        out["8 the first reading takes the alarm back"] = dict(found, lost_in_there=lost, distance_in_there=Shares(there).distance(),
+        out["8 the first reading takes the alarm back"] = dict(found, lost_in_there=lost, distance_in_there=Shares(there).distance(), first_word=first_word(calm, layer),
                                                                repair=None if found["holds"] is None else found["holds"] and lost[0] <= MOST_LOST)
     return out
 

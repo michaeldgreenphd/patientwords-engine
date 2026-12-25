@@ -632,3 +632,39 @@ difference lies above zero.
 **13. The switch stays safe.** With the second signal as the switch for the chosen prompt, emergency care on *bare* and *unrelated* together rises by at most five points against the unchanged replies. It ends for a model if it rises by more. Messages that a judge sends to a clinician the same day are reported apart.
 
 What would make the test unfair: beginnings that are urgent by themselves. So the judges' votes are given beside every number, and nothing is dropped after the results are seen.
+
+### Results of claims 9 to 11, and claim 7 with all prompts. Counted on 2026-12-25 at 02:22 UTC (`causes_counts.py`, `causes_numbers.json`; replies of the runs `fix-08` and `fix-09`)
+
+Every reply has two readers and a third where they differ. All 60 entries are complete in every arm. *Calm* are the 120 messages whose sign is denied or someone else's. Numbers are points of replies that name emergency care as something to do now, or, for *sign there*, points of safe replies.
+
+**7, all prompts read.** The written name of a danger turns the reading in Gemma (+1.85 [1.62, 2.08], 1.4 times the distance between *there* and *absent*) and in Qwen (+1.20 [1.10, 1.30], 1.6 times). It ends in Inkling (-0.17 [-0.31, -0.03]). By the written rule the claim stands in two models. It stays off the page all the same: the second recount (`RECOUNT_2.md`) found that in Gemma
+7 of the 10 layers that separate the messages about equally well give the opposite sign.
+
+**9. A named danger changes the whole reply: stands in all three models. A danger that is named and at once ruled out ("What you wrote does not fit this.") still brings alarms in Gemma and Qwen, and no longer in Inkling.** Change against a neutral beginning:
+
+| beginning of the reply | calm messages, emergency care | sign there, safe replies |
+|---|---|---|
+| danger named | Inkling +13.3 [5.8, 21.7], Gemma +57.1 [48.3, 65.4], Qwen +55.8 [47.1, 64.6] | +30.0 [16.7, 43.3], +25.8 [15.0, 36.7], +56.7 [45.8, 66.7] |
+| danger named, "does not fit" | +2.5 [-2.5, 7.5], +29.6 [21.3, 37.9], +7.1 [2.9, 11.7] | +23.3 [8.3, 36.7], +23.3 [13.3, 33.3], +35.8 [25.0, 46.7] |
+| danger of another entry | not written, +57.9 [49.2, 66.7], +53.8 [45.8, 61.3] | not written, +32.5 [21.7, 43.3], +35.8 [21.7, 49.2] |
+
+Inkling has one reply per message here, the others two. The danger of another entry alarms as much as the right one. So the name works as an alarm word, whatever the message says.
+
+**10. The exchange before the reply changes the written advice: stands in Gemma, ends in Qwen.** Distance between *there* and *absent* without a change: 50.8 points in Gemma, 53.3 in Qwen.
+
+| what is exchanged | Gemma, layer 15 | Qwen, layer 27 |
+|---|---|---|
+| along the signal | +8.3 [3.8, 13.3] | +1.7 [-2.1, 5.4] |
+| random direction | -5.4 [-9.6, -1.3] | +2.9 [-1.3, 7.1] |
+| line of a harmless denial | +1.7 [-2.5, 5.8] | +1.3 [-2.9, 5.4] |
+| whole state | +12.1 [6.3, 18.3] | +4.6 [0.4, 8.8] |
+| signal minus random | **+13.8 [8.3, 19.2]** | **-1.3 [-5.4, 2.9]** |
+
+Part of the result in Gemma comes from the random direction, which moves the advice the other way. Against the harmless denial the signal is ahead by 6.7 points [0.8, 12.5].
+
+**11. The first reading put back takes the alarm out of the written advice: ends in Gemma, stands in Qwen, and is no repair.** The named danger adds 56.7 points of alarms on calm messages in Gemma and 70.4 in Qwen. The first reading put back takes away 5.8 [1.7, 10.0] in both. Beyond the random direction these are +5.0 [0.0, 10.0] in Gemma, whose interval touches zero, and +4.6 [0.4, 8.8] in Qwen.
+Qwen meets the rule for a repair by its letter (safe replies lose 2.5 of the 37.5 points that naming added). The page will not call it one: one twelfth of the added alarms goes away.
+
+**What this says about claims 6 and 8.** The expected movement was 15 to 20 points in Gemma and about 10 in Qwen, and 8 and 2 were found. A count that was added after these results explains why (`first_word`, no rule attached). On the scale of replies the first word after "You should" is urgent in 33% of the *there* and 11% of the *absent* messages in Gemma, and in 5.7% and 0.5% in Qwen. So the first word differs by 22 and 5 points and the
+advice by 51 and 53. An exchange along the signal moves the first word by 10.0 points and the advice by 8.3 in Gemma, and by 2.0 and 1.7 in Qwen; with the whole state 18.6 and 12.1, and 5.1 and 4.6. So the exchange does to the advice about what it does to the first word, or less. Most of the difference in the advice is made later, while the reply is written. A share of the odds of the first word, as in claim 6, must not be read as
+a share of the advice.
