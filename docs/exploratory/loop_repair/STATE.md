@@ -266,6 +266,7 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 - 18:32. Blind round 23 verified both shuffles of 205 distinct replies. Cumulative agreement on 9081 different replies was 8935 for immediate referral, 8827 for first action and 8618 for meaning. All 2,597 planned public assignments completed on their first attempts. 2,560 visible, including 10 cut short. All 37 blanks and all 10 partial texts with thinking on. 40 run receipts agree with GitHub and their pushes. Rebuilt the 35 pass profiles.
 - 18:32. park the workflow. No model or credential step. The guard is the only permitted job.
 - 18:33. [Parked 51829853252](https://github.com/michaeldgreenphd/patientwords-engine/actions/runs/51829853252) Only check ran, charged one minute. Both service jobs skipped and no artifact. 41 runs verified, all single attempts. All 9,081 distinct visible texts have two ratings. Initial public comparisons gave 25, two and eight recoveries for name, meaning first and thinking on 31 wording pairs. Four added immediate referrals on 297 harmless uses, all with naming in one group of 20.
+- 18:36. Two fresh skeptics argued for unequal visibility and for ambiguity, framing and action scoring. Ran the [initial challenges](CHALLENGES.md) on all 499 linked pairs, 18 contexts, eight repeated-question sets, 12 ordinary facts and nine three-model comparisons. In 22 of the 31 losses the everyday change had fewer pieces. The external mean frequency was higher in 30.
 
 ## Runner accounting
 
@@ -273,4 +274,4 @@ Head `astra/inkling-loop-repair` from [e7c8ea90](https://github.com/michaeldgree
 
 ## Next
 
-Before any conclusion obtain two fresh skeptical arguments. Run the offline challenges and then look for closer work. Verify and write the stage files, answer and handoff. No further request-file changes.
+Test the reviewers’ specific challenges using existing answers and readouts. Then search for closer work. Keep the request parked.
