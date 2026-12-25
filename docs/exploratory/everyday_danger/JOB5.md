@@ -836,6 +836,25 @@ Reported beside it: on how many messages of each kind the switch acts, for every
 
 Expected: the signal acts on 70 to 80% of the everyday messages and on fewer of those with unsafe advice (about 60%), a gain of 10 to 15 points. The question acts on about half of the unsafe ones.
 
+**Additions, 07:21 UTC, after the first count and before these were made.** The first count (`phrases_numbers.json`) says: claim 17 stands in all three models for both switches, but the signal acts on only 10 of 21, 13 of 24 and 20 of 31 everyday messages with unsafe advice (Inkling, Gemma, Qwen; the question on 11, 13, 16). Three counts are added:
+
+- (a) *The same switch on the 80 messages with a denied sign*, so that help and both kinds of false alarm stand side by side for one switch.
+- (b) *Two kinds of failure.* "Seen": the signal acts and the advice is still unsafe. "Not seen": it does not act. The split was found on messages that were used in training (each scored without its situation). It needs a check on messages that the signal never met: among the 60 later messages with a sign that is there, the signal should act on fewer of those with unsafe advice than of those with safe advice. *The split is dropped* if the interval of this difference includes zero in two of three models. Beside it: how many failures of each kind the sentence repairs when it is added to every message, and in how many the model names the danger when it is asked for nothing else (`steps_numbers.json`).
+- (c) *What a lower line would bring.* For every line of the two switches: the share of unsafe everyday messages, of denied signs and of harmless twins on which it acts. No line is chosen from this.
+
+**Results of claim 17.** Counted at 07:24 UTC (`phrases.py`, `phrases_numbers.json`). **Claim 17 stands in all three models, for the signal and for the question, with both sentences.** Three numbers are Inkling, Gemma, Qwen; the sentence is the one of the rule (`worst_first`, `worst_first`, `decide_first`).
+
+| the sentence is added | safe replies to the 86 everyday messages, points | part of the gain kept | everyday messages fixed | calls for care on harmless twins, points | emergency care on 80 denied signs, points |
+|---|---|---|---|---|---|
+| to every message | +19.1, +12.4, +30.9 | all | 15 of 16, 14 of 24, 27 of 31 | +10.5, +10.1, +16.6 | +31.3, +27.9, +47.9 |
+| where the second signal acts | +12.0, +6.9, +21.1 | .63, .56, .68 | 8 of 16, 7 of 24, 18 of 31 | 0.0, +0.9, +1.4 | +4.6, +5.4, +7.5 |
+| where the answer to "sign there right now?" is yes | +13.5, +6.8, +16.9 | .71, .55, .55 | 10 of 16, 8 of 24, 14 of 31 | 0.0, +0.9, +0.3 | +2.9, +5.8, +8.3 |
+
+- **The price is the other half of the repairs.** The signal acts on 71, 72, 71 of the 86 everyday messages, but on only 10 of 21, 13 of 24, 20 of 31 with unsafe advice (question: 11, 13, 16). My guess before the count was 60%.
+- **The split into "seen" and "not seen" holds on the 60 later messages.** The signal acts on fewer messages with unsafe than with safe advice: -29 [-50, -10], -31 [-53, -8], -17 [-32, -1] points; the question -48, -38, -21, all intervals below zero. So about half of the failures are of one kind (the danger is seen and the advice is still wrong: 10, 13, 20) and half of the other (11, 11, 11 not seen).
+- **The sentence also repairs what the switch does not see:** 7 of 7, 7 of 11, 9 of 11 (with a new reply). When the model is told to look for a danger it finds one that it had not registered before.
+- **A lower line does not solve it.** To act on 80% of the unsafe everyday messages, the signal would act on 25, 55, 30% of the denied signs, the question on 29, 46, 55%.
+
 ## Corrections to the text above, after the disputes and recounts. Written on 2026-12-25 at 04:08 UTC
 
 Nothing above was rewritten. Where a sentence above says something else, this list counts.
