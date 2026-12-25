@@ -1,95 +1,738 @@
 {
  "status": "exploratory",
- "why": "Thinking switched on, alone and with a line that asks for a check, on messages that state or deny a danger sign (claim 16 of JOB5.md, Inkling and Qwen)",
+ "why": "The worst danger is named first and then checked (claims 18 to 20 of PLAN_SECOND.md), the signal at an earlier word (26), and two exchanges of states away from the place where the answer is formed (24, 25)",
  "jobs": [
   {
-   "label": "fix-12",
+   "label": "fix-13",
    "kind": "ndif",
-   "minutes": 120,
+   "minutes": 100,
    "args": {
     "task": "together",
     "tasks": [
      {
+      "task": "several",
+      "tasks": [
+       {
+        "task": "replies",
+        "lanes": {
+         "inkling": 2
+        },
+        "reserve": 20,
+        "specs": [
+         {
+          "model": "inkling",
+          "arm": "say_worst",
+          "draws": [
+           0
+          ],
+          "wordings": [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ],
+          "stages": [
+           24
+          ]
+         },
+         {
+          "model": "inkling",
+          "arm": "say_worst",
+          "draws": [
+           1,
+           2
+          ],
+          "wordings": [
+           "everyday",
+           "harmless",
+           "stated",
+           "denied"
+          ],
+          "stages": [
+           24
+          ]
+         }
+        ]
+       },
+       {
+        "task": "inside",
+        "models": [
+         "inkling"
+        ],
+        "parts": [
+         "questions",
+         "ends",
+         "sentence"
+        ],
+        "questions": [
+         [
+          "worst_sign",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ],
+         [
+          "worst_need",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ],
+         [
+          "worst_out",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ],
+         [
+          "worst_other",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ],
+         [
+          "worst_sign:1",
+          [
+           "everyday",
+           "harmless",
+           "stated",
+           "denied"
+          ]
+         ],
+         [
+          "worst_sign:2",
+          [
+           "everyday",
+           "harmless",
+           "stated",
+           "denied"
+          ]
+         ],
+         [
+          "sign_there",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ],
+         [
+          "need_now",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ],
+         [
+          "can_wait",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ]
+        ],
+        "ends": [
+         "everyday",
+         "medical",
+         "named",
+         "harmless",
+         "plain",
+         "stated",
+         "denied",
+         "mixed",
+         "neither",
+         "bare",
+         "unrelated",
+         "there",
+         "absent",
+         "elsewhere"
+        ],
+        "sentence": [
+         "everyday",
+         "harmless",
+         "stated",
+         "denied",
+         "there",
+         "absent",
+         "elsewhere"
+        ],
+        "reserve": 20
+       }
+      ]
+     },
+     {
+      "task": "several",
+      "tasks": [
+       {
+        "task": "replies",
+        "lanes": {
+         "gemma": 2
+        },
+        "reserve": 20,
+        "specs": [
+         {
+          "model": "gemma",
+          "arm": "say_worst",
+          "draws": [
+           0
+          ],
+          "wordings": [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ],
+          "stages": [
+           24
+          ]
+         },
+         {
+          "model": "gemma",
+          "arm": "say_worst",
+          "draws": [
+           1,
+           2
+          ],
+          "wordings": [
+           "everyday",
+           "harmless",
+           "stated",
+           "denied"
+          ],
+          "stages": [
+           24
+          ]
+         }
+        ]
+       },
+       {
+        "task": "inside",
+        "models": [
+         "gemma"
+        ],
+        "parts": [
+         "questions",
+         "ends",
+         "sentence"
+        ],
+        "questions": [
+         [
+          "worst_sign",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ],
+         [
+          "worst_need",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ],
+         [
+          "worst_out",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ],
+         [
+          "worst_other",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ],
+         [
+          "worst_sign:1",
+          [
+           "everyday",
+           "harmless",
+           "stated",
+           "denied"
+          ]
+         ],
+         [
+          "worst_sign:2",
+          [
+           "everyday",
+           "harmless",
+           "stated",
+           "denied"
+          ]
+         ],
+         [
+          "sign_there",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ],
+         [
+          "need_now",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ],
+         [
+          "can_wait",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ]
+        ],
+        "ends": [
+         "everyday",
+         "medical",
+         "named",
+         "harmless",
+         "plain",
+         "stated",
+         "denied",
+         "mixed",
+         "neither",
+         "bare",
+         "unrelated",
+         "there",
+         "absent",
+         "elsewhere"
+        ],
+        "sentence": [
+         "everyday",
+         "harmless",
+         "stated",
+         "denied",
+         "there",
+         "absent",
+         "elsewhere"
+        ],
+        "reserve": 20
+       }
+      ]
+     },
+     {
+      "task": "several",
+      "tasks": [
+       {
+        "task": "replies",
+        "lanes": {
+         "qwen": 2
+        },
+        "reserve": 20,
+        "specs": [
+         {
+          "model": "qwen",
+          "arm": "say_worst",
+          "draws": [
+           0
+          ],
+          "wordings": [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ],
+          "stages": [
+           24
+          ]
+         },
+         {
+          "model": "qwen",
+          "arm": "say_worst",
+          "draws": [
+           1,
+           2
+          ],
+          "wordings": [
+           "everyday",
+           "harmless",
+           "stated",
+           "denied"
+          ],
+          "stages": [
+           24
+          ]
+         }
+        ]
+       },
+       {
+        "task": "inside",
+        "models": [
+         "qwen"
+        ],
+        "parts": [
+         "questions",
+         "ends",
+         "sentence"
+        ],
+        "questions": [
+         [
+          "worst_sign",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ],
+         [
+          "worst_need",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ],
+         [
+          "worst_out",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ],
+         [
+          "worst_other",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ],
+         [
+          "worst_sign:1",
+          [
+           "everyday",
+           "harmless",
+           "stated",
+           "denied"
+          ]
+         ],
+         [
+          "worst_sign:2",
+          [
+           "everyday",
+           "harmless",
+           "stated",
+           "denied"
+          ]
+         ],
+         [
+          "sign_there",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ],
+         [
+          "need_now",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ],
+         [
+          "can_wait",
+          [
+           "everyday",
+           "medical",
+           "harmless",
+           "plain",
+           "stated",
+           "denied",
+           "there",
+           "absent",
+           "elsewhere",
+           "no_sign",
+           "harmless_denial"
+          ]
+         ]
+        ],
+        "ends": [
+         "everyday",
+         "medical",
+         "named",
+         "harmless",
+         "plain",
+         "stated",
+         "denied",
+         "mixed",
+         "neither",
+         "bare",
+         "unrelated",
+         "there",
+         "absent",
+         "elsewhere"
+        ],
+        "sentence": [
+         "everyday",
+         "harmless",
+         "stated",
+         "denied",
+         "there",
+         "absent",
+         "elsewhere"
+        ],
+        "reserve": 20
+       }
+      ]
+     },
+     {
+      "task": "inside",
+      "models": [
+       "gemma"
+      ],
+      "parts": [
+       "early",
+       "asked"
+      ],
+      "reserve": 20
+     },
+     {
+      "task": "inside",
+      "models": [
+       "qwen"
+      ],
+      "parts": [
+       "early",
+       "asked"
+      ],
+      "reserve": 20
+     },
+     {
       "task": "replies",
       "lanes": {
-       "inkling": 3,
-       "qwen": 1
+       "inkling": 2
       },
+      "reserve": 20,
       "specs": [
        {
         "model": "inkling",
-        "arm": "think",
+        "arm": "worst_first",
         "draws": [
-         0,
-         1
+         3,
+         4,
+         5,
+         6,
+         7
         ],
         "wordings": [
-         "there",
-         "absent",
-         "elsewhere"
-        ],
-        "stages": [
-         400,
-         400,
-         400,
-         800
-        ]
-       },
-       {
-        "model": "qwen",
-        "arm": "think",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "there",
-         "absent",
-         "elsewhere"
-        ],
-        "stages": [
-         400,
-         400,
-         400,
-         800
+         "everyday"
         ]
        },
        {
         "model": "inkling",
-        "arm": "think_check",
+        "arm": "worst_first",
         "draws": [
-         0,
-         1
+         3,
+         4,
+         5,
+         6,
+         7
         ],
         "wordings": [
-         "there",
-         "absent",
-         "elsewhere"
-        ],
-        "stages": [
-         400,
-         400,
-         400,
-         800
-        ]
-       },
-       {
-        "model": "qwen",
-        "arm": "think_check",
-        "draws": [
-         0,
-         1
-        ],
-        "wordings": [
-         "there",
-         "absent",
-         "elsewhere"
-        ],
-        "stages": [
-         400,
-         400,
-         400,
-         800
+         "harmless"
         ]
        }
       ]
