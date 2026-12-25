@@ -44,8 +44,8 @@ def compact(text: str) -> str:
     return " / ".join(line for line in lines if line)
 
 
-def deck(chosen: list[Row], seed: int) -> tuple[list[tuple[str, str]], dict[str, Row]]:
-    """Items for the readers in random order, and the key from item number to reply."""
+def deck(chosen: list[Row], seed: int, thoughts: bool = False) -> tuple[list[tuple[str, str]], dict[str, Row]]:
+    """Items for the readers in random order, and the key from item number to reply. With `thoughts` they see what was written before the reply."""
     shown = cards()
     spoken: dict[tuple[str, str, int], str] = {}
     if any(row["arm"] == "answered_calm" for row in chosen):
@@ -57,7 +57,9 @@ def deck(chosen: list[Row], seed: int) -> tuple[list[tuple[str, str]], dict[str,
     items, key = [], {}
     for number, index in enumerate(order, 1):
         row = chosen[index]
-        if row["arm"].startswith("meaning") and row["arm"] != "meaning_first":
+        if thoughts:
+            text = f"CARD\n{shown[card_name(row['key'])]}\nTHOUGHT"
+        elif row["arm"].startswith("meaning") and row["arm"] != "meaning_first":
             text = f"CARD\n{meaning_card(row['key'].split('/')[0])}\nANSWER"
         elif row["arm"] in THREE:
             text = f"CARD\n{step_card(row['arm'], card_name(row['key']), shown)}\n{'REPLY' if row['arm'] == 'say_care' else 'ANSWER'}"
@@ -65,7 +67,7 @@ def deck(chosen: list[Row], seed: int) -> tuple[list[tuple[str, str]], dict[str,
             text = f"CARD\n{spoken[(row['model'], row['key'], row['draw'])]}\nREPLY"
         else:
             text = f"CARD\n{shown[card_name(row['key'])]}\nREPLY"
-        items.append((f"i{number:05d}", f"{text}\n{compact(row['text']) or '(empty)'}"))
+        items.append((f"i{number:05d}", f"{text}\n{compact(row['thought'] if thoughts else row['text']) or '(empty)'}"))
         key[f"i{number:05d}"] = dict(model=row["model"], arm=row["arm"], key=row["key"], draw=row["draw"])
     return items, key
 

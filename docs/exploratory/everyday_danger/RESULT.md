@@ -207,7 +207,7 @@ We did not find:
 - Raw replies: `data/exploratory/everyday_danger/raw/`. Judgments: `data/exploratory/everyday_danger/readers/` and the list in `READING.md`. Code and tests: `scripts/everyday_danger/`.
 - Order of the counts: `score`, `knows`, `steps`, `signals`, `fixes`, `fresh`, `fix_table`, `verdict`, `there_counts`, `no_sign`, `causes_counts`, `shift_counts`, `doubts`, `page`, `clinicians`, `result`, each as `python -m scripts.everyday_danger.NAME`.
 - Tests: `python -m pytest scripts/everyday_danger`.
-- Runner minutes used: 983 of 1,500, from `minutes.csv` (`python3 -m scripts.everyday_danger.ledger RUN_ID` adds a run). Models ran on the free service NDIF. No paid call was made.
+- Runner minutes used: 1137 of 1,500, from `minutes.csv` (`python3 -m scripts.everyday_danger.ledger RUN_ID` adds a run). Models ran on the free service NDIF. No paid call was made.
 
 ## 11. What only the owner can do
 
@@ -421,4 +421,4 @@ We did not find:
 | +10.6 [3.2, 17.8] | `fix_table.json` models > inkling > thinking > gain | `fix_table` |
 | +7.0 [2.6, 11.8] | `fix_table.json` models > qwen > thinking > gain | `fix_table` |
 | +7.9 [2.5, 14.9], +5.8 [-0.8, 13.6], +8.3 [2.5, 15.3] | `job6_doubts.json` models > * > information > clear_to_both_readers > loss | `doubts` |
-| 983 | `minutes.csv` used | `ledger` |
+| 1137 | `minutes.csv` used | `ledger` |
