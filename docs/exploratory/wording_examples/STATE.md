@@ -56,7 +56,7 @@ Work order: the lead choice (entry 51), one trace of the concept diagram, replie
 - Run 51461066165 landed: next words, four of eleven questions, and all repairs of the seizure pair said by another person (part `husband` of `replied.json`, entry 62). 352 minutes were left after it.
 
 - The most natural wordings were chosen by marks of three fresh readers and pushed before the concept test was opened (entry 63).
-- The concept test of `astra/chil-concept-test` (`19b242f1`) was counted again and its edited replies read blind (`concept.json`, part `concept` of `replied.json`, entry 64). Its third stage was still running then: look again on 2026-12-25, 22:00 UTC.
+- The concept test of `astra/chil-concept-test` (`19b242f1`) was counted again and its edited replies read blind (`concept.json`, part `concept` of `replied.json`, entry 64). Its third stage was read on 2026-12-25 (`concept_collected.json`, entry 83).
 - Run 51473161687 landed and was read blind: next words after every collected wording, replies to two of them, and two replies per repair of three natural wordings (`raw/documented-*`, `raw/natural-repairs.json`, parts `documented` and `rated` of `replied.json`, entry 65).
 - The clinicians' round shows the most natural wording of each example; its whole path was tried again with the final replies (entry 65).
 - Runs 51469521165 and 51477890367 landed and were read blind: the seizure pair about five other people is complete (`husband-replies-2`, `husband-replies-3`, entry 66). No further run is planned; 2,517 minutes used.
@@ -70,5 +70,7 @@ Work order: the lead choice (entry 51), one trace of the concept diagram, replie
 
 ## Next action
 
-- The private paper was saved at 2026-12-24 23:02 UTC, version `1798153299-e617`, with the third handover of the independent check, the corrections of three fresh readers and 14 small texts from its check of the version of 21:59 UTC (entries 81 and 82). The page for David was brought up to date at the same time; the clinicians' page did not change. The rating bundles, the plan and the counts did not change either.
-- 2026-12-25, 22:00 UTC: read the other branches again (Codex after `19b242f1`, Gemini after `0513e42b`, the independent check after its third handover, commit `6c039fc5`, the everyday-danger study after `0cf9253c`). Then the final files.
+- All measurements, readings and planned looks at other branches are done (entry 83 has the commits that were read).
+- The private paper was saved at 2026-12-25 22:33 UTC, version `1798238034-b546`. The pages for David and for the clinicians did not change; the rating bundles, the plan and the counts did not change either.
+- Left for this round: full checks on the last commit, one more check of the changed text by the independent check, the one upload of the final files to the owner's Drive folder, the closing message. The round ends on 2026-12-26, 22:00 UTC; its approvals end with it.
+- After that everything waits for the owner: the wording of the clinicians' round, the ethics office, the statement on the use of AI, the license, the concept diagram.

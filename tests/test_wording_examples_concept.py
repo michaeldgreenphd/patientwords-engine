@@ -1,5 +1,6 @@
 """Bringing the concept test of another branch into this folder: shares of the gap, and which replies are copied."""
 
+import csv
 import json
 
 from scripts.wording_examples import concept
@@ -42,3 +43,19 @@ def test_only_the_edited_replies_to_the_six_changes_are_copied(tmp_path):
     assert len(got) == len(concept.CHANGES) * len(concept.ARMS)
     assert {g["repair"] for g in got} == set(concept.ARMS.values())
     assert all(g["id"].endswith("/everyday") and g["replies"] == [dict(seed=0, text="a", tokens=1, ended=True)] for g in got)
+
+
+def test_collected_counts_only_wordings_that_lost_a_care_word(tmp_path):
+    kept = [dict(r, care_first="True") if r["arm"] == "everyday" else r for r in table(1.0, -1.0)]
+    rows = [dict(r, unit="next", model="m", id=name) for name, part in (("lost", table(1.0, -1.0)), ("kept", kept)) for r in part]
+    rows.append(dict(rows[0], unit="reply", id="other"))  # replies are not next words
+    with (tmp_path / "stage3.csv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    got = concept.collected(tmp_path, "commit")
+    back = got["models"]["m"]["back"]
+    assert got["wordings"] == 2 and got["kept_in_every_model"] == ["kept"] and got["models"]["m"]["lost"] == ["lost"]
+    assert back["condition_at_term"] == dict(care_first=0, highest_share=0.25)
+    assert back["condition_named_in_text"] == dict(care_first=1, highest_share=1.0)
+    assert back["condition_at_last_word"] == dict(care_first=1, highest_share=50.0)  # the last word is read apart from the term

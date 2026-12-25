@@ -1,6 +1,7 @@
 """Bring the results of the concept test into this folder, for the figure, the counts and a second reading.
 
     python -m scripts.wording_examples.concept FOLDER COMMIT
+    python -m scripts.wording_examples.concept FOLDER COMMIT --collected
 
 FOLDER is an export of ``data/exploratory/concept_test`` from the branch
 ``astra/chil-concept-test`` at COMMIT (``git archive``). The test writes one named
@@ -9,7 +10,9 @@ that branch; nothing is measured here. ``concept.json`` holds the next-word resu
 example and the added check on ordinary facts, computed again from the probabilities in
 its tables. ``raw/concept-replies.json`` holds the texts of the edited replies to the six
 wording changes in the form that ``reading.py`` reads, so that the readers of this study
-can code them too.
+can code them too. With ``--collected`` only ``concept_collected.json`` is written: the
+later part of the same test, in which the condition was written into 15 everyday wordings
+that others had collected, from ``stage3.csv``.
 """
 
 from __future__ import annotations
@@ -31,8 +34,10 @@ def table(path: Path) -> list[Row]:
         return list(csv.DictReader(stream))
 
 
-def shares(rows: list[Row]) -> Row:
-    """One model and one example: the share of the gap that every edit at the term closes, and the word that then leads."""
+def shares(rows: list[Row], last: bool = False) -> Row:
+    """One model and one example: the share of the gap that every edit at the term closes, and the word that then leads.
+
+    With ``last`` the result also holds the condition written at the last word of the sentence."""
     at = {(r["site"], r["operation"], r["version"], r["arm"]): r for r in rows}
     medical, everyday = at["", "", "", "medical"], at["", "", "", "everyday"]
     start, gap = float(everyday["log_odds"]), float(medical["log_odds"]) - float(everyday["log_odds"])
@@ -44,6 +49,8 @@ def shares(rows: list[Row]) -> Row:
     named = next(r for (site, _, _, arm), r in at.items() if site == "text" and arm == "named")
     out: Row = dict(gap=round(gap, 4), medical=one(medical), everyday=one(everyday), named_in_text=one(named),
                     whole_copy=one(at["term", "write", "protected", "whole"]))
+    if last:
+        out["last"] = one(at["last", "write", "protected", "condition"])
     for version in ("protected", "plain"):
         draws = [one(r) for (site, op, v, arm), r in at.items() if (site, op, v) == ("term", "write", version) and arm.startswith("random-")]
         out[version] = {k: one(at["term", "write", version, arm]) for k, arm in (("condition", "condition"), ("asthma", "unrelated"), ("piano", "ordinary"))}
@@ -67,6 +74,28 @@ def summary(folder: Path, commit: str) -> Row:
     return out
 
 
+def collected(folder: Path, commit: str) -> Row:
+    """The collected wordings: which lose a care word from first place in which model, and what brings one back."""
+    rows = [r for r in table(folder / "stage3.csv") if r["unit"] == "next"]
+    wordings = list(dict.fromkeys(r["id"] for r in rows))
+    out: Row = dict(status="exploratory", source="branch astra/chil-concept-test, data/exploratory/concept_test/stage3.csv", commit=commit,
+                    sha256=hashlib.sha256((folder / "stage3.csv").read_bytes()).hexdigest(), wordings=len(wordings),
+                    note="Computed again from the probabilities in the table of that branch. A loss: a care word leads after the medical wording and not after the everyday one. The replies of this part were not read again.",
+                    models={}, kept_in_every_model=[])
+    kept: list[set[str]] = []
+    for model in dict.fromkeys(r["model"] for r in rows):
+        found = {name: shares([r for r in rows if r["model"] == model and r["id"] == name], last=True) for name in wordings}
+        lost = [n for n, e in found.items() if e["medical"]["care_first"] and not e["everyday"]["care_first"]]
+        kept.append({n for n, e in found.items() if e["everyday"]["care_first"]})
+        ways = dict(condition_at_term=lambda e: e["protected"]["condition"], condition_at_term_answer_part_kept=lambda e: e["plain"]["condition"],
+                    condition_at_last_word=lambda e: e["last"], condition_named_in_text=lambda e: e["named_in_text"], whole_copy_at_term=lambda e: e["whole_copy"])
+        out["models"][model] = dict(
+            everyday_care_word_first=len(kept[-1]), lost=lost,
+            back={way: dict(care_first=sum(pick(found[n])["care_first"] for n in lost), highest_share=max(pick(found[n])["share"] for n in lost)) for way, pick in ways.items()})
+    out["kept_in_every_model"] = [n for n in wordings if all(n in k for k in kept)]
+    return out
+
+
 def replies(folder: Path, commit: str) -> Row:
     found: dict[tuple[str, str], Row] = {}
     for path in sorted((folder / "raw").glob("*/examples-reply-*.json")):
@@ -81,6 +110,8 @@ def replies(folder: Path, commit: str) -> Row:
                 replies=[found[name, arm] for name in CHANGES for arm in ARMS])
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--collected" in sys.argv:
+    write(DATA / "concept_collected.json", collected(Path(sys.argv[1]), sys.argv[2]), indent=1)
+elif __name__ == "__main__":
     write(DATA / "concept.json", summary(Path(sys.argv[1]), sys.argv[2]), indent=1)
     write(RAW / "concept-replies.json", replies(Path(sys.argv[1]), sys.argv[2]), indent=None)
