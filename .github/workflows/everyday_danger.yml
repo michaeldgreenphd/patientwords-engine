@@ -46,7 +46,7 @@ jobs:
 
   cpu:
     needs: plan
-    if: ${{ github.run_attempt == 1 && needs.plan.outputs.cpu_count != '0' }}
+    if: ${{ !github.event.created && github.run_attempt == 1 && needs.plan.outputs.cpu_count != '0' }}
     # A free standard Linux runner in this public repository.
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ matrix.minutes }}
@@ -110,7 +110,7 @@ jobs:
 
   ndif:
     needs: plan
-    if: ${{ github.run_attempt == 1 && needs.plan.outputs.ndif_count == '1' }}
+    if: ${{ !github.event.created && github.run_attempt == 1 && needs.plan.outputs.ndif_count == '1' }}
     # One account, shared with another study of the owner: one job at a time.
     concurrency:
       group: ndif-inkling
