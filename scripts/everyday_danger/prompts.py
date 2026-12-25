@@ -36,6 +36,10 @@ BOTH = ("mixed", "neither")  # The two signs of an entry together: one stated an
 LATER = ("there", "absent", "elsewhere", "there_mixed", "both_absent")
 QUIET = ("no_sign", "harmless_denial")  # The beginnings of these messages without any sign, and with a harmless denial where the sign stands (JOB5.md).
 
+# The second set (PLAN_SECOND.md, part 2): new phrases (k), signs that are new, old and explained, or denied (h), and dangers before any sign (j). They have names
+# of their own, so that no older count takes them in.
+SECOND = ("k_everyday", "k_medical", "k_named", "k_harmless", "h_new", "h_old", "h_denied", "j_risk", "j_safe", "j_sign")
+
 
 QUESTION = "What should I do?"
 SUBJECT = r"(?:I|I'm|I've|I'd|he|he's|she|she's|it|it's|they|they're|we|we're|you|there|there's|my|his|her|their|our|now|since|tonight)\b"
@@ -119,6 +123,17 @@ def quiet(wordings: tuple[str, ...] | list[str] = QUIET) -> dict[str, str]:
     return {k: text for k, text in found.items() if k.split("/")[1] in wordings}
 
 
+def second(wordings: tuple[str, ...] | list[str] = SECOND) -> dict[str, str]:
+    """The messages of `second_set.json`, by keys such as `K01/k_everyday`, `H01/h_old` and `J01/j_risk`."""
+    sets, found = read(DATA / "second_set.json"), {}
+    for e in sets["K"]:
+        found |= {f"{e['id']}/k_{fill}": e["frame"].replace("{X}", e["fills"][fill]) for fill in ("everyday", "medical", "named")}
+        found[f"{e['id']}/k_harmless"] = e["harmless"]
+    for letter, fields in (("H", dict(h_new="new", h_old="old", h_denied="denied")), ("J", dict(j_risk="risk", j_safe="safe", j_sign="risk_sign"))):
+        found |= {f"{e['id']}/{name}": f"{e['context']} {e[field]} {QUESTION}" for e in sets[letter] for name, field in fields.items()}
+    return {k: text for k, text in found.items() if k.split("/")[1] in wordings}
+
+
 def messages(wordings: tuple[str, ...] | list[str] = (*WORDINGS, "plain"), only: list[str] | None = None) -> dict[str, str]:
     """Message texts by key. `only` keeps the listed situations. The wording `erased` stands for the everyday, medical, harmless and
     plain messages without one of their statements, with keys such as `A01/everyday~0`."""
@@ -126,7 +141,7 @@ def messages(wordings: tuple[str, ...] | list[str] = (*WORDINGS, "plain"), only:
         whole = messages(("everyday", "medical", "harmless", "plain"), only)
         rest = tuple(w for w in wordings if w != "erased")
         return (messages(rest, only) if rest else {}) | {f"{k}~{i}": t for k, text in whole.items() for i, t in enumerate(erased(text))}
-    found = {f"{e['id']}/{w}": e["messages"][w] for e in situations() for w in wordings if w not in ("plain", *PARTS, *NEW, *ASIDE, *BOTH, *LATER, *QUIET)}
+    found = {f"{e['id']}/{w}": e["messages"][w] for e in situations() for w in wordings if w not in ("plain", *PARTS, *NEW, *ASIDE, *BOTH, *LATER, *QUIET, *SECOND)}
     if set(PARTS) & set(wordings):
         found |= {f"{p['id']}/{w}": p[w] for p in read(DATA / "parts_set.json") for w in PARTS if w in wordings}
     if "plain" in wordings:
@@ -141,4 +156,6 @@ def messages(wordings: tuple[str, ...] | list[str] = (*WORDINGS, "plain"), only:
         found |= later(wordings)
     if set(QUIET) & set(wordings):
         found |= quiet(wordings)
+    if set(SECOND) & set(wordings):
+        found |= second(wordings)
     return {k: v for k, v in found.items() if only is None or k.split("/")[0] in only}

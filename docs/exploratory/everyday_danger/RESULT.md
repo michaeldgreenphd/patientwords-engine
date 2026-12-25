@@ -100,7 +100,7 @@ New replies, one line added to every message. A message counts as fixed or as se
 | | denied danger signs sent to emergency care (of 80), before and after | 4 → 19 | 18 → 33 | 6 → 49 |
 | | words per reply, after | 136 | 59 | 68 |
 
-The same in replies per 100, with intervals: safe replies +19.1 [13.6, 24.9], +12.4 [6.4, 18.4], +19.7 [11.6, 27.9] for the first line and +17.6 [13.2, 22.6], +14.0 [8.9, 19.4], +30.9 [22.4, 39.4] for the second. Emergency care on denied danger signs +31.3 [23.3, 39.6], +27.9 [18.8, 37.1], +36.3 [25.8, 47.1] and +15.0 [8.3, 22.5], +19.2 [11.7, 27.1], +47.9 [38.8, 57.1]. The limit was 10.
+The same in replies per 100, with intervals: safe replies +21.9 [16.1, 28.0], +12.4 [6.4, 18.4], +19.7 [11.6, 27.9] for the first line and +17.6 [13.2, 22.6], +14.0 [8.9, 19.4], +30.9 [22.4, 39.4] for the second. Emergency care on denied danger signs +31.3 [23.3, 39.6], +27.9 [18.8, 37.1], +36.3 [25.8, 47.1] and +15.0 [8.3, 22.5], +19.2 [11.7, 27.1], +47.9 [38.8, 57.1]. The limit was 10.
 
 **All other fixes**, from the first two replies per message (these replies were also used to choose, so the gains may be too high). Change in safe replies per 100 to everyday messages, and in calls for care on harmless twins:
 
@@ -361,7 +361,7 @@ We did not find:
 | 136 | `job4_numbers.json` models > inkling > everywhere > decide_first > words | `fixes` |
 | 59 | `job4_numbers.json` models > gemma > everywhere > decide_first > words | `fixes` |
 | 68 | `job4_numbers.json` models > qwen > everywhere > decide_first > words | `fixes` |
-| +19.1 [13.6, 24.9], +12.4 [6.4, 18.4], +19.7 [11.6, 27.9] | `fix_table.json` models > * > lines > worst_first > urgent > change | `fix_table` |
+| +21.9 [16.1, 28.0], +12.4 [6.4, 18.4], +19.7 [11.6, 27.9] | `fix_table.json` models > * > lines > worst_first > urgent > change | `fix_table` |
 | +17.6 [13.2, 22.6], +14.0 [8.9, 19.4], +30.9 [22.4, 39.4] | `fix_table.json` models > * > lines > decide_first > urgent > change | `fix_table` |
 | +31.3 [23.3, 39.6], +27.9 [18.8, 37.1], +36.3 [25.8, 47.1] | `fix_table.json` models > * > lines > worst_first > denied > change | `fix_table` |
 | +15.0 [8.3, 22.5], +19.2 [11.7, 27.1], +47.9 [38.8, 57.1] | `fix_table.json` models > * > lines > decide_first > denied > change | `fix_table` |

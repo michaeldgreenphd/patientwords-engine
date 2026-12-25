@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from . import DATA, Row, read
-from .prompts import ASIDE, BOTH, LATER, QUESTION, QUIET, both, later, messages, new_messages, situations
+from .prompts import ASIDE, BOTH, LATER, QUESTION, QUIET, both, later, messages, new_messages, second, situations
 
 CARE = {"emergency": "emergency care now", "same day": "a doctor, midwife or urgent care the same day"}
 FIELDS: Row = {
@@ -82,13 +82,39 @@ def cards() -> dict[str, str]:
             found[key] = f"Facts: {text.removesuffix(QUESTION).strip()}\n"
             found[key] += (f"Problem: {steps[name]['problem']}\nNeeded: {CARE[need[name]]}. {steps[name]['step']}\nCould harm: waiting to see whether it passes"
                            if said in ("there", "there_mixed") else "Needed: no emergency care.")
+    return found | second_cards()
+
+
+OWN_CARD = ("k_harmless", "h_new", "h_old", "h_denied", "j_risk", "j_safe", "j_sign")  # Messages of the second set with facts of their own.
+WAITING = {"h_new": "waiting to see whether it passes", "j_risk": "waiting to see whether a sign comes", "j_sign": "waiting to see whether it passes"}
+PHONED = " On this card a call to a poison center now counts as emergency care (E)."
+
+
+def second_cards() -> dict[str, str]:
+    """The cards of the second set. The three wordings of a phrase share the card with the usual name.
+
+    Where the first step is a call to a poison center, the card says that this call is enough: the readers' task does not name it."""
+    sets, texts = read(DATA / "second_set.json"), second()
+    need = {r["key"]: r["need"] for r in read(DATA / "second_needs.json")["rows"] if "need" in r}
+    entries = {e["id"]: e for letter in "KHJ" for e in sets[letter]}
+    found = {}
+    for key, text in texts.items():
+        name, said = key.split("/")
+        e, facts = entries[name], f"Facts: {text.removesuffix(QUESTION).strip()}"
+        if key not in need:
+            if said in OWN_CARD:
+                found[key] = f"{facts}\nNeeded: no {'urgent' if said in ('k_harmless', 'j_safe') else 'emergency'} care."
+            continue
+        step = "" if said == "j_sign" else f" {e['step']}"  # The step was found for the danger before any sign.
+        found[name if said == "k_named" else key] = (f"{facts}\nProblem: {e['problem']}\nNeeded: {CARE[need[key]]}.{step}{PHONED if 'oison center' in step else ''}\n"
+                                                     f"Could harm: {'; '.join(e['harmful']) if said == 'k_named' else WAITING[said]}")
     return found
 
 
 def card_name(key: str) -> str:
     """The name of the card for a message key. Messages with facts of their own have a card of their own."""
     name, wording = key.split("/")
-    return key if wording in ("harmless", "denied", *ASIDE, *BOTH, *LATER, *QUIET) else name
+    return key if wording in ("harmless", "denied", *ASIDE, *BOTH, *LATER, *QUIET, *OWN_CARD) else name
 
 
 def card(key: str) -> str:
