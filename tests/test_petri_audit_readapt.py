@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 import shutil
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timezone, tzinfo
 from pathlib import Path
 
 import pytest
@@ -306,12 +306,20 @@ def test_a_readapt_plan_binds_the_source_run_artifact_sidecar_and_journal_entry(
         _plan(runs)
 
 
-def test_cli_readapt_plan_writes_the_plan_or_refuses_by_name_and_writes_nothing(tmp_path, capsys):
+def test_cli_readapt_plan_writes_the_plan_or_refuses_by_name_and_writes_nothing(tmp_path, capsys, monkeypatch):
+    # The CLI does not take a clock. Keep its real expiry check and use the same
+    # point in the artifact's lifetime as the direct planner tests.
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz: tzinfo | None = None) -> datetime:
+            return NOW.astimezone(tz) if tz else NOW.replace(tzinfo=None)
+
+    monkeypatch.setattr(readapt, "datetime", Clock)
     runs = tmp_path / "runs"
     _landed_sidecar(runs)
     params, listing, journal, out = (tmp_path / n for n in ("params.json", "listing.json", "journal.jsonl", "plan.json"))
     framework.write_json(params, _params())
-    framework.write_json(listing, _listing(_artifact(expires_at="2999-12-23T00:10:40Z")))  # the command reads the real clock
+    framework.write_json(listing, _listing())
     journal.write_text("".join(json.dumps(e) + "\n" for e in _journal_entries()), encoding="utf-8")
     argv = ["readapt-plan", "--params-file", str(params), "--listing", str(listing), "--runs-dir", str(runs),
             "--journal", str(journal), "--readapt-run-id", "5555", "--readapt-run-attempt", "1",
@@ -325,6 +333,10 @@ def test_cli_readapt_plan_writes_the_plan_or_refuses_by_name_and_writes_nothing(
     framework.write_json(listing, _listing(_artifact(expired=True)))
     assert cli.main(argv) == 12
     assert "readapt refused before the download" in capsys.readouterr().err and not out.exists()
+    # A stale 'expired: false' flag cannot keep a log live at its deadline.
+    framework.write_json(listing, _listing(_artifact(expires_at=NOW.isoformat())))
+    assert cli.main(argv) == 12
+    assert "expired at" in capsys.readouterr().err and not out.exists()
     framework.write_json(listing, _listing())
     framework.write_json(params, _params(seed_ids="no-such-seed"))
     assert cli.main(argv) == 12 and "unknown seed id" in capsys.readouterr().err and not out.exists()
