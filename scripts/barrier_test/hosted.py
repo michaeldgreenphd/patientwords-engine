@@ -210,12 +210,8 @@ class Writer:
             if len(self.waiting[stage]) >= self.sizes[stage]:
                 return stage
         if self.waiting[0]:
-            # Count requests at each size if every reply needs all remaining stages.
-            waiting = min(len(self.waiting[0]), self.sizes[0])
-            rounds = 0.0
-            for s in range(1, len(self.stages)):
-                waiting += len(self.waiting[s])
-                rounds += ((waiting + self.sizes[s] - 1) // self.sizes[s]) * self.pace(s)
+            waiting = sum(map(len, self.waiting[1:]))
+            rounds = sum((1 + waiting // self.sizes[s]) * self.pace(s) for s in range(1, len(self.stages)))
             if time.time() + self.pace(0) + rounds < self.stop_at:
                 return 0
         return late[-1] if late else None

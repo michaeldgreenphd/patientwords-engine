@@ -5,9 +5,10 @@
 - Work only on `astra/barrier-test`, from `claude/barrier-test` at `5f61bde33a6f966a90911bfad393afabaf60bd29`. No new commit or waiting or running workflow across branches at the 14:59 recheck. The draft PR will target that Claude branch. Never push to it.
 - At 14:59 the owner-approved reader change was logged before scoring. Read PLAN.md, HOW_TO_READ.md and READING.md. No readings yet. No pushback test.
 - Limit changes to the three barrier_test folders and `.github/workflows/barrier_test.yml`. Every commit except a job start needs `[skip ci]`. Check all branches before any job. Stop all NDIF work on any refusal, even if Actions says success.
-- Runner minutes used so far are 13 of 700 in `data/exploratory/barrier_test/minutes.csv`. Reserve 60 for PR checks.
+- Runner minutes used so far are 31 of 700 in `data/exploratory/barrier_test/minutes.csv`. Reserve 60 for PR checks.
 - Stage limits now 96/48/24/12. The 20 offline study tests pass, including continuation and refusal checks. All 1,560 messages match the PLAN fingerprint. The repo's secret inventory test already failed on 5f61bde (two workflows use a secret absent from AGENTS.md). Leave AGENTS.md unchanged.
-- At 15:00 UTC room-02 started from zero on this branch, run 51964896162 at febdf00ef, with a 90-minute hosted limit. Do not start it again. After completion, pull this branch, check status, errors and raw files for refusal and completeness, run `python -m scripts.barrier_test.ledger 51964896162` and estimate the budget from all 700 replies. Apply the room stop rules before choosing emergencies or starting the comparison.
+- Room-02 began from zero at 15:00 UTC, run 51964896162 at febdf00ef. It saved 96 complete replies in 933 seconds. Zero errors, refusals or unfinished replies. The time check stopped before starting another batch because of long waits for the service. Minutes recorded. The next job, room-02b, resumes the remaining 604 with the built-in saved-draw check. Do not restart from zero or include room-01.
+- Check Actions on this branch before any continuation. After completion, pull this branch, check status, errors and raw files for refusal and completeness, and run `python -m scripts.barrier_test.ledger RUN_ID`. Estimate time using all jobs for the 700 replies. Apply the room stop rules before choosing emergencies or starting the comparison.
 
 ## Done
 

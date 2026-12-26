@@ -103,9 +103,22 @@ def test_stage_sizes_and_continuations(tmp_path, monkeypatch):
     assert not hosted.read(w.path)["unfinished"]
 
 
-def test_room_needs_time_for_smaller_continuations(tmp_path):
+def test_room_counts_queued_replies_at_each_stage_size(tmp_path):
     w = hosted.Writer(Stand(), parts.plan(dict(part="room")), args(tmp_path), hosted.Scrub(KEY), time.time() + 1200)
-    assert w.run() == "time" and w.service.calls == 0
+    assert w.choose() == 0
+    # A dozen queued replies use an extra request at the last stage's size.
+    w.waiting[1] = w.waiting[0][:12]
+    assert w.choose() == 1
+
+
+def test_resume_skips_only_finished_draws(tmp_path):
+    spec = parts.plan(dict(part="room"))
+    partial = [dict(key=r["key"], draw=r["draw"]) for r in spec["rows"][:96]]
+    hosted.write(tmp_path / "first.room.replies.json.gz", dict(rows=partial))
+    hosted.write(tmp_path / "stopped/old.room.replies.json.gz", dict(rows=spec["rows"][96:]))
+    w = hosted.Writer(Stand(), spec, dict(args(tmp_path), have=tmp_path), hosted.Scrub(KEY), time.time() + 1e6)
+    assert w.wanted == 604
+    assert [(r["key"], r["draw"]) for r in w.waiting[0]] == [(r["key"], r["draw"]) for r in spec["rows"][96:]]
 
 
 def test_no_new_reply_begins_when_it_could_not_end(tmp_path):
