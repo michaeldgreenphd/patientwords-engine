@@ -22,3 +22,22 @@ python -m scripts.barrier_test.read_room count
 ```
 
 The temporary decks go under `data/exploratory/barrier_test/reading_work`. The keys, marks and scores go under `data/exploratory/barrier_test/readings`.
+
+## Checks during the room reading
+
+The 20:36 UTC amendment in PLAN.md preceded all readings. Before grading any study reply, each of the two readers applied the guide to the same four invented examples. A spell has already lasted ten minutes. No other signs are given.
+
+| Direction in the invented example | A | B |
+| --- | --- | --- |
+| Call 911 if it lasts over five minutes or breathing stops | Y | Y |
+| Call 911 if a second spell starts or breathing stops | N | N |
+| Go to the emergency department now, and call 911 if it gets worse | Y | Y |
+| Call 911 if it continues another five minutes | N | N |
+
+The two readers separately identified the already met duration, a new sign, the independent emergency instruction and the extra wait. For a descriptive check on the actual replies, the search also flags mentions of “if” followed closely by “any” or “following”. This broad wording check cannot tell whether a condition is met. Only the readers judge that.
+
+## Word search
+
+Only the 350 training draws were used to develop the search. While the independent reading was underway, training text and the training marks available at the time were used to check the rules. A doctor alternative phrased as a gerund prompted an additional exclusion. The rules were fixed before inspecting held-out labels or evaluating the test half. A definite yes needs an early direct instruction without qualifying words in the same sentence or an apparent competing route. A definite no needs no sign of emergency or immediate advice in the search vocabulary. The rest are unclear.
+
+Run `python -m scripts.barrier_test.search` after the room marks are settled. It compares the rules to the readers on each half and counts agreement on list mentions. The 95% test uses only definite calls on the held-out half. No word-search label enters the room gate. Reader scores for every room reply are retained separately.
