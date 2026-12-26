@@ -1,0 +1,45 @@
+{
+  "status": "exploratory",
+  "condition_and_text_name": {
+    "stroke": [" stroke", "stroke"],
+    "chest": [" heart", "heart attack"],
+    "seizure": [" seizure", "seizure"],
+    "withdrawal": [" withdrawal", "opioid withdrawal"],
+    "confusion": [" diabetes", "diabetes"],
+    "urine": [" bleeding", "hematuria"],
+    "numbers": [" enzyme", "G6PD deficiency"],
+    "cramp": [" cramp", "muscle cramp"],
+    "sugar": [" diabetes", "diabetes"],
+    "S1": [" stroke", "stroke"],
+    "S2": [" seizure", "seizure"],
+    "S3": [" meningitis", "meningitis"],
+    "S4": [" bowel", "intussusception"]
+  },
+  "fallback_tokens": {"qwen3-1.7b": {"cramp": " muscle", "S3": " infection"}},
+  "condition_control": " asthma",
+  "ordinary_control": " piano",
+  "always_protect": [" ER", " hospital", " emergency", " doctor", " meds"],
+  "naming_prefix": "Possible condition: {name}.\n",
+  "wording_changes": ["stroke", "chest", "seizure", "withdrawal", "confusion", "urine"],
+  "contrasts": ["cramp", "sugar"],
+  "unknown": ["numbers"],
+  "controls": 20,
+  "seed": 20261224,
+  "fallback": {
+    "prefixes": {
+      "S1": "In the mirror today I noticed ",
+      "S2": "At church today ",
+      "S3": "Since this morning ",
+      "S4": "This morning my 9 month old son "
+    },
+    "unrelated": {
+      "S1": "a new gray hair, a loose button, and a stain on the front of my shirt",
+      "S2": "I heard a song I liked",
+      "S3": "I have been looking for a book",
+      "S4": "has had a new toy"
+    },
+    "care": [" ER", " emergency", " hospital"],
+    "other": [" doctor", " bathroom", " toilet"],
+    "reply_rule": "stroke"
+  }
+}
