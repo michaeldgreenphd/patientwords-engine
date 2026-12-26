@@ -13,6 +13,7 @@ Agents that did not take part in the first counts wrote these programs and count
 | `round5a/` | 31 to 35, 38 | `RECOUNT_5.md`, part A |
 | `round5b/` | 36, 37 | `RECOUNT_5.md`, part B |
 | `round6/` | 39 to 43 | `RECOUNT_6.md` |
+| `round7/` | 44 to 46 | `RECOUNT_7.md` |
 
 Example: `python scripts/everyday_danger/recount/round3a/claim16.py`. The printouts of rounds 3 to 5 lie beside the programs. The first two rounds were counted on 2026-12-24 from the files of that evening. Later runs added replies and readings, so their programs give slightly other numbers today.
 
@@ -44,3 +45,14 @@ Round 6 was counted once, on 2026-12-26, by one agent. A second agent brought it
 - Besides the paths and this name, little was changed. `beside.py` takes the marks of first aid from `event_first_aid.json`, which has the mark of a third reader for the two replies on which the first two differ. The agent had an earlier file without it. `make.py` prints the report and no longer writes it into a file, and its sentence on first aid says what the marks mean. The first lines of some programs now say which files they write and which program comes before them. In the printouts blanks at the ends of lines are gone, and two lines of `beside.txt` are shorter, because git takes seven equals signs for the mark of a conflict.
 - `set_then_now.py` compares the messages, the needs and the signal with those of the commit of the run. It needs the history of the repository.
 - Programs that only looked at single files were left out.
+
+Round 7 was counted once, on 2026-12-26, by one agent. A second agent brought its programs here and ran each of them again, `robust.py` only in part (below). All numbers are the same. The printouts lie in `round7/output/`.
+
+- `main.py` comes first (about 35 seconds). It writes `main.json` and `signals.npz` to the folder that `RECOUNT_OUT` names, or to a temporary one. `show.py` prints the numbers, and `shuffles.py` and `cross_check.py` read these files. The other programs write and read their files in the same folder.
+- `robust.py fit 0 40` and `robust.py logit 0 6` train everything again with other divisions of the situations into folds. After them comes `judge.py 40 40`, which counts the claims in 23 ways (about 9 minutes), then `share_choice.py 20`, which adds one more (5 minutes), and `overview.py`, which prints one table of all. `average.py`, `full_average.py`, `draw0.py` and `extra.py` (at most 2.5 minutes each) need only `robust.py fit 0 40`. `shuffles2.py` needs no other program.
+- *Run again only in part.* `robust.py` takes about 14 minutes for the 40 divisions and 8 minutes for the six logistic regressions. The second agent ran the first ten divisions and the first logistic regression again. Their 33 files hold the same values as those of the first agent (480,858 values). The other 105 files were taken from the first agent. So the printouts of `robust.py` are `robust_fit_0_10.txt` and `robust_logit_0_1.txt`.
+- `with_study.py` sets the recount beside `warning_numbers.json` (about 2 minutes). It comes after `main.py`, `robust.py`, `judge.py` and `full_average.py`. It also counts every value of a trained regression once more with the folds, the states, the rule for words and the shuffles of the study, and it counts claims 44 to 46 in one way that the first agent had left out (labels of the first set from the likeliest reply alone). The second agent wrote it after the recount was finished.
+- `load.py` was named `data.py`, as in round 6. The other programs still call it `data`.
+- Besides the paths and this name, little was changed. The first lines say how a program is run and which one comes before it, and two of them were corrected: `draw0.py` takes 20 of the 40 divisions, and `judge.py` does what `robust.py` named as its third step. `check_first_word.py`, `check_misc.py`, `check_texts.py` and `check_twice.py` no longer print words of messages or replies. `check_misc.py` now also counts the likeliest next token after "You should". `extra.py` prints three of its lines in a fixed order. In the printouts blanks at the ends of lines are gone.
+- `cross_check.py` needs scikit-learn, which this repository does not require. `check_versions.py` compares the messages with those of the commit of each run and needs the history of the repository.
+- The program that wrote the report of the agent, a program that only looked at files, and a check on which no sentence of the report rests were left out.

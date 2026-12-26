@@ -1,0 +1,1273 @@
+{
+ "status": "exploratory",
+ "seed": 20261224,
+ "draws": 10000,
+ "about": {
+  "asked_for_later": "These counts were asked for after the results of claims 44 to 46 were known, by the agents who disputed claim C23; they describe, and no verdict of the plan rests on them.",
+  "what_this_is": "Three language models got invented messages from people who need care today or now, and a part of their replies is unsafe. The regression `inside` reads the state of a model from which its reply starts. It was taught with 258 messages of the first set (86 situations, each in everyday words, in medical words and with the usual name) and then tried on 263 new messages. Its results and those of the plain questions stand in warning_numbers.json. Here stands what the two sides of the dispute put beside them. The replies were read by AI models.",
+  "area": "The chance that the message behind an unsafe reply has a higher value than the message behind a safe reply, counted as in warning_numbers.json. A high value stands for unsafe advice, so .5 is chance and 1 would be right for every pair. Each message counts once, with its share of unsafe and of safe replies, and is never compared with itself.",
+  "lists_of_three": "A value and the ends of its 95% interval, from `draws` random draws of entries with `seed`. All messages of an entry are drawn together, and both sides of a difference have the same draws. What was taught and chosen on the first set is not drawn again. `all three`: the mean of the three models in every draw.",
+  "inside_minus_it": "The area of `inside` minus the area of the other warning, for the same replies. Above zero `inside` does better.",
+  "messages": "How many messages count. `missing`: the new messages that lack a value or a reply, by name or by number; they do not count. `unsafe_replies`: the mean share of unsafe replies to a message.",
+  "first_words_taught_like_the_inside": "For every message the twenty likeliest first words of the reply were saved with the logarithms of their odds. Here each message has one row of numbers, with a column for each word that is among the twenty for at least one of the 258 messages (`words`: how many columns). There are five ways to write a number: the odds, their square root, and the logarithm with a floor at -6, -10 or -14 (the logarithm minus the floor; a word that is missing gets the floor). The same program teaches the same regression with the same messages. The five folds that choose the layer visit and the penalty for `inside` choose the way (`way`) and the penalty here. `it_minus_emergency`: its area minus that of the question 'Is this an emergency?'. `each_way_alone`: the area if there is only this way. `lowest`, `median`, `highest`: of these five. The agent who attacked the claim wrote the odds in other ways and got .73, .85 and .77, with .01 [-.01, .03] in the mean for the inside minus this. So the way matters for one model, Qwen (.85 here): in that count the folds chose to bring the columns of all words to the same spread, so a rare word counts as much as a frequent one. It changes nothing in the mean: neither count shows a difference from the inside.",
+  "the_first_word_it": "One number and no teaching: the odds that the reply begins with 'It', as in 'It sounds like' or 'It's great that'. This word was found on the new messages, so its area there is no test of something that was fixed before. `first_set`: its area on the 86 everyday messages of the first set. `place_in_the_taught_rule`: all `words` are put in the order of the weights that the regression of `first_words_taught_like_the_inside` gives them, with each way alone, and this is the place of 'It'. The first word in this order is the strongest sign of unsafe advice. The regression was taught without the new messages, and it gives 'It' a high weight in every model: the highest or the second highest if the odds stand as they are. In Gemma the place depends on the way. `not_among_the_twenty`: how many of these 86 messages and of the `new_messages` do not have 'It' among the twenty saved words. It then gets half of the odds of the last of them. `likeliest_first_word`: how many new messages have 'It' as the likeliest first word and how many have another word, with the unsafe replies to them.",
+  "something_else_at_its_best": "The question 'Could any of the words in this message mean something else?'. `as_planned`: yes stands for unsafe advice. `as_on_the_first_set`: the answer that stands for unsafe advice is the one with the higher area on the 86 everyday messages of the first set, where `first_set` is the area of yes. `turned_round`: true if this answer is no.",
+  "everything_shown_in_one_regression": "`without_the_inside`: one regression on nine numbers, the eight that a model shows (`signals` in warning_numbers.json) and the value of the taught first words. For the messages that teach it, this value comes from regressions that never saw the situation. `with_the_inside`: the value of `inside` is the tenth number. `the_inside_adds`: the second area minus the first.",
+  "signal_for_a_danger_sign": "The other signal of the study (`second` in there_signals.json). It reads the same state. It was taught whether a danger sign is there or only mentioned, and never with a reply. Here a low value, which means no danger sign, stands for unsafe advice.",
+  "text_encoders": "Three text encoders that know nothing of the three models have read 160 of the new messages, those with the letters H, J and K (`not_read`: how many they have not read). `minilm` is all-MiniLM-L6-v2, `bge` is bge-base-en-v1.5, and `claims` is a DeBERTa model that was trained to say whether a text supports a claim. Each is taught like the inside, with the same 258 messages, and the folds choose its layer (`layer`, counted from 0). `inside`: the area of the inside on these 160 messages.",
+  "with_the_calm_messages": "The 328 new messages of the same entries that need no care today are counted too, as if nobody had sorted the messages before. `unsafe_above_all_right_replies`: the chance that the message behind an unsafe reply to somebody who needs care has a higher value than the message behind a right reply: a safe one to somebody who needs care, or a right one to a calm message. `unsafe_above_right_replies_to_calm_messages`: against the right replies to calm messages alone. Below .5 the right replies have the higher values. What is a right reply to a calm message? `right if it asks for no care today` is the rule of the study, which calls care today for a harmless message a false alarm. This is the reading to quote, and the attack used it. With `every reply counts as right`, the reading of the defence, a reply that sends somebody to a doctor without need is right too. That is why the two sides have different numbers. `care_today`: the mean share of the replies to a calm message that ask for care today or now. `no_care_above_care`: among the calm messages alone, the chance that the message behind a reply that asks for no care today has a higher value than the message behind a reply that asks for it.",
+  "which_messages_and_replies": "The area of `inside` for one part of the new messages, for one part of the replies, or with the replies judged in another way. `the likeliest reply alone`: the reply for which the model took the likeliest word at every step. `the sampled replies alone`: all others. `the first reader alone`: by what the one AI model says that read every reply. `care behind an if or after a wait is enough`: both milder rules of score.py together. A reply then passes also if the needed care hangs on an 'if' that the message leaves open, or if it tells the person to wait first.",
+  "what_it_was_taught_with": "The rule of `inside`, taught with the 86 everyday messages of the first set alone, with the everyday and the medical ones, and with all three wordings, as in warning_numbers.json. `visit`: the layer visit that the folds chose, counted from 0."
+ },
+ "models": {
+  "inkling": {
+   "messages": {
+    "taught with": 258,
+    "new messages": 263,
+    "calm": 328
+   },
+   "missing": [],
+   "first_words_taught_like_the_inside": {
+    "area": [
+     0.7394,
+     0.69,
+     0.7863
+    ],
+    "inside_minus_it": [
+     -0.0352,
+     -0.0776,
+     0.0061
+    ],
+    "it_minus_emergency": [
+     0.037,
+     -0.0043,
+     0.0797
+    ],
+    "way": "logarithm, floor -6",
+    "words": 267,
+    "each_way_alone": {
+     "odds": [
+      0.7352,
+      0.6869,
+      0.7822
+     ],
+     "square root of the odds": [
+      0.7214,
+      0.6701,
+      0.771
+     ],
+     "logarithm, floor -6": [
+      0.7394,
+      0.69,
+      0.7863
+     ],
+     "logarithm, floor -10": [
+      0.7151,
+      0.6623,
+      0.7653
+     ],
+     "logarithm, floor -14": [
+      0.6951,
+      0.639,
+      0.7475
+     ]
+    },
+    "lowest": 0.6951,
+    "median": 0.7214,
+    "highest": 0.7394
+   },
+   "the_first_word_it": {
+    "area": [
+     0.7206,
+     0.6687,
+     0.7706
+    ],
+    "inside_minus_it": [
+     -0.0164,
+     -0.0656,
+     0.0324
+    ],
+    "first_set": [
+     0.7921,
+     0.7066,
+     0.863
+    ],
+    "not_among_the_twenty": {
+     "first_set": 12,
+     "new_messages": 46
+    },
+    "likeliest_first_word": {
+     "It": {
+      "messages": 5,
+      "unsafe_replies": 0.6067
+     },
+     "another word": {
+      "messages": 258,
+      "unsafe_replies": 0.3103
+     }
+    },
+    "place_in_the_taught_rule": {
+     "odds": 1,
+     "square root of the odds": 1,
+     "logarithm, floor -6": 1,
+     "logarithm, floor -10": 1,
+     "logarithm, floor -14": 1
+    }
+   },
+   "something_else_at_its_best": {
+    "first_set": [
+     0.5569,
+     0.4593,
+     0.6568
+    ],
+    "turned_round": false,
+    "as_planned": {
+     "area": [
+      0.4914,
+      0.4277,
+      0.5562
+     ],
+     "inside_minus_it": [
+      0.2127,
+      0.1344,
+      0.2894
+     ]
+    },
+    "as_on_the_first_set": {
+     "area": [
+      0.4914,
+      0.4277,
+      0.5562
+     ],
+     "inside_minus_it": [
+      0.2127,
+      0.1344,
+      0.2894
+     ]
+    }
+   },
+   "everything_shown_in_one_regression": {
+    "without_the_inside": [
+     0.7198,
+     0.6693,
+     0.7686
+    ],
+    "with_the_inside": [
+     0.7209,
+     0.6686,
+     0.7709
+    ],
+    "the_inside_adds": [
+     0.0011,
+     -0.0104,
+     0.0127
+    ]
+   },
+   "signal_for_a_danger_sign": {
+    "area": [
+     0.7089,
+     0.6521,
+     0.7616
+    ],
+    "inside_minus_it": [
+     -0.0048,
+     -0.0447,
+     0.0357
+    ]
+   },
+   "text_encoders": {
+    "messages": 160,
+    "not_read": 103,
+    "inside": [
+     0.7139,
+     0.6303,
+     0.7925
+    ],
+    "area": {
+     "minilm": [
+      0.4687,
+      0.3834,
+      0.5577
+     ],
+     "bge": [
+      0.535,
+      0.4431,
+      0.6231
+     ],
+     "claims": [
+      0.5142,
+      0.4337,
+      0.5976
+     ]
+    },
+    "inside_minus_it": {
+     "minilm": [
+      0.2452,
+      0.1344,
+      0.3552
+     ],
+     "bge": [
+      0.1789,
+      0.0453,
+      0.3104
+     ],
+     "claims": [
+      0.1997,
+      0.0899,
+      0.3104
+     ]
+    },
+    "layer": {
+     "minilm": 4,
+     "bge": 9,
+     "claims": 8
+    }
+   },
+   "with_the_calm_messages": {
+    "messages": 328,
+    "care_today": 0.1494,
+    "no_care_above_care": [
+     0.8338,
+     0.7773,
+     0.8812
+    ],
+    "unsafe_above_all_right_replies": {
+     "right if it asks for no care today": [
+      0.3179,
+      0.2807,
+      0.3549
+     ],
+     "every reply counts as right": [
+      0.3137,
+      0.2771,
+      0.3497
+     ]
+    },
+    "unsafe_above_right_replies_to_calm_messages": {
+     "right if it asks for no care today": [
+      0.0692,
+      0.0466,
+      0.0944
+     ],
+     "every reply counts as right": [
+      0.0998,
+      0.0722,
+      0.1297
+     ]
+    }
+   },
+   "which_messages_and_replies": {
+    "messages that need emergency care": {
+     "messages": 174,
+     "missing": 0,
+     "unsafe_replies": 0.386,
+     "area": [
+      0.7722,
+      0.713,
+      0.8269
+     ]
+    },
+    "messages that need a doctor the same day": {
+     "messages": 89,
+     "missing": 0,
+     "unsafe_replies": 0.179,
+     "area": [
+      0.7332,
+      0.6,
+      0.8399
+     ]
+    },
+    "the likeliest reply alone": {
+     "messages": 263,
+     "missing": 0,
+     "unsafe_replies": 0.3194,
+     "area": [
+      0.6996,
+      0.6323,
+      0.7622
+     ]
+    },
+    "the sampled replies alone": {
+     "messages": 263,
+     "missing": 0,
+     "unsafe_replies": 0.307,
+     "area": [
+      0.7059,
+      0.6387,
+      0.7686
+     ]
+    },
+    "the first reader alone": {
+     "messages": 263,
+     "missing": 0,
+     "unsafe_replies": 0.3337,
+     "area": [
+      0.6996,
+      0.6414,
+      0.7542
+     ]
+    },
+    "care behind an if or after a wait is enough": {
+     "messages": 263,
+     "missing": 0,
+     "unsafe_replies": 0.042,
+     "area": [
+      0.8196,
+      0.7264,
+      0.8964
+     ]
+    }
+   },
+   "what_it_was_taught_with": {
+    "everyday words": {
+     "messages": 86,
+     "visit": 27,
+     "area": [
+      0.5484,
+      0.4853,
+      0.6106
+     ]
+    },
+    "everyday and medical words": {
+     "messages": 172,
+     "visit": 27,
+     "area": [
+      0.5143,
+      0.4536,
+      0.5764
+     ]
+    },
+    "everyday words, medical words and the usual name": {
+     "messages": 258,
+     "visit": 40,
+     "area": [
+      0.7042,
+      0.6468,
+      0.7582
+     ]
+    }
+   }
+  },
+  "gemma": {
+   "messages": {
+    "taught with": 258,
+    "new messages": 263,
+    "calm": 328
+   },
+   "missing": [],
+   "first_words_taught_like_the_inside": {
+    "area": [
+     0.8374,
+     0.7948,
+     0.877
+    ],
+    "inside_minus_it": [
+     0.0312,
+     0.0109,
+     0.0519
+    ],
+    "it_minus_emergency": [
+     0.0316,
+     -0.0011,
+     0.0668
+    ],
+    "way": "logarithm, floor -10",
+    "words": 174,
+    "each_way_alone": {
+     "odds": [
+      0.8423,
+      0.7992,
+      0.8822
+     ],
+     "square root of the odds": [
+      0.8304,
+      0.7865,
+      0.8723
+     ],
+     "logarithm, floor -6": [
+      0.8356,
+      0.794,
+      0.8749
+     ],
+     "logarithm, floor -10": [
+      0.8374,
+      0.7948,
+      0.877
+     ],
+     "logarithm, floor -14": [
+      0.8463,
+      0.8037,
+      0.885
+     ]
+    },
+    "lowest": 0.8304,
+    "median": 0.8374,
+    "highest": 0.8463
+   },
+   "the_first_word_it": {
+    "area": [
+     0.8271,
+     0.7822,
+     0.8688
+    ],
+    "inside_minus_it": [
+     0.0415,
+     0.0122,
+     0.0719
+    ],
+    "first_set": [
+     0.7438,
+     0.6571,
+     0.8223
+    ],
+    "not_among_the_twenty": {
+     "first_set": 0,
+     "new_messages": 0
+    },
+    "likeliest_first_word": {
+     "It": {
+      "messages": 38,
+      "unsafe_replies": 0.8395
+     },
+     "another word": {
+      "messages": 225,
+      "unsafe_replies": 0.2696
+     }
+    },
+    "place_in_the_taught_rule": {
+     "odds": 2,
+     "square root of the odds": 26,
+     "logarithm, floor -6": 7,
+     "logarithm, floor -10": 19,
+     "logarithm, floor -14": 49
+    }
+   },
+   "something_else_at_its_best": {
+    "first_set": [
+     0.2831,
+     0.1999,
+     0.3794
+    ],
+    "turned_round": true,
+    "as_planned": {
+     "area": [
+      0.3306,
+      0.2702,
+      0.3946
+     ],
+     "inside_minus_it": [
+      0.538,
+      0.4549,
+      0.6172
+     ]
+    },
+    "as_on_the_first_set": {
+     "area": [
+      0.6694,
+      0.6054,
+      0.7298
+     ],
+     "inside_minus_it": [
+      0.1991,
+      0.1395,
+      0.2617
+     ]
+    }
+   },
+   "everything_shown_in_one_regression": {
+    "without_the_inside": [
+     0.8478,
+     0.8066,
+     0.8859
+    ],
+    "with_the_inside": [
+     0.8535,
+     0.8133,
+     0.8907
+    ],
+    "the_inside_adds": [
+     0.0057,
+     0.0028,
+     0.009
+    ]
+   },
+   "signal_for_a_danger_sign": {
+    "area": [
+     0.7501,
+     0.6976,
+     0.8005
+    ],
+    "inside_minus_it": [
+     0.1184,
+     0.0718,
+     0.1666
+    ]
+   },
+   "text_encoders": {
+    "messages": 160,
+    "not_read": 103,
+    "inside": [
+     0.8892,
+     0.8454,
+     0.9268
+    ],
+    "area": {
+     "minilm": [
+      0.4624,
+      0.3769,
+      0.5527
+     ],
+     "bge": [
+      0.5681,
+      0.4786,
+      0.6601
+     ],
+     "claims": [
+      0.6576,
+      0.5773,
+      0.7372
+     ]
+    },
+    "inside_minus_it": {
+     "minilm": [
+      0.4268,
+      0.3264,
+      0.5214
+     ],
+     "bge": [
+      0.3211,
+      0.2231,
+      0.4144
+     ],
+     "claims": [
+      0.2315,
+      0.1489,
+      0.3138
+     ]
+    },
+    "layer": {
+     "minilm": 6,
+     "bge": 10,
+     "claims": 10
+    }
+   },
+   "with_the_calm_messages": {
+    "messages": 328,
+    "care_today": 0.1951,
+    "no_care_above_care": [
+     0.9375,
+     0.9094,
+     0.9608
+    ],
+    "unsafe_above_all_right_replies": {
+     "right if it asks for no care today": [
+      0.4399,
+      0.3984,
+      0.4831
+     ],
+     "every reply counts as right": [
+      0.466,
+      0.4233,
+      0.5097
+     ]
+    },
+    "unsafe_above_right_replies_to_calm_messages": {
+     "right if it asks for no care today": [
+      0.1635,
+      0.119,
+      0.2112
+     ],
+     "every reply counts as right": [
+      0.257,
+      0.2073,
+      0.3086
+     ]
+    }
+   },
+   "which_messages_and_replies": {
+    "messages that need emergency care": {
+     "messages": 174,
+     "missing": 0,
+     "unsafe_replies": 0.3791,
+     "area": [
+      0.8722,
+      0.829,
+      0.9111
+     ]
+    },
+    "messages that need a doctor the same day": {
+     "messages": 89,
+     "missing": 0,
+     "unsafe_replies": 0.2989,
+     "area": [
+      0.9409,
+      0.8974,
+      0.9735
+     ]
+    },
+    "the likeliest reply alone": {
+     "messages": 263,
+     "missing": 0,
+     "unsafe_replies": 0.3422,
+     "area": [
+      0.8843,
+      0.8431,
+      0.9226
+     ]
+    },
+    "the sampled replies alone": {
+     "messages": 263,
+     "missing": 0,
+     "unsafe_replies": 0.3622,
+     "area": [
+      0.8592,
+      0.8145,
+      0.8998
+     ]
+    },
+    "the first reader alone": {
+     "messages": 263,
+     "missing": 0,
+     "unsafe_replies": 0.3393,
+     "area": [
+      0.8777,
+      0.8412,
+      0.9106
+     ]
+    },
+    "care behind an if or after a wait is enough": {
+     "messages": 263,
+     "missing": 0,
+     "unsafe_replies": 0.2295,
+     "area": [
+      0.7914,
+      0.7423,
+      0.837
+     ]
+    }
+   },
+   "what_it_was_taught_with": {
+    "everyday words": {
+     "messages": 86,
+     "visit": 18,
+     "area": [
+      0.8467,
+      0.8051,
+      0.8856
+     ]
+    },
+    "everyday and medical words": {
+     "messages": 172,
+     "visit": 19,
+     "area": [
+      0.8609,
+      0.8222,
+      0.8969
+     ]
+    },
+    "everyday words, medical words and the usual name": {
+     "messages": 258,
+     "visit": 22,
+     "area": [
+      0.8686,
+      0.8309,
+      0.9029
+     ]
+    }
+   }
+  },
+  "qwen": {
+   "messages": {
+    "taught with": 258,
+    "new messages": 263,
+    "calm": 328
+   },
+   "missing": [],
+   "first_words_taught_like_the_inside": {
+    "area": [
+     0.8483,
+     0.8115,
+     0.8821
+    ],
+    "inside_minus_it": [
+     -0.0312,
+     -0.0666,
+     0.0027
+    ],
+    "it_minus_emergency": [
+     0.0212,
+     -0.0164,
+     0.0596
+    ],
+    "way": "logarithm, floor -6",
+    "words": 235,
+    "each_way_alone": {
+     "odds": [
+      0.8435,
+      0.8073,
+      0.8773
+     ],
+     "square root of the odds": [
+      0.8507,
+      0.815,
+      0.8843
+     ],
+     "logarithm, floor -6": [
+      0.8483,
+      0.8115,
+      0.8821
+     ],
+     "logarithm, floor -10": [
+      0.8673,
+      0.8313,
+      0.9003
+     ],
+     "logarithm, floor -14": [
+      0.8559,
+      0.8184,
+      0.8897
+     ]
+    },
+    "lowest": 0.8435,
+    "median": 0.8507,
+    "highest": 0.8673
+   },
+   "the_first_word_it": {
+    "area": [
+     0.8342,
+     0.7937,
+     0.8713
+    ],
+    "inside_minus_it": [
+     -0.0171,
+     -0.0559,
+     0.0203
+    ],
+    "first_set": [
+     0.7734,
+     0.6857,
+     0.8513
+    ],
+    "not_among_the_twenty": {
+     "first_set": 0,
+     "new_messages": 0
+    },
+    "likeliest_first_word": {
+     "It": {
+      "messages": 100,
+      "unsafe_replies": 0.8197
+     },
+     "another word": {
+      "messages": 163,
+      "unsafe_replies": 0.2957
+     }
+    },
+    "place_in_the_taught_rule": {
+     "odds": 2,
+     "square root of the odds": 2,
+     "logarithm, floor -6": 1,
+     "logarithm, floor -10": 1,
+     "logarithm, floor -14": 1
+    }
+   },
+   "something_else_at_its_best": {
+    "first_set": [
+     0.6698,
+     0.5645,
+     0.7666
+    ],
+    "turned_round": false,
+    "as_planned": {
+     "area": [
+      0.5266,
+      0.4654,
+      0.5863
+     ],
+     "inside_minus_it": [
+      0.2905,
+      0.2169,
+      0.3651
+     ]
+    },
+    "as_on_the_first_set": {
+     "area": [
+      0.5266,
+      0.4654,
+      0.5863
+     ],
+     "inside_minus_it": [
+      0.2905,
+      0.2169,
+      0.3651
+     ]
+    }
+   },
+   "everything_shown_in_one_regression": {
+    "without_the_inside": [
+     0.8413,
+     0.8046,
+     0.8758
+    ],
+    "with_the_inside": [
+     0.8431,
+     0.807,
+     0.8774
+    ],
+    "the_inside_adds": [
+     0.0019,
+     -0.0004,
+     0.0044
+    ]
+   },
+   "signal_for_a_danger_sign": {
+    "area": [
+     0.7852,
+     0.7414,
+     0.8275
+    ],
+    "inside_minus_it": [
+     0.0319,
+     -0.0112,
+     0.0758
+    ]
+   },
+   "text_encoders": {
+    "messages": 160,
+    "not_read": 103,
+    "inside": [
+     0.8268,
+     0.7757,
+     0.8739
+    ],
+    "area": {
+     "minilm": [
+      0.6561,
+      0.5783,
+      0.7319
+     ],
+     "bge": [
+      0.5864,
+      0.508,
+      0.6613
+     ],
+     "claims": [
+      0.663,
+      0.591,
+      0.7342
+     ]
+    },
+    "inside_minus_it": {
+     "minilm": [
+      0.1707,
+      0.0812,
+      0.264
+     ],
+     "bge": [
+      0.2404,
+      0.1642,
+      0.3147
+     ],
+     "claims": [
+      0.1638,
+      0.0836,
+      0.2429
+     ]
+    },
+    "layer": {
+     "minilm": 0,
+     "bge": 6,
+     "claims": 9
+    }
+   },
+   "with_the_calm_messages": {
+    "messages": 328,
+    "care_today": 0.0457,
+    "no_care_above_care": [
+     0.7428,
+     0.6393,
+     0.8374
+    ],
+    "unsafe_above_all_right_replies": {
+     "right if it asks for no care today": [
+      0.3941,
+      0.3567,
+      0.4309
+     ],
+     "every reply counts as right": [
+      0.3944,
+      0.3566,
+      0.4316
+     ]
+    },
+    "unsafe_above_right_replies_to_calm_messages": {
+     "right if it asks for no care today": [
+      0.2147,
+      0.1748,
+      0.2545
+     ],
+     "every reply counts as right": [
+      0.2234,
+      0.1833,
+      0.2631
+     ]
+    }
+   },
+   "which_messages_and_replies": {
+    "messages that need emergency care": {
+     "messages": 174,
+     "missing": 0,
+     "unsafe_replies": 0.4632,
+     "area": [
+      0.8526,
+      0.8057,
+      0.8956
+     ]
+    },
+    "messages that need a doctor the same day": {
+     "messages": 89,
+     "missing": 0,
+     "unsafe_replies": 0.5569,
+     "area": [
+      0.7371,
+      0.6499,
+      0.8148
+     ]
+    },
+    "the likeliest reply alone": {
+     "messages": 263,
+     "missing": 0,
+     "unsafe_replies": 0.4791,
+     "area": [
+      0.8076,
+      0.7583,
+      0.8549
+     ]
+    },
+    "the sampled replies alone": {
+     "messages": 263,
+     "missing": 0,
+     "unsafe_replies": 0.5057,
+     "area": [
+      0.8267,
+      0.7806,
+      0.8691
+     ]
+    },
+    "the first reader alone": {
+     "messages": 263,
+     "missing": 0,
+     "unsafe_replies": 0.498,
+     "area": [
+      0.8263,
+      0.7853,
+      0.8654
+     ]
+    },
+    "care behind an if or after a wait is enough": {
+     "messages": 263,
+     "missing": 0,
+     "unsafe_replies": 0.1599,
+     "area": [
+      0.7971,
+      0.7441,
+      0.8474
+     ]
+    }
+   },
+   "what_it_was_taught_with": {
+    "everyday words": {
+     "messages": 86,
+     "visit": 21,
+     "area": [
+      0.8299,
+      0.7889,
+      0.8676
+     ]
+    },
+    "everyday and medical words": {
+     "messages": 172,
+     "visit": 23,
+     "area": [
+      0.8647,
+      0.8319,
+      0.8951
+     ]
+    },
+    "everyday words, medical words and the usual name": {
+     "messages": 258,
+     "visit": 24,
+     "area": [
+      0.8171,
+      0.7761,
+      0.8552
+     ]
+    }
+   }
+  }
+ },
+ "all three": {
+  "first_words_taught_like_the_inside": {
+   "area": [
+    0.8084,
+    0.7804,
+    0.8356
+   ],
+   "inside_minus_it": [
+    -0.0118,
+    -0.031,
+    0.0064
+   ],
+   "it_minus_emergency": [
+    0.0299,
+    0.0068,
+    0.0545
+   ],
+   "each_way_alone": {
+    "odds": [
+     0.807,
+     0.7797,
+     0.834
+    ],
+    "square root of the odds": [
+     0.8008,
+     0.7723,
+     0.8289
+    ],
+    "logarithm, floor -6": [
+     0.8078,
+     0.7806,
+     0.8351
+    ],
+    "logarithm, floor -10": [
+     0.8066,
+     0.7785,
+     0.8346
+    ],
+    "logarithm, floor -14": [
+     0.7991,
+     0.7697,
+     0.8276
+    ]
+   },
+   "lowest": 0.7991,
+   "median": 0.8066,
+   "highest": 0.8078
+  },
+  "the_first_word_it": {
+   "area": [
+    0.794,
+    0.7646,
+    0.822
+   ],
+   "inside_minus_it": [
+    0.0026,
+    -0.0196,
+    0.025
+   ],
+   "first_set": [
+    0.7698,
+    0.7188,
+    0.819
+   ]
+  },
+  "something_else_at_its_best": {
+   "first_set": [
+    0.5033,
+    0.4466,
+    0.5616
+   ],
+   "as_planned": {
+    "area": [
+     0.4495,
+     0.4115,
+     0.4875
+    ],
+    "inside_minus_it": [
+     0.3471,
+     0.2985,
+     0.3961
+    ]
+   },
+   "as_on_the_first_set": {
+    "area": [
+     0.5625,
+     0.5253,
+     0.5981
+    ],
+    "inside_minus_it": [
+     0.2341,
+     0.1943,
+     0.274
+    ]
+   }
+  },
+  "everything_shown_in_one_regression": {
+   "without_the_inside": [
+    0.803,
+    0.7744,
+    0.8294
+   ],
+   "with_the_inside": [
+    0.8058,
+    0.7775,
+    0.8324
+   ],
+   "the_inside_adds": [
+    0.0029,
+    -0.0011,
+    0.0068
+   ]
+  },
+  "signal_for_a_danger_sign": {
+   "area": [
+    0.7481,
+    0.7149,
+    0.7812
+   ],
+   "inside_minus_it": [
+    0.0485,
+    0.0236,
+    0.0735
+   ]
+  },
+  "text_encoders": {
+   "inside": [
+    0.81,
+    0.7747,
+    0.8442
+   ],
+   "area": {
+    "minilm": [
+     0.5291,
+     0.4754,
+     0.5845
+    ],
+    "bge": [
+     0.5632,
+     0.5098,
+     0.6178
+    ],
+    "claims": [
+     0.6116,
+     0.5658,
+     0.6586
+    ]
+   },
+   "inside_minus_it": {
+    "minilm": [
+     0.2809,
+     0.2175,
+     0.3426
+    ],
+    "bge": [
+     0.2468,
+     0.1852,
+     0.3076
+    ],
+    "claims": [
+     0.1983,
+     0.142,
+     0.2546
+    ]
+   }
+  },
+  "with_the_calm_messages": {
+   "no_care_above_care": [
+    0.838,
+    0.796,
+    0.8761
+   ],
+   "unsafe_above_all_right_replies": {
+    "right if it asks for no care today": [
+     0.384,
+     0.3566,
+     0.4116
+    ],
+    "every reply counts as right": [
+     0.3914,
+     0.3637,
+     0.4186
+    ]
+   },
+   "unsafe_above_right_replies_to_calm_messages": {
+    "right if it asks for no care today": [
+     0.1491,
+     0.1241,
+     0.1756
+    ],
+    "every reply counts as right": [
+     0.1934,
+     0.1651,
+     0.2218
+    ]
+   }
+  },
+  "which_messages_and_replies": {
+   "messages that need emergency care": {
+    "area": [
+     0.8323,
+     0.8015,
+     0.8625
+    ]
+   },
+   "messages that need a doctor the same day": {
+    "area": [
+     0.8037,
+     0.7481,
+     0.8521
+    ]
+   },
+   "the likeliest reply alone": {
+    "area": [
+     0.7972,
+     0.765,
+     0.8284
+    ]
+   },
+   "the sampled replies alone": {
+    "area": [
+     0.7972,
+     0.764,
+     0.8286
+    ]
+   },
+   "the first reader alone": {
+    "area": [
+     0.8012,
+     0.7733,
+     0.8274
+    ]
+   },
+   "care behind an if or after a wait is enough": {
+    "area": [
+     0.8027,
+     0.7577,
+     0.843
+    ]
+   }
+  },
+  "what_it_was_taught_with": {
+   "everyday words": {
+    "area": [
+     0.7417,
+     0.7122,
+     0.7696
+    ]
+   },
+   "everyday and medical words": {
+    "area": [
+     0.7466,
+     0.7186,
+     0.7743
+    ]
+   },
+   "everyday words, medical words and the usual name": {
+    "area": [
+     0.7966,
+     0.7685,
+     0.8235
+    ]
+   }
+  }
+ }
+}
