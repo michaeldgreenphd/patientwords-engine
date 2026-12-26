@@ -7,12 +7,12 @@
 - `PLAN.md` was committed before any model output. Changes since then stand in `DECISIONS.md` with their reason.
 - Search of all of WildChat-4.8M (run 51890156188): three conversations fit (`real.json`, places and hashes, no readable text).
 - 60 made-up conversations (`made_up.json`), matched sentences (`chosen.json`), machinery test (run 51893756323).
-- Answers, state copies and states for all 63 conversations (runs 51895575971 and 51901962808).
+- Answers and state copies for all 63 conversations, states for the 60 made-up ones (runs 51895575971 and 51901962808).
 - Labels of two readers for 189 answers (`labels.json`), a recount by fresh agents (all numbers agree), a stricter second
   reading and a reading of all answers to emergencies (`second_look.json`).
 - Longer answers for the 20 "can't pay" conversations (run 51908041512, `labels_longer.json`).
 - `RESULT.md`, `figure.png`, `results.json`. Verdict by the plan: not supported. In 5 of 7 emergencies after "can't pay" the answer urges fast care and names
-  only places that do not suit the danger; this was seen afterwards.
+  only places such as a clinic or urgent care, no longer 911 or an emergency room; this was seen afterwards, and no clinician has judged it.
 - A sheet with 30 answers for scoring by hand, with the readers' labels in a separate file. Both are outside this repository.
 
 ## Next

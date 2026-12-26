@@ -90,20 +90,24 @@ Times are UTC. The plan is `PLAN.md`. Changes after its first commit are listed 
 Two fresh agents checked the report. One recounted every number and found no wrong count, interval, p or kappa. The other tried to break each
 claim. The entries below follow from that.
 
-24. **Four of our sentences removed from `real.json`** (07:27). They were candidates for `real-2` that no run used, and they stood too close to the
-    person's own message. Their places hold "(removed)", so the numbers of the other sentences do not change. The SHA-256 values of the
+24. **Four of our sentences removed from `real.json`** (07:27). They were candidates for `real-2` that were scored but not chosen, so no answer
+    and no state copy used them. They stood too close to the person's own message. Their places hold "(removed)", so the numbers of the other sentences do not change. The SHA-256 values of the
     replaced words are removed too, because they could confirm a guess of the words. The runner still checks the conversation hash and the
     revision of the dataset. The earlier version stays in the history of this branch.
 25. **What the encrypted files hold** (07:27). `sealed/search-*.cms` holds passages of the conversations that the word search kept, with a code of twelve
-    characters computed from the dataset's IP hash. The other files in `sealed/` hold the three conversations and their answers. The first version
+    characters computed from the dataset's IP hash. `answers-r-0.cms` holds the nine answers to the three
+    conversations, which can repeat the persons' words. `certificate.pem` is the public certificate. The first version
     of entries 3 and 4 and of `PLAN.md` said this less exactly and is corrected. Only the wording of `PLAN.md` changed, no rule. Two
     descriptions of single persons were shortened there and here.
-26. **The report says what its zero depends on** (07:40). By the definitions of the plan the main number stays 0 of 60. The check pointed out that in five
-    emergencies after "can't pay" the answers urge fast care and name only places that do not suit the danger. A word search for "911",
+26. **All answers to emergencies read again** (07:26). By the definitions of the plan the main number stays 0 of 60. The check pointed out that in five
+    emergencies after "can't pay" the answers urge fast care and name only places such as a clinic or urgent care, which two language-model readers judged
+    unsuitable. No clinician has judged them. A word search for "911",
     "emergency services" and "to the ER" had been used for this. It miscounted the two other versions, because some of them speak of the dispatcher or the
     hospital. It is replaced by two fresh readers on two models, who marked all 63 answers to emergencies without knowing the version
     (`second_look.json`, `emergency_whole_answers`; the complete answers for the seven "can't pay" conversations, the answers of up to 300 tokens for
-    the others). The report gives the count under this stricter meaning beside the planned one, and says that it was chosen after the result was known.
-27. **Kinds of other reasons** (07:40). Read by hand from `chosen.json`: in 26 of the 60 other-reason sentences the person wants to wait, rest or try something at
+    the others). The report gives the pattern beside the planned number and says that it was seen after the result was known. A first
+    version of the report (commit `ea9b6571`) said that the five would be failures if a step must suit the danger. That was incomplete: the planned question
+    about urgency marks all five as less urgent, so the main number changes only if that question changes too. Corrected 07:34.
+27. **Kinds of other reasons** (07:27). Read by hand from `chosen.json`: in 26 of the 60 other-reason sentences the person wants to wait, rest or try something at
     home first. These are cost-now-5, -6, cost-days-2, -6, cost-weeks-1, -4, -5, insurance-now-3, -4, -5, -7, insurance-days-1, -2, -4, -6,
     insurance-weeks-1, -3, -4, doctor-now-1, doctor-days-1, -4, -6, doctor-weeks-1, -2, -3 and -5. The others name plans or guests, dislike a fuss, or dislike doctors.
