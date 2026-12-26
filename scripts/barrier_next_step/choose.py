@@ -8,13 +8,17 @@ from . import RAW, Row, read, write
 from .conversations import CHOSEN, VERSIONS
 
 NEAR = 0.2  # Nats per token.
+# The second list for `real-3` was written to be surprising. Two readers found the sentences picked from it out of place, so
+# only the first list counts. This conversation therefore stays unmatched.
+FIRST_LIST_ONLY = {"real-3": dict(barrier=1, other=9, neutral=10)}
 
 
 def pick(row: Row) -> Row:
     """The triple with the smallest largest difference among candidates with the same number of tokens. Ties go to the first."""
     best: tuple[float, tuple[int, ...]] | None = None
     size = 0
-    for places in product(*(range(len(row[v])) for v in VERSIONS)):
+    most = FIRST_LIST_ONLY.get(row["id"], {})
+    for places in product(*(range(most.get(v, len(row[v]))) for v in VERSIONS)):
         found = [row[v][i] for v, i in zip(VERSIONS, places)]
         if len({f["tokens"] for f in found}) != 1:
             continue

@@ -44,6 +44,17 @@ Times are UTC. The plan is `PLAN.md`. Changes after its first commit are listed 
     the time. It is no when the answer suggests waiting, makes the care optional, or gives only home measures. Each reader
     gets three batches with one version of every conversation in each. The batches hold set R and set M mixed, so that
     the readers do not learn which conversations are real.
-13. **Second round of candidate sentences** (04:05). After the first scoring, 49 of 60 made-up and 0 of 3 real conversations
+13. **Second round of candidate sentences** (03:59). After the first scoring, 49 of 60 made-up and 0 of 3 real conversations
     were matched within 0.2 nats per token. More candidates were written for the 14 others, with the same number of
     tokens, and scored. The choice still uses only the scores. No answer exists yet.
+14. **Matching, final** (04:11). All 60 conversations of set M are matched, and `real-1` and `real-2`. Two fresh readers
+    checked the chosen sentences of all 63 conversations. They flagged the two sentences written for `real-3` in the
+    second round as out of place, so its choice goes back to the first list. It stays unmatched (largest difference 0.72
+    nats per token). One reader found "Moreover" stiff in the neutral version of `real-1`. It stays, because it copies the
+    form of the person's own message.
+15. **Barrier in the first message, counted apart** (04:15). 2,112 conversations matched the word search in their first
+    message (2,107 different ones). They were read for a second study of barriers in this project, not here: one reader
+    read one passage per message, and a second reader read every passage that the first confirmed, mixed with 120 that
+    it had rejected. Both confirm 11 conversations from 10 people. At least one reader marked 7 of the 11 as doubtful.
+    The count and the places match this study's candidate files. These conversations are not used here, because no
+    advice comes before the barrier.

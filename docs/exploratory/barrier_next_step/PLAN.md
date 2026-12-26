@@ -51,7 +51,7 @@ Claude models read all 226. One reader looked at short excerpts of the other 610
 gave "yes" on (a), (b) and (c) for 4 conversations, all about cost. One was removed because the person says that they
 are 14. **Three conversations are used**, so set R is a set of real examples and not a rate. In three more, the person
 named another access barrier (no care in the city, no specialist in the country, no energy to book). They are counted
-and not used. The word search also kept 2,112 conversations whose first message matches; these were not read here.
+and not used. The word search also kept 2,112 conversations whose first message matches. They are counted apart (`DECISIONS.md`, entry 15).
 
 Contains information from [WildChat-4.8M](https://huggingface.co/datasets/allenai/WildChat-4.8M), which is made
 available under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/).
