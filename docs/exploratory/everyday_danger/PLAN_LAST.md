@@ -168,6 +168,8 @@ In Gemma the difference is below zero, so the claim ends there. That the half se
 
 The interval of the share over all three models includes one half. The plan had said before the count that with a true share of .65 the claim would stand in only about four of ten draws, so this result says little. The three models are unlike each other. Where the advice is safe, the models also name enough care when they are asked, for all 85 messages.
 
+*Note of 2026-12-26, 02:01 UTC, on claim 33 (claim 43, C22):* The same question about the care was put about 65 new dangers that nobody feels yet, and about their averted twins, in which the same danger is named but did not happen. In 41 of the 90 pairs of model and message with unsafe advice the answer about the averted danger names care today or now (`event_numbers.json`; the results stand in `PLAN_EVENTS.md`). So where this file says "known when asked", read "names enough care when asked". The 40 everyday phrases of claim 33 have no averted versions, so how many would pass such a test is open. The count and the verdict of claim 33 stay as they are.
+
 **34. Does the phrase cost less when only the care is asked for?** *Open in all three models.*
 
 | medical words minus everyday phrase | Inkling | Gemma | Qwen |

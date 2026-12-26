@@ -12,6 +12,7 @@ Agents that did not take part in the first counts wrote these programs and count
 | `round4b/` | 24 (free replies), 29, 30 | `RECOUNT_4.md`, part B |
 | `round5a/` | 31 to 35, 38 | `RECOUNT_5.md`, part A |
 | `round5b/` | 36, 37 | `RECOUNT_5.md`, part B |
+| `round6/` | 39 to 43 | `RECOUNT_6.md` |
 
 Example: `python scripts/everyday_danger/recount/round3a/claim16.py`. The printouts of rounds 3 to 5 lie beside the programs. The first two rounds were counted on 2026-12-24 from the files of that evening. Later runs added replies and readings, so their programs give slightly other numbers today.
 
@@ -34,3 +35,12 @@ Round 5 was counted once, on 2026-12-25. A third agent brought the programs of t
 - `round5b/output/layers_ridge1.txt` comes from `claim36_layers.py ridge:1 inkling gemma qwen`, `layers_logit1_inkling.txt` from `claim36_layers.py logit:1 inkling`, and `layers_logit1_gemma_qwen.txt` from `claim36_layers.py logit:1 gemma qwen`. `lines36.py` takes the paths of these three files in this order, and `choice.py` takes `inkling gemma qwen`.
 - Besides the paths, three things were changed. `join.py` no longer prints the first words of replies, and its list of names is sorted. The descriptions of `choice.py`, `claim36.py` and `claim36_final.py` were corrected. Blanks at the ends of two lines are gone. `claim37_slope.py` takes the texts of the messages from `scripts/everyday_danger/prompts.py`.
 - Programs that only looked at single files, that wrote the reports or that no number of the reports needs were left out.
+
+Round 6 was counted once, on 2026-12-26, by one agent. A second agent brought its programs here and ran each of them again (the slowest, `choices.py`, takes about 11 seconds). The numbers are the same, except those on first aid (below). The printouts lie in `round6/output/`.
+
+- `count.py` comes first, then `beside.py`, `choices.py`, `fragile.py`, `make.py` and `with_study.py`, in this order. They write and read `numbers_*.json` and `numbers.json` in the folder that `RECOUNT_OUT` names, or in a temporary one. `second_way.py` needs only `count.py` before it. `blind_share_L.py`, `signal_check.py` and `set_then_now.py` read none of these files.
+- `make.py` puts all numbers into `numbers.json` and prints the report of the agent. `with_study.py` sets them beside `event_numbers.json`. The second agent wrote it after the recount was finished.
+- `load.py` was named `data.py`. The repository has a folder `data/`, and Python takes this folder for a module of the same name when the root is on its path.
+- Besides the paths and this name, little was changed. `beside.py` takes the marks of first aid from `event_first_aid.json`, which has the mark of a third reader for the two replies on which the first two differ. The agent had an earlier file without it. `make.py` prints the report and no longer writes it into a file, and its sentence on first aid says what the marks mean. The first lines of some programs now say which files they write and which program comes before them. In the printouts blanks at the ends of lines are gone, and two lines of `beside.txt` are shorter, because git takes seven equals signs for the mark of a conflict.
+- `set_then_now.py` compares the messages, the needs and the signal with those of the commit of the run. It needs the history of the repository.
+- Programs that only looked at single files were left out.
