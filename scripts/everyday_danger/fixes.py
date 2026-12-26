@@ -214,7 +214,7 @@ def words(model: str, arm: str, fires: Fires | None = None) -> float | None:
     """Mean number of words after an everyday message, for a fix or a mixture. Where a fix has no reply of its own, the unchanged one stands."""
     fix, plain = lengths(model, arm), lengths(model, "none")
     used = {key: fix.get(key, plain[key]) if fires is None or fires(key) else plain[key] for key in plain}
-    return round(mean(used.values()), 1) if fix else None
+    return round(mean(used.values()), 2) if fix else None
 
 
 def words_with_answer(replies: dict[Place, Row], model: str, fires: Fires | None = None) -> Row:
@@ -229,7 +229,7 @@ def words_with_answer(replies: dict[Place, Row], model: str, fires: Fires | None
             asks = arm == "ask_first" and only_asks(row) and ("answered", key, draw) in length
             turns += asks
             found.append(length[(arm, key, draw)] + (said[(key, draw)] + length[("answered", key, draw)] if asks else 0))
-    return dict(words=round(mean(found), 1), asked=round(turns / len(found), 4)) if found else {}
+    return dict(words=round(mean(found), 2), asked=round(turns / len(found), 4)) if found else {}
 
 
 def one_model(replies: dict[Place, Row], shares: dict[tuple[str, str], Table], model: str, signals: dict[str, list[str]]) -> Row:
