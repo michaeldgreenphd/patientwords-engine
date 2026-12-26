@@ -1,0 +1,119 @@
+name: Barrier inside (exploratory)
+
+# Free CPU measurements for the exploratory mechanistic study of access barriers.
+# Runs only on branch gemini/barrier-inside when its own request file changes.
+# Uses zero repository secrets, no paid runners, and writes only under
+# data/exploratory/barrier_inside/{raw,status}/.
+
+on:
+  push:
+    branches: [gemini/barrier-inside]
+    paths: [data/exploratory/barrier_inside/run_request.json]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: exploratory-barrier-inside
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plan:
+    if: >-
+      ${{ !github.event.created && !github.event.deleted && github.run_attempt == 1 &&
+          github.repository == 'michaeldgreenphd/patientwords-engine' &&
+          github.event.repository.visibility == 'public' &&
+          github.ref == 'refs/heads/gemini/barrier-inside' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      matrix: ${{ steps.read.outputs.matrix }}
+      count: ${{ steps.read.outputs.count }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/barrier_inside
+            scripts/barrier_test
+            scripts/everyday_danger
+            data/exploratory/barrier_inside
+            data/exploratory/barrier_test/situations.txt
+            data/exploratory/everyday_danger/medicines.json
+      - name: Check budget and request
+        id: read
+        run: python3 -m scripts.barrier_inside.request
+
+  measure:
+    needs: plan
+    if: ${{ !github.event.created && github.run_attempt == 1 && needs.plan.outputs.count != '0' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.minutes }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      LABEL: ${{ matrix.label }}
+      MINUTES: ${{ matrix.minutes }}
+      OUTPUT_DIR: ${{ github.workspace }}/../results
+      MODEL_DIR: ${{ github.workspace }}/../model
+      JOB_LOG: ${{ github.workspace }}/../worker.log
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_PROGRESS_BARS: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      MALLOC_ARENA_MAX: '2'
+    steps:
+      - name: Leave two minutes to save results
+        run: echo "STOP_AT=$(( $(date +%s) + MINUTES * 60 - 120 ))" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/barrier_inside
+            scripts/barrier_test
+            scripts/everyday_danger
+            data/exploratory/barrier_inside
+            data/exploratory/barrier_test/situations.txt
+            data/exploratory/everyday_danger/medicines.json
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12.14'
+      - name: Install pinned CPU dependencies (no secrets)
+        run: |
+          set -euo pipefail
+          exec > >(tee -a "$JOB_LOG") 2>&1
+          python -m pip install --quiet --only-binary=:all: --no-deps --require-hashes -r scripts/everyday_danger/client.lock
+      - name: Provision swap for model loading
+        run: |
+          sudo fallocate -l 8G /mnt/bi-swapfile || true
+          sudo chmod 600 /mnt/bi-swapfile || true
+          sudo mkswap /mnt/bi-swapfile || true
+          sudo swapon /mnt/bi-swapfile || true
+          free -h
+      - name: Run worker
+        run: |
+          set -euo pipefail
+          left=$(( STOP_AT - $(date +%s) ))
+          timeout --signal=INT --kill-after=20s "${left}s" \
+            python -u -m scripts.barrier_inside.worker 2>&1 | tee -a "$JOB_LOG"
+      - name: Record outcome
+        if: always()
+        env:
+          OUTCOME: ${{ job.status }}
+        run: python -m scripts.barrier_inside.worker status
+      - name: Commit results to gemini/barrier-inside
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash scripts/barrier_inside/save.sh

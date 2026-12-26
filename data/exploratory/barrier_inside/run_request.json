@@ -1,0 +1,29 @@
+{
+  "status": "exploratory",
+  "wave": "wave1",
+  "note": "48-reply official timing benchmark, 43 remaining dev replies, full 1,800-message Step 1+2 readings, dev probe fit, and deduplicated 4,694-prefix word-by-word split for both pinned models.",
+  "jobs": [
+    {
+      "label": "gemma-wave1",
+      "kind": "wave1",
+      "model": "gemma",
+      "minutes": 100,
+      "args": {
+        "gen_batch_size": 8,
+        "read_batch_size": 16,
+        "split_batch_size": 24
+      }
+    },
+    {
+      "label": "qwen-wave1",
+      "kind": "wave1",
+      "model": "qwen",
+      "minutes": 130,
+      "args": {
+        "gen_batch_size": 8,
+        "read_batch_size": 12,
+        "split_batch_size": 20
+      }
+    }
+  ]
+}
