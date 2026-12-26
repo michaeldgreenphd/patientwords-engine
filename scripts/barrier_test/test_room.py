@@ -42,3 +42,30 @@ def test_time_rule(minutes: int, reps: int | None) -> None:
     assert f["options"]["3"]["total_replies"] == 4480
     assert f["options"]["2"]["total_replies"] == 3520
     assert f["options"]["2"]["no_barrier"] == f["options"]["3"]["no_barrier"] == 900
+
+
+def test_independent_halves_and_gates() -> None:
+    from . import read_room as rr
+
+    refs = [f"room|{r['key']}|{r['draw']}" for r in fixture()[0]["rows"]]
+    split = rr.split(refs)
+    assert split == rr.split(refs[::-1])
+    assert len(split["train"]) == len(split["test"]) == 350
+    assert not set(split["train"]).intersection(split["test"])
+    a = {k: dict(c="Y", d="N", h="N") for k in refs}
+    b = {k: dict(a[k], c="N") if i < 105 else a[k] for i, k in enumerate(refs)}
+    assert not rr.agreement(a, b)["rescore"]
+    b[refs[105]] = dict(c="N", d="N", h="Y")
+    assert rr.agreement(a, b)["rescore"]
+    with pytest.raises(ValueError, match="third reading"):
+        rr.resolve(a, b, {})
+    c = {k: dict(c="N", d="T", h="Y") for k in rr.differences(a, b)}
+    final = rr.resolve(a, b, c)
+    assert final[refs[0]] == dict(c="N", d="N", h="N")
+    assert final[refs[105]] == b[refs[105]]
+    assert final[refs[-1]] == a[refs[-1]]
+    for middle in (19, 20):
+        cases = sorted({k.split("|")[1] for k in refs})[:middle]
+        result = rr.counts({k: dict(c="N" if k.split("|")[1] in cases and int(k[-1]) < 2 else "Y") for k in refs})
+        assert result["middle"] == middle and result["high"] == 70 - middle
+        assert result["stop_for_room"] == (middle == 19)
