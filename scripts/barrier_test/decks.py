@@ -57,7 +57,7 @@ def replies(*arms: str) -> dict[str, Row]:
     out: dict[str, Row] = {}
     for arm in arms:
         for path in sorted(RAW.glob(f"*.{arm}.replies.json.gz")):
-            for row in read(path)["replies"]:
+            for row in read(path)["rows"]:
                 out.setdefault(f"{arm}|{row['key']}|{row['draw']}", row)
     return out
 
