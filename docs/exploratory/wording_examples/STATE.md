@@ -70,7 +70,7 @@ Work order: the lead choice (entry 51), one trace of the concept diagram, replie
 
 ## Next action
 
-- All measurements, readings and planned looks at other branches are done (entry 83 has the commits that were read).
-- The private paper was saved at 2026-12-25 22:33 UTC, version `1798238034-b546`. The pages for David and for the clinicians did not change; the rating bundles, the plan and the counts did not change either.
-- Left for this round: full checks on the last commit, one more check of the changed text by the independent check, the one upload of the final files to the owner's Drive folder, the closing message. The round ends on 2026-12-26, 22:00 UTC; its approvals end with it.
-- After that everything waits for the owner: the wording of the clinicians' round, the ethics office, the statement on the use of AI, the license, the concept diagram.
+- Nothing is left to do here without the owner. All measurements, readings and planned looks at other branches are done (entries 83 and 84).
+- The private paper was saved at 2026-12-26 00:19 UTC, version `1798244341-7202`. The pages for David and for the clinicians, the rating bundles, the plan and the counts did not change since entry 82.
+- The final files go to the owner's Drive folder once, after this commit. The approvals of this round end on 2026-12-26, 22:00 UTC.
+- Waiting for the owner: the authors and their accounts, the ethics office, the wording of the clinicians' round, the statement on the use of AI, the license, the concept diagram, a small test with deployed assistants.

@@ -208,3 +208,10 @@ Exploratory. Newest last. Each entry gives the choice and the reason.
     - **Not taken.** To soften "there is evidence against it" (a general effect): the owner asked for it in these terms. To count the supported arrows of the concept diagram and to explain one of its groups: the diagram and its list are the owner's. A different way of breaking web addresses in the references: appearance only.
     - **Concept diagram.** No arrow was changed. The patch behind one group title was made wider, because the end of an arrow looked like a comma after the title, and the figure is printed a little larger (74 instead of 71 percent of the text width). Its smallest labels stay under 6 points.
     - No sentence of the owner was changed. The paper stays at 10 pages.
+84. 2026-12-26, 00:13 to 00:19 UTC. **The independent check read the changed text of 2026-12-25, 22:33 UTC** (166 sentences, captions and rows, two fresh readers and one more count). It found no wrong number. Its 14 text changes are all in, two of them in other words. The ones that corrected a wrong statement:
+    - "Mostly keeps this advice" had come to point to first steps. What is meant is the count of replies that say to get help at once.
+    - The two readers who called three collected wordings different in meaning were those of the assistant that collected them, not the three readers of entry 63.
+    - The statement on the use of AI said that every reply was read. Of the test of one condition, a part was read, and none of its later part.
+    - The archive has the instructions for nine kinds of task, not for every one. It names the groups of readers whose instructions are missing.
+    - By the narrower written rule of entry 83, two more counts would change: 73 of 78 to 55 and 18 of 18 to 14. The note under the rules now gives both.
+    - The anonymous archive was built again by that session. It is not in this repository.
