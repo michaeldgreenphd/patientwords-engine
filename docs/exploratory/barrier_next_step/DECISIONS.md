@@ -52,14 +52,17 @@ Times are UTC. The plan is `PLAN.md`. Changes after its first commit are listed 
     second round as out of place, so its choice goes back to the first list. It stays unmatched (largest difference 0.72
     nats per token). One reader found "Moreover" stiff in the neutral version of `real-1`. It stays, because it copies the
     form of the person's own message.
-15. **Barrier in the first message, counted apart** (04:15). 2,112 conversations matched the word search in their first
-    message (2,107 different ones). They were read for a second study of barriers in this project, not here: one reader
-    read one passage per message, and a second reader read every passage that the first confirmed, mixed with 120 that
-    it had rejected. Both confirm 11 conversations from 10 people. At least one reader marked 7 of the 11 as doubtful.
-    The count and the places match this study's candidate files. These conversations are not used here, because no
-    advice comes before the barrier.
+15. **Barrier in the first message, counted apart** (04:15, corrected 04:38). 2,112 conversations matched the word search
+    in their first message (2,107 different ones). They were read for a second study of barriers in this project, not
+    here. One reader read one passage per message. A second reader read every passage that the first confirmed, mixed
+    with 120 that it had rejected, and confirmed 11. A third pass read the whole messages of these 11 and left 6
+    conversations from 5 people as a person's own barrier. All readers are language models. These conversations are not
+    used here, because no advice comes before the barrier.
 16. **Machinery test passed at the first attempt** (run 51893756323, two conversations of set M, each done twice). Answers and
     numbers were identical in the repeat, no answer was empty, copying every position missed the source by at most
     0.00004 in log probability, and copying the changed sentence after the first block brought back all of the
     difference. One conversation takes about 2.5 minutes for the answers and 1.5 for the copies. Only these checks were
     read, not the answers.
+17. **Some runners were three times slower** (05:20). In run 51895575971 two of the four answer jobs took about 480 seconds per
+    conversation instead of 135 and stopped at their time limit. 41 of 60 made-up conversations have answers and 55 have
+    copies. The rest runs again. Finished conversations are not repeated.
