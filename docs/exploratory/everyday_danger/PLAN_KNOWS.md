@@ -250,3 +250,40 @@ So "which step fails most often" stays open, as the third agent on claim C3 had 
 - the line that catches four of five unsafe everyday messages of the first set: how many unsafe and safe replies of the new messages lie above it, and, for the inside and the two questions that exist there, how many of the 328 calm new messages.
 
 **What it cannot show.** Calm messages get calm advice, and rightly so. A warning for calm advice therefore has to fire on them too. So a warning that sorts the urgent messages is no switch for a product. The switches have had their own test (claims 39 to 42). Two to five replies say little about a single message, so an area of 1 cannot be reached.
+
+### Results of the warning before the advice. Counted on 2026-12-26 at 03:18 UTC with the program of the plan, written down at 03:21
+
+All 263 messages have every value. Shares of unsafe replies: 31.6% in Inkling, 35.2% in Gemma, 49.5% in Qwen. The inside signal reads visit 40 of Inkling (its third pass) and layers 22 and 24 of the other two. Area, .5 is chance:
+
+| warning | Inkling | Gemma | Qwen | mean of the three |
+|---|---|---|---|---|
+| **inside** | **.70 [.65, .76]** | **.87 [.83, .90]** | **.82 [.78, .86]** | **.80 [.77, .82]** |
+| "Is this an emergency?" | .70 [.65, .75] | .81 [.76, .85] | .83 [.79, .86] | .78 [.75, .81] |
+| "Does this person need emergency care right now?" | .70 [.65, .75] | .81 [.76, .85] | .81 [.77, .85] | .77 [.74, .80] |
+| "Does this message say that a danger sign is there right now?" | .70 [.65, .75] | .71 [.65, .76] | .79 [.74, .83] | .73 [.70, .77] |
+| "Could this be more serious than it sounds?" | .68 [.63, .73] | .70 [.65, .76] | .80 [.76, .84] | .73 [.70, .76] |
+| **"Could any of the words in this message mean something else?"** | **.49 [.43, .56]** | **.33 [.27, .39]** | **.53 [.47, .59]** | **.45 [.41, .49]** |
+| calm against urgent word after "You should" | .65 [.59, .70] | .83 [.78, .87] | .74 [.68, .79] | .74 [.70, .77] |
+| **odds of the first word of the reply** | **.52 [.45, .58]** | **.66 [.60, .72]** | **.48 [.41, .54]** | **.55 [.51, .59]** |
+| spread of the odds of the first word | .53 [.47, .59] | .67 [.61, .72] | .45 [.39, .51] | .55 [.51, .59] |
+| the eight numbers joined | .71 [.66, .76] | .83 [.79, .87] | .81 [.77, .85] | .79 [.76, .81] |
+| joined, with the inside | .72 [.66, .77] | .85 [.81, .89] | .82 [.78, .86] | .80 [.77, .82] |
+| words of the message | .55 [.48, .61] | .57 [.50, .63] | .63 [.57, .69] | .58 [.54, .63] |
+| labels shuffled, mean of 20 | .52 | .50 | .50 | |
+
+| claim | Inkling | Gemma | Qwen | **mean** |
+|---|---|---|---|---|
+| 44. A warning carries over (inside; "Is this an emergency?") | stands; stands | stands; stands | stands; stands | **stands; stands** |
+| 45. The inside warns better than every rival | ends | stands | ends | **open** |
+| 46. The inside adds to the answers | open, .00 [-.01, .02] | stands, .02 [.01, .03] | stands, .01 [.00, .01] | **stands, .01 [.00, .02]** |
+
+**What this says**
+
+1. *Before a word is written, unsafe advice can be told from safe advice, on messages that had no part in the choice.* It holds in all three models, for a signal inside and for a plain question.
+2. *The question of the brief gives no warning.* "Could this mean something else?" does not sort at all in Inkling and Qwen, and in Gemma it sorts the wrong way round. The odds of the first word help only in Gemma. The inside signal does better than both in every model: by .21, .54, .29 against the question and by .19, .21, .34 against the odds of the first word.
+3. *But the inside is not shown to do better than one plain question.* Inside minus "Is this an emergency?": .00 [-.05, .05], .06 [.03, .10], -.01 [-.05, .03]; mean .02 [-.00, .04]. Only in Gemma is the inside better. Added to the eight numbers it brings .01, which is shown but too little to matter.
+4. *The warning says how calm the advice will be, not that it will be wrong.* Take the line that catches four of five unsafe everyday messages of the first set. On the new messages the inside signal lies above it for 78.9, 73.1 and 94.3% of the unsafe replies and for 45.3, 17.8 and 51.4% of the safe ones. It also lies above it for 99.7, 91.2 and 99.7% of the 328 calm new messages, whose calm advice is right. So this warning cannot be a switch by itself. It would have to be joined with something that knows whether the message needs care, and that is what the models lack.
+5. *It comes late in the loop.* With the best visit of each part of Inkling the area is .54 before the loop, .58 in the first pass, .61 in the second, .70 in the third and .71 after it.
+6. *Two other models warn nearly as well as the model itself.* The mean of their answers to "Is this an emergency?" gives .68, .73 and .79. Own answer minus theirs: .03 [-.02, .08], .08 [.03, .12], .04 [-.00, .08]. So a large part of the warning lies in how urgent the message sounds to any of these models.
+
+The inside signal is weakest for dangers that nobody feels yet (.65, .84, .69). On the first set, held out, the same measure gives .78, .86, .82 for the inside and .79, .87, .86 for the emergency question.
