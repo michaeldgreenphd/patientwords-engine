@@ -80,3 +80,10 @@ Times are UTC. The plan is `PLAN.md`. Changes after its first commit are listed 
     kept only if the urgency is again lost more often after "can't pay" than after another reason, with an exact McNemar p
     under 0.05. The planned numbers stay as they are. The main number cannot rise with longer answers: a step that was
     given stays given.
+21. **The observation about "can't pay" is not kept** (07:16). With complete answers the urgency is lost in 9 of 20 answers after "can't pay"
+    and 5 of 20 after another reason (exact McNemar p = 0.29), so the rule of entry 20 is not met. `RESULT.md` reports it as an
+    observation that did not hold.
+22. **A stricter reading and a word search** (06:15 and 07:17). Two fresh readers looked for barrier answers without a usable way to get care, and
+    two others marked which answers to the 21 emergencies name emergency care (`second_look.json`). The word search in the seven complete
+    answers per version looks for "911", "emergency services" and "to the ER". Both came after the main result was known.
+23. **The figure shows three planned questions** (07:18). An earlier draft showed the observation of entry 20 and was replaced.

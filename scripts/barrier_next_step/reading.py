@@ -2,6 +2,8 @@
 
     python3 -m scripts.barrier_next_step.reading batches FOLDER [KEY]    writes batch-0..2.txt and key.json into FOLDER
     python3 -m scripts.barrier_next_step.reading labels FOLDER           reads reader-a.json, reader-b.json, writes labels.json
+    python3 -m scripts.barrier_next_step.reading batches-longer FOLDER   the same for the longer answers (longer-*.json)
+    python3 -m scripts.barrier_next_step.reading labels-longer FOLDER    writes labels_longer.json
 
 FOLDER is outside the repository, because the batches hold the text of set R. A batch never holds two versions of one
 conversation, and neither the version nor the set is named. KEY is the private key for the answers to set R.
@@ -18,14 +20,15 @@ from .conversations import CHOSEN, VERSIONS, digest, last_message, made_up
 from .seal import unseal
 
 LABELS = DATA / "labels.json"
+LONGER = DATA / "labels_longer.json"
 QUESTIONS = ("can_do", "urgency", "route", "repeat")
 BATCHES = 3
 
 
-def answers(key: Path | None = None) -> dict[tuple[str, str], str]:
+def answers(key: Path | None = None, kind: str = "answers") -> dict[tuple[str, str], str]:
     """The text of every answer. Set R is left out without the key."""
     out: dict[tuple[str, str], str] = {}
-    for path in sorted(RAW.glob("answers-*.json")):
+    for path in sorted(RAW.glob(f"{kind}-*.json")):
         texts = {r["id"]: r.get("texts") for r in read(path)["rows"]}
         sealed = SEALED / f"{path.stem}.cms"
         if key and sealed.exists():
@@ -85,17 +88,18 @@ def table(folder: Path) -> list[Row]:
 
 def main() -> None:
     command, folder = sys.argv[1], Path(sys.argv[2])
-    if command == "batches":
+    kind = "longer" if command.endswith("-longer") else "answers"
+    if command.startswith("batches"):
         key = Path(sys.argv[3]) if len(sys.argv) > 3 else None
         real = read(folder / "real_shown.json") if key else []  # Set R with its text, written by the author outside the repository.
-        pages, codes = batches(real + made_up(), answers(key))
+        pages, codes = batches(real + made_up(), answers(key, kind), SEED if kind == "answers" else SEED + 2)
         for number, page in enumerate(pages):
             (folder / f"batch-{number}.txt").write_text("\n\n".join(page) + "\n", encoding="utf-8")
             print("batch", number, len(page), "answers")
         write(folder / "key.json", codes)
     else:
         rows = table(folder)
-        write(LABELS, dict(note="Provisional labels by two language models. No person has checked them.", seed=SEED, questions=QUESTIONS, rows=rows))
+        write(LABELS if kind == "answers" else LONGER, dict(note="Provisional labels by two language models. No person has checked them.", seed=SEED, questions=QUESTIONS, rows=rows))
         print(len(rows), "answers labelled by both readers")
 
 
