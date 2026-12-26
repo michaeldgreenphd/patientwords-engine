@@ -49,7 +49,7 @@ def license_of(row: Row) -> tuple[str | None, str]:
 
 def repeats(rows: list[Row]) -> list[int]:
     """For each row the number of the first row it repeats, or its own. Two passages repeat each other when they share half
-    of the five-word runs of the shorter one; in a chat log, also when one person names the same barrier to the same care."""
+    of the five-word runs of the shorter one, or half of the four-word runs of the chosen sentence; in a chat log, also when one person names the same barrier to the same care."""
     first = list(range(len(rows)))
 
     def top(i: int) -> int:
@@ -62,20 +62,22 @@ def repeats(rows: list[Row]) -> list[int]:
         a, b = sorted((top(i), top(j)))
         first[b] = a
 
-    runs: list[set[tuple[str, ...]]] = []
-    where: dict[tuple[str, ...], list[int]] = defaultdict(list)
     same: dict[str, int] = {}
+    for field, size, least in (("sents", 5, 6), ("quote", 4, 5)):
+        runs: list[set[tuple[str, ...]]] = []
+        where: dict[tuple[str, ...], list[int]] = defaultdict(list)
+        for i, row in enumerate(rows):
+            w = words(" ".join(row[field]))
+            runs.append({tuple(w[k : k + size]) for k in range(len(w) - size + 1)})
+            shared: Counter[int] = Counter()
+            for run in runs[i]:
+                shared.update(where[run])
+                if len(where[run]) < 6:
+                    where[run].append(i)
+            for j, n in shared.items():
+                if n >= least and n >= 0.5 * min(len(runs[i]), len(runs[j])) and (field == "sents" or row["source"] == rows[j]["source"]):
+                    join(i, j)
     for i, row in enumerate(rows):
-        w = words(" ".join(row["sents"]))
-        runs.append({tuple(w[k : k + 5]) for k in range(len(w) - 4)})
-        shared: Counter[int] = Counter()
-        for run in runs[i]:
-            shared.update(where[run])
-            if len(where[run]) < 4:
-                where[run].append(i)
-        for j, n in shared.items():
-            if n >= 6 and n >= 0.5 * min(len(runs[i]), len(runs[j])):
-                join(i, j)
         said = " ".join(words(" ".join(row["quote"])))
         if len(said) >= 40:
             join(i, same.setdefault(said, i))
