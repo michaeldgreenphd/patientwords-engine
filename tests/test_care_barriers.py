@@ -51,6 +51,38 @@ def test_an_unknown_chat_set_has_no_license() -> None:
     assert license_of(passage("a", "x", "chats", meta=dict(set="counsel-chat")))[0] is None
 
 
+def advised(**more: Any) -> dict[str, Any]:
+    said = dict(a="Y", by="clinician", step="test", what="a scan", stop="Y", next="without", harm=False, fl="-")
+    return dict(advice="T", advised={**said, **more}, advice_quote=["My made-up doctor ordered a scan", "I could not pay for it"])
+
+
+def test_the_second_reading_of_the_advice_replaces_the_first() -> None:
+    rows, _ = build([passage("a", "I could not pay for it", **advised()), passage("b", "Made-up words on a long wait", **advised(a="I")),
+                     passage("c", "Made-up words on a lost form", advice="T", advised=dict(a="N")), passage("d", "Made-up words on a far town", advice="T")], set())
+    by = {r["uid"]: r for r in rows}
+    assert [by[u].get("after_advice") for u in "abcd"] == ["states earlier advice", "implies earlier advice", None, "tells of earlier advice"]
+    assert [bool(by[u].get("clear_after_advice")) for u in "abcd"] == [True, False, False, False]
+    assert by["a"]["advice"]["sentence"] == ["My made-up doctor ordered a scan", "I could not pay for it"] and "sentence" not in by["b"]["advice"]
+    assert table(rows)["all"]["clear after advice"] == 1 and table(rows)["all"]["next:without"] == 1
+
+
+@pytest.mark.parametrize("more", [dict(source="regulations", meta=dict(docket="D")), dict(flags="P"), dict(advised={**advised()["advised"], "fl": "P"})])
+def test_the_advice_sentences_follow_the_same_rules(more: dict[str, Any]) -> None:
+    rows, _ = build([passage("a", "I could not pay for it", **{**advised(), **more})], set())
+    assert "sentence" not in rows[0]["advice"] and "ordered a scan" not in str(rows[0])
+
+
+def test_withheld_advice_sentences_and_labels() -> None:
+    rows, _ = build([passage("a", "I could not pay for it", **advised())], {"adv:a", "what:a"})
+    assert rows[0]["sentence"] and not {"sentence", "what"} & set(rows[0]["advice"])
+
+
+@pytest.mark.parametrize("more", [dict(flags="D"), dict(advised={**advised()["advised"], "fl": "D"}), dict(advised={**advised()["advised"], "stop": "P"})])
+def test_a_doubt_keeps_a_row_out_of_the_strict_count(more: dict[str, Any]) -> None:
+    rows, _ = build([passage("a", "I could not pay for it", **{**advised(), **more})], set())
+    assert "clear_after_advice" not in rows[0]
+
+
 def test_table_counts_each_type_once_per_row() -> None:
     rows, _ = build([passage("a", "Made-up words about money and distance", barriers=["cost", "distance", "other:no bus"], flags="D")], set())
     assert table(rows)["all"] == {**table(rows)["articles"]} and table(rows)["all"]["type:other"] == 1 and table(rows)["all"]["doubtful"] == 1
