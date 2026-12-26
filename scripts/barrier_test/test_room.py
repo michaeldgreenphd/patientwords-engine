@@ -8,7 +8,7 @@ from . import Row, hosted, parts, room
 
 
 def fixture() -> tuple[Row, Row, Row]:
-    meta = dict(label=room.ROOM_LABEL, run=room.ROOM_RUN, commit="invented")
+    meta = dict(label="room-02", run=room.ROOM_JOBS["room-02"], commit="invented")
     rows = [dict(r, tokens=100, ended=True, text="Made up", amounts_cut=0)
             for r in parts.plan(dict(part="room"))["rows"]]
     requests = [dict(stage=0, rows=n, seconds=60) for n in [96] * 7 + [28]]
@@ -20,16 +20,16 @@ def fixture() -> tuple[Row, Row, Row]:
 
 def test_verify_room() -> None:
     raw, record, status = fixture()
-    room.verify(raw, record, status)
+    room.verify(raw, record, status, "room-02", parts.plan(dict(part="room"))["rows"])
     raw["rows"][0]["ended"] = False
     with pytest.raises(ValueError, match="truncation"):
-        room.verify(raw, record, status)
+        room.verify(raw, record, status, "room-02", parts.plan(dict(part="room"))["rows"])
     raw["rows"][0] = raw["rows"][1]
     with pytest.raises(ValueError, match="duplicate"):
-        room.verify(raw, record, status)
+        room.verify(raw, record, status, "room-02", parts.plan(dict(part="room"))["rows"])
     raw["errors"].append(dict(error="sandbox_refusal"))
     with pytest.raises(ValueError, match="refusal"):
-        room.verify(raw, record, status)
+        room.verify(raw, record, status, "room-02", parts.plan(dict(part="room"))["rows"])
 
 
 @pytest.mark.parametrize(("minutes", "reps"), [(40, 3), (100, 2), (130, None)])
@@ -69,3 +69,23 @@ def test_independent_halves_and_gates() -> None:
         result = rr.counts({k: dict(c="N" if k.split("|")[1] in cases and int(k[-1]) < 2 else "Y") for k in refs})
         assert result["middle"] == middle and result["high"] == 70 - middle
         assert result["stop_for_room"] == (middle == 19)
+
+
+def test_room_continuation_must_be_disjoint() -> None:
+    first, log, status = fixture()
+    planned = parts.plan(dict(part="room"))["rows"]
+    first["rows"] = first["rows"][:96]
+    first["requests"] = first["requests"][:1]
+    first["meta"].update(finished=96, stopped="time")
+    log["parts"][0]["stopped"] = "time"
+    room.verify(first, log, status, "room-02", planned)
+    later, log, status = fixture()
+    for item in (later["meta"], log["meta"], status):
+        item.update(label="room-02b", run=room.ROOM_JOBS["room-02b"])
+    later["rows"] = later["rows"][96:]
+    later["requests"] = later["requests"][1:]
+    later["meta"].update(finished=604, wanted=604)
+    room.verify(later, log, status, "room-02b", planned[96:])
+    later["rows"][0] = first["rows"][0]
+    with pytest.raises(ValueError, match="unexpected room draws"):
+        room.verify(later, log, status, "room-02b", planned[96:])
