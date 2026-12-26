@@ -127,7 +127,7 @@ Three plain questions about each message, five answers each: what the phrase mea
 | of these, enough care mostly named when asked | 15, 14, 21 | 3, 3, 14 |
 | first missing step in these, three models together: words, danger, care, none | 30, 25, 5, 16 | 15, 9, 3, 8 |
 
-- *Which step fails most often stays open*, but it is not only the words. In the first set the model explained the phrase rightly for 14, 9, 18 of the messages with unsafe advice (in at least one of two questions), and for 6, 7, 17 the unsafe replies mostly named the right problem, in Gemma and Qwen usually among others.
+- *Which step fails most often stays open*, but it is not only the words. In the first set the model explained the phrase rightly for 14, 9, 18 of the messages with unsafe advice (in at least one of two questions; 13, 15, 18 in a later round with one plain question, which counts the first missing step in the table above), and for 6, 7, 17 the unsafe replies mostly named the right problem, in Gemma and Qwen usually among others.
 - *After the everyday phrase the danger is named less often*, shown in all three models and in both sets. That this is why the advice fails is not shown.
 - *Asked only for the care, the models lose less through the phrase* than in free advice. Allowing for the little room near 100%, this is shown only in Qwen in the first set (not with a yes-or-no question about emergency care) and in no model in the second (claim 34).
 
@@ -725,6 +725,7 @@ We did not find:
 | 3 | `second_steps.json` all three > first_missing_step > care | `second_steps` |
 | 8 | `second_steps.json` all three > first_missing_step > none | `second_steps` |
 | 14, 9, 18 | `job3_numbers.json` unsafe and safe advice > counts > explains the phrase in the better question, 3 of 5 > * > unsafe | `knows` |
+| 13, 15, 18 | `steps_numbers.json` known_steps > known at 3 of 5 > * > unsafe > words | `steps` |
 | 6, 7, 17 | `job3_numbers.json` unsafe and safe advice > counts > names the problem in its unsafe replies > * > unsafe | `knows` |
 | 27 | `event_numbers.json` 43 the needed care is known when asked > inkling > unsafe > care_is_known > messages | `event_counts` |
 | 24 | `event_numbers.json` 43 the needed care is known when asked > gemma > unsafe > care_is_known > messages | `event_counts` |

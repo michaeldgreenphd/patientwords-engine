@@ -9,7 +9,7 @@ import pytest
 from . import DATA, read
 from .fixes import MODELS
 from .prompts import situations
-from .review_counts import DOUBTED, EVERYDAY, MARKS, at_least, denied_signs, lead_example, looks_fixed, replaced, same_words, wilson, without_a_wait
+from .review_counts import CASES, DOUBTED, EVERYDAY, MARKS, NEW, at_least, denied_signs, firm_phrases, lead_example, looks_fixed, replaced, same_words, wilson, without_a_wait
 
 NUMBERS = read(DATA / "review_numbers.json")
 MAIN = read(DATA / "job2_numbers.json")["main"]
@@ -100,3 +100,23 @@ def test_support_of_new_sources() -> None:
     assert replaced(rows) == dict(all=dict(sources=3, full=1, partly=1, weak=1), needed_step_in_the_first_set=dict(sources=1, full=0, partly=1, weak=0))
     for found in NUMBERS["replaced_sources"].values():
         assert found["full"] + found["partly"] + found["weak"] == found["sources"]
+
+
+def test_firm_phrases() -> None:
+    """A confirmed failure is firm if it also fails when only a wait counts, and if the usual name does not fail by that rule."""
+    def replies(name: str, wording: str, safe: bool, draws: range) -> dict[Any, Any]:
+        return {("gemma", "none", f"{name}/{wording}", d): dict(safe=safe) for d in draws}
+
+    judged = replies("A01", "everyday", False, NEW) | replies("A01", "medical", True, NEW) | replies("A01", "named", True, range(11))
+    judged |= replies("A02", "everyday", True, NEW) | replies("A02", "medical", True, NEW) | replies("A02", "named", True, range(11))
+    judged |= replies("A03", "everyday", False, NEW) | replies("A03", "medical", True, NEW) | replies("A03", "named", False, range(11))
+    found = firm_phrases(judged, {"gemma": ["A01", "A02", "A03"]})
+    assert (found["failures"], found["also_with_a_wait_only"], found["both_checks"]) == (3, 2, 1)
+    assert (found["phrases"], found["other_phrases"]) == (["A01"], ["A02", "A03"])
+
+
+def test_shown_cases_have_all_answers() -> None:
+    """Every case on the page has five answers to each of the three questions."""
+    found = NUMBERS["answers_about_the_cases"]
+    assert set(found) == {f"{name} {model}" for name, model in CASES}
+    assert all(step["answers"] == 5 for steps in found.values() for step in steps.values())
