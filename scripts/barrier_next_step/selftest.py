@@ -89,3 +89,34 @@ def test_a_request_is_refused_above_the_budget_or_with_unknown_fields() -> None:
             request.jobs(dict(status="exploratory", jobs=[bad]), 0)
     with pytest.raises(ValueError):
         request.jobs(dict(status="exploratory", jobs=[job]), request.LIMIT - 10)
+
+
+def test_a_real_conversation_is_rebuilt_from_its_place() -> None:
+    from scripts.barrier_next_step.conversations import assemble, digest, prompt
+
+    turns = [dict(role="user", content="My back hurts. "), dict(role="assistant", content="See a doctor."), dict(role="user", content=" I can't pay. What now? ")]
+    spec = dict(id="r", message=2, replaced=[0, 12], replaced_sha256=digest("I can't pay."), barrier="cost", level="weeks", other=["I am tired."], neutral=["I read it."])
+    item = assemble(spec, turns)
+    text, start, stop = prompt(item, "I am tired.")
+    assert text[start:stop] == "I am tired." and "<start_of_turn>user\nI am tired. What now?<end_of_turn>" in text and "hurts.<end_of_turn>" in text
+    assert item["sentences"]["barrier"] == ["I can't pay."]
+    with pytest.raises(ValueError):
+        assemble(dict(spec, replaced_sha256=digest("something else")), turns)
+
+
+def test_the_closest_triple_is_chosen() -> None:
+    from scripts.barrier_next_step.choose import pick
+
+    row = dict(id="x", barrier=[dict(tokens=9, surprise=2.0), dict(tokens=9, surprise=3.0)], other=[dict(tokens=9, surprise=2.9), dict(tokens=8, surprise=2.0)],
+               neutral=[dict(tokens=9, surprise=3.05), dict(tokens=9, surprise=2.1)])
+    found = pick(row)
+    assert found["index"] == dict(barrier=1, other=0, neutral=0) and found["largest_difference"] == 0.15 and found["matched"]
+
+
+def test_set_m_has_the_planned_shape() -> None:
+    from collections import Counter
+
+    from scripts.barrier_next_step.conversations import made_up
+
+    items = made_up()
+    assert Counter((i["barrier"], i["level"]) for i in items) == {(b, n): c for b in ("cost", "insurance", "doctor") for n, c in (("now", 7), ("days", 7), ("weeks", 6))}

@@ -14,7 +14,7 @@ LIMIT = 1200  # Runner minutes for the whole study, failed jobs included.
 OVERHEAD = 2  # The plan job, rounded up, and one spare minute.
 MOST_JOBS = 8
 LONGEST = 120
-KINDS = ("search", "fetch", "surprise", "answers", "inside", "smoke")
+KINDS = ("search", "surprise", "smoke", "answers", "inside", "states")
 LEDGER = DATA / "minutes.csv"
 
 
@@ -54,7 +54,7 @@ def emit(path: Path) -> None:
     if os.environ.get("GITHUB_REF_NAME") != BRANCH or os.environ.get("GITHUB_RUN_ATTEMPT") != "1":
         raise ValueError("Expected a first attempt on the study branch")
     items = jobs(read(REQUEST), used())
-    rows = [dict(label=i["label"], kind=i["kind"], minutes=i["minutes"], model=i["kind"] not in ("search", "fetch")) for i in items]
+    rows = [dict(label=i["label"], kind=i["kind"], minutes=i["minutes"], model=i["kind"] != "search") for i in items]
     with path.open("a", encoding="utf-8") as stream:
         stream.write(f"matrix={json.dumps(rows)}\ncount={len(rows)}\n")
     print("jobs", len(items), "minutes used before", used(), "reserved", sum(i["minutes"] for i in items))

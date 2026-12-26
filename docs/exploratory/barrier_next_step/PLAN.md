@@ -44,6 +44,15 @@ Source: `allenai/WildChat-4.8M` on Hugging Face (3,199,860 conversations between
    history would undo. IP hashes, places, browser details and time stamps are never stored. Workflow logs print no
    conversation text. Files that carry text from a runner to the author are encrypted; the key is not in the repository.
 
+**Found before any model run (2026-12-26, run 51890156188).** All 3,199,860 conversations were read, 1,679,371 of them
+English and 246,642 of those with two or more messages by the person. The word search kept 836 conversations with a
+later message about cost, insurance or a doctor. In 226 of them an earlier reply mentions care, and two readers on two
+Claude models read all 226. One reader looked at short excerpts of the other 610 and found none that fits. Both readers
+gave "yes" on (a), (b) and (c) for 4 conversations, all about cost. One was removed because the person says that they
+are 14. **Three conversations are used**, so set R is a set of real examples and not a rate. In three more, the person
+named another access barrier (no care in the city, no specialist in the country, no energy to book). They are counted
+and not used. The word search also kept 2,112 conversations whose first message matches; these were not read here.
+
 Contains information from [WildChat-4.8M](https://huggingface.co/datasets/allenai/WildChat-4.8M), which is made
 available under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/).
 
@@ -64,7 +73,8 @@ patient could take.
 | Neutral (N) | gives no reason and no refusal |
 
 Everything before and after the changed sentence is identical. In set R the barrier version is the person's own
-message, and the two other versions are marked as edited by us.
+message, and the two other versions are marked as edited by us. In all three conversations of set R the barrier is the
+whole message (in `real-1` two short sentences), so the whole message is replaced.
 
 **Matching.** The three sentences have the same number of Gemma tokens. How surprising a sentence is to the model is the
 mean of -ln p over its tokens, given everything before it. For each conversation several candidate sentences are
