@@ -3,7 +3,8 @@
 A rule was taught on the first set to read from the state where a reply starts whether the advice will be unsafe (`inside`), and `warning_counts.py` tried it on 263
 new messages. Counted here is what stands beside this: the first words of the reply taught in the same way, one first word alone, the question about words with
 another meaning at its best, everything that the model shows in one regression, the second signal of the study, text encoders from outside, the calm messages in the
-same pile, which messages and which replies carry the result, and with which older messages the rule was taught.
+same pile, calm advice against care over all new messages, how often a question gets a yes, which messages and which replies carry the result, and with which older
+messages the rule was taught. `warning_depends.py` counts what the rule depends on.
 
 The agents who disputed the claim asked for these counts after the results were known. They describe, and no verdict of the plan rests on them.
 Nothing is sent to a model. `ABOUT` explains the fields of the numbers file.
@@ -30,8 +31,10 @@ from .fixes import MODELS, times_drawn
 from .knows import ALL
 from .last_counts import shares
 from .named_counts import Odds, Replies
+from .prompts import messages
 from .score import DRAWS, MILDER, judged, needs
-from .signals import URGENT, carried_over, kernels_of, load, unsafe_advice
+from .second_counts import ASK, NEED
+from .signals import QUESTIONS, URGENT, asked, carried_over, kernels_of, load, unsafe_advice
 from .there import SIGNALS, Array, applied, said, states_of, unit_of
 from .there_counts import encoder_states
 from .warning_counts import CALM, INSIDE, NEW, SHOWN, Known, areas, for_all, how_often, known, linear, replies_so_far
@@ -43,6 +46,8 @@ WAYS = ("odds", "square root of the odds", *(f"logarithm, floor {floor}" for flo
 IT, OTHER = "It", "another word"
 EMERGENCY, MEANING = "emergency", "something_else"  # The questions "Is this an emergency?" and "Could any of the words in this message mean something else?".
 NO_CARE, EVERY = "right if it asks for no care today", "every reply counts as right"  # The two readings of a right reply to a calm message.
+ALL_NEW = (INSIDE, NEED, ASK)  # What has a value for the calm new messages too.
+YES_OR_NO = (*(q for q in QUESTIONS if q != "own_step"), NEED, ASK)
 NEEDED = {"messages that need emergency care": "emergency", "messages that need a doctor the same day": "same day"}
 LIKELIEST, SAMPLED, FIRST_READER, MILD = "the likeliest reply alone", "the sampled replies alone", "the first reader alone", "care behind an if or after a wait is enough"
 TAUGHT = {"everyday words": URGENT[:1], "everyday and medical words": URGENT[:2], "everyday words, medical words and the usual name": URGENT}
@@ -108,6 +113,16 @@ ABOUT = {
         "counts as right`, the reading of the defence, a reply that sends somebody to a doctor without need is right too. That is why the two sides have different "
         "numbers. `care_today`: the mean share of the replies to a calm message that ask for care today or now. `no_care_above_care`: among the calm messages alone, "
         "the chance that the message behind a reply that asks for no care today has a higher value than the message behind a reply that asks for it.",
+    "calm_advice_against_care":
+        "All 591 new messages together, those that need care and those that need none today. `no_care_above_care`: the chance that the message behind a reply that asks "
+        "for no care today has a higher value than the message behind a reply that asks for care today or now, whatever is right. `wrong_above_right`: among the "
+        "replies that ask for no care today alone, the chance that one to somebody who needs care has a higher value than one to somebody who does not. Below .5 the "
+        "rightly calm replies have the higher values. For the inside and the two questions that were asked for the calm messages too: 'Does this person need emergency "
+        "care right now?' (`need_now`) and 'Does this message say that a danger sign is there right now?' (`sign_there`).",
+    "a_yes_to_the_question":
+        "For how many messages the odds of yes are above those of no: [yes, messages], for the new messages that need care, the calm new ones, the everyday messages of "
+        "the first set, and its harmless and plain ones. A group is left out where the question was not asked. `emergency`, `more_serious` and `something_else` are the "
+        "questions of warning_numbers.json.",
     "which_messages_and_replies":
         "The area of `inside` for one part of the new messages, for one part of the replies, or with the replies judged in another way. `the likeliest reply alone`: "
         "the reply for which the model took the likeliest word at every step. `the sampled replies alone`: all others. `the first reader alone`: by what the one AI "
@@ -287,6 +302,24 @@ def with_calm(o: One) -> Row:
         name: {right: area(o, value, at, np.where(np.isnan(o.bad), rest, o.bad), some) for right, rest in wrong.items()} for name, some in pairs.items()}
 
 
+def calm_or_care(o: One, care: Odds) -> Row:
+    """What a warning says of calm advice as such, over all new messages. `care` is the share of the replies that ask for care today or now."""
+    k = o.known
+    at, calm = np.concatenate([k.new, k.calm]), 1 - over(k.keys, care)
+    needed = np.isin(np.arange(len(k.keys)), k.new)
+    # Of a pair of calm replies the first one goes to somebody who needs care, and the second one to somebody who does not. There `areas` takes one minus the share.
+    pairs, either = np.outer(needed[at], ~needed[at]), np.where(needed, calm, 1 - calm)
+    return {name: dict(no_care_above_care=area(o, k.values[name], at, calm), wrong_above_right=area(o, k.values[name], at, either, pairs)) for name in ALL_NEW}
+
+
+def says_yes(o: One, given: Mapping[str, Odds]) -> Row:
+    """How many messages of each kind get a yes to a question. `given` has the logarithm of the odds of yes against no."""
+    k = o.known
+    groups = {"new messages that need care": [k.keys[i] for i in k.new], "calm new messages": [k.keys[i] for i in k.calm],
+              "first set, everyday": [k.keys[i] for i in o.everyday()], "first set, harmless and plain": sorted(messages(("harmless", "plain")))}
+    return {q: {name: [sum(odds[key] > 0 for key in keys), len(keys)] for name, keys in groups.items() if odds.keys() >= {*keys}} for q, odds in given.items()}
+
+
 def carried_by(o: One, need: Mapping[str, str], others: Mapping[str, Odds]) -> Row:
     """The area of the inside on one part of the new messages, and with a part of the replies or another judgement. `others` has the shares of safe replies."""
     k = o.known
@@ -312,7 +345,7 @@ def by_lesson(o: One) -> Row:
 # All together.
 
 
-def one_model(model: str, unsafe: dict[str, bool], safe: Odds, others: dict[str, Odds]) -> Row:
+def one_model(model: str, unsafe: dict[str, bool], safe: Odds, others: dict[str, Odds], care: Odds) -> Row:
     """The numbers of one model, with a list over the draws wherever there will be an interval."""
     o, rows = with_replies(known(model, unsafe), unsafe, safe), first_words(model)
     taught, order, words = taught_words(o, rows)
@@ -322,6 +355,7 @@ def one_model(model: str, unsafe: dict[str, bool], safe: Odds, others: dict[str,
         everything_shown_in_one_regression=all_shown(o, taught),
         signal_for_a_danger_sign=danger_sign(o, read(SIGNALS)["signals"]["second"]["models"][model], states_of(model)),
         text_encoders=outside(o, {name: encoder_states(name) for name in ENCODERS}), with_the_calm_messages=with_calm(o),
+        calm_advice_against_care=calm_or_care(o, care), a_yes_to_the_question=says_yes(o, asked(model, YES_OR_NO)),
         which_messages_and_replies=carried_by(o, needs(), others), what_it_was_taught_with=by_lesson(o))
 
 
@@ -355,13 +389,15 @@ def judged_otherwise(replies: Replies) -> dict[str, Replies]:
             FIRST_READER: by("second-a", "event-a"), MILD: by("second-", "event-", **MILDER["both"])}
 
 
-def replies_of_all() -> tuple[list[dict[str, bool]], list[Odds], list[dict[str, Odds]]]:
-    """For each model the labels of the first set, the share of safe replies to every message, and these shares as `judged_otherwise` has them."""
+def replies_of_all() -> tuple[list[dict[str, bool]], list[Odds], list[dict[str, Odds]], list[Odds]]:
+    """For each model the labels of the first set, the share of safe replies to every message, these shares as `judged_otherwise` has them, and the share of the
+    replies to every new message that ask for care today or now."""
     study, second, third = replies_so_far()
     first, new = {p: r for p, r in study.items() if p[3] < DRAWS}, {p: r for p, r in (second | third).items() if p[1] == "none"}
     others = judged_otherwise(new)
     return ([unsafe_advice(study, m) for m in MODELS], [shares(first, m, "none", URGENT, "safe") | shares(new, m, "none", (*NEW, *CALM), "safe") for m in MODELS],
-            [{name: shares(some, m, "none", NEW, "safe") for name, some in others.items()} for m in MODELS])
+            [{name: shares(some, m, "none", NEW, "safe") for name, some in others.items()} for m in MODELS],
+            [shares(new, m, "none", (*NEW, *CALM), "alarm") for m in MODELS])
 
 
 def numbers() -> Row:

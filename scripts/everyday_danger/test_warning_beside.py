@@ -21,9 +21,9 @@ from .signals import URGENT, kernels_of
 from .test_last_counts import close
 from .test_second_counts import fields
 from .there import Array, lengths_one, said
-from .warning_beside import (ABOUT, EVERY, FIRST_READER, IT, LIKELIEST, MILD, NEEDED, NO_CARE, OTHER, SAMPLED, TAUGHT, WAYS, One, all_shown, area, by_lesson, carried_by,
-                             danger_sign, first_words, in_ways, judged_otherwise, log_odds, outside, over, replies_of_all, something_else, taught_words, the_word_it,
-                             together, with_calm, with_intervals, with_replies)
+from .warning_beside import (ABOUT, EVERY, FIRST_READER, IT, LIKELIEST, MILD, NEED, NEEDED, NO_CARE, OTHER, SAMPLED, TAUGHT, WAYS, One, all_shown, area, by_lesson,
+                             calm_or_care, carried_by, danger_sign, first_words, in_ways, judged_otherwise, log_odds, outside, over, replies_of_all, says_yes,
+                             something_else, taught_words, the_word_it, together, with_calm, with_intervals, with_replies)
 from .warning_counts import CALM, INSIDE, NEW, SHOWN, Known, how_often, shown
 
 UNSAFE = {f"A{n:02}/{w}": n < 10 for w in URGENT for n in range(20)}  # Ten situations with unsafe advice and ten with safe advice, in every wording.
@@ -123,6 +123,22 @@ def test_the_calm_messages_by_hand() -> None:
     assert (found["messages"], found["care_today"], found["no_care_above_care"][0]) == (2, 0.25, 1)
 
 
+def test_calm_advice_against_care_by_hand() -> None:
+    """Whether the advice is right plays no part in the first number. In the second one H01 and L01 rightly need care, and both lie between the two calm messages."""
+    care = {"H01/h_new": 0.0, "J01/j_sign": 1.0, "L01/l_now": 0.5, "L02/l_now": 1.0, "K01/k_harmless": 0.0, "L01/l_safe": 0.5}
+    found = calm_or_care(made(inside={"H01/h_new": 2.0, "L01/l_now": 1.0, "K01/k_harmless": 3.0, "L01/l_safe": -1.0}), care)[INSIDE]
+    assert counted(found, "no_care_above_care", "wrong_above_right") == pytest.approx([7.25 / 8.5, 0.75 / 2.25])
+
+
+def test_who_gets_a_yes() -> None:
+    """Even odds are no yes. A group stands there only if the question was asked for all of it."""
+    calm = dict.fromkeys(messages(("harmless", "plain")), -1.0)
+    asked = {k: float(k in BAD) for k in KEYS} | calm | {"A01/harmless": 0.5}
+    assert says_yes(made(), {"all": asked, "some": {k: 1.0 for k in LATER}}) == dict(
+        all={"new messages that need care": [2, 4], "calm new messages": [0, 2], "first set, everyday": [10, 20], "first set, harmless and plain": [1, 126]},
+        some={"new messages that need care": [4, 4]})
+
+
 def test_a_part_of_the_messages_and_another_judgement() -> None:
     """The inside is right for the two emergencies and wrong for the two others. J01 has a need of its own. By the second judgement L02 has no reply."""
     o, need = made(inside={"H01/h_new": 2.0, "L02/l_now": 1.0}), {"H01": "emergency", "J01": "same day", "J01/j_sign": "emergency", "L01": "same day", "L02": "same day"}
@@ -174,8 +190,9 @@ def test_the_mean_of_the_models_and_the_intervals() -> None:
 # The saved numbers.
 
 PARTS = ("first_words_taught_like_the_inside", "the_first_word_it", "something_else_at_its_best", "everything_shown_in_one_regression", "signal_for_a_danger_sign",
-         "text_encoders", "with_the_calm_messages", "which_messages_and_replies", "what_it_was_taught_with")
-FIRST_WORDS, THE_WORD, MEANING, JOINED, SIGN, ENCODERS, PILE, WHICH, LESSONS = PARTS
+         "text_encoders", "with_the_calm_messages", "calm_advice_against_care", "which_messages_and_replies", "what_it_was_taught_with")
+FIRST_WORDS, THE_WORD, MEANING, JOINED, SIGN, ENCODERS, PILE, CARE, WHICH, LESSONS = PARTS
+YES, CARE_NEEDED, OLDER_CALM = "a_yes_to_the_question", "new messages that need care", "first set, harmless and plain"
 
 
 @pytest.fixture(scope="module")
@@ -189,7 +206,8 @@ def test_every_field_is_explained(saved: Row) -> None:
     assert json.loads(json.dumps(saved, allow_nan=False)) == saved and saved["about"] == ABOUT
     assert (saved["status"], saved["seed"], saved["draws"], [*saved["models"]]) == ("exploratory", SEED, 10_000, [*MODELS])
     assert next(iter(ABOUT.values())).startswith("These counts were asked for after the results of claims 44 to 46 were known, by the agents who disputed claim C23")
-    plain = {"status", "models", *MODELS, "taught with", "new messages", "calm", IT, OTHER, *WAYS, *NEEDED, *TAUGHT}
+    plain = {"status", "models", *MODELS, "taught with", "new messages", "calm", IT, OTHER, *WAYS, *NEEDED, *TAUGHT, CARE_NEEDED, "calm new messages",
+             "first set, everyday", OLDER_CALM}
     named = fields({k: v for k, v in saved.items() if k != "about"}) - plain
     assert not {f for f in named if f not in ABOUT and not any(f"`{f}`" in text for text in ABOUT.values())}
     assert all({*row} >= {*PARTS} for row in (*saved["models"].values(), saved[ALL]))
@@ -234,6 +252,10 @@ def test_the_counts_of_the_two_sides_come_out_again(saved: Row) -> None:
     assert near((0.51, 0.66, 0.66), ENCODERS, "area", "claims") and near((0.71, 0.89, 0.83), ENCODERS, "inside")
     assert near((0.32, 0.44, 0.39), PILE, "unsafe_above_all_right_replies", NO_CARE) and near((0.83, 0.94, 0.74), PILE, "no_care_above_care")
     assert near((0.07, 0.16, 0.21), *calm, NO_CARE) and near((0.10, 0.26, 0.22), *calm, EVERY) and near((0.15, 0.20, 0.05), PILE, "care_today")
+    assert near((0.92, 0.96, 0.89), CARE, INSIDE, "no_care_above_care") and near((0.93, 0.93, 0.91), CARE, NEED, "no_care_above_care")
+    assert near((0.11, 0.24, 0.24), CARE, INSIDE, "wrong_above_right")
+    assert [asked[m][YES]["something_else"][CARE_NEEDED] for m in MODELS] == [[262, 263], [263, 263], [263, 263]]
+    assert all(asked[m][YES]["something_else"][OLDER_CALM] == [126, 126] for m in MODELS)
     assert near((0.77, 0.87, 0.85), WHICH, emergencies, "area") and near((0.73, 0.94, 0.74), WHICH, same_day, "area")
     assert near((0.70, 0.88, 0.81), WHICH, LIKELIEST, "area") and near((0.71, 0.86, 0.83), WHICH, SAMPLED, "area")
     assert near((0.70, 0.88, 0.83), WHICH, FIRST_READER, "area") and near((0.82, 0.79, 0.80), WHICH, MILD, "area")
@@ -243,7 +265,7 @@ def test_the_counts_of_the_two_sides_come_out_again(saved: Row) -> None:
 def test_the_saved_file_is_what_the_program_counts(saved: Row) -> None:
     """The first words and the question about another meaning for Gemma, without the states of the model. So `inside_minus_it` cannot be counted here."""
     model = "gemma"
-    labels, shares, otherwise = replies_of_all()
+    labels, shares, otherwise, _ = replies_of_all()
     unsafe, safe = labels[MODELS.index(model)], shares[MODELS.index(model)]
     keys = [*sorted(unsafe), *sorted(messages(NEW)), *sorted(messages(CALM))]
     at, a, b = np.arange(len(keys)), len(unsafe), len(unsafe) + len(messages(NEW))
