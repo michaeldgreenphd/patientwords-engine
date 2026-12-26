@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from statistics import NormalDist
 from typing import Any
 
 import numpy as np
@@ -10,8 +11,8 @@ import pytest
 from . import DATA, more_or_better, read
 from .fixes import MODELS
 from .knows import ALL
-from .more_or_better import (ANYWHERE, AS_WRITTEN, BY_WORDS, FAMILIES, FIELDS, FIRST, SAME_PHRASE, THERE_OR_NOT, UNCHANGED, apart, by_place, doubted, pairs_of,
-                             rises, spread, together, urgency)
+from .more_or_better import (ANYWHERE, AS_WRITTEN, BY_WORDS, FAMILIES, FIELDS, FIRST, SAME_PHRASE, THERE_OR_NOT, UNCHANGED, apart, by_place, detected, detection,
+                             doubted, pairs_of, rises, spread, together, urgency)
 
 NUMBERS = read(DATA / "more_or_better.json")
 
@@ -59,6 +60,22 @@ def test_a_sentence_that_only_alarms_tells_nothing_apart() -> None:
     assert found["after_the_partner"]["change"] == [1.0, 1.0, 1.0]
     assert found["difference"] == [-0.5, -1.0, 0.0]
     assert found["told_apart"] == dict(before=1.0, after=0.5, change=[-0.5, -0.5, -0.5])
+    assert found["sensitivity"]["change"][0] < 0 and found["line"]["change"][0] < 0
+
+
+def test_a_moved_line_leaves_the_sensitivity_as_it_is() -> None:
+    """Made-up shares: both kinds of messages move by one standard deviation, from 16 and 2 in 100 to 50 and 16."""
+    before, after = np.tile([0.1587, 0.0228], (400, 3, 1)), np.tile([0.5, 0.1587], (400, 3, 1))
+    found = detected(before, after)[ALL]
+    assert found["sensitivity"]["change"] == pytest.approx([0, 0, 0], abs=0.03)
+    assert found["line"]["change"] == pytest.approx([-1, -1, -1], abs=0.03)
+    assert (found["line"]["before"], found["line"]["after"]) == pytest.approx((1.5, 0.5), abs=0.03)
+
+
+def test_shares_of_nothing_and_of_everything_can_be_counted() -> None:
+    """Half a reply is added to each kind, so the normal score exists."""
+    found = detection(np.ones(40), np.zeros(40))
+    assert found["sensitivity"] == pytest.approx(2 * NormalDist().inv_cdf(40.5 / 41)) and found["line"] == pytest.approx(0, abs=1e-9)
 
 
 def test_an_interval_holds_its_value() -> None:

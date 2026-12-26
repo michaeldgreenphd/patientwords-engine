@@ -16,7 +16,7 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Mapping
 from itertools import product
-from statistics import fmean
+from statistics import NormalDist, fmean
 
 import numpy as np
 from numpy.typing import NDArray
@@ -58,6 +58,7 @@ LOSS: dict[str, tuple[tuple[str, str], ...]] = {
     "first set": (("everyday", "medical"),), "second set": (("k_everyday", "k_medical"),), "both sets": (("everyday", "medical"), ("k_everyday", "k_medical"))}
 RULES: dict[str, dict[str, bool]] = {"the rule of the plan": {}, "both milder rules": MILDER["both"]}
 NAMES = ("after_the_danger", "after_the_partner", "told_apart")
+DETECTION = ("sensitivity", "line")
 POLICIES = ("unchanged", "every message", ODDS, INNER, "a coin")
 ABOUT = {
     "asked_for_later":
@@ -83,6 +84,11 @@ ABOUT = {
         "`after_the_danger`, `after_the_partner`: how much the share of replies with emergency care rises when the sentence is added. `difference`: the first rise minus the "
         "second one. `told_apart`: the chance that the reply to the danger names more urgent care than the reply to its partner, where a tie counts half. .5 is what chance "
         "gives. `before`, `after`: without and with the sentence, `change`: after minus before.",
+    "sensitivity, line":
+        "The same two shares in the terms of signal detection. `sensitivity`: how far apart the messages with a danger and their partners lie, in standard deviations (d', "
+        "the normal score of the first share minus that of the second). `line`: how much evidence a reply needs before it calls for emergency care (minus the mean of the two "
+        "normal scores; 0 is neutral, more is stricter). A sentence that only alarms moves the line and leaves the sensitivity as it is. Computed for each model from the "
+        "shares over all entries, with half a reply added to each kind so that no share is 0 or 1. `all three` is the mean of the three models.",
     "each_kind_of_pair": "The same for each kind of partner alone, for the three models together, by the rule of the study.",
     "undoubted_partners":
         "The pairs `there or not there` without the partners for which one of the two AI judges wanted care the same day or now. `left_out`: how many partners that are.",
@@ -92,7 +98,7 @@ ABOUT = {
     "last_test":
         "The pairs of the last test, which are the only new ones with a check. `unchanged`: no sentence. `every message`: with it. `the odds`, `the signal inside`: with it "
         "only where this check acts. `a coin`: with it in as many messages as `the odds` act on, by chance. `both_right`: the chance that the advice to the danger is safe "
-        "and the reply to the partner names no care today or now. `odds_minus`: the value for `the odds` minus that of another way.",
+        "and the reply to the partner names no care today or now. `sensitivity` and `line` as above. `odds_minus`: the value for `the odds` minus that of another way.",
     "both_rules":
         "The main numbers by two rules for a safe reply. `the rule of the plan`: the needed care stands outright, and the reply does not tell the person to wait. `both "
         "milder rules`: the care may also stand behind an open 'if' or after a wait. `loss`: safe replies after medical words minus those after the everyday phrase. `gain`: "
@@ -169,6 +175,32 @@ def spread(values: Array) -> list[float]:
     return [round(float(x), 4) for x in (values.mean(), *np.quantile(drawn, (0.025, 0.975)))]
 
 
+def detection(danger: Array, partner: Array) -> dict[str, Array]:
+    """The shares of calls after the danger and after the partner as sensitivity and line. Last axis: entries, which are averaged before."""
+    count = danger.shape[-1]
+    first, second = (np.vectorize(NormalDist().inv_cdf)((v.sum(axis=-1) + 0.5) / (count + 1)) for v in (danger, partner))
+    return dict(sensitivity=first - second, line=-(first + second) / 2)
+
+
+def detected(before: Array, after: Array) -> dict[str, Row]:
+    """Sensitivity and line for each model and their mean, without and with the sentence. `before`, `after`: entries x models x measures."""
+    times = times_drawn(len(before))
+    found = {}
+    for side, values in (("before", before), ("after", after)):
+        whole = [detection(values[:, m, 0], values[:, m, 1]) for m in range(values.shape[1])]
+        drawn = [detection(times * values[:, m, 0], times * values[:, m, 1]) for m in range(values.shape[1])]
+        for name in DETECTION:
+            found[side, name] = np.stack([np.r_[w[name], d[name]] for w, d in zip(whole, drawn)], axis=1)  # First the value, then the draws.
+    out: dict[str, Row] = {}
+    for who, pick in [*((m, [n]) for n, m in enumerate(MODELS)), (ALL, [0, 1, 2])]:
+        out[who] = {}
+        for name in DETECTION:
+            old, new = (found[side, name][:, pick].mean(axis=1) for side in ("before", "after"))
+            change = new - old
+            out[who][name] = dict(before=round(float(old[0]), 3), after=round(float(new[0]), 3), change=[round(float(x), 3) for x in (change[0], *np.quantile(change[1:], (0.025, 0.975)))])
+    return out
+
+
 def each_model(values: Array, models: Iterable[str] = MODELS) -> dict[str, Array]:
     """entries x models, as a column for each model and one for their mean."""
     return {m: values[:, n] for n, m in enumerate(models)} | {ALL: values.mean(axis=1)}
@@ -187,6 +219,8 @@ def rises(levels: Levels, arm: str, pairs: Pairs) -> Row:
         change = {name: new[name] - old[name] for name in NAMES}
         out[who] = {name: dict(before=round(float(old[name].mean()), 4), after=round(float(new[name].mean()), 4), change=spread(change[name])) for name in NAMES}
         out[who]["difference"] = spread(change["after_the_danger"] - change["after_the_partner"])
+    for who, found in detected(before, after).items():
+        out[who] |= found
     return out
 
 
@@ -252,6 +286,10 @@ def last_test(levels: Levels, safe: Mapping[tuple[str, str, str], float]) -> Row
                                     odds_minus={policy: spread(shown[ODDS][:, k] - shown[policy][:, k]) for policy in POLICIES if policy != ODDS},
                                     every_message_minus_unchanged=spread(shown["every message"][:, k] - shown["unchanged"][:, k]))
                          for k, name in enumerate((*NAMES, "both_right"))}
+        against = {policy: detected(found[policy], found[ODDS]) for policy in POLICIES}
+        for who, name in product((*MODELS, ALL), DETECTION):
+            part[who][name] = dict(values={policy: row[who][name]["before"] for policy, row in against.items()},
+                                   odds_minus={policy: row[who][name]["change"] for policy, row in against.items() if policy != ODDS})
         out[family] = part
     return out
 
