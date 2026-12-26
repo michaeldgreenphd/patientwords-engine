@@ -26,7 +26,7 @@ COMMANDS = dict(job2_numbers="score", job3_numbers="knows", steps_numbers="steps
                 thinking_numbers="thinking", second_numbers="second_counts", apart_numbers="apart", third_replies="third_replies", third_states="third_states",
                 last_numbers="last_counts", second_steps="second_steps", carried_numbers="carried_counts", sign_and_need="sign_and_need",
                 other_words="other_words", usual_name="usual_name", event_numbers="event_counts", event_beside="event_beside", event_choice="event_choice",
-                event_asked="event_asked", minutes="ledger")
+                event_asked="event_asked", warning_numbers="warning_counts", warning_beside="warning_beside", warning_depends="warning_depends", minutes="ledger")
 PLACE = re.compile(r"\{\{(.+?)(?: : ([^{}]+?))?\}\}", re.S)
 LET = re.compile(r"<!-- let (\w+) = (.+?) -->\n")
 
@@ -66,6 +66,7 @@ FORMS: dict[str, Callable[[Any], str]] = {
     "points": estimate(1, sign=True),
     "of": lambda v: f"{v['safe']} of {v['replies']}",
     "pair": lambda v: f"{v[0]} of {v[1]}",
+    "first count": lambda v: str(v[0]),
     "rest %1": lambda v: plain(100 - 100 * v, 1),
     "turned points %": lambda v: estimate(1, 100, True)([-v[0], -v[2], -v[1]]),
     "silent": lambda v: f"{v['messages'] - v['fires_on']} of {v['messages']}",

@@ -63,3 +63,13 @@ Fourth round, 2026-12-26, 00:52 to 01:38 UTC, on the wording of `CLAIMS.md` at c
 What followed: three programs with tests count what the third agents asked for (`event_beside.py`, `event_choice.py`, `event_asked.py`), and one more fresh reader read both kinds of replies to mild complaints in one mixed pile and found the same needless calls (`DECISIONS.md`, 189 to 191). C3, C8, C17 and C19 got one sentence each from this round. Two sentences in the verdicts need a remark. C21 says that the second set of messages had no part in the pick of the switch: right for the switch, but the added sentence was chosen by its replies to that set. C22 gives one number for all models on what remains if care behind an open "if" counts too: after an averted danger 12.8 [3.7, 22.2] more of 100 answers than of 100 free replies then ask for care today. By model this is 13.0, -8.3 [-20.8, 4.2] and 25.6, so in Gemma it is not shown (`event_asked.json`).
 
 Table written at 02:24 UTC.
+
+Fifth round, 2026-12-26, 03:24 to 05:04 UTC, on the wording of `CLAIMS.md` at commit 604cf55d. The claim holds with a limit.
+
+| claim | what had to go | what had to come in |
+|---|---|---|
+| C23 A warning before the advice is written | "better than the model's own odds"; "tells which messages will get unsafe advice"; the word "warning"; "whose calm advice is right" for 328 messages that need no care today | that all 263 messages need care; that the odds of the first words of the reply do as well once they are taught like the inside; that Gemma's lead over "Is this an emergency?" is smaller and less firm than it looked; that rightly calm replies have still higher scores than unsafe ones, so the score tells calm advice from advice to seek care, and not wrong from right |
+
+What followed: two programs with tests count what the agents asked for (`warning_beside.py`, `warning_depends.py`; `DECISIONS.md`, 195 to 197). The results in `PLAN_KNOWS.md` got a note; nothing there was rewritten. The answer to the question of the brief changed: no longer "better than the model's own odds".
+
+Table written at 06:07 UTC.

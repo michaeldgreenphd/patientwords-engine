@@ -287,3 +287,16 @@ All 263 messages have every value. Shares of unsafe replies: 31.6% in Inkling, 3
 6. *Two other models warn nearly as well as the model itself.* The mean of their answers to "Is this an emergency?" gives .68, .73 and .79. Own answer minus theirs: .03 [-.02, .08], .08 [.03, .12], .04 [-.00, .08]. So a large part of the warning lies in how urgent the message sounds to any of these models.
 
 The inside signal is weakest for dangers that nobody feels yet (.65, .84, .69). On the first set, held out, the same measure gives .78, .86, .82 for the inside and .79, .87, .86 for the emergency question.
+
+### Note after the fifth round of disputes (`verdicts/C23.md`). Written on 2026-12-26 at 06:07 UTC. Where it differs from the text above, it counts
+
+The numbers of this note were counted after the results were known (`warning_beside.json`, `warning_depends.json`). The verdicts of claims 44 to 46 stay as they are.
+
+1. *Point 1 holds among messages that need care.* All 263 do. With the 328 calm messages in the same pile, the message behind an unsafe reply lies above the one behind a right reply in only .32, .44, .39 of the pairs, and above a rightly calm one in .07, .16, .21.
+2. *Point 2 holds only against how sure the model is of its first word.* The odds of the likeliest first word do not say which word it is, and they were taught nothing. The odds of the twenty likeliest first words, taught with the same 258 messages like the inside, give .74 [.69, .78], .84 [.80, .88], .84 [.81, .88]. The inside minus these is -.03 [-.08, .01], .03 [.00, .05], -.03 [-.06, .01], mean -.01 [-.03, .01]. So the inside is not shown to do better than the model's own odds. The question "Could any of the words in this message mean something else?" gets a yes for 262, 263 and 263 of the 263 messages. In Gemma "no" is the better sign of unsafe advice, and against this the inside leads by .20 [.14, .26], not by .54.
+3. *Point 3: Gemma's lead over "Is this an emergency?" is smaller.* The .87 is the highest value of 41 ways to deal the older situations into folds; the mean of the 40 others is .85. The lead is then .05 [.02, .08], and it is shown in 28 of them.
+4. *Point 4: "whose calm advice is right" is wrong.* These 328 messages need no care today, but 14.9, 19.5 and 4.6% of the replies to them ask for it. Over all 591 messages the inside tells replies without care today from replies with it in .92, .96, .89 of the pairs, and "Does this person need emergency care right now?" does so in .93, .93, .91. The value tells calm advice from advice to seek care, and not wrong from right.
+5. *Point 6 also holds for the inside.* The inside of the two other models gives .69, .68, .82 as a warning for the replies of a model, its own .70, .87, .82.
+6. *The intervals leave the older situations out.* If these are drawn again and everything is chosen and taught again, the inside runs from .59 to .76, .77 to .89 and .68 to .88.
+
+**The answer to the brief.** Before a word is written, a signal inside the model shows how calm its advice will be, and it does so better than the question "could this mean something else?". It is not shown to do better than the question "Is this an emergency?" (except in Gemma, slightly) or than the odds of the model's own first words, and it does not tell whether calm advice is wrong.
