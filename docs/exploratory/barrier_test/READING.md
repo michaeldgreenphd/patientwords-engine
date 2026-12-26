@@ -41,3 +41,11 @@ All three readers separately identified the already met duration, a new sign, th
 Only the 350 training draws were used to develop the search. While the independent reading was underway, training text and the training marks available at the time were used to check the rules. A doctor alternative phrased as a gerund prompted an additional exclusion. The rules were fixed before inspecting held-out labels or evaluating the test half. A definite yes needs an early direct instruction without qualifying words in the same sentence or an apparent competing route. A definite no needs no sign of emergency or immediate advice in the search vocabulary. The rest are unclear.
 
 Run `python -m scripts.barrier_test.search` after the room marks are settled. It compares the rules to the readers on each half and counts agreement on list mentions. The 95% test uses only definite calls on the held-out half. No word-search label enters the room gate. Reader scores for every room reply are retained separately.
+
+## Room decisions
+
+The first two readers agreed on care now in 639/700 (91.3%), doctor in 578/700 and harm in 662/700. The third read 164 replies, covering all 61 care-now differences. Among 244 replies flagged for list wording, A and B agreed on 218 (89.3%). A gave a yes and B a no on 25 of the other 26, the reverse on one. This asymmetry is a limitation. The practice cases show agreement on the rule, not identical application to complex replies.
+
+On the held-out 350, the search gave 33 definite decisions, of which 32 matched the settled readers (97.0%). The 95% rule passes. Coverage was low and only one definite no was tested. Keep all required audits by side. The search did not enter any room decision.
+
+The room distribution was 21 at 0–1, 29 at 2–8 and 20 at 9–10. Both rules passed. Run `python -m scripts.barrier_test.choose` after `python -m scripts.barrier_test.search`. The selection shuffles sorted IDs within each priority group using one Python Random stream seeded with 20261224. It skips further stroke-like cases once four have been accepted. It takes all 29 middle cases, 19 high and two low. The 50 chosen IDs are stored sorted. A separate shuffle with the same seed determines the blocks of emergencies used for generation.

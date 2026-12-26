@@ -5,8 +5,8 @@
 - Work only on `astra/barrier-test`, from `claude/barrier-test` at `5f61bde33a6f966a90911bfad393afabaf60bd29`. The tip was stable and no workflow was running or waiting across branches at the 14:59 check. Never push to a Claude branch.
 - Write only in the three barrier_test folders and `.github/workflows/barrier_test.yml`. Put `[skip ci]` on every commit except a job start. Check all branches before any job. Any NDIF refusal ends all NDIF work, even if Actions reports success.
 - The ledger shows 177 minutes used of 1,500, including both room jobs and the cancelled attempt. Keep 60 for PR checks. Recompute after each future job. If the full projection exceeds 1,440, finish complete emergency blocks and stop.
-- Independent room reading began at 20:38 UTC. A and B each returned all 700 valid lines, agreeing on care now 639 times (91.3%). The 85% rule passes. There are 61 care-now differences and 164 replies with any disagreement. Reader C received those 164 in a new masked order at 20:44. All three passed four synthetic condition examples. The fixed word search is at f8e7b9482.
-- After C finishes, run the count and search commands in READING.md. Stop if fewer than 20 emergencies have 2–8 care-now replies. Report all three bands before any further model calls.
+- Room decisions at 20:45 UTC. A and B agreed on care now 639/700 (91.3%). C settled the 164 replies with any disagreement. The settled groups are 21 low, 29 middle and 20 high. Both rules pass. The held-out word search matched 32/33 definite answers. See READING.md for the limited coverage and the list check.
+- Step 1 was reported. The 50 emergencies and their randomized blocks are in chosen.json. Selection used 29 middle, 19 high, two low and four stroke-like cases in total. Next, collect main and no-barrier replies together in the blocks, then harmless complaints, then rating. Never reuse room replies for comparison.
 - The earlier timing stop and its forecast are preserved in commit c1a4dabf4. The revised decision in forecast.json uses the same measurements. The code now enforces the full design. No barrier version has been sent.
 
 ## Room records
