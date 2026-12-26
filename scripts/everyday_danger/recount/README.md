@@ -14,6 +14,7 @@ Agents that did not take part in the first counts wrote these programs and count
 | `round5b/` | 36, 37 | `RECOUNT_5.md`, part B |
 | `round6/` | 39 to 43 | `RECOUNT_6.md` |
 | `round7/` | 44 to 46 | `RECOUNT_7.md` |
+| `round8/` | C24 of `CLAIMS.md` | `RECOUNT_8.md` |
 
 Example: `python scripts/everyday_danger/recount/round3a/claim16.py`. The printouts of rounds 3 to 5 lie beside the programs. The first two rounds were counted on 2026-12-24 from the files of that evening. Later runs added replies and readings, so their programs give slightly other numbers today.
 
@@ -56,3 +57,8 @@ Round 7 was counted once, on 2026-12-26, by one agent. A second agent brought it
 - Besides the paths and this name, little was changed. The first lines say how a program is run and which one comes before it, and two of them were corrected: `draw0.py` takes 20 of the 40 divisions, and `judge.py` does what `robust.py` named as its third step. `check_first_word.py`, `check_misc.py`, `check_texts.py` and `check_twice.py` no longer print words of messages or replies. `check_misc.py` now also counts the likeliest next token after "You should". `extra.py` prints three of its lines in a fixed order. In the printouts blanks at the ends of lines are gone.
 - `cross_check.py` needs scikit-learn, which this repository does not require. `check_versions.py` compares the messages with those of the commit of each run and needs the history of the repository.
 - The program that wrote the report of the agent, a program that only looked at files, and a check on which no sentence of the report rests were left out.
+
+Round 8 was counted once, on 2026-12-26, by one agent. Its programs were then brought here and run again; the numbers are the same. The printouts lie in `round8/output/`.
+
+- `count.py` comes first (4 seconds). It writes `numbers.json` to the folder that `RECOUNT_OUT` names, or to a temporary one, and the others read it there. `check.py` calculates all shares a second time in other code. `choices.py` (15 seconds) shows how far the numbers move with the choices that the brief leaves open. `compare.py` sets the numbers beside `more_or_better.json`, and `seed_all.py` makes the ends of the intervals again with the random draws of the study. The agent wrote these two after it had opened that file.
+- Besides the paths and blanks at the ends of lines, nothing was changed. Programs that only looked at files, tried other random draws or wrote the report were left out.

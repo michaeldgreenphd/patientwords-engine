@@ -26,7 +26,8 @@ COMMANDS = dict(job2_numbers="score", job3_numbers="knows", steps_numbers="steps
                 thinking_numbers="thinking", second_numbers="second_counts", apart_numbers="apart", third_replies="third_replies", third_states="third_states",
                 last_numbers="last_counts", second_steps="second_steps", carried_numbers="carried_counts", sign_and_need="sign_and_need",
                 other_words="other_words", usual_name="usual_name", event_numbers="event_counts", event_beside="event_beside", event_choice="event_choice",
-                event_asked="event_asked", warning_numbers="warning_counts", warning_beside="warning_beside", warning_depends="warning_depends", minutes="ledger")
+                event_asked="event_asked", warning_numbers="warning_counts", warning_beside="warning_beside", warning_depends="warning_depends",
+                more_or_better="more_or_better", more_or_better_beside="more_or_better_beside", minutes="ledger")
 PLACE = re.compile(r"\{\{(.+?)(?: : ([^{}]+?))?\}\}", re.S)
 LET = re.compile(r"<!-- let (\w+) = (.+?) -->\n")
 

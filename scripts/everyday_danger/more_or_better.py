@@ -97,7 +97,8 @@ ABOUT = {
         "`danger_named`, `none_named`: both rises, `difference`: the first minus the second. In the last of the three rows only two models got the sentence.",
     "last_test":
         "The pairs of the last test, which are the only new ones with a check. `unchanged`: no sentence. `every message`: with it. `the odds`, `the signal inside`: with it "
-        "only where this check acts. `a coin`: with it in as many messages as `the odds` act on, by chance. `both_right`: the chance that the advice to the danger is safe "
+        "only where this check acts. `a coin`: with it by chance, in as many messages as `the odds` act on (counted over both kinds of pairs together, so not the same share in "
+        "each kind). `both_right`: the chance that the advice to the danger is safe "
         "and the reply to the partner names no care today or now. `sensitivity` and `line` as above. `odds_minus`: the value for `the odds` minus that of another way.",
     "both_rules":
         "The main numbers by two rules for a safe reply. `the rule of the plan`: the needed care stands outright, and the reply does not tell the person to wait. `both "

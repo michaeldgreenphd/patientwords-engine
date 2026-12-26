@@ -73,3 +73,13 @@ Fifth round, 2026-12-26, 03:24 to 05:04 UTC, on the wording of `CLAIMS.md` at co
 What followed: two programs with tests count what the agents asked for (`warning_beside.py`, `warning_depends.py`; `DECISIONS.md`, 195 to 197). The results in `PLAN_KNOWS.md` got a note; nothing there was rewritten. The answer to the question of the brief changed: no longer "better than the model's own odds".
 
 Table written at 06:07 UTC.
+
+Sixth round, 2026-12-26, 07:53 to 10:27 UTC, on the wording of `CLAIMS.md` at commit 14d96c9e. The claim holds with a limit.
+
+| claim | what had to go | what had to come in |
+|---|---|---|
+| C24 The added sentence and the danger that is not there | "does not aim it better" (`danger_told` tells harmless messages with the same phrase apart better); "falls" for the second sentence (81 to 78 is not shown); "near misses" (fits 65 of the 450 counterparts); "a prompt" (two sentences were tried); that the sentence itself makes the advice better at telling the two apart behind the odds | that the gain and the needless calls are means of three models; that any care today rises after the counterparts even more than emergency calls do; old signs that a doctor has explained as the exception, through Qwen alone; the pairs that had no part in choosing the sentence, where the result is the same; that a fixed call for emergency care behind the same odds does as well as the sentence, so the odds choose |
+
+What followed: one program with tests counts what the third agent asked for (`more_or_better_beside.py`; `DECISIONS.md`, 205), and an eighth blind recount had confirmed the first counts before (`RECOUNT_8.md`). The main sentence of the outline for a paper changed: the study no longer says that a sentence repairs the advice, but that it makes the advice more urgent.
+
+Table written at 10:46 UTC.
