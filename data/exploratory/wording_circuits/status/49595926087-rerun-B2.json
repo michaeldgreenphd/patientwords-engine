@@ -1,0 +1,60 @@
+{
+  "status": "exploratory",
+  "run": "49595926087",
+  "stage": "rerun",
+  "commit": "37aaa217dd3d93da9036142756ae39138f6c9396",
+  "item": {
+    "label": "rerun-B2",
+    "ids": [
+      "B2"
+    ],
+    "dtype": "bfloat16",
+    "skip": []
+  },
+  "rows": 372,
+  "model": "google/gemma-2-2b",
+  "pinned": "c5ebcd40d208330abc697524c919956e692655cf",
+  "dtype": "bfloat16",
+  "python": "3.11.18",
+  "versions": {
+    "torch": "2.13.0+cpu",
+    "transformers": "5.14.1",
+    "transformer-lens": "3.5.1",
+    "accelerate": "1.14.0"
+  },
+  "load_seconds": 148.42699294099998,
+  "peak_kib": 15548984,
+  "revision": "c5ebcd40d208330abc697524c919956e692655cf",
+  "layers": 26,
+  "heads": 8,
+  "resume": true,
+  "last_only": true,
+  "cross_frame_checks": {
+    "final": {
+      "enabled": false,
+      "checks": [
+        {
+          "layer": 0,
+          "donor": "same",
+          "probability_error": 0.011415891349315643,
+          "readout_error": 0.004019036889076233
+        },
+        {
+          "layer": 12,
+          "donor": "clean",
+          "probability_error": 0.003980755805969238,
+          "readout_error": 0.003982126712799072
+        },
+        {
+          "layer": 25,
+          "donor": "corrupt",
+          "probability_error": 0.0,
+          "readout_error": 0.0
+        }
+      ],
+      "batch_seconds": 6.374577850000037,
+      "individual_seconds": 7.544032483000024
+    }
+  },
+  "outcome": "success"
+}
