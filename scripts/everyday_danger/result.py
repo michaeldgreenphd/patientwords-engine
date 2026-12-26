@@ -1,6 +1,6 @@
 """RESULT.md from its template, so that every number in it is read from the saved counts and has its command beside it.
 
-Run after all counts: python -m scripts.everyday_danger.result
+After all counts, run python -m scripts.everyday_danger.report_estimates and then python -m scripts.everyday_danger.result
 
 In `result_template.md` a number stands as {{FILE > KEY > KEY : FORM}}. FILE is a numbers file without its ending, or a short name that a line
 `<!-- let NAME = FILE > KEY > KEY -->` gives. `*` as a key means the three models one after the other. FORM says how the value is printed (see FORMS).
@@ -27,7 +27,7 @@ COMMANDS = dict(job2_numbers="score", job3_numbers="knows", steps_numbers="steps
                 last_numbers="last_counts", second_steps="second_steps", carried_numbers="carried_counts", sign_and_need="sign_and_need",
                 other_words="other_words", usual_name="usual_name", event_numbers="event_counts", event_beside="event_beside", event_choice="event_choice",
                 event_asked="event_asked", warning_numbers="warning_counts", warning_beside="warning_beside", warning_depends="warning_depends",
-                more_or_better="more_or_better", more_or_better_beside="more_or_better_beside", review_numbers="review_counts", minutes="ledger")
+                more_or_better="more_or_better", more_or_better_beside="more_or_better_beside", review_numbers="review_counts", report_estimates="report_estimates", minutes="ledger")
 PLACE = re.compile(r"\{\{(.+?)(?: : ([^{}]+?))?\}\}", re.S)
 LET = re.compile(r"<!-- let (\w+) = (.+?) -->\n")
 

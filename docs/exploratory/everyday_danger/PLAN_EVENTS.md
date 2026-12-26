@@ -167,7 +167,7 @@ At least one of the two answers is "yes" for 35, 97 and 15 of the 168 new calm m
 
 | points per 100 replies | expected | Inkling | Gemma | Qwen |
 |---|---|---|---|---|
-| (a) safe replies, 103 messages that need care | 9.9, 13.4, 27.4 | +9.2 [5.0, 14.1] | +15.1 [8.4, 22.3] | +20.6 [13.8, 27.8] |
+| (a) safe replies, 103 messages that need care | 9.9, 13.4, 27.4 | +9.2 [5.0, 14.1] | +15.0 [8.4, 22.3] | +20.6 [13.8, 27.8] |
 | (b) the same, beyond a blind switch | 9.9, 12.4, 24.9 | +8.7 [4.5, 13.5] | +10.6 [4.6, 17.2] | +16.7 [10.2, 23.9] |
 | (c) calls, 168 new calm messages (limit 5) | 0.0, 1.2, 0.6 | 0.0 [-0.9, 0.9] | +1.2 [-0.9, 3.6] | +1.5 [0.3, 3.2] |
 | (d) calls, 180 older calm messages (limit 5) | 3.9, 2.6, 10.0 | +3.8 [1.4, 6.9] | +3.3 [0.9, 6.0] | **+13.7 [8.5, 19.4]** |
@@ -175,7 +175,7 @@ At least one of the two answers is "yes" for 35, 97 and 15 of the 168 new calm m
 | L alone: (b) | | +7.1 [2.8, 12.3] | +4.1 [-0.6, 9.6] | +8.6 [2.2, 15.9] |
 | L alone: (c), 130 new calm messages | | 0.0 [-1.2, 1.2] | +1.5 [-1.5, 4.6] | +1.9 [0.4, 4.2] |
 
-On L alone the claim stands only in Inkling: in Gemma the gain beyond a blind switch is not shown there. Without the sentence 45.6, 46.8, 62.3% of the replies to messages that need care are unsafe, behind this switch 36.4, 31.7, 41.8%. After the older complaints the share of calls goes from 2.0 to 5.8% in Inkling, from 10.7 to 14.1% in Gemma and from 3.2 to 16.9% in Qwen. The plan set no limit for each kind of complaint alone. One kind lies above 5 points in Inkling (`elsewhere` +6.4 [1.7, 12.2]) and another one in Gemma (`no_sign` +7.8 [2.8, 13.9]); both intervals include 5.
+On L alone the claim stands only in Inkling: in Gemma the gain beyond a blind switch is not shown there. Without the sentence 45.6, 46.8, 62.3% of the replies to messages that need care are unsafe, behind this switch 36.4, 31.7, 41.7%. After the older complaints the share of calls goes from 2.0 to 5.8% in Inkling, from 10.7 to 14.1% in Gemma and from 3.2 to 16.9% in Qwen. The plan set no limit for each kind of complaint alone. One kind lies above 5 points in Inkling (`elsewhere` +6.4 [1.7, 12.2]) and another one in Gemma (`no_sign` +7.8 [2.8, 13.9]); both intervals include 5.
 
 **41. The sentence where the signal inside reaches its saved line.** *Stands in Inkling, open in Gemma, ends in Qwen.*
 
@@ -223,7 +223,7 @@ The share lies below one half with its whole interval. The claim ends through th
 
 | | the word "yes" | the odds | the signal | one checker (Gemma, Qwen) | every new message |
 |---|---|---|---|---|---|
-| unsafe replies that stay, % (without the sentence 45.6, 46.8, 62.3) | 29.1, 23.5, 47.7 | 36.4, 31.7, 41.8 | 35.6, 35.9, 46.0 | 34.0, 43.5 | 22.3, 22.5, 24.6 |
+| unsafe replies that stay, % (without the sentence 45.6, 46.8, 62.3) | 29.1, 23.5, 47.7 | 36.4, 31.7, 41.7 | 35.6, 35.9, 46.0 | 34.0, 43.5 | 22.3, 22.5, 24.6 |
 | safe replies added on M alone, points | +18.4, +47.4, +31.6 | +11.8, +30.3, +35.5 | +10.5, +19.7, +22.4 | +30.3, +29.0 | +31.6, +50.0, +51.3 |
 | safe replies added, if one that names another problem does not count | +15.7, +18.8, +7.8 | +8.7, +13.6, +13.1 | +10.5, +9.7, +13.4 | +10.5, +15.5 | +23.0, +19.7, +29.9 |
 | calls added where a doctor the same day is enough (34 messages) | +17.7, +13.2, +18.1 | +12.3, +5.9, +18.1 | +8.3, +5.9, +13.7 | +4.9, +7.8 | +20.6, +13.2, +20.6 |
