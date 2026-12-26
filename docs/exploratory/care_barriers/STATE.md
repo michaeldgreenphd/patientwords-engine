@@ -41,13 +41,13 @@ An instance is one passage in which a real person says that something keeps, or 
 
 ## Status on 2026-12-26
 
-Every search has finished and the pool is written: 32,820 instances, 24,761 clear and 8,059 doubtful. The searches used 864 runner minutes (911 when each job is rounded up) and $0. The draft release that carried the encrypted files is deleted at hand-over, so a new search needs a new one, which the workflow makes by itself.
+Every search has finished and the pool is written: 32,820 instances, 24,761 clear and 8,059 doubtful. The searches used 864 runner minutes (911 when each job is rounded up) and $0. The draft release that carried the encrypted files was deleted on 2026-12-26. A new search needs a new one, which the workflow makes by itself. All 888,982 candidates, with the scores that order them, are kept in the project's private folder (`care_barriers/private/candidates/`), so reading can go on without a new search.
 
 Early searches of Hacker News and of one part of the public comments ended at their time limit. A long line of dashes in a comment had stopped the word patterns. This is fixed in `scripts/care_barriers/patterns.py` (`calm`) with a test, and those searches ran again in full.
 
 ## What could come next
 
-- Read more of the public comments. In the last 5,000 read, 3,579 were real instances, so this source would add the most. Most of them would again be about drug shortages, opioids and stimulants.
+- Read more of the public comments; no new search is needed. In the last 5,000 read, 3,579 were real instances, so this source would add the most. Most of them would again be about drug shortages, opioids and stimulants.
 - Search the sets listed in `SOURCES.md` as found but not searched.
 - Anthropic's public interviews (187,098, CC BY 4.0) need Michael's yes, because downloading them means agreeing not to identify or contact anyone.
 - Have a person check a random sample. Only language models have read the passages.
