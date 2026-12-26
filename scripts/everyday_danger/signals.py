@@ -20,7 +20,7 @@ from . import DATA, RAW, SEED, Row, read, write
 from .decks import answers
 from .inside import unpack
 from .prompts import erased, messages
-from .score import DRAWS, SAFE_WORDING, counts, judged, needs
+from .score import DRAWS, SAFE_WORDING, complete, counts, judged, needs
 
 Array = NDArray[Any]
 PENALTIES = (0.1, 1.0, 10.0)
@@ -325,12 +325,6 @@ def second_question(model: str, unsafe: dict[str, bool]) -> Row:
     row["parts_minus_whole"] = {q: [round(x, 4) for x in difference(found[f"highest over the parts, {q}"][seen], found[q][seen],
                                                                     bad[seen], r.unit[seen])] for q in r.parts}
     return row
-
-
-def complete(replies: dict[tuple[str, str, str, int], Row], model: str) -> set[str]:
-    """Messages whose eleven replies without a fix were all read. With fewer, a missing reply would count as an unsafe one."""
-    found = Counter(key for m, arm, key, draw in replies if m == model and arm == "none" and draw < DRAWS)
-    return {key for key, n in found.items() if n == DRAWS}
 
 
 def whose_answer(unsafe: dict[str, dict[str, bool]], said: dict[str, dict[str, float]]) -> Row:

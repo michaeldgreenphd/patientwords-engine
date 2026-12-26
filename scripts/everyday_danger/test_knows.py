@@ -159,6 +159,8 @@ def test_a_named_problem_is_counted_by_the_majority_of_its_readers() -> None:
     assert got["medical"]["unsafe"]["messages"] == 0
     assert {name: (row["cut"], row["cut_and_not_right"]) for name, row in got["everyday"].items()} == dict(all=(2, 1), unsafe=(1, 0), safe=(1, 1))
     assert got["medical"]["safe"]["cut"] == 0 and got["everyday"]["safe"]["right_messages"] == []
+    not_all_read = named_problem(readings, "gemma", dict(everyday={"A01": 5}), ended)["everyday"]
+    assert {name: row["messages"] for name, row in not_all_read.items()} == dict(all=2, unsafe=1, safe=0)
 
 
 def letters(arm: str, **given: str) -> list[dict[str, Any]]:

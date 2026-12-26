@@ -10,8 +10,9 @@ import pytest
 from . import signals
 from .inside import pack, unpack
 from .prompts import erased, messages
-from .signals import (AT_CHOICE, QUESTIONS, URGENT, auroc, complete, false_alarms, fires, first_question, held_out, highest, kernels_of, second_question,
-                      table_kernel, unsafe_advice, whose_answer)
+from .score import complete
+from .signals import (AT_CHOICE, QUESTIONS, URGENT, auroc, false_alarms, fires, first_question, held_out, highest, kernels_of, second_question, table_kernel,
+                      unsafe_advice, whose_answer)
 
 
 def test_auroc_against_another_library() -> None:

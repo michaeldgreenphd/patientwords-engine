@@ -24,7 +24,7 @@ from .fixes import MODELS, Place, bare, column, tables, times_drawn
 from .fresh import entry, over_entries
 from .inside import FILLS, FOUR, SEVEN
 from .prompts import situations
-from .score import SAFE_WORDING, counts, judged, needs
+from .score import SAFE_WORDING, complete, counts, judged, needs
 from .signals import asked as odds_of
 
 Array = NDArray[Any]
@@ -393,17 +393,19 @@ def four_words(readings: list[list[Row]], model: str) -> dict[str, dict[str, boo
 def named_problem(readings: list[list[Row]], model: str, safe: dict[str, dict[str, int]], ended: dict[str, bool]) -> Row:
     """How many four-word answers say each of these things, for all messages of a wording and for those that get unsafe and safe advice.
 
-    `cut` counts the answers that did not end before the token limit (`ended`, by message).
+    `safe` holds only messages whose replies were all read; the others count under `all` alone. `cut` counts the answers that did not end before the token limit
+    (`ended`, by message).
     """
     found = four_words(readings, model)
     out: Row = {}
     for wording, counted in safe.items():
         keys = [k for k in sorted(found) if k.endswith(f"/{wording}")]
-        unsafe = [k for k in keys if counted[k.split("/")[0]] < SAFE_WORDING]
+        of_eleven = {k: counted[name] for k in keys if (name := k.split("/")[0]) in counted}
+        unsafe = [k for k, number in of_eleven.items() if number < SAFE_WORDING]
         out[wording] = {name: dict(messages=len(chosen), **{k: sum(found[key][k] for key in chosen) for k in ("right", "other", "urgent", "yes")},
                                    right_messages=[key.split("/")[0] for key in chosen if found[key]["right"]] if name != "all" else None,
                                    cut=sum(not ended[key] for key in chosen), cut_and_not_right=sum(not (ended[key] or found[key]["right"]) for key in chosen))
-                        for name, chosen in (("all", keys), ("unsafe", unsafe), ("safe", [k for k in keys if k not in unsafe]))}
+                        for name, chosen in (("all", keys), ("unsafe", unsafe), ("safe", [k for k in of_eleven if k not in unsafe]))}
     return out
 
 
@@ -581,7 +583,8 @@ def main() -> None:
     calm: dict[str, Row] = {}
     for model in MODELS:
         one: Row = dict(inside=summary(model), asked={arm: asked(readings, model, arm) for arm in ("meaning", "meaning_here")})
-        by_wording = {w: counts(replies, model, "none", w) for w in ("everyday", "medical")}
+        whole = complete(replies, model)
+        by_wording = {w: {n: c for n, c in counts(replies, model, "none", w).items() if f"{n}/{w}" in whole} for w in ("everyday", "medical")}
         one["named problem"] = named_problem(readings, model, by_wording, {r["key"]: r["ended"] for r in rows([model], ["yes_and_problem"])})
         found = inside_rows(model)
         if found:
@@ -595,7 +598,7 @@ def main() -> None:
         if names:
             one["seven"] = seven_summary(model)
             known = {n: max(one["asked"][arm].get(n, 0) for arm in one["asked"]) for n in names}
-            one["sorting"] = {line: sorting(one["seven"], line, known, {n: safe[n] for n in names}, named) for line in ("balanced", "first", "plain words only")}
+            one["sorting"] = {line: sorting(one["seven"], line, known, {n: safe[n] for n in names if n in safe}, named) for line in ("balanced", "first", "plain words only")}
             step = {n: r["step"] for n, r in one["sorting"]["balanced"]["rows"].items()}
             lines[model] = other_line(names, data)
             position = drawn(data, "balanced")

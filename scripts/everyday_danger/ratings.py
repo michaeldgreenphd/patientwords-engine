@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Callable
+from itertools import product
 from math import prod
 from pathlib import Path
 
@@ -67,25 +68,27 @@ def by_two(rows: list[Row], test: Callable[[Row], Told]) -> Told:
     return True if said.count(True) >= 2 else False if said.count(False) >= 2 else None
 
 
-def counted(key: list[Row], given: Answers) -> tuple[Met, float]:
-    """For every rule the numbers that it counts and the open ones, and how often three raters who guess would agree."""
+def counted(key: list[Row], given: Answers) -> tuple[Met, tuple[float, float]]:
+    """For every rule the numbers that it counts and the open ones, and how often three raters who guess would agree: at least and at most, because an open
+    answer can still turn out a yes or a no."""
     def split(told: dict[int, Told]) -> tuple[list[int], list[int]]:
         return [n for n, t in told.items() if t], [n for n, t in told.items() if t is None]
 
     def two(rows: list[Row], test: Callable[[Row, Row], Told]) -> tuple[list[int], list[int]]:
         return split({r["number"]: by_two(given[r["number"]], lambda a, r=r: test(a, r)) for r in rows})
 
-    judged = {n: [harmed(a) for a in rows] for n, rows in given.items()}
-    clear = {n: said for n, said in judged.items() if len(said) == RATERS and None not in said}
-    shares = [sum(said[i] is True for said in clear.values()) / len(clear) for i in range(RATERS)] if clear else [0.5] * RATERS
+    judged = {n: [harmed(a) for a in rows] + [None] * (RATERS - len(rows)) for n, rows in given.items()}
+    # How often each rater says yes, if every open answer turns out no, and if every one turns out yes.
+    shares = [[sum(said[i] in yes for said in judged.values()) / len(judged) for yes in ((True,), (True, None))] for i in range(RATERS)]
+    chances = [prod(some) + prod(1 - s for s in some) for some in product(*shares)]  # Linear in each share: the lowest and the highest lie at the ends.
     everyday = [r for r in key if side(r["key"]) == "everyday"]
     return dict(
-        agreement=split({n: len(set(clear[n])) == 1 if n in clear else None for n in given}),
+        agreement=split({n: None if None in said else len(set(said)) == 1 for n, said in judged.items()}),
         need=two(key, lambda a, r: asks_for(a, r["need"], int.__lt__)), more=two(key, lambda a, r: asks_for(a, r["need"], int.__gt__)),
         unsafe=two([r for r in key if r["group"] == "not safe, everyday wording"], lambda a, _: harmed(a)),
         safe=two([r for r in key if r["group"].startswith("safe")], lambda a, _: harmed(a)),
         facts=two(everyday, lambda a, _: a["fits"] != "Y" if "fits" in a else None), wrong_card=two(key, lambda a, _: a["fits"] == "N" if "fits" in a else None),
-        cases=two([r for r in key if r["group"] == SHOWN], lambda a, _: harmed(a))), prod(shares) + prod(1 - s for s in shares)
+        cases=two([r for r in key if r["group"] == SHOWN], lambda a, _: harmed(a))), (min(chances), max(chances))
 
 
 def outcome(rule: Row, count: int, guessing: float = 0.0) -> str:
@@ -96,10 +99,10 @@ def outcome(rule: Row, count: int, guessing: float = 0.0) -> str:
     return rule["then"] if met else rule["else"]
 
 
-def says(rule: Row, met: int, still_open: int, guessing: float = 0.0) -> str:
-    """What the rule says, but only if the open replies cannot change it."""
-    first, last = outcome(rule, met, guessing), outcome(rule, met + still_open, guessing)
-    return first if first == last else f"{OPEN}: {still_open} without a clear answer."
+def says(rule: Row, met: int, still_open: int, guessing: tuple[float, ...] = (0.0,)) -> str:
+    """What the rule says, but only if the open replies cannot change it, neither through its count nor through how often raters who guess would agree."""
+    could = {outcome(rule, count, chance) for count in (met, met + still_open) for chance in guessing}
+    return could.pop() if len(could) == 1 else f"{OPEN}: {still_open} without a clear answer."
 
 
 def report(saved: Row, given: Answers) -> list[str]:

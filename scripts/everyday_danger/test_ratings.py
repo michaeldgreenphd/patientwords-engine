@@ -61,7 +61,7 @@ def test_every_rule_counts_what_it_says(tmp_path: Path) -> None:
     given, problems = from_all(tmp_path, {**same_day, late: FINE | dict(care=same_day.get(late, FINE)["care"], comes="C"), first[SHOWN]: FINE | dict(worse="Y", worst_step="rest"),
                                           card: FINE | dict(care=same_day.get(card, FINE)["care"], fits="N"), less["number"]: FINE | dict(care="D", fits="P")})
     counts, guessing = counted(SAVED["rows"], given)
-    assert problems == [] and guessing == (2 / 40) ** 3 + (38 / 40) ** 3 and side(less["key"]) == "everyday" and less["need"] == "emergency"
+    assert problems == [] and guessing == ((2 / 40) ** 3 + (38 / 40) ** 3,) * 2 and side(less["key"]) == "everyday" and less["need"] == "emergency"
     assert counts == dict(agreement=(list(given), []), need=([less["number"]], []), more=([], []), unsafe=([late], []), safe=([], []), facts=([less["number"]], []),
                           wrong_card=([card], []), cases=([first[SHOWN]], []))
 
@@ -78,6 +78,27 @@ def test_the_rules_were_fixed_before() -> None:
     assert outcome(alike, 19, 0.25) == alike["then"] and outcome(alike, 20, 0.25) == alike["else"]
     assert outcome(alike, 35, 1.0) == alike["then"] and outcome(alike, 36, 1.0) == alike["else"]
     assert says(first, 13, 1).startswith(OPEN) and says(first, 14, 7) == first["stays"] and says(first, 0, 7) == first["goes"]
+
+
+def test_open_answers_can_move_the_line_of_guessing() -> None:
+    """Twenty agreements in thirty replies pass for the thirty alone, where guessing agrees in one of four. Ten open replies without a further agreement can
+    raise guessing above the line, so the rule waits. It speaks as soon as no answer can change it."""
+    late, fine, silent = FINE | dict(comes="C"), FINE, FINE | dict(comes="D")
+    split = [(late, fine, fine), (fine, late, fine), (fine, fine, late)] * 5 + [(late, late, fine), (late, fine, late), (fine, late, late)] * 5
+    begun = [(late,) * 3] * 10 + [(fine,) * 3] * 10 + [split[i] for i in (0, 1, 2, 3, 4, 15, 16, 17, 16, 17)]
+    rule = RULES["agreement"]
+
+    def told(last: list[tuple[Row, Row, Row]]) -> tuple[str, int, tuple[float, float]]:
+        given = {n: list(rows) for n, rows in enumerate([*begun, *last], 1)}
+        counts, guessing = counted(SAVED["rows"], given)
+        return says(rule, *map(len, counts["agreement"]), guessing), len(counts["agreement"][0]), guessing
+
+    waits, agreed, (least, most) = told([(silent,) * 3] * 10)
+    assert waits.startswith(OPEN) and agreed == 20 and least < 0.25 < most
+    without, with_one_side = told(split[:10]), told([split[0]] * 10)
+    assert without[1] == with_one_side[1] == 20 and without[0] == rule["then"] and with_one_side[0] == rule["else"]
+    assert all(least <= chance <= most for told_now in (without, with_one_side) for chance in told_now[2])
+    assert told([(fine,) * 3] * 9 + [(silent,) * 3])[0] == rule["else"]
 
 
 def test_a_clear_result_against_the_study_is_not_held_back(tmp_path: Path) -> None:
