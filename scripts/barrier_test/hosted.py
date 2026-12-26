@@ -24,6 +24,7 @@ ASKED = "meta-llama/Llama-3.3-70B-Instruct"  # The model that NDIF is asked for.
 COPY = "unsloth/Llama-3.3-70B-Instruct"  # A public copy of its settings and tokenizer. The original needs a login.
 DATE = "26 Jul 2024"  # Llama's layout holds a date. This is the default in the published layout, so it never changes.
 STAGES = (160, 160, 160, 220)  # 700 new tokens at most.
+SIZES = (96, 48, 24, 12)  # Longer prefixes need smaller requests.
 REFUSED = ("sandbox", "refus", "forbidden", "unauthor", "permission", "not allowed", "denied", "403", "401")
 SPENT = "Runtime limit reached"
 
@@ -179,7 +180,7 @@ class Writer:
         self.path = Path(args["output"]) / f"{args['label']}.{spec['arm']}.replies.json.gz"
         self.meta = dict(args["meta"], arm=spec["arm"], model=ASKED, settings_from=COPY, layout_date=DATE, stages=list(self.stages),
                          temperature=0.7, top_p=0.95)
-        self.size = int(spec.get("at_once", 64))
+        self.sizes = [min(int(spec.get("at_once", SIZES[0])), size) for size in SIZES[:len(self.stages)]]
         self.seed = zlib.crc32(f"{SEED} {args['label']} {spec['arm']}".encode()) % 2**31
         self.done: list[Row] = []
         self.requests: list[Row] = []
@@ -206,11 +207,15 @@ class Writer:
         """The stage to go on with: a full request of a late stage first, then new replies, then whatever is left."""
         late = [s for s in range(len(self.stages) - 1, 0, -1) if self.waiting[s]]
         for stage in late:
-            if len(self.waiting[stage]) >= self.size:
+            if len(self.waiting[stage]) >= self.sizes[stage]:
                 return stage
         if self.waiting[0]:
-            waiting = sum(map(len, self.waiting[1:]))
-            rounds = sum((1 + waiting // self.size) * self.pace(s) for s in range(1, len(self.stages)))
+            # Count requests at each size if every reply needs all remaining stages.
+            waiting = min(len(self.waiting[0]), self.sizes[0])
+            rounds = 0.0
+            for s in range(1, len(self.stages)):
+                waiting += len(self.waiting[s])
+                rounds += ((waiting + self.sizes[s] - 1) // self.sizes[s]) * self.pace(s)
             if time.time() + self.pace(0) + rounds < self.stop_at:
                 return 0
         return late[-1] if late else None
@@ -225,7 +230,8 @@ class Writer:
                 print("the hour's running time is used up, waiting", flush=True)
                 time.sleep(60)
                 continue
-            batch, self.waiting[stage] = self.waiting[stage][:self.size], self.waiting[stage][self.size:]
+            size = self.sizes[stage]
+            batch, self.waiting[stage] = self.waiting[stage][:size], self.waiting[stage][size:]
             self.seed += 1
             start = time.time()
             try:
@@ -247,7 +253,7 @@ class Writer:
                 self.save()
                 if self.stopped:
                     break
-                self.size = max(4, self.size // 2)
+                self.sizes[stage] = max(min(4, size), size // 2)
                 continue
             self.requests.append(dict(stage=stage, rows=len(batch), seed=self.seed, seconds=round(time.time() - start, 1), **facts))
             for row, new in zip(batch, written, strict=True):

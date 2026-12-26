@@ -86,7 +86,26 @@ def test_a_refusal_ends_the_job_and_other_failures_shrink_the_request(tmp_path):
     w = hosted.Writer(Stand("sandbox_refusal: no", 2), dict(arm="x", rows=rows), args(tmp_path), hosted.Scrub(""), time.time() + 1e6)
     assert w.run() == "refused" and w.service.calls == 2
     w = hosted.Writer(Stand("out of memory", 1), dict(arm="y", rows=rows), args(tmp_path), hosted.Scrub(""), time.time() + 1e6)
-    assert w.run() == "failed four times" and w.size < 64
+    assert w.run() == "failed four times" and w.sizes == [12, 48, 24, 12]
+
+
+def test_stage_sizes_and_continuations(tmp_path, monkeypatch):
+    def long_reply(self, rows, limit, seed):
+        return [[2] * limit for _ in rows], dict(steps=limit)
+
+    monkeypatch.setattr(Stand, "write", long_reply)
+    rows = [dict(key=f"k{i}", draw=0, turns=[["user", "hello"]]) for i in range(97)]
+    w = hosted.Writer(Stand(), dict(arm="x", rows=rows), args(tmp_path), hosted.Scrub(KEY), time.time() + 1e6)
+    assert w.run() == "" and len(w.done) == 97
+    for stage, size in enumerate((96, 48, 24, 12)):
+        assert [r["rows"] for r in w.requests if r["stage"] == stage] == [size] * (96 // size) + [1]
+    assert all(r["tokens"] == 700 and not r["ended"] for r in w.done)
+    assert not hosted.read(w.path)["unfinished"]
+
+
+def test_room_needs_time_for_smaller_continuations(tmp_path):
+    w = hosted.Writer(Stand(), parts.plan(dict(part="room")), args(tmp_path), hosted.Scrub(KEY), time.time() + 1200)
+    assert w.run() == "time" and w.service.calls == 0
 
 
 def test_no_new_reply_begins_when_it_could_not_end(tmp_path):

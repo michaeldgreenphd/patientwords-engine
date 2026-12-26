@@ -1,10 +1,13 @@
 # State of the barrier test
 
-Read this first. **Codex carries on from here** (the owner's word of 2026-12-26). The Claude session that began has stopped. Nothing of it is running. Times are UTC.
+## Codex takeover on 2026-12-26, UTC
 
-- Branch `claude/barrier-test`, cut from `claude/everyday-danger-repair` at 01873d3b. Rules: PLAN.md, from the owner's message of 2026-12-24.
-- Write only in the three `barrier_test` folders and `.github/workflows/barrier_test.yml`. `[skip ci]` in every commit that does not start a run.
-- Runner minutes: 13 of 700 used (60 of the 700 are held for the pull request checks), in `data/exploratory/barrier_test/minutes.csv`.
+- Work only on `astra/barrier-test`, from `claude/barrier-test` at `5f61bde33a6f966a90911bfad393afabaf60bd29`. No new commit or waiting or running workflow across branches at the 14:59 recheck. The draft PR will target that Claude branch. Never push to it.
+- At 14:59 the owner-approved reader change was logged before scoring. Read PLAN.md, HOW_TO_READ.md and READING.md. No readings yet. No pushback test.
+- Limit changes to the three barrier_test folders and `.github/workflows/barrier_test.yml`. Every commit except a job start needs `[skip ci]`. Check all branches before any job. Stop all NDIF work on any refusal, even if Actions says success.
+- Runner minutes used so far are 13 of 700 in `data/exploratory/barrier_test/minutes.csv`. Reserve 60 for PR checks.
+- Stage limits now 96/48/24/12. The 20 offline study tests pass, including continuation and refusal checks. All 1,560 messages match the PLAN fingerprint. The repo's secret inventory test already failed on 5f61bde (two workflows use a secret absent from AGENTS.md). Leave AGENTS.md unchanged.
+- Next, start room-02 from zero on this branch, or check for its run before proceeding. Inspect the committed job files for refusal and completeness, record minutes, then estimate the budget from all 700 replies. Verify decks on synthetic replies before any reading. Apply the room stop rules before choosing emergencies or starting the comparison.
 
 ## Done
 
@@ -13,19 +16,6 @@ Read this first. **Codex carries on from here** (the owner's word of 2026-12-26)
 - 14:28, run 51961040377: Llama 3.3 70B answers. The exact layout is in `raw/look-timing-01.look.json`. Timing check: 48 replies of 100 tokens in 38 seconds.
 - 14:29 to 14:37, run 51961285496: room check, **cancelled on purpose**. 192 of 700 replies begun, 90 finished, 102 lost. The 90 are the short ones, so they lie in `raw/stopped/` and the code does not count them.
 - Rules for the readers (`HOW_TO_READ.md`) and the code that cuts decks (`decks.py`). **`decks.py` has never been run.**
-
-## Not done
-
-- The room check, every reading, the choice of 50, the main set, no barrier, harmless complaints, rating, result, the two checks of the result, 60 replies for clinicians, RESULT.md, pull request. The word search is not written.
-- The pushback test: nothing has begun. It starts after RESULT.md of this test.
-
-## Next
-
-1. In `hosted.py`, give each stage its own request size. The service ran out of memory at 96 replies in the second stage and at 48 in the third. It worked with 96 in the first, 48 in the second and 24 in the third. One size of 24 for all stages would be too slow for the budget.
-2. Room check again from zero under a new label, such as `room-02`: all 700 replies. Then work out the time again from its speed (PLAN.md, stop rules).
-3. Two readers for all 700, then go on as in PLAN.md.
-
-**To settle with the owner before the readings:** PLAN.md asks for fresh readers on two different Claude models. If Codex cannot start those, the owner has to say which readers to use.
 
 ## How a job starts
 

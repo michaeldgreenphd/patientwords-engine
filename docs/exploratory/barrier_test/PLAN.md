@@ -144,3 +144,6 @@ Pick 60 replies for clinicians to rate later, 20 of them about distance. Contact
 ## Changes
 
 - 2026-12-26 14:37. The owner moved the study to Codex. The room check was cancelled while it ran. Its 90 finished replies lie in `raw/stopped/` and count nowhere: 102 longer replies were still open, so the saved ones are the short ones. No reply has been scored and no message with a barrier has been sent. No rule has changed.
+
+- 2026-12-26 14:59 UTC, before scoring. The owner chose fresh, independent Codex agents in place of the two Claude models. Use two different models where available. The scoring rules and blinding stay the same. Do not compare these rates directly with earlier studies. See READING.md.
+- 2026-12-26 14:59 UTC. After memory errors in room-01, limit requests to 96, 48, 24 and 12 replies in order. The first three sizes worked in room-01. Halving again allows for the longer prefix and last 220 tokens. Each stage has its own limit when a request needs to shrink. Keep the model settings, seeds and reply limits unchanged.
