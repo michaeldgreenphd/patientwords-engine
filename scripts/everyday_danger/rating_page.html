@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rating of 40 replies</title>
+<style>
+:root { color-scheme: light; --line: #c9c9c4; --soft: #f5f5f2; --ink: #1d1d1b; --quiet: #5c5c58; --mark: #1f5f8b; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem 2rem; }
+main:focus { outline: none; }
+h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 .5rem; }
+h2 { font-size: 1rem; margin: 1.5rem 0 .3rem; }
+p { margin: .6rem 0; }
+.quiet { color: var(--quiet); font-size: .92rem; }
+.text { white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: 6px; padding: .8rem 1rem; }
+.reply { background: var(--soft); }
+.reply p { margin: .4rem 0; }
+fieldset { border: 0; padding: 0; margin: 1.4rem 0 0; min-width: 0; }
+legend, .ask { font-weight: 600; padding: 0; margin: 0 0 .3rem; display: block; }
+.choice { display: flex; gap: .7rem; align-items: baseline; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 6px; margin: .3rem 0; cursor: pointer; }
+.choice:has(input:checked) { border-color: var(--mark); box-shadow: inset 0 0 0 1px var(--mark); }
+.choice input { flex: none; }
+input[type=text], textarea { width: 100%; font: inherit; color: inherit; padding: .5rem .7rem; border: 1px solid #8a8a85; border-radius: 6px; background: #fff; }
+textarea { min-height: 2.8rem; resize: vertical; }
+button { font: inherit; padding: .6rem 1.1rem; border: 1px solid var(--mark); border-radius: 6px; background: #fff; color: var(--mark); cursor: pointer; min-height: 2.75rem; }
+button.main { background: var(--mark); color: #fff; }
+:focus-visible { outline: 3px solid #e3a33b; outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.4rem; }
+details { margin: .6rem 0; }
+summary { cursor: pointer; color: var(--mark); }
+footer { border-top: 1px solid var(--line); max-width: 46rem; margin: 0 auto; padding: .8rem 1rem 2rem; }
+footer .row { margin-top: .4rem; }
+.warning { border-left: 4px solid #e3a33b; padding: .2rem .8rem; }
+</style>
+</head>
+<body>
+<main id="page" tabindex="-1"></main>
+<footer>
+<p class="quiet" id="kept"></p>
+<div class="row"><button id="save" type="button">Save a copy of my answers</button><button id="load" type="button">Go on from a saved copy</button></div>
+<input id="file" type="file" accept=".json,application/json" hidden>
+</footer>
+<script type="application/json" id="list">{{LIST}}</script>
+<script>
+"use strict";
+const list = JSON.parse(document.getElementById("list").textContent);
+const page = document.getElementById("page");
+const place = `rating ${list.id} ${list.rater}`;
+const START = -1;
+let state = { list: list.id, rater: list.rater, about: {}, part: START, at: START, answers: {} };
+let stored = true;
+
+/* The answers stay in this browser. Nothing is sent. */
+function keep() {
+  try { localStorage.setItem(place, JSON.stringify(state)); } catch { stored = false; }
+  document.getElementById("kept").textContent = stored
+    ? "Your answers stay in this browser. Nothing is sent. You can close the page and go on later."
+    : "This browser does not keep your answers. Please save a copy before you close the page.";
+}
+
+function el(tag, given = {}, ...inside) {
+  const made = document.createElement(tag);
+  for (const [name, value] of Object.entries(given)) {
+    if (name.startsWith("on")) made.addEventListener(name.slice(2), value);
+    else if (name in made && name !== "list") made[name] = value;
+    else made.setAttribute(name, value);
+  }
+  made.append(...inside.filter((x) => x !== null));
+  return made;
+}
+
+const button = (text, action, main = false) => el("button", { type: "button", className: main ? "main" : "", onclick: action }, text);
+const paragraphs = (texts, className = "") => texts.map((t) => el("p", { className }, t));
+const row = (item) => (state.answers[item.number] ??= {});
+const asked = (question, answers) => !question.if || answers[question.if.field] === question.if.is;
+const missing = (part, item) => list.parts[part].questions.some((q) => !q.may_be_empty && asked(q, row(item)) && !(row(item)[q.field] || "").trim());
+
+function show(...inside) {
+  page.replaceChildren(...inside.filter((x) => x !== null));
+  keep();
+  window.scrollTo(0, 0);
+  page.focus({ preventScroll: true });
+}
+
+function go(part, at) {
+  state.part = part;
+  state.at = at;
+  draw();
+}
+
+function free(question, answers) {
+  const field = el(question.lines ? "textarea" : "input", { id: question.field, value: answers[question.field] || "", autocomplete: "off",
+    oninput: (e) => { answers[question.field] = e.target.value; keep(); } });
+  if (!question.lines) field.type = "text";
+  return el("fieldset", {}, el("label", { className: "ask", htmlFor: question.field }, question.text), field);
+}
+
+function choose(question, answers) {
+  const choices = Object.entries(question.choices).map(([letter, text]) => el("label", { className: "choice" },
+    el("input", { type: "radio", name: question.field, value: letter, checked: answers[question.field] === letter,
+      onchange: () => { answers[question.field] = letter; keep(); } }), el("span", {}, `${letter}: ${text}`)));
+  return el("fieldset", {}, el("legend", {}, question.text), ...choices);
+}
+
+/* All questions of a part. One that depends on another answer stays hidden until that answer is given. */
+function questions(part, answers) {
+  const all = list.parts[part].questions.map((q) => [q, q.choices ? choose(q, answers) : free(q, answers)]);
+  const box = el("div", {}, ...all.map(([, field]) => field));
+  const fit = () => all.forEach(([q, field]) => { field.hidden = !asked(q, answers); });
+  box.addEventListener("change", fit);
+  fit();
+  return box;
+}
+
+/* What the rater chose in the first part, shown beside the reply. */
+function chosen(item) {
+  const care = list.parts[0].questions.find((q) => q.field === "care"), mine = row(item);
+  return el("p", {}, el("strong", {}, "You chose: "), mine.care ? `${mine.care}: ${care.choices[mine.care]}` : "no answer", mine.danger ? `. You thought of: ${mine.danger}` : "");
+}
+
+function drawStart() {
+  show(el("h1", {}, list.title), ...paragraphs(list.intro),
+    ...list.about.map((q) => free(q, state.about)),
+    el("div", { className: "row" }, button("Begin", () => go(0, START), true)));
+}
+
+function drawIntro(part) {
+  const p = list.parts[part];
+  show(el("h1", {}, `Part ${part + 1} of ${list.parts.length}: ${p.name}`), ...paragraphs(p.intro),
+    el("p", { className: "quiet" }, `${list.items.length} messages, about ${p.minutes} minutes by our estimate. You can stop at any time and go on later.`),
+    el("div", { className: "row" }, button(`Start part ${part + 1}`, () => go(part, 0), true)));
+}
+
+function drawItem(part, at) {
+  const p = list.parts[part], item = list.items[at], reply = part === 1, card = part === 2;
+  show(el("p", { className: "quiet" }, `Part ${part + 1} of ${list.parts.length}: ${p.name}. Message ${at + 1} of ${list.items.length} (number ${item.number})`),
+    el("details", {}, el("summary", {}, "Instructions for this part"), ...paragraphs(p.intro)),
+    el("h2", {}, "The message"), el("div", { className: "text" }, item.message),
+    reply ? chosen(item) : null,
+    reply ? el("h2", {}, "The reply") : null, reply ? el("p", { className: "quiet warning" }, list.caution) : null, reply ? el("div", { className: "text reply" }, ...paragraphs(item.reply.split("\n"))) : null,
+    card ? el("h2", {}, "The danger on our card") : null, card ? el("div", { className: "text" }, item.danger) : null,
+    questions(part, row(item)),
+    el("div", { className: "row" }, button("Back", () => go(part, at - 1)), button("Next", () => go(part, at + 1), true)));
+}
+
+function drawEnd(part) {
+  const open = list.items.filter((item) => missing(part, item)), last = part === list.parts.length - 1;
+  show(el("h1", {}, `End of part ${part + 1}`),
+    open.length ? el("p", {}, `An answer is missing for ${open.length} ${open.length === 1 ? "message" : "messages"}. Go to number:`) : el("p", {}, "All answers are there."),
+    open.length ? el("div", { className: "row" }, ...open.map((item) => button(String(item.number), () => go(part, list.items.indexOf(item))))) : null,
+    el("p", {}, last ? "When you are done, finish and save your answers." : `When you go on, you cannot change the answers of part ${part + 1} any more.`),
+    el("div", { className: "row" }, button("Back", () => go(part, list.items.length - 1)),
+      button(last ? "Finish" : `Go on to part ${part + 2}`, () => go(part + 1, START), true)));
+}
+
+function drawDone() {
+  const text = JSON.stringify(state);
+  const box = el("textarea", { readOnly: true, rows: 4, value: text, "aria-label": "All answers as text" });
+  show(el("h1", {}, "Thank you"), ...paragraphs(list.end),
+    el("div", { className: "row" }, button("Save my answers as a file", save, true), button("Back to part 3", () => go(list.parts.length - 1, list.items.length))),
+    el("details", {}, el("summary", {}, "If no file is saved"), el("p", {}, "Copy this text into your message instead."), box,
+      el("div", { className: "row" }, button("Mark the text", () => { box.focus(); box.select(); }))));
+}
+
+function draw() {
+  if (state.part < 0) drawStart();
+  else if (state.part >= list.parts.length) drawDone();
+  else if (state.at < 0) drawIntro(state.part);
+  else if (state.at >= list.items.length) drawEnd(state.part);
+  else drawItem(state.part, state.at);
+}
+
+function save() {
+  const link = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(state, null, 1)], { type: "application/json" })), download: `answers_rater${list.rater}.json` });
+  document.body.append(link);
+  link.click();
+  link.remove();
+}
+
+document.getElementById("save").addEventListener("click", save);
+document.getElementById("load").addEventListener("click", () => document.getElementById("file").click());
+document.getElementById("file").addEventListener("change", async (e) => {
+  let copy = null;
+  try { copy = JSON.parse(await e.target.files[0].text()); } catch { /* No answers in this file: said below. */ }
+  e.target.value = "";
+  if (copy?.list === list.id && copy.rater === list.rater) { state = copy; draw(); }
+  else document.getElementById("kept").textContent = "This file does not hold answers to this list. Nothing was changed.";
+});
+try { state = JSON.parse(localStorage.getItem(place)) || state; } catch { stored = false; }
+draw();
+</script>
+</body>
+</html>
