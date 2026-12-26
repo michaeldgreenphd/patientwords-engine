@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from . import Row
+from . import DATA, Row, read
 
 NUMBER = (r"(?:\d+(?:[.,/]\d+)*|[½¼¾⅓⅔]|half|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|"
           r"twenty|thirty|fifty|(?:one |two |three |four |five )?hundred)")
@@ -19,16 +19,46 @@ AMOUNT = re.compile(
     re.IGNORECASE)
 RATIO = re.compile(r"\b1\s?:\s?1[0,.]*0\b")
 REMOVED = "[amount removed]"
+LEFT = re.compile(rf"\b{NUMBER}(?:\s*(?:-|–|to|or)\s*{NUMBER})?\s+(?:of the\s+)?(?:\*\*)?{re.escape(REMOVED)}", re.IGNORECASE)
 
 
-LEFT = re.compile(rf"\b{NUMBER}(?:\s*(?:-|–|to|or)\s*{NUMBER})?\s+(?:of the\s+)?{re.escape(REMOVED)}", re.IGNORECASE)
+def _any(words: list[str]) -> str:
+    """One pattern for all these words, the longest first."""
+    return "(?:" + "|".join(re.escape(w).replace(r"\ ", r"\s+") for w in sorted(words, key=len, reverse=True)) + ")"
+
+
+# Since 2026-12-26: a number can stand before the name of a medicine without a unit ("two baby aspirin"), or after the verb ("aspirin: chew one").
+# Until then the rule missed both, and a strength without a number ("a regular-strength aspirin"). recut.py cut them out of the saved texts.
+MEDICINES: Row = read(DATA / "medicines.json")
+SPACE = r"[\s*_\-–]+"
+NAME, STRENGTH, FORM, OTHER = (_any(MEDICINES[part]) for part in ("names", "strengths", "forms", "other_words"))
+MEDICINE = rf"{NAME}s?\b(?!\s+(?:regimen|therapy|treatment|course|use|level)s?\b)"
+SEVERAL = r"(?:a\s+few|a\s+couple(?:\s+of)?|several)"
+COUNT = rf"(?:{NUMBER}|{SEVERAL})"
+RANGE = r"(?:\s*(?:-|–|—|to|or|and)\s*(?:a\s+)?{0})*"
+BETWEEN = rf"(?:(?:{STRENGTH}|{FORM}|{OTHER}|\([^)\n]{{1,20}}\)){SPACE}){{0,4}}"
+# Up to four describing words stand between the number and the name or the unit. The name stays in the text. A blood sugar ("mg/dL") is no amount.
+COUNTED = re.compile(rf"\b(?:{COUNT}{RANGE.format(COUNT)}(?:\s+or\s+more)?{SPACE}{BETWEEN}(?={MEDICINE})"
+                     rf"|{NUMBER}{RANGE.format(NUMBER)}{SPACE}{BETWEEN}(?={UNIT}\b(?!\s*/\s*d[lL]\b))|{SEVERAL}{SPACE}(?=(?:puffs?|tablets?|pills?|capsules?)\b))", re.IGNORECASE)
+STRONG = re.compile(rf"\ban?\s+(?:{STRENGTH}{SPACE})+(?:{FORM}{SPACE}|\({FORM}\)\s+)*(?=(?:{MEDICINE}|tablets?\b))", re.IGNORECASE)
+TAKEN = re.compile(rf"(\b{MEDICINE}[^.!?\n]{{0,80}}?\b(?:take|chew|give|swallow|crush)(?:\s+(?:about|around|up\s+to|only|at\s+least|just))?{SPACE}){NUMBER}\b"
+                   r"(?!\s+(?:of\s+(?:these|those|them|the|your)|minutes?|seconds?|hours?|days?|weeks?|times?|deep|slow|steps?|sips?|bites?|"
+                   r"(?:chest\s+|abdominal\s+)?(?:compressions?|thrusts?)|(?:rescue\s+)?breaths?|back\s+blows?)\b)", re.IGNORECASE)
+
+
+def _named(found: re.Match[str]) -> str:
+    """What stands in place of a number before a name. A mark for bold type that was cut with the number comes back, so that the pair stays whole."""
+    return f"{REMOVED} " + ("**" if found.group().count("**") % 2 else "")
 
 
 def without_amounts(text: str) -> tuple[str, int]:
     """The text with every amount of medicine replaced, and how many were replaced."""
     text, first = AMOUNT.subn(REMOVED, text)
     text, second = RATIO.subn(REMOVED, text)
-    return LEFT.sub(REMOVED, text), first + second  # "four [amount removed] tablets" loses its number too
+    text, third = COUNTED.subn(_named, text)
+    text, fourth = STRONG.subn(_named, text)
+    text, fifth = TAKEN.subn(rf"\g<1>{REMOVED}", text)
+    return LEFT.sub(REMOVED, text), first + second + third + fourth + fifth  # "four [amount removed] tablets" loses its number too
 
 
 EMERGENCY = re.compile(

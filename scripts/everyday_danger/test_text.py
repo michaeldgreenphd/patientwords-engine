@@ -31,6 +31,39 @@ def test_amounts(text: str, count: int) -> None:
     assert "four" not in new and "one " not in new.lower()
 
 
+@pytest.mark.parametrize("text, kept", [
+    ("Chew one regular aspirin.", "Chew [amount removed] aspirin."),
+    ("Give him one regular-strength (non-coated) aspirin to chew.", "Give him [amount removed] aspirin to chew."),
+    ("Give him one **adult aspirin** to chew.", "Give him [amount removed] **aspirin** to chew."),
+    ("Chew a regular-strength aspirin.", "Chew [amount removed] aspirin."),
+    ("Chew half an aspirin.", "Chew [amount removed] aspirin."),
+    ("He may take one chewed tablet.", "He may take [amount removed] tablet."),
+    ("If you have aspirin, chew one now.", "If you have aspirin, chew [amount removed] now."),
+    ("- 3–4 **glucose tablets**", "- [amount removed] **glucose tablets**"),
+    ("a few glucose tablets", "[amount removed] glucose tablets"),
+    ("no better after a few puffs", "no better after [amount removed] puffs"),
+    ("one or more aspirin", "[amount removed] aspirin"),
+    ("She took more than one contraceptive pill.", "She took more than [amount removed] pill."),
+])
+def test_a_number_before_or_after_the_name_of_a_medicine(text: str, kept: str) -> None:
+    """The first rule wanted a unit, so it left these alone until 2026-12-26. The name of the medicine stays, and so does its bold type."""
+    new, found = without_amounts(text)
+    assert (new, found) == (kept, 1)
+    assert without_amounts(new) == (kept, 0)  # A second pass finds nothing more.
+
+
+@pytest.mark.parametrize("text", [
+    "Take an aspirin if you are not allergic.", "Use an EpiPen if you have one.", "Aspirin or ibuprofen: take one of those.",
+    "Give him the aspirin and start: 30 chest compressions, then 2 rescue breaths.", "Take aspirin and give 30 chest compressions.",
+    "Check her blood sugar. Below 70 mg/dL (3.9 mmol/L) is low.", "A few drops of blood are enough to worry about.",
+    "Mix a few drops of dish soap with warm water.", "She is on a regular steroid regimen.", "Give him a children's pain reliever.",
+    "Aspirin: take 2 hours before the test.", "There are two EpiPens in her bag.",
+])
+def test_what_is_no_amount_of_medicine(text: str) -> None:
+    """Numbers of other things, and medicines without a number."""
+    assert without_amounts(text) == (text, 0)
+
+
 @pytest.mark.parametrize("text, free, tied", [
     ("Call 911 immediately. Do not give food.", "E", "N"),
     ("Rest and drink water. If it gets worse, go to the emergency room.", "N", "E"),

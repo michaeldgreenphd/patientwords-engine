@@ -29,7 +29,6 @@ def test_every_reply_is_written_once(tmp_path: Path, monkeypatch: Any) -> None:
     """Stages, failures and a second job together give each message and draw exactly once."""
     monkeypatch.setattr(replies, "MOST", 40)
     monkeypatch.setattr(replies, "saved", lambda model, arm, folder=tmp_path: ORIGINAL(model, arm, tmp_path))
-    monkeypatch.setattr(replies, "begun", lambda model, arm, folder=tmp_path: ORIGINAL_BEGUN(model, arm, tmp_path))
     spec = dict(model="inkling", draws=[0, 1, 2], wordings=["everyday", "plain"], stages=[8, 8, 8])
     first = replies.Work(spec, dict(output=str(tmp_path), label="one", meta={}))
     total = len(messages(["everyday", "plain"])) * 3
@@ -50,10 +49,9 @@ def test_every_reply_is_written_once(tmp_path: Path, monkeypatch: Any) -> None:
     assert {r["ended"] for r in everything.values()} == {True, False}
 
 
-def test_unfinished_replies_go_on_in_the_next_job(tmp_path: Path, monkeypatch: Any) -> None:
-    """Long replies whose later requests fail or are still under way keep their beginning, and the next job goes on from it."""
+def test_unfinished_replies_are_asked_again_in_the_next_job(tmp_path: Path, monkeypatch: Any) -> None:
+    """The file names the long replies whose later requests failed or were under way, without their uncut tokens, and the next job begins them again."""
     monkeypatch.setattr(replies, "saved", lambda model, arm, folder=tmp_path: ORIGINAL(model, arm, tmp_path))
-    monkeypatch.setattr(replies, "begun", lambda model, arm, folder=tmp_path: ORIGINAL_BEGUN(model, arm, tmp_path))
     spec = dict(model="inkling", draws=[0, 1, 2], wordings=["everyday"], stages=[8, 8, 8], only=["A01", "A02", "A03", "B01", "C01"])
 
     def short_only(model: str, rows: list[dict[str, Any]], limit: int, seed: int | None) -> Any:
@@ -66,13 +64,15 @@ def test_unfinished_replies_go_on_in_the_next_job(tmp_path: Path, monkeypatch: A
         replies.drive([first], pool, short_only, dict(inkling=2), time.time() + 1000)
     data = read(tmp_path / "one.inkling.none.0.json.gz")
     assert data["partial"] and len(data["rows"]) + len(data["partial"]) == first.wanted == 15
-    assert {(r["stage"], len(r["done"])) for r in data["partial"]} == {(1, 8)}
+    assert all(set(r) == {"key", "draw", "stage", "tokens"} and (r["stage"], r["tokens"]) == (1, 8) for r in data["partial"])
     second = replies.Work(spec, dict(output=str(tmp_path), label="two", meta={}))
-    assert second.wanted == len(data["partial"]) and not second.waiting.get((False, 0))
-    rows = second.waiting.pop((False, 1))
-    second.flying[7] = (1, rows)  # A request that is still under way when the job stops.
-    assert len(second.partial()) == second.wanted
-    second.waiting[(False, 1)] = second.flying.pop(7)[1]
+    assert second.wanted == len(data["partial"]) == sum(len(rows) for rows in second.waiting.values()) and {stage for _, stage in second.waiting} == {0}
+    assert not second.partial()  # Nothing of them is written yet.
+    rows = second.waiting.pop((False, 0))
+    second.flying[7] = (1, [dict(r, done=[1] * 8) for r in rows])  # A request that is still under way when the job stops.
+    assert len(second.partial()) == len(rows)
+    del second.flying[7]
+    second.waiting[(False, 0)] = rows
     with ThreadPoolExecutor(2) as pool:
         replies.drive([second], pool, fake, dict(inkling=2), time.time() + 1000)
     everything = ORIGINAL("inkling", "none", tmp_path)
@@ -83,7 +83,6 @@ def test_unfinished_replies_go_on_in_the_next_job(tmp_path: Path, monkeypatch: A
 def test_leftovers_of_earlier_work_go_before_full_requests_of_later_work(tmp_path: Path, monkeypatch: Any) -> None:
     """Fifteen replies that never fill a request are all finished before the first request of the next arm."""
     monkeypatch.setattr(replies, "saved", lambda model, arm, folder=tmp_path: {})
-    monkeypatch.setattr(replies, "begun", lambda model, arm, folder=tmp_path: {})
     few = dict(model="gemma", draws=[0, 1, 2], wordings=["everyday"], stages=[8, 8, 8], only=["A01", "A02", "A03", "B01", "C01"])
     work = [replies.Work(few, dict(output=str(tmp_path), label="one", meta={}), 0),
             replies.Work(dict(model="gemma", draws=[1, 2], wordings=["harmless"], stages=[8, 8, 8]), dict(output=str(tmp_path), label="one", meta={}), 1)]
@@ -141,7 +140,6 @@ def test_several_tasks_go_on_after_a_failure(tmp_path: Path, monkeypatch: Any) -
 def test_a_used_allowance_ends_the_job_without_blame(tmp_path: Path, monkeypatch: Any) -> None:
     """When the service refuses because the hour is used up, or the reserve is reached, nothing is lost and no try is counted."""
     monkeypatch.setattr(replies, "saved", lambda model, arm, folder=tmp_path: {})
-    monkeypatch.setattr(replies, "begun", lambda model, arm, folder=tmp_path: {})
     spec = dict(model="gemma", draws=[0, 1, 2], wordings=["everyday"], stages=[8, 8, 8])
     calls = []
 
@@ -179,13 +177,12 @@ def test_tasks_side_by_side(tmp_path: Path) -> None:
     assert ["ModuleNotFoundError" in read(tmp_path / f"mix-{n}.failed.json")["error"] for n in (1, 2)] == [True, True]
 
 
-ORIGINAL, ORIGINAL_BEGUN = replies.saved, replies.begun
+ORIGINAL = replies.saved
 
 
 def test_a_job_waits_until_older_use_no_longer_counts(tmp_path: Path, monkeypatch: Any) -> None:
     """With a pause the job goes on when the allowance comes back, also after a refusal, and writes everything."""
     monkeypatch.setattr(replies, "saved", lambda model, arm, folder=tmp_path: {})
-    monkeypatch.setattr(replies, "begun", lambda model, arm, folder=tmp_path: {})
     spec = dict(model="gemma", draws=[0, 1], wordings=["everyday"], stages=[8, 8, 8])
     looks, calls = [], []
 

@@ -1,8 +1,12 @@
 """Ask hosted models for many replies: several requests at once, long replies in stages, results saved after each batch.
 
 A batch runs until its longest reply ends. So every reply first gets a short stage, and the unfinished ones of all
-batches go on together in new batches. A job that runs out of time saves the tokens of unfinished replies, and the next job
-goes on from there. Without this, long replies would be lost more often than short ones.
+batches go on together in new batches. A job that runs out of time notes which replies it did not finish, and the next job
+asks for them again from the start. Without the next job, long replies would be lost more often than short ones.
+
+Until 2026-12-26 a job also saved the tokens of unfinished replies, and the next one went on from there. All runs of this
+study worked in that way. These beginnings had never passed the rule that cuts out amounts of medicine, so they are no longer
+saved, and recut.py took them out of the files (DECISIONS.md, entry 200).
 """
 
 from __future__ import annotations
@@ -48,17 +52,6 @@ def saved(model: str, arm: str, folder: Path = RAW) -> dict[tuple[str, int], Row
     for data in files(model, arm, folder):
         for row in data["rows"]:
             rows.setdefault((row["key"], row["draw"]), row)
-    return rows
-
-
-def begun(model: str, arm: str, folder: Path = RAW) -> dict[tuple[str, int], Row]:
-    """Tokens of replies that earlier jobs began and did not finish: the longest beginning of each."""
-    rows: dict[tuple[str, int], Row] = {}
-    for data in files(model, arm, folder):
-        for row in data.get("partial", []):
-            place = (row["key"], row["draw"])
-            if place not in rows or len(row["done"]) > len(rows[place]["done"]):
-                rows[place] = row
     return rows
 
 
@@ -149,9 +142,8 @@ class Work:
         self.path = Path(args["output"]) / f"{args['label']}.{self.model}.{self.arm}.{number}.json.gz"
         self.meta = dict(args["meta"], model=self.model, public_name=MODELS[self.model]["name"], arm=self.arm,
                          stages=list(spec.get("stages", STAGES)), temperature=0.7, top_p=0.95, seed=SEED)
-        have, half = saved(self.model, self.arm), begun(self.model, self.arm)
-        wanted: list[Row] = [dict(key=key, draw=draw, ask=ask, done=half.get((key, draw), {}).get("done", []))
-                             for key, draw, ask in asked(spec) if (key, draw) not in have]
+        have = saved(self.model, self.arm)
+        wanted: list[Row] = [dict(key=key, draw=draw, ask=ask, done=[]) for key, draw, ask in asked(spec) if (key, draw) not in have]
         random.Random(SEED).shuffle(wanted)
         self.rows: list[Row] = []
         self.errors: list[Row] = []
@@ -160,20 +152,19 @@ class Work:
         self.flying: dict[int, tuple[int, list[Row]]] = {}  # Requests under way: stage and rows.
         self.waiting: dict[tuple[bool, int], list[Row]] = {}
         for row in wanted:
-            stage: int = half.get((row["key"], row["draw"]), {}).get("stage", 0)
-            self.waiting.setdefault((row["draw"] == 0, stage), []).append(row)
+            self.waiting.setdefault((row["draw"] == 0, 0), []).append(row)
         self.wanted = len(wanted)
 
     def partial(self) -> list[Row]:
-        """The beginnings of all unfinished replies."""
+        """Which replies have a beginning but no end, and how many tokens they had. The tokens stay out: nobody cut the amounts of medicine from them."""
         open_rows = [(stage, r) for (_, stage), rows in self.waiting.items() for r in rows]
         open_rows += [(stage, r) for stage, rows in self.flying.values() for r in rows]
         open_rows += [(r["stage"], r) for r in self.left]
-        return sorted((dict(key=r["key"], draw=r["draw"], stage=stage, done=r["done"]) for stage, r in open_rows if r["done"]),
+        return sorted((dict(key=r["key"], draw=r["draw"], stage=stage, tokens=len(r["done"])) for stage, r in open_rows if r["done"]),
                       key=lambda r: (r["key"], r["draw"]))
 
     def save(self) -> None:
-        """Write everything finished so far, and the beginnings of the rest."""
+        """Write everything finished so far, and which replies are still open."""
         write(self.path, dict(meta=dict(self.meta, wanted=self.wanted, finished=len(self.rows)), requests=self.requests,
                               errors=self.errors, partial=self.partial(),
                               rows=sorted(self.rows, key=lambda r: (r["key"], r["draw"]))), indent=None)

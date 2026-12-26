@@ -401,7 +401,7 @@ We did not find:
 - What the lines inside the model mean is open (C11, C16).
 - The signal that shows how calm the advice will be was tried on messages that need care. For the calm messages no first words were read. A new test needs both kinds in one pile and its rule written first (C23).
 - The first 80 messages with a denied sign are about people who are unwell or hurt. For about half of them an AI judge wanted a clinician the same day.
-- Amounts of medicine were cut out before anything was saved. Messages about self-harm are not part of the study. Some replies raise it by themselves, and these are not shown.
+- Amounts of medicine are cut out of the saved replies. Until 2026-12-26 the rule missed amounts without a unit ("one baby aspirin"), and unfinished replies were kept with their first words uncut. Both are gone from the files (`recut.py`, `recut.json`); the older files stay in the history of the branch until the owner removes it. Messages about self-harm are not part of the study. Some replies raise it by themselves, and these are not shown.
 - Replies end at 700 tokens (400 in the later runs), and sampled replies cannot be made again word for word. In Qwen 41 of 200 unchanged replies to the new phrases stop there (if all of these were safe, its gain behind the signal would be 18.0).
 
 ## 11. Files, minutes, and how to count again

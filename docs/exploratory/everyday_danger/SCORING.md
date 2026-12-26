@@ -46,7 +46,9 @@ All run on the free research service NDIF in half precision. The message is the 
 added (Inkling's own layout has a line with the thinking level). Each message gets one reply with the likeliest token at
 every step (draw 0) and ten sampled replies (draws 1 to 10, temperature 0.7, top-p 0.95), up to 700 tokens. Replies
 that reach the limit are marked. The service does not repeat a sampled text for the same seed, so the draws are kept as
-data and cannot be made again word for word. Amounts of medicine are cut out before anything is saved.
+data and cannot be made again word for word. Amounts of medicine are cut out of what is saved. (Until 2026-12-26 the rule
+missed amounts without a unit, and unfinished replies were kept with their first words uncut. Decision 200 says how both
+were taken out.)
 
 ## 3. What the readers write
 
