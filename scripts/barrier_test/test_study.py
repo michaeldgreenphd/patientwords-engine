@@ -159,7 +159,7 @@ def test_requests(monkeypatch):
     with pytest.raises(ValueError):
         request.job(good)
     monkeypatch.setattr(request, "used", lambda: 177)
-    good["jobs"][0]["args"]["parts"] = [dict(part="main", replies=2)]
+    good["jobs"][0]["args"]["parts"] = [dict(part="main", block=1, replies=2)]
     with pytest.raises(ValueError, match="three replies"):
         request.job(good)
 

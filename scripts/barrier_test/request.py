@@ -41,8 +41,13 @@ def job(config: Row) -> Row:
     if set(args) - {"parts", "look"} or not (args.get("look") or args.get("parts")):
         raise ValueError("Unknown or missing arguments")
     for part in args.get("parts", []):
-        if set(part) - {"part", "replies", "at_once"} or part["part"] not in PARTS or not 1 <= part.get("at_once", 64) <= 160:
+        if set(part) - {"part", "replies", "at_once", "block"} or part["part"] not in PARTS or not 1 <= part.get("at_once", 64) <= 160:
             raise ValueError("Unknown part or size")
+        if part["part"] == "main":
+            if type(part.get("block")) is not int or not 1 <= part["block"] <= len(read(DATA / "chosen.json")["blocks"]):
+                raise ValueError("Choose a committed block")
+        elif "block" in part:
+            raise ValueError("Only main has blocks")
         if type(part.get("replies", 3)) is not int or part.get("replies", 3) != 3:
             raise ValueError("The full design requires three replies per sentence")
     reserved = used() + OVERHEAD + item["minutes"]

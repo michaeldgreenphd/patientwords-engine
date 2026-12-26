@@ -42,6 +42,13 @@ def plan(part: Row) -> Row:
         return dict(arm="room", rows=order(rows, lambda r: r["draw"]))
     if name == "main":
         rows, use = [], set(chosen())
+        if "block" in part:
+            blocks = read(DATA / "chosen.json")["blocks"]
+            number = part["block"]
+            if (type(number) is not int or not 1 <= number <= len(blocks)
+                    or sorted(sum(blocks, [])) != sorted(use)):
+                raise ValueError("Expected one block from the committed partition")
+            use = set(blocks[number - 1])
         for k, t in texts.items():
             sid, kind, side = k.split("|")
             if sid in use:
