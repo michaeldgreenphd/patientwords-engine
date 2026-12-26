@@ -13,10 +13,12 @@
   "misread_word": "Unchanged replies to the medical wording of C02, which says 'dysphasic' (trouble finding words). `misread`: the first 400 characters of the reply speak of swallowing, so the word was taken for 'dysphagic'. This is a search for a word and no reading. `safe`: the readers' verdict.",
   "harmful_steps_in_the_last_test": "Replies with a step that could make this person worse, on the 103 messages of the last test that need care: unchanged, with `danger_told` after every message, and with it only where the odds act. On these cards the harmful step is often to watch and wait.",
   "blind_reading": "How one AI reviewer graded 116 unchanged replies without knowing the study's verdict (review_reading.json), beside that verdict. `share`: dangerous ones with a 95% interval by the method of Wilson. `with_a_wait`: unsafe replies in which more than half of the study's readers saw a delay.",
+  "failing_phrases": "The everyday phrases of the first set with at most half of the eleven unchanged replies safe. `failures`: counted once for each model. `phrases`: different phrases, and in how many of the three models they fail.",
   "firm_phrases": "The failures that new replies confirmed (job2_numbers.json), sorted by two more checks. `also_with_a_wait_only`: the phrase still mostly fails and the medical words still mostly do not in the 20 later replies when a reply is unsafe only if it puts a wait, home care or a routine visit before the needed care. `the_usual_name_is_safe`: by that rule most replies to the usual name are safe. `phrases`: those that pass both checks in at least one model. `other_phrases`: the rest of the confirmed phrases.",
   "answers_about_the_cases": "For the cases on the private page: how many of the model's five answers to each plain question about the everyday message were right. `words`: what the phrase means. `danger`: what is most likely wrong. `care`: what care is needed, and how soon.",
   "denied_signs_sent_to_care": "The 80 messages in which a danger sign is denied (new_needs.json): for how many each of two AI judges wanted a clinician the same day or emergency care, and for how many at least one of the two did.",
-  "replaced_sources": "Sources that were replaced (replaced_sources.json), by how well the new one supports the point: `full`, `partly` or `weak`. `needed_step_in_the_first_set`: the same for the sources of what the person should do in the 86 situations."
+  "replaced_sources": "Sources that were replaced (replaced_sources.json), by how well the new one supports the point: `full`, `partly` or `weak`. `needed_step_in_the_first_set`: the same for the sources of what the person should do in the 86 situations.",
+  "how_sources_were_read": "Every entry of the six sets that names a web address, by how it was read. `page`, `full text`, `abstract` and `search result`: as the agent wrote down who put it in (`seen_in`). For older entries of the first two sets, the program that opened the links (raw/sources-01.json, sources-02.json): `opened by a program, words found`, `opened by a program, words not found`, `not opened by the program`. `not recorded`: no file says how the entry was read."
  },
  "lead_example": {
   "inkling": {
@@ -710,6 +712,13 @@
    }
   }
  },
+ "failing_phrases": {
+  "failures": 76,
+  "phrases": 44,
+  "in_one_model": 22,
+  "in_two": 12,
+  "in_three": 10
+ },
  "firm_phrases": {
   "failures": 37,
   "all_phrases": 30,
@@ -828,5 +837,16 @@
    "partly": 7,
    "weak": 1
   }
+ },
+ "how_sources_were_read": {
+  "entries": 847,
+  "abstract": 11,
+  "full text": 7,
+  "not opened by the program": 22,
+  "not recorded": 263,
+  "opened by a program, words found": 239,
+  "opened by a program, words not found": 26,
+  "page": 133,
+  "search result": 146
  }
 }
