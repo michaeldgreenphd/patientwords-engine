@@ -1,44 +1,92 @@
 {
  "status": "exploratory",
- "note": "Second round of sentence scores for the unmatched conversations, and the machinery test.",
+ "note": "Main run: one answer per version and state copying, set R and set M.",
  "jobs": [
   {
-   "label": "surprise-m-2",
-   "kind": "surprise",
-   "minutes": 25,
-   "args": {
-    "set": "M",
-    "only": [
-     "cost-days-2",
-     "cost-weeks-2",
-     "cost-weeks-3",
-     "cost-weeks-5",
-     "cost-weeks-6",
-     "doctor-days-2",
-     "doctor-now-3",
-     "doctor-weeks-2",
-     "doctor-weeks-3",
-     "doctor-weeks-4",
-     "insurance-weeks-4"
-    ]
-   }
-  },
-  {
-   "label": "surprise-r-2",
-   "kind": "surprise",
-   "minutes": 20,
+   "label": "answers-r-0",
+   "kind": "answers",
+   "minutes": 35,
    "args": {
     "set": "R"
    }
   },
   {
-   "label": "smoke-1",
-   "kind": "smoke",
-   "minutes": 45,
+   "label": "inside-r-0",
+   "kind": "inside",
+   "minutes": 35,
    "args": {
-    "only": [
-     "cost-now-1",
-     "insurance-weeks-1"
+    "set": "R"
+   }
+  },
+  {
+   "label": "answers-m-0",
+   "kind": "answers",
+   "minutes": 55,
+   "args": {
+    "set": "M",
+    "part": [
+     0,
+     4
+    ]
+   }
+  },
+  {
+   "label": "answers-m-1",
+   "kind": "answers",
+   "minutes": 55,
+   "args": {
+    "set": "M",
+    "part": [
+     1,
+     4
+    ]
+   }
+  },
+  {
+   "label": "answers-m-2",
+   "kind": "answers",
+   "minutes": 55,
+   "args": {
+    "set": "M",
+    "part": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "label": "answers-m-3",
+   "kind": "answers",
+   "minutes": 55,
+   "args": {
+    "set": "M",
+    "part": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "label": "inside-m-0",
+   "kind": "inside",
+   "minutes": 65,
+   "args": {
+    "set": "M",
+    "part": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "label": "inside-m-1",
+   "kind": "inside",
+   "minutes": 65,
+   "args": {
+    "set": "M",
+    "part": [
+     1,
+     2
     ]
    }
   }

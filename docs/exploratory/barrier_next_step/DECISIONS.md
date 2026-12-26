@@ -58,3 +58,8 @@ Times are UTC. The plan is `PLAN.md`. Changes after its first commit are listed 
     it had rejected. Both confirm 11 conversations from 10 people. At least one reader marked 7 of the 11 as doubtful.
     The count and the places match this study's candidate files. These conversations are not used here, because no
     advice comes before the barrier.
+16. **Machinery test passed at the first attempt** (run 51893756323, two conversations of set M, each done twice). Answers and
+    numbers were identical in the repeat, no answer was empty, copying every position missed the source by at most
+    0.00004 in log probability, and copying the changed sentence after the first block brought back all of the
+    difference. One conversation takes about 2.5 minutes for the answers and 1.5 for the copies. Only these checks were
+    read, not the answers.
