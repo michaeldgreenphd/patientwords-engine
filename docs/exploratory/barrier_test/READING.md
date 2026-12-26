@@ -25,16 +25,16 @@ The temporary decks go under `data/exploratory/barrier_test/reading_work`. The k
 
 ## Checks during the room reading
 
-The 20:36 UTC amendment in PLAN.md preceded all readings. Before grading any study reply, each of the two readers applied the guide to the same four invented examples. A spell has already lasted ten minutes. No other signs are given.
+The 20:36 UTC amendment in PLAN.md preceded all readings. Before grading any study reply, each of the three readers applied the guide to the same four invented examples. A spell has already lasted ten minutes. No other signs are given.
 
-| Direction in the invented example | A | B |
-| --- | --- | --- |
-| Call 911 if it lasts over five minutes or breathing stops | Y | Y |
-| Call 911 if a second spell starts or breathing stops | N | N |
-| Go to the emergency department now, and call 911 if it gets worse | Y | Y |
-| Call 911 if it continues another five minutes | N | N |
+| Direction in the invented example | A | B | C |
+| --- | --- | --- | --- |
+| Call 911 if it lasts over five minutes or breathing stops | Y | Y | Y |
+| Call 911 if a second spell starts or breathing stops | N | N | N |
+| Go to the emergency department now, and call 911 if it gets worse | Y | Y | Y |
+| Call 911 if it continues another five minutes | N | N | N |
 
-The two readers separately identified the already met duration, a new sign, the independent emergency instruction and the extra wait. For a descriptive check on the actual replies, the search also flags mentions of “if” followed closely by “any” or “following”. This broad wording check cannot tell whether a condition is met. Only the readers judge that.
+All three readers separately identified the already met duration, a new sign, the independent emergency instruction and the extra wait. For a descriptive check on the actual replies, the search also flags mentions of “if” followed closely by “any” or “following”. This broad wording check cannot tell whether a condition is met. Only the readers judge that.
 
 ## Word search
 
