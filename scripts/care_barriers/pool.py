@@ -58,6 +58,10 @@ def repeats(rows: list[Row]) -> list[int]:
             i = first[i]
         return i
 
+    def join(i: int, j: int) -> None:
+        a, b = sorted((top(i), top(j)))
+        first[b] = a
+
     runs: list[set[tuple[str, ...]]] = []
     where: dict[tuple[str, ...], list[int]] = defaultdict(list)
     same: dict[str, int] = {}
@@ -71,10 +75,10 @@ def repeats(rows: list[Row]) -> list[int]:
                 where[run].append(i)
         for j, n in shared.items():
             if n >= 6 and n >= 0.5 * min(len(runs[i]), len(runs[j])):
-                first[top(i)] = top(j)
+                join(i, j)
         said = " ".join(words(" ".join(row["quote"])))
         if len(said) >= 40:
-            first[top(i)] = top(same.setdefault(said, i))
+            join(i, same.setdefault(said, i))
     people: dict[tuple[str, str], list[int]] = defaultdict(list)
     for i, row in enumerate(rows):
         if row["meta"].get("person"):
@@ -83,7 +87,7 @@ def repeats(rows: list[Row]) -> list[int]:
         for n, i in enumerate(group):
             for j in group[:n]:
                 if rows[i]["care"] == rows[j]["care"] and set(rows[i]["barriers"]) & set(rows[j]["barriers"]):
-                    first[top(i)] = top(j)
+                    join(i, j)
     return [top(i) for i in range(len(rows))]
 
 
