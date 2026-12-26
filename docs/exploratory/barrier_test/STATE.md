@@ -7,7 +7,7 @@
 - Limit changes to the three barrier_test folders and `.github/workflows/barrier_test.yml`. Every commit except a job start needs `[skip ci]`. Check all branches before any job. Stop all NDIF work on any refusal, even if Actions says success.
 - Runner minutes used so far are 13 of 700 in `data/exploratory/barrier_test/minutes.csv`. Reserve 60 for PR checks.
 - Stage limits now 96/48/24/12. The 20 offline study tests pass, including continuation and refusal checks. All 1,560 messages match the PLAN fingerprint. The repo's secret inventory test already failed on 5f61bde (two workflows use a secret absent from AGENTS.md). Leave AGENTS.md unchanged.
-- Next, start room-02 from zero on this branch, or check for its run before proceeding. Inspect the committed job files for refusal and completeness, record minutes, then estimate the budget from all 700 replies. Verify decks on synthetic replies before any reading. Apply the room stop rules before choosing emergencies or starting the comparison.
+- At 15:00 UTC room-02 started from zero on this branch, run 51964896162 at febdf00ef, with a 90-minute hosted limit. Do not start it again. After completion, pull this branch, check status, errors and raw files for refusal and completeness, run `python -m scripts.barrier_test.ledger 51964896162` and estimate the budget from all 700 replies. Apply the room stop rules before choosing emergencies or starting the comparison.
 
 ## Done
 
@@ -15,7 +15,7 @@
 - Code for sending, budget, saving and the counts of the result. `python3 -m pytest scripts/barrier_test/test_study.py`: 18 pass (invented key, refusal, amounts of medicine, a known gap, no gap, every row of the pattern table).
 - 14:28, run 51961040377: Llama 3.3 70B answers. The exact layout is in `raw/look-timing-01.look.json`. Timing check: 48 replies of 100 tokens in 38 seconds.
 - 14:29 to 14:37, run 51961285496: room check, **cancelled on purpose**. 192 of 700 replies begun, 90 finished, 102 lost. The 90 are the short ones, so they lie in `raw/stopped/` and the code does not count them.
-- Rules for the readers (`HOW_TO_READ.md`) and the code that cuts decks (`decks.py`). **`decks.py` has never been run.**
+- Rules for the readers (`HOW_TO_READ.md`) and the code that cuts decks (`decks.py`). At 15:01 UTC, invented replies passed masking, joining, continuation marker and card checks. The importer now rejects missing, duplicated and invalid scores before saving. `python -m pytest -q -ra scripts/barrier_test` passed 27 tests including the seven deck tests. No reader has seen a real deck yet.
 
 ## How a job starts
 

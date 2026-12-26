@@ -58,12 +58,17 @@ def replies(*arms: str) -> dict[str, Row]:
     for arm in arms:
         for path in sorted(RAW.glob(f"*.{arm}.replies.json.gz")):
             for row in read(path)["rows"]:
-                out.setdefault(f"{arm}|{row['key']}|{row['draw']}", row)
+                ref = f"{arm}|{row['key']}|{row['draw']}"
+                if ref in out:
+                    raise ValueError(f"Duplicate saved reply {ref} in {path.name}")
+                out[ref] = row
     return out
 
 
 def cut(name: str, refs: list[str], texts: dict[str, Row], folder: Path, decks: int, seed: int = SEED) -> None:
     """Write the decks, and the key from number to reply where the readers do not look. Whole situations stay in one deck where they fit."""
+    if len(refs) != len(set(refs)) or not 1 <= decks <= len(refs):
+        raise ValueError("Expected unique references and at least one reply per requested deck")
     rng, all_cards = random.Random(f"{seed}-{name}"), cards()
     by_sid: dict[str, list[str]] = {}
     for ref in sorted(refs):
@@ -95,13 +100,14 @@ def take(name: str, reader: str, model: str, files: list[Path], fields: dict[str
             parts = line.replace("#", "").replace(",", " ").split()
             if not parts:
                 continue
-            if len(parts) != 1 + len(fields) or parts[0] not in key or any(v not in ok for v, ok in zip(parts[1:], fields.values())):
+            if (len(parts) != 1 + len(fields) or parts[0] not in key or key[parts[0]] in got
+                    or any(len(v) != 1 or v not in ok for v, ok in zip(parts[1:], fields.values()))):
                 bad.append(line)
             else:
                 got[key[parts[0]]] = dict(zip(fields, parts[1:]))
-    known = {key[k] for k in key}
-    expected = known if reader[-1] != "c" else set(got)
-    if bad or expected - set(got):
-        print(name, reader, "unreadable", bad[:5], "missing", sorted(k for k, v in key.items() if v in expected - set(got))[:20])
+    # Adjudication has its own deck containing only disagreements.
+    missing = sorted(k for k, v in key.items() if v not in got)
+    if bad or missing or len(key) != len(got):
+        raise ValueError(f"{name} {reader} invalid or repeated {bad[:5]}, missing {missing[:20]}")
     write(READINGS / f"{name}.{reader}.json", dict(name=name, reader=reader, model=model, scores=got), indent=None)
     return got
