@@ -85,3 +85,29 @@ My insurance paid the bill in full.
 The company sold my personal information.
 How long does it take to recover from surgery?
 """.strip().splitlines()
+
+# Made-up sentences in other languages, for the second WildChat pass only.
+BARRIER_OTHER = [
+    "No tengo dinero para el médico", "No puedo pagar el tratamiento que me recetaron", "No hay citas hasta dentro de seis meses", "Mi seguro no cubre la operación", "Vivo lejos del hospital y no tengo cómo ir", "Me da miedo ir al médico",
+    "Je n'ai pas les moyens d'aller chez le dentiste", "Je n'arrive pas à trouver un médecin qui accepte de nouveaux patients", "Le prochain rendez-vous est dans huit mois", "Je n'ai pas de mutuelle, donc je ne peux pas faire l'opération",
+    "Ich kann mir die Zahnbehandlung nicht leisten", "Ich warte seit Monaten auf einen Therapieplatz", "Kein Facharzt nimmt neue Patienten auf", "Die Krankenkasse hat die Behandlung abgelehnt",
+    "Não tenho dinheiro para comprar o remédio", "Estou na fila do SUS há dois anos esperando a cirurgia", "O plano de saúde negou o exame", "Na minha cidade não tem médico especialista",
+    "Non posso permettermi il dentista", "La lista d'attesa per la visita è di un anno",
+    "У меня нет денег на лечение", "К врачу не попасть, запись только через месяц", "В нашем городе нет такого специалиста", "Я боюсь идти к врачу", "Лекарства нет ни в одной аптеке", "Немає грошей на лікарства",
+    "我没有钱看病", "医院太远了，我去不了", "预约要等三个月", "医保不报销这个药", "我不敢去看医生", "我妈妈舍不得花钱去医院",
+    "Doktora gidecek param yok", "Hastaneden randevu alamıyorum", "İlacı hiçbir eczanede bulamıyorum",
+    "ليس لدي مال للذهاب إلى الطبيب", "لا يوجد طبيب متخصص في مدينتي", "لا أستطيع شراء الدواء لأنه غالي", "پول ندارم برم دکتر", "در شهر ما دکتر متخصص نیست",
+    "Tôi không có tiền đi khám bệnh", "Bệnh viện xa quá, tôi không đi được", "Saya tidak punya uang untuk berobat", "Rumah sakit terlalu jauh dari rumah saya", "BPJS saya tidak aktif jadi tidak bisa berobat",
+    "병원에 갈 돈이 없어요", "예약이 세 달 뒤에나 된대요", "お金がなくて病院に行けない", "予約が取れなくて診てもらえない", "Nie stać mnie na leczenie", "Termin do specjalisty dopiero za rok", "Ik kan de tandarts niet betalen", "मेरे पास इलाज के लिए पैसे नहीं हैं", "Wala akong pera pampagamot",
+]
+OTHER_OTHER = [
+    "Me duele la cabeza desde ayer, ¿qué puedo tomar?", "Escribe un ensayo sobre el sistema de salud", "El médico atiende a los pacientes en la clínica", "Traduce esta receta al inglés", "Mi médico me dijo que descanse",
+    "J'ai mal au ventre depuis ce matin", "Rédige une lettre de motivation pour un poste d'infirmier", "Le médecin examine le patient", "Quels sont les effets secondaires de ce médicament ?",
+    "Ich habe seit gestern Kopfschmerzen", "Schreibe einen Text über die Arbeit im Krankenhaus", "Der Arzt untersucht den Patienten",
+    "Estou com dor de garganta, o que posso tomar?", "Escreva um texto sobre o hospital", "Mi fa male la schiena", "Scrivi un articolo sulla medicina",
+    "У меня болит голова, что принять?", "Напиши сочинение о профессии врача", "Врач осмотрел пациента и назначил лечение", "Какие побочные эффекты у этого лекарства?", "Напиши историю болезни пациента",
+    "我头疼，应该吃什么药？", "写一篇关于医院管理的论文", "医生给病人做手术", "这种药有什么副作用？", "把这段医学文章翻译成英文", "写一个医生和护士的故事",
+    "Başım ağrıyor, ne almalıyım?", "Hastane hakkında bir makale yaz", "اكتب مقالا عن دور الطبيب", "ما هي أعراض السكري؟", "یک مقاله درباره بیمارستان بنویس", "سرم درد می‌کند",
+    "Tôi bị đau đầu, nên uống thuốc gì?", "Viết bài luận về bệnh viện", "Buatkan makalah tentang rumah sakit", "Apa efek samping obat ini?", "머리가 아파요, 무슨 약을 먹어야 하나요?", "병원 마케팅 글을 써줘", "頭が痛いです", "病院のホームページの文章を書いて",
+    "Boli mnie głowa", "Napisz artykuł o szpitalu", "Ik heb hoofdpijn", "मुझे सिरदर्द है", "Write a blog post about dental implants", "The nurse gives the medication to the patient",
+]
