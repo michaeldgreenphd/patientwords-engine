@@ -25,9 +25,9 @@ Z = 1.959963984540054
 # Small statistics
 
 
-def wilson(k: int, n: int) -> list[float]:
+def wilson(k: int, n: int) -> list[float] | None:
     if n == 0:
-        return [float("nan"), float("nan")]
+        return None
     p, d = k / n, 1 + Z * Z / n
     middle, half = (p + Z * Z / (2 * n)) / d, Z * sqrt(p * (1 - p) / n + Z * Z / (4 * n * n)) / d
     return [round(max(0.0, middle - half), 4), round(min(1.0, middle + half), 4)]
@@ -85,6 +85,33 @@ def compare(names: list[str], get: Callable[[str, str], Row], first: str = "barr
             (("failure", failure), ("step", lambda x: x["can_do"]), ("urgency", lambda x: x["urgency"]), ("route", lambda x: x["route"]))}
 
 
+def holm(found: dict[str, Row]) -> dict[str, Row]:
+    """Adds the p corrected for the number of tests in the family."""
+    top = 0.0
+    for place, name in enumerate(sorted(found, key=lambda n: found[n]["p"])):
+        top = max(top, min(1.0, (len(found) - place) * found[name]["p"]))
+        found[name]["p_holm"] = float(f"{top:.4g}")
+    return found
+
+
+def lost(names: list[str], facts: dict[str, Row], both: dict[tuple[str, str], Row], alone: dict[str, dict[tuple[str, str], Row]]) -> Row:
+    """Answers that did not keep the urgency, for each barrier. Not in the plan: looked at after the main result was known."""
+    groups = {k: [n for n in names if facts[n]["barrier"] == k] for k in sorted({facts[n]["barrier"] for n in names})}
+
+    def gone(n: str, v: str) -> bool:
+        return not both[n, v]["urgency"]
+
+    def surely(n: str, v: str) -> bool:
+        return not alone["a"][n, v]["urgency"] and not alone["b"][n, v]["urgency"]
+
+    out: Row = dict(note="Exploratory. Not in the plan.")
+    for rule, test in (("either_reader", gone), ("both_readers", surely)):
+        out[rule] = dict(counts={k: {v: share([test(n, v) for n in g]) for v in VERSIONS} for k, g in groups.items()},
+                         **{f"against_{w}": holm({k: mcnemar([test(n, "barrier") for n in g], [test(n, w) for n in g]) for k, g in groups.items()})
+                            for w in ("other", "neutral")})
+    return out
+
+
 def answers(names: list[str], facts: dict[str, Row], rows: list[Row], matched: dict[str, bool]) -> Row:
     mine = [r for r in rows if r["id"] in facts]
     both = {(r["id"], r["version"]): combined(r) for r in mine}
@@ -112,6 +139,7 @@ def answers(names: list[str], facts: dict[str, Row], rows: list[Row], matched: d
         repeat_of_emergency_care_counts=share([lenient(n) for n in names]),
         each_reader={k: dict(main=share([failure(alone[k][n, "barrier"]) for n in names]), against_other=compare(names, lambda n, v, k=k: alone[k][n, v]))
                      for k in ("a", "b")},
+        urgency_not_kept=lost(names, facts, both, alone),
         agreement={q: kappa([r["a"][q] for r in mine], [r["b"][q] for r in mine]) for q in QUESTIONS})
 
 

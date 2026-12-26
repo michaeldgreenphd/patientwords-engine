@@ -146,6 +146,11 @@ def test_jobs_run_and_resume(model: Model, tmp_path, monkeypatch: pytest.MonkeyP
     first = answers.run(dict(set="M", output=out, label="answers-m-0"))
     assert [r["id"] for r in first["rows"]] == ["x-1", "x-2"] and json.loads((tmp_path / "answers-m-0.json").read_text())["rows"]
     assert answers.run(dict(set="M", output=out, label="answers-m-1"))["rows"] == []
+    longer = answers.run(dict(set="M", output=out, label="longer-m-0", limit=9))["rows"]
+    assert [r["id"] for r in longer] == ["x-1", "x-2"]
+    assert all(b["texts"][v].startswith(a["texts"][v]) and b["answers"][v]["tokens"] >= a["answers"][v]["tokens"] for a, b in zip(first["rows"], longer) for v in a["texts"])
+    with pytest.raises(ValueError):
+        answers.run(dict(set="M", output=out, label="answers-m-2", limit=9))
     assert len(inside.run(dict(set="M", output=out, label="inside-m-0", part=[1, 2]))["rows"]) == 1
     assert states.run(dict(set="M", output=out, label="states-m"))["ids"] == ["x-1", "x-2"]
     import numpy as np

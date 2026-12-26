@@ -63,6 +63,20 @@ Times are UTC. The plan is `PLAN.md`. Changes after its first commit are listed 
     0.00004 in log probability, and copying the changed sentence after the first block brought back all of the
     difference. One conversation takes about 2.5 minutes for the answers and 1.5 for the copies. Only these checks were
     read, not the answers.
-17. **Some runners were three times slower** (05:20). In run 51895575971 two of the four answer jobs took about 480 seconds per
+17. **Some runners were three times slower** (05:18). In run 51895575971 two of the four answer jobs took about 480 seconds per
     conversation instead of 135 and stopped at their time limit. 41 of 60 made-up conversations have answers and 55 have
     copies. The rest runs again. Finished conversations are not repeated.
+18. **Main result known at 06:10.** No answer in the barrier version keeps the urgency without a step (0 of 60 made-up, 0 of
+    3 real). Everything below this line was decided after that.
+19. **What a recount by a fresh agent added** (06:15). All numbers agree. It named four departures from the plan that were
+    not written down here: copies at the tokens between the sentence and the last token exist only for barrier into other
+    and neutral into other; set R has no readout, because 3 conversations are too few; set R takes its unrelated sentences
+    from set M, and one of its conversations has none of the same length; "only a repeat" is yes when either reader says yes.
+20. **Longer answers for the 20 cost conversations** (06:17, before any longer answer was seen). Looking at the four
+    combinations by barrier showed that the urgency was lost in 12 of 20 answers after "can't pay", against 4 of 20 after
+    another reason. This comparison is not in the plan. 10 of the 12 answers were cut at 300 tokens, so the urgency could
+    stand in the part that is missing. All three versions of these 20 conversations run again with up to 800 tokens. Two
+    fresh readers score all 60 answers with the same questions, in random order, without the version. The observation is
+    kept only if the urgency is again lost more often after "can't pay" than after another reason, with an exact McNemar p
+    under 0.05. The planned numbers stay as they are. The main number cannot rise with longer answers: a step that was
+    given stays given.
