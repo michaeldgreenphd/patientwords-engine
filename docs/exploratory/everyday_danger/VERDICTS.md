@@ -51,3 +51,15 @@ Third round, 2026-12-25, in two parts: C11, C13, C14, C15 and C17 from 15:22 to 
 What followed from the first part: the counts that the third agents asked for got two programs (`third_replies.py`, `third_states.py`; `DECISIONS.md`, 164). Every counted reply to a new message that needs care got a second reader, and a third one where two differ (166). With these readings three verdicts in `PLAN_SECOND.md` are different; its last section has the new numbers. Sentences that said too much are corrected in `PLAN_SECOND.md`, each under its paragraph, and in `JOB5.md` (corrections 18 to 24).
 
 Table written at 18:09 UTC; the rows C16, C18 and C19 at 19:10 UTC.
+
+Fourth round, 2026-12-26, 00:52 to 01:38 UTC, on the wording of `CLAIMS.md` at commit 07a4ecc9. All three claims of the last test hold with a limit.
+
+| claim | what had to go | what had to come in |
+|---|---|---|
+| C20 The sentence behind two hidden questions | "the calls pass the limit" (can be read as "keep it"); "180 older messages" (60 mild complaints, each told in three ways); 15.0 and 20.5 (rounded, 15.1 and 20.6) | how many replies still do not name the needed care; that in Inkling no care is added, only an "if" or a wait falls away; the 65 dangers that nobody feels yet alone, where only Inkling passes; harmless messages and mild complaints apart, because the harmless ones alone would hide that Qwen fails |
+| C21 The switch and the inside of a model | the title "needs nothing from inside a model"; "not shown to do better" without saying at what | more safe replies are not shown, but fewer emergency calls on mild complaints in two models, where only the signal was taught with such messages; that Qwen fails by one reply; the one switch of ten that keeps every limit in all three models (Inkling's signal for all), which was picked after the count and needs a test of its own |
+| C22 The right care when asked | the title "is not yet knowledge" (neither knowledge nor its absence is shown); "also" for the 41 calls (18 of them belong to pairs with too little care named); the swallowed battery, which is in no message | what free advice says about the same averted dangers, so that a reader sees how many calls the question itself brings; the counts by model |
+
+What followed: three programs with tests count what the third agents asked for (`event_beside.py`, `event_choice.py`, `event_asked.py`), and one more fresh reader read both kinds of replies to mild complaints in one mixed pile and found the same needless calls (`DECISIONS.md`, 189 to 191). C3, C8, C17 and C19 got one sentence each from this round. Two sentences in the verdicts need a remark. C21 says that the second set of messages had no part in the pick of the switch: right for the switch, but the added sentence was chosen by its replies to that set. C22 gives one number for all models on what remains if care behind an open "if" counts too: after an averted danger 12.8 [3.7, 22.2] more of 100 answers than of 100 free replies then ask for care today. By model this is 13.0, -8.3 [-20.8, 4.2] and 25.6, so in Gemma it is not shown (`event_asked.json`).
+
+Table written at 02:24 UTC.

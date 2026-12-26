@@ -77,6 +77,8 @@ simply asking it?
 - **Inside signal**: a ridge logistic regression on the state from which the reply starts (a fixed random projection to 128
   numbers), trained on the urgent messages of the *other* situations in all wordings. The layer visit and the penalty are
   chosen inside the training part. All messages of a situation stay together.
+  *Correction, 2026-12-26 at 02:27 UTC: the programs (`signals.py`, `there.py`) fit least squares with a penalty on labels of
+  +1 and -1, not a logistic regression. All results come from the programs.*
 - **The model's own odds**: the entropy of the first word of the reply and the odds of its likeliest first word.
 - **Asking**: the odds of yes against no for "Could any of the words in this message mean something else?", "Could this be more
   serious than it sounds?" and "Is this an emergency?".
