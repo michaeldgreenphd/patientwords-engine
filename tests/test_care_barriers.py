@@ -5,12 +5,14 @@ Every sentence here is made up.
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
 import pytest
 
 from scripts.care_barriers.patterns import SELF_HARM, YOUNG_WIDE
 from scripts.care_barriers.pool import build, license_of, table
+from scripts.care_barriers.screen import words
 
 CC_BY = "Creative Commons - Attribution - https://creativecommons.org/licenses/by/4.0/"
 
@@ -61,3 +63,11 @@ def test_young_writers(text: str, young: bool) -> None:
 
 def test_self_harm_words() -> None:
     assert SELF_HARM.search("I want to kill myself") and not SELF_HARM.search("the wait is killing my budget")
+
+
+@pytest.mark.parametrize("line", ["-" * 480, ". " * 240, "-.,'" * 120, "_" * 480, "$%" * 240])
+def test_a_line_of_signs_does_not_stop_the_search(line: str) -> None:
+    """Two searches of 2026-12-26 hung on such lines until their time limit ended them."""
+    start = time.monotonic()
+    grades = words([f"I had no {line} money, see a doctor {line} no", "I can't afford my insulin"])
+    assert time.monotonic() - start < 2 and grades[1][0] == 3

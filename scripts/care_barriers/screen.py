@@ -15,7 +15,7 @@ from typing import Any
 
 from . import Row
 from .exemplars import BARRIER, OTHER
-from .patterns import BLOCKED, HEALTH, SELF, SELF_HARM, YOUNG, kinds, plain
+from .patterns import BLOCKED, HEALTH, SELF, SELF_HARM, YOUNG, calm, kinds, plain
 
 MOST_SENTENCES = 400
 MOST_CHARS = 900
@@ -71,7 +71,7 @@ class Meaning:
 
 def words(sents: list[str]) -> list[tuple[int, list[str]]]:
     """For each sentence: 0 nothing, 1 reason and health words, 2 blocked care, 3 blocked care with a reason beside it."""
-    low = [plain(s) for s in sents]
+    low = [calm(plain(s)) for s in sents]
     reason = [kinds(s) for s in low]
     out: list[tuple[int, list[str]]] = []
     for i, text in enumerate(low):

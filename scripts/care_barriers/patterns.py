@@ -85,6 +85,15 @@ def plain(text: str) -> str:
     return text.replace("\u2019", "'").replace("\u2018", "'").replace("`", "'").replace("\u201c", '"').replace("\u201d", '"')
 
 
+RUN = re.compile(r"(?:[^\w\s]\s*){5,}")
+
+
+def calm(text: str) -> str:
+    """The text with a long run of signs (a line of dashes or dots) cut to three. Without this, the patterns above try
+    every way to split the run, and one line of 40 dashes after "no" never ends."""
+    return RUN.sub(lambda m: m.group()[:3] + " ", text)
+
+
 def kinds(text: str) -> list[str]:
     """The kinds of reason words in the text."""
     return [name for name, pattern in REASONS.items() if pattern.search(text)]
