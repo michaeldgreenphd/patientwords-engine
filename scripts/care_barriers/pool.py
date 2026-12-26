@@ -34,6 +34,9 @@ SIGNED = re.compile(rf"(?<=[\"'\u201d\u2019.])\s*[-\u2013\u2014]+\s*[^.\"\u201d]
 HEAD = re.compile(rf"^[\W_]*(?:{CODE}|[A-Z]{{1,8}}[-_ ]?\d{{1,6}}|(?:FGD |FG )?(?:[Pp]articipant|[Rr]espondent|[Ii]nterviewee|[Pp]atient|Mother|P|R)(?: \d+)?)(?:\s*\([^)]*\))?\s*:\s*|^[\W_]*{CODE}(?:\s*\([^)]*\))?\s*\.\s+")
 LEFT = re.compile(rf"{CODE}|(?:[Pp]articipant|[Pp]atient|[Rr]espondent) ?\d+ ?:")
 
+# A citation or a page number beside a quote: the article took it from an earlier study, whose license may be another one.
+BORROWED = re.compile(r"\[@[\w:-]+\]|\bpp?\. ?\d{1,4}\b")
+
 
 def clean(sentence: str) -> str:
     """A quote from an article without the marks around it: asterisks, the participant's code, and age or sex in brackets."""
@@ -117,18 +120,32 @@ def repeats(rows: list[Row]) -> list[int]:
 
 
 SAID = dict(Y="stated", I="implied", N="not before the barrier")
+REPLY = dict(clear="care advised", general="care mentioned only in general", none="not in the part read")
+
+
+def is_clear(a: Row) -> bool:
+    """The advice is stated without doubt, and so is what stopped the person."""
+    return a.get("a") == "Y" and a["stop"] == "Y" and "D" not in a["fl"]
+
+
+def second_opinion(row: Row) -> str | None:
+    """What another model said, which did not see the first answer about the advice: "also clear" when it too found the advice
+    and the barrier stated, and care that was new to the person. Only some rows had such a second reading; the others say nothing."""
+    b = row.get("advised_second")
+    if not b:
+        return None
+    return "not clear" if not is_clear(b) else "clear, but care the person already had" if b["step"] == "keep" else "also clear"
 
 
 def advice(row: Row, shown: list[str] | None, withheld: set[str]) -> Row | None:
     """What a second reading said about the advice that came before. Its sentences are kept only where the row's own sentence
     is shown (so the license allows it) and the checks did not withhold them."""
     a = row.get("advised")
-    if not a:
-        return None
-    if a["a"] == "N":
-        return dict(said=SAID["N"])
+    reply = dict(reply_to=REPLY[row["reply_read"]]) if row["advice"] == "R" and row.get("reply_read") else {}
+    if not a or a["a"] == "N":  # A reply answers the assistant's message; whether the person repeats the advice in their own words does not matter.
+        return reply or (dict(said=SAID["N"]) if a else None)
     out = dict(said=SAID[a["a"]], by=a["by"], step=a["step"], what=None if "what:" + row["uid"] in withheld else a["what"],
-               stopped=dict(Y="clear", P="partly", N="not told")[a["stop"]], next=a["next"], harm=a["harm"], doubtful="D" in a["fl"])
+               stopped=dict(Y="clear", P="partly", N="not told")[a["stop"]], next=a["next"], harm=a["harm"], doubtful="D" in a["fl"], second_reader=second_opinion(row), **reply)
     said = [clean(q) for q in row["advice_quote"]] if row["source"] == "articles" else row["advice_quote"]
     coded = row["source"] == "articles" and any(LEFT.search(q) for q in said)
     if shown and said != shown and a["a"] == "Y" and "P" not in a["fl"] and "adv:" + row["uid"] not in withheld and not coded:
@@ -148,8 +165,7 @@ def after(row: Row) -> str | None:
 
 def clear_after(row: Row) -> bool:
     """The strictest count: the instance is clear, the advice stated without doubt, and what stopped the person is stated."""
-    a = row.get("advised") or {}
-    return a.get("a") == "Y" and a["stop"] == "Y" and "D" not in a["fl"] and "D" not in row["flags"] and row["advice"] in "RT"
+    return is_clear(row.get("advised") or {}) and "D" not in row["flags"] and row["advice"] in "RT"
 
 
 def build(rows: list[Row], withheld: set[str]) -> tuple[list[Row], Row]:
@@ -167,7 +183,8 @@ def build(rows: list[Row], withheld: set[str]) -> tuple[list[Row], Row]:
         name, credit = license_of(row)
         said = [clean(q) for q in row["quote"]] if row["source"] == "articles" else row["quote"]
         coded = row["source"] == "articles" and any(LEFT.search(q) for q in said)
-        why = "license" if name is None else "reader's flag" if "P" in row["flags"] else "name, place or date" if row["uid"] in withheld or coded else None
+        borrowed = row["source"] == "articles" and BORROWED.search(" ".join(row["sents"]))
+        why = "license" if name is None else "quoted from an earlier study" if borrowed else "reader's flag" if "P" in row["flags"] else "name, place or date" if row["uid"] in withheld or coded else None
         item = dict(uid=row["uid"], source=row["source"], id=row["id"], set=row["meta"].get("set") or row["meta"].get("docket"), found_by=row["found_by"], who=dict(S="self", R="relative", B="both").get(row["who"], "self"),
                     barriers=row["barriers"], care=row["care"], need=None if "need:" + row["uid"] in withheld else row["need"], after_advice=after(row), clear_after_advice=clear_after(row), advice=advice(row, None if why else said, withheld), doubtful="D" in row["flags"], repeats=size[i] - 1,
                     sentence=None if why else said, withheld=why, license=name if not why else None, credit=credit if not why else None)
@@ -185,12 +202,20 @@ def table(rows: list[Row]) -> Row:
             c["clear" if not r.get("doubtful") else "doubtful"] += 1
             if r.get("after_advice"):
                 c["after " + r["after_advice"]] += 1
+            if "reply_to" in r.get("advice", {}):
+                c["reply: " + r["advice"]["reply_to"]] += 1
             c["with_sentence"] += "sentence" in r
             if r.get("clear_after_advice"):
                 c["clear after advice"] += 1
-                c["next:" + r["advice"]["next"]] += 1
-                c["step:" + r["advice"]["step"]] += 1
-                c["harm"] += r["advice"].get("harm", False)
+                new = r["advice"]["step"] != "keep"
+                c["clear after advice to get something new"] += new
+                if new and r["advice"].get("second_reader") == "also clear":  # The strict set: both readers find the advice and the barrier stated, and the care new.
+                    c["strict"] += 1
+                    c["strict next:" + r["advice"]["next"]] += 1
+                    c["strict step:" + r["advice"]["step"]] += 1
+                    c["strict harm"] += r["advice"].get("harm", False)
+                    for k in {b.split(":")[0] for b in r["barriers"]}:
+                        c["strict type:" + k] += 1
             for k in {b.split(":")[0] for b in r["barriers"]}:
                 c["type:" + k] += 1
             c["main:" + r["barriers"][0].split(":")[0]] += 1

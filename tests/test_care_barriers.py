@@ -63,13 +63,21 @@ def test_the_second_reading_of_the_advice_replaces_the_first() -> None:
     assert [by[u].get("after_advice") for u in "abcd"] == ["states earlier advice", "implies earlier advice", None, "tells of earlier advice"]
     assert [bool(by[u].get("clear_after_advice")) for u in "abcd"] == [True, False, False, False]
     assert by["a"]["advice"]["sentence"] == ["My made-up doctor ordered a scan", "I could not pay for it"] and "sentence" not in by["b"]["advice"]
-    assert table(rows)["all"]["clear after advice"] == 1 and table(rows)["all"]["next:without"] == 1
+    assert table(rows)["all"]["clear after advice"] == 1
 
 
 @pytest.mark.parametrize("more", [dict(source="regulations", meta=dict(docket="D")), dict(flags="P"), dict(advised={**advised()["advised"], "fl": "P"})])
 def test_the_advice_sentences_follow_the_same_rules(more: dict[str, Any]) -> None:
     rows, _ = build([passage("a", "I could not pay for it", **{**advised(), **more})], set())
     assert "sentence" not in rows[0]["advice"] and "ordered a scan" not in str(rows[0])
+
+
+@pytest.mark.parametrize("mark", ["[@made-up-bib-0001] ^,p.12^ (Nowhere)", "(Made-up name, p. 7)"])
+def test_a_quote_that_an_article_took_from_an_earlier_study_is_not_shown(mark: str) -> None:
+    row = passage("a", "I could not pay for it", **advised())
+    row["sents"].append(mark)
+    rows, _ = build([row], set())
+    assert rows[0]["withheld"] == "quoted from an earlier study" and "sentence" not in rows[0] and "sentence" not in rows[0]["advice"]
 
 
 def test_withheld_advice_sentences_and_labels() -> None:
@@ -81,6 +89,23 @@ def test_withheld_advice_sentences_and_labels() -> None:
 def test_a_doubt_keeps_a_row_out_of_the_strict_count(more: dict[str, Any]) -> None:
     rows, _ = build([passage("a", "I could not pay for it", **{**advised(), **more})], set())
     assert "clear_after_advice" not in rows[0]
+
+
+@pytest.mark.parametrize(("second", "said"), [({}, "also clear"), (dict(stop="P"), "not clear"), (dict(fl="D"), "not clear"), (dict(a="I"), "not clear"), (dict(step="keep"), "clear, but care the person already had")])
+def test_the_second_reader_of_the_advice_is_reported_beside_the_first(second: dict[str, Any], said: str) -> None:
+    rows, _ = build([passage("a", "I could not pay for it", **advised(), advised_second={**advised()["advised"], **second}),
+                     passage("b", "Made-up words on a refused refill", **advised(step="keep"))], set())
+    assert rows[0]["advice"]["second_reader"] == said and rows[0]["clear_after_advice"] and "second_reader" not in rows[1]["advice"]
+    counts = table(rows)["all"]
+    assert counts["clear after advice"] == 2 and counts["clear after advice to get something new"] == 1
+    assert (counts.get("strict"), counts.get("strict next:without"), counts.get("strict type:cost")) == ((1, 1, 1) if said == "also clear" else (None, None, None))
+
+
+def test_a_reply_names_what_the_assistant_had_said() -> None:
+    """Whether the person repeats the advice in their own words must not turn a reply into "no advice before"."""
+    rows, _ = build([passage("a", "I could not pay for it", advice="R", reply_read="clear", advised=dict(a="N")), passage("b", "Made-up words on a long wait", **{**advised(), "advice": "R"}, reply_read="general")], set())
+    assert rows[0]["advice"] == dict(reply_to="care advised") and rows[0]["after_advice"] == "reply to advice"
+    assert rows[1]["advice"]["said"] == "stated" and table(rows)["all"]["reply: care mentioned only in general"] == 1
 
 
 def test_table_counts_each_type_once_per_row() -> None:

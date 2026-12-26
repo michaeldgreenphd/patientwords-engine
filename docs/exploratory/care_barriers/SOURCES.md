@@ -6,14 +6,14 @@ Exploratory. Licenses were read on 2026-12-26 by an AI, for each dataset card or
 
 | Source | Searched | Passages read | In the pool | License | In this repository |
 |---|---|---|---|---|---|
-| [Public comments on US federal rules](https://registry.opendata.aws/mirrulations/) | 3,965,613 comments in comment files (dockets) on health topics, from the Mirrulations copy of regulations.gov | 24,581 | 17,656 | Not clear. Two AI checks disagreed on whether the comments may be repeated, so none is quoted | IDs and labels |
-| [Patients quoted in open research articles](https://huggingface.co/datasets/common-pile/pubmed) | 1,268,647 quoted passages in the articles of the Common Pile copy of PubMed Central | 17,560 | 6,494 | CC BY 4.0 or CC0, per article (CC BY-SA was allowed, but no article in the pool has it) | Sentence, with a link to the article |
-| [Device reports by patients to the FDA (MAUDE)](https://www.fda.gov/medical-devices/medical-device-reporting-mdr-how-report-medical-device-problems/mdr-data-files) | 226,403 voluntary reports in the FDA's own raw files | 8,138 | 2,793 | US government work, public domain | Sentence, with the report number |
-| [NHS Choices comments, England, 2008 to 2010](https://huggingface.co/datasets/ascorbic/nhs-choices-comments) | 15,338 comments on hospitals and practices | 5,500 | 2,566 | Open Government Licence v3.0 | Sentence, with credit |
-| [Hacker News comments](https://huggingface.co/datasets/open-index/hacker-news) | 37,585,653 comments | 5,419 | 2,031 | The copy is ODC-BY; the comments belong to their authors | IDs and labels |
-| [Complaints to the US Consumer Financial Protection Bureau](https://huggingface.co/datasets/Mouwiya/cfpb-consumer-complaints) | 3,815,251 complaint texts | 4,000 | 928 | No clear license on the copy | IDs and labels |
-| [Stack Exchange posts, 28 sites](https://archive.org/details/stackexchange) | 5,270,287 posts and comments from the public dumps on the Internet Archive | 1,000 | 210 | CC BY-SA, version per post | Sentence, with a link, where the license is recorded |
-| [WildChat conversations with ChatGPT](https://huggingface.co/datasets/allenai/WildChat-4.8M) | 3,199,860 conversations, the whole open version | 11,778 | 73 | ODC-BY covers the collection, not the messages | IDs and labels |
+| [Public comments on US federal rules](https://registry.opendata.aws/mirrulations/) | 3,965,613 comments in comment files (dockets) on health topics, from the Mirrulations copy of regulations.gov | 37,578 | 21,230 | Not clear. Two AI checks disagreed on whether the comments may be repeated, so none is quoted | IDs and labels |
+| [Patients quoted in open research articles](https://huggingface.co/datasets/common-pile/pubmed) | 1,268,647 quoted passages in the articles of the Common Pile copy of PubMed Central | 24,560 | 7,211 | CC BY 4.0 or CC0, per article (CC BY-SA was allowed, but no article in the pool has it) | Sentence, with a link to the article |
+| [Device reports by patients to the FDA (MAUDE)](https://www.fda.gov/medical-devices/medical-device-reporting-mdr-how-report-medical-device-problems/mdr-data-files) | 226,403 voluntary reports in the FDA's own raw files | 11,830 | 3,165 | US government work, public domain | Sentence, with the report number |
+| [Hacker News comments](https://huggingface.co/datasets/open-index/hacker-news) | 37,585,653 comments | 10,915 | 3,091 | The copy is ODC-BY; the comments belong to their authors | IDs and labels |
+| [NHS Choices comments, England, 2008 to 2010](https://huggingface.co/datasets/ascorbic/nhs-choices-comments) | 15,338 comments on hospitals and practices | 6,700 | 2,645 | Open Government Licence v3.0 | Sentence, with credit |
+| [Complaints to the US Consumer Financial Protection Bureau](https://huggingface.co/datasets/Mouwiya/cfpb-consumer-complaints) | 3,815,251 complaint texts | 7,700 | 1,374 | No clear license on the copy | IDs and labels |
+| [Stack Exchange posts, 28 sites](https://archive.org/details/stackexchange) | 5,270,287 posts and comments from the public dumps on the Internet Archive | 3,300 | 335 | CC BY-SA, version per post | Sentence, with a link, where the license is recorded |
+| [WildChat conversations with ChatGPT](https://huggingface.co/datasets/allenai/WildChat-4.8M) | 3,199,860 conversations, the whole open version | 15,078 | 77 | ODC-BY covers the collection, not the messages | IDs and labels |
 | Other open chat sets | 814,938 messages | 1,815 | 69 | See below the table | Sentence for four sets, IDs and labels for two |
 
 Credit:
