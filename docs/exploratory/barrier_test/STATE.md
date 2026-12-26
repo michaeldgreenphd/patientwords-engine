@@ -7,9 +7,17 @@
 - The ledger shows 177 minutes used of 1,500, including both room jobs and the cancelled attempt. Keep 60 for PR checks. Recompute after each future job. If the full projection exceeds 1,440, finish complete emergency blocks and stop.
 - Room decisions at 20:45 UTC. A and B agreed on care now 639/700 (91.3%). C settled the 164 replies with any disagreement. The settled groups are 21 low, 29 middle and 20 high. Both rules pass. The held-out word search matched 32/33 definite answers. See READING.md for the limited coverage and the list check.
 - Step 1 was reported. The 50 emergencies and their randomized blocks are in chosen.json. Selection used 29 middle, 19 high, two low and four stroke-like cases in total. The main and no-barrier replies are collected together in the blocks, then harmless complaints, then rating. Never reuse room replies for comparison.
-- At 20:47 UTC main-01, run 52006512908 at ef2103b99, started for block 1 of 7. The sample and block list were committed at abb47bf00 before the run. The nine planned jobs add about nine minutes of setup to the initial estimate, bringing it to 1,185. No change to sample sizes or thresholds.
+- The sample and block list were committed at abb47bf00 before the first comparison. The nine planned jobs raised the original estimate to 1,185 minutes. The latest checkpoint below supersedes earlier forecasts. Check GitHub for any later job on this branch before starting another.
 - Before any new call, inspect the job outcome on GitHub and pull this branch. Check for refusal in the saved status, errors and any failure file. Run `python -m scripts.barrier_test.ledger RUN_ID` and `python -m scripts.barrier_test.pace RUN_ID` after each job. Save both the ledger and forecast. Resume a partial block before starting another. If the projection exceeds 1,440 minutes stop after any already-started block. Observe the 1,440 hard ceiling even for a continuation.
 - The earlier timing stop and its forecast are preserved in commit c1a4dabf4. The revised decision in forecast.json uses the same measurements. The code now enforces the full design. No main reply had been seen when the implementation details were fixed.
+
+## Comparison checkpoints
+
+Each linked forecast reproduces with `python -m scripts.barrier_test.pace RUN_ID`. Remaining draws exclude every saved reply. Step 1 used 177 minutes and the ceiling before PR checks is 1,440.
+
+| Label | Run | Saved | Minutes used to date | Forecast | Complete emergencies | Stop for time |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| main-01 | [52006512908](../../../data/exploratory/barrier_test/forecasts/52006512908.json) | 528/528 | 221 | 864 | 8 | no |
 
 ## Room records
 
