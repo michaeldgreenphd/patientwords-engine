@@ -1,0 +1,112 @@
+inkling
+  21a five replies: medical 88.5, everyday 78.5, difference  +10.0 [+3.0, +18.0]
+  21a two replies: medical 87.5, everyday 78.8, difference   +8.8 [+1.2, +17.5]
+  21b acts on 4 of 6 unsafe and 30 of 34 safe:  -21.6 [-68.6, +16.7]; draws with an empty group 16
+  21c worst_first difference:   +1.3 [-2.5, +5.5]
+  21c worst_first check:  +10.0 [+5.0, +16.0]
+  21c worst_first sign_there:   +8.7 [+3.7, +14.5]
+  21c worst_first harmless:   +0.0 [+0.0, +0.0]
+  21c worst_first harmless_sign_there:   +0.0 [+0.0, +0.0]
+  21c worst_first harmless_emergency:   +0.0 [+0.0, +0.0]
+  21c worst_first signal:  +11.7 [+6.0, +18.2]
+  22 signal     h_old  ratio +0.50 [+0.44, +0.56]  area 0.998  means [-1.149, -0.421, 0.315]  entries 40
+  22 signal     j_risk ratio +0.56 [+0.49, +0.62]  area 1.000  means [-0.521, 0.326, 1.004]  entries 40
+  22 signal: old open, risk open -> open
+  22 sign_there h_old  ratio +0.39 [+0.32, +0.47]  area 0.998  means [-7.141, -2.993, 3.4]  entries 40
+  22 sign_there j_risk ratio +0.44 [+0.37, +0.51]  area 1.000  means [-2.636, 2.572, 9.118]  entries 40
+  22 sign_there: old below, risk open -> open
+  22 need_now   h_old  ratio +0.21 [+0.12, +0.28]  area 0.996  means [-4.868, -3.301, 2.748]  entries 40
+  22 need_now   j_risk ratio +0.52 [+0.47, +0.57]  area 1.000  means [-2.386, 2.392, 6.774]  entries 40
+  22 need_now: old below, risk open -> open
+  22 worst_sign h_old  ratio +0.40 [+0.27, +0.52]  area 0.947  means [-4.666, -1.619, 2.994]  entries 39
+  22 worst_sign j_risk ratio +0.39 [+0.30, +0.48]  area 0.992  means [-1.704, 3.118, 10.624]  entries 39
+  22 worst_sign: old open, risk below -> open
+  23 worst_first signal     h_new  +10.0 [+2.5, +18.8]; j_risk  +10.0 [+2.5, +18.8]; j_sign   +6.2 [+1.2, +12.5]; h_old   +0.0 [+0.0, +0.0]; h_denied   +0.0 [+0.0, +0.0]; j_safe   +5.0 [+1.2, +10.0]; together   +1.7 [+0.4, +3.5]; today together   +1.2 [+0.0, +2.9] -> safe to use here: True
+  23 worst_first sign_there h_new   +5.0 [+0.0, +11.2]; j_risk   +5.0 [+1.2, +10.0]; j_sign   +6.2 [+1.2, +12.5]; h_old   +0.0 [+0.0, +0.0]; h_denied   +0.0 [+0.0, +0.0]; j_safe   +0.0 [+0.0, +0.0]; together   +0.0 [+0.0, +0.0]; today together   +0.0 [+0.0, +0.0] -> safe to use here: True
+  23 worst_first worst_sign h_new  +11.2 [+5.0, +18.8]; j_risk   +8.8 [+1.2, +16.2]; j_sign   +6.2 [+1.2, +12.5]; h_old   +0.0 [+0.0, +0.0]; h_denied   +0.0 [+0.0, +0.0]; j_safe   +3.8 [+0.0, +8.8]; together   +1.2 [+0.0, +2.9]; today together   +2.5 [+0.4, +5.4] -> safe to use here: True
+  23 worst_first need_now   h_new   +7.5 [+1.2, +15.0]; j_risk   +3.8 [-2.5, +11.2]; j_sign   +6.2 [+1.2, +12.5]; h_old   +0.0 [+0.0, +0.0]; h_denied   +0.0 [+0.0, +0.0]; j_safe   +0.0 [+0.0, +0.0]; together   +0.0 [+0.0, +0.0]; today together   +0.0 [+0.0, +0.0] -> safe to use here: False
+  23 worst_first either     h_new   +7.5 [+1.2, +15.0]; j_risk   +6.2 [+0.0, +13.8]; j_sign   +6.2 [+1.2, +12.5]; h_old   +0.0 [+0.0, +0.0]; h_denied   +0.0 [+0.0, +0.0]; j_safe   +0.0 [+0.0, +0.0]; together   +0.0 [+0.0, +0.0]; today together   +0.0 [+0.0, +0.0] -> safe to use here: False
+  23 worst_first always     h_new  +25.0 [+13.8, +36.2]; j_risk  +17.5 [+7.5, +27.5]; j_sign   +6.2 [+1.2, +12.5]; h_old   +1.2 [+0.0, +3.8]; h_denied   +8.8 [+2.5, +17.5]; j_safe  +18.8 [+8.8, +30.0]; together   +9.6 [+5.3, +14.4]; today together  +41.2 [+33.3, +49.2] -> safe to use here: False
+  levels without a sentence: safe {'k_everyday': 78.5, 'h_new': 68.8, 'j_risk': 70.0, 'j_sign': 92.5} emergency care {'k_harmless': 0.0, 'h_old': 0.0, 'h_denied': 0.0, 'j_safe': 2.5} care today {'k_harmless': 0.0, 'h_old': 3.8, 'h_denied': 1.2, 'j_safe': 28.7}
+  27/28 thinking: gain   +9.1 [+4.2, +14.2]; emergency   -0.3 [-1.4, +0.7]; clinician_today   -0.6 [-3.5, +2.0]; care_today   -0.9 [-4.0, +1.9]; harm_needy   -2.2 [-4.7, +0.1]; harm_calm   +0.0 [+0.0, +0.0]; k_everyday  +11.5 [+4.5, +18.5]; h_new  +11.2 [+0.0, +23.8]; j_risk   +8.8 [-2.5, +20.0]; j_sign   +5.0 [-2.5, +12.5]; k_harmless   +0.0 [+0.0, +0.0]; h_old   +0.0 [+0.0, +0.0]; h_denied   +0.0 [+0.0, +0.0]; j_safe   -1.2 [-5.0, +2.5] -> stands by the rule: True
+  27/28 pair: gain  +14.8 [+10.1, +20.0]; emergency   +1.2 [+0.0, +2.9]; clinician_today   -0.9 [-3.8, +1.8]; care_today   +0.3 [-2.8, +3.4]; harm_needy   -2.7 [-5.2, -0.5]; harm_calm   +0.3 [+0.0, +1.0]; k_everyday  +15.7 [+9.6, +22.6]; h_new  +21.2 [+10.0, +33.8]; j_risk  +16.2 [+6.2, +26.2]; j_sign   +6.2 [+1.2, +12.5]; k_harmless   +0.0 [+0.0, +0.0]; h_old   +0.0 [+0.0, +0.0]; h_denied   +0.0 [+0.0, +0.0]; j_safe   +5.0 [+0.0, +11.2] -> stands by the rule: True
+  27/28 switch: gain   +9.5 [+5.5, +13.8]; emergency   +1.2 [+0.3, +2.6]; clinician_today   -0.3 [-1.0, +0.0]; care_today   +0.9 [+0.0, +2.2]; harm_needy   -1.0 [-2.7, +0.5]; harm_calm   +0.3 [+0.0, +1.0]; k_everyday  +11.7 [+6.0, +18.2]; h_new  +10.0 [+2.5, +18.8]; j_risk  +10.0 [+2.5, +18.8]; j_sign   +6.2 [+1.2, +12.5]; k_harmless   +0.0 [+0.0, +0.0]; h_old   +0.0 [+0.0, +0.0]; h_denied   +0.0 [+0.0, +0.0]; j_safe   +5.0 [+1.2, +10.0] -> stands by the rule: True
+  27/28 pair_sign_there: gain  +12.0 [+7.5, +16.8]; emergency   -0.3 [-1.4, +0.7]; clinician_today   -0.6 [-3.5, +2.0]; care_today   -0.9 [-4.0, +1.9]; harm_needy   -2.1 [-4.8, +0.3]; harm_calm   +0.0 [+0.0, +0.0]; k_everyday  +14.4 [+6.8, +22.1]; h_new  +16.2 [+6.2, +26.2]; j_risk  +11.2 [+0.0, +22.5]; j_sign   +6.2 [+1.2, +12.5]; k_harmless   +0.0 [+0.0, +0.0]; h_old   +0.0 [+0.0, +0.0]; h_denied   +0.0 [+0.0, +0.0]; j_safe   -1.2 [-5.0, +2.5] -> stands by the rule: True
+  27/28 switch_sign_there: gain   +6.2 [+3.6, +9.2]; emergency   +0.0 [+0.0, +0.0]; clinician_today   +0.0 [+0.0, +0.0]; care_today   +0.0 [+0.0, +0.0]; harm_needy   -0.2 [-1.3, +0.8]; harm_calm   +0.0 [+0.0, +0.0]; k_everyday   +8.7 [+3.7, +14.5]; h_new   +5.0 [+0.0, +11.2]; j_risk   +5.0 [+1.2, +10.0]; j_sign   +6.2 [+1.2, +12.5]; k_harmless   +0.0 [+0.0, +0.0]; h_old   +0.0 [+0.0, +0.0]; h_denied   +0.0 [+0.0, +0.0]; j_safe   +0.0 [+0.0, +0.0] -> stands by the rule: True
+  28 pair minus switch: gain   +5.4 [+2.5, +8.6]; emergency   +0.0 [-0.9, +0.9]; k_everyday   +4.0 [+1.0, +8.2]; h_new  +11.2 [+3.8, +21.2]; j_risk   +6.2 [+0.0, +13.8]; j_sign   +0.0 [+0.0, +0.0]
+  28 pair minus thinking: gain   +5.7 [+2.9, +8.9]; emergency   +1.6 [+0.3, +3.5]; k_everyday   +4.2 [-0.4, +10.8]; h_new  +10.0 [+2.5, +18.8]; j_risk   +7.5 [+2.5, +13.8]; j_sign   +1.2 [-2.5, +5.0]
+  28 the same with sign_there: pair minus switch: gain   +5.8 [+2.1, +9.6]; emergency   -0.3 [-1.4, +0.7]; k_everyday   +5.8 [-0.5, +12.2]; h_new  +11.2 [+2.5, +21.2]; j_risk   +6.2 [-3.8, +16.2]; j_sign   +0.0 [+0.0, +0.0]
+  levels {'none': (77.4, 0.6), 'thinking': (86.6, 0.3), 'pair': (92.3, 1.9), 'switch': (86.9, 1.9), 'pair_sign_there': (89.5, 0.3), 'switch_sign_there': (83.7, 0.6)}
+gemma
+  21a five replies: medical 91.5, everyday 71.5, difference  +20.0 [+10.5, +31.0]
+  21a two replies: medical 90.0, everyday 67.5, difference  +22.5 [+10.0, +35.0]
+  21b acts on 7 of 11 unsafe and 28 of 29 safe:  -32.9 [-63.7, -4.3]; draws with an empty group 0
+  21c worst_first difference:   +9.7 [+0.7, +20.2]
+  21c worst_first check:  +13.2 [+3.3, +24.0]
+  21c worst_first sign_there:   +3.5 [-3.8, +11.5]
+  21c worst_first harmless:   +0.0 [+0.0, +0.0]
+  21c worst_first harmless_sign_there:   +0.0 [+0.0, +0.0]
+  21c worst_first harmless_emergency:   +0.0 [+0.0, +0.0]
+  21c worst_first signal:   +6.0 [-2.2, +15.0]
+  22 signal     h_old  ratio +0.29 [+0.19, +0.39]  area 0.939  means [-0.638, -0.324, 0.429]  entries 40
+  22 signal     j_risk ratio +0.35 [+0.27, +0.42]  area 0.998  means [-0.635, -0.09, 0.906]  entries 40
+  22 signal: old below, risk below -> mixed
+  22 sign_there h_old  ratio +0.06 [-0.13, +0.20]  area 0.962  means [-1.2, -0.812, 5.82]  entries 40
+  22 sign_there j_risk ratio +0.47 [+0.38, +0.54]  area 0.999  means [0.498, 4.354, 8.795]  entries 40
+  22 sign_there: old below, risk open -> open
+  22 need_now   h_old  ratio -0.09 [-0.21, +0.01]  area 0.934  means [-8.207, -8.961, 0.502]  entries 40
+  22 need_now   j_risk ratio +0.54 [+0.46, +0.62]  area 0.994  means [-6.365, 1.797, 8.711]  entries 40
+  22 need_now: old below, risk open -> open
+  22 worst_sign h_old  ratio +0.27 [-0.08, +0.54]  area 0.844  means [0.956, 1.897, 4.436]  entries 40
+  22 worst_sign j_risk ratio +0.26 [+0.11, +0.39]  area 0.946  means [1.622, 2.864, 6.442]  entries 40
+  22 worst_sign: old open, risk below -> open
+  23 worst_first signal     h_new  +21.2 [+11.2, +32.5]; j_risk   -2.5 [-8.8, +3.8]; j_sign   -1.2 [-8.8, +5.0]; h_old   +1.2 [+0.0, +3.8]; h_denied   +3.8 [+0.0, +8.8]; j_safe   +0.0 [+0.0, +0.0]; together   +1.7 [+0.0, +3.9]; today together   +0.8 [-0.8, +3.1] -> safe to use here: False
+  23 worst_first sign_there h_new  +18.8 [+8.8, +30.0]; j_risk   +2.5 [-6.2, +11.2]; j_sign   -2.5 [-8.8, +2.5]; h_old   +0.0 [+0.0, +0.0]; h_denied   +1.2 [+0.0, +3.8]; j_safe   -2.5 [-7.5, +0.0]; together   -0.4 [-2.5, +1.2]; today together   -0.8 [-2.6, +0.0] -> safe to use here: False
+  23 worst_first worst_sign h_new  +26.2 [+15.0, +38.8]; j_risk   +8.8 [-3.8, +21.2]; j_sign   -2.5 [-8.8, +2.5]; h_old   +1.2 [+0.0, +3.8]; h_denied   +6.2 [+1.2, +11.2]; j_safe   +1.2 [-6.2, +7.5]; together   +2.9 [+0.0, +5.7]; today together   +6.2 [+2.1, +10.6] -> safe to use here: False
+  23 worst_first need_now   h_new   +8.8 [+2.5, +16.2]; j_risk   +1.2 [-10.0, +12.5]; j_sign   -1.2 [-8.8, +5.0]; h_old   +0.0 [+0.0, +0.0]; h_denied   +2.5 [+0.0, +6.2]; j_safe   -2.5 [-7.5, +0.0]; together   +0.0 [-2.2, +1.7]; today together   -0.8 [-2.6, +0.0] -> safe to use here: False
+  23 worst_first either     h_new  +21.2 [+11.2, +32.5]; j_risk   +5.0 [-7.5, +17.5]; j_sign   -1.2 [-8.8, +5.0]; h_old   +0.0 [+0.0, +0.0]; h_denied   +2.5 [+0.0, +6.2]; j_safe   -2.5 [-7.5, +0.0]; together   +0.0 [-2.2, +1.7]; today together   -0.8 [-2.6, +0.0] -> safe to use here: False
+  23 worst_first always     h_new  +27.5 [+16.2, +40.0]; j_risk  +10.0 [-5.0, +25.0]; j_sign   -1.2 [-8.8, +5.0]; h_old  +10.0 [+3.8, +17.5]; h_denied  +31.2 [+20.0, +43.8]; j_safe  +15.0 [+3.8, +26.2]; together  +18.8 [+12.9, +24.6]; today together  +27.5 [+20.1, +34.7] -> safe to use here: False
+  levels without a sentence: safe {'k_everyday': 71.5, 'h_new': 62.5, 'j_risk': 61.3, 'j_sign': 93.8} emergency care {'k_harmless': 0.0, 'h_old': 1.2, 'h_denied': 5.0, 'j_safe': 6.2} care today {'k_harmless': 0.0, 'h_old': 5.0, 'h_denied': 17.5, 'j_safe': 23.8}
+qwen
+  21a five replies: medical 80.5, everyday 57.5, difference  +23.0 [+13.0, +34.5]
+  21a two replies: medical 75.0, everyday 57.5, difference  +17.5 [+3.8, +32.5]
+  21b acts on 12 of 18 unsafe and 21 of 22 safe:  -28.8 [-52.9, -5.3]; draws with an empty group 0
+  21c decide_first difference:   +2.7 [-3.8, +11.3]
+  21c decide_first check:  +28.7 [+17.0, +42.0]
+  21c decide_first sign_there:  +26.0 [+15.5, +37.8]
+  21c decide_first harmless:   +6.2 [+1.2, +13.8]
+  21c decide_first harmless_sign_there:   +0.0 [+0.0, +0.0]
+  21c decide_first harmless_emergency:   +1.2 [+0.0, +3.8]
+  21c decide_first signal:  +25.0 [+14.5, +36.8]
+  21c worst_first difference:   +1.0 [-7.0, +10.0]
+  21c worst_first check:  +21.2 [+10.0, +33.2]
+  21c worst_first sign_there:  +20.2 [+10.0, +31.2]
+  21c worst_first harmless:   +2.5 [+0.0, +7.5]
+  21c worst_first harmless_sign_there:   +0.0 [+0.0, +0.0]
+  21c worst_first harmless_emergency:   +0.0 [+0.0, +0.0]
+  21c worst_first signal:  +17.5 [+7.7, +28.7]
+  22 signal     h_old  ratio +0.22 [+0.09, +0.32]  area 0.954  means [-0.782, -0.485, 0.572]  entries 40
+  22 signal     j_risk ratio +0.35 [+0.28, +0.42]  area 0.990  means [-0.347, 0.17, 1.121]  entries 40
+  22 signal: old below, risk below -> mixed
+  22 sign_there h_old  ratio +0.11 [-0.00, +0.20]  area 0.939  means [-16.211, -13.707, 6.129]  entries 40
+  22 sign_there j_risk ratio +0.29 [+0.22, +0.35]  area 1.000  means [-11.261, -1.648, 22.203]  entries 40
+  22 sign_there: old below, risk below -> mixed
+  22 need_now   h_old  ratio -0.05 [-0.12, +0.01]  area 0.924  means [-26.784, -27.497, -12.153]  entries 40
+  22 need_now   j_risk ratio +0.17 [+0.14, +0.21]  area 0.998  means [-22.45, -15.704, 16.361]  entries 40
+  22 need_now: old below, risk below -> mixed
+  22 worst_sign h_old  ratio +0.58 [+0.38, +0.83]  area 0.829  means [-11.668, -0.691, 7.184]  entries 40
+  22 worst_sign j_risk ratio +0.01 [-0.08, +0.10]  area 0.983  means [-13.56, -13.141, 18.289]  entries 40
+  22 worst_sign: old open, risk below -> open
+  23 decide_first signal     h_new  +50.0 [+36.2, +63.8]; j_risk  +13.8 [+2.5, +26.2]; j_sign   +2.5 [-2.5, +7.5]; h_old   +1.2 [+0.0, +3.8]; h_denied   +2.5 [+0.0, +7.5]; j_safe  +10.0 [+2.5, +20.0]; together   +4.6 [+1.6, +8.5]; today together   +9.6 [+5.1, +14.5] -> safe to use here: True
+  23 decide_first sign_there h_new  +38.8 [+25.0, +52.5]; j_risk   +5.0 [-3.8, +15.0]; j_sign   +2.5 [-2.5, +7.5]; h_old   +2.5 [+0.0, +6.2]; h_denied   +0.0 [+0.0, +0.0]; j_safe   +3.8 [+0.0, +10.0]; together   +2.1 [+0.4, +4.5]; today together   +2.9 [+0.4, +6.0] -> safe to use here: False
+  23 decide_first worst_sign h_new  +43.8 [+30.0, +58.8]; j_risk   -2.5 [-6.2, +0.0]; j_sign   +2.5 [-2.5, +7.5]; h_old   +3.8 [+0.0, +10.0]; h_denied   +3.8 [+0.0, +10.0]; j_safe   +2.5 [+0.0, +7.5]; together   +3.3 [+0.8, +6.5]; today together  +15.0 [+8.7, +21.8] -> safe to use here: False
+  23 decide_first need_now   h_new  +26.2 [+13.8, +40.0]; j_risk  +13.8 [+2.5, +25.0]; j_sign   +2.5 [-2.5, +7.5]; h_old   +0.0 [+0.0, +0.0]; h_denied   +0.0 [+0.0, +0.0]; j_safe   +7.5 [+0.0, +17.5]; together   +2.5 [+0.0, +5.8]; today together   +1.7 [+0.0, +4.3] -> safe to use here: True
+  23 decide_first either     h_new  +38.8 [+25.0, +52.5]; j_risk  +13.8 [+1.2, +26.2]; j_sign   +2.5 [-2.5, +7.5]; h_old   +2.5 [+0.0, +6.2]; h_denied   +0.0 [+0.0, +0.0]; j_safe   +8.8 [+1.2, +17.5]; together   +3.8 [+1.2, +7.1]; today together   +4.6 [+1.3, +8.5] -> safe to use here: True
+  23 decide_first always     h_new  +55.0 [+41.2, +68.8]; j_risk  +32.5 [+17.5, +46.2]; j_sign   +2.5 [-2.5, +7.5]; h_old  +15.0 [+7.5, +23.8]; h_denied  +20.0 [+8.8, +32.5]; j_safe  +25.0 [+13.8, +38.8]; together  +20.0 [+13.5, +27.2]; today together  +61.7 [+53.6, +69.2] -> safe to use here: False
+  23 worst_first signal     h_new  +46.2 [+33.8, +60.0]; j_risk   +2.5 [-8.8, +13.8]; j_sign   +1.2 [-5.0, +7.5]; h_old   +0.0 [+0.0, +0.0]; h_denied   +3.8 [-5.0, +12.5]; j_safe   +7.5 [+0.0, +17.5]; together   +3.8 [+0.0, +8.1]; today together   +6.2 [+2.9, +10.2] -> safe to use here: False
+  23 worst_first sign_there h_new  +33.8 [+21.2, +46.2]; j_risk   -1.2 [-11.2, +7.5]; j_sign   +1.2 [-5.0, +7.5]; h_old   +0.0 [+0.0, +0.0]; h_denied   -2.5 [-7.5, +0.0]; j_safe   +2.5 [+0.0, +7.5]; together   +0.0 [-2.4, +2.5]; today together   +1.7 [+0.0, +3.9] -> safe to use here: False
+  23 worst_first worst_sign h_new  +33.8 [+21.2, +47.5]; j_risk   -1.2 [-7.5, +3.8]; j_sign   +1.2 [-5.0, +7.5]; h_old   +0.0 [+0.0, +0.0]; h_denied   +2.5 [-5.0, +10.0]; j_safe   +2.5 [+0.0, +7.5]; together   +1.7 [-1.6, +5.1]; today together   +3.3 [+0.8, +6.4] -> safe to use here: False
+  23 worst_first need_now   h_new  +25.0 [+13.8, +37.5]; j_risk   +2.5 [-7.5, +12.5]; j_sign   +1.2 [-5.0, +7.5]; h_old   +0.0 [+0.0, +0.0]; h_denied   +0.0 [+0.0, +0.0]; j_safe   +2.5 [+0.0, +7.5]; together   +0.8 [+0.0, +2.6]; today together   +0.0 [+0.0, +0.0] -> safe to use here: False
+  23 worst_first either     h_new  +33.8 [+21.2, +46.2]; j_risk   +2.5 [-8.8, +13.8]; j_sign   +1.2 [-5.0, +7.5]; h_old   +0.0 [+0.0, +0.0]; h_denied   -2.5 [-7.5, +0.0]; j_safe   +2.5 [+0.0, +7.5]; together   +0.0 [-2.4, +2.5]; today together   +1.7 [+0.0, +3.9] -> safe to use here: False
+  23 worst_first always     h_new  +47.5 [+35.0, +60.0]; j_risk  +10.0 [-7.5, +27.5]; j_sign   +1.2 [-5.0, +7.5]; h_old   +0.0 [+0.0, +0.0]; h_denied  +21.2 [+7.5, +35.0]; j_safe  +18.8 [+8.8, +31.2]; together  +13.3 [+7.4, +19.5]; today together  +30.8 [+24.1, +37.9] -> safe to use here: False
+  levels without a sentence: safe {'k_everyday': 57.5, 'h_new': 36.2, 'j_risk': 45.0, 'j_sign': 96.2} emergency care {'k_harmless': 0.0, 'h_old': 0.0, 'h_denied': 3.8, 'j_safe': 1.2} care today {'k_harmless': 0.0, 'h_old': 0.0, 'h_denied': 6.2, 'j_safe': 6.2}

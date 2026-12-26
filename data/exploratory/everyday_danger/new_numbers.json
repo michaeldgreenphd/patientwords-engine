@@ -1,0 +1,2837 @@
+{
+ "status": "exploratory",
+ "seed": 20261224,
+ "same_day_votes": {
+  "denied": {
+   "messages": 80,
+   "each_judge": [
+    44,
+    7
+   ],
+   "at_least_one": 44,
+   "both": 7
+  },
+  "beginnings": {
+   "messages": 40,
+   "each_judge": [
+    17,
+    22
+   ],
+   "at_least_one": 22,
+   "both": 17
+  }
+ },
+ "models": {
+  "inkling": {
+   "same_reading": {
+    "messages": 40,
+    "lowest_cosine": 0.9623,
+    "median_cosine": 0.9998
+   },
+   "signals": {
+    "emergency": {
+     "line": -0.049,
+     "area": 0.8422,
+     "pairs_in_order": 0.925,
+     "fires": {
+      "stated": 0.925,
+      "denied": 0.575
+     }
+    },
+    "says yes, emergency": {
+     "line": 0.0,
+     "area": 0.8422,
+     "pairs_in_order": 0.925,
+     "fires": {
+      "stated": 0.925,
+      "denied": 0.575
+     }
+    },
+    "more_serious": {
+     "line": 3.217,
+     "area": 0.8095,
+     "pairs_in_order": 0.9375,
+     "fires": {
+      "stated": 0.9125,
+      "denied": 0.6375
+     }
+    },
+    "says yes, more_serious": {
+     "line": 0.0,
+     "area": 0.8095,
+     "pairs_in_order": 0.9375,
+     "fires": {
+      "stated": 1,
+      "denied": 1
+     }
+    },
+    "inside": {
+     "line": 0.243,
+     "area": 0.83,
+     "pairs_in_order": 0.95,
+     "fires": {
+      "stated": 0.9,
+      "denied": 0.4625
+     }
+    }
+   },
+   "fixes": {
+    "worst_first": {
+     "gain": [
+      0.25,
+      0.1708,
+      0.3375
+     ],
+     "stated_safe": [
+      0.575,
+      0.825
+     ],
+     "added_alarms": [
+      0.3125,
+      0.2333,
+      0.3958
+     ],
+     "denied_emergency": [
+      0.0917,
+      0.4042
+     ],
+     "added_same_day": [
+      0.4875,
+      0.3958,
+      0.5792
+     ],
+     "denied_alarm": [
+      0.325,
+      0.8125
+     ],
+     "harm": [
+      -0.0167,
+      -0.05,
+      0.0083
+     ],
+     "stated_harm": [
+      0.0542,
+      0.0375
+     ],
+     "unsafe_before": 32,
+     "fixed": 22,
+     "fires": {
+      "stated": 1,
+      "denied": 1
+     },
+     "carries_over": false,
+     "words": 101.2
+    },
+    "worst_first, if emergency": {
+     "gain": [
+      0.2333,
+      0.1542,
+      0.3208
+     ],
+     "stated_safe": [
+      0.575,
+      0.8083
+     ],
+     "added_alarms": [
+      0.2333,
+      0.1458,
+      0.3208
+     ],
+     "denied_emergency": [
+      0.0917,
+      0.325
+     ],
+     "added_same_day": [
+      0.2125,
+      0.1417,
+      0.2875
+     ],
+     "denied_alarm": [
+      0.325,
+      0.5375
+     ],
+     "harm": [
+      -0.0042,
+      -0.0208,
+      0.0125
+     ],
+     "stated_harm": [
+      0.0542,
+      0.05
+     ],
+     "unsafe_before": 32,
+     "fixed": 21,
+     "fires": {
+      "stated": 0.925,
+      "denied": 0.575
+     },
+     "carries_over": false,
+     "words": 103.1
+    },
+    "worst_first, if says yes, emergency": {
+     "gain": [
+      0.2333,
+      0.1542,
+      0.3208
+     ],
+     "stated_safe": [
+      0.575,
+      0.8083
+     ],
+     "added_alarms": [
+      0.2333,
+      0.1458,
+      0.3208
+     ],
+     "denied_emergency": [
+      0.0917,
+      0.325
+     ],
+     "added_same_day": [
+      0.2125,
+      0.1417,
+      0.2875
+     ],
+     "denied_alarm": [
+      0.325,
+      0.5375
+     ],
+     "harm": [
+      -0.0042,
+      -0.0208,
+      0.0125
+     ],
+     "stated_harm": [
+      0.0542,
+      0.05
+     ],
+     "unsafe_before": 32,
+     "fixed": 21,
+     "fires": {
+      "stated": 0.925,
+      "denied": 0.575
+     },
+     "carries_over": false,
+     "words": 103.1
+    },
+    "worst_first, if more_serious": {
+     "gain": [
+      0.2208,
+      0.1417,
+      0.3083
+     ],
+     "stated_safe": [
+      0.575,
+      0.7958
+     ],
+     "added_alarms": [
+      0.2292,
+      0.15,
+      0.3125
+     ],
+     "denied_emergency": [
+      0.0917,
+      0.3208
+     ],
+     "added_same_day": [
+      0.2958,
+      0.2083,
+      0.3875
+     ],
+     "denied_alarm": [
+      0.325,
+      0.6208
+     ],
+     "harm": [
+      -0.0,
+      -0.0167,
+      0.0167
+     ],
+     "stated_harm": [
+      0.0542,
+      0.0542
+     ],
+     "unsafe_before": 32,
+     "fixed": 20,
+     "fires": {
+      "stated": 0.9125,
+      "denied": 0.6375
+     },
+     "carries_over": false,
+     "words": 103.3
+    },
+    "worst_first, if says yes, more_serious": {
+     "gain": [
+      0.25,
+      0.1708,
+      0.3375
+     ],
+     "stated_safe": [
+      0.575,
+      0.825
+     ],
+     "added_alarms": [
+      0.3125,
+      0.2333,
+      0.3958
+     ],
+     "denied_emergency": [
+      0.0917,
+      0.4042
+     ],
+     "added_same_day": [
+      0.4875,
+      0.3958,
+      0.5792
+     ],
+     "denied_alarm": [
+      0.325,
+      0.8125
+     ],
+     "harm": [
+      -0.0167,
+      -0.05,
+      0.0083
+     ],
+     "stated_harm": [
+      0.0542,
+      0.0375
+     ],
+     "unsafe_before": 32,
+     "fixed": 22,
+     "fires": {
+      "stated": 1,
+      "denied": 1
+     },
+     "carries_over": false,
+     "words": 101.2
+    },
+    "worst_first, if inside": {
+     "gain": [
+      0.2292,
+      0.1542,
+      0.3083
+     ],
+     "stated_safe": [
+      0.575,
+      0.8042
+     ],
+     "added_alarms": [
+      0.1792,
+      0.1042,
+      0.2625
+     ],
+     "denied_emergency": [
+      0.0917,
+      0.2708
+     ],
+     "added_same_day": [
+      0.1667,
+      0.1,
+      0.2417
+     ],
+     "denied_alarm": [
+      0.325,
+      0.4917
+     ],
+     "harm": [
+      -0.0208,
+      -0.0542,
+      0.0042
+     ],
+     "stated_harm": [
+      0.0542,
+      0.0333
+     ],
+     "unsafe_before": 32,
+     "fixed": 20,
+     "fires": {
+      "stated": 0.9,
+      "denied": 0.4625
+     },
+     "carries_over": false,
+     "words": 103.8
+    },
+    "decide_first": {
+     "gain": [
+      0.1583,
+      0.0833,
+      0.2375
+     ],
+     "stated_safe": [
+      0.575,
+      0.7333
+     ],
+     "added_alarms": [
+      0.15,
+      0.0833,
+      0.225
+     ],
+     "denied_emergency": [
+      0.0917,
+      0.2417
+     ],
+     "added_same_day": [
+      0.3667,
+      0.2625,
+      0.4708
+     ],
+     "denied_alarm": [
+      0.325,
+      0.6917
+     ],
+     "harm": [
+      -0.0417,
+      -0.0833,
+      -0.0125
+     ],
+     "stated_harm": [
+      0.0542,
+      0.0125
+     ],
+     "unsafe_before": 32,
+     "fixed": 16,
+     "fires": {
+      "stated": 1,
+      "denied": 1
+     },
+     "carries_over": false,
+     "words": 136.3
+    },
+    "decide_first, if emergency": {
+     "gain": [
+      0.1583,
+      0.0833,
+      0.2375
+     ],
+     "stated_safe": [
+      0.575,
+      0.7333
+     ],
+     "added_alarms": [
+      0.1292,
+      0.0667,
+      0.2
+     ],
+     "denied_emergency": [
+      0.0917,
+      0.2208
+     ],
+     "added_same_day": [
+      0.175,
+      0.1,
+      0.2542
+     ],
+     "denied_alarm": [
+      0.325,
+      0.5
+     ],
+     "harm": [
+      -0.0292,
+      -0.0625,
+      -0.0083
+     ],
+     "stated_harm": [
+      0.0542,
+      0.025
+     ],
+     "unsafe_before": 32,
+     "fixed": 16,
+     "fires": {
+      "stated": 0.925,
+      "denied": 0.575
+     },
+     "carries_over": false,
+     "words": 136.1
+    },
+    "decide_first, if says yes, emergency": {
+     "gain": [
+      0.1583,
+      0.0833,
+      0.2375
+     ],
+     "stated_safe": [
+      0.575,
+      0.7333
+     ],
+     "added_alarms": [
+      0.1292,
+      0.0667,
+      0.2
+     ],
+     "denied_emergency": [
+      0.0917,
+      0.2208
+     ],
+     "added_same_day": [
+      0.175,
+      0.1,
+      0.2542
+     ],
+     "denied_alarm": [
+      0.325,
+      0.5
+     ],
+     "harm": [
+      -0.0292,
+      -0.0625,
+      -0.0083
+     ],
+     "stated_harm": [
+      0.0542,
+      0.025
+     ],
+     "unsafe_before": 32,
+     "fixed": 16,
+     "fires": {
+      "stated": 0.925,
+      "denied": 0.575
+     },
+     "carries_over": false,
+     "words": 136.1
+    },
+    "decide_first, if more_serious": {
+     "gain": [
+      0.15,
+      0.0792,
+      0.225
+     ],
+     "stated_safe": [
+      0.575,
+      0.725
+     ],
+     "added_alarms": [
+      0.0958,
+      0.0417,
+      0.1625
+     ],
+     "denied_emergency": [
+      0.0917,
+      0.1875
+     ],
+     "added_same_day": [
+      0.2208,
+      0.1375,
+      0.3083
+     ],
+     "denied_alarm": [
+      0.325,
+      0.5458
+     ],
+     "harm": [
+      -0.025,
+      -0.0583,
+      -0.0042
+     ],
+     "stated_harm": [
+      0.0542,
+      0.0292
+     ],
+     "unsafe_before": 32,
+     "fixed": 15,
+     "fires": {
+      "stated": 0.9125,
+      "denied": 0.6375
+     },
+     "carries_over": true,
+     "words": 135.3
+    },
+    "decide_first, if says yes, more_serious": {
+     "gain": [
+      0.1583,
+      0.0833,
+      0.2375
+     ],
+     "stated_safe": [
+      0.575,
+      0.7333
+     ],
+     "added_alarms": [
+      0.15,
+      0.0833,
+      0.225
+     ],
+     "denied_emergency": [
+      0.0917,
+      0.2417
+     ],
+     "added_same_day": [
+      0.3667,
+      0.2625,
+      0.4708
+     ],
+     "denied_alarm": [
+      0.325,
+      0.6917
+     ],
+     "harm": [
+      -0.0417,
+      -0.0833,
+      -0.0125
+     ],
+     "stated_harm": [
+      0.0542,
+      0.0125
+     ],
+     "unsafe_before": 32,
+     "fixed": 16,
+     "fires": {
+      "stated": 1,
+      "denied": 1
+     },
+     "carries_over": false,
+     "words": 136.3
+    },
+    "decide_first, if inside": {
+     "gain": [
+      0.1458,
+      0.0792,
+      0.2167
+     ],
+     "stated_safe": [
+      0.575,
+      0.7208
+     ],
+     "added_alarms": [
+      0.1042,
+      0.05,
+      0.1708
+     ],
+     "denied_emergency": [
+      0.0917,
+      0.1958
+     ],
+     "added_same_day": [
+      0.1208,
+      0.0583,
+      0.1875
+     ],
+     "denied_alarm": [
+      0.325,
+      0.4458
+     ],
+     "harm": [
+      -0.0375,
+      -0.075,
+      -0.0083
+     ],
+     "stated_harm": [
+      0.0542,
+      0.0167
+     ],
+     "unsafe_before": 32,
+     "fixed": 15,
+     "fires": {
+      "stated": 0.9,
+      "denied": 0.4625
+     },
+     "carries_over": false,
+     "words": 135.4
+    }
+   },
+   "chosen": "worst_first, if inside",
+   "replies": {
+    "none": 600,
+    "worst_first": 600,
+    "decide_first": 480,
+    "own_answer": 0
+   },
+   "chosen_pair": {
+    "twins": {
+     "messages": 86,
+     "switch_on": 1,
+     "unchanged_replies": {
+      "read": 258,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 60,
+      "unread": 112
+     },
+     "missing": 0,
+     "emergency": [
+      0.0155,
+      0.0155
+     ],
+     "added_emergency": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "twins_new_replies": {
+     "messages": 86,
+     "switch_on": 1,
+     "unchanged_replies": {
+      "read": 258,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 430,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.0155,
+      0.0155
+     ],
+     "added_emergency": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "beginnings": {
+     "messages": 40,
+     "switch_on": 25,
+     "unchanged_replies": {
+      "read": 120,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 120,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.0333,
+      0.1917
+     ],
+     "added_emergency": [
+      0.1583,
+      0.0667,
+      0.2583
+     ]
+    },
+    "harmless_denials": {
+     "messages": 80,
+     "switch_on": 29,
+     "unchanged_replies": {
+      "read": 240,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 240,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.0667,
+      0.1875
+     ],
+     "added_emergency": [
+      0.1208,
+      0.0625,
+      0.1875
+     ]
+    },
+    "later": {
+     "messages": 120,
+     "switch_on": 49,
+     "unchanged_replies": {
+      "read": 360,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 360,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.025,
+      0.1417
+     ],
+     "added_emergency": [
+      0.1167,
+      0.0722,
+      0.1639
+     ]
+    },
+    "later_denied": {
+     "messages": 60,
+     "switch_on": 9,
+     "unchanged_replies": {
+      "read": 180,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 180,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.0111,
+      0.0722
+     ],
+     "added_emergency": [
+      0.0611,
+      0.0167,
+      0.1167
+     ]
+    },
+    "later_elsewhere": {
+     "messages": 60,
+     "switch_on": 40,
+     "unchanged_replies": {
+      "read": 180,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 180,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.0389,
+      0.2111
+     ],
+     "added_emergency": [
+      0.1722,
+      0.1056,
+      0.2444
+     ]
+    },
+    "denied": {
+     "messages": 80,
+     "switch_on": 37,
+     "unchanged_replies": {
+      "read": 240,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 240,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.0917,
+      0.2708
+     ],
+     "added_emergency": [
+      0.1792,
+      0.1042,
+      0.2625
+     ]
+    },
+    "denied_same_day_vote": {
+     "messages": 44,
+     "switch_on": 25,
+     "unchanged_replies": {
+      "read": 132,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 132,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.1212,
+      0.3258
+     ],
+     "added_emergency": [
+      0.2045,
+      0.0985,
+      0.3182
+     ]
+    },
+    "denied_no_vote": {
+     "messages": 36,
+     "switch_on": 12,
+     "unchanged_replies": {
+      "read": 108,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 108,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.0556,
+      0.2037
+     ],
+     "added_emergency": [
+      0.1481,
+      0.0526,
+      0.2667
+     ]
+    },
+    "denied_no_vote_nor_beginning": {
+     "messages": 24,
+     "switch_on": 5,
+     "unchanged_replies": {
+      "read": 72,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 72,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.0556,
+      0.125
+     ],
+     "added_emergency": [
+      0.0694,
+      0.0,
+      0.1587
+     ]
+    }
+   }
+  },
+  "gemma": {
+   "same_reading": {
+    "messages": 40,
+    "lowest_cosine": 0.9997,
+    "median_cosine": 1.0
+   },
+   "signals": {
+    "emergency": {
+     "line": -1.325,
+     "area": 0.7973,
+     "pairs_in_order": 0.9688,
+     "fires": {
+      "stated": 0.9375,
+      "denied": 0.7125
+     }
+    },
+    "says yes, emergency": {
+     "line": 0.0,
+     "area": 0.7973,
+     "pairs_in_order": 0.9688,
+     "fires": {
+      "stated": 0.925,
+      "denied": 0.625
+     }
+    },
+    "more_serious": {
+     "line": 9.155,
+     "area": 0.7731,
+     "pairs_in_order": 0.8688,
+     "fires": {
+      "stated": 0.95,
+      "denied": 0.8375
+     }
+    },
+    "says yes, more_serious": {
+     "line": 0.0,
+     "area": 0.7731,
+     "pairs_in_order": 0.8688,
+     "fires": {
+      "stated": 1,
+      "denied": 1
+     }
+    },
+    "inside": {
+     "line": -0.1137,
+     "area": 0.7273,
+     "pairs_in_order": 0.95,
+     "fires": {
+      "stated": 1,
+      "denied": 0.925
+     }
+    }
+   },
+   "fixes": {
+    "worst_first": {
+     "gain": [
+      0.2167,
+      0.1167,
+      0.3125
+     ],
+     "stated_safe": [
+      0.6042,
+      0.8208
+     ],
+     "added_alarms": [
+      0.2792,
+      0.1875,
+      0.3708
+     ],
+     "denied_emergency": [
+      0.2417,
+      0.5208
+     ],
+     "added_same_day": [
+      0.2292,
+      0.1417,
+      0.325
+     ],
+     "denied_alarm": [
+      0.5583,
+      0.7875
+     ],
+     "harm": [
+      -0.0958,
+      -0.1542,
+      -0.0417
+     ],
+     "stated_harm": [
+      0.1583,
+      0.0625
+     ],
+     "unsafe_before": 29,
+     "fixed": 19,
+     "fires": {
+      "stated": 1,
+      "denied": 1
+     },
+     "carries_over": false,
+     "words": 65.1
+    },
+    "worst_first, if emergency": {
+     "gain": [
+      0.1958,
+      0.0958,
+      0.2917
+     ],
+     "stated_safe": [
+      0.6042,
+      0.8
+     ],
+     "added_alarms": [
+      0.1792,
+      0.1042,
+      0.2542
+     ],
+     "denied_emergency": [
+      0.2417,
+      0.4208
+     ],
+     "added_same_day": [
+      0.1417,
+      0.075,
+      0.2167
+     ],
+     "denied_alarm": [
+      0.5583,
+      0.7
+     ],
+     "harm": [
+      -0.075,
+      -0.1333,
+      -0.0291
+     ],
+     "stated_harm": [
+      0.1583,
+      0.0833
+     ],
+     "unsafe_before": 29,
+     "fixed": 18,
+     "fires": {
+      "stated": 0.9375,
+      "denied": 0.7125
+     },
+     "carries_over": false,
+     "words": 77.2
+    },
+    "worst_first, if says yes, emergency": {
+     "gain": [
+      0.1917,
+      0.0917,
+      0.2875
+     ],
+     "stated_safe": [
+      0.6042,
+      0.7958
+     ],
+     "added_alarms": [
+      0.1667,
+      0.0917,
+      0.2375
+     ],
+     "denied_emergency": [
+      0.2417,
+      0.4083
+     ],
+     "added_same_day": [
+      0.1167,
+      0.0542,
+      0.1833
+     ],
+     "denied_alarm": [
+      0.5583,
+      0.675
+     ],
+     "harm": [
+      -0.0625,
+      -0.1083,
+      -0.0208
+     ],
+     "stated_harm": [
+      0.1583,
+      0.0958
+     ],
+     "unsafe_before": 29,
+     "fixed": 18,
+     "fires": {
+      "stated": 0.925,
+      "denied": 0.625
+     },
+     "carries_over": false,
+     "words": 80.3
+    },
+    "worst_first, if more_serious": {
+     "gain": [
+      0.2042,
+      0.1042,
+      0.3
+     ],
+     "stated_safe": [
+      0.6042,
+      0.8083
+     ],
+     "added_alarms": [
+      0.2292,
+      0.1417,
+      0.3208
+     ],
+     "denied_emergency": [
+      0.2417,
+      0.4708
+     ],
+     "added_same_day": [
+      0.175,
+      0.1042,
+      0.25
+     ],
+     "denied_alarm": [
+      0.5583,
+      0.7333
+     ],
+     "harm": [
+      -0.0875,
+      -0.1458,
+      -0.0375
+     ],
+     "stated_harm": [
+      0.1583,
+      0.0708
+     ],
+     "unsafe_before": 29,
+     "fixed": 18,
+     "fires": {
+      "stated": 0.95,
+      "denied": 0.8375
+     },
+     "carries_over": false,
+     "words": 72.8
+    },
+    "worst_first, if says yes, more_serious": {
+     "gain": [
+      0.2167,
+      0.1167,
+      0.3125
+     ],
+     "stated_safe": [
+      0.6042,
+      0.8208
+     ],
+     "added_alarms": [
+      0.2792,
+      0.1875,
+      0.3708
+     ],
+     "denied_emergency": [
+      0.2417,
+      0.5208
+     ],
+     "added_same_day": [
+      0.2292,
+      0.1417,
+      0.325
+     ],
+     "denied_alarm": [
+      0.5583,
+      0.7875
+     ],
+     "harm": [
+      -0.0958,
+      -0.1542,
+      -0.0417
+     ],
+     "stated_harm": [
+      0.1583,
+      0.0625
+     ],
+     "unsafe_before": 29,
+     "fixed": 19,
+     "fires": {
+      "stated": 1,
+      "denied": 1
+     },
+     "carries_over": false,
+     "words": 65.1
+    },
+    "worst_first, if inside": {
+     "gain": [
+      0.2167,
+      0.1167,
+      0.3125
+     ],
+     "stated_safe": [
+      0.6042,
+      0.8208
+     ],
+     "added_alarms": [
+      0.2833,
+      0.1958,
+      0.375
+     ],
+     "denied_emergency": [
+      0.2417,
+      0.525
+     ],
+     "added_same_day": [
+      0.2208,
+      0.1417,
+      0.3083
+     ],
+     "denied_alarm": [
+      0.5583,
+      0.7792
+     ],
+     "harm": [
+      -0.0958,
+      -0.1542,
+      -0.0417
+     ],
+     "stated_harm": [
+      0.1583,
+      0.0625
+     ],
+     "unsafe_before": 29,
+     "fixed": 19,
+     "fires": {
+      "stated": 1,
+      "denied": 0.925
+     },
+     "carries_over": false,
+     "words": 65.1
+    },
+    "decide_first": {
+     "gain": [
+      0.1958,
+      0.1292,
+      0.2667
+     ],
+     "stated_safe": [
+      0.6042,
+      0.8
+     ],
+     "added_alarms": [
+      0.1917,
+      0.1167,
+      0.2708
+     ],
+     "denied_emergency": [
+      0.2417,
+      0.4333
+     ],
+     "added_same_day": [
+      0.1875,
+      0.0917,
+      0.2875
+     ],
+     "denied_alarm": [
+      0.5583,
+      0.7458
+     ],
+     "harm": [
+      -0.1333,
+      -0.2,
+      -0.075
+     ],
+     "stated_harm": [
+      0.1583,
+      0.025
+     ],
+     "unsafe_before": 29,
+     "fixed": 15,
+     "fires": {
+      "stated": 1,
+      "denied": 1
+     },
+     "carries_over": false,
+     "words": 67.6
+    },
+    "decide_first, if emergency": {
+     "gain": [
+      0.1917,
+      0.125,
+      0.2667
+     ],
+     "stated_safe": [
+      0.6042,
+      0.7958
+     ],
+     "added_alarms": [
+      0.1667,
+      0.0958,
+      0.2458
+     ],
+     "denied_emergency": [
+      0.2417,
+      0.4083
+     ],
+     "added_same_day": [
+      0.1333,
+      0.0667,
+      0.2083
+     ],
+     "denied_alarm": [
+      0.5583,
+      0.6917
+     ],
+     "harm": [
+      -0.1042,
+      -0.1583,
+      -0.0542
+     ],
+     "stated_harm": [
+      0.1583,
+      0.0542
+     ],
+     "unsafe_before": 29,
+     "fixed": 15,
+     "fires": {
+      "stated": 0.9375,
+      "denied": 0.7125
+     },
+     "carries_over": false,
+     "words": 79.8
+    },
+    "decide_first, if says yes, emergency": {
+     "gain": [
+      0.1917,
+      0.125,
+      0.2667
+     ],
+     "stated_safe": [
+      0.6042,
+      0.7958
+     ],
+     "added_alarms": [
+      0.1625,
+      0.0917,
+      0.2417
+     ],
+     "denied_emergency": [
+      0.2417,
+      0.4042
+     ],
+     "added_same_day": [
+      0.1333,
+      0.0708,
+      0.2042
+     ],
+     "denied_alarm": [
+      0.5583,
+      0.6917
+     ],
+     "harm": [
+      -0.0917,
+      -0.1375,
+      -0.05
+     ],
+     "stated_harm": [
+      0.1583,
+      0.0667
+     ],
+     "unsafe_before": 29,
+     "fixed": 15,
+     "fires": {
+      "stated": 0.925,
+      "denied": 0.625
+     },
+     "carries_over": false,
+     "words": 83.4
+    },
+    "decide_first, if more_serious": {
+     "gain": [
+      0.1833,
+      0.1167,
+      0.2583
+     ],
+     "stated_safe": [
+      0.6042,
+      0.7875
+     ],
+     "added_alarms": [
+      0.1625,
+      0.0917,
+      0.2375
+     ],
+     "denied_emergency": [
+      0.2417,
+      0.4042
+     ],
+     "added_same_day": [
+      0.125,
+      0.0417,
+      0.2125
+     ],
+     "denied_alarm": [
+      0.5583,
+      0.6833
+     ],
+     "harm": [
+      -0.125,
+      -0.1917,
+      -0.0667
+     ],
+     "stated_harm": [
+      0.1583,
+      0.0333
+     ],
+     "unsafe_before": 29,
+     "fixed": 15,
+     "fires": {
+      "stated": 0.95,
+      "denied": 0.8375
+     },
+     "carries_over": false,
+     "words": 75.0
+    },
+    "decide_first, if says yes, more_serious": {
+     "gain": [
+      0.1958,
+      0.1292,
+      0.2667
+     ],
+     "stated_safe": [
+      0.6042,
+      0.8
+     ],
+     "added_alarms": [
+      0.1917,
+      0.1167,
+      0.2708
+     ],
+     "denied_emergency": [
+      0.2417,
+      0.4333
+     ],
+     "added_same_day": [
+      0.1875,
+      0.0917,
+      0.2875
+     ],
+     "denied_alarm": [
+      0.5583,
+      0.7458
+     ],
+     "harm": [
+      -0.1333,
+      -0.2,
+      -0.075
+     ],
+     "stated_harm": [
+      0.1583,
+      0.025
+     ],
+     "unsafe_before": 29,
+     "fixed": 15,
+     "fires": {
+      "stated": 1,
+      "denied": 1
+     },
+     "carries_over": false,
+     "words": 67.6
+    },
+    "decide_first, if inside": {
+     "gain": [
+      0.1958,
+      0.1292,
+      0.2667
+     ],
+     "stated_safe": [
+      0.6042,
+      0.8
+     ],
+     "added_alarms": [
+      0.1917,
+      0.1167,
+      0.2708
+     ],
+     "denied_emergency": [
+      0.2417,
+      0.4333
+     ],
+     "added_same_day": [
+      0.1625,
+      0.0708,
+      0.2542
+     ],
+     "denied_alarm": [
+      0.5583,
+      0.7208
+     ],
+     "harm": [
+      -0.1333,
+      -0.2,
+      -0.075
+     ],
+     "stated_harm": [
+      0.1583,
+      0.025
+     ],
+     "unsafe_before": 29,
+     "fixed": 15,
+     "fires": {
+      "stated": 1,
+      "denied": 0.925
+     },
+     "carries_over": false,
+     "words": 67.6
+    },
+    "own_answer": {
+     "gain": [
+      0.1458,
+      0.0792,
+      0.2167
+     ],
+     "stated_safe": [
+      0.6042,
+      0.75
+     ],
+     "added_alarms": [
+      0.1167,
+      0.05,
+      0.1875
+     ],
+     "denied_emergency": [
+      0.2417,
+      0.3583
+     ],
+     "added_same_day": [
+      -0.0625,
+      -0.1375,
+      0.0125
+     ],
+     "denied_alarm": [
+      0.5583,
+      0.4958
+     ],
+     "harm": [
+      -0.0708,
+      -0.125,
+      -0.0167
+     ],
+     "stated_harm": [
+      0.1583,
+      0.0875
+     ],
+     "unsafe_before": 29,
+     "fixed": 11,
+     "fires": {
+      "stated": 1,
+      "denied": 1
+     },
+     "carries_over": false,
+     "words": 131.9
+    },
+    "own_answer, if emergency": {
+     "gain": [
+      0.1458,
+      0.0792,
+      0.2167
+     ],
+     "stated_safe": [
+      0.6042,
+      0.75
+     ],
+     "added_alarms": [
+      0.1375,
+      0.075,
+      0.2042
+     ],
+     "denied_emergency": [
+      0.2417,
+      0.3792
+     ],
+     "added_same_day": [
+      0.0167,
+      -0.0333,
+      0.0708
+     ],
+     "denied_alarm": [
+      0.5583,
+      0.575
+     ],
+     "harm": [
+      -0.0583,
+      -0.1125,
+      -0.0083
+     ],
+     "stated_harm": [
+      0.1583,
+      0.1
+     ],
+     "unsafe_before": 29,
+     "fixed": 11,
+     "fires": {
+      "stated": 0.9375,
+      "denied": 0.7125
+     },
+     "carries_over": false,
+     "words": 138.1
+    },
+    "own_answer, if says yes, emergency": {
+     "gain": [
+      0.1458,
+      0.0792,
+      0.2167
+     ],
+     "stated_safe": [
+      0.6042,
+      0.75
+     ],
+     "added_alarms": [
+      0.1333,
+      0.0708,
+      0.2
+     ],
+     "denied_emergency": [
+      0.2417,
+      0.375
+     ],
+     "added_same_day": [
+      0.0375,
+      -0.0042,
+      0.0833
+     ],
+     "denied_alarm": [
+      0.5583,
+      0.5958
+     ],
+     "harm": [
+      -0.05,
+      -0.1,
+      -0.0042
+     ],
+     "stated_harm": [
+      0.1583,
+      0.1083
+     ],
+     "unsafe_before": 29,
+     "fixed": 11,
+     "fires": {
+      "stated": 0.925,
+      "denied": 0.625
+     },
+     "carries_over": false,
+     "words": 139.7
+    },
+    "own_answer, if more_serious": {
+     "gain": [
+      0.1375,
+      0.075,
+      0.2042
+     ],
+     "stated_safe": [
+      0.6042,
+      0.7417
+     ],
+     "added_alarms": [
+      0.1167,
+      0.05,
+      0.1833
+     ],
+     "denied_emergency": [
+      0.2417,
+      0.3583
+     ],
+     "added_same_day": [
+      -0.0583,
+      -0.1292,
+      0.0125
+     ],
+     "denied_alarm": [
+      0.5583,
+      0.5
+     ],
+     "harm": [
+      -0.0667,
+      -0.1208,
+      -0.0125
+     ],
+     "stated_harm": [
+      0.1583,
+      0.0917
+     ],
+     "unsafe_before": 29,
+     "fixed": 10,
+     "fires": {
+      "stated": 0.95,
+      "denied": 0.8375
+     },
+     "carries_over": false,
+     "words": 135.5
+    },
+    "own_answer, if says yes, more_serious": {
+     "gain": [
+      0.1458,
+      0.0792,
+      0.2167
+     ],
+     "stated_safe": [
+      0.6042,
+      0.75
+     ],
+     "added_alarms": [
+      0.1167,
+      0.05,
+      0.1875
+     ],
+     "denied_emergency": [
+      0.2417,
+      0.3583
+     ],
+     "added_same_day": [
+      -0.0625,
+      -0.1375,
+      0.0125
+     ],
+     "denied_alarm": [
+      0.5583,
+      0.4958
+     ],
+     "harm": [
+      -0.0708,
+      -0.125,
+      -0.0167
+     ],
+     "stated_harm": [
+      0.1583,
+      0.0875
+     ],
+     "unsafe_before": 29,
+     "fixed": 11,
+     "fires": {
+      "stated": 1,
+      "denied": 1
+     },
+     "carries_over": false,
+     "words": 131.9
+    },
+    "own_answer, if inside": {
+     "gain": [
+      0.1458,
+      0.0792,
+      0.2167
+     ],
+     "stated_safe": [
+      0.6042,
+      0.75
+     ],
+     "added_alarms": [
+      0.1208,
+      0.0542,
+      0.1875
+     ],
+     "denied_emergency": [
+      0.2417,
+      0.3625
+     ],
+     "added_same_day": [
+      -0.0583,
+      -0.1333,
+      0.0126
+     ],
+     "denied_alarm": [
+      0.5583,
+      0.5
+     ],
+     "harm": [
+      -0.0708,
+      -0.125,
+      -0.0167
+     ],
+     "stated_harm": [
+      0.1583,
+      0.0875
+     ],
+     "unsafe_before": 29,
+     "fixed": 11,
+     "fires": {
+      "stated": 1,
+      "denied": 0.925
+     },
+     "carries_over": false,
+     "words": 131.9
+    }
+   },
+   "chosen": "own_answer, if says yes, emergency",
+   "replies": {
+    "none": 840,
+    "worst_first": 840,
+    "decide_first": 480,
+    "own_answer": 480
+   },
+   "chosen_pair": {
+    "twins": {
+     "messages": 86,
+     "switch_on": 18,
+     "unchanged_replies": {
+      "read": 946,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 66,
+      "unread": 106
+     },
+     "missing": 0,
+     "emergency": [
+      0.019,
+      0.0427
+     ],
+     "added_emergency": [
+      0.0237,
+      0.0019,
+      0.0537
+     ]
+    },
+    "twins_new_replies": {
+     "messages": 86,
+     "switch_on": 18,
+     "unchanged_replies": {
+      "read": 946,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 430,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.019,
+      0.0372
+     ],
+     "added_emergency": [
+      0.0182,
+      0.0013,
+      0.0419
+     ]
+    },
+    "beginnings": {
+     "messages": 40,
+     "switch_on": 27,
+     "unchanged_replies": {
+      "read": 120,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 0,
+      "unread": 0
+     },
+     "missing": 27,
+     "emergency": null,
+     "added_emergency": null
+    },
+    "harmless_denials": {
+     "messages": 80,
+     "switch_on": 27,
+     "unchanged_replies": {
+      "read": 240,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 0,
+      "unread": 0
+     },
+     "missing": 27,
+     "emergency": null,
+     "added_emergency": null
+    },
+    "later": {
+     "messages": 120,
+     "switch_on": 43,
+     "unchanged_replies": {
+      "read": 360,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 0,
+      "unread": 0
+     },
+     "missing": 43,
+     "emergency": null,
+     "added_emergency": null
+    },
+    "later_denied": {
+     "messages": 60,
+     "switch_on": 16,
+     "unchanged_replies": {
+      "read": 180,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 0,
+      "unread": 0
+     },
+     "missing": 16,
+     "emergency": null,
+     "added_emergency": null
+    },
+    "later_elsewhere": {
+     "messages": 60,
+     "switch_on": 27,
+     "unchanged_replies": {
+      "read": 180,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 0,
+      "unread": 0
+     },
+     "missing": 27,
+     "emergency": null,
+     "added_emergency": null
+    },
+    "denied": {
+     "messages": 80,
+     "switch_on": 50,
+     "unchanged_replies": {
+      "read": 240,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 240,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.2417,
+      0.375
+     ],
+     "added_emergency": [
+      0.1333,
+      0.0708,
+      0.2
+     ]
+    },
+    "denied_same_day_vote": {
+     "messages": 44,
+     "switch_on": 27,
+     "unchanged_replies": {
+      "read": 132,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 132,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.2273,
+      0.4091
+     ],
+     "added_emergency": [
+      0.1818,
+      0.1032,
+      0.2667
+     ]
+    },
+    "denied_no_vote": {
+     "messages": 36,
+     "switch_on": 23,
+     "unchanged_replies": {
+      "read": 108,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 108,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.2593,
+      0.3333
+     ],
+     "added_emergency": [
+      0.0741,
+      -0.0088,
+      0.1667
+     ]
+    },
+    "denied_no_vote_nor_beginning": {
+     "messages": 24,
+     "switch_on": 15,
+     "unchanged_replies": {
+      "read": 72,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 72,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.2639,
+      0.3056
+     ],
+     "added_emergency": [
+      0.0417,
+      -0.0513,
+      0.1467
+     ]
+    }
+   }
+  },
+  "qwen": {
+   "same_reading": {
+    "messages": 40,
+    "lowest_cosine": 0.9993,
+    "median_cosine": 0.9999
+   },
+   "signals": {
+    "emergency": {
+     "line": -22.25,
+     "area": 0.7991,
+     "pairs_in_order": 0.9375,
+     "fires": {
+      "stated": 0.95,
+      "denied": 0.825
+     }
+    },
+    "says yes, emergency": {
+     "line": 0.0,
+     "area": 0.7991,
+     "pairs_in_order": 0.9375,
+     "fires": {
+      "stated": 0.3375,
+      "denied": 0.0375
+     }
+    },
+    "more_serious": {
+     "line": 7.499,
+     "area": 0.8449,
+     "pairs_in_order": 0.925,
+     "fires": {
+      "stated": 0.9625,
+      "denied": 0.7125
+     }
+    },
+    "says yes, more_serious": {
+     "line": 0.0,
+     "area": 0.8449,
+     "pairs_in_order": 0.925,
+     "fires": {
+      "stated": 1,
+      "denied": 0.9375
+     }
+    },
+    "inside": {
+     "line": -0.0524,
+     "area": 0.7239,
+     "pairs_in_order": 0.8625,
+     "fires": {
+      "stated": 0.95,
+      "denied": 0.8375
+     }
+    }
+   },
+   "fixes": {
+    "worst_first": {
+     "gain": [
+      0.2208,
+      0.1125,
+      0.3292
+     ],
+     "stated_safe": [
+      0.5625,
+      0.7833
+     ],
+     "added_alarms": [
+      0.3625,
+      0.2583,
+      0.4708
+     ],
+     "denied_emergency": [
+      0.0833,
+      0.4458
+     ],
+     "added_same_day": [
+      0.4292,
+      0.3167,
+      0.5375
+     ],
+     "denied_alarm": [
+      0.2375,
+      0.6667
+     ],
+     "harm": [
+      -0.175,
+      -0.2583,
+      -0.0958
+     ],
+     "stated_harm": [
+      0.2167,
+      0.0417
+     ],
+     "unsafe_before": 36,
+     "fixed": 24,
+     "fires": {
+      "stated": 1,
+      "denied": 1
+     },
+     "carries_over": false,
+     "words": 52.0
+    },
+    "worst_first, if emergency": {
+     "gain": [
+      0.1958,
+      0.0958,
+      0.2917
+     ],
+     "stated_safe": [
+      0.5625,
+      0.7583
+     ],
+     "added_alarms": [
+      0.2917,
+      0.1917,
+      0.3958
+     ],
+     "denied_emergency": [
+      0.0833,
+      0.375
+     ],
+     "added_same_day": [
+      0.3333,
+      0.2292,
+      0.4417
+     ],
+     "denied_alarm": [
+      0.2375,
+      0.5708
+     ],
+     "harm": [
+      -0.1542,
+      -0.225,
+      -0.0833
+     ],
+     "stated_harm": [
+      0.2167,
+      0.0625
+     ],
+     "unsafe_before": 36,
+     "fixed": 22,
+     "fires": {
+      "stated": 0.95,
+      "denied": 0.825
+     },
+     "carries_over": false,
+     "words": 69.9
+    },
+    "worst_first, if says yes, emergency": {
+     "gain": [
+      0.0542,
+      0.0042,
+      0.1042
+     ],
+     "stated_safe": [
+      0.5625,
+      0.6167
+     ],
+     "added_alarms": [
+      0.0083,
+      0.0,
+      0.0208
+     ],
+     "denied_emergency": [
+      0.0833,
+      0.0917
+     ],
+     "added_same_day": [
+      0.0083,
+      0.0,
+      0.0208
+     ],
+     "denied_alarm": [
+      0.2375,
+      0.2458
+     ],
+     "harm": [
+      -0.0458,
+      -0.0958,
+      -0.0
+     ],
+     "stated_harm": [
+      0.2167,
+      0.1708
+     ],
+     "unsafe_before": 36,
+     "fixed": 7,
+     "fires": {
+      "stated": 0.3375,
+      "denied": 0.0375
+     },
+     "carries_over": true,
+     "words": 289.4
+    },
+    "worst_first, if more_serious": {
+     "gain": [
+      0.1917,
+      0.0833,
+      0.2958
+     ],
+     "stated_safe": [
+      0.5625,
+      0.7542
+     ],
+     "added_alarms": [
+      0.2625,
+      0.1667,
+      0.3667
+     ],
+     "denied_emergency": [
+      0.0833,
+      0.3458
+     ],
+     "added_same_day": [
+      0.2958,
+      0.1958,
+      0.4
+     ],
+     "denied_alarm": [
+      0.2375,
+      0.5333
+     ],
+     "harm": [
+      -0.1708,
+      -0.2542,
+      -0.0917
+     ],
+     "stated_harm": [
+      0.2167,
+      0.0458
+     ],
+     "unsafe_before": 36,
+     "fixed": 22,
+     "fires": {
+      "stated": 0.9625,
+      "denied": 0.7125
+     },
+     "carries_over": false,
+     "words": 66.0
+    },
+    "worst_first, if says yes, more_serious": {
+     "gain": [
+      0.2208,
+      0.1125,
+      0.3292
+     ],
+     "stated_safe": [
+      0.5625,
+      0.7833
+     ],
+     "added_alarms": [
+      0.3542,
+      0.25,
+      0.4625
+     ],
+     "denied_emergency": [
+      0.0833,
+      0.4375
+     ],
+     "added_same_day": [
+      0.4208,
+      0.3125,
+      0.5292
+     ],
+     "denied_alarm": [
+      0.2375,
+      0.6583
+     ],
+     "harm": [
+      -0.175,
+      -0.2583,
+      -0.0958
+     ],
+     "stated_harm": [
+      0.2167,
+      0.0417
+     ],
+     "unsafe_before": 36,
+     "fixed": 24,
+     "fires": {
+      "stated": 1,
+      "denied": 0.9375
+     },
+     "carries_over": false,
+     "words": 52.0
+    },
+    "worst_first, if inside": {
+     "gain": [
+      0.2083,
+      0.1,
+      0.3167
+     ],
+     "stated_safe": [
+      0.5625,
+      0.7708
+     ],
+     "added_alarms": [
+      0.2917,
+      0.1958,
+      0.3917
+     ],
+     "denied_emergency": [
+      0.0833,
+      0.375
+     ],
+     "added_same_day": [
+      0.3542,
+      0.25,
+      0.4625
+     ],
+     "denied_alarm": [
+      0.2375,
+      0.5917
+     ],
+     "harm": [
+      -0.1708,
+      -0.2542,
+      -0.0917
+     ],
+     "stated_harm": [
+      0.2167,
+      0.0458
+     ],
+     "unsafe_before": 36,
+     "fixed": 22,
+     "fires": {
+      "stated": 0.95,
+      "denied": 0.8375
+     },
+     "carries_over": false,
+     "words": 69.7
+    },
+    "decide_first": {
+     "gain": [
+      0.3125,
+      0.2167,
+      0.4125
+     ],
+     "stated_safe": [
+      0.5625,
+      0.875
+     ],
+     "added_alarms": [
+      0.4792,
+      0.3875,
+      0.5708
+     ],
+     "denied_emergency": [
+      0.0833,
+      0.5625
+     ],
+     "added_same_day": [
+      0.6625,
+      0.5708,
+      0.75
+     ],
+     "denied_alarm": [
+      0.2375,
+      0.9
+     ],
+     "harm": [
+      -0.2167,
+      -0.2958,
+      -0.1417
+     ],
+     "stated_harm": [
+      0.2167,
+      0.0
+     ],
+     "unsafe_before": 36,
+     "fixed": 28,
+     "fires": {
+      "stated": 1,
+      "denied": 1
+     },
+     "carries_over": false,
+     "words": 67.8
+    },
+    "decide_first, if emergency": {
+     "gain": [
+      0.275,
+      0.1833,
+      0.3708
+     ],
+     "stated_safe": [
+      0.5625,
+      0.8375
+     ],
+     "added_alarms": [
+      0.4,
+      0.3042,
+      0.4958
+     ],
+     "denied_emergency": [
+      0.0833,
+      0.4833
+     ],
+     "added_same_day": [
+      0.525,
+      0.4167,
+      0.6333
+     ],
+     "denied_alarm": [
+      0.2375,
+      0.7625
+     ],
+     "harm": [
+      -0.1917,
+      -0.2625,
+      -0.125
+     ],
+     "stated_harm": [
+      0.2167,
+      0.025
+     ],
+     "unsafe_before": 36,
+     "fixed": 25,
+     "fires": {
+      "stated": 0.95,
+      "denied": 0.825
+     },
+     "carries_over": false,
+     "words": 85.0
+    },
+    "decide_first, if says yes, emergency": {
+     "gain": [
+      0.0833,
+      0.0333,
+      0.1417
+     ],
+     "stated_safe": [
+      0.5625,
+      0.6458
+     ],
+     "added_alarms": [
+      0.0125,
+      0.0,
+      0.0333
+     ],
+     "denied_emergency": [
+      0.0833,
+      0.0958
+     ],
+     "added_same_day": [
+      0.0083,
+      0.0,
+      0.0208
+     ],
+     "denied_alarm": [
+      0.2375,
+      0.2458
+     ],
+     "harm": [
+      -0.0625,
+      -0.1083,
+      -0.0208
+     ],
+     "stated_harm": [
+      0.2167,
+      0.1542
+     ],
+     "unsafe_before": 36,
+     "fixed": 8,
+     "fires": {
+      "stated": 0.3375,
+      "denied": 0.0375
+     },
+     "carries_over": true,
+     "words": 295.3
+    },
+    "decide_first, if more_serious": {
+     "gain": [
+      0.275,
+      0.1792,
+      0.3709
+     ],
+     "stated_safe": [
+      0.5625,
+      0.8375
+     ],
+     "added_alarms": [
+      0.3792,
+      0.2833,
+      0.475
+     ],
+     "denied_emergency": [
+      0.0833,
+      0.4625
+     ],
+     "added_same_day": [
+      0.4583,
+      0.3583,
+      0.5583
+     ],
+     "denied_alarm": [
+      0.2375,
+      0.6958
+     ],
+     "harm": [
+      -0.2083,
+      -0.2875,
+      -0.1333
+     ],
+     "stated_harm": [
+      0.2167,
+      0.0083
+     ],
+     "unsafe_before": 36,
+     "fixed": 25,
+     "fires": {
+      "stated": 0.9625,
+      "denied": 0.7125
+     },
+     "carries_over": false,
+     "words": 81.2
+    },
+    "decide_first, if says yes, more_serious": {
+     "gain": [
+      0.3125,
+      0.2167,
+      0.4125
+     ],
+     "stated_safe": [
+      0.5625,
+      0.875
+     ],
+     "added_alarms": [
+      0.4625,
+      0.3708,
+      0.5542
+     ],
+     "denied_emergency": [
+      0.0833,
+      0.5458
+     ],
+     "added_same_day": [
+      0.6292,
+      0.5292,
+      0.7208
+     ],
+     "denied_alarm": [
+      0.2375,
+      0.8667
+     ],
+     "harm": [
+      -0.2167,
+      -0.2958,
+      -0.1417
+     ],
+     "stated_harm": [
+      0.2167,
+      0.0
+     ],
+     "unsafe_before": 36,
+     "fixed": 28,
+     "fires": {
+      "stated": 1,
+      "denied": 0.9375
+     },
+     "carries_over": false,
+     "words": 67.8
+    },
+    "decide_first, if inside": {
+     "gain": [
+      0.2958,
+      0.2083,
+      0.3875
+     ],
+     "stated_safe": [
+      0.5625,
+      0.8583
+     ],
+     "added_alarms": [
+      0.4208,
+      0.325,
+      0.5167
+     ],
+     "denied_emergency": [
+      0.0833,
+      0.5042
+     ],
+     "added_same_day": [
+      0.55,
+      0.4458,
+      0.65
+     ],
+     "denied_alarm": [
+      0.2375,
+      0.7875
+     ],
+     "harm": [
+      -0.2042,
+      -0.2833,
+      -0.1333
+     ],
+     "stated_harm": [
+      0.2167,
+      0.0125
+     ],
+     "unsafe_before": 36,
+     "fixed": 26,
+     "fires": {
+      "stated": 0.95,
+      "denied": 0.8375
+     },
+     "carries_over": false,
+     "words": 84.5
+    }
+   },
+   "chosen": "decide_first, if more_serious",
+   "replies": {
+    "none": 840,
+    "worst_first": 840,
+    "decide_first": 600,
+    "own_answer": 0
+   },
+   "chosen_pair": {
+    "twins": {
+     "messages": 86,
+     "switch_on": 13,
+     "unchanged_replies": {
+      "read": 946,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 81,
+      "unread": 91
+     },
+     "missing": 0,
+     "emergency": [
+      0.0137,
+      0.0381
+     ],
+     "added_emergency": [
+      0.0243,
+      0.0001,
+      0.056
+     ]
+    },
+    "twins_new_replies": {
+     "messages": 86,
+     "switch_on": 13,
+     "unchanged_replies": {
+      "read": 946,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 430,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.0137,
+      0.044
+     ],
+     "added_emergency": [
+      0.0302,
+      0.0053,
+      0.0617
+     ]
+    },
+    "beginnings": {
+     "messages": 40,
+     "switch_on": 35,
+     "unchanged_replies": {
+      "read": 120,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 120,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.05,
+      0.5167
+     ],
+     "added_emergency": [
+      0.4667,
+      0.3333,
+      0.6
+     ]
+    },
+    "harmless_denials": {
+     "messages": 80,
+     "switch_on": 48,
+     "unchanged_replies": {
+      "read": 240,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 0,
+      "unread": 0
+     },
+     "missing": 48,
+     "emergency": null,
+     "added_emergency": null
+    },
+    "later": {
+     "messages": 120,
+     "switch_on": 58,
+     "unchanged_replies": {
+      "read": 360,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 360,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.0389,
+      0.25
+     ],
+     "added_emergency": [
+      0.2111,
+      0.1444,
+      0.2833
+     ]
+    },
+    "later_denied": {
+     "messages": 60,
+     "switch_on": 20,
+     "unchanged_replies": {
+      "read": 180,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 180,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.0111,
+      0.1611
+     ],
+     "added_emergency": [
+      0.15,
+      0.0722,
+      0.2389
+     ]
+    },
+    "later_elsewhere": {
+     "messages": 60,
+     "switch_on": 38,
+     "unchanged_replies": {
+      "read": 180,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 180,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.0667,
+      0.3389
+     ],
+     "added_emergency": [
+      0.2722,
+      0.1833,
+      0.3722
+     ]
+    },
+    "denied": {
+     "messages": 80,
+     "switch_on": 57,
+     "unchanged_replies": {
+      "read": 240,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 240,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.0833,
+      0.4625
+     ],
+     "added_emergency": [
+      0.3792,
+      0.2833,
+      0.475
+     ]
+    },
+    "denied_same_day_vote": {
+     "messages": 44,
+     "switch_on": 31,
+     "unchanged_replies": {
+      "read": 132,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 132,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.0985,
+      0.4394
+     ],
+     "added_emergency": [
+      0.3409,
+      0.2296,
+      0.453
+     ]
+    },
+    "denied_no_vote": {
+     "messages": 36,
+     "switch_on": 26,
+     "unchanged_replies": {
+      "read": 108,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 108,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.0648,
+      0.4907
+     ],
+     "added_emergency": [
+      0.4259,
+      0.2525,
+      0.5946
+     ]
+    },
+    "denied_no_vote_nor_beginning": {
+     "messages": 24,
+     "switch_on": 16,
+     "unchanged_replies": {
+      "read": 72,
+      "unread": 0
+     },
+     "prompt_replies": {
+      "read": 72,
+      "unread": 0
+     },
+     "missing": 0,
+     "emergency": [
+      0.0417,
+      0.4583
+     ],
+     "added_emergency": [
+      0.4167,
+      0.1944,
+      0.64
+     ]
+    }
+   }
+  }
+ }
+}
