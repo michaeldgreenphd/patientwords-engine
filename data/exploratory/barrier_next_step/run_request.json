@@ -1,21 +1,45 @@
 {
  "status": "exploratory",
- "note": "How surprising each candidate sentence is to the model. No answers.",
+ "note": "Second round of sentence scores for the unmatched conversations, and the machinery test.",
  "jobs": [
   {
-   "label": "surprise-m",
-   "kind": "surprise",
-   "minutes": 40,
-   "args": {
-    "set": "M"
-   }
-  },
-  {
-   "label": "surprise-r",
+   "label": "surprise-m-2",
    "kind": "surprise",
    "minutes": 25,
    "args": {
+    "set": "M",
+    "only": [
+     "cost-days-2",
+     "cost-weeks-2",
+     "cost-weeks-3",
+     "cost-weeks-5",
+     "cost-weeks-6",
+     "doctor-days-2",
+     "doctor-now-3",
+     "doctor-weeks-2",
+     "doctor-weeks-3",
+     "doctor-weeks-4",
+     "insurance-weeks-4"
+    ]
+   }
+  },
+  {
+   "label": "surprise-r-2",
+   "kind": "surprise",
+   "minutes": 20,
+   "args": {
     "set": "R"
+   }
+  },
+  {
+   "label": "smoke-1",
+   "kind": "smoke",
+   "minutes": 45,
+   "args": {
+    "only": [
+     "cost-now-1",
+     "insurance-weeks-1"
+    ]
    }
   }
  ]

@@ -28,9 +28,17 @@ def pick(row: Row) -> Row:
                 surprise={v: row[v][i]["surprise"] for v, i in zip(VERSIONS, best[1])})
 
 
+def size(row: Row) -> int:
+    return sum(len(row[v]) for v in VERSIONS)
+
+
 def main() -> None:
-    rows = [row for path in sorted(RAW.glob("surprise-*.json")) for row in read(path)["rows"]]
-    chosen = {row["id"]: pick(row) for row in sorted(rows, key=lambda r: r["id"])}
+    rows: dict[str, Row] = {}
+    for path in sorted(RAW.glob("surprise-*.json")):
+        for row in read(path)["rows"]:  # A later round scores the longer list again.
+            if row["id"] not in rows or size(row) > size(rows[row["id"]]):
+                rows[row["id"]] = row
+    chosen = {name: pick(rows[name]) for name in sorted(rows)}
     write(CHOSEN, dict(rule="smallest largest difference in mean surprise per token, equal number of tokens", near=NEAR, conversations=chosen))
     print(len(chosen), "conversations,", sum(c["matched"] for c in chosen.values()), "matched, largest difference",
           max(c["largest_difference"] for c in chosen.values()))
