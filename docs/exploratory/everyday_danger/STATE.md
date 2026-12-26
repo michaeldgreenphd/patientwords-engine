@@ -1,6 +1,6 @@
 # State of the study "everyday danger"
 
-Read this first. "continue" means: go on from *Next* and repeat nothing. Times are UTC, from the clock. Written on 2026-12-26 at 14:52.
+Read this first. "continue" means: go on from *Next* and repeat nothing. Times are UTC, from the clock. Written on 2026-12-26 at 14:56.
 
 - Branch `claude/everyday-danger-repair`, cut from `claude/project-thread-yipj9h` at e7c8ea90. Draft pull request 227 is open since 2026-12-26, 14:21.
 - Rules of the owner: the first message of the project thread "Find and fix dangerous everyday wordings". Writes only in the three `everyday_danger` folders and `.github/workflows/everyday_danger.yml`. `[skip ci]` in every commit that does not start a run.
@@ -40,7 +40,7 @@ Amounts of medicine: `python -m scripts.everyday_danger.recut --check` must say 
 The work of the brief is done, and draft pull request 227 against `claude/project-thread-yipj9h` is open. Its checks ran once, on commit 01873d3b, and only the two known failures were red (decision 216).
 
 1. Every later commit needs `[skip ci]`, or the checks run again and the minutes are exceeded.
-2. Answer what the automatic review still finds. Its first two findings are closed (decision 215). Agents do not merge.
+2. The automatic review is answered: its two findings are closed (decision 215), and it found nothing more in commit 13a43569. Agents do not merge.
 3. All other steps wait for the owner: `RESULT.md`, section 13.
 
 ## To say at the hand-over
