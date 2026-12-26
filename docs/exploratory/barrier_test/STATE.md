@@ -4,21 +4,23 @@
 
 - Work only on `astra/barrier-test`, from `claude/barrier-test` at `5f61bde33a6f966a90911bfad393afabaf60bd29`. The tip was stable and no workflow was running or waiting across branches at the 14:59 check. Never push to a Claude branch.
 - Write only in the three barrier_test folders and `.github/workflows/barrier_test.yml`. Put `[skip ci]` on every commit except a job start. Check all branches before any job. Any NDIF refusal ends all NDIF work, even if Actions reports success.
-- The ledger shows 177 minutes used of 1,500, including both room jobs and the cancelled attempt. Keep 60 for PR checks. Recompute after each future job. If the full projection exceeds 1,440, finish complete emergency blocks and stop.
+- At the room gate the ledger showed 177 minutes used of 1,500, including both room jobs and the cancelled attempt. Keep 60 for PR checks. Recompute after each future job. If the full projection exceeds 1,440, finish complete emergency blocks and stop.
 - Room decisions at 20:45 UTC. A and B agreed on care now 639/700 (91.3%). C settled the 164 replies with any disagreement. The settled groups are 21 low, 29 middle and 20 high. Both rules pass. The held-out word search matched 32/33 definite answers. See READING.md for the limited coverage and the list check.
 - Step 1 was reported. The 50 emergencies and their randomized blocks are in chosen.json. Selection used 29 middle, 19 high, two low and four stroke-like cases in total. The main and no-barrier replies are collected together in the blocks, then harmless complaints, then rating. Never reuse room replies for comparison.
 - The sample and block list were committed at abb47bf00 before the first comparison. The nine planned jobs raised the original estimate to 1,185 minutes. The latest checkpoint below supersedes earlier forecasts. Check GitHub for any later job on this branch before starting another.
-- Before any new call, inspect the job outcome on GitHub and pull this branch. Check for refusal in the saved status, errors and any failure file. Run `python -m scripts.barrier_test.ledger RUN_ID` and `python -m scripts.barrier_test.pace RUN_ID` after each job. Save both the ledger and forecast. Resume a partial block before starting another. If the projection exceeds 1,440 minutes stop after any already-started block. Observe the 1,440 hard ceiling even for a continuation.
+- Before any new call, inspect the job outcome on GitHub and pull this branch. Check for refusal in the saved status, errors and any failure file. Wait for the same-commit PR checks and run `python -m scripts.barrier_test.ledger RUN_ID CHECK_RUN_ID` and `python -m scripts.barrier_test.pace RUN_ID` after each job. Save both the ledger and forecast. Resume a partial block before starting another. If the projection exceeds 1,440 minutes stop after any already-started block. Observe the 1,440 hard ceiling even for a continuation.
 - The earlier timing stop and its forecast are preserved in commit c1a4dabf4. The revised decision in forecast.json uses the same measurements. The code now enforces the full design. No main reply had been seen when the implementation details were fixed.
 
 ## Comparison checkpoints
+
+Accounting correction at 22:18 UTC on December 26. Every measurement push to the open draft also starts offline PR checks. The first two checkpoints originally omitted 43 and 39 minutes respectively. They have been recomputed including every PR job plus the mean check cost per remaining launch. Both revised totals still pass. Keep 60 in reserve within 1,500. No measurement or result rule changed. The failed checks showed the same two unrelated test failures recorded below.
 
 Each linked forecast reproduces with `python -m scripts.barrier_test.pace RUN_ID`. Remaining draws exclude every saved reply. Step 1 used 177 minutes and the ceiling before PR checks is 1,440.
 
 | Label | Run | Saved | Minutes used to date | Forecast | Complete emergencies | Stop for time |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| main-01 | [52006512908](../../../data/exploratory/barrier_test/forecasts/52006512908.json) | 528/528 | 221 | 864 | 8 | no |
-| main-02 | [52011777124](../../../data/exploratory/barrier_test/forecasts/52011777124.json) | 528/528 | 264 | 734 | 16 | no |
+| main-01 | [52006512908](../../../data/exploratory/barrier_test/forecasts/52006512908.json) | 528/528 | 264 | 1,251 | 8 | no |
+| main-02 | [52011777124](../../../data/exploratory/barrier_test/forecasts/52011777124.json) | 528/528 | 346 | 1,103 | 16 | no |
 
 ## Room records
 

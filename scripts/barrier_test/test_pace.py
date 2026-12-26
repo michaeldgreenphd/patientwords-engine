@@ -31,3 +31,16 @@ def test_refusal_and_unfinished() -> None:
         pace.check_status(status, dict(meta=dict(meta, stopped="refused")))
     with pytest.raises(ValueError, match="unfinished"):
         pace.check_status(status, dict(meta=meta, unfinished=[dict(tokens=160)]))
+
+
+def test_concurrent_checks_can_end_after_measurement() -> None:
+    rows = [dict(label="plan", started="01", ended="02", run="A"),
+            dict(label="hosted", started="02", ended="04", run="A"),
+            dict(label="Paired checks", started="02", ended="06", run="check1", minutes="4"),
+            dict(label="Standalone engine checks", started="02", ended="07", run="check1", minutes="5"),
+            dict(label="plan", started="09", ended="10", run="B"),
+            dict(label="Paired checks", started="10", ended="12", run="check2", minutes="2")]
+    assert pace.split_checks(rows, "A") == (rows[:2], {"check1": 9})
+    assert pace.split_checks(rows, "B")[1] == {"check1": 9, "check2": 2}
+    result = pace.project(1339, 4380, 4380 * 60, [30], 1, 1, 0, 9)
+    assert result["forecast_minutes"] == 1449 and result["stop_for_time"]

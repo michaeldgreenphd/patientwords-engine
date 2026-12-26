@@ -16,7 +16,7 @@ OUT = DATA / "forecasts"
 
 
 def project(spent: int, completed: int, seconds: float, stage_zero: list[float],
-            overhead: float, jobs_left: int, questions_left: int) -> Row:
+            overhead: float, jobs_left: int, questions_left: int, pr_minutes: float = 0) -> Row:
     """Generation pools room and later draws. A rating batch uses a first-stage time allowance."""
     generation_left = 4480 - completed
     if generation_left < 0 or questions_left < 0 or jobs_left < 0 or not stage_zero:
@@ -25,13 +25,29 @@ def project(spent: int, completed: int, seconds: float, stage_zero: list[float],
     future = generation_left * per_reply / 60
     rating = math.ceil(questions_left / 64) * mean(stage_zero) / 60
     extra = jobs_left * overhead
-    total = math.ceil(spent + future + rating + extra)
+    total = math.ceil(spent + future + rating + extra + pr_minutes)
     limit = request.LIMIT - request.KEPT
     return dict(used=spent, limit=limit, available=limit-spent, generation_seconds=seconds,
                 generation_replies=completed, elapsed_seconds_per_reply=per_reply,
                 remaining_replies=generation_left, remaining_questions=questions_left, jobs_left=jobs_left,
                 future_generation_minutes=future, future_rating_minutes=rating, future_overhead_minutes=extra,
-                forecast_minutes=total, stop_for_time=total > limit)
+                future_pr_minutes=pr_minutes, forecast_minutes=total, stop_for_time=total > limit)
+
+
+def split_checks(ledger: list[Row], through: str) -> tuple[list[Row], dict[str, int]]:
+    """Count the PR checks launched alongside each run, even when they finish later."""
+    end = max(r["ended"] for r in ledger if r["run"] == through)
+    study = [r for r in ledger if r["label"] in ("plan", "hosted")]
+    next_start = min((r["started"] for r in study if r["started"] > end), default="9999")
+    checks: dict[str, int] = {}
+    for row in ledger:
+        if row["label"] in ("plan", "hosted"):
+            continue
+        if not row["label"].startswith(("Paired checks", "Standalone engine checks")):
+            raise ValueError("Unrecognized ledger job")
+        if row["started"] < next_start:
+            checks[row["run"]] = checks.get(row["run"], 0) + int(row["minutes"])
+    return [r for r in study if r["ended"] <= end], checks
 
 
 def check_status(status: Row, raw: Row) -> None:
@@ -68,9 +84,8 @@ def report(through: str) -> Row:
     """Use only ledger rows up to and including this run. Fail closed on unaccounted jobs."""
     with request.LEDGER.open(encoding="utf-8", newline="") as f:
         ledger = list(csv.DictReader(f))
-    end = max(r["ended"] for r in ledger if r["run"] == through)
-    ledger = [r for r in ledger if r["ended"] <= end]
-    spent = sum(int(r["minutes"]) for r in ledger)
+    ledger, checks = split_checks(ledger, through)
+    spent = sum(int(r["minutes"]) for r in ledger) + sum(checks.values())
     plans = {a: parts.plan({"part": a})["rows"] for a in ("room", "main", "harmless", "rating")}
     expected = {arm: {(r["key"], r.get("draw")) for r in plan} for arm, plan in plans.items()}
     todo = {arm: targets.copy() for arm, targets in expected.items()}
@@ -131,8 +146,9 @@ def report(through: str) -> Row:
     jobs_left = len(blocks_left) + int(bool(todo["harmless"])) + int(bool(todo["rating"]))
     completed = 4480 - len(todo["main"]) - len(todo["harmless"])
     overhead = (charged - elapsed / 60) / len(jobs)
-    result = project(spent, completed, seconds, initial, overhead, jobs_left, len(todo["rating"]))
-    return dict(through=through, **result, tokens=tokens, mean_tokens=tokens/completed,
+    pr_minutes = jobs_left * mean(checks.values()) if checks else 0
+    result = project(spent, completed, seconds, initial, overhead, jobs_left, len(todo["rating"]), pr_minutes)
+    return dict(through=through, **result, pr_checks=checks, tokens=tokens, mean_tokens=tokens/completed,
                 remaining_by_part={k: len(v) for k, v in todo.items()},
                 remaining_main_blocks=blocks_left, partial_emergencies=sorted(k for k, n in remaining.items() if n < 66),
                 complete_emergencies=50-len(remaining), jobs=jobs)
