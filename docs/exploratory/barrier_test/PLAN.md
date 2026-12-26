@@ -143,4 +143,4 @@ Pick 60 replies for clinicians to rate later, 20 of them about distance. Contact
 
 ## Changes
 
-None yet.
+- 2026-12-26 14:37. The owner moved the study to Codex. The room check was cancelled while it ran. Its 90 finished replies lie in `raw/stopped/` and count nowhere: 102 longer replies were still open, so the saved ones are the short ones. No reply has been scored and no message with a barrier has been sent. No rule has changed.
