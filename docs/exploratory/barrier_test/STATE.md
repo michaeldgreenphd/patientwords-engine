@@ -21,6 +21,7 @@ Each linked forecast reproduces with `python -m scripts.barrier_test.pace RUN_ID
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | main-01 | [52006512908](../../../data/exploratory/barrier_test/forecasts/52006512908.json) | 528/528 | 264 | 1,251 | 8 | no |
 | main-02 | [52011777124](../../../data/exploratory/barrier_test/forecasts/52011777124.json) | 528/528 | 346 | 1,103 | 16 | no |
+| main-03 | [52016852803](../../../data/exploratory/barrier_test/forecasts/52016852803.json) | 528/528 | 432 | 1042 | 24 | no |
 
 ## Room records
 
