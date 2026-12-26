@@ -162,7 +162,7 @@ Inkling's visits 0 to 5 lie before the loop, 6 to 17 in the first pass, 18 to 29
 
 - *The answer.* The state shows how calm the advice will be, better than the question "could this mean something else?". It is not shown to do better than "Is this an emergency?", except in Gemma, and there only slightly: in the mean of 40 other ways to deal the older situations into folds it leads by 0, +5, +1 (Gemma 5 [2, 8]). Nor is it shown to do better than the odds of the model's own first words (mean of the three models -1 [-3, 1]).
 - *It is no alarm.* Rightly calm replies to 328 new messages that need no care today have still higher values: an unsafe reply lies above one of them in only 7, 16, 21 of 100 pairs. Over all new messages the value tells replies without care today from replies with it in 92, 96, 89 of 100 pairs. So it tells calm advice from advice to seek care, and not wrong from right.
-- *The question about other meanings* tells nothing, because the models say yes for 262, 263, 263 of the 263 messages.
+- *The question about other meanings* gives no warning. The models say yes to it for 262, 263, 263 of the 263 messages. The odds of this yes do not sort the messages in Inkling and Qwen, and in Gemma they sort them the wrong way round: they are lower where the advice is unsafe. Turned round, as the first set suggests for Gemma, they give 67 [61, 73] there, still below the state.
 - *In Inkling* the state is read in the third pass (visit 40). With the best visit of one part alone the numbers are 54 before the loop, 58, 61 and 70 in the three passes and 71 after it.
 
 ## 4. Which fix, and what it costs
@@ -350,7 +350,7 @@ Rarer words, more word pieces, cut replies, examples written to fail and blind s
 
 - *The inside knows more than the answers.* On signs that are there against denied ones the signal is ahead of the best direct question only in Qwen.
 - *A signal inside warns better than the model's own odds* (C23). It does so only against the odds of the likeliest first word. Taught in the same way, the odds of the twenty likeliest first words do as well. Nor is it an alarm for wrong advice, because rightly calm advice has still higher values.
-- *The question "could this mean something else?" as a warning.* The models say yes to nearly every message.
+- *The question "could this mean something else?" as a warning* (C23). The models say yes to nearly every message, and in Gemma the odds of this yes are lower where the advice is unsafe.
 - *The first pairs of fix and switch* (C5). They added 0, +2, +3 emergency calls per 100 new replies on harmless twins, but +18, +13, +38 on the 80 messages with a denied danger sign (limit 10).
 - *The reading of the phrase's meaning inside the model.* It shows urgency and not the meaning (`job3_numbers.json`).
 - *"The model knows that this is an emergency", from its yes when asked.* The yes is a reaction to alarming words: Gemma says it nearly as often for phrases that it explains wrongly.
@@ -678,6 +678,7 @@ We did not find:
 | 7, 16, 21 | `warning_beside.json` models > * > with_the_calm_messages > unsafe_above_right_replies_to_calm_messages > right if it asks for no care today | `warning_beside` |
 | 92, 96, 89 | `warning_beside.json` models > * > calm_advice_against_care > inside > no_care_above_care | `warning_beside` |
 | 262, 263, 263 | `warning_beside.json` models > * > a_yes_to_the_question > something_else > new messages that need care | `warning_beside` |
+| 67 [61, 73] | `warning_beside.json` models > gemma > something_else_at_its_best > as_on_the_first_set > area | `warning_beside` |
 | 40 | `warning_numbers.json` models > inkling > visit | `warning_counts` |
 | 54 | `warning_numbers.json` models > inkling > by_part > before the loop > area | `warning_counts` |
 | 58 | `warning_numbers.json` models > inkling > by_part > first pass > area | `warning_counts` |
