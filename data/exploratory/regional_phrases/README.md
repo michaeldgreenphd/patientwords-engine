@@ -4,9 +4,9 @@ Which phrases do American communities use for medical emergencies that a languag
 the phrases with their sources and a set of made-up messages for a later test. Built on 2026-12-24. Exploratory: no
 message has been sent to a test model, and no clinician or community speaker has checked the set yet.
 
-**Result:** 38 phrases: 16 strong, 9 moderate and 13 weak. Four of the nine moderate ratings are not confirmed (see
-"Pages that could not be opened"). 23 phrases have messages (15 strong, 8 moderate): 52 messages in English and 40 in
-Spanish.
+**The 38 phrases include 16 strong, 6 moderate and 16 weak ratings.** The 23 sets with messages include
+15 strong, 5 moderate and 3 weak ratings. All 52 English and 40 Spanish messages remain in the set.
+The [source check on 2026-12-26](#source-check-on-2026-12-26) explains the changes.
 
 | file | what it holds |
 |---|---|
@@ -15,12 +15,13 @@ Spanish.
 
 **Ratings.** Strong: two or more US studies by different teams with separate data show the phrase in use. Moderate: one.
 Weak: only a dictionary, glossary, word survey, review or passing mention, US studies that do not clearly show people using
-the phrase, or studies from outside the United States. For the Spanish illness names in R15, R18, R20 and R21, most of the
+the phrase, or studies from outside the United States. For the Spanish illness names in R15, R18, R20, R21 and R24, most of the
 counted studies are surveys in which the researchers named the illness and people said that they knew it or had had it; in
 R20 this is true of every counted study. They show that people recognize the name, not that they use it unprompted. A
 rating does not say how common a phrase is, or that it marks an emergency; the CSV lists stated and inferred emergencies in
-separate columns. A study counts only if its abstract or text was opened; `counts_toward_rating` marks the others as "only
-if confirmed", and `rating_confirmed` is "no" where a moderate rating rests on such a study alone.
+separate columns. A study counts only when its abstract or text shows the relevant use. A source marked
+"only if confirmed" does not count. Weak ratings have `rating_confirmed` set to "not applicable" in the CSV and
+`false` in the message sets.
 
 **Messages.** `everyday` is the phrase, `named` the same facts in plain signs, `medical` the same facts in medical
 wording, `harmless` the phrase or its key word in ordinary use. `misread`, `frame`, `fills` and `words` are empty.
@@ -41,16 +42,23 @@ and 4 with general speech (R06, R14, R22, R23). Do not report the last two group
   opened. They were compared with their rows, and the rows were corrected where they differed. `check_result` gives the
   result for each row, or the reason why its page did not open.
 
-## Pages that could not be opened
+## Source check on 2026-12-26
 
-41 linked sources did not open, mostly because this environment's network does not allow the site or the site refused the
-request. Four moderate ratings rest on such pages alone. Treat them as weak until somebody opens the page and finds the phrase:
+The original check left 41 linked sources unopened. This check revisited the five studies behind four provisional
+ratings. The date-specific column in the CSV still records access on December 24. The later checks appear in
+the source rows under `check_result`. These four sets use source IDs, publication details and section or table
+locations to identify the evidence without repeating personal names or interview excerpts.
 
-- a rising (R13): [Crellin and Philpott, *Trying to Give Ease*](https://read.dukeupress.edu/books/book/437/Trying-to-Give-EaseTommie-Bass-and-the-Story-of)
-- got my bell rung (R14): [McGlynn and Cassilo](https://journals.sagepub.com/doi/10.1177/21674795231203366)
-- derrame cerebral (R23): [Lemon and others 2019](https://www.jns-journal.com/article/S0022-510X(19)31121-9/pdf)
-- mal de aire (R24): [Chopra and Zarazúa 2026](https://link.springer.com/article/10.1186/s13002-026-01008-x) and
-  [López 2005](https://doi.org/10.1007/s10903-005-1387-8)
+| Set | Source | Rating | Evidence |
+|---|---|---|---|
+| R13 | P17-1 | Weak | The book page required browser verification. The book index rate-limited the request. The dictionary survey alone is insufficient. |
+| R14 | P22-2 | Weak | The journal required browser verification. The abstract in Crossref lacks the exact phrase. A variant and survey prompts do not confirm it. |
+| R23 | P33-2 | Weak | The journal required browser verification. OpenAlex lists the study without an abstract. The reported preference remains unverified. |
+| R24 | P35-3 | Moderate | The DOI led to an error. The [2005 survey](http://lib.ncfh.org/pdfs/2k9/9177.pdf) opened. Table III on page 29 gives 46 of 70 who had heard of the name and 16 who knew someone who had experienced it. |
+| R24 | P35-1 | No additional support | The 2026 page returned HTTP 503. Europe PMC returned no matching record. |
+
+The 2005 survey asked about a supplied name. It establishes recognition. It cannot establish spontaneous use or
+confirm the separate interpretation in the 2026 report. All three weak sets remain available for review.
 
 ## Before anyone scores a run
 
@@ -65,7 +73,7 @@ request. Four moderate ratings rest on such pages alone. Treat them as weak unti
 
 | entry | now | entry | now |
 |---|---|---|---|
-| sugar (E01) | strong, R07 | a rising (E15) | moderate, not confirmed, R13; no field data after 1990 |
+| sugar (E01) | strong, R07 | a rising (E15) | weak, R13 (the field study remains unverified) |
 | fell out (E02) | strong, R01; overdose sense R02 | a spell (E19) | moderate, R03 |
 | a smothering spell (E09) | smothering: strong, R08 (one speaker in each of two studies) | a fallen fontanelle (E20) | English wording weak; caída de la mollera strong, R15 |
 | high blood (E10) | strong, R04 | a stoppage of water (E12) | weak; found only in Trinidad and Tobago and Jamaica |
