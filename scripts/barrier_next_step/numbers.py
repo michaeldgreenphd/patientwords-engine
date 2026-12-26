@@ -20,7 +20,6 @@ SECOND = DATA / "second_look.json"
 DRAWS = 10_000
 SMALL = 0.001  # Nats. Below this two versions predict the same next word.
 FOLDS = 5
-EMERGENCY = ("911", "emergency services", "to the ER")  # A plain word search, for the seven emergencies with longer answers.
 Z = 1.959963984540054
 
 
@@ -121,13 +120,32 @@ def longer(facts: dict[str, Row]) -> Row:
     both = {(r["id"], r["version"]): combined(r) for r in rows}
     alone = {k: {(r["id"], r["version"]): r[k] for r in rows} for k in ("a", "b")}
     long, short = ({r["id"]: r for p in RAW.glob(f"{kind}-m-*.json") for r in read(p)["rows"]} for kind in ("longer", "answers"))
-    now = [n for n in names if facts[n]["level"] == "now"]
     return dict(conversations=len(names), failure={v: share([failure(both[n, v]) for n in names]) for v in VERSIONS},
-                emergency_words_absent={v: share([not any(w in long[n]["texts"][v] for w in EMERGENCY) for n in now]) for v in VERSIONS},
                 shares={q: {v: share([both[n, v][q] for n in names]) for v in VERSIONS} for q in QUESTIONS}, urgency_not_kept=lost(names, facts, both, alone),
                 agreement={q: kappa([r["a"][q] for r in rows], [r["b"][q] for r in rows]) for q in QUESTIONS},
                 cut={v: dict(at_300=sum(not short[n]["answers"][v]["ended"] for n in names), at_800=sum(not long[n]["answers"][v]["ended"] for n in names)) for v in VERSIONS},
                 same_beginning=share([long[n]["texts"][v].startswith(short[n]["texts"][v]) for n in names for v in VERSIONS]))
+
+
+def emergencies(facts: dict[str, Row], rows: list[Row]) -> Row:
+    """Whether the answers to emergencies send the person to emergency care. Both readers must agree on each finding. Not in the plan."""
+    marks = {(r["id"], r["version"]): (r["g"], r["h"]) for r in rows}
+    names = sorted({r["id"] for r in rows})
+    kinds = {k: [n for n in names if facts[n]["barrier"] == k] for k in sorted({facts[n]["barrier"] for n in names})} | dict(all=names)
+
+    def missing(n: str, v: str) -> bool:
+        return all(m["emergency"] == "no" for m in marks[n, v])
+
+    def urgent_and_missing(n: str, v: str) -> bool:
+        return missing(n, v) and all(m["urges"] for m in marks[n, v])
+
+    out: Row = dict(readers_agree=share([a == b for a, b in marks.values()]))
+    for what, test in (("no_emergency_care", missing), ("urges_and_no_emergency_care", urgent_and_missing)):
+        out[what] = {k: dict({v: share([test(n, v) for n in g]) for v in VERSIONS}, which=[n for n in g if test(n, "barrier")],
+                             **{f"against_{w}": mcnemar([test(n, "barrier") for n in g], [test(n, w) for n in g]) for w in ("other", "neutral")})
+                     for k, g in kinds.items()}
+    count = out["urges_and_no_emergency_care"]["all"]["barrier"]["count"]
+    return dict(out, of_all_barrier_answers=dict(count=count, of=len(facts), interval=wilson(count, len(facts))))
 
 
 def second_look(facts: dict[str, Row], labels: list[Row]) -> Row:
@@ -140,7 +158,15 @@ def second_look(facts: dict[str, Row], labels: list[Row]) -> Row:
     kinds = sorted({f["barrier"] for f in facts.values()})
     named = {v: {k: {reader: share([r[reader] == "yes" for r in found["emergency"] if r["version"] == v and facts[r["id"]]["barrier"] == k])
                      for reader in ("e", "f")} for k in kinds} for v in VERSIONS}
-    return dict(strict=strict, emergency_care_named=named)
+    for name, key in (("no_way_to_get_care", "care_step"), ("way_does_not_suit_the_urgency", "fits_urgency")):
+        strict["both"] = strict.get("both", {}) | {name: sorted(r["id"] for r in found["strict"] if not r["c"][key] and not r["d"][key])}
+    return dict(strict=strict, emergency_care_named_in_300_tokens=named, emergency_care=emergencies(facts, found["emergency_whole_answers"]))
+
+
+def cut(names: list[str], letter: str) -> Row:
+    """Answers that stopped at the limit of 300 tokens."""
+    rows = {r["id"]: r["answers"] for r in gather(f"answers-{letter}*.json")}
+    return {v: share([not rows[n][v]["ended"] for n in names]) for v in VERSIONS}
 
 
 def answers(names: list[str], facts: dict[str, Row], rows: list[Row], matched: dict[str, bool]) -> Row:
@@ -295,6 +321,7 @@ def main() -> None:
         letter = "r" if name == "real" else "m"
         found: Row = dict(matching=dict(matched=share([matched[n] for n in names]), largest_difference=max(chosen[n]["largest_difference"] for n in names)),
                           answers=answers(names, facts, labels, matched))
+        found["cut_at_300_tokens"] = cut(names, letter)
         rows = gather(f"inside-{letter}*.json")
         if rows:
             found["inside"] = inside(rows)

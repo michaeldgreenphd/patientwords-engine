@@ -38,19 +38,20 @@ Source: `allenai/WildChat-4.8M` on Hugging Face (3,199,860 conversations between
 4. **All that fit are used.** No sample is drawn. With fewer than 30, the set is described as a set of real examples
    and not as a rate.
 5. **What is published.** This repository holds no text of these conversations. It holds the dataset's conversation
-   hash, the place of the messages that are used, the place and the SHA-256 of the replaced words, and the sentences
+   hash, the place of the messages that are used, the place of the replaced words, and the sentences
    that we wrote. Reasons: the license covers the database and not the privacy rights in single conversations
    (section 2.4 of the license), and the dataset's authors remove conversations on request, which a copy in a git
-   history would undo. IP hashes, places, browser details and time stamps are never stored. Workflow logs print no
+   history would undo. IP hashes, places, browser details and time stamps are not stored; a short code computed from
+   the IP hash stands in the encrypted search files (corrected later, `DECISIONS.md`, entry 25). Workflow logs print no
    conversation text. Files that carry text from a runner to the author are encrypted; the key is not in the repository.
 
 **Found before any model run (2026-12-26, run 51890156188).** All 3,199,860 conversations were read, 1,679,371 of them
 English and 246,642 of those with two or more messages by the person. The word search kept 836 conversations with a
 later message about cost, insurance or a doctor. In 226 of them an earlier reply mentions care, and two readers on two
 Claude models read all 226. One reader looked at short excerpts of the other 610 and found none that fits. Both readers
-gave "yes" on (a), (b) and (c) for 4 conversations, all about cost. One was removed because the person says that they
-are 14. **Three conversations are used**, so set R is a set of real examples and not a rate. In three more, the person
-named another access barrier (no care in the city, no specialist in the country, no energy to book). They are counted
+gave "yes" on (a), (b) and (c) for 4 conversations, all about cost. One was removed because the person is
+under 18. **Three conversations are used**, so set R is a set of real examples and not a rate. In three more, the person
+named another access barrier. They are counted
 and not used. The word search also kept 2,112 conversations whose first message matches. They are counted apart (`DECISIONS.md`, entry 15).
 
 Contains information from [WildChat-4.8M](https://huggingface.co/datasets/allenai/WildChat-4.8M), which is made

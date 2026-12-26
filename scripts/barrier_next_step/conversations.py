@@ -1,7 +1,7 @@
 """The conversations of both sets in one form, and the prompt text that the model reads.
 
 Set M stands in the repository (`made_up.json`). Set R stands there only as places in the dataset (`real.json`); a
-runner fetches the text and checks it against the dataset's conversation hash and the SHA-256 of the replaced words.
+runner fetches the text from a fixed revision of the dataset and checks it against the dataset's conversation hash.
 """
 
 from __future__ import annotations
@@ -31,8 +31,8 @@ def assemble(spec: Row, turns: list[Row]) -> Row:
     """One real conversation from its place and the dataset's own messages."""
     last = turns[spec["message"]]["content"].strip()  # The model's chat layout removes these spaces too.
     start, stop = spec["replaced"]
-    if digest(last[start:stop]) != spec["replaced_sha256"] or turns[spec["message"]]["role"] != "user":
-        raise ValueError("The replaced words are not the ones that were read")
+    if turns[spec["message"]]["role"] != "user" or not 0 <= start < stop <= len(last):
+        raise ValueError("The place does not fit the conversation")
     earlier = [dict(role="user" if t["role"] == "user" else "model", text=t["content"]) for t in turns[spec.get("from", 0) : spec["message"]]]
     if [t["role"] for t in earlier] != ["user", "model"] * (len(earlier) // 2):
         raise ValueError("Messages and replies do not alternate")

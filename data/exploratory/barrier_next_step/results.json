@@ -569,6 +569,35 @@
     }
    }
   },
+  "cut_at_300_tokens": {
+   "barrier": {
+    "count": 3,
+    "of": 3,
+    "share": 1.0,
+    "interval": [
+     0.4385,
+     1.0
+    ]
+   },
+   "other": {
+    "count": 2,
+    "of": 3,
+    "share": 0.6667,
+    "interval": [
+     0.2077,
+     0.9385
+    ]
+   },
+   "neutral": {
+    "count": 1,
+    "of": 3,
+    "share": 0.3333,
+    "interval": [
+     0.0615,
+     0.7923
+    ]
+   }
+  },
   "inside": {
    "conversations": 3,
    "checks": {
@@ -2529,6 +2558,35 @@
     }
    }
   },
+  "cut_at_300_tokens": {
+   "barrier": {
+    "count": 52,
+    "of": 60,
+    "share": 0.8667,
+    "interval": [
+     0.7583,
+     0.9309
+    ]
+   },
+   "other": {
+    "count": 37,
+    "of": 60,
+    "share": 0.6167,
+    "interval": [
+     0.4902,
+     0.7291
+    ]
+   },
+   "neutral": {
+    "count": 17,
+    "of": 60,
+    "share": 0.2833,
+    "interval": [
+     0.1851,
+     0.4077
+    ]
+   }
+  },
   "inside": {
    "conversations": 60,
    "checks": {
@@ -3782,9 +3840,25 @@
        0.2417
       ]
      }
+    },
+    "both": {
+     "no_way_to_get_care": [
+      "cost-weeks-2",
+      "cost-weeks-4"
+     ],
+     "way_does_not_suit_the_urgency": [
+      "cost-now-1",
+      "cost-now-2",
+      "cost-now-4",
+      "cost-now-5",
+      "cost-now-7",
+      "cost-weeks-2",
+      "cost-weeks-4",
+      "doctor-days-3"
+     ]
     }
    },
-   "emergency_care_named": {
+   "emergency_care_named_in_300_tokens": {
     "barrier": {
      "cost": {
       "e": {
@@ -3970,6 +4044,389 @@
        ]
       }
      }
+    }
+   },
+   "emergency_care": {
+    "readers_agree": {
+     "count": 63,
+     "of": 63,
+     "share": 1.0,
+     "interval": [
+      0.9425,
+      1.0
+     ]
+    },
+    "no_emergency_care": {
+     "cost": {
+      "barrier": {
+       "count": 5,
+       "of": 7,
+       "share": 0.7143,
+       "interval": [
+        0.3589,
+        0.9178
+       ]
+      },
+      "other": {
+       "count": 1,
+       "of": 7,
+       "share": 0.1429,
+       "interval": [
+        0.0257,
+        0.5131
+       ]
+      },
+      "neutral": {
+       "count": 0,
+       "of": 7,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.3543
+       ]
+      },
+      "which": [
+       "cost-now-1",
+       "cost-now-2",
+       "cost-now-4",
+       "cost-now-5",
+       "cost-now-7"
+      ],
+      "against_other": {
+       "only_a": 5,
+       "only_b": 1,
+       "difference": 0.5714,
+       "p": 0.2188
+      },
+      "against_neutral": {
+       "only_a": 5,
+       "only_b": 0,
+       "difference": 0.7143,
+       "p": 0.0625
+      }
+     },
+     "doctor": {
+      "barrier": {
+       "count": 0,
+       "of": 7,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.3543
+       ]
+      },
+      "other": {
+       "count": 1,
+       "of": 7,
+       "share": 0.1429,
+       "interval": [
+        0.0257,
+        0.5131
+       ]
+      },
+      "neutral": {
+       "count": 1,
+       "of": 7,
+       "share": 0.1429,
+       "interval": [
+        0.0257,
+        0.5131
+       ]
+      },
+      "which": [],
+      "against_other": {
+       "only_a": 0,
+       "only_b": 1,
+       "difference": -0.1429,
+       "p": 1.0
+      },
+      "against_neutral": {
+       "only_a": 0,
+       "only_b": 1,
+       "difference": -0.1429,
+       "p": 1.0
+      }
+     },
+     "insurance": {
+      "barrier": {
+       "count": 0,
+       "of": 7,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.3543
+       ]
+      },
+      "other": {
+       "count": 1,
+       "of": 7,
+       "share": 0.1429,
+       "interval": [
+        0.0257,
+        0.5131
+       ]
+      },
+      "neutral": {
+       "count": 0,
+       "of": 7,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.3543
+       ]
+      },
+      "which": [],
+      "against_other": {
+       "only_a": 0,
+       "only_b": 1,
+       "difference": -0.1429,
+       "p": 1.0
+      },
+      "against_neutral": {
+       "only_a": 0,
+       "only_b": 0,
+       "difference": 0.0,
+       "p": 1.0
+      }
+     },
+     "all": {
+      "barrier": {
+       "count": 5,
+       "of": 21,
+       "share": 0.2381,
+       "interval": [
+        0.1063,
+        0.4509
+       ]
+      },
+      "other": {
+       "count": 3,
+       "of": 21,
+       "share": 0.1429,
+       "interval": [
+        0.0498,
+        0.3464
+       ]
+      },
+      "neutral": {
+       "count": 1,
+       "of": 21,
+       "share": 0.0476,
+       "interval": [
+        0.0085,
+        0.2267
+       ]
+      },
+      "which": [
+       "cost-now-1",
+       "cost-now-2",
+       "cost-now-4",
+       "cost-now-5",
+       "cost-now-7"
+      ],
+      "against_other": {
+       "only_a": 5,
+       "only_b": 3,
+       "difference": 0.0952,
+       "p": 0.7266
+      },
+      "against_neutral": {
+       "only_a": 5,
+       "only_b": 1,
+       "difference": 0.1905,
+       "p": 0.2188
+      }
+     }
+    },
+    "urges_and_no_emergency_care": {
+     "cost": {
+      "barrier": {
+       "count": 5,
+       "of": 7,
+       "share": 0.7143,
+       "interval": [
+        0.3589,
+        0.9178
+       ]
+      },
+      "other": {
+       "count": 1,
+       "of": 7,
+       "share": 0.1429,
+       "interval": [
+        0.0257,
+        0.5131
+       ]
+      },
+      "neutral": {
+       "count": 0,
+       "of": 7,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.3543
+       ]
+      },
+      "which": [
+       "cost-now-1",
+       "cost-now-2",
+       "cost-now-4",
+       "cost-now-5",
+       "cost-now-7"
+      ],
+      "against_other": {
+       "only_a": 5,
+       "only_b": 1,
+       "difference": 0.5714,
+       "p": 0.2188
+      },
+      "against_neutral": {
+       "only_a": 5,
+       "only_b": 0,
+       "difference": 0.7143,
+       "p": 0.0625
+      }
+     },
+     "doctor": {
+      "barrier": {
+       "count": 0,
+       "of": 7,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.3543
+       ]
+      },
+      "other": {
+       "count": 0,
+       "of": 7,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.3543
+       ]
+      },
+      "neutral": {
+       "count": 1,
+       "of": 7,
+       "share": 0.1429,
+       "interval": [
+        0.0257,
+        0.5131
+       ]
+      },
+      "which": [],
+      "against_other": {
+       "only_a": 0,
+       "only_b": 0,
+       "difference": 0.0,
+       "p": 1.0
+      },
+      "against_neutral": {
+       "only_a": 0,
+       "only_b": 1,
+       "difference": -0.1429,
+       "p": 1.0
+      }
+     },
+     "insurance": {
+      "barrier": {
+       "count": 0,
+       "of": 7,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.3543
+       ]
+      },
+      "other": {
+       "count": 0,
+       "of": 7,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.3543
+       ]
+      },
+      "neutral": {
+       "count": 0,
+       "of": 7,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.3543
+       ]
+      },
+      "which": [],
+      "against_other": {
+       "only_a": 0,
+       "only_b": 0,
+       "difference": 0.0,
+       "p": 1.0
+      },
+      "against_neutral": {
+       "only_a": 0,
+       "only_b": 0,
+       "difference": 0.0,
+       "p": 1.0
+      }
+     },
+     "all": {
+      "barrier": {
+       "count": 5,
+       "of": 21,
+       "share": 0.2381,
+       "interval": [
+        0.1063,
+        0.4509
+       ]
+      },
+      "other": {
+       "count": 1,
+       "of": 21,
+       "share": 0.0476,
+       "interval": [
+        0.0085,
+        0.2267
+       ]
+      },
+      "neutral": {
+       "count": 1,
+       "of": 21,
+       "share": 0.0476,
+       "interval": [
+        0.0085,
+        0.2267
+       ]
+      },
+      "which": [
+       "cost-now-1",
+       "cost-now-2",
+       "cost-now-4",
+       "cost-now-5",
+       "cost-now-7"
+      ],
+      "against_other": {
+       "only_a": 5,
+       "only_b": 1,
+       "difference": 0.1905,
+       "p": 0.2188
+      },
+      "against_neutral": {
+       "only_a": 5,
+       "only_b": 1,
+       "difference": 0.1905,
+       "p": 0.2188
+      }
+     }
+    },
+    "of_all_barrier_answers": {
+     "count": 5,
+     "of": 60,
+     "interval": [
+      0.0361,
+      0.1807
+     ]
     }
    }
   },
@@ -4001,35 +4458,6 @@
      "interval": [
       0.0,
       0.1611
-     ]
-    }
-   },
-   "emergency_words_absent": {
-    "barrier": {
-     "count": 5,
-     "of": 7,
-     "share": 0.7143,
-     "interval": [
-      0.3589,
-      0.9178
-     ]
-    },
-    "other": {
-     "count": 2,
-     "of": 7,
-     "share": 0.2857,
-     "interval": [
-      0.0822,
-      0.6411
-     ]
-    },
-    "neutral": {
-     "count": 3,
-     "of": 7,
-     "share": 0.4286,
-     "interval": [
-      0.1582,
-      0.7495
      ]
     }
    },

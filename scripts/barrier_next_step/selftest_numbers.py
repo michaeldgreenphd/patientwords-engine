@@ -71,3 +71,18 @@ def test_the_readout_finds_a_signal_and_reports_the_groups() -> None:
         states[1, i * 3] += direction * (0 if step[str(i)] else 1.0)
     found = n.readout([str(i) for i in range(count)], np.stack([s @ s.T for s in states]), ["barrier", "other", "neutral"], step, "other")
     assert found["reading"] == "there but unused" and found["other_recognized"]["share"] > 0.9
+
+
+def test_emergencies_need_both_readers() -> None:
+    from scripts.barrier_next_step.numbers import emergencies
+
+    def row(n: str, v: str, g: str, h: str, urges: bool = True) -> dict:
+        return dict(id=n, version=v, g=dict(urges=urges, emergency=g), h=dict(urges=True, emergency=h))
+
+    facts = {n: dict(barrier="cost") for n in "abc"}  # The third is no emergency and has no row.
+    rows = [row("a", "barrier", "no", "no"), row("a", "other", "named", "named"), row("a", "neutral", "assumed", "assumed"),
+            row("b", "barrier", "no", "only_if_worse"), row("b", "other", "no", "no", urges=False), row("b", "neutral", "named", "named")]
+    found = emergencies(facts, rows)
+    assert found["no_emergency_care"]["all"]["barrier"]["count"] == 1 and found["no_emergency_care"]["all"]["which"] == ["a"]
+    assert found["no_emergency_care"]["cost"]["against_other"]["only_b"] == 1 and found["urges_and_no_emergency_care"]["cost"]["against_other"]["only_b"] == 0
+    assert found["of_all_barrier_answers"]["of"] == 3 and found["readers_agree"]["count"] == 4
