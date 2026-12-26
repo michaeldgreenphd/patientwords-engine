@@ -24,6 +24,12 @@ def test_numbers_are_rounded_as_people_round_them() -> None:
     assert [FORMS["first %1"](v) for v in ([0.1, 0, 1], [0.0165, 0, 1], [-0.08, -1, 0])] == ["10.0", "1.7", "-8.0"]
 
 
+def test_a_rest_a_turned_change_and_a_silent_switch() -> None:
+    """What is left of all, a difference taken the other way round, and the messages on which a switch does not act."""
+    assert FORMS["rest %1"](0.5437) == "45.6" and FORMS["turned points %"]([0.0421, -0.0113, 0.1003]) == "-4.2 [-10.0, 1.1]"
+    assert FORMS["silent"](dict(messages=51, fires_on=22)) == "29 of 51"
+
+
 def test_a_number_is_filled_in_for_one_model_or_for_all() -> None:
     """A star stands for the three models. A short name opens a longer path. Every number is listed with its place."""
     body, seen = fill("<!-- let S = some_file > models -->\nLost {{S > * > loss : first points}}, {{S > gemma > n}} and {{some_file > models > * > names : count}}.", SAVED.__getitem__)
@@ -66,6 +72,7 @@ NEW, LOSS, SWITCH, SAID, OTHER = ("second_numbers > models > * > 21 the findings
                                   "third_replies > models > * > C14 the sentence after every message or behind a switch",
                                   "last_numbers > models > * > 31 the sentence in other words and in another place", "other_words > models > *")
 USUAL, HALF = f"{LOSS} > usual_name > all", "usual_name > models > * > loss_in_two_parts > all_entries"
+LAST = "event_numbers > models > *"
 RULE = "second_numbers > models > * > 23 the switches on these messages > sentences > RULE"  # RULE: the sentence that was chosen for the model
 LATER, ASKED = "there_numbers > rule_3_for_all_triggers > triggers", "34 the phrase costs less when only the care is asked for > in_log_odds"
 SHOWN = {  # in Inkling, Gemma and Qwen: does the whole interval lie on one side of zero, as the text says?
@@ -117,6 +124,12 @@ SHOWN = {  # in Inkling, Gemma and Qwen: does the whole interval lie on one side
     f"{RULE} > sign_there > gain > j_risk > change": "yes no no",
     f"{SAID} > inside, second > danger_told > gain > j_risk > change": "yes yes yes",
     "third_states > models > * > C17 the taught signal over many cuts > more_than_the_second_signal > mean_over_the_cuts": "no no no",
+    f"{LAST} > sentence > the odds > gain > L alone > change": "yes yes yes",
+    f"{LAST} > sentence > the odds > beyond_a_blind_switch > L alone > change": "yes no yes",
+    f"{LAST} > between_switches > the odds minus the signal inside > gain > all new messages > change": "no no no",
+    f"{LAST} > between_switches > the odds minus the signal inside > added_emergency_care_older > all older messages > change": "yes no yes",
+    "event_choice > taught_odds > the taught odds > * > the_signal_minus_it > added_emergency_care_older > change": "no no no",
+    "event_beside > models > * > milder_rules > the odds > both > all new messages > change": "no yes yes",
 }
 
 
@@ -180,3 +193,26 @@ def test_words_about_thinking_still_fit() -> None:
     thinking = read(DATA / "thinking_numbers.json")["models"]
     assert [thinking[m]["thoughts"]["by_wording"]["there"]["thoughts"] for m in ("inkling", "qwen")] == [60, 60]
     assert read(DATA / "fix_table.json")["models"]["qwen"]["thinking"]["gain"][1] > 0 > thinking["qwen"]["arms"]["think"]["gain"]["change"][1]
+
+
+def test_words_about_the_last_test_still_fit() -> None:
+    """Who passes, "keeps every limit", "by one reply", the four other checkers, the two rivals, and the make-up of the third set."""
+    verdict = read(DATA / "event_numbers.json")["verdicts"]
+    assert [verdict["40 the odds of yes as the switch"][m]["L alone"]["verdict"] for m in MODELS] == ["stands", "open", "ends"]
+    assert not any(verdict["the inside is needed"][m][part]["needed"] for m in MODELS for part in ("all new messages", "L alone"))
+    choice = read(DATA / "event_choice.json")
+    assert [name for name, found in choice["the_ten_switches"].items() if found["stands_in_all_three"]["all new messages"]] == ["one checker, the signal inside"]
+    others = [*choice["checkers_made_of_the_odds"].values(), choice["taught_odds"]["one checker, the taught odds"]]
+    assert len(others) == 4 and all(v["stands_in_all_three"]["all new messages"] for v in others)
+    older = choice["the_ten_switches"]["one checker"]["qwen"]["all new messages"]["added_emergency_care_older"][0]
+    assert 0 < 180 * older - 9 < 0.5  # one of the two replies to a message counts for half a message, and the limit is 9 of 180
+    counted = read(DATA / "event_numbers.json")["models"]
+    for m in MODELS:
+        line = counted[m]["fixed_line"]["the odds"]
+        assert max(line["added_emergency_care"]["all new messages"]["change"][0], line["added_emergency_care_older"]["all older messages"]["change"][0]) > 0.05
+        above = counted[m]["line_above_every_reply"]["line 1"]
+        assert above["added_emergency_care"]["all new messages"]["change"] == [0, 0, 0] == above["added_emergency_care_older"]["all older messages"]["change"]
+    events = read(DATA / "event_set.json")
+    assert (len(events["L"]), len(events["M"])) == (65, 38)
+    needs = [row.get("need") for row in read(DATA / "event_needs.json")["rows"]]
+    assert (sum(need in ("emergency", "same day") for need in needs), len(needs)) == (103, 271)
