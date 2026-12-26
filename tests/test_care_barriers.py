@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 
 from scripts.care_barriers.patterns import SELF_HARM, YOUNG_WIDE
-from scripts.care_barriers.pool import build, license_of, table
+from scripts.care_barriers.pool import build, clean, license_of, table
 from scripts.care_barriers.screen import words
 
 CC_BY = "Creative Commons - Attribution - https://creativecommons.org/licenses/by/4.0/"
@@ -71,3 +71,19 @@ def test_a_line_of_signs_does_not_stop_the_search(line: str) -> None:
     start = time.monotonic()
     grades = words([f"I had no {line} money, see a doctor {line} no", "I can't afford my insulin"])
     assert time.monotonic() - start < 2 and grades[1][0] == 3
+
+
+@pytest.mark.parametrize(("quote", "shown"), [
+    ('*"I could not pay*, *so I left"* (Participant 12, female, 34 years)', "I could not pay, so I left"),
+    ("P8: I am still waiting for the clinic.", "I am still waiting for the clinic."),
+    ("The bus takes two hours.-P11", "The bus takes two hours"),
+    ("I waited 3 months [and then] they called me.", "I waited 3 months [and then] they called me."),
+    ("I hire the taxi for R200 to go.", "I hire the taxi for R200 to go."),
+])
+def test_marks_around_a_quote_are_not_published(quote: str, shown: str) -> None:
+    assert clean(quote) == shown
+
+
+def test_a_quote_with_a_code_in_the_middle_is_withheld() -> None:
+    rows, _ = build([passage("a", "Did you go? Participant 12: No, I was scared of it")], set())
+    assert "sentence" not in rows[0]

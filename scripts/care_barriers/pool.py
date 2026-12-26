@@ -26,6 +26,29 @@ CHAT_TEXT = {"oasst2": "Apache-2.0", "hh-rlhf": "MIT", "arena-human-preference-1
 WORD = re.compile(r"[^\W_]+")
 
 
+CODE = (r"(?:\b(?:Participants?|Patients?|Interviewees?|Respondents?|Informants?|Interview|Caregiver|Carer|Mother|Father|Woman|Man|Case|Female|Male|Client|User)\b[ .:#_*-]{0,3}(?:No\.? ?|ID ?)?#?\d{1,4}[A-Za-z]?\b"
+        r"|\bR[#_.-]?\d{1,2}[A-Za-z]?\b|\b(?:P|PT|Pt|ID|IDI|FGD?|KII|FGI|HCP|SP|PP|M|F|W)[ #_.-]{0,2}\d{1,4}[A-Za-z]?\b)")
+ABOUT = r"(?:\b\d{1,3}(?:[- \u2013]+\d{1,3})?[- ]*(?:years?|yrs?|y/?o)\b(?:[ -]old\b)?|\b(?:fe)?male\b|\bage[ds]?\b(?: \d{1,3}\b)?)"
+TAIL = re.compile(rf"[\s\"'\u201d\u2019*.,;\u2013\u2014-]*(?:[\[(](?=[^\])]*(?:{CODE}|{ABOUT}))[^\])]{{1,200}}[\])]?|[-\u2013\u2014 ]*{CODE})[\s\"'\u201d\u2019*.,;)\]]*$", re.I)
+SIGNED = re.compile(rf"(?<=[\"'\u201d\u2019.])\s*[-\u2013\u2014]+\s*[^.\"\u201d]{{0,60}}(?:{ABOUT})[\s\"'\u201d\u2019*.,;)\]]*$", re.I)
+HEAD = re.compile(rf"^[\W_]*(?:{CODE}|[A-Z]{{1,8}}[-_ ]?\d{{1,6}}|(?:FGD |FG )?(?:[Pp]articipant|[Rr]espondent|[Ii]nterviewee|[Pp]atient|Mother|P|R)(?: \d+)?)(?:\s*\([^)]*\))?\s*:\s*|^[\W_]*{CODE}(?:\s*\([^)]*\))?\s*\.\s+")
+LEFT = re.compile(rf"{CODE}|(?:[Pp]articipant|[Pp]atient|[Rr]espondent) ?\d+ ?:")
+
+
+def clean(sentence: str) -> str:
+    """A quote from an article without the marks around it: asterisks, the participant's code, and age or sex in brackets."""
+    text = " ".join(sentence.replace("*", " ").replace("\\", " ").split())
+    for pattern in (HEAD, TAIL, SIGNED):
+        text = pattern.sub("", text).strip()
+    text = re.sub(r"\s+([.,;:!?])", r"\1", text)
+    for a, b in ('""', "''", "\u201c\u201d", "\u2018\u2019"):  # A quotation mark that lost its partner.
+        if text.startswith(a) and b not in text[1:]:
+            text = text[1:].strip()
+        if text.endswith(b) and a not in text[:-1] and b != "'":
+            text = text[:-1].strip()
+    return text
+
+
 def words(text: str) -> list[str]:
     return WORD.findall(text.lower())
 
@@ -106,10 +129,12 @@ def build(rows: list[Row], withheld: set[str]) -> tuple[list[Row], Row]:
             counts["repeats_removed"] += 1
             continue
         name, credit = license_of(row)
-        why = "license" if name is None else "reader's flag" if "P" in row["flags"] else "name, place or date" if row["uid"] in withheld else None
+        said = [clean(q) for q in row["quote"]] if row["source"] == "articles" else row["quote"]
+        coded = row["source"] == "articles" and any(LEFT.search(q) for q in said)
+        why = "license" if name is None else "reader's flag" if "P" in row["flags"] else "name, place or date" if row["uid"] in withheld or coded else None
         item = dict(uid=row["uid"], source=row["source"], id=row["id"], set=row["meta"].get("set") or row["meta"].get("docket"), found_by=row["found_by"], who=dict(S="self", R="relative", B="both").get(row["who"], "self"),
                     barriers=row["barriers"], care=row["care"], need=None if "need:" + row["uid"] in withheld else row["need"], after_advice=dict(R="reply to advice", T="tells of earlier advice").get(row["advice"]), doubtful="D" in row["flags"], repeats=size[i] - 1,
-                    sentence=None if why else row["quote"], withheld=why, license=name if not why else None, credit=credit if not why else None)
+                    sentence=None if why else said, withheld=why, license=name if not why else None, credit=credit if not why else None)
         out.append({k: v for k, v in item.items() if v not in (None, 0, False, [])})
     return sorted(out, key=lambda r: (r["source"], r["uid"])), dict(counts)
 

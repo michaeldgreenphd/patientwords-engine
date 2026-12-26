@@ -11,7 +11,7 @@ An instance is one passage in which a real person says that something keeps, or 
 ## Fixed limits
 
 - No paid call, no gated data, no terms accepted, no Reddit text, no transcripts from Michael's own studies, no pull request, no merge.
-- People's words are committed only where the license allows it. For WildChat, regulations.gov comments, Hacker News, CFPB complaints and one chat set, only IDs and labels are committed.
+- People's words are committed only where the license allows it. For WildChat, regulations.gov comments, Hacker News, CFPB complaints and two chat sets (`arena-55k` and `counsel-chat`), only IDs and labels are committed.
 - Names, contacts, places, exact dates and person codes stay out. Passages about self-harm and from people who seem under 18 are dropped.
 - Logs show counts only. Passages leave the runner encrypted, in one draft release that is deleted at the end.
 - These are cases found by a search. They say nothing about how common a barrier is.
@@ -35,3 +35,19 @@ An instance is one passage in which a real person says that something keeps, or 
 3. Reading stopped at a chosen size, not because the sources were empty. `pool/counts.json` and `RESULT.md` give the unread remainder.
 4. Two license checks disagreed on whether public comments from regulations.gov may be repeated. The stricter reading was taken: IDs and labels only.
 5. One file of 104 chat passages was stopped by a safety filter of the reading model. It was not retried, and those passages are counted as not read.
+6. Doubtful passages stay in the pool with a mark. The second reader's 13 rejections in the random 200 were all marked doubtful already.
+7. In quotes from research articles, participant codes and the age or sex in brackets after a quote were removed.
+8. After two other AI readers had checked the draft, a stronger model read every sentence that was to be shown once more. 119 of 10,387 sentences were taken out, and 39 of these passages left the pool.
+
+## Status on 2026-12-26
+
+Every search has finished and the pool is written: 32,820 instances, 24,761 clear and 8,059 doubtful. The searches used 864 runner minutes (911 when each job is rounded up) and $0. The draft release that carried the encrypted files is deleted at hand-over, so a new search needs a new one, which the workflow makes by itself.
+
+Early searches of Hacker News and of one part of the public comments ended at their time limit. A long line of dashes in a comment had stopped the word patterns. This is fixed in `scripts/care_barriers/patterns.py` (`calm`) with a test, and those searches ran again in full.
+
+## What could come next
+
+- Read more of the public comments. In the last 5,000 read, 3,579 were real instances, so this source would add the most. Most of them would again be about drug shortages, opioids and stimulants.
+- Search the sets listed in `SOURCES.md` as found but not searched.
+- Anthropic's public interviews (187,098, CC BY 4.0) need Michael's yes, because downloading them means agreeing not to identify or contact anyone.
+- Have a person check a random sample. Only language models have read the passages.
