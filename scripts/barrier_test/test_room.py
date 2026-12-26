@@ -32,13 +32,15 @@ def test_verify_room() -> None:
         room.verify(raw, record, status, "room-02", parts.plan(dict(part="room"))["rows"])
 
 
-@pytest.mark.parametrize(("minutes", "reps"), [(40, 3), (100, 2), (130, None)])
+@pytest.mark.parametrize(("minutes", "reps"), [(40, 3), (100, 3), (160, 3), (220, None), (300, None)])
 def test_time_rule(minutes: int, reps: int | None) -> None:
     raw, _, _ = fixture()
     f = room.forecast(raw, 60 * minutes, minutes + 16, minutes + 3)
     assert f["replies_per_sentence"] == reps
     assert f["stop_for_time"] == (reps is None)
-    assert f["runner_limit_before_pr"] == 640
+    assert f["runner_limit_before_pr"] == 1440
+    if minutes == 220:
+        assert f["options"]["2"]["total_runner_minutes"] <= 1440 < f["options"]["3"]["total_runner_minutes"]
     assert f["options"]["3"]["total_replies"] == 4480
     assert f["options"]["2"]["total_replies"] == 3520
     assert f["options"]["2"]["no_barrier"] == f["options"]["3"]["no_barrier"] == 900

@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import BRANCH, DATA, REQUEST, Row, read
 
-LIMIT = 700  # Minutes approved for this study, failed jobs and pull request checks included.
+LIMIT = 1500  # Owner amendment 2026-12-26, including prior work, failed jobs and PR checks.
 KEPT = 60  # Held back for the checks that run when the draft pull request opens.
 OVERHEAD = 2  # The plan job, rounded up, and one spare minute.
 LONGEST = 240
@@ -43,8 +43,8 @@ def job(config: Row) -> Row:
     for part in args.get("parts", []):
         if set(part) - {"part", "replies", "at_once"} or part["part"] not in PARTS or not 1 <= part.get("at_once", 64) <= 160:
             raise ValueError("Unknown part or size")
-        if part.get("replies", 3) not in (2, 3):
-            raise ValueError("Two or three replies for each sentence")
+        if type(part.get("replies", 3)) is not int or part.get("replies", 3) != 3:
+            raise ValueError("The full design requires three replies per sentence")
     reserved = used() + OVERHEAD + item["minutes"]
     if reserved > LIMIT - KEPT:
         raise ValueError(f"The request could use {reserved} of {LIMIT - KEPT} minutes")

@@ -83,7 +83,8 @@ def forecast(raw: Row, seconds: int, spent: int, room_minutes: int) -> Row:
         options[str(reps)] = dict(main=main, no_barrier=none, harmless=harmless, total_replies=remaining + len(raw["rows"]),
                                   future_generation_minutes=generation, total_runner_minutes=total)
     limit = request.LIMIT - request.KEPT
-    decision = next((n for n in (3, 2) if options[str(n)]["total_runner_minutes"] <= limit), None)
+    # Keep the two-reply estimate for the historical decision only. No fallback is authorized.
+    decision = 3 if options["3"]["total_runner_minutes"] <= limit else None
     return dict(runs=ROOM_JOBS, replies=len(raw["rows"]), tokens=tokens, mean_tokens=average, tokens_per_second=throughput,
                 seconds=seconds, replies_per_minute=60 * len(raw["rows"]) / seconds, stages=stages,
                 errors=len(raw["errors"]), unfinished=len(raw["unfinished"]), cut_off=sum(not r["ended"] for r in raw["rows"]),

@@ -152,8 +152,15 @@ def test_requests(monkeypatch):
     good = dict(status="exploratory", jobs=[dict(label="room-01", kind="hosted", minutes=100, args=dict(parts=[dict(part="room")]))])
     monkeypatch.setattr(request, "used", lambda: 0)
     assert request.job(good)["label"] == "room-01"
-    monkeypatch.setattr(request, "used", lambda: 540)
+    assert (request.LIMIT, request.KEPT) == (1500, 60)
+    monkeypatch.setattr(request, "used", lambda: 1338)
+    assert request.job(good)["minutes"] == 100
+    monkeypatch.setattr(request, "used", lambda: 1339)
     with pytest.raises(ValueError):
+        request.job(good)
+    monkeypatch.setattr(request, "used", lambda: 177)
+    good["jobs"][0]["args"]["parts"] = [dict(part="main", replies=2)]
+    with pytest.raises(ValueError, match="three replies"):
         request.job(good)
 
 

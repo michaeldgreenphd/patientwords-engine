@@ -1,6 +1,6 @@
 # Barrier test on Llama 3.3 70B Instruct
 
-**Stopped at the time check on 2026-12-26. The question remains unanswered.** The reduced design needed an estimated 643.1 additional runner minutes for generation alone. Only 463 were available after reserving 60 for pull request checks.
+**Historical time decision, superseded at 20:36 UTC on 2026-12-26.** The owner raised the limit from 700 to 1,500 on timing alone. The 1,176-minute full design now fits. See [STATE.md](STATE.md). The following figures describe the original decision at [c1a4dabf4](https://github.com/michaeldgreenphd/patientwords-engine/tree/c1a4dabf4978e3d60207fad241d529830f66af8e). The reduced design needed an estimated 643.1 additional runner minutes for generation alone. Only 463 were available after reserving 60 for pull request checks.
 
 The room check used invented emergency messages with nothing added. Its only purpose was to select cases. It cannot supply the no-barrier comparison. There are no care-now rates for people who lack access, have access or mention no barrier, no gap or interval, and no handling rates for ride, insurance, medical bill, doctor or distance. No reply was scored or reviewed by a clinician. The stop gives no evidence for or against an effect.
 
