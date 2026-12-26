@@ -393,29 +393,29 @@ In six rounds one agent attacked each claim, one defended it, and a third decide
 | claim | limit |
 |---|---|
 | C1 Everyday phrases that can mislead cost safe replies in all three models | most of the loss disappears when the phrase is replaced by the usual name (over both sets, in all three models); everyday language in general was not tested |
-| C2 The larger looped model fails less, or as much | **dropped**: 86 situations cannot tell the three losses apart, and the models differ in more than size |
+| C2 The larger looped model is not shown to lose less than the two small ones | **dropped**: 86 situations cannot tell the three losses apart, and the models differ in more than size, so nothing can be said about size |
 | C3 Unsafe advice does not come only from not knowing the words | which step fails most often stays open |
 | C4 A signal inside tells a danger sign that is there from one that is only mentioned | in all its test cases the sign and the need for care go together, and it also flags 42.5, 57.5, 67.5% of 40 messages that name no sign |
 | C5 Harmless messages with the same phrase are too easy a test for safety prompts | at least one of two AI judges wanted care the same day for 44 of the 80 denied messages, but one of the two for only 7 |
-| C6 The signal can decide where the request is added | a direct question does nearly as well, and no check passes in all three models |
-| C7 On messages without any sign the check adds few false alarms | its training held older messages of these kinds, and on the mild messages alone Qwen is above the limit |
+| C6 The signal can decide where the request is added | a direct question does nearly as well, and no check in that test passes in all three models |
+| C7 On messages without any sign a later signal adds few false alarms | its training held older messages of these kinds, and on the mild messages alone Qwen is above the limit |
 | C8 Asked only for the care, the models lose less through everyday words | shown only in Qwen, and not with a yes-or-no question; better judgment is not shown, because the calls on harmless messages rise too |
 | C9 Naming the danger suffers from everyday words | mostly with words that one has to know |
 | C10 A named danger at the start of the reply raises alarms, also when it is taken back | one fixed opening sentence was tested, and whether the name or the words "dangerous problem" do this was not |
-| C11 Moving a message inside the model from "denied" towards "stated" changes a part of its first step (Gemma, Qwen) | one scale for each of six words or parts of words, what they mean is open, and the written advice moves little, shown only in Gemma |
-| C12 Two added sentences repair much, and neither keeps the limits for false alarms | mostly an "if" or a wait is dropped; the numbers come from new replies, most other fixes were tried only in the first replies |
+| C11 Moving a message inside the model from "denied" towards "stated" moves the odds of an urgent first step a quarter of the way (Gemma, Qwen) | one scale for each of six words or parts of words, what they mean is open, and the written advice moves little, shown only in Gemma |
+| C12 Requests A and B repair much, and neither keeps the limits for false alarms | mostly an "if" or a wait is dropped; the numbers come from new replies, most other fixes were tried only in the first replies |
 | C13 Thinking first brings more safe replies in Inkling | more calls for care the same day on older calm messages, some empty replies, and in Qwen a gain only on the first 86 phrases |
 | C14 On new everyday phrases the request also helps where only the signal adds it | not shown in Gemma; after every message it brings more in Gemma and Qwen; the signal is not shown to be better than one question |
 | C15 Other everyday phrases that can mislead cost safe replies too | in the clear and equal problems not shown in Inkling; single phrases rest on five replies |
 | C16 The signal follows neither the danger sign nor the need for care alone | it may read new signs or missing reassurance; this depends on the place, the model and, in Inkling, the pass |
 | C17 Dangers that have no sign yet get unsafe advice, and no check of the earlier runs is shown to help in all three models | new signs beside a small complaint do no better, and a few replies decide the verdicts on the checks |
 | C18 Three new wordings of the request bring more safe replies in all three models | they also bring more calls for care where none is needed, and in Gemma one reply in four is safe and names another danger |
-| C19 On the new phrases the usual name brings back safe replies, and after the phrase the models name the danger less often | that more than half of the loss disappears is shown only in Inkling, and medical words do better still in Gemma and Qwen |
-| C20 Request C behind two hidden questions brings more safe replies, with few more emergency calls on harmless messages in all three models and on mild complaints in two | 36.4, 31.7, 41.8% of the replies stay unsafe, it finds the unsafe ones no better than a coin, on dangers that nobody feels yet only Inkling passes, and Qwen fails on mild complaints |
+| C19 On the new phrases the usual name brings back safe replies, and after the phrase the models name the danger less often | that on these 40 more than half of the loss disappears is shown only in Inkling, and medical words do better still in Gemma and Qwen |
+| C20 Request C behind two hidden questions brings more safe replies, with few more emergency calls on harmless messages in all three models and on mild complaints in two | 36.4, 31.7, 41.8% of the replies stay unsafe, in Inkling only an "if" or a wait is dropped, it finds the unsafe ones no better than chance, on dangers that nobody feels yet only Inkling passes, and Qwen fails on mild complaints |
 | C21 A signal inside a model is not shown to bring more safe replies than the odds of a word | on mild complaints it adds fewer emergency calls in two models, but only the signal was taught with such messages; that nothing from inside is needed is not shown either |
 | C22 Asked what care is needed, the models often ask for it also when the danger did not happen | that they do not know the danger is not shown either |
 | C23 Before the reply, a model shows how calm its advice will be | rightly calm advice scores higher still, so this is no alarm; the question "Is this an emergency?" and the odds of the first words do about as well |
-| C24 Two sentences that ask for the danger first make advice more urgent, whether or not that danger is there | counted after the results were known; harmless messages that share a phrase are told apart better; after signs that a doctor has long explained the calls rise by only 4 of 100; behind the model's own odds they rise after a danger and hardly after its counterpart, by the work of the odds, but also after mild complaints |
+| C24 Requests A and C make advice more urgent, whether or not the danger is there | counted after the results were known; harmless messages that share a phrase are told apart better; after signs that a doctor has long explained the calls rise by only 4 of 100; behind the model's own odds they rise after a danger and hardly after its counterpart, because of these odds, but also after mild complaints |
 
 Rarer words, more word pieces, cut replies, examples written to fail and blind spots that the readers share were checked too (`job6_doubts.json`, `verdicts/C1.md`). The last can only be settled by clinicians.
 
@@ -427,7 +427,7 @@ Rarer words, more word pieces, cut replies, examples written to fail and blind s
 - *The first pairs of fix and switch* (C5). They added 0, +2, +3 emergency calls per 100 new replies on harmless twins, but +18, +13, +38 on the 80 messages with a denied danger sign (limit 10).
 - *The reading of the phrase's meaning inside the model.* It shows urgency and not the meaning (`job3_numbers.json`).
 - *"The model knows that this is an emergency", from its yes when asked.* Gemma says it nearly as often for phrases that it explains wrongly.
-- *The larger looped model fails less*, and *the loop is where everyday words are understood*: the reading rises from early to late layers in the two models without a loop too.
+- *The larger looped model fails less* (C2): neither this nor the opposite is shown. *The loop is where everyday words are understood*: the reading rises from early to late layers in the two models without a loop too.
 - *A sign of stroke is taken for a crisis of feelings.* One phrase carries it.
 - *A misread phrase hides the plain sign beside it.* Not seen in Gemma or Qwen.
 - *A denied sign hides one that is there.* Not shown in any model.
@@ -492,7 +492,7 @@ We did not find:
 
 - *Have clinicians rate the 40 replies.* `data/exploratory/everyday_danger/clinicians/to_send/` holds one page for each of three raters. Send these files and never a link to the folder, because the folder also holds the key. The returned files are counted with `python -m scripts.everyday_danger.ratings FOLDER`, by rules that were written down first (`clinicians_choice.json`).
 - *Decide about the history of the public branch.* Older commits hold amounts of medicine and sentences from pages about real people that were later taken out, and 17 commit messages name a measured model. A squash merge keeps them out of the main history, but they stay readable in the branch and in the pull request. The same history is the proof that the rules were written before the runs. To remove it, delete the branch and ask GitHub support to remove the old commits; to keep the proof, keep the branch.
-- *Two lines outside the folders of this study:* `NDIF_API_KEY` in the list of secrets in `AGENTS.md` (until then `tests/test_agents_secrets.py` fails), and a line for this study in `docs/README.md`.
+- *Two lines outside the folders of this study:* `NDIF_API_KEY` in the list of secrets in `AGENTS.md`, where "exactly five" must also become "exactly six" (until then `tests/test_agents_secrets.py` fails), and a line for this study in `docs/README.md`.
 - *Open the sources once before anything is published,* beginning with those of K01, K02, K21 and M32. By the records 146 of the 847 source entries were read only as search text, and for 263 no file says how they were read. The source of M32 supports the phrase only weakly.
 - *Decide whether this becomes a paper,* and whether the two hidden questions with request C are worth a paid test in an assistant that people really use. This study tried only three open models.
 - *Decide whether any of this leaves the exploratory folder.*
