@@ -8,7 +8,7 @@ Exploratory. This file says what is done, what is running and the exact next ste
 - Deadlines: `HANDOFF.md` by 2026-12-25 22:00 UTC. The rest by 2026-12-26 14:00 UTC.
 - Choices are logged in `DECISIONS.md`.
 
-## Jobs (2026-12-26, 01:13 UTC)
+## Jobs (2026-12-26, 01:22 UTC)
 
 | Job | What | State |
 |---|---|---|
@@ -28,6 +28,6 @@ Exploratory. This file says what is done, what is running and the exact next ste
 
 All nine jobs are finished. If Michael writes "continue", repeat nothing from the table.
 
-1. The paper waits for Michael: ethics office, authors, clinicians' round, licence, own checks. The first private page lists them by date.
+1. The paper waits for Michael: ethics office, authors, clinicians' round, licence, own checks. The first private page lists them by date. The lead thread keeps the version of 26 December, 00:19 UTC, until then. It has logged points 7 to 9 of the handover for its next edit.
 2. If a newer version of the paper than 1798244341-7202 exists, compare it file by file with that one, count every changed number again, and build the package again if a number or a table text changed.
 3. The next experiment on the new direction needs Michael's yes, because the free minutes of this check are used up. The second private page describes it.

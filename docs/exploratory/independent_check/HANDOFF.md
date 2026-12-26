@@ -1,6 +1,6 @@
 # Handover to the lead thread
 
-Sixth version, 2026-12-26, 00:39 UTC, corrected at 01:10 UTC after a fresh reader had checked each line. It is written for the paper of 26 December, 00:19 UTC (version 1798244341-7202), which was made after the fifth version. Exploratory: every reading and every verdict here comes from instances of one language model. No clinician and no other person has checked them.
+Sixth version, 2026-12-26, 00:39 UTC, corrected at 01:10 UTC after a fresh reader had checked each line, and at 01:22 UTC after the lead thread's answer. It is written for the paper of 26 December, 00:19 UTC (version 1798244341-7202), which was made after the fifth version. Exploratory: every reading and every verdict here comes from instances of one language model. No clinician and no other person has checked them.
 
 **Short answer.** The paper holds with limits, and we know of no wrong number in the newest version. Of the ten fixes of the fifth version five are done, four are done in part, and one is open. After it we compared the version of 25 December, 22:33 UTC: 166 changed sentences, captions and rows, no wrong number, and fourteen places that read as untrue or could mislead. The lead thread has taken all fourteen texts, two of them in other words. The strongest objection of all mock reviewers stands: no person has judged a reply. The clinicians' round (72 replies) can answer a part of it.
 
@@ -20,6 +20,8 @@ This file holds no manuscript text. The exact texts are private: `/mnt/project-f
 | 8 | Three entries of the reference list are not settled, and four lack page numbers. | not settled: `refs.bib:23, 57, 78`; pages: `:8, 12, 16, 33` | `:78` lacks the names of its authors (we could not open that page). The authors of `:57` could not be confirmed. For `:23`, arXiv now shows another title. The page numbers stand on the private page. | anyone who edits the text | `citations/` in the private folder |
 | 9 | Four small wordings. (a) The abstract keeps the word "only" for the edit inside the model. (b) S13 gives 79 and 12 without the 12 and 8 of the pairs that nobody picked for a change. (c) The data section says where the exact versions of the models stand, but the version used for the 50 pairs of S7 was not recorded. (d) S13 does not say that 18 of the 887 pairs repeat another pair without its commas. | `concept_abstract.tex`; S13; `closing.tex:11` | One word, and three half sentences. Point (d) changes no result: without the 18 copies, 77 pairs lose a word for emergency care and 12 gain one. | anyone who edits the text | `VERDICTS.md`, rows on the edit and on the 887 pairs; for (c) the README of the archive, part 6; for (d) `data/simulated/agscen_commas_20261109.report.json` |
 
+The lead thread looked up points 9(c) and 9(d) on 26 December at 01:16 UTC and found them true. It has logged points 7 to 9 as the first step of its next edit (its `DECISIONS.md`, entry 85). That edit is due anyway once the ratings, the ethics sentence and the licence are there.
+
 ## The ten fixes of the fifth version
 
 - **Done:** 2 (three sentences on AI use), 5 (four close papers), 7 (later readings beside the count for "dopesick"), 8 (the instructions were found and are printed), 9 (older sources of two tools).
@@ -29,7 +31,7 @@ This file holds no manuscript text. The exact texts are private: `/mnt/project-f
 
 ## The anonymous archive
 
-It was built again for the newest version, because three new counts and two table texts came in. File: `package/code_and_data.zip` in the private folder. In an empty folder without a network, 1,416 numbers, 38 tables, 382 lines of the claims table and 141 further results came out as printed. The copy in the lead thread's folder for the submission is still the older archive, built for the version of 25 December, 22:33 UTC. Use the new one. It must be packed once more when the licence is chosen.
+It was built again for the newest version, because three new counts and two table texts came in. File: `package/code_and_data.zip` in the private folder. In an empty folder without a network, 1,416 numbers, 38 tables, 382 lines of the claims table and 141 further results came out as printed. The lead thread took it over on 26 December at 01:17 UTC, so the copy in its folder for the submission is the same file. A copy that was saved before that time is an older archive. It must be packed once more when the licence is chosen.
 
 ## For Michael, not for the lead thread to settle
 
