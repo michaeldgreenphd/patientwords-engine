@@ -310,7 +310,22 @@ def dockets(name: str, args: Row) -> Iterator[Row]:
                 yield dict(id=r["id"], text=unmark(a.get("comment")), meta=dict(docket=a.get("docketId"), org=bool(a.get("organization") or a.get("govAgency"))))
 
 
+# --- Patients' comments on hospitals and practices in England, 2008 to 2010, released by NHS Choices under the Open Government Licence v3.0 ---
+NHS = "ascorbic/nhs-choices-comments"
+
+
+def nhschoices(name: str, args: Row) -> Iterator[Row]:
+    import pyarrow.parquet as pq
+
+    path = hub(NHS, name)  # The answers of hospital staff and the names of places are not read.
+    table = pq.read_table(path, columns=["id", "text"])
+    for number, text in zip(table.column("id").to_pylist(), table.column("text").to_pylist()):
+        yield dict(id=number, text=text, meta=dict(report=number.split("/")[0]))
+    path.unlink()
+
+
 SOURCES: dict[str, Any] = {
+    "nhschoices": (nhschoices, lambda a: hub_files(NHS, r"^data/.*\.parquet$")),
     "cfpb": (cfpb, lambda a: hub_files(CFPB, r"\.parquet$")),
     "maude": (maude, maude_items),
     "stackexchange": (stackexchange, lambda a: a["sites"]),
