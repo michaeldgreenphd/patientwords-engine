@@ -8,21 +8,21 @@ Exploratory. This file says what is done, what is running and the exact next ste
 - Deadlines: `HANDOFF.md` by 2026-12-25 22:00 UTC. The rest by 2026-12-26 14:00 UTC.
 - Choices are logged in `DECISIONS.md`.
 
-## Jobs (2026-12-26, 00:39 UTC)
+## Jobs (2026-12-26, 01:13 UTC)
 
 | Job | What | State |
 |---|---|---|
 | 1 | Two blind recomputations of every number, then a comparison | done: `JOB1.md`. 2,847 numbers, none printed wrong. Every later version up to 26 December, 00:19 UTC, was checked as well (private) |
 | 2 | Boring explanations: plan, tests, disputes, labels | done: `JOB2_PLAN.md`, `JOB2_TESTS.md`, `VERDICTS.md` |
 | 3 | Five blind readings of every reply | done: `JOB3.md`, `MOST_DISPUTED.md` |
-| 4 | Every citation against its source; closer work | done (private). All nine faulty passages are changed in the paper, and the close papers are cited. Seven entries of the reference list are left |
+| 4 | Every citation against its source; closer work | done (private). All nine faulty passages are changed in the paper, and six of the eight close papers that we named are cited. Seven entries of the reference list are left |
 | 5 | Mock review, two rounds of six, three area chairs | done (private). The third area chair read the version of 20:04 UTC |
-| 6 | Private submission drafts and an anonymous package | done. Drafts and package fit the paper of 26 December, 00:19 UTC (private) |
+| 6 | Private submission drafts and an anonymous package | done. Drafts and package fit the paper of 26 December, 00:19 UTC (private). The drafts were corrected after a fresh check |
 | 7 | At least 15 ideas, two critics each, three chosen | done: `IDEAS.md` |
 | 8 | Killing tests, then depth | done: `plans/RESULTS.md`, plans A to I, critics and dead ends. Plan I counted again on commit `3aa71356` of the other study |
 | 9 | Second private page | done, corrected after three rounds of fresh readers: https://claude.ai/artifact/W4dd7SdHkGkRC52ZNkgY4f |
 | | First private page (BREAK) | done, brought up to the paper of 26 December, 00:19 UTC: https://claude.ai/artifact/KbC2VGSQ4tvr9fLLGCL8Xq |
-| | `HANDOFF.md` | handed over on time (fifth version, 25 December, 02:44 UTC). The sixth version of 26 December says which of its points the paper has taken |
+| | `HANDOFF.md` | handed over on time (fifth version, 25 December, 02:44 UTC). The sixth version of 26 December says which of its points the paper has taken. It was corrected once after a fresh check |
 
 ## Next step
 
