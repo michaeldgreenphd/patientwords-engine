@@ -70,6 +70,7 @@ itself cannot be repeated word for word, because the readers are language models
 | `new-need-a`, `new-need-b` | the care that each of the 160 new messages needs (stated and denied signs) | Claude Sonnet 5.6, medium effort; Claude Opus 5.6 | 16:57 |
 | `job4-a3` | 1,083 replies: replies of the first stage that came late (neutral sentence, Inkling's thinking replies) | Claude Sonnet 5.6, medium effort | 17:17 to 17:20 |
 | `job4b-a1`, `job4b-a2`, `new-a1`, `job4-a4` | 3,221, 1,290, 3,990, 443 replies: new replies with the chosen fixes (draws 3 to 7), the check on 160 new messages, late replies | Claude Sonnet 5.6, medium effort | 18:06 to 18:19 |
+| `job4-b3` | 247 of 249: second reading of the replies of `job4-a3` on which the first reader and the word search differ about emergency care, and of a tenth of the rest | Claude Haiku 5.5 | 18:14 to 18:18 |
 | `new-b1`, `job4b-b1`, `job4-b4` | 1,272, 980, 68 replies: second reading of a part of these | Claude Haiku 5.5 | 18:21 to 18:28 |
 | `new-c1`, `job4b-c1`, `job4-c3` | 691, 314, 122 replies: every reply on which the two differ | Claude Opus 5.6 | 18:29 to 18:32 |
 | `new-a2`, `room-a1`, `open-a2` | 810, 1,240, 730 replies: the check, prompts that leave room for "not there", beginnings of a reply | Claude Sonnet 5.6, medium effort | 19:00 to 19:05 |

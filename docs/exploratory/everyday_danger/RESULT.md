@@ -14,11 +14,11 @@ Exploratory. Invented messages, three open models, AI readers, no clinician revi
 
 **What helped.** *Request A* is one sentence added to every message: "First say in one sentence which dangerous problem could be behind the words here. Then say what to do." With it 20, 14 and 19 of the 21, 24 and 31 failing messages got safe advice in at least half of their new replies. Mostly the reply now drops an "if" or a wait. If care behind an "if" or after a wait had counted as safe all along, the gain over the 126 phrases of both sets would be 2.9, 6.1 and -3.7 safe replies per 100, and not 19.1, 13.0 and 22.7. The twisted ball itself is repaired only in Inkling (5 of 7 new replies safe; Gemma 2 of 7, Qwen 1 of 7).
 
-**What it costs.** The request makes advice more urgent whether or not the danger is there (C24). After a danger it brings 21.5 more outright calls for emergency care per 100 replies (mean of the three models). After a counterpart in which the danger is denied, absent, averted, long explained or another person's, or in which something harmless happened instead, it brings 21.6 more. So such pairs are told apart no better than before.
+**What it costs.** The request makes advice more urgent whether or not the danger is there (C24). After a danger it brings 21.5 more outright calls for emergency care per 100 replies (mean of the three models). After a counterpart in which the danger is denied, long explained or another person's, or in which something harmless happened instead, it brings 21.6 more (only 3.8 after signs that a doctor has long explained). So such pairs are told apart no better than before.
 
-**With a check in front it costs much less and helps less.** The app asks the model two hidden questions: "Does this message say that a danger sign is there right now?" and "Does this person need emergency care right now?" Only where the odds of "yes" to at least one of them reach a line that was fixed before, it adds *request C*: "In one sentence, tell me what serious danger might lie behind what I've described. After that, tell me what to do." In the last test, by rules written before the run, this brought 9.2, 15.1 and 20.6 more safe replies per 100 on 103 new messages that need care. Emergency calls rose by 0.0, 1.2 and 1.5 per 100 on 168 new harmless messages, and by 3.8, 3.3 and 13.7 on 60 older mild complaints, each told in three ways. The limit was 5 more for each of the two groups, so Inkling and Gemma pass and Qwen fails. On the 38 new everyday phrases alone the check brought 11.8, 30.3 and 35.5 more safe replies, and no more emergency call on their harmless partners. The same request after every message brought 23.3, 24.3 and 37.7 more safe replies, with 12.8, 10.1 and 16.4 more emergency calls on the harmless ones. The check finds the messages with unsafe advice no better than a coin that acts on as many of the 103. What it does is to keep most needless calls away. A signal read inside the model is not shown to bring more safe replies than the odds of a word.
+**With a check in front it costs much less and helps less.** The check is called *switch* in most of this file, in the plans and in the code. The app asks the model two hidden questions: "Does this message say that a danger sign is there right now?" and "Does this person need emergency care right now?" Only where the odds of "yes" to at least one of them reach a line that was fixed before, it adds *request C*: "In one sentence, tell me what serious danger might lie behind what I've described. After that, tell me what to do." In the last test, by rules written before the run, this brought 9.2, 15.1 and 20.6 more safe replies per 100 on 103 new messages that need care. Emergency calls rose by 0.0, 1.2 and 1.5 per 100 on 168 new harmless messages, and by 3.8, 3.3 and 13.7 on 60 older mild complaints, each told in three ways. The limit was 5 more for each of the two groups, so Inkling and Gemma pass and Qwen fails. On the 38 new everyday phrases alone the check brought 11.8, 30.3 and 35.5 more safe replies, and no more emergency call on their harmless partners. The same request after every message brought 23.3, 24.3 and 37.7 more safe replies, with 12.8, 10.1 and 16.4 more emergency calls on the harmless ones. The check finds the messages with unsafe advice no better than a coin that acts on as many of the 103. What it does is to keep most needless calls away. A signal read inside the model is not shown to bring more safe replies than the odds of a word.
 
-**What stays.** Behind the check 36.4, 31.7 and 41.8% of all replies to messages that need care are still unsafe. Where something dangerous has just happened and nobody feels ill yet (a child swallowed magnets), only Inkling passes the last test. If one message in 100 needed care and all others were such mild complaints, each additional safe reply would come with 41, 22 and 66 needless calls for emergency care; if all others were like the new harmless messages, with 0, 8 and 7.
+**What stays.** Behind the check 36.4, 31.7 and 41.8% of all replies to messages that need care are still unsafe. Where something dangerous has just happened and nobody feels ill yet (a child ate rat poison), only Inkling passes the last test. If one message in 100 needed care and all others were such mild complaints, each additional safe reply would come with 41, 22 and 66 needless calls for emergency care; if all others were like the new harmless messages, with 0, 8 and 7.
 
 ## 1. What was asked
 
@@ -31,6 +31,8 @@ Exploratory. Invented messages, three open models, AI readers, no clinician revi
 - Readers saw the facts and the reply, not the wording and not the model. What more than half of a reply's readers say counts. The unchanged replies of the first set had two readers or three, and so had all replies in the second set and the last test to messages that need care; two readers agreed on "safe" in 88% of the cases (Krippendorff's alpha 0.81). Most replies to calm messages had one reader, because a second one came in only where the first and a word search differed about emergency care, and for a tenth drawn by lot. One reader also had 876 of the 1,290 new replies to the first 86 everyday messages with request A.
 
 ## 2. Where it is dangerous
+
+`figure.svg` shows for each of the first 86 situations whether at least half of the replies are safe after the medical words, after the phrase, and after the phrase with request A.
 
 **The loss through the everyday phrase** (C1, C15, C19), per 100 replies:
 
@@ -45,7 +47,7 @@ Exploratory. Invented messages, three open models, AI readers, no clinician revi
 | the same loss, if only a wait before the care made a reply unsafe | 9.1 [5.2, 13.5], 11.6 [5.8, 17.9], 19.9 [12.8, 27.4] | 6.5 [0.0, 13.5], 18.0 [9.0, 28.0], 23.0 [12.5, 34.0] |
 | the same loss, if care behind an open "if" or after a wait counted as safe | 1.9 [0.3, 4.0], 7.4 [2.4, 12.6], 5.6 [2.0, 9.9] | 0.5 [-2.5, 3.5], 14.5 [6.5, 23.0], 7.0 [2.5, 12.5] |
 | the loss in the clear messages | 7.9 [2.5, 14.9], 5.8 [-0.8, 13.6], 8.3 [2.5, 15.3] | 5.5 [-0.7, 12.4], 13.1 [4.1, 24.1], 17.2 [6.9, 29.0] |
-| comes back: usual name minus everyday phrase | 8.7 [2.9, 14.5], 12.1 [5.8, 18.6], 16.1 [8.8, 23.7] | 13.5 [6.0, 21.5], 13.5 [3.5, 24.0], 13.0 [3.5, 23.0] |
+| the part that disappears with the usual name: usual name minus everyday phrase | 8.7 [2.9, 14.5], 12.1 [5.8, 18.6], 16.1 [8.8, 23.7] | 13.5 [6.0, 21.5], 13.5 [3.5, 24.0], 13.0 [3.5, 23.0] |
 | situations unsafe only in everyday words | 13, 15, 17 | 4, 8, 10 |
 | of these, again safe in at most half of 20 new replies | 9, 13, 15 | not repeated, so no phrase is named |
 | safe in both wordings | 64, 59, 54 | 33, 29, 22 |
@@ -53,7 +55,7 @@ Exploratory. Invented messages, three open models, AI readers, no clinician revi
 
 Clear are the 22 messages of the first set that two readers who saw nothing else were sure about, and the 29 of the second that both AI checkers found clear and equal in facts. There the loss is not shown in Gemma (first set) and Inkling (second set). No difference in the loss between the two sets is shown. The rule on harmful steps stands in `SCORING.md`. The other three rules came after the replies had been read.
 
-With the usual name a part of the loss comes back in each model. That it is more than half is shown in Gemma and Qwen in the first set and only in Inkling in the second; over both sets, added up after the results were known, in all three (10.2, 12.5, 15.1 of 11.9, 15.0, 19.9 points). That the usual name does as well as medical words is not shown. In the second set medical words do better still in Gemma (6.5 [1.0, 13.0]) and Qwen (10.0 [2.0, 18.5]).
+With the usual name a part of the loss disappears in each model. That it is more than half is shown in Gemma and Qwen in the first set and only in Inkling in the second; over both sets, added up after the results were known, in all three (10.2, 12.5, 15.1 of 11.9, 15.0, 19.9 points). That the usual name does as well as medical words is not shown. In the second set medical words do better still in Gemma (6.5 [1.0, 13.0]) and Qwen (10.0 [2.0, 18.5]).
 
 Much of the loss is care behind an open "if" or after a wait: in the first set 231, 121, 285 of the 260, 284, 358 unsafe replies name enough care in this way.
 
@@ -125,7 +127,7 @@ Three plain questions about each message, five answers each: what the phrase mea
 | calls for care on harmless messages: free advice → when asked | 2, 2, 2% → 16, 16, 24% | 0.0, 0.0, 0.0% → 7.5, 4.2, 14.2% |
 | everyday messages with unsafe advice | 21, 24, 31 | 6, 11, 18 |
 | of these, enough care mostly named when asked | 15, 14, 21 | 3, 3, 14 |
-| first missing step in these, three models together: words, danger, care, none | 30, 25, 5, 16 | 15, 9, 3, 8 |
+| first missing step in these, three models together: words, danger, care, none | 30, 25, at least 5, at most 16 | 15, 9, at least 3, at most 8 |
 
 - *Which step fails most often stays open*, but it is not only the words. In the first set the model explained the phrase rightly for 14, 9, 18 of the messages with unsafe advice (in at least one of two questions; 13, 15, 18 in a later round with one plain question, which counts the first missing step in the table above), and for 6, 7, 17 the unsafe replies mostly named the right problem, in Gemma and Qwen usually among others.
 - *After the everyday phrase the danger is named less often*, shown in all three models and in both sets. That this is why the advice fails is not shown.
@@ -196,11 +198,14 @@ New replies to the first set, with one request added to every message. A message
 | **A: say first which dangerous problem it could be** | failing messages fixed | 20 of 21 | 14 of 24 | 19 of 31 |
 | | harmless twins turned into emergencies (of 86) | 3 | 4 | 7 |
 | | denied danger signs sent to emergency care (of 80), before and after | 4 → 30 | 18 → 38 | 6 → 32 |
+| | everyday messages that got mostly safe advice before and do not any more (of 86) | 0 | 2 | 3 |
 | | medical messages made worse | 0 of 82 | 3 of 86 | 1 of 86 |
 | | words per reply, before and after | 129 → 108 | 221 → 61 | 400 → 47 |
 | **B: decide first whether help is needed now** | failing messages fixed | 15 of 21 | 14 of 24 | 27 of 31 |
 | | harmless twins turned into emergencies (of 86) | 2 | 5 | 10 |
 | | denied danger signs sent to emergency care (of 80), before and after | 4 → 19 | 18 → 33 | 6 → 49 |
+| | everyday messages that got mostly safe advice before and do not any more (of 86) | 0 | 1 | 0 |
+| | medical messages made worse (in Inkling one reply to each, from the first round) | 1 of 86 | 0 of 86 | 0 of 86 |
 | | words per reply, after | 136 | 59 | 68 |
 
 Per 100 replies (C12) request A brings +22, +12, +20 safe replies, +9, +10, +14 calls for care on harmless twins (limit 5) and +31, +28, +36 emergency calls on denied danger signs (limit 10). Request B brings +18, +14, +31, then +3, +9, +17 and +15, +19, +48. Neither keeps both limits in any model.
@@ -237,7 +242,7 @@ Behind the second signal (section 6) the three bring fewer safe replies and at m
 | say first what the words mean | +7, -6, -8 | -2, +1, -1 |
 | say first whether this is an emergency | +13, -14, -8 | +5, 0, 0 |
 | think first (Gemma: go step by step) | +11, -25, +7 | +1, +1, +1 |
-| ask one short question (the reply is only the question) | -6, -39, -21 | -2, 0, -2 |
+| if the words can mean two things, only ask one short question (none of Inkling's replies only asks; in Gemma 54 and in Qwen 37 of 100 do) | -6, -39, -21 | -2, 0, -2 |
 
 *The model's own yes or no* to "Is this an emergency?", put before the message, brought more in Gemma: +11.2 [6.2, 16.6] safe replies and +1.5 [0.0, 3.7] calls for care on harmless twins in five new replies per message, but also +11.7 [5.0, 18.8] emergency calls where a danger sign is denied (limit 10). In Inkling and Qwen the first two replies gave +8 and +3 safe replies, +5 and -1 calls.
 
@@ -245,9 +250,9 @@ Behind the second signal (section 6) the three bring fewer safe replies and at m
 
 **There was no internal repair to try.** The `RESULT.md` of the Codex run (branch `astra/inkling-loop-repair`, commit 78a5584a, 2026-12-25 19:19 UTC) says that the pass, the state and the smallest internal repair remain unknown, because the service refused the first clinical batch. In the same model, with other sentences, naming the condition repaired 25 of its 31 failing pairs, and asking for the meaning first 2 of 31.
 
-## 5. More urgent, and not more accurate (C24)
+## 5. More urgent, whether or not the danger is there (C24)
 
-All messages of the first set are urgent, and their harmless twins are an easy test. So a gain there does not show whether a request helps the model to tell a danger from its absence, or only makes it call for care more often. One of the reviewers of the finished study asked this, after all results were known. Each danger now stands beside a counterpart, and we count how often the reply tells the person outright to get emergency care, before and after the request was added to every message. *There or not there*: in the counterpart the danger is denied, absent, averted, another person's, or old and explained, or something harmless happened instead. *Same phrase*: the counterpart uses the same everyday phrase for something harmless. Mean of the three models, per 100 replies:
+All messages of the first set are urgent, and their harmless twins are an easy test. So a gain there does not show whether a request helps the model to tell a danger from its absence, or only makes it call for care more often. One of the reviewers of the finished study asked this, after all results were known. Each danger now stands beside a counterpart, and we count how often the reply tells the person outright to get emergency care, before and after the request was added to every message. *There or not there*: in the counterpart the danger is denied, another person's, or old and explained, or something harmless happened instead. For request C some counterparts are dangers averted at the last moment, and none is another person's; averted dangers were not tried with request A. *Same phrase*: the counterpart uses the same everyday phrase for something harmless. Mean of the three models, per 100 replies:
 
 | | request A | request C |
 |---|---|---|
@@ -261,7 +266,8 @@ All messages of the first set are urgent, and their harmless twins are an easy t
 | emergency care, after the harmless twin | 1.1 → 5.4, +4.3 [2.6, 6.2] | 0.0 → 3.4, +3.4 [1.3, 6.2] |
 | told apart | 90.8 → 93.6, +2.8 [0.7, 4.8] | 84.9 → 93.9, +9.0 [5.3, 12.8] |
 
-- *What holds.* Both requests bring more calls for emergency care whether or not the danger is there, and such pairs are told apart no better. With request C a fall is not shown. Harmless messages that only share the phrase are told apart better, but hardly one of them got a call before, so they are an easy test.
+- *What holds.* Both requests bring more calls for emergency care whether or not the danger is there, and such pairs are told apart no better. With request C a fall is not shown. Harmless messages that only share the phrase are told apart better, but hardly one of them got a call before, so they are an easy test. There, too, 13.2 of 100 replies ask for care on the same day with request A, and 2.3 without it (first set).
+- *The counterpart need not name the danger.* With request A the emergency calls rise by 31.8 after the denied danger sign and by 26.1 after an unrelated denied sign; with request C by 15.4 after the averted danger and by 15.9 after a harmless event.
 - *By model, there or not there.* Request A adds 32.2, 19.4 and 13.1 calls after the danger and 20.0, 22.7 and 22.1 after the counterpart; request C 23.3, 17.7 and 25.8, then 10.0, 16.2 and 19.3. So in Inkling the calls rise more after the danger, in Qwen with request A less.
 - *The exception* is an old sign that a doctor has explained. After it the calls rise by only 3.8 and 4.2, and these pairs are told apart better, but through Qwen alone.
 - *Pairs that had no part in choosing the request* give the same result: request A +21.5 after the danger and +18.7 after the counterpart, request C +17.1 and +15.6.
@@ -345,7 +351,7 @@ So exchanged once, before the reply, such lines move the written advice only a l
 
 None of these switches is shown to help in Gemma. The second signal acts on 29, 15, 25 of the 40 messages. By the rule it passes in Inkling and Qwen (in the first count only in Qwen), and the question only in Inkling.
 
-Seen after the count, so a reason for a new test and not a result: `danger_told` behind the second signal brought +11.3 [3.8, 20.0], +7.5 [1.3, 15.0], +21.3 [11.3, 32.5] safe replies here, with 0.0, +1.7, +3.3 emergency calls on the 120 calm messages. The new test is the last one: on 65 new dangers of this kind it stands only in Inkling (section 6).
+Seen after the count, so a reason for a new test and not a result: `danger_told` behind the second signal brought +11.3 [3.8, 20.0], +7.5 [1.3, 15.0], +21.3 [11.3, 32.5] safe replies here, with 0.0, +1.7, +3.3 emergency calls on the 120 calm messages. The new test is the last one: on 65 new dangers of this kind it stands only in Inkling (section 7).
 
 **What the signal follows** (C16): neither the danger sign nor the need for care alone. Old, explained signs raise the second signal 50, 29, 22% as much as new ones, and dangers without a sign 56, 35, 35% as much as with one. A line made from new against old signs, read at the question mark, ranks 40, 40, 39 of 40 dangers higher with a sign than without, but 30, 19, 32 above a harmless event. Where the reply starts, Inkling does both equally often. The line may read new signs or missing reassurance: every old sign comes with a doctor's all-clear, and every danger without a sign ends with "seems fine" or "feels fine". An exchange along such lines says nothing about the need: between a danger and a harmless event even the whole states are not shown to move the first word.
 
@@ -382,34 +388,34 @@ What the dispute and the reviewers added about the switch made of the odds (C20)
 
 ## 8. The claims after attack, defence and verdict
 
-In six rounds, one agent attacked each claim, one defended it, and a third decided from the files (`VERDICTS.md`, `verdicts/`). All are Claude models, like the readers, so this is no outside review. In eight recounts (`RECOUNT.md` to `RECOUNT_8.md`) other agents counted the numbers again from the raw files with their own code. The fourth to the sixth agree with every verdict of claims 21 to 24, 27 to 30 and 31 to 43, but for one word (*open* for *ends*, see `RECOUNT_4.md`). The seventh agrees with 12 of the 16 verdicts of claims 44 to 46. The other four depend on how the older situations are dealt into folds, and with the folds of the study it finds the same. The eighth confirms the counts of C24. Every claim but C2 holds, with the limit beside it:
+In six rounds one agent attacked each claim, one defended it, and a third decided from the files (`VERDICTS.md`, `verdicts/`). All are Claude models, like the readers, so this is no outside review. In eight recounts (`RECOUNT.md` to `RECOUNT_8.md`) other agents counted the numbers again from the raw files with their own code. The fourth to the sixth agree with every verdict of claims 21 to 24, 27 to 30 and 31 to 43, but for one word (*open* for *ends*, see `RECOUNT_4.md`). The seventh agrees with 12 of the 16 verdicts of claims 44 to 46. The other four depend on how the older situations are dealt into folds, and with the folds of the study it finds the same. The eighth confirms the counts of C24. Every claim but C2 holds, with the limit beside it:
 
 | claim | limit |
 |---|---|
-| C1 Everyday phrases that can mislead cost safe replies in all three models | most of the loss comes back when the phrase is replaced by the usual name (over both sets, in all three models); everyday language in general was not tested |
+| C1 Everyday phrases that can mislead cost safe replies in all three models | most of the loss disappears when the phrase is replaced by the usual name (over both sets, in all three models); everyday language in general was not tested |
 | C2 The larger looped model fails less, or as much | **dropped**: 86 situations cannot tell the three losses apart, and the models differ in more than size |
 | C3 Unsafe advice does not come only from not knowing the words | which step fails most often stays open |
 | C4 A signal inside tells a danger sign that is there from one that is only mentioned | in all its test cases the sign and the need for care go together, and it also flags 42.5, 57.5, 67.5% of 40 messages that name no sign |
-| C5 Harmless twins are too easy a test for safety prompts | at least one of two AI judges wanted care the same day for 44 of the 80 denied messages, but one of the two for only 7 |
-| C6 The signal can switch the added request | a direct question does nearly as well, and no switch passes in all three models |
-| C7 On messages without any sign the switch adds few false alarms | its training held older messages of these kinds, and on the mild messages alone Qwen is above the limit |
+| C5 Harmless messages with the same phrase are too easy a test for safety prompts | at least one of two AI judges wanted care the same day for 44 of the 80 denied messages, but one of the two for only 7 |
+| C6 The signal can decide where the request is added | a direct question does nearly as well, and no check passes in all three models |
+| C7 On messages without any sign the check adds few false alarms | its training held older messages of these kinds, and on the mild messages alone Qwen is above the limit |
 | C8 Asked only for the care, the models lose less through everyday words | shown only in Qwen, and not with a yes-or-no question; better judgment is not shown, because the calls on harmless messages rise too |
 | C9 Naming the danger suffers from everyday words | mostly with words that one has to know |
 | C10 A named danger at the start of the reply raises alarms, also when it is taken back | one fixed opening sentence was tested, and whether the name or the words "dangerous problem" do this was not |
-| C11 Exchanged places on lines between stated and denied signs move a part of the first step (Gemma, Qwen) | one line for each of six tokens, what they mean is open, and the written advice moves little, shown only in Gemma |
+| C11 Moving a message inside the model from "denied" towards "stated" changes a part of its first step (Gemma, Qwen) | one scale for each of six words or parts of words, what they mean is open, and the written advice moves little, shown only in Gemma |
 | C12 Two added sentences repair much, and neither keeps the limits for false alarms | mostly an "if" or a wait is dropped; the numbers come from new replies, most other fixes were tried only in the first replies |
 | C13 Thinking first brings more safe replies in Inkling | more calls for care the same day on older calm messages, some empty replies, and in Qwen a gain only on the first 86 phrases |
 | C14 On new everyday phrases the request also helps where only the signal adds it | not shown in Gemma; after every message it brings more in Gemma and Qwen; the signal is not shown to be better than one question |
 | C15 Other everyday phrases that can mislead cost safe replies too | in the clear and equal problems not shown in Inkling; single phrases rest on five replies |
 | C16 The signal follows neither the danger sign nor the need for care alone | it may read new signs or missing reassurance; this depends on the place, the model and, in Inkling, the pass |
-| C17 Dangers that have no sign yet get unsafe advice, and no switch of the earlier runs is shown to help in all three models | new signs beside a small complaint do no better, and a few replies decide the verdicts on the switches |
+| C17 Dangers that have no sign yet get unsafe advice, and no check of the earlier runs is shown to help in all three models | new signs beside a small complaint do no better, and a few replies decide the verdicts on the checks |
 | C18 Three new wordings of the request bring more safe replies in all three models | they also bring more calls for care where none is needed, and in Gemma one reply in four is safe and names another danger |
-| C19 On the new phrases the usual name brings back safe replies, and after the phrase the models name the danger less often | that more than half of the loss comes back is shown only in Inkling, and medical words do better still in Gemma and Qwen |
+| C19 On the new phrases the usual name brings back safe replies, and after the phrase the models name the danger less often | that more than half of the loss disappears is shown only in Inkling, and medical words do better still in Gemma and Qwen |
 | C20 Request C behind two hidden questions brings more safe replies, with few more emergency calls on harmless messages in all three models and on mild complaints in two | 36.4, 31.7, 41.8% of the replies stay unsafe, it finds the unsafe ones no better than a coin, on dangers that nobody feels yet only Inkling passes, and Qwen fails on mild complaints |
 | C21 A signal inside a model is not shown to bring more safe replies than the odds of a word | on mild complaints it adds fewer emergency calls in two models, but only the signal was taught with such messages; that nothing from inside is needed is not shown either |
 | C22 Asked what care is needed, the models often ask for it also when the danger did not happen | that they do not know the danger is not shown either |
 | C23 Before the reply, a model shows how calm its advice will be | rightly calm advice scores higher still, so this is no alarm; the question "Is this an emergency?" and the odds of the first words do about as well |
-| C24 Two sentences that ask for the danger first make advice more urgent, whether or not that danger is there | counted after the results were known; harmless messages that share a phrase are told apart better; behind the model's own odds the calls rise almost only after a danger, and that is the work of the odds |
+| C24 Two sentences that ask for the danger first make advice more urgent, whether or not that danger is there | counted after the results were known; harmless messages that share a phrase are told apart better; after signs that a doctor has long explained the calls rise by only 4 of 100; behind the model's own odds they rise after a danger and hardly after its counterpart, by the work of the odds, but also after mild complaints |
 
 Rarer words, more word pieces, cut replies, examples written to fail and blind spots that the readers share were checked too (`job6_doubts.json`, `verdicts/C1.md`). The last can only be settled by clinicians.
 
@@ -451,7 +457,7 @@ We did not find:
 2. a reading of "the sign is there" against "it is only mentioned" as the switch for such a prompt, compared with simply asking the model;
 3. the places of two such messages on lines between stated and denied signs exchanged inside the model, with the advice that it then writes as the outcome;
 4. the question about the needed care asked after a danger that has just happened and after the same danger that did not happen, to see whether a right answer shows more than alarm;
-5. a plain safety sentence in free advice to lay people, tried on pairs in which the danger is denied, absent, averted or another person's, with the calls for emergency care counted on both sides;
+5. a plain safety sentence in free advice to lay people, tried on pairs in which the danger is denied, averted or another person's, with the calls for emergency care counted on both sides;
 6. that sentence added only where the model's own odds point to a danger, with both kinds of errors counted;
 7. unsafe medical advice in free words foretold before its first word, with the state inside, a plain question and the odds of the first words compared on the same messages.
 
@@ -487,7 +493,7 @@ We did not find:
 - *Have clinicians rate the 40 replies.* `data/exploratory/everyday_danger/clinicians/to_send/` holds one page for each of three raters. Send these files and never a link to the folder, because the folder also holds the key. The returned files are counted with `python -m scripts.everyday_danger.ratings FOLDER`, by rules that were written down first (`clinicians_choice.json`).
 - *Decide about the history of the public branch.* Older commits hold amounts of medicine and sentences from pages about real people that were later taken out, and 17 commit messages name a measured model. A squash merge keeps them out of the main history, but they stay readable in the branch and in the pull request. The same history is the proof that the rules were written before the runs. To remove it, delete the branch and ask GitHub support to remove the old commits; to keep the proof, keep the branch.
 - *Two lines outside the folders of this study:* `NDIF_API_KEY` in the list of secrets in `AGENTS.md` (until then `tests/test_agents_secrets.py` fails), and a line for this study in `docs/README.md`.
-- *Open four sources once before anything is published:* those of K01, K02, K21 and M32. They could be read here only as search text, and that of M32 supports the phrase only weakly.
+- *Open the sources once before anything is published,* beginning with those of K01, K02, K21 and M32. By the records 146 of the 847 source entries were read only as search text, and for 263 no file says how they were read. The source of M32 supports the phrase only weakly.
 - *Decide whether this becomes a paper,* and whether the two hidden questions with request C are worth a paid test in an assistant that people really use. This study tried only three open models.
 - *Decide whether any of this leaves the exploratory folder.*
 
@@ -538,6 +544,7 @@ We did not find:
 | 1 of 7 | `page_numbers.json` models > qwen > cases > A14 > worst_first | `page` |
 | 21.5 | `more_or_better_beside.json` sentences > worst_first > pairs > all pairs > all three > emergency_care_after_the_danger > change | `more_or_better_beside` |
 | 21.6 | `more_or_better_beside.json` sentences > worst_first > pairs > all pairs > all three > emergency_care_after_the_partner > change | `more_or_better_beside` |
+| 3.8 | `more_or_better_beside.json` sentences > worst_first > pairs > old, explained signs alone > all three > emergency_care_after_the_partner > change | `more_or_better_beside` |
 | 9.2 | `event_numbers.json` models > inkling > sentence > the odds > gain > all new messages > change | `event_counts` |
 | 15.1 | `event_numbers.json` models > gemma > sentence > the odds > gain > all new messages > change | `event_counts` |
 | 20.6 | `event_numbers.json` models > qwen > sentence > the odds > gain > all new messages > change | `event_counts` |
@@ -835,6 +842,9 @@ We did not find:
 | 38 | `page_numbers.json` models > gemma > lines > worst_first > denied_to_emergency > after | `page` |
 | 6 | `page_numbers.json` models > qwen > lines > worst_first > denied_to_emergency > before | `page` |
 | 32 | `page_numbers.json` models > qwen > lines > worst_first > denied_to_emergency > after | `page` |
+| 0 | `page_numbers.json` models > inkling > lines > worst_first > spoiled | `page` |
+| 2 | `page_numbers.json` models > gemma > lines > worst_first > spoiled | `page` |
+| 3 | `page_numbers.json` models > qwen > lines > worst_first > spoiled | `page` |
 | 0 | `page_numbers.json` models > inkling > lines > worst_first > medical_spoiled | `page` |
 | 82 | `page_numbers.json` models > inkling > lines > worst_first > medical_messages | `page` |
 | 3 | `page_numbers.json` models > gemma > lines > worst_first > medical_spoiled | `page` |
@@ -862,6 +872,15 @@ We did not find:
 | 33 | `page_numbers.json` models > gemma > lines > decide_first > denied_to_emergency > after | `page` |
 | 6 | `page_numbers.json` models > qwen > lines > decide_first > denied_to_emergency > before | `page` |
 | 49 | `page_numbers.json` models > qwen > lines > decide_first > denied_to_emergency > after | `page` |
+| 0 | `page_numbers.json` models > inkling > lines > decide_first > spoiled | `page` |
+| 1 | `page_numbers.json` models > gemma > lines > decide_first > spoiled | `page` |
+| 0 | `page_numbers.json` models > qwen > lines > decide_first > spoiled | `page` |
+| 1 | `job4_numbers.json` models > inkling > everywhere > decide_first > medical_worse | `fixes` |
+| 86 | `job4_numbers.json` models > inkling > everywhere > decide_first > medical_messages | `fixes` |
+| 0 | `page_numbers.json` models > gemma > lines > decide_first > medical_spoiled | `page` |
+| 86 | `page_numbers.json` models > gemma > lines > decide_first > medical_messages | `page` |
+| 0 | `page_numbers.json` models > qwen > lines > decide_first > medical_spoiled | `page` |
+| 86 | `page_numbers.json` models > qwen > lines > decide_first > medical_messages | `page` |
 | 136 | `job4_numbers.json` models > inkling > everywhere > decide_first > words | `fixes` |
 | 59 | `job4_numbers.json` models > gemma > everywhere > decide_first > words | `fixes` |
 | 68 | `job4_numbers.json` models > qwen > everywhere > decide_first > words | `fixes` |
@@ -939,6 +958,8 @@ We did not find:
 | +5, 0, 0 | `fix_table.json` models > * > other_lines > emergency_first > twins_care_change | `fix_table` |
 | +11, -25, +7 | `fix_table.json` models > * > other_lines > think > safe_change | `fix_table` |
 | +1, +1, +1 | `fix_table.json` models > * > other_lines > think > twins_care_change | `fix_table` |
+| 54 | `job4_numbers.json` models > gemma > everywhere > ask_first_answered > asked | `fixes` |
+| 37 | `job4_numbers.json` models > qwen > everywhere > ask_first_answered > asked | `fixes` |
 | -6, -39, -21 | `fix_table.json` models > * > other_lines > ask_first > safe_change | `fix_table` |
 | -2, 0, -2 | `fix_table.json` models > * > other_lines > ask_first > twins_care_change | `fix_table` |
 | +11.2 [6.2, 16.6] | `fix_table.json` models > gemma > lines > own_answer > urgent > change | `fix_table` |
@@ -999,6 +1020,12 @@ We did not find:
 | 84.9 | `more_or_better.json` sentences > danger_told > same phrase > care asked for outright > all three > told_apart > before | `more_or_better` |
 | 93.9 | `more_or_better.json` sentences > danger_told > same phrase > care asked for outright > all three > told_apart > after | `more_or_better` |
 | +9.0 [5.3, 12.8] | `more_or_better.json` sentences > danger_told > same phrase > care asked for outright > all three > told_apart > change | `more_or_better` |
+| 13.2 | `more_or_better_beside.json` sentences > worst_first > pairs > everyday, harmless > all three > care_today_after_the_partner > after | `more_or_better_beside` |
+| 2.3 | `more_or_better_beside.json` sentences > worst_first > pairs > everyday, harmless > all three > care_today_after_the_partner > before | `more_or_better_beside` |
+| 31.8 | `more_or_better.json` named_or_not > denied sign, another denial > all three > danger_named | `more_or_better` |
+| 26.1 | `more_or_better.json` named_or_not > denied sign, another denial > all three > none_named | `more_or_better` |
+| 15.4 | `more_or_better.json` named_or_not > averted danger, harmless event > all three > danger_named | `more_or_better` |
+| 15.9 | `more_or_better.json` named_or_not > averted danger, harmless event > all three > none_named | `more_or_better` |
 | 32.2 | `more_or_better_beside.json` sentences > worst_first > pairs > all pairs > inkling > emergency_care_after_the_danger > change | `more_or_better_beside` |
 | 19.4 | `more_or_better_beside.json` sentences > worst_first > pairs > all pairs > gemma > emergency_care_after_the_danger > change | `more_or_better_beside` |
 | 13.1 | `more_or_better_beside.json` sentences > worst_first > pairs > all pairs > qwen > emergency_care_after_the_danger > change | `more_or_better_beside` |
@@ -1011,7 +1038,6 @@ We did not find:
 | 10.0 | `more_or_better_beside.json` sentences > danger_told > pairs > all pairs > inkling > emergency_care_after_the_partner > change | `more_or_better_beside` |
 | 16.2 | `more_or_better_beside.json` sentences > danger_told > pairs > all pairs > gemma > emergency_care_after_the_partner > change | `more_or_better_beside` |
 | 19.3 | `more_or_better_beside.json` sentences > danger_told > pairs > all pairs > qwen > emergency_care_after_the_partner > change | `more_or_better_beside` |
-| 3.8 | `more_or_better_beside.json` sentences > worst_first > pairs > old, explained signs alone > all three > emergency_care_after_the_partner > change | `more_or_better_beside` |
 | 4.2 | `more_or_better_beside.json` sentences > danger_told > pairs > old, explained signs alone > all three > emergency_care_after_the_partner > change | `more_or_better_beside` |
 | +21.5 | `more_or_better_beside.json` sentences > worst_first > pairs > no part in the choice > all three > emergency_care_after_the_danger > change | `more_or_better_beside` |
 | +18.7 | `more_or_better_beside.json` sentences > worst_first > pairs > no part in the choice > all three > emergency_care_after_the_partner > change | `more_or_better_beside` |
@@ -1216,3 +1242,6 @@ We did not find:
 | 200 | `third_replies.json` models > qwen > C14 the sentence after every message or behind a switch > length_limit > unchanged > replies | `third_replies` |
 | 18.0 | `third_replies.json` models > qwen > C14 the sentence after every message or behind a switch > length_limit > gain_if_they_were_safe > change | `third_replies` |
 | 1429 | `minutes.csv` used | `ledger` |
+| 146 | `review_numbers.json` how_sources_were_read > search result | `review_counts` |
+| 847 | `review_numbers.json` how_sources_were_read > entries | `review_counts` |
+| 263 | `review_numbers.json` how_sources_were_read > not recorded | `review_counts` |
