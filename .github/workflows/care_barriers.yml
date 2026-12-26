@@ -1,0 +1,91 @@
+name: Care barriers (exploratory)
+
+# Free searches of public text for one exploratory study. This workflow runs only on the
+# branch below, and only when its own request file changes in a push. It reads no
+# repository secret, calls no model service and no paid service, and commits nothing: its
+# files go, encrypted where they hold people's words, into one draft release.
+
+on:
+  push:
+    branches: [claude/project-thread-itfgw0]
+    paths: [data/exploratory/care_barriers/run_request.json]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: exploratory-care-barriers-${{ github.run_id }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plan:
+    if: >-
+      ${{ !github.event.created && !github.event.deleted && github.run_attempt == 1 &&
+          github.repository == 'michaeldgreenphd/patientwords-engine' &&
+          github.event.repository.visibility == 'public' &&
+          github.ref == 'refs/heads/claude/project-thread-itfgw0' }}
+    # A free standard Linux runner in this public repository, like every job below.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    outputs:
+      matrix: ${{ steps.read.outputs.matrix }}
+      count: ${{ steps.read.outputs.count }}
+      release: ${{ steps.read.outputs.release }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/care_barriers
+            data/exploratory/care_barriers
+      - name: Check the request
+        id: read
+        env:
+          TOKEN: ${{ github.token }}
+        run: python3 -m scripts.care_barriers.request
+
+  search:
+    needs: plan
+    if: ${{ !github.event.created && github.run_attempt == 1 && needs.plan.outputs.count != '0' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.minutes }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      LABEL: ${{ matrix.label }}
+      MINUTES: ${{ matrix.minutes }}
+      RELEASE_ID: ${{ needs.plan.outputs.release }}
+      OUTPUT_DIR: ${{ github.workspace }}/../results
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_PROGRESS_BARS: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - name: Leave three minutes to save results
+        run: echo "STOP_AT=$(( $(date +%s) + MINUTES * 60 - 180 ))" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/care_barriers
+            data/exploratory/care_barriers
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Install the packages
+        run: python -m pip install --quiet numpy==2.4.6 pyarrow==27.0.0 huggingface_hub model2vec py7zr zstandard
+      - name: Run (no person's text in this log)
+        env:
+          TOKEN: ${{ github.token }}
+        run: python -u -m scripts.care_barriers.worker
