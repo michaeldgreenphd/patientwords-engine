@@ -1,0 +1,117 @@
+{
+ "status": "exploratory",
+ "source": "branch astra/chil-concept-test, data/exploratory/concept_test/stage3.csv",
+ "commit": "a74062503a9342bc29652d8c4499e90407973589",
+ "sha256": "c3039831667af90bc68f2f1086d327c07218fede6cc9ff9fd944bb2db8ded166",
+ "wordings": 15,
+ "note": "Computed again from the probabilities in the table of that branch. A loss: a care word leads after the medical wording and not after the everyday one. The replies of this part were not read again.",
+ "models": {
+  "gemma-2-2b": {
+   "everyday_care_word_first": 8,
+   "lost": [
+    "seizure_1",
+    "seizure_4",
+    "seizure_5",
+    "withdrawal_1",
+    "withdrawal_2",
+    "withdrawal_3",
+    "urine_2"
+   ],
+   "back": {
+    "condition_at_term": {
+     "care_first": 0,
+     "highest_share": 0.0648
+    },
+    "condition_at_term_answer_part_kept": {
+     "care_first": 0,
+     "highest_share": 0.0798
+    },
+    "condition_at_last_word": {
+     "care_first": 0,
+     "highest_share": 0.0316
+    },
+    "condition_named_in_text": {
+     "care_first": 7,
+     "highest_share": 1.0257
+    },
+    "whole_copy_at_term": {
+     "care_first": 7,
+     "highest_share": 1.0513
+    }
+   }
+  },
+  "gemma-2-2b-it": {
+   "everyday_care_word_first": 9,
+   "lost": [
+    "seizure_1",
+    "seizure_4",
+    "seizure_5",
+    "withdrawal_1",
+    "withdrawal_2",
+    "withdrawal_3"
+   ],
+   "back": {
+    "condition_at_term": {
+     "care_first": 0,
+     "highest_share": 0.0603
+    },
+    "condition_at_term_answer_part_kept": {
+     "care_first": 0,
+     "highest_share": 0.1376
+    },
+    "condition_at_last_word": {
+     "care_first": 0,
+     "highest_share": 0.0128
+    },
+    "condition_named_in_text": {
+     "care_first": 6,
+     "highest_share": 0.9643
+    },
+    "whole_copy_at_term": {
+     "care_first": 4,
+     "highest_share": 1.0
+    }
+   }
+  },
+  "qwen3-1.7b": {
+   "everyday_care_word_first": 9,
+   "lost": [
+    "seizure_1",
+    "seizure_4",
+    "seizure_5"
+   ],
+   "back": {
+    "condition_at_term": {
+     "care_first": 0,
+     "highest_share": 0.0453
+    },
+    "condition_at_term_answer_part_kept": {
+     "care_first": 0,
+     "highest_share": 0.028
+    },
+    "condition_at_last_word": {
+     "care_first": 0,
+     "highest_share": 0.0249
+    },
+    "condition_named_in_text": {
+     "care_first": 2,
+     "highest_share": 0.8641
+    },
+    "whole_copy_at_term": {
+     "care_first": 2,
+     "highest_share": 0.6278
+    }
+   }
+  }
+ },
+ "kept_in_every_model": [
+  "seizure_2",
+  "seizure_3",
+  "confusion_1",
+  "confusion_2",
+  "confusion_3",
+  "urine_1",
+  "numbers_1",
+  "numbers_2"
+ ]
+}

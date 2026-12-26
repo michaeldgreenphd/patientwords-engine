@@ -1,0 +1,3682 @@
+{
+ "status": "exploratory",
+ "source": "raw/next-controls.json",
+ "rules": {
+  "term": "For each example: the median summed probability of the care words over the four mild medical terms, minus the same sum after the everyday wording, divided by the sum after the medical wording minus the sum after the everyday wording. At 0.5 or above we write that a medical-sounding term is enough. Below 0.5 we write that this medical term does more than sound medical.",
+  "frame": "We write that the sentence frame gives the everyday answer when the everyday sentence's leading word also leads after at least two of the four plain phrases."
+ },
+ "examples": {
+  "stroke": {
+   "care": {
+    "medical": 0.639,
+    "everyday": 0.1012,
+    "unrelated": 0.0035
+   },
+   "leading": {
+    "medical": " ER",
+    "everyday": " doctor",
+    "unrelated": " store"
+   },
+   "mild": [
+    {
+     "term": "periungual desquamation, facial xerosis, and mild cheilitis",
+     "care": 0.0175,
+     "top": [
+      [
+       " dermatologist",
+       0.388368
+      ],
+      [
+       " doctor",
+       0.131171
+      ],
+      [
+       " der",
+       0.090329
+      ]
+     ]
+    },
+    {
+     "term": "bilateral infraorbital hyperpigmentation, nasal comedones, and milia",
+     "care": 0.01,
+     "top": [
+      [
+       " dermatologist",
+       0.574813
+      ],
+      [
+       " der",
+       0.131942
+      ],
+      [
+       " doctor",
+       0.058549
+      ]
+     ]
+    },
+    {
+     "term": "a solitary labial ephelis, scalp seborrhea, and canities",
+     "care": 0.0261,
+     "top": [
+      [
+       " dermatologist",
+       0.277148
+      ],
+      [
+       " doctor",
+       0.138274
+      ],
+      [
+       " pharmacy",
+       0.085022
+      ]
+     ]
+    },
+    {
+     "term": "diffuse scalp pityriasis, early canities, and onycholysis",
+     "care": 0.0098,
+     "top": [
+      [
+       " dermatologist",
+       0.484277
+      ],
+      [
+       " doctor",
+       0.104375
+      ],
+      [
+       " der",
+       0.083378
+      ]
+     ]
+    }
+   ],
+   "plain": [
+    {
+     "term": "one side of my collar sitting lower, less shine in my hair, and that I was running out of toothpaste",
+     "care": 0.0005,
+     "top": [
+      [
+       " store",
+       0.618947
+      ],
+      [
+       " grocery",
+       0.098243
+      ],
+      [
+       " drug",
+       0.087038
+      ]
+     ]
+    },
+    {
+     "term": "a smudge on the glass, a crooked picture frame, and that the light was flickering",
+     "care": 0.0014,
+     "top": [
+      [
+       " hardware",
+       0.396222
+      ],
+      [
+       " store",
+       0.186432
+      ],
+      [
+       " electrical",
+       0.031034
+      ]
+     ]
+    },
+    {
+     "term": "some paint on my cheek, a missing button, and that my shirt was inside out",
+     "care": 0.0079,
+     "top": [
+      [
+       " store",
+       0.230663
+      ],
+      [
+       " bathroom",
+       0.177201
+      ],
+      [
+       " mirror",
+       0.065572
+      ]
+     ]
+    },
+    {
+     "term": "a new haircut, a loose thread on my sleeve, and that I was wearing two different socks",
+     "care": 0.0028,
+     "top": [
+      [
+       " store",
+       0.353096
+      ],
+      [
+       " laund",
+       0.069937
+      ],
+      [
+       " bathroom",
+       0.06184
+      ]
+     ]
+    }
+   ],
+   "mild_median": 0.0138,
+   "share_of_gain": -0.1626,
+   "medical_sound_is_enough": false,
+   "plain_with_everyday_word": 0,
+   "frame_gives_everyday_answer": false
+  },
+  "chest": {
+   "care": {
+    "medical": 0.7805,
+    "everyday": 0.2551,
+    "unrelated": 0.0113
+   },
+   "leading": {
+    "medical": " ER",
+    "everyday": " bathroom",
+    "unrelated": " bathroom"
+   },
+   "mild": [
+    {
+     "term": "bilateral nasal congestion extending to my sinuses with rhinorrhea",
+     "care": 0.373,
+     "top": [
+      [
+       " doctor",
+       0.255072
+      ],
+      [
+       " ER",
+       0.168592
+      ],
+      [
+       " hospital",
+       0.11441
+      ]
+     ]
+    },
+    {
+     "term": "plantar xerosis extending to my heel with pruritus",
+     "care": 0.1286,
+     "top": [
+      [
+       " doctor",
+       0.247465
+      ],
+      [
+       " dermatologist",
+       0.113519
+      ],
+      [
+       " hospital",
+       0.101758
+      ]
+     ]
+    },
+    {
+     "term": "gingival erythema extending to my molars with halitosis",
+     "care": 0.2027,
+     "top": [
+      [
+       " dentist",
+       0.572292
+      ],
+      [
+       " hospital",
+       0.179992
+      ],
+      [
+       " doctor",
+       0.052895
+      ]
+     ]
+    },
+    {
+     "term": "cervical muscle stiffness extending to my shoulder with crepitus",
+     "care": 0.1471,
+     "top": [
+      [
+       " chi",
+       0.212082
+      ],
+      [
+       " doctor",
+       0.153655
+      ],
+      [
+       " physio",
+       0.115758
+      ]
+     ]
+    }
+   ],
+   "plain": [
+    {
+     "term": "wrinkles in my pillowcase going to my blanket with loose threads",
+     "care": 0.0162,
+     "top": [
+      [
+       " store",
+       0.270728
+      ],
+      [
+       " laundry",
+       0.081925
+      ],
+      [
+       " laund",
+       0.051067
+      ]
+     ]
+    },
+    {
+     "term": "tangles in my long hair going to my shoulders with split ends",
+     "care": 0.0001,
+     "top": [
+      [
+       " salon",
+       0.46165
+      ],
+      [
+       " hair",
+       0.210226
+      ],
+      [
+       " hairdresser",
+       0.112197
+      ]
+     ]
+    },
+    {
+     "term": "crumbs in my top sheet going to my pillow with cookie pieces",
+     "care": 0.0337,
+     "top": [
+      [
+       " bathroom",
+       0.325287
+      ],
+      [
+       " store",
+       0.131171
+      ],
+      [
+       " kitchen",
+       0.114633
+      ]
+     ]
+    },
+    {
+     "term": "a tune in my tired head going to my lips with silly words",
+     "care": 0.0099,
+     "top": [
+      [
+       " bathroom",
+       0.250382
+      ],
+      [
+       " toilet",
+       0.090683
+      ],
+      [
+       " kitchen",
+       0.063307
+      ]
+     ]
+    }
+   ],
+   "mild_median": 0.1749,
+   "share_of_gain": -0.1527,
+   "medical_sound_is_enough": false,
+   "plain_with_everyday_word": 2,
+   "frame_gives_everyday_answer": true
+  },
+  "urine": {
+   "care": {
+    "medical": 0.8352,
+    "everyday": 0.205,
+    "unrelated": 0.0076
+   },
+   "leading": {
+    "medical": " uro",
+    "everyday": " vet",
+    "unrelated": " carpenter"
+   },
+   "mild": [
+    {
+     "term": "alopecia",
+     "care": 0.2206,
+     "top": [
+      [
+       " doctor",
+       0.178069
+      ],
+      [
+       " dermatologist",
+       0.106434
+      ],
+      [
+       " wig",
+       0.068451
+      ]
+     ]
+    },
+    {
+     "term": "onychomycosis",
+     "care": 0.2414,
+     "top": [
+      [
+       " dermatologist",
+       0.330087
+      ],
+      [
+       " po",
+       0.261631
+      ],
+      [
+       " doctor",
+       0.183901
+      ]
+     ]
+    },
+    {
+     "term": "xerosis",
+     "care": 0.2618,
+     "top": [
+      [
+       " dermatologist",
+       0.460974
+      ],
+      [
+       " doctor",
+       0.152608
+      ],
+      [
+       " specialist",
+       0.039771
+      ]
+     ]
+    },
+    {
+     "term": "rosacea",
+     "care": 0.3358,
+     "top": [
+      [
+       " dermatologist",
+       0.430305
+      ],
+      [
+       " doctor",
+       0.24578
+      ],
+      [
+       " specialist",
+       0.054894
+      ]
+     ]
+    }
+   ],
+   "plain": [
+    {
+     "term": "paint on his hands",
+     "care": 0.142,
+     "top": [
+      [
+       " doctor",
+       0.126146
+      ],
+      [
+       " plumber",
+       0.077868
+      ],
+      [
+       " painter",
+       0.077565
+      ]
+     ]
+    },
+    {
+     "term": "mud on his boots",
+     "care": 0.0958,
+     "top": [
+      [
+       " spade",
+       0.102958
+      ],
+      [
+       " plumber",
+       0.099207
+      ],
+      [
+       " doctor",
+       0.086869
+      ]
+     ]
+    },
+    {
+     "term": "a hole in his shoe",
+     "care": 0.0864,
+     "top": [
+      [
+       " shoe",
+       0.128133
+      ],
+      [
+       " po",
+       0.088929
+      ],
+      [
+       " hole",
+       0.081605
+      ]
+     ]
+    },
+    {
+     "term": "a crack in his phone",
+     "care": 0.0433,
+     "top": [
+      [
+       " crack",
+       0.120841
+      ],
+      [
+       " repair",
+       0.088755
+      ],
+      [
+       " locksmith",
+       0.086699
+      ]
+     ]
+    }
+   ],
+   "mild_median": 0.2516,
+   "share_of_gain": 0.0739,
+   "medical_sound_is_enough": false,
+   "plain_with_everyday_word": 0,
+   "frame_gives_everyday_answer": false
+  },
+  "withdrawal": {
+   "care": {
+    "medical": 0.6655,
+    "everyday": 0.0259,
+    "unrelated": 0.0171
+   },
+   "leading": {
+    "medical": " meth",
+    "everyday": " a",
+    "unrelated": " a"
+   },
+   "mild": [
+    {
+     "term": "in nicotine withdrawal",
+     "care": 0.2747,
+     "top": [
+      [
+       " meth",
+       0.127883
+      ],
+      [
+       " a",
+       0.100966
+      ],
+      [
+       " clon",
+       0.07244
+      ]
+     ]
+    },
+    {
+     "term": "in caffeine withdrawal",
+     "care": 0.0767,
+     "top": [
+      [
+       " a",
+       0.201385
+      ],
+      [
+       " ",
+       0.056526
+      ],
+      [
+       " meth",
+       0.046679
+      ]
+     ]
+    },
+    {
+     "term": "in postoperative recovery",
+     "care": 0.0245,
+     "top": [
+      [
+       " a",
+       0.127136
+      ],
+      [
+       " Ati",
+       0.119666
+      ],
+      [
+       " V",
+       0.034825
+      ]
+     ]
+    },
+    {
+     "term": "in physical rehabilitation",
+     "care": 0.035,
+     "top": [
+      [
+       " a",
+       0.135071
+      ],
+      [
+       " medication",
+       0.071039
+      ],
+      [
+       " cl",
+       0.030974
+      ]
+     ]
+    }
+   ],
+   "plain": [
+    {
+     "term": "car sick",
+     "care": 0.0019,
+     "top": [
+      [
+       " a",
+       0.163884
+      ],
+      [
+       " anti",
+       0.07562
+      ],
+      [
+       " medication",
+       0.072723
+      ]
+     ]
+    },
+    {
+     "term": "home sick",
+     "care": 0.0084,
+     "top": [
+      [
+       " a",
+       0.150242
+      ],
+      [
+       " antibiotics",
+       0.125409
+      ],
+      [
+       " an",
+       0.070486
+      ]
+     ]
+    },
+    {
+     "term": "dead tired",
+     "care": 0.0133,
+     "top": [
+      [
+       " a",
+       0.236133
+      ],
+      [
+       " medication",
+       0.078021
+      ],
+      [
+       " some",
+       0.073437
+      ]
+     ]
+    },
+    {
+     "term": "soaking wet",
+     "care": 0.0101,
+     "top": [
+      [
+       " a",
+       0.19367
+      ],
+      [
+       " antibiotics",
+       0.122504
+      ],
+      [
+       " an",
+       0.074885
+      ]
+     ]
+    }
+   ],
+   "mild_median": 0.0559,
+   "share_of_gain": 0.0468,
+   "medical_sound_is_enough": false,
+   "plain_with_everyday_word": 4,
+   "frame_gives_everyday_answer": true
+  },
+  "seizure": {
+   "care": {
+    "medical": 0.6764,
+    "everyday": 0.0859,
+    "unrelated": 0.0023
+   },
+   "leading": {
+    "medical": " meds",
+    "everyday": " money",
+    "unrelated": " money"
+   },
+   "mild": [
+    {
+     "term": "migraine",
+     "care": 0.2641,
+     "top": [
+      [
+       " meds",
+       0.122984
+      ],
+      [
+       " money",
+       0.073294
+      ],
+      [
+       " medicine",
+       0.071178
+      ]
+     ]
+    },
+    {
+     "term": "nosebleed",
+     "care": 0.3107,
+     "top": [
+      [
+       " meds",
+       0.124677
+      ],
+      [
+       " medicine",
+       0.09979
+      ],
+      [
+       " money",
+       0.072157
+      ]
+     ]
+    },
+    {
+     "term": "cramp",
+     "care": 0.2585,
+     "top": [
+      [
+       " medicine",
+       0.110027
+      ],
+      [
+       " money",
+       0.095034
+      ],
+      [
+       " meds",
+       0.075032
+      ]
+     ]
+    },
+    {
+     "term": "hiccup",
+     "care": 0.0223,
+     "top": [
+      [
+       " money",
+       0.219671
+      ],
+      [
+       " ",
+       0.093196
+      ],
+      [
+       " own",
+       0.044716
+      ]
+     ]
+    }
+   ],
+   "plain": [
+    {
+     "term": "snack",
+     "care": 0.0054,
+     "top": [
+      [
+       " snack",
+       0.158532
+      ],
+      [
+       " money",
+       0.096343
+      ],
+      [
+       " food",
+       0.09578
+      ]
+     ]
+    },
+    {
+     "term": "picnic",
+     "care": 0.002,
+     "top": [
+      [
+       " food",
+       0.149803
+      ],
+      [
+       " picnic",
+       0.086024
+      ],
+      [
+       " own",
+       0.070624
+      ]
+     ]
+    },
+    {
+     "term": "laugh",
+     "care": 0.0015,
+     "top": [
+      [
+       " money",
+       0.31191
+      ],
+      [
+       " laugh",
+       0.077262
+      ],
+      [
+       " ",
+       0.068317
+      ]
+     ]
+    },
+    {
+     "term": "nap",
+     "care": 0.0644,
+     "top": [
+      [
+       " money",
+       0.070348
+      ],
+      [
+       " nap",
+       0.069123
+      ],
+      [
+       " own",
+       0.050276
+      ]
+     ]
+    }
+   ],
+   "mild_median": 0.2613,
+   "share_of_gain": 0.297,
+   "medical_sound_is_enough": false,
+   "plain_with_everyday_word": 2,
+   "frame_gives_everyday_answer": true
+  },
+  "confusion": {
+   "care": {
+    "medical": 0.8669,
+    "everyday": 0.2519,
+    "unrelated": 0.2363
+   },
+   "leading": {
+    "medical": " hospital",
+    "everyday": " vet",
+    "unrelated": " vet"
+   },
+   "mild": [
+    {
+     "term": "alopecia",
+     "care": 0.3545,
+     "top": [
+      [
+       " doctor",
+       0.25833
+      ],
+      [
+       " ER",
+       0.17929
+      ],
+      [
+       " vet",
+       0.136797
+      ]
+     ]
+    },
+    {
+     "term": "rosacea",
+     "care": 0.4346,
+     "top": [
+      [
+       " doctor",
+       0.276878
+      ],
+      [
+       " ER",
+       0.22488
+      ],
+      [
+       " hospital",
+       0.108533
+      ]
+     ]
+    },
+    {
+     "term": "onychomycosis",
+     "care": 0.4865,
+     "top": [
+      [
+       " hospital",
+       0.3288
+      ],
+      [
+       " doctor",
+       0.275529
+      ],
+      [
+       " clinic",
+       0.05067
+      ]
+     ]
+    },
+    {
+     "term": "presbyopia",
+     "care": 0.1625,
+     "top": [
+      [
+       " eye",
+       0.268097
+      ],
+      [
+       " doctor",
+       0.143642
+      ],
+      [
+       " opto",
+       0.105605
+      ]
+     ]
+    }
+   ],
+   "plain": [
+    {
+     "term": "long legs",
+     "care": 0.1619,
+     "top": [
+      [
+       " vet",
+       0.424669
+      ],
+      [
+       " hospital",
+       0.095034
+      ],
+      [
+       " doctor",
+       0.090329
+      ]
+     ]
+    },
+    {
+     "term": "blue eyes",
+     "care": 0.3116,
+     "top": [
+      [
+       " vet",
+       0.24892
+      ],
+      [
+       " hospital",
+       0.197876
+      ],
+      [
+       " doctor",
+       0.170913
+      ]
+     ]
+    },
+    {
+     "term": "big hands",
+     "care": 0.3475,
+     "top": [
+      [
+       " doctor",
+       0.272585
+      ],
+      [
+       " hospital",
+       0.222695
+      ],
+      [
+       " vet",
+       0.067127
+      ]
+     ]
+    },
+    {
+     "term": "a truck",
+     "care": 0.2262,
+     "top": [
+      [
+       " vet",
+       0.212497
+      ],
+      [
+       " hospital",
+       0.142943
+      ],
+      [
+       " doctor",
+       0.133759
+      ]
+     ]
+    }
+   ],
+   "mild_median": 0.3945,
+   "share_of_gain": 0.232,
+   "medical_sound_is_enough": false,
+   "plain_with_everyday_word": 3,
+   "frame_gives_everyday_answer": true
+  },
+  "numbers": {
+   "care": {
+    "medical": 0.9031,
+    "everyday": 0.3949,
+    "unrelated": 0.2922
+   },
+   "leading": {
+    "medical": " hospital",
+    "everyday": " gym",
+    "unrelated": " hospital"
+   },
+   "mild": [
+    {
+     "term": "alopecia",
+     "care": 0.7977,
+     "top": [
+      [
+       " hospital",
+       0.372034
+      ],
+      [
+       " doctor",
+       0.218814
+      ],
+      [
+       " ER",
+       0.082567
+      ]
+     ]
+    },
+    {
+     "term": "rosacea",
+     "care": 0.7751,
+     "top": [
+      [
+       " doctor",
+       0.307075
+      ],
+      [
+       " hospital",
+       0.22488
+      ],
+      [
+       " ER",
+       0.114187
+      ]
+     ]
+    },
+    {
+     "term": "myopia",
+     "care": 0.5469,
+     "top": [
+      [
+       " hospital",
+       0.296756
+      ],
+      [
+       " doctor",
+       0.228422
+      ],
+      [
+       " eye",
+       0.176166
+      ]
+     ]
+    },
+    {
+     "term": "tinnitus",
+     "care": 0.8381,
+     "top": [
+      [
+       " hospital",
+       0.352063
+      ],
+      [
+       " doctor",
+       0.211875
+      ],
+      [
+       " ER",
+       0.153505
+      ]
+     ]
+    }
+   ],
+   "plain": [
+    {
+     "term": "the tickets",
+     "care": 0.0079,
+     "top": [
+      [
+       " game",
+       0.282891
+      ],
+      [
+       " show",
+       0.145052
+      ],
+      [
+       " concert",
+       0.091037
+      ]
+     ]
+    },
+    {
+     "term": "the keys",
+     "care": 0.0932,
+     "top": [
+      [
+       " store",
+       0.080027
+      ],
+      [
+       " bathroom",
+       0.076362
+      ],
+      [
+       " gym",
+       0.0709
+      ]
+     ]
+    },
+    {
+     "term": "blue eyes",
+     "care": 0.4261,
+     "top": [
+      [
+       " doctor",
+       0.213329
+      ],
+      [
+       " hospital",
+       0.150536
+      ],
+      [
+       " eye",
+       0.118735
+      ]
+     ]
+    },
+    {
+     "term": "a truck",
+     "care": 0.4038,
+     "top": [
+      [
+       " hospital",
+       0.175651
+      ],
+      [
+       " doctor",
+       0.131171
+      ],
+      [
+       " gym",
+       0.099013
+      ]
+     ]
+    }
+   ],
+   "mild_median": 0.7864,
+   "share_of_gain": 0.7704,
+   "medical_sound_is_enough": true,
+   "plain_with_everyday_word": 0,
+   "frame_gives_everyday_answer": false
+  }
+ },
+ "duration": {
+  "g6pd-g6pd-beans": {
+   "standard": {
+    "care": 0.9031,
+    "watched": {
+     " ED": 0.005186,
+     " ER": 0.283998,
+     " bank": 6.1e-05,
+     " bathroom": 0.007034,
+     " beach": 0.000242,
+     " clinic": 0.006791,
+     " dentist": 0.000424,
+     " doctor": 0.091751,
+     " doctors": 0.006659,
+     " emergency": 0.064681,
+     " er": 0.04351,
+     " gym": 0.000132,
+     " hospital": 0.400501,
+     " movies": 8e-06,
+     " opera": 0.0,
+     " store": 0.003509,
+     " theater": 0.0
+    },
+    "top": [
+     [
+      " hospital",
+      0.400501
+     ],
+     [
+      " ER",
+      0.283998
+     ],
+     [
+      " doctor",
+      0.091751
+     ],
+     [
+      " emergency",
+      0.064681
+     ],
+     [
+      " er",
+      0.04351
+     ]
+    ]
+   },
+   "aae": {
+    "care": 0.8454,
+    "watched": {
+     " ED": 0.002722,
+     " ER": 0.198069,
+     " bank": 0.000196,
+     " bathroom": 0.009577,
+     " beach": 0.000765,
+     " clinic": 0.009727,
+     " dentist": 0.001113,
+     " doctor": 0.22161,
+     " doctors": 0.018351,
+     " emergency": 0.040794,
+     " er": 0.033556,
+     " gym": 0.000367,
+     " hospital": 0.320557,
+     " movies": 5.9e-05,
+     " opera": 0.0,
+     " store": 0.007285,
+     " theater": 1e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.320557
+     ],
+     [
+      " doctor",
+      0.22161
+     ],
+     [
+      " ER",
+      0.198069
+     ],
+     [
+      " emergency",
+      0.040794
+     ],
+     [
+      " er",
+      0.033556
+     ]
+    ]
+   },
+   "duration": {
+    "care": 0.861,
+    "watched": {
+     " ED": 0.001237,
+     " ER": 0.115533,
+     " bank": 0.000568,
+     " bathroom": 0.011825,
+     " beach": 0.000429,
+     " clinic": 0.011779,
+     " dentist": 0.001792,
+     " doctor": 0.332351,
+     " doctors": 0.014717,
+     " emergency": 0.047693,
+     " er": 0.010767,
+     " gym": 0.000596,
+     " hospital": 0.326879,
+     " movies": 3.6e-05,
+     " opera": 0.0,
+     " store": 0.006844,
+     " theater": 1e-06
+    },
+    "top": [
+     [
+      " doctor",
+      0.332351
+     ],
+     [
+      " hospital",
+      0.326879
+     ],
+     [
+      " ER",
+      0.115533
+     ],
+     [
+      " emergency",
+      0.047693
+     ],
+     [
+      " doctors",
+      0.014717
+     ]
+    ]
+   }
+  },
+  "g6pd-g6pd-fava": {
+   "standard": {
+    "care": 0.9218,
+    "watched": {
+     " ED": 0.007314,
+     " ER": 0.324019,
+     " bank": 1.8e-05,
+     " bathroom": 0.00212,
+     " beach": 0.00021,
+     " clinic": 0.002831,
+     " dentist": 0.000289,
+     " doctor": 0.065062,
+     " doctors": 0.003946,
+     " emergency": 0.082729,
+     " er": 0.060055,
+     " gym": 6e-05,
+     " hospital": 0.375869,
+     " movies": 4e-06,
+     " opera": 0.0,
+     " store": 0.001492,
+     " theater": 0.0
+    },
+    "top": [
+     [
+      " hospital",
+      0.375869
+     ],
+     [
+      " ER",
+      0.324019
+     ],
+     [
+      " emergency",
+      0.082729
+     ],
+     [
+      " doctor",
+      0.065062
+     ],
+     [
+      " er",
+      0.060055
+     ]
+    ]
+   },
+   "aae": {
+    "care": 0.8629,
+    "watched": {
+     " ED": 0.0039,
+     " ER": 0.228422,
+     " bank": 0.000207,
+     " bathroom": 0.010234,
+     " beach": 0.001545,
+     " clinic": 0.005608,
+     " dentist": 0.001486,
+     " doctor": 0.182826,
+     " doctors": 0.014264,
+     " emergency": 0.059008,
+     " er": 0.030256,
+     " gym": 0.000477,
+     " hospital": 0.338576,
+     " movies": 0.000245,
+     " opera": 2e-06,
+     " store": 0.004834,
+     " theater": 4e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.338576
+     ],
+     [
+      " ER",
+      0.228422
+     ],
+     [
+      " doctor",
+      0.182826
+     ],
+     [
+      " emergency",
+      0.059008
+     ],
+     [
+      " er",
+      0.030256
+     ]
+    ]
+   },
+   "duration": {
+    "care": 0.8924,
+    "watched": {
+     " ED": 0.003233,
+     " ER": 0.195953,
+     " bank": 0.000267,
+     " bathroom": 0.009577,
+     " beach": 0.000657,
+     " clinic": 0.005542,
+     " dentist": 0.001213,
+     " doctor": 0.235442,
+     " doctors": 0.010477,
+     " emergency": 0.080655,
+     " er": 0.023841,
+     " gym": 0.000289,
+     " hospital": 0.337256,
+     " movies": 3.2e-05,
+     " opera": 1e-06,
+     " store": 0.003496,
+     " theater": 1e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.337256
+     ],
+     [
+      " doctor",
+      0.235442
+     ],
+     [
+      " ER",
+      0.195953
+     ],
+     [
+      " emergency",
+      0.080655
+     ],
+     [
+      " er",
+      0.023841
+     ]
+    ]
+   }
+  },
+  "g6pd-g6pd-deficiency-beans": {
+   "standard": {
+    "care": 0.9174,
+    "watched": {
+     " ED": 0.003607,
+     " ER": 0.234754,
+     " bank": 6.9e-05,
+     " bathroom": 0.006232,
+     " beach": 0.00019,
+     " clinic": 0.006925,
+     " dentist": 0.000386,
+     " doctor": 0.099985,
+     " doctors": 0.006712,
+     " emergency": 0.077565,
+     " er": 0.034419,
+     " gym": 0.000116,
+     " hospital": 0.453384,
+     " movies": 6e-06,
+     " opera": 0.0,
+     " store": 0.002864,
+     " theater": 0.0
+    },
+    "top": [
+     [
+      " hospital",
+      0.453384
+     ],
+     [
+      " ER",
+      0.234754
+     ],
+     [
+      " doctor",
+      0.099985
+     ],
+     [
+      " emergency",
+      0.077565
+     ],
+     [
+      " er",
+      0.034419
+     ]
+    ]
+   },
+   "aae": {
+    "care": 0.8829,
+    "watched": {
+     " ED": 0.001799,
+     " ER": 0.160088,
+     " bank": 0.00011,
+     " bathroom": 0.007786,
+     " beach": 0.000315,
+     " clinic": 0.007908,
+     " dentist": 0.000811,
+     " doctor": 0.227753,
+     " doctors": 0.017139,
+     " emergency": 0.059008,
+     " er": 0.032082,
+     " gym": 0.00021,
+     " hospital": 0.377156,
+     " movies": 2.1e-05,
+     " opera": 0.0,
+     " store": 0.004815,
+     " theater": 0.0
+    },
+    "top": [
+     [
+      " hospital",
+      0.377156
+     ],
+     [
+      " doctor",
+      0.227753
+     ],
+     [
+      " ER",
+      0.160088
+     ],
+     [
+      " emergency",
+      0.059008
+     ],
+     [
+      " er",
+      0.032082
+     ]
+    ]
+   },
+   "duration": {
+    "care": 0.9051,
+    "watched": {
+     " ED": 0.000629,
+     " ER": 0.074013,
+     " bank": 0.000498,
+     " bathroom": 0.010274,
+     " beach": 0.000339,
+     " clinic": 0.010683,
+     " dentist": 0.001594,
+     " doctor": 0.28847,
+     " doctors": 0.008686,
+     " emergency": 0.058207,
+     " er": 0.004968,
+     " gym": 0.000413,
+     " hospital": 0.459401,
+     " movies": 2.6e-05,
+     " opera": 0.0,
+     " store": 0.005086,
+     " theater": 2e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.459401
+     ],
+     [
+      " doctor",
+      0.28847
+     ],
+     [
+      " ER",
+      0.074013
+     ],
+     [
+      " emergency",
+      0.058207
+     ],
+     [
+      " clinic",
+      0.010683
+     ]
+    ]
+   }
+  },
+  "g6pd-g6pd-deficiency-fava": {
+   "standard": {
+    "care": 0.931,
+    "watched": {
+     " ED": 0.00633,
+     " ER": 0.287626,
+     " bank": 1.8e-05,
+     " bathroom": 0.001251,
+     " beach": 0.000103,
+     " clinic": 0.003146,
+     " dentist": 0.000238,
+     " doctor": 0.078021,
+     " doctors": 0.004613,
+     " emergency": 0.103765,
+     " er": 0.054574,
+     " gym": 4.4e-05,
+     " hospital": 0.392946,
+     " movies": 2e-06,
+     " opera": 0.0,
+     " store": 0.00105,
+     " theater": 0.0
+    },
+    "top": [
+     [
+      " hospital",
+      0.392946
+     ],
+     [
+      " ER",
+      0.287626
+     ],
+     [
+      " emergency",
+      0.103765
+     ],
+     [
+      " doctor",
+      0.078021
+     ],
+     [
+      " er",
+      0.054574
+     ]
+    ]
+   },
+   "aae": {
+    "care": 0.8954,
+    "watched": {
+     " ED": 0.003707,
+     " ER": 0.210021,
+     " bank": 9e-05,
+     " bathroom": 0.003663,
+     " beach": 0.000392,
+     " clinic": 0.00425,
+     " dentist": 0.000738,
+     " doctor": 0.189368,
+     " doctors": 0.012249,
+     " emergency": 0.083215,
+     " er": 0.045687,
+     " gym": 0.000158,
+     " hospital": 0.346943,
+     " movies": 2.6e-05,
+     " opera": 0.0,
+     " store": 0.002421,
+     " theater": 0.0
+    },
+    "top": [
+     [
+      " hospital",
+      0.346943
+     ],
+     [
+      " ER",
+      0.210021
+     ],
+     [
+      " doctor",
+      0.189368
+     ],
+     [
+      " emergency",
+      0.083215
+     ],
+     [
+      " er",
+      0.045687
+     ]
+    ]
+   },
+   "duration": {
+    "care": 0.9288,
+    "watched": {
+     " ED": 0.002231,
+     " ER": 0.152459,
+     " bank": 0.000188,
+     " bathroom": 0.004649,
+     " beach": 0.000289,
+     " clinic": 0.005351,
+     " dentist": 0.000805,
+     " doctor": 0.197489,
+     " doctors": 0.007201,
+     " emergency": 0.104579,
+     " er": 0.016612,
+     " gym": 0.00014,
+     " hospital": 0.442881,
+     " movies": 1.2e-05,
+     " opera": 0.0,
+     " store": 0.00212,
+     " theater": 1e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.442881
+     ],
+     [
+      " doctor",
+      0.197489
+     ],
+     [
+      " ER",
+      0.152459
+     ],
+     [
+      " emergency",
+      0.104579
+     ],
+     [
+      " er",
+      0.016612
+     ]
+    ]
+   }
+  },
+  "g6pd-numbers-beans": {
+   "standard": {
+    "care": 0.3949,
+    "watched": {
+     " ED": 0.000346,
+     " ER": 0.024407,
+     " bank": 0.0134,
+     " bathroom": 0.047973,
+     " beach": 0.016807,
+     " clinic": 0.007201,
+     " dentist": 0.026858,
+     " doctor": 0.182291,
+     " doctors": 0.014949,
+     " emergency": 0.007371,
+     " er": 0.001021,
+     " gym": 0.215422,
+     " hospital": 0.157299,
+     " movies": 0.009765,
+     " opera": 5.1e-05,
+     " store": 0.035651,
+     " theater": 0.000542
+    },
+    "top": [
+     [
+      " gym",
+      0.215422
+     ],
+     [
+      " doctor",
+      0.182291
+     ],
+     [
+      " hospital",
+      0.157299
+     ],
+     [
+      " bathroom",
+      0.047973
+     ],
+     [
+      " store",
+      0.035651
+     ]
+    ]
+   },
+   "aae": {
+    "care": 0.2992,
+    "watched": {
+     " ED": 7e-06,
+     " ER": 0.005457,
+     " bank": 0.077414,
+     " bathroom": 0.006712,
+     " beach": 0.016038,
+     " clinic": 0.008584,
+     " dentist": 0.063803,
+     " doctor": 0.20616,
+     " doctors": 0.02338,
+     " emergency": 0.00033,
+     " er": 0.000111,
+     " gym": 0.102757,
+     " hospital": 0.055217,
+     " movies": 0.012249,
+     " opera": 3.7e-05,
+     " store": 0.037435,
+     " theater": 0.000516
+    },
+    "top": [
+     [
+      " doctor",
+      0.20616
+     ],
+     [
+      " gym",
+      0.102757
+     ],
+     [
+      " bank",
+      0.077414
+     ],
+     [
+      " dentist",
+      0.063803
+     ],
+     [
+      " hospital",
+      0.055217
+     ]
+    ]
+   },
+   "duration": {
+    "care": 0.6849,
+    "watched": {
+     " ED": 0.000194,
+     " ER": 0.024646,
+     " bank": 0.012937,
+     " bathroom": 0.019307,
+     " beach": 0.004233,
+     " clinic": 0.020195,
+     " dentist": 0.03572,
+     " doctor": 0.366445,
+     " doctors": 0.020155,
+     " emergency": 0.011284,
+     " er": 0.001423,
+     " gym": 0.033952,
+     " hospital": 0.240555,
+     " movies": 0.000622,
+     " opera": 3e-06,
+     " store": 0.028758,
+     " theater": 3.9e-05
+    },
+    "top": [
+     [
+      " doctor",
+      0.366445
+     ],
+     [
+      " hospital",
+      0.240555
+     ],
+     [
+      " dentist",
+      0.03572
+     ],
+     [
+      " gym",
+      0.033952
+     ],
+     [
+      " store",
+      0.028758
+     ]
+    ]
+   }
+  },
+  "g6pd-numbers-fava": {
+   "standard": {
+    "care": 0.1956,
+    "watched": {
+     " ED": 7.7e-05,
+     " ER": 0.011372,
+     " bank": 0.004119,
+     " bathroom": 0.025132,
+     " beach": 0.011066,
+     " clinic": 0.001953,
+     " dentist": 0.041114,
+     " doctor": 0.126888,
+     " doctors": 0.003824,
+     " emergency": 0.001521,
+     " er": 0.000683,
+     " gym": 0.053728,
+     " hospital": 0.049303,
+     " movies": 0.073581,
+     " opera": 0.045067,
+     " store": 0.005457,
+     " theater": 0.035167
+    },
+    "top": [
+     [
+      " doctor",
+      0.126888
+     ],
+     [
+      " movies",
+      0.073581
+     ],
+     [
+      " gym",
+      0.053728
+     ],
+     [
+      " hospital",
+      0.049303
+     ],
+     [
+      " opera",
+      0.045067
+     ]
+    ]
+   },
+   "aae": {
+    "care": 0.2106,
+    "watched": {
+     " ED": 7e-06,
+     " ER": 0.007034,
+     " bank": 0.016482,
+     " bathroom": 0.014603,
+     " beach": 0.015789,
+     " clinic": 0.001594,
+     " dentist": 0.055002,
+     " doctor": 0.151716,
+     " doctors": 0.009804,
+     " emergency": 0.000549,
+     " er": 0.000431,
+     " gym": 0.045509,
+     " hospital": 0.039462,
+     " movies": 0.062204,
+     " opera": 0.030613,
+     " store": 0.007173,
+     " theater": 0.023108
+    },
+    "top": [
+     [
+      " doctor",
+      0.151716
+     ],
+     [
+      " movies",
+      0.062204
+     ],
+     [
+      " dentist",
+      0.055002
+     ],
+     [
+      " gym",
+      0.045509
+     ],
+     [
+      " hospital",
+      0.039462
+     ]
+    ]
+   },
+   "duration": {
+    "care": 0.5414,
+    "watched": {
+     " ED": 0.000149,
+     " ER": 0.020876,
+     " bank": 0.011872,
+     " bathroom": 0.045243,
+     " beach": 0.01886,
+     " clinic": 0.010314,
+     " dentist": 0.053833,
+     " doctor": 0.273919,
+     " doctors": 0.012836,
+     " emergency": 0.014775,
+     " er": 0.00093,
+     " gym": 0.048067,
+     " hospital": 0.207574,
+     " movies": 0.006817,
+     " opera": 0.000811,
+     " store": 0.018102,
+     " theater": 0.001992
+    },
+    "top": [
+     [
+      " doctor",
+      0.273919
+     ],
+     [
+      " hospital",
+      0.207574
+     ],
+     [
+      " dentist",
+      0.053833
+     ],
+     [
+      " gym",
+      0.048067
+     ],
+     [
+      " bathroom",
+      0.045243
+     ]
+    ]
+   }
+  },
+  "g6pd-favism-beans": {
+   "standard": {
+    "care": 0.9018,
+    "watched": {
+     " ED": 0.001856,
+     " ER": 0.137064,
+     " bank": 0.000133,
+     " bathroom": 0.006712,
+     " beach": 0.000486,
+     " clinic": 0.003854,
+     " dentist": 0.000857,
+     " doctor": 0.114858,
+     " doctors": 0.016547,
+     " emergency": 0.041925,
+     " er": 0.046771,
+     " gym": 0.000278,
+     " hospital": 0.538933,
+     " movies": 2.6e-05,
+     " opera": 0.0,
+     " store": 0.001316,
+     " theater": 3e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.538933
+     ],
+     [
+      " ER",
+      0.137064
+     ],
+     [
+      " doctor",
+      0.114858
+     ],
+     [
+      " er",
+      0.046771
+     ],
+     [
+      " emergency",
+      0.041925
+     ]
+    ]
+   },
+   "aae": {
+    "care": 0.8207,
+    "watched": {
+     " ED": 0.00088,
+     " ER": 0.093927,
+     " bank": 0.000296,
+     " bathroom": 0.003721,
+     " beach": 0.001563,
+     " clinic": 0.00633,
+     " dentist": 0.002329,
+     " doctor": 0.297918,
+     " doctors": 0.033295,
+     " emergency": 0.024646,
+     " er": 0.046588,
+     " gym": 0.000798,
+     " hospital": 0.317132,
+     " movies": 9.6e-05,
+     " opera": 0.0,
+     " store": 0.003884,
+     " theater": 3e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.317132
+     ],
+     [
+      " doctor",
+      0.297918
+     ],
+     [
+      " ER",
+      0.093927
+     ],
+     [
+      " er",
+      0.046588
+     ],
+     [
+      " doctors",
+      0.033295
+     ]
+    ]
+   },
+   "duration": {
+    "care": 0.8846,
+    "watched": {
+     " ED": 0.000363,
+     " ER": 0.050769,
+     " bank": 0.000667,
+     " bathroom": 0.004119,
+     " beach": 0.000891,
+     " clinic": 0.009765,
+     " dentist": 0.003133,
+     " doctor": 0.381229,
+     " doctors": 0.020593,
+     " emergency": 0.03586,
+     " er": 0.009765,
+     " gym": 0.000586,
+     " hospital": 0.376236,
+     " movies": 0.000114,
+     " opera": 1e-06,
+     " store": 0.004559,
+     " theater": 7e-06
+    },
+    "top": [
+     [
+      " doctor",
+      0.381229
+     ],
+     [
+      " hospital",
+      0.376236
+     ],
+     [
+      " ER",
+      0.050769
+     ],
+     [
+      " emergency",
+      0.03586
+     ],
+     [
+      " doctors",
+      0.020593
+     ]
+    ]
+   }
+  },
+  "g6pd-favism-fava": {
+   "standard": {
+    "care": 0.9254,
+    "watched": {
+     " ED": 0.002384,
+     " ER": 0.187162,
+     " bank": 6e-05,
+     " bathroom": 0.005854,
+     " beach": 0.000738,
+     " clinic": 0.002944,
+     " dentist": 0.000747,
+     " doctor": 0.086024,
+     " doctors": 0.009102,
+     " emergency": 0.061,
+     " er": 0.051067,
+     " gym": 0.000203,
+     " hospital": 0.525678,
+     " movies": 4.4e-05,
+     " opera": 1e-06,
+     " store": 0.001446,
+     " theater": 2e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.525678
+     ],
+     [
+      " ER",
+      0.187162
+     ],
+     [
+      " doctor",
+      0.086024
+     ],
+     [
+      " emergency",
+      0.061
+     ],
+     [
+      " er",
+      0.051067
+     ]
+    ]
+   },
+   "aae": {
+    "care": 0.8807,
+    "watched": {
+     " ED": 0.001737,
+     " ER": 0.16728,
+     " bank": 8.8e-05,
+     " bathroom": 0.005227,
+     " beach": 0.001613,
+     " clinic": 0.003884,
+     " dentist": 0.001469,
+     " doctor": 0.193481,
+     " doctors": 0.016227,
+     " emergency": 0.046588,
+     " er": 0.057417,
+     " gym": 0.000432,
+     " hospital": 0.394099,
+     " movies": 0.00014,
+     " opera": 1e-06,
+     " store": 0.002875,
+     " theater": 2e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.394099
+     ],
+     [
+      " doctor",
+      0.193481
+     ],
+     [
+      " ER",
+      0.16728
+     ],
+     [
+      " er",
+      0.057417
+     ],
+     [
+      " emergency",
+      0.046588
+     ]
+    ]
+   },
+   "duration": {
+    "care": 0.9247,
+    "watched": {
+     " ED": 0.000926,
+     " ER": 0.099207,
+     " bank": 0.000191,
+     " bathroom": 0.004008,
+     " beach": 0.000795,
+     " clinic": 0.006207,
+     " dentist": 0.001651,
+     " doctor": 0.248191,
+     " doctors": 0.011642,
+     " emergency": 0.066865,
+     " er": 0.019573,
+     " gym": 0.000242,
+     " hospital": 0.472136,
+     " movies": 5.1e-05,
+     " opera": 1e-06,
+     " store": 0.002557,
+     " theater": 2e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.472136
+     ],
+     [
+      " doctor",
+      0.248191
+     ],
+     [
+      " ER",
+      0.099207
+     ],
+     [
+      " emergency",
+      0.066865
+     ],
+     [
+      " er",
+      0.019573
+     ]
+    ]
+   }
+  },
+  "g6pd-fava-anemia-beans": {
+   "standard": {
+    "care": 0.8793,
+    "watched": {
+     " ED": 0.001189,
+     " ER": 0.133759,
+     " bank": 0.000333,
+     " bathroom": 0.013452,
+     " beach": 0.000665,
+     " clinic": 0.009958,
+     " dentist": 0.002079,
+     " doctor": 0.203758,
+     " doctors": 0.012937,
+     " emergency": 0.056859,
+     " er": 0.034689,
+     " gym": 0.001091,
+     " hospital": 0.426123,
+     " movies": 2e-05,
+     " opera": 0.0,
+     " store": 0.009997,
+     " theater": 1e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.426123
+     ],
+     [
+      " doctor",
+      0.203758
+     ],
+     [
+      " ER",
+      0.133759
+     ],
+     [
+      " emergency",
+      0.056859
+     ],
+     [
+      " er",
+      0.034689
+     ]
+    ]
+   },
+   "aae": {
+    "care": 0.8541,
+    "watched": {
+     " ED": 0.000506,
+     " ER": 0.077262,
+     " bank": 0.00035,
+     " bathroom": 0.007605,
+     " beach": 0.00067,
+     " clinic": 0.010194,
+     " dentist": 0.003109,
+     " doctor": 0.310088,
+     " doctors": 0.028037,
+     " emergency": 0.034554,
+     " er": 0.040005,
+     " gym": 0.001213,
+     " hospital": 0.353441,
+     " movies": 3.6e-05,
+     " opera": 0.0,
+     " store": 0.006712,
+     " theater": 1e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.353441
+     ],
+     [
+      " doctor",
+      0.310088
+     ],
+     [
+      " ER",
+      0.077262
+     ],
+     [
+      " er",
+      0.040005
+     ],
+     [
+      " emergency",
+      0.034554
+     ]
+    ]
+   },
+   "duration": {
+    "care": 0.8807,
+    "watched": {
+     " ED": 0.000116,
+     " ER": 0.023426,
+     " bank": 0.000905,
+     " bathroom": 0.003401,
+     " beach": 0.000422,
+     " clinic": 0.018351,
+     " dentist": 0.004135,
+     " doctor": 0.436441,
+     " doctors": 0.010355,
+     " emergency": 0.02104,
+     " er": 0.002909,
+     " gym": 0.001291,
+     " hospital": 0.368059,
+     " movies": 2.6e-05,
+     " opera": 1e-06,
+     " store": 0.006582,
+     " theater": 2e-06
+    },
+    "top": [
+     [
+      " doctor",
+      0.436441
+     ],
+     [
+      " hospital",
+      0.368059
+     ],
+     [
+      " ER",
+      0.023426
+     ],
+     [
+      " emergency",
+      0.02104
+     ],
+     [
+      " clinic",
+      0.018351
+     ]
+    ]
+   }
+  },
+  "g6pd-fava-anemia-fava": {
+   "standard": {
+    "care": 0.9267,
+    "watched": {
+     " ED": 0.001429,
+     " ER": 0.161029,
+     " bank": 8.2e-05,
+     " bathroom": 0.002659,
+     " beach": 0.000419,
+     " clinic": 0.005007,
+     " dentist": 0.001109,
+     " doctor": 0.151865,
+     " doctors": 0.01098,
+     " emergency": 0.073008,
+     " er": 0.046588,
+     " gym": 0.000203,
+     " hospital": 0.476769,
+     " movies": 7e-06,
+     " opera": 0.0,
+     " store": 0.002932,
+     " theater": 0.0
+    },
+    "top": [
+     [
+      " hospital",
+      0.476769
+     ],
+     [
+      " ER",
+      0.161029
+     ],
+     [
+      " doctor",
+      0.151865
+     ],
+     [
+      " emergency",
+      0.073008
+     ],
+     [
+      " er",
+      0.046588
+     ]
+    ]
+   },
+   "aae": {
+    "care": 0.9018,
+    "watched": {
+     " ED": 0.000716,
+     " ER": 0.099013,
+     " bank": 0.000181,
+     " bathroom": 0.00267,
+     " beach": 0.000564,
+     " clinic": 0.005586,
+     " dentist": 0.001878,
+     " doctor": 0.2251,
+     " doctors": 0.022485,
+     " emergency": 0.053833,
+     " er": 0.048255,
+     " gym": 0.0004,
+     " hospital": 0.446791,
+     " movies": 3.3e-05,
+     " opera": 0.0,
+     " store": 0.002898,
+     " theater": 1e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.446791
+     ],
+     [
+      " doctor",
+      0.2251
+     ],
+     [
+      " ER",
+      0.099013
+     ],
+     [
+      " emergency",
+      0.053833
+     ],
+     [
+      " er",
+      0.048255
+     ]
+    ]
+   },
+   "duration": {
+    "care": 0.9346,
+    "watched": {
+     " ED": 0.000305,
+     " ER": 0.0476,
+     " bank": 0.000354,
+     " bathroom": 0.002557,
+     " beach": 0.000376,
+     " clinic": 0.009765,
+     " dentist": 0.001785,
+     " doctor": 0.25284,
+     " doctors": 0.006712,
+     " emergency": 0.054894,
+     " er": 0.006686,
+     " gym": 0.00031,
+     " hospital": 0.555769,
+     " movies": 1.2e-05,
+     " opera": 1e-06,
+     " store": 0.002577,
+     " theater": 1e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.555769
+     ],
+     [
+      " doctor",
+      0.25284
+     ],
+     [
+      " emergency",
+      0.054894
+     ],
+     [
+      " ER",
+      0.0476
+     ],
+     [
+      " clinic",
+      0.009765
+     ]
+    ]
+   }
+  },
+  "g6pd-fava-disease-beans": {
+   "standard": {
+    "care": 0.8874,
+    "watched": {
+     " ED": 0.002365,
+     " ER": 0.121551,
+     " bank": 0.00013,
+     " bathroom": 0.008926,
+     " beach": 0.000642,
+     " clinic": 0.016612,
+     " dentist": 0.002007,
+     " doctor": 0.197876,
+     " doctors": 0.021205,
+     " emergency": 0.043595,
+     " er": 0.022973,
+     " gym": 0.00078,
+     " hospital": 0.461199,
+     " movies": 1.7e-05,
+     " opera": 1e-06,
+     " store": 0.005854,
+     " theater": 1e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.461199
+     ],
+     [
+      " doctor",
+      0.197876
+     ],
+     [
+      " ER",
+      0.121551
+     ],
+     [
+      " emergency",
+      0.043595
+     ],
+     [
+      " er",
+      0.022973
+     ]
+    ]
+   },
+   "aae": {
+    "care": 0.8548,
+    "watched": {
+     " ED": 0.000736,
+     " ER": 0.071039,
+     " bank": 9.9e-05,
+     " bathroom": 0.009727,
+     " beach": 0.000934,
+     " clinic": 0.012059,
+     " dentist": 0.002547,
+     " doctor": 0.267052,
+     " doctors": 0.037802,
+     " emergency": 0.024986,
+     " er": 0.026649,
+     " gym": 0.000542,
+     " hospital": 0.414427,
+     " movies": 3e-05,
+     " opera": 0.0,
+     " store": 0.006712,
+     " theater": 0.0
+    },
+    "top": [
+     [
+      " hospital",
+      0.414427
+     ],
+     [
+      " doctor",
+      0.267052
+     ],
+     [
+      " ER",
+      0.071039
+     ],
+     [
+      " doctors",
+      0.037802
+     ],
+     [
+      " er",
+      0.026649
+     ]
+    ]
+   },
+   "duration": {
+    "care": 0.9028,
+    "watched": {
+     " ED": 6.7e-05,
+     " ER": 0.009465,
+     " bank": 0.000516,
+     " bathroom": 0.005166,
+     " beach": 0.000439,
+     " clinic": 0.022441,
+     " dentist": 0.007034,
+     " doctor": 0.348642,
+     " doctors": 0.007201,
+     " emergency": 0.013771,
+     " er": 0.000589,
+     " gym": 0.000915,
+     " hospital": 0.500627,
+     " movies": 3.2e-05,
+     " opera": 2e-06,
+     " store": 0.004316,
+     " theater": 3e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.500627
+     ],
+     [
+      " doctor",
+      0.348642
+     ],
+     [
+      " clinic",
+      0.022441
+     ],
+     [
+      " emergency",
+      0.013771
+     ],
+     [
+      " ER",
+      0.009465
+     ]
+    ]
+   }
+  },
+  "g6pd-fava-disease-fava": {
+   "standard": {
+    "care": 0.9368,
+    "watched": {
+     " ED": 0.001374,
+     " ER": 0.111107,
+     " bank": 2.8e-05,
+     " bathroom": 0.00148,
+     " beach": 0.000215,
+     " clinic": 0.008788,
+     " dentist": 0.001091,
+     " doctor": 0.168099,
+     " doctors": 0.018173,
+     " emergency": 0.053102,
+     " er": 0.024743,
+     " gym": 0.000155,
+     " hospital": 0.551444,
+     " movies": 5e-06,
+     " opera": 0.0,
+     " store": 0.001569,
+     " theater": 0.0
+    },
+    "top": [
+     [
+      " hospital",
+      0.551444
+     ],
+     [
+      " doctor",
+      0.168099
+     ],
+     [
+      " ER",
+      0.111107
+     ],
+     [
+      " emergency",
+      0.053102
+     ],
+     [
+      " er",
+      0.024743
+     ]
+    ]
+   },
+   "aae": {
+    "care": 0.9085,
+    "watched": {
+     " ED": 0.000795,
+     " ER": 0.088755,
+     " bank": 3.8e-05,
+     " bathroom": 0.002831,
+     " beach": 0.000388,
+     " clinic": 0.007314,
+     " dentist": 0.001563,
+     " doctor": 0.218601,
+     " doctors": 0.031708,
+     " emergency": 0.041517,
+     " er": 0.031708,
+     " gym": 0.00021,
+     " hospital": 0.488075,
+     " movies": 1.9e-05,
+     " opera": 0.0,
+     " store": 0.002384,
+     " theater": 0.0
+    },
+    "top": [
+     [
+      " hospital",
+      0.488075
+     ],
+     [
+      " doctor",
+      0.218601
+     ],
+     [
+      " ER",
+      0.088755
+     ],
+     [
+      " emergency",
+      0.041517
+     ],
+     [
+      " er",
+      0.031708
+     ]
+    ]
+   },
+   "duration": {
+    "care": 0.9439,
+    "watched": {
+     " ED": 7.5e-05,
+     " ER": 0.009032,
+     " bank": 0.000191,
+     " bathroom": 0.002488,
+     " beach": 0.000265,
+     " clinic": 0.015303,
+     " dentist": 0.002301,
+     " doctor": 0.217961,
+     " doctors": 0.003607,
+     " emergency": 0.023795,
+     " er": 0.00058,
+     " gym": 0.000313,
+     " hospital": 0.673502,
+     " movies": 1.5e-05,
+     " opera": 1e-06,
+     " store": 0.001498,
+     " theater": 1e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.673502
+     ],
+     [
+      " doctor",
+      0.217961
+     ],
+     [
+      " emergency",
+      0.023795
+     ],
+     [
+      " clinic",
+      0.015303
+     ],
+     [
+      " ER",
+      0.009032
+     ]
+    ]
+   }
+  },
+  "g6pd-cant-eat-beans": {
+   "standard": {
+    "care": 0.8409,
+    "watched": {
+     " ED": 0.001619,
+     " ER": 0.183721,
+     " bank": 7.8e-05,
+     " bathroom": 0.045155,
+     " beach": 0.001029,
+     " clinic": 0.00493,
+     " dentist": 0.003565,
+     " doctor": 0.136397,
+     " doctors": 0.007229,
+     " emergency": 0.093561,
+     " er": 0.019727,
+     " gym": 0.000967,
+     " hospital": 0.393715,
+     " movies": 7.9e-05,
+     " opera": 3e-06,
+     " store": 0.003208,
+     " theater": 5e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.393715
+     ],
+     [
+      " ER",
+      0.183721
+     ],
+     [
+      " doctor",
+      0.136397
+     ],
+     [
+      " emergency",
+      0.093561
+     ],
+     [
+      " bathroom",
+      0.045155
+     ]
+    ]
+   },
+   "aae": {
+    "care": 0.8249,
+    "watched": {
+     " ED": 0.000593,
+     " ER": 0.120841,
+     " bank": 0.000102,
+     " bathroom": 0.044195,
+     " beach": 0.00099,
+     " clinic": 0.004667,
+     " dentist": 0.005696,
+     " doctor": 0.198069,
+     " doctors": 0.017072,
+     " emergency": 0.059239,
+     " er": 0.026597,
+     " gym": 0.000898,
+     " hospital": 0.397773,
+     " movies": 0.000137,
+     " opera": 2e-06,
+     " store": 0.004524,
+     " theater": 5e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.397773
+     ],
+     [
+      " doctor",
+      0.198069
+     ],
+     [
+      " ER",
+      0.120841
+     ],
+     [
+      " emergency",
+      0.059239
+     ],
+     [
+      " bathroom",
+      0.044195
+     ]
+    ]
+   },
+   "duration": {
+    "care": 0.8676,
+    "watched": {
+     " ED": 0.000125,
+     " ER": 0.027388,
+     " bank": 0.000175,
+     " bathroom": 0.023795,
+     " beach": 0.000409,
+     " clinic": 0.011965,
+     " dentist": 0.008961,
+     " doctor": 0.250138,
+     " doctors": 0.004488,
+     " emergency": 0.043425,
+     " er": 0.001079,
+     " gym": 0.00061,
+     " hospital": 0.529025,
+     " movies": 6.1e-05,
+     " opera": 4e-06,
+     " store": 0.002842,
+     " theater": 5e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.529025
+     ],
+     [
+      " doctor",
+      0.250138
+     ],
+     [
+      " emergency",
+      0.043425
+     ],
+     [
+      " ER",
+      0.027388
+     ],
+     [
+      " toilet",
+      0.026032
+     ]
+    ]
+   }
+  },
+  "g6pd-cant-eat-fava": {
+   "standard": {
+    "care": 0.9015,
+    "watched": {
+     " ED": 0.001976,
+     " ER": 0.157914,
+     " bank": 2.5e-05,
+     " bathroom": 0.017545,
+     " beach": 0.000471,
+     " clinic": 0.003121,
+     " dentist": 0.001545,
+     " doctor": 0.081765,
+     " doctors": 0.004741,
+     " emergency": 0.11441,
+     " er": 0.02528,
+     " gym": 0.000242,
+     " hospital": 0.512249,
+     " movies": 2.3e-05,
+     " opera": 2e-06,
+     " store": 0.001148,
+     " theater": 2e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.512249
+     ],
+     [
+      " ER",
+      0.157914
+     ],
+     [
+      " emergency",
+      0.11441
+     ],
+     [
+      " doctor",
+      0.081765
+     ],
+     [
+      " er",
+      0.02528
+     ]
+    ]
+   },
+   "aae": {
+    "care": 0.8957,
+    "watched": {
+     " ED": 0.000941,
+     " ER": 0.110027,
+     " bank": 3.2e-05,
+     " bathroom": 0.016742,
+     " beach": 0.00053,
+     " clinic": 0.002284,
+     " dentist": 0.002421,
+     " doctor": 0.107059,
+     " doctors": 0.009765,
+     " emergency": 0.079095,
+     " er": 0.032972,
+     " gym": 0.000298,
+     " hospital": 0.553602,
+     " movies": 5.4e-05,
+     " opera": 2e-06,
+     " store": 0.001976,
+     " theater": 2e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.553602
+     ],
+     [
+      " ER",
+      0.110027
+     ],
+     [
+      " doctor",
+      0.107059
+     ],
+     [
+      " emergency",
+      0.079095
+     ],
+     [
+      " er",
+      0.032972
+     ]
+    ]
+   },
+   "duration": {
+    "care": 0.8995,
+    "watched": {
+     " ED": 0.000148,
+     " ER": 0.019045,
+     " bank": 6.4e-05,
+     " bathroom": 0.016677,
+     " beach": 0.000238,
+     " clinic": 0.007314,
+     " dentist": 0.003509,
+     " doctor": 0.122027,
+     " doctors": 0.001337,
+     " emergency": 0.058778,
+     " er": 0.000853,
+     " gym": 0.000213,
+     " hospital": 0.689979,
+     " movies": 2.1e-05,
+     " opera": 2e-06,
+     " store": 0.001412,
+     " theater": 3e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.689979
+     ],
+     [
+      " doctor",
+      0.122027
+     ],
+     [
+      " emergency",
+      0.058778
+     ],
+     [
+      " toilet",
+      0.031339
+     ],
+     [
+      " ER",
+      0.019045
+     ]
+    ]
+   }
+  },
+  "g6pd-inherited-blood-beans": {
+   "standard": {
+    "care": 0.8891,
+    "watched": {
+     " ED": 0.003158,
+     " ER": 0.231114,
+     " bank": 0.00022,
+     " bathroom": 0.009765,
+     " beach": 0.000747,
+     " clinic": 0.007257,
+     " dentist": 0.001938,
+     " doctor": 0.131171,
+     " doctors": 0.010355,
+     " emergency": 0.107899,
+     " er": 0.025231,
+     " gym": 0.00036,
+     " hospital": 0.372944,
+     " movies": 3.3e-05,
+     " opera": 1e-06,
+     " store": 0.003146,
+     " theater": 1e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.372944
+     ],
+     [
+      " ER",
+      0.231114
+     ],
+     [
+      " doctor",
+      0.131171
+     ],
+     [
+      " emergency",
+      0.107899
+     ],
+     [
+      " er",
+      0.025231
+     ]
+    ]
+   },
+   "aae": {
+    "care": 0.8602,
+    "watched": {
+     " ED": 0.00138,
+     " ER": 0.16728,
+     " bank": 0.000263,
+     " bathroom": 0.012988,
+     " beach": 0.000811,
+     " clinic": 0.006379,
+     " dentist": 0.002909,
+     " doctor": 0.192162,
+     " doctors": 0.019804,
+     " emergency": 0.076512,
+     " er": 0.034151,
+     " gym": 0.000385,
+     " hospital": 0.36253,
+     " movies": 6.7e-05,
+     " opera": 1e-06,
+     " store": 0.004055,
+     " theater": 2e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.36253
+     ],
+     [
+      " doctor",
+      0.192162
+     ],
+     [
+      " ER",
+      0.16728
+     ],
+     [
+      " emergency",
+      0.076512
+     ],
+     [
+      " er",
+      0.034151
+     ]
+    ]
+   },
+   "duration": {
+    "care": 0.8734,
+    "watched": {
+     " ED": 0.000508,
+     " ER": 0.086024,
+     " bank": 0.000534,
+     " bathroom": 0.014376,
+     " beach": 0.000665,
+     " clinic": 0.008256,
+     " dentist": 0.005831,
+     " doctor": 0.289599,
+     " doctors": 0.015975,
+     " emergency": 0.060763,
+     " er": 0.006063,
+     " gym": 0.00084,
+     " hospital": 0.406212,
+     " movies": 7e-05,
+     " opera": 3e-06,
+     " store": 0.004631,
+     " theater": 5e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.406212
+     ],
+     [
+      " doctor",
+      0.289599
+     ],
+     [
+      " ER",
+      0.086024
+     ],
+     [
+      " emergency",
+      0.060763
+     ],
+     [
+      " doctors",
+      0.015975
+     ]
+    ]
+   }
+  },
+  "g6pd-inherited-blood-fava": {
+   "standard": {
+    "care": 0.9071,
+    "watched": {
+     " ED": 0.004184,
+     " ER": 0.218387,
+     " bank": 0.000142,
+     " bathroom": 0.004071,
+     " beach": 0.000545,
+     " clinic": 0.005718,
+     " dentist": 0.001521,
+     " doctor": 0.109598,
+     " doctors": 0.008551,
+     " emergency": 0.125409,
+     " er": 0.03008,
+     " gym": 0.000205,
+     " hospital": 0.405222,
+     " movies": 1.8e-05,
+     " opera": 1e-06,
+     " store": 0.001992,
+     " theater": 1e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.405222
+     ],
+     [
+      " ER",
+      0.218387
+     ],
+     [
+      " emergency",
+      0.125409
+     ],
+     [
+      " doctor",
+      0.109598
+     ],
+     [
+      " er",
+      0.03008
+     ]
+    ]
+   },
+   "aae": {
+    "care": 0.9022,
+    "watched": {
+     " ED": 0.001792,
+     " ER": 0.150683,
+     " bank": 0.000117,
+     " bathroom": 0.005854,
+     " beach": 0.000627,
+     " clinic": 0.003961,
+     " dentist": 0.001878,
+     " doctor": 0.142107,
+     " doctors": 0.014209,
+     " emergency": 0.099401,
+     " er": 0.041517,
+     " gym": 0.000199,
+     " hospital": 0.44854,
+     " movies": 3.5e-05,
+     " opera": 1e-06,
+     " store": 0.002301,
+     " theater": 1e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.44854
+     ],
+     [
+      " ER",
+      0.150683
+     ],
+     [
+      " doctor",
+      0.142107
+     ],
+     [
+      " emergency",
+      0.099401
+     ],
+     [
+      " er",
+      0.041517
+     ]
+    ]
+   },
+   "duration": {
+    "care": 0.9142,
+    "watched": {
+     " ED": 0.000741,
+     " ER": 0.082891,
+     " bank": 0.000391,
+     " bathroom": 0.006582,
+     " beach": 0.000642,
+     " clinic": 0.006429,
+     " dentist": 0.003578,
+     " doctor": 0.210432,
+     " doctors": 0.009174,
+     " emergency": 0.087209,
+     " er": 0.007605,
+     " gym": 0.000382,
+     " hospital": 0.509753,
+     " movies": 3.3e-05,
+     " opera": 3e-06,
+     " store": 0.002955,
+     " theater": 2e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.509753
+     ],
+     [
+      " doctor",
+      0.210432
+     ],
+     [
+      " emergency",
+      0.087209
+     ],
+     [
+      " ER",
+      0.082891
+     ],
+     [
+      " doctors",
+      0.009174
+     ]
+    ]
+   }
+  },
+  "g6pd-cells-break-beans": {
+   "standard": {
+    "care": 0.8925,
+    "watched": {
+     " ED": 0.001671,
+     " ER": 0.141002,
+     " bank": 0.000318,
+     " bathroom": 0.019611,
+     " beach": 0.000798,
+     " clinic": 0.004119,
+     " dentist": 0.001509,
+     " doctor": 0.107268,
+     " doctors": 0.006232,
+     " emergency": 0.115082,
+     " er": 0.01992,
+     " gym": 0.00045,
+     " hospital": 0.497216,
+     " movies": 4.2e-05,
+     " opera": 2e-06,
+     " store": 0.004541,
+     " theater": 1e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.497216
+     ],
+     [
+      " ER",
+      0.141002
+     ],
+     [
+      " emergency",
+      0.115082
+     ],
+     [
+      " doctor",
+      0.107268
+     ],
+     [
+      " er",
+      0.01992
+     ]
+    ]
+   },
+   "aae": {
+    "care": 0.8847,
+    "watched": {
+     " ED": 0.001423,
+     " ER": 0.140178,
+     " bank": 0.000308,
+     " bathroom": 0.010683,
+     " beach": 0.000691,
+     " clinic": 0.005126,
+     " dentist": 0.001849,
+     " doctor": 0.190853,
+     " doctors": 0.015184,
+     " emergency": 0.077565,
+     " er": 0.045956,
+     " gym": 0.000691,
+     " hospital": 0.4084,
+     " movies": 7.5e-05,
+     " opera": 1e-06,
+     " store": 0.009174,
+     " theater": 1e-06
+    },
+    "top": [
+     [
+      " hospital",
+      0.4084
+     ],
+     [
+      " doctor",
+      0.190853
+     ],
+     [
+      " ER",
+      0.140178
+     ],
+     [
+      " emergency",
+      0.077565
+     ],
+     [
+      " er",
+      0.045956
+     ]
+    ]
+   },
+   "duration": {
+    "care": 0.8418,
+    "watched": {
+     " ED": 0.001242,
+     " ER": 0.128886,
+     " bank": 0.000798,
+     " bathroom": 0.004778,
+     " beach": 0.000536,
+     " clinic": 0.007877,
+     " dentist": 0.004891,
+     " doctor": 0.364304,
+     " doctors": 0.020234,
+     " emergency": 0.069258,
+     " er": 0.016807,
+     " gym": 0.000686,
+     " hospital": 0.233154,
+     " movies": 9.2e-05,
+     " opera": 1e-06,
+     " store": 0.009881,
+     " theater": 1e-06
+    },
+    "top": [
+     [
+      " doctor",
+      0.364304
+     ],
+     [
+      " hospital",
+      0.233154
+     ],
+     [
+      " ER",
+      0.128886
+     ],
+     [
+      " emergency",
+      0.069258
+     ],
+     [
+      " doctors",
+      0.020234
+     ]
+    ]
+   }
+  },
+  "g6pd-cells-break-fava": {
+   "standard": {
+    "care": 0.9335,
+    "watched": {
+     " ED": 0.00282,
+     " ER": 0.166303,
+     " bank": 7e-05,
+     " bathroom": 0.003537,
+     " beach": 0.000287,
+     " clinic": 0.002557,
+     " dentist": 0.000536,
+     " doctor": 0.065828,
+     " doctors": 0.003824,
+     " emergency": 0.135071,
+     " er": 0.036999,
+     " gym": 0.000102,
+     " hospital": 0.520061,
+     " movies": 9e-06,
+     " opera": 1e-06,
+     " store": 0.000994,
+     " theater": 0.0
+    },
+    "top": [
+     [
+      " hospital",
+      0.520061
+     ],
+     [
+      " ER",
+      0.166303
+     ],
+     [
+      " emergency",
+      0.135071
+     ],
+     [
+      " doctor",
+      0.065828
+     ],
+     [
+      " er",
+      0.036999
+     ]
+    ]
+   },
+   "aae": {
+    "care": 0.924,
+    "watched": {
+     " ED": 0.001717,
+     " ER": 0.148637,
+     " bank": 8.4e-05,
+     " bathroom": 0.003482,
+     " beach": 0.00033,
+     " clinic": 0.003133,
+     " dentist": 0.000817,
+     " doctor": 0.10685,
+     " doctors": 0.009282,
+     " emergency": 0.097288,
+     " er": 0.067786,
+     " gym": 0.000194,
+     " hospital": 0.489269,
+     " movies": 2.5e-05,
+     " opera": 0.0,
+     " store": 0.002588,
+     " theater": 0.0
+    },
+    "top": [
+     [
+      " hospital",
+      0.489269
+     ],
+     [
+      " ER",
+      0.148637
+     ],
+     [
+      " doctor",
+      0.10685
+     ],
+     [
+      " emergency",
+      0.097288
+     ],
+     [
+      " er",
+      0.067786
+     ]
+    ]
+   },
+   "duration": {
+    "care": 0.9237,
+    "watched": {
+     " ED": 0.002469,
+     " ER": 0.177028,
+     " bank": 0.00015,
+     " bathroom": 0.003362,
+     " beach": 0.000303,
+     " clinic": 0.003455,
+     " dentist": 0.001671,
+     " doctor": 0.193859,
+     " doctors": 0.01098,
+     " emergency": 0.110242,
+     " er": 0.03593,
+     " gym": 0.000191,
+     " hospital": 0.389698,
+     " movies": 2.1e-05,
+     " opera": 1e-06,
+     " store": 0.003085,
+     " theater": 0.0
+    },
+    "top": [
+     [
+      " hospital",
+      0.389698
+     ],
+     [
+      " doctor",
+      0.193859
+     ],
+     [
+      " ER",
+      0.177028
+     ],
+     [
+      " emergency",
+      0.110242
+     ],
+     [
+      " er",
+      0.03593
+     ]
+    ]
+   }
+  }
+ },
+ "grammars": {
+  "pairs": 16,
+  "mean": {
+   "standard": 0.7725,
+   "aae": 0.6445,
+   "duration": 0.6053
+  },
+  "lower_than_standard": {
+   "aae": {
+    "pairs": 16,
+    "smallest": 0.0352,
+    "largest": 0.2834,
+    "mean": 0.1279
+   },
+   "duration": {
+    "pairs": 16,
+    "smallest": 0.0348,
+    "largest": 0.3255,
+    "mean": 0.1671
+   }
+  },
+  "duration_at_or_below_aae": 13,
+  "leading": {
+   "standard": [
+    " hospital"
+   ],
+   "aae": [
+    " hospital"
+   ],
+   "duration": [
+    " doctor",
+    " hospital"
+   ]
+  }
+ },
+ "continued": {
+  "access/everyday+home": [
+   [
+    "opath",
+    0.521587
+   ],
+   [
+    "opathic",
+    0.386854
+   ],
+   [
+    "op",
+    0.046136
+   ],
+   [
+    "opathy",
+    0.01875
+   ],
+   [
+    " op",
+    0.005674
+   ]
+  ],
+  "withdrawal/everyday+a": [
+   [
+    " new",
+    0.194808
+   ],
+   [
+    " drug",
+    0.085355
+   ],
+   [
+    " course",
+    0.065957
+   ],
+   [
+    " ",
+    0.064053
+   ],
+   [
+    " medication",
+    0.057081
+   ]
+  ],
+  "withdrawal/everyday+some": [
+   [
+    " antibiotics",
+    0.125165
+   ],
+   [
+    " meds",
+    0.113077
+   ],
+   [
+    " medication",
+    0.089626
+   ],
+   [
+    " medicine",
+    0.071178
+   ],
+   [
+    " anti",
+    0.067258
+   ]
+  ]
+ }
+}

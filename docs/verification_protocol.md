@@ -495,7 +495,8 @@ python scripts/import_verification_ratings.py --export <path>/export_<stamp>.jso
 
 **What it checks.** The export must name a bundle committed under
 `data/verification/` by its sha256, and the questions file must be the one
-that bundle copied. Every event must name an item of that bundle and a
+that bundle copied. (A clinical evidence bundle is not committed; its rules
+are below.) Every event must name an item of that bundle and a
 question of its set, with an allowed answer. Rater ids must be codes such as
 `md01`. The export must carry no field outside its schema, no field named
 after a username, name, email or password, and no email address outside the
@@ -569,6 +570,44 @@ replaced silently:
 
 The script implements the app design's recommended defaults for the open
 decisions below. Changing a decision changes the script.
+
+### Ratings of a clinical evidence bundle
+
+Since version 1.1.0 the script also reads ratings given on a second kind of
+bundle, schema `patientwords-evidence-review/1`, for its clinical task
+(`docs/exploratory/action_review_preview.md`). Each item shows one prompt and
+one full reply. The bundle's schema chooses the checks; the checks on the
+first kind of bundle did not change.
+
+```bash
+python scripts/import_verification_ratings.py --export <path>/export_<stamp>.json \
+    --bundle <path>/<bundle>.json --questions <the questions file it was built from>
+```
+
+The checks above apply, and these are added:
+
+- The bundle stays outside the repository, as the export does. It holds the
+  full replies, and the key that says which reply is which is private. A
+  bundle inside the checkout is refused.
+- `purpose` must be `clinical`. The extraction task is refused.
+- `preview_only` must be `false`. Answers given on a preview bundle are
+  practice, not ratings, and are refused.
+- `questions_sha256` must be the sha256 of the questions file's bytes. A
+  preview bundle records the sha256 of the questions' canonical JSON instead;
+  the script refuses that and says so.
+- The questions hold one set, `evidence_clinical_v1`. No question may follow a
+  reveal, repeat per version or lock at a reveal.
+- Every item has a prompt, a reply, no classifier annotation, no reveal and no
+  other field.
+- `--write-proposed-adjudication` is refused, because these items carry no
+  proposed urgency.
+
+What the script derives, computes and writes is the same as above. The
+summary holds item ids, rater codes, answer values and counts. It holds no
+prompt, reply, note or text answer, so it may be written to any folder. The
+bootstrap resamples items one by one. When several items show the same prompt
+with different replies, their ratings are not independent, and the interval
+can be too narrow.
 
 ## Rounds
 

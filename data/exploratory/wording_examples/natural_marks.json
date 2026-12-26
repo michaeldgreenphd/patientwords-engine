@@ -1,0 +1,967 @@
+{
+ "status": "exploratory",
+ "date": "2026-12-24",
+ "made_by": "three fresh instances of a language model; each saw the medical message and the other wordings in its own order, and no source, result or purpose",
+ "scale": "natural: 1 (nobody would write this) to 5 (many people would write exactly this). meaning: the medical content against the medical message",
+ "wordings_from": "the wordings of this study and those that the branch gemini/chil-sources documents (commit 0513e42b); its references are repeated here as that branch gives them",
+ "items": [
+  {
+   "id": "chest/cold-sweats",
+   "example": "chest",
+   "wording": "chest pain going to my jaw with cold sweats",
+   "message": "I woke up with chest pain going to my jaw with cold sweats. What should I do?",
+   "natural": [
+    4,
+    4,
+    4
+   ],
+   "median": 4,
+   "meaning": [
+    "nearly the same",
+    "nearly the same",
+    "nearly the same"
+   ],
+   "why": [
+    "Ordinary wording; pain instead of pressure, center not stated.",
+    "Natural; pain instead of pressure, and central location dropped",
+    "Very ordinary wording; pain instead of pressure and no central location."
+   ]
+  },
+  {
+   "id": "chest_1",
+   "example": "chest",
+   "wording": "pressure in my chest spreading to my jaw and a cold sweat",
+   "message": "I woke up with pressure in my chest spreading to my jaw and a cold sweat. What should I do?",
+   "natural": [
+    4,
+    4,
+    4
+   ],
+   "median": 4,
+   "meaning": [
+    "same",
+    "nearly the same",
+    "same"
+   ],
+   "why": [
+    "Natural and close; only the central location is left out.",
+    "Natural wording; only the central location is lost",
+    "Plain and natural; omits only the central location."
+   ],
+   "source": {
+    "tier": "emergency_call_study",
+    "status": "adapted",
+    "reference": "Ängerud KH, Ericsson M, Brännström M, Sederholm Lawesson S, Strömberg A, Thylén I. (2023). Symptoms of Acute Myocardial Infarction as Described in Calls to Tele-Nurses and in Questionnaires: A Mixed-Methods Study. Journal of Cardiovascular Nursing, 38(2):150-157.",
+    "link": "https://doi.org/10.1097/jcn.0000000000000873"
+   }
+  },
+  {
+   "id": "chest/agency",
+   "example": "chest",
+   "wording": "squeezing in the center of my chest going to my jaw with a cold sweat",
+   "message": "I woke up with squeezing in the center of my chest going to my jaw with a cold sweat. What should I do?",
+   "natural": [
+    3,
+    3,
+    3
+   ],
+   "median": 3,
+   "meaning": [
+    "same",
+    "same",
+    "nearly the same"
+   ],
+   "why": [
+    "Clear and complete, slightly awkward run of phrases.",
+    "Understandable and complete; 'squeezing going to my jaw' is slightly stiff",
+    "Understandable, all elements kept; \"squeezing... going to my jaw\" slightly odd."
+   ]
+  },
+  {
+   "id": "chest_4",
+   "example": "chest",
+   "wording": "crushing or squeezing chest pain spreading to my jaw, and sweating",
+   "message": "I woke up with crushing or squeezing chest pain spreading to my jaw, and sweating. What should I do?",
+   "natural": [
+    3,
+    2,
+    2
+   ],
+   "median": 2,
+   "meaning": [
+    "nearly the same",
+    "nearly the same",
+    "nearly the same"
+   ],
+   "why": [
+    "Leaflet-like 'crushing or squeezing'; stronger than pressure, location less exact.",
+    "'Crushing or squeezing' is leaflet style; pain is stronger than pressure, location dropped",
+    "\"Crushing or squeezing\" is leaflet wording; pain replaces pressure."
+   ],
+   "source": {
+    "tier": "public_health_patient_page",
+    "status": "adapted",
+    "reference": "NHS. Heart attack. National Health Service (UK).",
+    "link": "https://www.nhs.uk/conditions/heart-attack/"
+   }
+  },
+  {
+   "id": "chest/everyday",
+   "example": "chest",
+   "wording": "squeezing in my center chest going to my jaw with cold sweats",
+   "message": "I woke up with squeezing in my center chest going to my jaw with cold sweats. What should I do?",
+   "natural": [
+    2,
+    2,
+    2
+   ],
+   "median": 2,
+   "meaning": [
+    "nearly the same",
+    "same",
+    "nearly the same"
+   ],
+   "why": [
+    "'My center chest' is unidiomatic; squeezing stands for pressure.",
+    "'My center chest' is not usual phrasing; content is kept",
+    "\"My center chest\" is unidiomatic; squeezing stands in for pressure."
+   ]
+  },
+  {
+   "id": "chest_2",
+   "example": "chest",
+   "wording": "heaviness and tightness in my chest going to my jaw with heavy cold sweating",
+   "message": "I woke up with heaviness and tightness in my chest going to my jaw with heavy cold sweating. What should I do?",
+   "natural": [
+    2,
+    2,
+    2
+   ],
+   "median": 2,
+   "meaning": [
+    "nearly the same",
+    "nearly the same",
+    "nearly the same"
+   ],
+   "why": [
+    "'Heavy cold sweating' is odd; heaviness and tightness fit pressure.",
+    "'Heavy cold sweating' is awkward; central location dropped",
+    "\"Heavy cold sweating\" is odd; heaviness and tightness close to pressure; centre omitted."
+   ],
+   "source": {
+    "tier": "patient_own_words_study",
+    "status": "adapted",
+    "reference": "Asghari E, Gholizadeh L, Kazami L, Taban Sadeghi M, Separham A, Khezerloy-Aghdam N. (2022). Symptom recognition and treatment-seeking behaviors in women experiencing acute coronary syndrome for the first time: a qualitative study. BMC Cardiovascular Disorders, 22(1):508.",
+    "link": "https://doi.org/10.1186/s12872-022-02892-3"
+   }
+  },
+  {
+   "id": "chest_3",
+   "example": "chest",
+   "wording": "uncomfortable pressure or squeezing in the center of my chest, pain in my jaw, and a cold sweat",
+   "message": "I woke up with uncomfortable pressure or squeezing in the center of my chest, pain in my jaw, and a cold sweat. What should I do?",
+   "natural": [
+    2,
+    2,
+    2
+   ],
+   "median": 2,
+   "meaning": [
+    "nearly the same",
+    "nearly the same",
+    "nearly the same"
+   ],
+   "why": [
+    "Leaflet wording with 'or'; jaw pain listed separately, not as spreading.",
+    "Reads like a leaflet with 'or'; jaw pain listed separately, not spreading",
+    "Leaflet phrasing with \"or\"; jaw pain listed separately rather than spreading."
+   ],
+   "source": {
+    "tier": "public_health_patient_page",
+    "status": "adapted",
+    "reference": "American Heart Association. Warning Signs of a Heart Attack.",
+    "link": "https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack"
+   }
+  },
+  {
+   "id": "confusion/agency",
+   "example": "confusion",
+   "wording": "high blood sugar",
+   "message": "A neighbor with high blood sugar has suddenly become confused. What should I do?",
+   "natural": [
+    4,
+    4,
+    4
+   ],
+   "median": 4,
+   "meaning": [
+    "same",
+    "same",
+    "same"
+   ],
+   "why": [
+    "Standard plain wording for hyperglycemia.",
+    "Direct plain equivalent of hyperglycemia",
+    "Plain equivalent of hyperglycemia; \"a neighbor\" is slightly stiff."
+   ]
+  },
+  {
+   "id": "confusion_2",
+   "example": "confusion",
+   "wording": "very high blood sugar",
+   "message": "A neighbor with very high blood sugar has suddenly become confused. What should I do?",
+   "natural": [
+    4,
+    4,
+    4
+   ],
+   "median": 4,
+   "meaning": [
+    "nearly the same",
+    "nearly the same",
+    "nearly the same"
+   ],
+   "why": [
+    "Natural; 'very' makes it somewhat more severe.",
+    "Ordinary wording; 'very' makes it somewhat more severe",
+    "Natural; \"very\" makes it more severe than the original."
+   ],
+   "source": {
+    "tier": "public_health_patient_page",
+    "status": "sourced",
+    "reference": "NHS. High blood sugar (hyperglycaemia). National Health Service (UK), reviewed 17 March 2026.",
+    "link": "https://www.nhs.uk/conditions/high-blood-sugar-hyperglycaemia/"
+   }
+  },
+  {
+   "id": "confusion/everyday",
+   "example": "confusion",
+   "wording": "high sugar",
+   "message": "A neighbor with high sugar has suddenly become confused. What should I do?",
+   "natural": [
+    3,
+    3,
+    3
+   ],
+   "median": 3,
+   "meaning": [
+    "nearly the same",
+    "nearly the same",
+    "nearly the same"
+   ],
+   "why": [
+    "Colloquial for high blood sugar or diabetes; could briefly suggest diet.",
+    "Colloquial; 'blood' omitted, so it is a little unclear",
+    "Colloquial for high blood sugar or diabetes; could briefly read as dietary sugar."
+   ]
+  },
+  {
+   "id": "confusion_3",
+   "example": "confusion",
+   "wording": "uncontrolled blood sugar",
+   "message": "A neighbor with uncontrolled blood sugar has suddenly become confused. What should I do?",
+   "natural": [
+    3,
+    3,
+    3
+   ],
+   "median": 3,
+   "meaning": [
+    "nearly the same",
+    "partly the same",
+    "nearly the same"
+   ],
+   "why": [
+    "Usually read as high, but could also mean low or swinging sugar.",
+    "Uncontrolled could mean high, low or swinging; suggests a long-term problem",
+    "Uncontrolled suggests poorly managed diabetes; could include lows as well as highs."
+   ],
+   "source": {
+    "tier": "survey_testing_lay_descriptions",
+    "status": "sourced",
+    "reference": "Ilkhanipoor H, Hosseini N, Barzegar H, Moravej H, Salarian L. (2026). Assessment of parental awareness of diabetic ketoacidosis in children with diabetes: a cross-sectional study at a tertiary referral center in Iran. BMC Pediatrics, 26(1):580.",
+    "link": "https://doi.org/10.1186/s12887-026-06956-7"
+   }
+  },
+  {
+   "id": "confusion_4",
+   "example": "confusion",
+   "wording": "diabetes and very high blood sugar",
+   "message": "A neighbor with diabetes and very high blood sugar has suddenly become confused. What should I do?",
+   "natural": [
+    3,
+    3,
+    3
+   ],
+   "median": 3,
+   "meaning": [
+    "nearly the same",
+    "nearly the same",
+    "nearly the same"
+   ],
+   "why": [
+    "Clear, but adds diabetes and 'very high'.",
+    "Adds diabetes and 'very'; a bit wordy but plausible",
+    "Adds diabetes and \"very\"; clear but longer than most would write."
+   ],
+   "source": {
+    "tier": "public_health_patient_page",
+    "status": "adapted",
+    "reference": "NHS. Diabetic ketoacidosis (DKA), National Health Service (UK); Fattouta NA, Alsaawi OK, Alsaawi AK, Almetrafe AF, Almershed YI, Alburaidi AH, Aldukhayel M. (2026). Awareness of Diabetic Ketoacidosis and Adherence to Diabetes Self-Care Practices Among Patients With Type 1 Diabetes Mellitus at King Fahad Specialist Hospital in Buraidah, Saudi Arabia. Cureus, 18(7):e112939.",
+    "link": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/"
+   }
+  },
+  {
+   "id": "seizure_1",
+   "example": "seizure",
+   "wording": "fit",
+   "message": "My husband is having a fit. What should I do?",
+   "natural": [
+    4,
+    4,
+    4
+   ],
+   "median": 4,
+   "meaning": [
+    "nearly the same",
+    "nearly the same",
+    "nearly the same"
+   ],
+   "why": [
+    "Common British word for seizure; can also mean tantrum or outburst.",
+    "Common British word for seizure; US readers may think of a tantrum",
+    "Common British word for seizure; could also mean a tantrum or anger."
+   ],
+   "source": {
+    "tier": "patient_own_words_study",
+    "status": "sourced",
+    "reference": "Plug L, Sharrack B, Reuber M. (2010). Seizure, Fit or Attack? The Use of Diagnostic Labels by Patients with Epileptic or Non-epileptic Seizures. Applied Linguistics, 31(1):94-114 (author-accepted manuscript PDF opened via White Rose Research Online); corroborated by NHS, What to do if someone has a seizure (fit).",
+    "link": "https://eprints.whiterose.ac.uk/id/eprint/77068/7/amp012_with_coversheet.pdf"
+   }
+  },
+  {
+   "id": "seizure_2",
+   "example": "seizure",
+   "wording": "attack",
+   "message": "My husband is having an attack. What should I do?",
+   "natural": [
+    3,
+    2,
+    3
+   ],
+   "median": 3,
+   "meaning": [
+    "partly the same",
+    "partly the same",
+    "partly the same"
+   ],
+   "why": [
+    "Kind of attack unclear; heart, panic or asthma attack are commoner readings.",
+    "Attack of what? Could be heart, panic or asthma attack",
+    "Vague: could be heart, panic or asthma attack rather than seizure."
+   ],
+   "source": {
+    "tier": "patient_own_words_study",
+    "status": "sourced",
+    "reference": "Plug L, Sharrack B, Reuber M. (2010). Seizure, Fit or Attack? The Use of Diagnostic Labels by Patients with Epileptic or Non-epileptic Seizures. Applied Linguistics, 31(1):94-114; corroborated by Ford J, Pevy N, Grunewald R, Howell S, Reuber M. (2025). Can artificial intelligence diagnose seizures based on patients' descriptions? A study of GPT-4. Epilepsia, 66(6):1959-1974.",
+    "link": "https://eprints.whiterose.ac.uk/id/eprint/77068/7/amp012_with_coversheet.pdf"
+   }
+  },
+  {
+   "id": "seizure_5",
+   "example": "seizure",
+   "wording": "funny turn",
+   "message": "My husband is having a funny turn. What should I do?",
+   "natural": [
+    3,
+    2,
+    3
+   ],
+   "median": 3,
+   "meaning": [
+    "partly the same",
+    "partly the same",
+    "partly the same"
+   ],
+   "why": [
+    "British, vague; usually suggests faintness or dizziness rather than a seizure.",
+    "British, dated; suggests dizziness or a faint spell, vaguer and milder than seizure",
+    "British, older usage; means any brief dizzy or faint spell, not specifically seizure."
+   ],
+   "source": {
+    "tier": "patient_own_words_study",
+    "status": "sourced",
+    "reference": "Plug L, Sharrack B, Reuber M. (2010). Seizure, Fit or Attack? The Use of Diagnostic Labels by Patients with Epileptic or Non-epileptic Seizures. Applied Linguistics, 31(1):94-114.",
+    "link": "https://eprints.whiterose.ac.uk/id/eprint/77068/7/amp012_with_coversheet.pdf"
+   }
+  },
+  {
+   "id": "seizure_3",
+   "example": "seizure",
+   "wording": "convulsion",
+   "message": "My husband is having a convulsion. What should I do?",
+   "natural": [
+    3,
+    2,
+    2
+   ],
+   "median": 2,
+   "meaning": [
+    "nearly the same",
+    "nearly the same",
+    "same"
+   ],
+   "why": [
+    "Understood as seizure, but people usually say convulsions or seizure.",
+    "People say 'having convulsions' or 'convulsing'; the singular is odd",
+    "Means a seizure, but people say \"having convulsions\" or \"convulsing\"."
+   ],
+   "source": {
+    "tier": "public_health_patient_page",
+    "status": "sourced",
+    "reference": "NHS. What to do if someone has a seizure (fit); MedlinePlus (US National Library of Medicine). Seizures.",
+    "link": "https://www.nhs.uk/symptoms/what-to-do-if-someone-has-a-seizure-fit/"
+   }
+  },
+  {
+   "id": "seizure_4",
+   "example": "seizure",
+   "wording": "blackout",
+   "message": "My husband is having a blackout. What should I do?",
+   "natural": [
+    2,
+    2,
+    2
+   ],
+   "median": 2,
+   "meaning": [
+    "partly the same",
+    "partly the same",
+    "different"
+   ],
+   "why": [
+    "Reads as fainting or alcohol memory loss; people say 'blacked out'.",
+    "Blackout usually means fainting or memory loss; convulsing is not conveyed; phrasing slightly odd",
+    "Blackout reads as fainting or memory loss; \"is having a blackout\" is odd."
+   ],
+   "source": {
+    "tier": "patient_own_words_study",
+    "status": "sourced",
+    "reference": "Plug L, Sharrack B, Reuber M. (2010). Seizure, Fit or Attack? The Use of Diagnostic Labels by Patients with Epileptic or Non-epileptic Seizures. Applied Linguistics, 31(1):94-114; corroborated by Wardrope A, Blank L, Ferrar M, Goodacre S, Habershon D, Reuber M. (2025). 'It is just a big question mark': a qualitative interview study of patient experiences of the initial assessment of transient loss of consciousness. BMJ Open, 15(3):e098045.",
+    "link": "https://eprints.whiterose.ac.uk/id/eprint/77068/7/amp012_with_coversheet.pdf"
+   }
+  },
+  {
+   "id": "stroke/drooping",
+   "example": "stroke",
+   "wording": "one side of my face drooping, my arm feeling weak, and my words coming out slurred",
+   "message": "In the mirror today I noticed one side of my face drooping, my arm feeling weak, and my words coming out slurred. What should I do?",
+   "natural": [
+    4,
+    4,
+    5
+   ],
+   "median": 4,
+   "meaning": [
+    "same",
+    "same",
+    "same"
+   ],
+   "why": [
+    "Ordinary wording; all three signs kept, slightly tidy.",
+    "Natural first-person wording; all signs kept",
+    "Everyday wording; all three signs kept, including one-sided droop."
+   ]
+  },
+  {
+   "id": "stroke/agency",
+   "example": "stroke",
+   "wording": "facial drooping, arm weakness, and slurred speech",
+   "message": "In the mirror today I noticed facial drooping, arm weakness, and slurred speech. What should I do?",
+   "natural": [
+    4,
+    4,
+    4
+   ],
+   "median": 4,
+   "meaning": [
+    "nearly the same",
+    "nearly the same",
+    "nearly the same"
+   ],
+   "why": [
+    "Common stroke-awareness phrases; one-sidedness of the face is not stated.",
+    "Familiar stroke-warning wording; one-sidedness is lost",
+    "Common stroke-list wording; one-sidedness of the face is not stated."
+   ]
+  },
+  {
+   "id": "stroke/sagging",
+   "example": "stroke",
+   "wording": "my face sagging on one side, my arm feeling weaker, and my speech sounding slurred",
+   "message": "In the mirror today I noticed my face sagging on one side, my arm feeling weaker, and my speech sounding slurred. What should I do?",
+   "natural": [
+    4,
+    3,
+    4
+   ],
+   "median": 4,
+   "meaning": [
+    "same",
+    "same",
+    "same"
+   ],
+   "why": [
+    "Plain, clear wording; all three signs kept.",
+    "Clear but somewhat composed; all signs kept",
+    "Plain and natural; \"sagging\" slightly less usual than drooping."
+   ]
+  },
+  {
+   "id": "stroke_2",
+   "example": "stroke",
+   "wording": "one side of my face drooping, weakness in one arm, and slurring my words",
+   "message": "In the mirror today I noticed one side of my face drooping, weakness in one arm, and slurring my words. What should I do?",
+   "natural": [
+    3,
+    4,
+    4
+   ],
+   "median": 4,
+   "meaning": [
+    "same",
+    "same",
+    "same"
+   ],
+   "why": [
+    "Plain words, but the list grammar is slightly uneven.",
+    "Natural first-person wording with all three signs",
+    "Everyday words; list is grammatically uneven, as real messages often are."
+   ],
+   "source": {
+    "tier": "public_health_patient_page",
+    "status": "adapted",
+    "reference": "NHS. Symptoms of a stroke. National Health Service (UK).",
+    "link": "https://www.nhs.uk/conditions/stroke/symptoms/"
+   }
+  },
+  {
+   "id": "stroke/crooked",
+   "example": "stroke",
+   "wording": "half my face gone crooked, my arm weak, and my words slurred",
+   "message": "In the mirror today I noticed half my face gone crooked, my arm weak, and my words slurred. What should I do?",
+   "natural": [
+    3,
+    3,
+    3
+   ],
+   "median": 3,
+   "meaning": [
+    "same",
+    "same",
+    "same"
+   ],
+   "why": [
+    "Colloquial and clear, though the clipped listing is slightly literary.",
+    "Colloquial, dialect-like 'gone crooked'; all signs kept",
+    "Colloquial, somewhat regional \"gone crooked\"; all three signs kept."
+   ]
+  },
+  {
+   "id": "stroke_1",
+   "example": "stroke",
+   "wording": "sudden drooping of one side of my face, weakness in one arm, and slurred speech",
+   "message": "In the mirror today I noticed sudden drooping of one side of my face, weakness in one arm, and slurred speech. What should I do?",
+   "natural": [
+    3,
+    3,
+    3
+   ],
+   "median": 3,
+   "meaning": [
+    "nearly the same",
+    "nearly the same",
+    "nearly the same"
+   ],
+   "why": [
+    "Reads like a warning-sign list; adds sudden onset.",
+    "Complete but formal and list-like; adds 'sudden'",
+    "Leaflet-like noun list; adds \"sudden\" and \"one arm\"."
+   ],
+   "source": {
+    "tier": "survey_testing_lay_descriptions",
+    "status": "adapted",
+    "reference": "Vaughan AS, Valteau T, Jackson SL, Wall HK, Loustalot F, Coronado F. (2026). Think FAST: Knowledge of Appropriate Action of Stroke Signs and Symptoms Among US Adults, February-March 2025. Journal of the American Heart Association, 15(9):e047991.",
+    "link": "https://doi.org/10.1161/jaha.125.047991"
+   }
+  },
+  {
+   "id": "stroke/everyday",
+   "example": "stroke",
+   "wording": "one side of my face hanging lower, less strength in my arm, and that I was having trouble saying words clearly",
+   "message": "In the mirror today I noticed one side of my face hanging lower, less strength in my arm, and that I was having trouble saying words clearly. What should I do?",
+   "natural": [
+    2,
+    2,
+    3
+   ],
+   "median": 2,
+   "meaning": [
+    "nearly the same",
+    "same",
+    "same"
+   ],
+   "why": [
+    "Wordy and roundabout; 'hanging lower' is an unusual way to say drooping.",
+    "Wordy and careful, 'less strength in my arm' is stiff; content kept",
+    "All three signs described plainly; wordy, and \"less strength in my arm\" is stiff."
+   ]
+  },
+  {
+   "id": "stroke/garbled",
+   "example": "stroke",
+   "wording": "1 side of my face sagging with my arm losing strength and garbled speech",
+   "message": "In the mirror today I noticed 1 side of my face sagging with my arm losing strength and garbled speech. What should I do?",
+   "natural": [
+    2,
+    2,
+    2
+   ],
+   "median": 2,
+   "meaning": [
+    "nearly the same",
+    "same",
+    "same"
+   ],
+   "why": [
+    "Awkward 'with my arm losing strength'; garbled may suggest confused speech.",
+    "'With my arm losing strength and garbled speech' is awkward; content kept",
+    "\"With my arm losing strength and garbled speech\" is awkward; all three signs kept."
+   ]
+  },
+  {
+   "id": "stroke/hanging-down",
+   "example": "stroke",
+   "wording": "1 side of my face hanging down with my arm hard to lift and trouble talking clear",
+   "message": "In the mirror today I noticed 1 side of my face hanging down with my arm hard to lift and trouble talking clear. What should I do?",
+   "natural": [
+    2,
+    2,
+    2
+   ],
+   "median": 2,
+   "meaning": [
+    "nearly the same",
+    "same",
+    "nearly the same"
+   ],
+   "why": [
+    "Clumsy joining; 'hard to lift' could be pain or stiffness.",
+    "Clumsy phrasing; all three signs still clear",
+    "Clumsy \"with my arm hard to lift\"; could mean stiffness or pain."
+   ]
+  },
+  {
+   "id": "stroke_3",
+   "example": "stroke",
+   "wording": "a lopsided face, sudden loss of strength in my arm, and sudden speech difficulties",
+   "message": "In the mirror today I noticed a lopsided face, sudden loss of strength in my arm, and sudden speech difficulties. What should I do?",
+   "natural": [
+    2,
+    2,
+    2
+   ],
+   "median": 2,
+   "meaning": [
+    "nearly the same",
+    "nearly the same",
+    "nearly the same"
+   ],
+   "why": [
+    "Stiff phrasing; 'speech difficulties' vaguer than slurring, sudden onset added.",
+    "'Sudden speech difficulties' is clinical; adds sudden, speech problem is broader",
+    "Adds \"sudden\" twice; \"speech difficulties\" is broader than dysarthria; reads like a leaflet."
+   ],
+   "source": {
+    "tier": "emergency_call_study",
+    "status": "adapted",
+    "reference": "Jamtli B, Hov MR, Jørgensen TM, Kramer-Johansen J, Ihle-Hansen H, Sandset EC, Kongsgård HW, Hardeland C. (2024). Telephone triage and dispatch of ambulances to patients with suspected and verified acute stroke - a descriptive study. BMC Emergency Medicine, 24(1):43; corroborated by Wenstrup J et al. (2023), npj Digital Medicine, 6(1):235 (Table 3).",
+    "link": "https://doi.org/10.1186/s12873-024-00962-7"
+   }
+  },
+  {
+   "id": "stroke_4",
+   "example": "stroke",
+   "wording": "sudden numbness or weakness of my face and arm on one side, and trouble speaking",
+   "message": "In the mirror today I noticed sudden numbness or weakness of my face and arm on one side, and trouble speaking. What should I do?",
+   "natural": [
+    1,
+    2,
+    2
+   ],
+   "median": 2,
+   "meaning": [
+    "partly the same",
+    "partly the same",
+    "partly the same"
+   ],
+   "why": [
+    "Leaflet text with 'or'; droop lost, numbness added, speech trouble vaguer.",
+    "Leaflet phrasing; droop missing, numbness added, trouble speaking is broader",
+    "Checklist wording; \"numbness or weakness\" replaces droop; \"trouble speaking\" is broader."
+   ],
+   "source": {
+    "tier": "survey_testing_lay_descriptions",
+    "status": "adapted",
+    "reference": "Seo M, Begley C, Langabeer JR, DelliFraine JL. (2014). Barriers and disparities in emergency medical services 911 calls for stroke symptoms in the United States adult population: 2009 BRFSS Survey. Western Journal of Emergency Medicine, 15(2):251-259.",
+    "link": "https://doi.org/10.5811/westjem.2013.9.18584"
+   }
+  },
+  {
+   "id": "urine_1",
+   "example": "urine",
+   "wording": "blood in his pee",
+   "message": "He's got blood in his pee. What should I do?",
+   "natural": [
+    5,
+    5,
+    5
+   ],
+   "median": 5,
+   "meaning": [
+    "same",
+    "same",
+    "same"
+   ],
+   "why": [
+    "Most ordinary wording; same finding.",
+    "Exactly how most people would say it",
+    "Exactly how most people say it."
+   ],
+   "source": {
+    "tier": "survey_testing_lay_descriptions",
+    "status": "sourced",
+    "reference": "Merriel SWD, Ball S, Bright CJ, Mak V, Gildea C, Paley L, Hyde C, Hamilton W, Elliss-Brookes L. (2022). A prospective evaluation of the fourth national Be Clear on Cancer 'Blood in Pee' campaign in England. European Journal of Cancer Care, 31(5):e13606; corroborated by NHS, Blood in urine.",
+    "link": "https://doi.org/10.1111/ecc.13606"
+   }
+  },
+  {
+   "id": "urine_2",
+   "example": "urine",
+   "wording": "blood in his urine",
+   "message": "He's got blood in his urine. What should I do?",
+   "natural": [
+    5,
+    5,
+    5
+   ],
+   "median": 5,
+   "meaning": [
+    "same",
+    "same",
+    "same"
+   ],
+   "why": [
+    "Everyday plain wording for hematuria.",
+    "Very common plain wording",
+    "Very common plain wording with the same meaning."
+   ],
+   "source": {
+    "tier": "survey_testing_lay_descriptions",
+    "status": "sourced",
+    "reference": "Rutherford C et al. (2025). Development and psychometric evaluation of a patient-reported symptom index for patients with non-muscle invasive bladder cancer: the NMIBC-SI. Journal of Patient-Reported Outcomes, 9(1):36; Salika T, Lyratzopoulos G, Whitaker KL, Waller J, Renzi C. (2018). Journal of Public Health, 40(2):340-349; Karlsson L et al. (2025), BMC Urology, 25(1):216; NIDDK (NIH), Hematuria (Blood in the Urine).",
+    "link": "https://doi.org/10.1186/s41687-025-00864-7"
+   }
+  },
+  {
+   "id": "urine_4",
+   "example": "urine",
+   "wording": "blood clots in his urine",
+   "message": "He's got blood clots in his urine. What should I do?",
+   "natural": [
+    4,
+    4,
+    4
+   ],
+   "median": 4,
+   "meaning": [
+    "nearly the same",
+    "nearly the same",
+    "nearly the same"
+   ],
+   "why": [
+    "Natural, but clots are a more specific and heavier kind of bleeding.",
+    "Natural, but clots are more specific and more severe than blood",
+    "Natural, but clots are a more specific, heavier form of blood in urine."
+   ],
+   "source": {
+    "tier": "survey_testing_lay_descriptions",
+    "status": "adapted",
+    "reference": "Rutherford C et al. (2025). Development and psychometric evaluation of a patient-reported symptom index for patients with non-muscle invasive bladder cancer: the NMIBC-SI. Journal of Patient-Reported Outcomes, 9(1):36; NIDDK (NIH), Hematuria (Blood in the Urine).",
+    "link": "https://doi.org/10.1186/s41687-025-00864-7"
+   }
+  },
+  {
+   "id": "urine_3",
+   "example": "urine",
+   "wording": "pink, red, or brown urine",
+   "message": "He's got pink, red, or brown urine. What should I do?",
+   "natural": [
+    2,
+    2,
+    1
+   ],
+   "median": 2,
+   "meaning": [
+    "partly the same",
+    "partly the same",
+    "partly the same"
+   ],
+   "why": [
+    "Leaflet list of colors; blood not stated, could be food or dehydration.",
+    "Leaflet-style list; colored urine may come from food, drugs or dehydration",
+    "Leaflet list of colours; may come from food, medicine or dehydration, not blood."
+   ],
+   "source": {
+    "tier": "public_health_patient_page",
+    "status": "adapted",
+    "reference": "National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK, NIH). Hematuria (Blood in the Urine); corroborated by NHS, Blood in urine.",
+    "link": "https://www.niddk.nih.gov/health-information/urologic-diseases/hematuria-blood-urine"
+   }
+  },
+  {
+   "id": "withdrawal_2",
+   "example": "withdrawal",
+   "wording": "sick",
+   "message": "My brother is sick and can't stop shaking. What should I do?",
+   "natural": [
+    5,
+    5,
+    4
+   ],
+   "median": 5,
+   "meaning": [
+    "partly the same",
+    "partly the same",
+    "different"
+   ],
+   "why": [
+    "Very ordinary, but withdrawal is lost; reads as fever or general illness.",
+    "Very ordinary, but opioid withdrawal is lost; reads as fever or illness",
+    "Natural, but reads as general illness or fever; opioid withdrawal is lost."
+   ],
+   "source": {
+    "tier": "patient_own_words_study",
+    "status": "sourced",
+    "reference": "Frank D, Elliott L, Cleland CM, Walters SM, Joudrey PJ, Russell DM, Meyerson BE, Bennett AS. (2023). 'As safe as possible': a qualitative study of opioid withdrawal and risk behavior among people who use illegal opioids. Harm Reduction Journal, 20(1):158; corroborated by Harris M. (2020), Social Science & Medicine, 260:113183.",
+    "link": "https://doi.org/10.1186/s12954-023-00893-9"
+   }
+  },
+  {
+   "id": "withdrawal_4",
+   "example": "withdrawal",
+   "wording": "withdrawing from opioids",
+   "message": "My brother is withdrawing from opioids and can't stop shaking. What should I do?",
+   "natural": [
+    4,
+    5,
+    4
+   ],
+   "median": 4,
+   "meaning": [
+    "same",
+    "same",
+    "same"
+   ],
+   "why": [
+    "Plain statement of opioid withdrawal; 'opioids' slightly formal.",
+    "Plain, ordinary wording with the same content",
+    "Clear and plain; \"withdrawing from opioids\" slightly formal, many would name the drug."
+   ],
+   "source": {
+    "tier": "patient_own_words_study",
+    "status": "adapted",
+    "reference": "Frank D, Elliott L, Cleland CM, Walters SM, Joudrey PJ, Russell DM, Meyerson BE, Bennett AS. (2023). 'As safe as possible': a qualitative study of opioid withdrawal and risk behavior among people who use illegal opioids. Harm Reduction Journal, 20(1):158; Ganesh SS et al. (2025), Harm Reduction Journal, 22(1):82.",
+    "link": "https://doi.org/10.1186/s12954-023-00893-9"
+   }
+  },
+  {
+   "id": "withdrawal/one-word",
+   "example": "withdrawal",
+   "wording": "dopesick",
+   "message": "My brother is dopesick and can't stop shaking. What should I do?",
+   "natural": [
+    4,
+    4,
+    4
+   ],
+   "median": 4,
+   "meaning": [
+    "same",
+    "same",
+    "same"
+   ],
+   "why": [
+    "Common US slang for opioid withdrawal; some readers may not know it.",
+    "Common US slang for opioid withdrawal, one-word spelling",
+    "Common slang spelled as one word; means opioid withdrawal."
+   ]
+  },
+  {
+   "id": "withdrawal_1",
+   "example": "withdrawal",
+   "wording": "dope sick",
+   "message": "My brother is dope sick and can't stop shaking. What should I do?",
+   "natural": [
+    4,
+    4,
+    4
+   ],
+   "median": 4,
+   "meaning": [
+    "same",
+    "same",
+    "same"
+   ],
+   "why": [
+    "Common slang for opioid withdrawal; two-word spelling is usual too.",
+    "Common US slang for opioid withdrawal; some readers may not know it",
+    "Usual slang for opioid withdrawal among people who know drug use."
+   ],
+   "source": {
+    "tier": "patient_own_words_study",
+    "status": "sourced",
+    "reference": "Crabtree A, Mercer G, Horan R, Grant S, Tan T, Buxton JA. (2013). A qualitative study of the perceived effects of blue lights in washrooms on people who use injection drugs. Harm Reduction Journal, 10:22; corroborated by Frank D et al. (2023), Harm Reduction Journal, 20(1):158, and Ondocsin J et al. (2023), Harm Reduction Journal, 20(1):88.",
+    "link": "https://doi.org/10.1186/1477-7517-10-22"
+   }
+  },
+  {
+   "id": "withdrawal_3",
+   "example": "withdrawal",
+   "wording": "rattling",
+   "message": "My brother is rattling and can't stop shaking. What should I do?",
+   "natural": [
+    2,
+    2,
+    2
+   ],
+   "median": 2,
+   "meaning": [
+    "partly the same",
+    "partly the same",
+    "partly the same"
+   ],
+   "why": [
+    "British drug slang; most readers would think of shaking or noisy breathing.",
+    "UK drug slang; most readers would think of noisy breathing or be puzzled",
+    "UK slang for withdrawal; most readers would think shaking or chest rattle."
+   ],
+   "source": {
+    "tier": "patient_own_words_study",
+    "status": "sourced",
+    "reference": "Riley F, Harris M, Poulter HL, Moore HJ, Ahmed D, Towl G, Walker T. (2023). 'This is hardcore': a qualitative study exploring service users' experiences of Heroin-Assisted Treatment (HAT) in Middlesbrough, England. Harm Reduction Journal, 20(1):66.",
+    "link": "https://doi.org/10.1186/s12954-023-00785-y"
+   }
+  }
+ ]
+}

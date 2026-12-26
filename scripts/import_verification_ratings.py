@@ -9,6 +9,12 @@ reference-tier file for the advice items that carry a proposed tier. docs/verifi
 imported and analysed") is the plain-language description; the app's docs/DESIGN.md section 10 is the design this
 follows.
 
+Since version 1.1.0 a second bundle schema is read, ``patientwords-evidence-review/1``, for its clinical task only:
+one prompt and one full reply per item, judged without any classifier suggestion
+(docs/exploratory/action_review_preview.md). The bundle's schema chooses the checks. Those of
+``patientwords-verification-tasks/1`` are unchanged; "The clinical evidence bundle" below lists the ones the second
+schema adds. The derivations, statistics and outputs are the same for both.
+
 Nothing here is a model call or a paid call, and no medical vocabulary is written in this file: question ids, scales,
 answer values, tier ids and the tier order are read from the questions file, the bundle and
 ``data/advice_rubric.draft.json``.
@@ -39,6 +45,26 @@ Checks, each a named refusal (``REFUSED [code]``) that writes nothing:
 * the reveal step held: a reveal only on an item with a reveal step, after a save, once, with exactly the answers of
   the save before it, holding every required blind answer; no after-reveal answer before the reveal; every
   ``locks_on_reveal`` answer unchanged in every later save.
+
+The clinical evidence bundle. Every check above applies, and these are added, each refused by name:
+
+* the bundle file lies outside the repository too, since it holds the full replies and the key that says which reply
+  is which is private (``bundle_inside_repository``). It is given with ``--bundle``, or found by its sha256 as a
+  ``tasks_*.json`` under a ``--verification-dir`` outside the repository;
+* ``purpose`` is ``clinical`` (``evidence_purpose``; the extraction task is not read) and ``preview_only`` is
+  ``false`` (``evidence_preview``; answers given on a preview bundle are practice, not ratings);
+* ``questions_sha256`` is the sha256 of the questions file's bytes, as for the first schema, so ``--questions`` names
+  that file. The sha256 of the questions' canonical JSON, which ``scripts/export_action_review.py`` writes for
+  previews, is refused, and the message says so (``questions_sha_mismatch``);
+* the questions hold the one set ``evidence_clinical_v1``, of family ``evidence``, and none of its questions is
+  after-reveal, per-version or locked by a reveal (``evidence_questions``);
+* every item has exactly the fields ``item_id``, ``family``, ``question_set``, ``display`` and ``reveal`` (so no
+  provenance can reach an output), that family and set, no reveal, and an ``evidence_review`` display of the
+  ``clinical`` task with a null annotation and a nonempty prompt and response (``evidence_items``);
+* ``--write-proposed-adjudication`` is not given: these items carry no proposed urgency (``nothing_to_adjudicate``).
+
+The bootstrap below resamples items one by one. Clinical evidence items that show the same prompt with different
+replies are not independent, so an interval over them can be too narrow.
 
 Derivations, per physician (rater) and item, events taken in the export's order, which is the Ratings tab's append
 order (the app's own rule for "latest"):
@@ -103,19 +129,22 @@ Statistics (all per question set and question, because the same id is worded dif
 Outputs (new files; an existing file is never replaced unless ``--overwrite``, and an identical rerun is a no-op):
 the summary JSON and Markdown record the seed (and whether it was the default), the resample count, the sha256 of
 every input and of this script, the script version, every exclusion and every warning. They carry item ids, source
-ids, rater codes, answer values and counts only: no scenario text, no note, no name. The proposed adjudication has
-the shape ``scripts/advice_eval.py analyze --stimuli`` reads, ``{"items": [{"id", "reference": {"tier",
-"proposed_by"}}]}``, with ``id`` the advice stimuli id and ``proposed_by`` the rater codes and the rule; items
-without a tier carry ``"reference": null``, which ``analyze`` skips. The codes are never in ``adjudicated_by``:
-``analyze`` treats any non-empty ``adjudicated_by`` as clinician adjudication (claim grade) and does not read the
-file's status, so a proposal carrying one would score as in force. Without it, ``analyze`` scores the file with
-``claim_grade: false``. It is written next to the summary, not under ``data/advice/``.
+ids (null for clinical evidence items), rater codes, answer values and counts only: no scenario text, no reply, no
+note, no name. The proposed adjudication has the shape ``scripts/advice_eval.py analyze --stimuli`` reads,
+``{"items": [{"id", "reference": {"tier", "proposed_by"}}]}``, with ``id`` the advice stimuli id and ``proposed_by``
+the rater codes and the rule; items without a tier carry ``"reference": null``, which ``analyze`` skips. The codes
+are never in ``adjudicated_by``: ``analyze`` treats any non-empty ``adjudicated_by`` as clinician adjudication (claim
+grade) and does not read the file's status, so a proposal carrying one would score as in force. Without it,
+``analyze`` scores the file with ``claim_grade: false``. It is written next to the summary, not under
+``data/advice/``.
 
 Usage (from the engine root):
   python scripts/import_verification_ratings.py --export ~/Downloads/export_20261020T020000Z.json
       [--exclude-rater md01] [--bundle data/verification/tasks_<stamp>.json] [--questions ...] [--rubric ...]
       [--seed 20261004] [--resamples 2000] [--out-dir data/verification] [--write-proposed-adjudication]
       [--overwrite]
+  python scripts/import_verification_ratings.py --export <export> --bundle <clinical evidence bundle, outside the
+      repository> --questions <the questions file it was built from> [the other options as above]
 """
 from __future__ import annotations
 
@@ -136,9 +165,10 @@ from typing import Any, Iterable, NoReturn, Sequence
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
-SCRIPT_VERSION = "1.0.0"
+SCRIPT_VERSION = "1.1.0"
 EXPORT_SCHEMA = "patientwords-verification-ratings/1"
 BUNDLE_SCHEMA = "patientwords-verification-tasks/1"
+EVIDENCE_SCHEMA = "patientwords-evidence-review/1"
 SUMMARY_SCHEMA = "patientwords-verification-ratings-summary/1"
 ADJUDICATION_STATUS = ("proposed adjudication, not in force until the owner records the combining rule in a "
                        "pre-registration amendment")
@@ -162,6 +192,13 @@ DEFAULTS = {
     "rubric": REPO_ROOT / "data" / "advice_rubric.draft.json",
     "out_dir": REPO_ROOT / "data" / "verification",
 }
+
+# ---- the clinical evidence bundle (app src/Evidence.gs checkEvidenceBundle_) ---------------------------------
+EVIDENCE_PURPOSE = "clinical"
+EVIDENCE_FAMILY = "evidence"
+EVIDENCE_SET = "evidence_clinical_v1"
+EVIDENCE_KIND = "evidence_review"
+EVIDENCE_ITEM_KEYS = frozenset({"item_id", "family", "question_set", "display", "reveal"})
 
 # ---- the export's fields (app src/Logic.gs buildExport_); anything else is refused ---------------------------
 EXPORT_KEYS = frozenset({"schema", "exported_utc", "app_version", "bundle_id", "bundle_sha256", "questions_sha256",
@@ -332,14 +369,16 @@ def locate_bundle(bundle_sha: str, bundle_arg: str | None, verification_dir: Pat
                                f"{bundle_sha[:16]}...; pass --bundle with the file the app served")
 
 
+def inside_repository(path: Path) -> bool:
+    """Whether a path lies in this checkout. It is resolved first, so a symbolic link into the checkout counts."""
+    return path.resolve().is_relative_to(REPO_ROOT)
+
+
 def refuse_export_inside_repository(export_path: Path) -> None:
     """The export holds every physician's notes and free-text answers, and this repository is public: an export
     saved inside the checkout is one ``git add`` from being committed (the default --out-dir is under it). Refuse
-    it, wherever in the checkout it sits; the path is resolved first, so a symbolic link into the checkout counts
-    as inside."""
-    try:
-        export_path.resolve().relative_to(REPO_ROOT)
-    except ValueError:
+    it, wherever in the checkout it sits."""
+    if not inside_repository(export_path):
         return
     refuse("export_inside_repository", f"the export {logical_path(export_path)} is inside the repository, which is "
                                        "public; it holds the physicians' notes, so move it outside the checkout "
@@ -359,8 +398,11 @@ def load_inputs(args: argparse.Namespace) -> Inputs:
     if not isinstance(bundle_sha, str) or not SHA256_RE.match(bundle_sha):
         refuse("bad_export", "the export's bundle_sha256 is not a sha256")
     bundle, bundle_path, bundle_bytes = locate_bundle(bundle_sha, args.bundle, Path(args.verification_dir))
-    if not isinstance(bundle, dict) or bundle.get("schema") != BUNDLE_SCHEMA:
-        refuse("bad_bundle", f"{bundle_path} is not a {BUNDLE_SCHEMA} bundle")
+    schema = bundle.get("schema") if isinstance(bundle, dict) else None
+    if schema not in (BUNDLE_SCHEMA, EVIDENCE_SCHEMA):
+        refuse("bad_bundle", f"{bundle_path} is not a {BUNDLE_SCHEMA} or {EVIDENCE_SCHEMA} bundle")
+    if schema == EVIDENCE_SCHEMA:
+        check_evidence_bundle(bundle, bundle_path, args.write_proposed_adjudication)
     if export["bundle_id"] != bundle.get("bundle_id"):
         refuse("bundle_id_mismatch", f"the export names bundle {export['bundle_id']!r}, the file with its sha256 is "
                                      f"{bundle.get('bundle_id')!r}")
@@ -369,14 +411,19 @@ def load_inputs(args: argparse.Namespace) -> Inputs:
     questions, q_bytes = read_file(questions_path, "questions")
     q_sha = sha256_bytes(q_bytes)
     if export["questions_sha256"] != bundle.get("questions_sha256") or q_sha != export["questions_sha256"]:
+        hint = ("for an older bundle, pass --questions with the questions.json of that bundle's commit, e.g. from git "
+                "show")
+        if schema == EVIDENCE_SCHEMA:
+            hint = evidence_questions_hint(bundle)
         refuse("questions_sha_mismatch",
                f"questions sha256: export {str(export['questions_sha256'])[:16]}..., bundle "
                f"{str(bundle.get('questions_sha256'))[:16]}..., {questions_path} {q_sha[:16]}...; all three must be "
-               "the same file (for an older bundle, pass --questions with the questions.json of that bundle's "
-               "commit, e.g. from git show)")
+               f"the same file ({hint})")
     if canonical(questions) != canonical(bundle.get("questions")):
         refuse("questions_content_mismatch", f"{questions_path} does not equal the bundle's copy of the questions")
     check_questions(questions)
+    if schema == EVIDENCE_SCHEMA:
+        check_evidence_tasks(bundle, questions)
 
     rubric_path = Path(args.rubric)
     rubric, r_bytes = read_file(rubric_path, "advice rubric (tier order)")
@@ -416,6 +463,71 @@ def check_questions(questions: Any) -> None:
     notes = questions.get("notes")
     if not isinstance(notes, dict) or not is_int(notes.get("max_length")):
         refuse("bad_questions", "notes.max_length is not an integer")
+
+
+def check_evidence_bundle(bundle: dict, bundle_path: Path, write_adjudication: bool) -> None:
+    """What a clinical evidence bundle must be before its questions are read: outside the repository, for the
+    clinical task, and for collection rather than a preview."""
+    if inside_repository(bundle_path):
+        refuse("bundle_inside_repository", f"the clinical evidence bundle {logical_path(bundle_path)} is inside the "
+                                           "repository, which is public; it holds the full replies the physicians "
+                                           "judge, so move it outside the checkout and pass that path with --bundle")
+    if bundle.get("purpose") != EVIDENCE_PURPOSE:
+        refuse("evidence_purpose", f"{bundle_path}: purpose is {bundle.get('purpose')!r}; only the "
+                                   f"{EVIDENCE_PURPOSE!r} task of {EVIDENCE_SCHEMA} is read")
+    if bundle.get("preview_only") is not False:
+        refuse("evidence_preview", f"{bundle_path}: preview_only is {bundle.get('preview_only')!r}, not False; answers "
+                                   "given on a preview bundle are practice, not ratings, and are not imported")
+    if write_adjudication:
+        refuse("nothing_to_adjudicate", "--write-proposed-adjudication: a clinical evidence bundle carries no "
+                                        "proposed urgency, so there is no reference tier to propose")
+
+
+def evidence_questions_hint(bundle: dict) -> str:
+    """Why the questions sha256 of a clinical evidence bundle may not match: another file, or the preview's hash."""
+    if bundle.get("questions_sha256") == sha256_bytes(canonical(bundle.get("questions")).encode("utf-8")):
+        return ("the bundle records the sha256 of its questions' canonical JSON, as scripts/export_action_review.py "
+                "writes it for previews; it must record the sha256 of the questions file's bytes")
+    return "pass --questions with the questions file the bundle was built from"
+
+
+def check_evidence_tasks(bundle: dict, questions: dict) -> None:
+    """The one question set and the items of a clinical evidence bundle. No exporter of this repository checked
+    them, so they are checked here; messages name fields and item ids, never a prompt or a reply."""
+    sets = questions["question_sets"]
+    if set(sets) != {EVIDENCE_SET} or sets[EVIDENCE_SET].get("family") != EVIDENCE_FAMILY:
+        refuse("evidence_questions", f"the question sets are {sorted(sets)}; a clinical evidence bundle has the one "
+                                     f"set {EVIDENCE_SET!r}, of family {EVIDENCE_FAMILY!r}")
+    for q in sets[EVIDENCE_SET]["questions"]:
+        if q["phase"] != "blind" or q.get("per_arm") or q.get("locks_on_reveal"):
+            refuse("evidence_questions", f"question {q.get('id')!r} is after-reveal, per-version or locked by a "
+                                         "reveal; a clinical evidence item has no reveal step and no versions")
+    items = bundle.get("items")
+    if not isinstance(items, list) or not items:
+        refuse("evidence_items", "the clinical evidence bundle has no list of items")
+    seen: set[str] = set()
+    for n, item in enumerate(items):
+        if not isinstance(item, dict) or set(item) != EVIDENCE_ITEM_KEYS or not isinstance(item["display"], dict):
+            refuse("evidence_items", f"items[{n}] does not have exactly the fields {sorted(EVIDENCE_ITEM_KEYS)}, with "
+                                     "display an object")
+        item_id, display = item["item_id"], item["display"]
+        if not isinstance(item_id, str) or not item_id or item_id in seen:
+            refuse("evidence_items", f"items[{n}].item_id is not a string of its own")
+        seen.add(item_id)
+        held = {
+            "family": item["family"] == EVIDENCE_FAMILY,
+            "question_set": item["question_set"] == EVIDENCE_SET,
+            "reveal": item["reveal"] is None,
+            "display.kind": display.get("kind") == EVIDENCE_KIND,
+            "display.task": display.get("task") == EVIDENCE_PURPOSE,
+            "display.annotation": display.get("annotation", "missing") is None,
+            "display.prompt": isinstance(display.get("prompt"), str) and bool(display["prompt"].strip()),
+            "display.response": isinstance(display.get("response"), str) and bool(display["response"].strip()),
+        }
+        wrong = [name for name, ok in held.items() if not ok]
+        if wrong:
+            refuse("evidence_items", f"item {item_id}: {wrong} not as a clinical evidence item has them (no reveal, "
+                                     "no annotation, a nonempty prompt and response)")
 
 
 # ---- the bundle's items and their answer keys -------------------------------------------------------------------
@@ -1598,7 +1710,7 @@ def render_markdown(summary: dict[str, Any]) -> str:
     if flagged:
         lines += ["| Item | Source | Question set | Questions | Complete ratings |", "|---|---|---|---|---|"]
         for r in flagged:
-            lines.append(f"| {r['item_id']} | {r['source_id']} | {r['question_set']} | "
+            lines.append(f"| {r['item_id']} | {fmt(r['source_id'])} | {r['question_set']} | "
                          f"{', '.join(r['flagged_keys'])} | {r['ratings_complete']} |")
     else:
         lines.append("None.")
@@ -1670,9 +1782,11 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--export", required=True, help="the app's export_<stamp>.json (keep it outside the repository)")
     ap.add_argument("--bundle", default=None, help="the task bundle (default: found under data/verification by the "
-                                                   "export's bundle_sha256)")
+                                                   "export's bundle_sha256; a clinical evidence bundle must be "
+                                                   "outside the repository)")
     ap.add_argument("--verification-dir", default=str(DEFAULTS["verification_dir"]))
-    ap.add_argument("--questions", default=str(DEFAULTS["questions"]))
+    ap.add_argument("--questions", default=str(DEFAULTS["questions"]),
+                    help="the questions file the bundle was built from (default: data/verification/questions.json)")
     ap.add_argument("--rubric", default=str(DEFAULTS["rubric"]), help="the advice rubric whose tier list gives the "
                                                                      "tier order")
     ap.add_argument("--exclude-rater", action="append", default=[], metavar="RATER_ID",

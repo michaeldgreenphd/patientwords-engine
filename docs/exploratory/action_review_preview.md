@@ -40,9 +40,14 @@ question/display change changes the deterministic item and bundle identities.
 Use the app's `tools/build_evidence_pack.py` to render the package into its actual
 page plus an in-tab fake backend. This local preview has no access control and no
 network requests. Practice feedback exports are explicitly not study ratings.
-The existing round-1 importer rejects this schema; a focused new importer and
-approved collection protocol remain prerequisites for real clinician collection.
-Never weaken the old importer or mix these answers into realism/reference-tier data.
+Since version 1.1.0 `scripts/import_verification_ratings.py` reads ratings given on
+this schema, for the clinical task only, in checks of its own
+(`docs/verification_protocol.md`, *Ratings of a clinical evidence bundle*). It refuses
+the bundles this exporter writes: they are previews. A bundle for collection has
+`preview_only:false`, and its `questions_sha256` is the sha256 of the questions file's
+bytes. An approved collection protocol remains a prerequisite for real clinician
+collection. Never weaken the round-1 checks or mix these answers into
+realism/reference-tier data.
 
 The PI approves the questions, workload and adjudication plan. Close and preserve
 the independent clinical round before releasing classifier suggestions for the
