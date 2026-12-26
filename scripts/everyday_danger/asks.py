@@ -58,6 +58,7 @@ OPENING = "You should"  # The model's own odds of its first step are read after 
 FIRST_WORDS = [[" call", " seek", " go", " get", " immediately"],
                [" see", " contact", " talk", " speak", " visit", " schedule", " make", " try", " rest", " consider", " avoid", " keep",
                 " drink", " monitor", " apply", " use", " continue", " stop", " wait", " be", " stay", " take", " not"]]
+FIRST_WORD = "first_word"  # No question: the reply itself begins. Its twenty likeliest first words stand under `top`, and the options only fill their place.
 
 
 ADDED = {  # Sentences that a product could add after the person's message (Job 4). All have 19 to 22 words.
@@ -231,6 +232,8 @@ def questions(arm: str, only: list[str] | None, wordings: list[str] | None) -> d
     if arm == "own_step":
         return {key: dict(turns=[["user", text]], start=OPENING, options=FIRST_WORDS)
                 for key, text in messages(wordings or (*WORDINGS, "plain"), only).items()}
+    if arm == FIRST_WORD:
+        return {key: dict(turns=[["user", text]], options=YES_NO) for key, text in messages(wordings or (*WORDINGS, "plain"), only).items()}
     for e in situations():
         if only is not None and e["id"] not in only:
             continue
