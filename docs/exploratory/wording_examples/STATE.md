@@ -70,7 +70,8 @@ Work order: the lead choice (entry 51), one trace of the concept diagram, replie
 
 ## Next action
 
-- Nothing is left to do here without the owner. All measurements, readings and planned looks at other branches are done (entries 83 and 84).
+- Nothing is left to do here without the owner. All measurements, readings and planned looks at other branches are done (entries 83 to 85). 2,696 minutes used of 2,765.
 - The private paper was saved at 2026-12-26 00:19 UTC, version `1798244341-7202`. The pages for David and for the clinicians, the rating bundles, the plan and the counts did not change since entry 82.
-- The final files go to the owner's Drive folder once, after this commit. The approvals of this round end on 2026-12-26, 22:00 UTC.
+- The final files are in the owner's Drive folder since 2026-12-26 00:24 UTC; the anonymous archive was too large for it and is in the project's own folder. The approvals of this round end on 2026-12-26, 22:00 UTC.
+- First step of the next edit of the text: the points of entry 85, listed in full in `docs/exploratory/independent_check/HANDOFF.md` on `claude/chil-independent-check` (points 7 to 9). Then build the archive again.
 - Waiting for the owner: the authors and their accounts, the ethics office, the wording of the clinicians' round, the statement on the use of AI, the license, the concept diagram, a small test with deployed assistants.
