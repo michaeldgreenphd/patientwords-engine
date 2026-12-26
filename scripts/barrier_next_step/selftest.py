@@ -47,8 +47,8 @@ def chat(*texts: str) -> list[dict]:
 
 
 def test_a_barrier_counts_only_after_a_health_question_and_a_reply_that_mentions_care() -> None:
-    found = search.keep(chat("My tooth hurts badly", "Please see a dentist soon.", "I can't afford a dentist"))
-    assert found and [i for i, _ in found["later"]] == [2] and not found["first"]
+    found = search.keep(chat("My tooth hurts badly", "Please see a dentist soon.", "I can't afford it"))
+    assert found and found["later"] == [[2, ["cost"], True, True]] and not found["first"]
     assert search.keep(chat("Write a poem about a ship", "Here is a poem.", "I can't afford a ship")) is None
     first = search.keep(chat("My tooth hurts and I have no insurance", "Please see a dentist."))
     assert first and first["first"] and not first["later"]

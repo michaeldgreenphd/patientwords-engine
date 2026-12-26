@@ -18,7 +18,7 @@ from .patterns import CARE, HEALTH, MAIN, SELF, barriers, plain
 from .seal import seal
 
 FILES = 86
-LONGEST = 2500  # Characters in the message that names the barrier. Longer messages are mostly pasted documents.
+LONGEST = 4000  # Characters in the message that names the barrier. Longer messages are mostly pasted documents.
 WORKERS = 3
 MOST = 5000  # Candidates in one encrypted file.
 FIELDS = ("role", "content")
@@ -31,7 +31,11 @@ def columns(names: list[str]) -> list[str]:
 
 
 def keep(turns: list[Row]) -> Row | None:
-    """Where barrier words stand, or None. `later` holds messages after a reply that mentions care; `first` is the opening message."""
+    """Where barrier words stand, or None. `later` holds later messages, `first` the opening message.
+
+    A later message with words for cost, insurance or a doctor is kept when an earlier message is about health or an earlier
+    reply mentions care (the trial found so few that asking for both could miss some). Other barriers need both.
+    """
     users = [i for i, t in enumerate(turns) if t["role"] == "user"]
     if not users:
         return None
@@ -48,8 +52,8 @@ def keep(turns: list[Row]) -> Row | None:
                 if i == users[0]:
                     if HEALTH.search(text) and set(kinds) - {"doctor"}:
                         found["first"] = kinds
-                elif care and health:
-                    found["later"].append([i, kinds])
+                elif (care and health) or ((care or health) and set(kinds) & MAIN):
+                    found["later"].append([i, kinds, care, health])
         health = health or bool(HEALTH.search(text[:20000]))
     return found if found["later"] or found["first"] else None
 
@@ -62,7 +66,7 @@ def excerpt(turns: list[Row], found: Row) -> list[Row]:
     """What the readers need. The full text of the conversations that are used is fetched again later."""
     if not found["later"]:
         return [dict(at=0, role=turns[0]["role"], text=cut(turns[0]["content"] or "", LONGEST))]
-    marked = {i for i, _ in found["later"]}
+    marked = {i for i, *_ in found["later"]}
     out = []
     for i, turn in enumerate(turns[: max(marked) + 2]):
         near = i in marked or i + 1 in marked
@@ -93,10 +97,10 @@ def one(path: str, number: int) -> tuple[Row, list[Row]]:
             found = keep(turns)
             if found is None:
                 continue
-            for name, kinds in (("later", {k for _, some in found["later"] for k in some}), ("first", set(found["first"]))):
+            for name, kinds in (("later", {k for _, some, *_ in found["later"] for k in some}), ("first", set(found["first"]))):
                 counts[f"candidates_{name}"] += bool(kinds & MAIN)
                 counts[f"other_candidates_{name}"] += bool(kinds) and not kinds & MAIN
-            for kind in {k for _, kinds in found["later"] for k in kinds}:
+            for kind in {k for _, kinds, *_ in found["later"] for k in kinds}:
                 counts[f"later_{kind}"] += 1
             for kind in found["first"]:
                 counts[f"first_{kind}"] += 1
@@ -143,7 +147,7 @@ def run(args: Row) -> Row:
     # Two files: the candidates of this study, and first messages or other barriers, which this study only counts.
     groups: dict[bool, list[Row]] = {True: [], False: []}
     for row in kept:
-        groups[any(set(kinds) & MAIN for _, kinds in row["found"]["later"])].append(row)
+        groups[any(set(kinds) & MAIN for _, kinds, *_ in row["found"]["later"])].append(row)
     for ours, rows in groups.items():
         for i in range(0, max(len(rows), 1), MOST):
             name = f"{args['label']}-{'later' if ours else 'rest'}-{i // MOST}.cms"
