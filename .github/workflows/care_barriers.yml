@@ -59,7 +59,7 @@ jobs:
       contents: write
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 14
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
@@ -84,7 +84,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install the packages
-        run: python -m pip install --quiet numpy==2.4.6 pyarrow==27.0.0 huggingface_hub model2vec py7zr zstandard
+        run: python -m pip install --quiet numpy==2.4.6 pyarrow==27.0.0 huggingface_hub model2vec py7zr urllib3
       - name: Run (no person's text in this log)
         env:
           TOKEN: ${{ github.token }}

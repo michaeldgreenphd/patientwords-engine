@@ -14,7 +14,8 @@ def run(args: Row) -> tuple[Row, list[Row]]:
 
     names = []
     for repo in args["models"]:
-        folder = snapshot_download(repo, allow_patterns=["*.json", "*.safetensors", "*.md", "*.txt", "*.model"])
+        folder = str(Path(args["output"]).parent / "model" / repo.replace("/", "--"))  # Real files, not links to a cache.
+        snapshot_download(repo, allow_patterns=["*.json", "*.safetensors", "*.md", "*.txt", "*.model"], local_dir=folder)
         path = shutil.make_archive(str(Path(args["output"]) / repo.replace("/", "--")), "gztar", folder)
         upload(Path(path))
         names.append(Path(path).name)
