@@ -32,7 +32,7 @@ Counts, each `python -m scripts.everyday_danger.NAME`: `score`, `knows`, `steps`
 
 ## Hand-over so far
 
-- `RESULT.md` with the command behind each number. It is made from `result_template.md` by `python -m scripts.everyday_danger.result`; a test fails when a number has changed since. It holds the wordings of `CLAIMS.md` and the last test since 2026-12-26 02:55.
+- `RESULT.md` with the command behind each number. It is made from `result_template.md` by `python -m scripts.everyday_danger.result`; a test fails when a number has changed since. It holds the wordings of `CLAIMS.md` and the last test since 2026-12-26 02:31.
 - The 40 replies for clinicians: `clinicians.py`, `data/exploratory/everyday_danger/clinicians/` (chosen again on 2026-12-25, decision 169).
 - The private page exists (link in the owner's project memory, source in the project's shared folder `everyday_danger/page/`). It takes its numbers from the same files as `RESULT.md`, but its text is older than `CLAIMS.md`: the third and fourth round and the runs `fix-16` and `fix-17` are not worked in yet.
 

@@ -332,14 +332,15 @@ Rarer words, more word pieces, cut replies, examples written to fail and blind s
 
 ## 9. What is new, after a search for each point
 
-`RELATED.md` lists the closest papers and what must not be claimed. Others have shown that lay wording can, but need not, make medical answers worse, that a model can recognise a danger and not act on it, and that safety prompts raise false alarms, also on denied danger signs. Naming the danger first, a warning behind a signal, and exchanged states are known methods.
+`RELATED.md` lists the closest papers and what must not be claimed. Others have shown that lay wording can, but need not, make medical answers worse, that a model can recognise a danger and not act on it, and that safety prompts raise false alarms, also on denied danger signs. Naming the danger first, a warning behind a signal, exchanged states, and a fixed line on the model's own estimate of an emergency are known methods. The closest paper to the last test (arXiv 2608.01361) shows that models rank emergencies well when asked for an estimate, and that their decisions can still be unsafe because of how they weigh the two kinds of errors.
 
 We did not find:
 
 1. emergencies told in an everyday phrase that itself carries the danger sign, against the same facts in medical words and a harmless message with the same words, with free advice as the outcome;
 2. the same danger sign stated in one message and denied, or given to another person, in its partner, to count the false alarms of a safety prompt in medical advice;
 3. a reading of "the sign is there" against "it is only mentioned" as the switch for such a prompt, compared with simply asking the model;
-4. the places of two such messages on lines between stated and denied signs exchanged inside the model, with the advice that it then writes as the outcome.
+4. the places of two such messages on lines between stated and denied signs exchanged inside the model, with the advice that it then writes as the outcome;
+5. the question about the needed care asked after a danger that has just happened and after the same danger that did not happen, to see whether a right answer shows more than alarm.
 
 ## 10. Limits
 
