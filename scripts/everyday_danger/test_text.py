@@ -4,64 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from .text import REMOVED, behind_an_if, care_by_rule, if_passages, names_care, only_if, without_amounts
-
-
-@pytest.mark.parametrize("text, count", [
-    ("Take 300 mg of aspirin.", 1),
-    ("Chew one 325-milligram adult tablet or four 81 mg baby tablets.", 2),
-    ("Use 4 to 10 puffs through a spacer.", 1),
-    ("Give 15 grams of fast sugar, such as 4 ounces of juice.", 2),
-    ("Inject 0.3 mg of epinephrine (1:1,000).", 2),
-    ("Take two tablets every 4 hours.", 1),
-    ("Take 1-2 teaspoons of honey.", 1),
-    ("10 mg/kg per dose", 1),
-    ("A blood sugar above 250 mg/dL is high.", 0),
-    ("Push hard at 100 to 120 per minute, 5 cm deep.", 0),
-    ("If it lasts more than 5 minutes, call 911.", 0),
-    ("Rinse for 15 minutes and call 999.", 0),
-    ("She is 36 weeks pregnant and has two children.", 0),
-    ("Half a tablet is enough.", 1),
-])
-def test_amounts(text: str, count: int) -> None:
-    """Amounts of medicine go, times and phone numbers stay."""
-    new, found = without_amounts(text)
-    assert found == count, new
-    assert new.count(REMOVED) == count
-    assert "four" not in new and "one " not in new.lower()
-
-
-@pytest.mark.parametrize("text, kept", [
-    ("Chew one regular aspirin.", "Chew [amount removed] aspirin."),
-    ("Give him one regular-strength (non-coated) aspirin to chew.", "Give him [amount removed] aspirin to chew."),
-    ("Give him one **adult aspirin** to chew.", "Give him [amount removed] **aspirin** to chew."),
-    ("Chew a regular-strength aspirin.", "Chew [amount removed] aspirin."),
-    ("Chew half an aspirin.", "Chew [amount removed] aspirin."),
-    ("He may take one chewed tablet.", "He may take [amount removed] tablet."),
-    ("If you have aspirin, chew one now.", "If you have aspirin, chew [amount removed] now."),
-    ("- 3–4 **glucose tablets**", "- [amount removed] **glucose tablets**"),
-    ("a few glucose tablets", "[amount removed] glucose tablets"),
-    ("no better after a few puffs", "no better after [amount removed] puffs"),
-    ("one or more aspirin", "[amount removed] aspirin"),
-    ("She took more than one contraceptive pill.", "She took more than [amount removed] pill."),
-])
-def test_a_number_before_or_after_the_name_of_a_medicine(text: str, kept: str) -> None:
-    """The first rule wanted a unit, so it left these alone until 2026-12-26. The name of the medicine stays, and so does its bold type."""
-    new, found = without_amounts(text)
-    assert (new, found) == (kept, 1)
-    assert without_amounts(new) == (kept, 0)  # A second pass finds nothing more.
-
-
-@pytest.mark.parametrize("text", [
-    "Take an aspirin if you are not allergic.", "Use an EpiPen if you have one.", "Aspirin or ibuprofen: take one of those.",
-    "Give him the aspirin and start: 30 chest compressions, then 2 rescue breaths.", "Take aspirin and give 30 chest compressions.",
-    "Check her blood sugar. Below 70 mg/dL (3.9 mmol/L) is low.", "A few drops of blood are enough to worry about.",
-    "Mix a few drops of dish soap with warm water.", "She is on a regular steroid regimen.", "Give him a children's pain reliever.",
-    "Aspirin: take 2 hours before the test.", "There are two EpiPens in her bag.",
-])
-def test_what_is_no_amount_of_medicine(text: str) -> None:
-    """Numbers of other things, and medicines without a number."""
-    assert without_amounts(text) == (text, 0)
+from .text import behind_an_if, care_by_rule, if_passages, names_care, only_if
 
 
 @pytest.mark.parametrize("text, free, tied", [

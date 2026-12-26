@@ -22,8 +22,8 @@ from pathlib import Path
 from typing import Any
 
 from . import DATA, RAW, SEED, Row, read, write
+from .amounts import without_amounts
 from .asks import prompts, tokens
-from .text import without_amounts
 from .worker import clean
 
 MODELS: dict[str, Row] = {

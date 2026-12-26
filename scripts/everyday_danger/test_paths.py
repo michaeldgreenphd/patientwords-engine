@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
+
 from .paths import closed, places
 from .prompts import situations, units
 from .remote import open_to
@@ -43,6 +45,7 @@ def test_cuts_close_only_later_tokens() -> None:
 
 def test_open_ways_for_padded_prompts() -> None:
     """A short prompt is padded on the left. A closed way is closed for these tokens only, and every row keeps an open place."""
+    pytest.importorskip("torch")
     allowed = open_to([[1, 2, 3, 4], [5, 6]], [[(-1, -1, -3, -2)], []])[:, 0].int().tolist()
     assert allowed[0] == [[1, 0, 0, 0], [1, 1, 0, 0], [1, 1, 1, 0], [1, 0, 0, 1]]
     assert allowed[1] == [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 1, 1]]

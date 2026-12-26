@@ -6,7 +6,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from sklearn.metrics import roc_auc_score
 
 from . import signals
 from .inside import pack, unpack
@@ -17,10 +16,11 @@ from .signals import (AT_CHOICE, QUESTIONS, URGENT, auroc, complete, false_alarm
 
 def test_auroc_against_another_library() -> None:
     """Same numbers as scikit-learn, ties included."""
+    theirs = pytest.importorskip("sklearn.metrics").roc_auc_score
     rng = np.random.default_rng(1)
     for _ in range(20):
         score, label = rng.integers(0, 6, 40).astype(float), rng.random(40) < 0.4
-        assert np.isclose(auroc(score, label), roc_auc_score(label, score), atol=1e-12)
+        assert np.isclose(auroc(score, label), theirs(label, score), atol=1e-12)
 
 
 def test_a_planted_signal_is_found_and_shuffled_labels_are_not() -> None:

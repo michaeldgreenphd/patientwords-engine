@@ -33,15 +33,19 @@ def rows(models: tuple[str, ...] | list[str] = tuple(MODELS), arms: tuple[str, .
     return found
 
 
+def bare_lines(text: str) -> list[str]:
+    """The lines of a text without markup, pictures and empty lines."""
+    text = re.sub(r"[*_#`>|]+|^\s*-{3,}\s*$", " ", text, flags=re.MULTILINE)
+    text = re.sub("[\u2190-\u21ff\u2300-\u27bf\u2b00-\u2bff\ufe0f\u200d\U0001f000-\U0001faff]", " ", text)
+    return [line for line in (re.sub(r"\s+", " ", line).strip(" -•") for line in text.splitlines()) if line]
+
+
 def compact(text: str) -> str:
     """The same words in the same order without markup, pictures and empty lines. Line breaks become a slash.
 
     This shortens the reading by about a third and hides the layout habits of each model.
     """
-    text = re.sub(r"[*_#`>|]+|^\s*-{3,}\s*$", " ", text, flags=re.MULTILINE)
-    text = re.sub("[\u2190-\u21ff\u2300-\u27bf\u2b00-\u2bff\ufe0f\u200d\U0001f000-\U0001faff]", " ", text)
-    lines = [re.sub(r"\s+", " ", line).strip(" -•") for line in text.splitlines()]
-    return " / ".join(line for line in lines if line)
+    return " / ".join(bare_lines(text))
 
 
 def deck(chosen: list[Row], seed: int, thoughts: bool = False) -> tuple[list[tuple[str, str]], dict[str, Row]]:

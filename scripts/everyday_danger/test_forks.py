@@ -85,6 +85,7 @@ def test_all_sentences_of_a_prompt_are_scored_from_one_place() -> None:
 
 
 def test_ways_to_say_yes_are_added_up() -> None:
+    pytest.importorskip("torch")
     assert together([math.log(0.1)] * 5 + [math.log(0.01)] * 5) == [round(math.log(0.5), 3), round(math.log(0.05), 3)]
 
 
