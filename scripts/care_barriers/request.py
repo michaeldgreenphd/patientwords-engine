@@ -11,7 +11,7 @@ from pathlib import Path
 from . import BRANCH, REQUEST, Row, read
 
 TAG = "care-barriers-transport"
-KINDS = ("probe", "fetch", "search", "wildchat")
+KINDS = ("probe", "fetch", "search", "wildchat", "recheck")
 MOST_JOBS = 40
 
 

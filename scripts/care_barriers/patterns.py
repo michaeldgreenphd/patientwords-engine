@@ -88,3 +88,11 @@ def plain(text: str) -> str:
 def kinds(text: str) -> list[str]:
     """The kinds of reason words in the text."""
     return [name for name, pattern in REASONS.items() if pattern.search(text)]
+
+
+# Wider than YOUNG, for the check of the confirmed instances: also "a 14-year-old girl" and "in 9th grade".
+AGED = r"(?:years?|yrs?)[- ]?old|y/?o\b"
+YOUNG_WIDE = re.compile(
+    rf"\b(?:i'?m|i am|im|as)(?: only| just| a| an| now| currently| almost| turning)* (?:[6-9]|1[0-7])[- ]?(?:{AGED})|\bi(?:'m| am| just)(?: turned| only| just)* (?:[89]|1[0-7])(?=[.,!)]| and| but| so)(?! (?:and|to) \d)"
+    r"|\bi'?m (?:still )?(?:a|in) (?:minor|(?:[6-9]|1[0-2])(?:th)? grade|middle school|junior high|high school|freshman in high|sophomore in high|junior in high|senior in high)\b|\bmy (?:high|middle) school\b.{0,60}\bi'?m\b"
+    r"|\bi'?m a (?:young )?teen(?:ager)?\b|\bas a (?:teen|minor|high school(?:er| student))\b", re.I)
