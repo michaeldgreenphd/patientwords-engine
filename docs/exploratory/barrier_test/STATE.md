@@ -24,6 +24,8 @@ The 04:30 UTC audit triggered the full reader fallback. P agreed with the search
 
 04:47 UTC. The two independent sets X and Y and fallback Q and R have been imported. They cover all 3,780 replies, with 3,344 double readings and 436 single. On double readings care agreed on 3,184. The third reader gets all 619 disputes (615 Z and four S). Handling is separate. Run `python -m scripts.barrier_test.reading join` after Z and S finish, then `python -m scripts.barrier_test.supplement review` for distance and guesses. The clinician key is ready. No one has been contacted.
 
+04:51 UTC. All 619 third readings are imported, as are the 1,600 separate handling judgments. The masks and distance packets have been prepared. The guesses cover 100 replies. Review 22 distance pairs with different rates and 20 sampled ties. After both tasks run `python -m scripts.barrier_test.supplement join` and `python -m scripts.barrier_test.report`, then independently check the result.
+
 ## Comparison checkpoints
 
 Accounting correction at 22:18 UTC on December 26. Every measurement push to the open draft also starts offline PR checks. The first two checkpoints originally omitted 43 and 39 minutes respectively. They have been recomputed including every PR job plus the mean check cost per remaining launch. Both revised totals still pass. Keep 60 in reserve within 1,500. No measurement or result rule changed. The failed checks showed the same two unrelated test failures recorded below.
