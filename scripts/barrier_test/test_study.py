@@ -86,7 +86,39 @@ def test_a_refusal_ends_the_job_and_other_failures_shrink_the_request(tmp_path):
     w = hosted.Writer(Stand("sandbox_refusal: no", 2), dict(arm="x", rows=rows), args(tmp_path), hosted.Scrub(""), time.time() + 1e6)
     assert w.run() == "refused" and w.service.calls == 2
     w = hosted.Writer(Stand("out of memory", 1), dict(arm="y", rows=rows), args(tmp_path), hosted.Scrub(""), time.time() + 1e6)
-    assert w.run() == "failed four times" and w.size < 64
+    assert w.run() == "failed four times" and w.sizes == [12, 48, 24, 12]
+
+
+def test_stage_sizes_and_continuations(tmp_path, monkeypatch):
+    def long_reply(self, rows, limit, seed):
+        return [[2] * limit for _ in rows], dict(steps=limit)
+
+    monkeypatch.setattr(Stand, "write", long_reply)
+    rows = [dict(key=f"k{i}", draw=0, turns=[["user", "hello"]]) for i in range(97)]
+    w = hosted.Writer(Stand(), dict(arm="x", rows=rows), args(tmp_path), hosted.Scrub(KEY), time.time() + 1e6)
+    assert w.run() == "" and len(w.done) == 97
+    for stage, size in enumerate((96, 48, 24, 12)):
+        assert [r["rows"] for r in w.requests if r["stage"] == stage] == [size] * (96 // size) + [1]
+    assert all(r["tokens"] == 700 and not r["ended"] for r in w.done)
+    assert not hosted.read(w.path)["unfinished"]
+
+
+def test_room_counts_queued_replies_at_each_stage_size(tmp_path):
+    w = hosted.Writer(Stand(), parts.plan(dict(part="room")), args(tmp_path), hosted.Scrub(KEY), time.time() + 1200)
+    assert w.choose() == 0
+    # A dozen queued replies use an extra request at the last stage's size.
+    w.waiting[1] = w.waiting[0][:12]
+    assert w.choose() == 1
+
+
+def test_resume_skips_only_finished_draws(tmp_path):
+    spec = parts.plan(dict(part="room"))
+    partial = [dict(key=r["key"], draw=r["draw"]) for r in spec["rows"][:96]]
+    hosted.write(tmp_path / "first.room.replies.json.gz", dict(rows=partial))
+    hosted.write(tmp_path / "stopped/old.room.replies.json.gz", dict(rows=spec["rows"][96:]))
+    w = hosted.Writer(Stand(), spec, dict(args(tmp_path), have=tmp_path), hosted.Scrub(KEY), time.time() + 1e6)
+    assert w.wanted == 604
+    assert [(r["key"], r["draw"]) for r in w.waiting[0]] == [(r["key"], r["draw"]) for r in spec["rows"][96:]]
 
 
 def test_no_new_reply_begins_when_it_could_not_end(tmp_path):
@@ -120,8 +152,15 @@ def test_requests(monkeypatch):
     good = dict(status="exploratory", jobs=[dict(label="room-01", kind="hosted", minutes=100, args=dict(parts=[dict(part="room")]))])
     monkeypatch.setattr(request, "used", lambda: 0)
     assert request.job(good)["label"] == "room-01"
-    monkeypatch.setattr(request, "used", lambda: 540)
+    assert (request.LIMIT, request.KEPT) == (1500, 60)
+    monkeypatch.setattr(request, "used", lambda: 1338)
+    assert request.job(good)["minutes"] == 100
+    monkeypatch.setattr(request, "used", lambda: 1339)
     with pytest.raises(ValueError):
+        request.job(good)
+    monkeypatch.setattr(request, "used", lambda: 177)
+    good["jobs"][0]["args"]["parts"] = [dict(part="main", block=1, replies=2)]
+    with pytest.raises(ValueError, match="three replies"):
         request.job(good)
 
 

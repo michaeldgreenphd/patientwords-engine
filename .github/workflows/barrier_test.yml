@@ -9,7 +9,7 @@ name: Barrier test (exploratory)
 
 on:
   push:
-    branches: [claude/barrier-test]
+    branches: [astra/barrier-test]
     paths: [data/exploratory/barrier_test/run_request.json]
 
 permissions:
@@ -25,7 +25,7 @@ jobs:
       ${{ !github.event.created && !github.event.deleted && github.run_attempt == 1 &&
           github.repository == 'michaeldgreenphd/patientwords-engine' &&
           github.event.repository.visibility == 'public' &&
-          github.ref == 'refs/heads/claude/barrier-test' }}
+          github.ref == 'refs/heads/astra/barrier-test' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     outputs:

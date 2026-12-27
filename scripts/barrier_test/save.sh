@@ -3,7 +3,7 @@
 # The checkout holds one commit without its history. `git pull` would bring the whole history of the branch when the branch has moved on (over a
 # gigabyte, six minutes in two jobs), so only the newest commit is fetched and the job's files go on top of it. A job only adds files.
 set -euo pipefail
-branch=claude/barrier-test
+branch=astra/barrier-test
 test "$GITHUB_REF" = "refs/heads/$branch"
 python -m scripts.barrier_test.worker collect "$OUTPUT_DIR"
 export GIT_AUTHOR_NAME="github-actions[bot]" GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"

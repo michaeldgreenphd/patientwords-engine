@@ -14,7 +14,7 @@ DATA = ROOT / "data" / "exploratory" / "barrier_test"
 RAW = DATA / "raw"
 STATUS = DATA / "status"
 REQUEST = DATA / "run_request.json"
-BRANCH = "claude/barrier-test"
+BRANCH = "astra/barrier-test"
 SEED = 20261224
 
 __all__ = ["BRANCH", "DATA", "RAW", "REQUEST", "ROOT", "SEED", "STATUS", "Row", "read", "write"]
