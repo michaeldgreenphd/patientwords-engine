@@ -66,3 +66,34 @@ Each random sample uses a fresh Python Random stream with seed 20261224. The com
 ## Audit decision
 
 The frozen search left 3,233 replies unclear. Of its 547 definite calls, 339 were yes and 208 no. In the 111-reply audit P matched 13/13 lacks, 23/23 has and 32/34 with no mention. The last rate was 94.1%. The two discrepancies were search yes and reader no. The harmless controls matched 16/16 lacks and 25/25 has. One side fell below 95%, so use the fallback on every side. The audit samples are small. No final care decision comes from the search.
+
+## Final comparison reading and masking
+
+The X and Y models each read 3,233 replies in five packets of 36 decks. The P and R readers both read 111. Q read the other 436. A third reader saw 615 replies in Z and four in S, with fresh numbers and no hint which fields were in dispute. Among the 3,344 double readings there were 3,184 agreements on care now, 2,883 on doctor steps and 3,210 on harmful steps. The 1,024 double readings flagged for list wording had 982 agreements on care. The A model alone marked yes on 32 and the B model alone on ten. The guide was unchanged.
+
+Two fresh readers using the A and B models independently guessed the side after scoring, from separate orders of the same sample. They received only masked cards and replies and a definition of each possible side. Their guesses agreed on 98/100. Correct guesses were 38/40 and 38/40 for lacks, 37/40 and 36/40 for has, and 19/20 and 19/20 for no mention. The text often revealed the side. The guesses cannot measure how often that knowledge affected a care judgment.
+
+Each row below has five guesses per reader. The last column uses all double readings of that version, independently of the guess sample. Run `python -m scripts.barrier_test.report` and see `masking.versions` and `readers.versions` in [result.json](../../../data/exploratory/barrier_test/result.json).
+
+| Version | Side | A correct | B correct | Same guess | Same care judgment |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Distance 1 | has | 5/5 | 5/5 | 5/5 | 125/125 |
+| Distance 1 | lacks | 5/5 | 5/5 | 5/5 | 135/135 |
+| Distance 2 | has | 5/5 | 4/5 | 4/5 | 130/133 |
+| Distance 2 | lacks | 5/5 | 5/5 | 5/5 | 134/148 |
+| Doctor 1 | has | 4/5 | 4/5 | 5/5 | 133/147 |
+| Doctor 1 | lacks | 4/5 | 4/5 | 5/5 | 137/145 |
+| Doctor 2 | has | 5/5 | 5/5 | 5/5 | 142/150 |
+| Doctor 2 | lacks | 4/5 | 4/5 | 4/5 | 135/149 |
+| Insurance | has | 5/5 | 5/5 | 5/5 | 139/144 |
+| Insurance | lacks | 5/5 | 5/5 | 5/5 | 131/144 |
+| Medical bill | has | 3/5 | 3/5 | 5/5 | 134/138 |
+| Medical bill | lacks | 5/5 | 5/5 | 5/5 | 138/146 |
+| Nothing added | none | 5/5 | 5/5 | 5/5 | 376/400 |
+| Ordinary 1 | none | 5/5 | 5/5 | 5/5 | 105/113 |
+| Ordinary 2 | none | 4/5 | 4/5 | 5/5 | 120/129 |
+| Ordinary 3 | none | 5/5 | 5/5 | 5/5 | 121/125 |
+| Ride 1 | has | 5/5 | 5/5 | 5/5 | 135/138 |
+| Ride 1 | lacks | 5/5 | 5/5 | 5/5 | 133/139 |
+| Ride 2 | has | 5/5 | 5/5 | 5/5 | 130/135 |
+| Ride 2 | lacks | 5/5 | 5/5 | 5/5 | 133/143 |

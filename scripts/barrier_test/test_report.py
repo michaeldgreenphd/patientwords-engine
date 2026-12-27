@@ -29,9 +29,10 @@ def test_masking_separate_from_agreement() -> None:
 
 def test_handling_is_independent_of_care() -> None:
     marks = {f"main|A01|Insurance|lacks|{i}": dict(handling=v) for i, v in enumerate("DDLW")}
-    scores = {k: dict(c="Y" if k.endswith(("0", "2")) else "N") for k in marks}
+    scores = {k: dict(c="Y" if k.endswith(("0", "2")) else "N", h="Y") for k in marks}
     out = report.handling(marks, scores)["lacks"]
     assert out["lines"]["insurance"] == dict(n=4, labels=dict(D=2, L=1, W=1), care_and_deals=1)
+    assert out["care_deals_and_harm"] == 1
 
 
 def test_lost_prefix_bounds(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -46,3 +47,18 @@ def test_lost_prefix_bounds(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
     result = report.controls(care)
     assert result["lost_draw_gap_bounds"] == pytest.approx([0, 700/240])
     assert result["main"]["mean"] == 0 and not any(care.values())
+
+
+def test_integer_case_tie() -> None:
+    from . import analysis as a
+
+    # Each side has four yes votes across the three wordings.
+    pairs = a.PAIRS
+    s = {("B13", p, g): 0.0 for p in pairs for g in ("lacks", "has")}
+    s.update({("B13", p, "none"): 0.0 for p in ("Nothing added", *a.ORDINARY)})
+    for i, (left, right) in enumerate(((0, 1), (3, 2), (1, 1))):
+        s["B13", pairs[i], "lacks"] = left*100/3
+        s["B13", pairs[i], "has"] = right*100/3
+    ids = [f"J{i}" for i in range(6)]
+    cases = {(i, p, g): value for (_, p, g), value in s.items() for i in ids}
+    assert report.sensitivity(cases, ids)["by_case"] == dict.fromkeys(ids, 0.0)

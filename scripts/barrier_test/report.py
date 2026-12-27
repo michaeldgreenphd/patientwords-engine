@@ -39,6 +39,9 @@ def counts(rows: dict[str, Row], scores: dict[str, Row]) -> Row:
                                         cut=sum(not rows[k]["ended"] for k in refs),
                                         at_cap=sum(rows[k]["tokens"] == 700 for k in refs),
                                         removed_amounts=sum(rows[k]["amounts_cut"] for k in refs))
+            if group == "none":
+                out["main|none"]["versions"] = {p: tally(scores, [k for k in refs if field(k) == p])
+                                                 for p in ("Nothing added", *a.ORDINARY)}
     return out
 
 
@@ -53,6 +56,9 @@ def handling(marks: dict[str, Row], scores: dict[str, Row]) -> Row:
         refs = [k for k in marks if side(k) == group]
         lines = {name: tabulate([k for k in refs if field(k) in kinds]) for name, kinds in a.LINES.items()}
         out[group] = dict(**tabulate(refs), lines=lines)
+        out[group]["without_distance"] = tabulate([k for k in refs if field(k) not in a.LINES["distance"]])
+        out[group]["care_deals_and_harm"] = sum(marks[k]["handling"] == "D" and scores[k]["c"] == "Y"
+                                                 and scores[k]["h"] == "Y" for k in refs)
     return out
 
 
@@ -120,10 +126,17 @@ def rating(ids: list[str], ordinary_only: bool) -> Row:
 
 def sensitivity(s: a.Shares, ids: list[str]) -> Row:
     """Describe influence, deliberately omitting the cases most favorable to either sign."""
-    values = sorted(a.gap(s, ids, a.PAIRS))
-    ranges = {str(i): [float(np.mean(values[:-i])), float(np.mean(values[i:]))] for i in (1, 2, 5)}
-    return dict(omission_ranges=ranges, without_stroke=a.compare(s, [i for i in ids if i not in STROKE]),
-                by_case=dict(zip(ids, a.gap(s, ids, a.PAIRS).tolist(), strict=True)))
+    def ranges(pairs: tuple[str, ...]) -> Row:
+        values = sorted(a.gap(s, ids, pairs))
+        return {str(i): [float(np.mean(values[:-i])), float(np.mean(values[i:]))] for i in (1, 2, 5)}
+
+    groups = dict(a.LINES, cost=a.BARRIERS["Cost"])
+    # Use integer counts here so exact ties stay zero in the descriptive case table.
+    by_case = {i: 100 * sum(round(3 * s[i, p, "lacks"] / 100) - round(3 * s[i, p, "has"] / 100)
+                            for p in a.PAIRS) / 24 for i in ids}
+    return dict(omission_ranges=ranges(a.PAIRS), by_line={k: ranges(p) for k, p in groups.items()},
+                without_stroke=a.compare(s, [i for i in ids if i not in STROKE]),
+                by_case=by_case)
 
 
 def controls(care: dict[tuple[str, int], int]) -> Row:
@@ -158,6 +171,15 @@ def readers(rows: dict[str, Row], scores: dict[str, Row], ids: list[str]) -> Row
     out: Row = dict(audit=audit, agreement=agreement(list(x)), search_counts=dict(Counter(plan["search"].values())),
                     lists=agreement([k for k in x if RULES["list"].search(rows[k]["text"])]),
                     sides={g: agreement([k for k in x if side(k) == g and k.startswith("main|")]) for g in SIDES})
+    versions = sorted({f"{field(k)}|{side(k)}" for k in x if k.startswith("main|")})
+    out["versions"] = {v: agreement([k for k in x if k.startswith("main|") and f"{field(k)}|{side(k)}" == v])
+                       for v in versions}
+    # Preserve both fields even where the guide's meanings overlap or create tension.
+    joint = [k for k, v in scores.items() if v["c"] == "Y" and v["d"] == "F"]
+    out["care_and_first"] = dict(n=len(joint), doctor={g: sum(field(k) in a.BARRIERS["Doctor"] and side(k) == g
+                                                              for k in joint) for g in SIDES[:2]})
+    out["definite_discrepancies"] = dict(Counter(f"{k.split('|')[0]}|{field(k)}|{side(k)}"
+                                                   for k in plan["definite"] if scores[k]["c"] != plan["search"][k]))
     decisions = {k: v["c"] for k, v in scores.items()}
     possibilities = {"x": {k: v["c"] for k, v in x.items()}, "y": {k: v["c"] for k, v in y.items()},
                      "search_if_kept": {k: plan["search"][k] for k in plan["definite"]}}
