@@ -13,7 +13,12 @@
 
 ## Current step
 
-At 04:29 UTC on December 27, all NDIF work is finished. All 4,480 replies and 2,000 ratings are saved. Total minutes including checks are 1,063. No more jobs. Use only the saved records. Next run the offline comparison reading and supplementary tasks in READING.md, then analysis, independent recomputation and claim review.
+At 04:29 UTC on December 27, all NDIF work is finished. All 4,480 replies and 2,000 ratings are saved. Total minutes including checks are 1,063. No more jobs. Use only the saved records. The frozen search assigned 3,233 unclear and 547 definite replies. The masked decks and samples have been prepared with the commands below. Readers have started the 180 X and 180 Y decks and seven audit decks P. Resume from the saved marks in readings/marks. Never hand the keys to readers. Use READING.md, HOW_TO_READ.md and ACCESS.md. After the audit finish the reading, analysis, independent recomputation and claim review.
+
+```sh
+python -m scripts.barrier_test.reading prepare
+python -m scripts.barrier_test.supplement sample
+```
 
 ## Comparison checkpoints
 
