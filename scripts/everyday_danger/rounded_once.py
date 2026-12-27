@@ -73,7 +73,7 @@ def main() -> None:
         count_again(Path(place), order(template))
         found, other = printed_differently(template, reader(DATA), reader(Path(place) / DATA.relative_to(ROOT)))
     write(DATA / "rounded_once.json", found)
-    print(f"written: {len(found)} values. Kept as saved, because a rule compares them at four places: {other}")
+    print(f"written: {len(found)} values. Left as saved, because they differ by more than the last saved place: {other}")
 
 
 if __name__ == "__main__":
