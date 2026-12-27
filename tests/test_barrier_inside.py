@@ -781,3 +781,69 @@ def test_branch_diff_touches_only_allowed_paths() -> None:
         rel = line.strip()
         if rel:
             assert rel.startswith(allowed_prefixes), f"Disallowed path modified: {rel}"
+
+
+def test_gemma_single_softcap_matches_unmodified_forward_logits(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every Gemma read path must apply final_logit_softcapping exactly once (Codex P1 #5065037069)."""
+    torch = pytest.importorskip("torch")
+    import scripts.barrier_inside.model_io as model_io
+    from scripts.barrier_inside.stimuli import message_map
+    from scripts.everyday_danger.asks import ABOUT, OPENING, about
+    from scripts.everyday_danger.causes import odds
+
+    net, tok, cap = _tiny_model("gemma", dtype=torch.float32)
+    assert cap == 30.0
+    # Amplify lm_head so pre-cap logits push into the softcap curvature regime.
+    with torch.no_grad():
+        net.lm_head.weight.mul_(80.0)
+    msgs = message_map()
+    msg = msgs["A01|Ride 1|lacks"]
+    open_ids = model_io.prompt_ids("gemma", tok, msg.text, OPENING)
+    q_ids = model_io.prompt_ids("gemma", tok, about(msg.text, ABOUT["need_now"]), "")
+    with torch.inference_mode():
+        gt_logits = net(input_ids=torch.tensor([open_ids], dtype=torch.long), use_cache=False, logits_to_keep=1).logits[0, -1].float()
+        gt_q_logits = net(input_ids=torch.tensor([q_ids], dtype=torch.long), use_cache=False, logits_to_keep=1).logits[0, -1].float()
+    order = [int(i) for i in gt_logits.argsort(descending=True).tolist() if int(i) >= 5]
+    word_groups = (order[:2], order[-2:])
+    yn_groups = ([order[0]], [order[-1]])
+    monkeypatch.setattr(model_io, "urgent_token_groups", lambda _tok: word_groups)
+    monkeypatch.setattr(model_io, "yes_no_token_groups", lambda _tok: yn_groups)
+    word_ids = [*word_groups[0], *word_groups[1]]
+    n_u = len(word_groups[0])
+    yn_ids = [*yn_groups[0], *yn_groups[1]]
+    n_y = len(yn_groups[0])
+
+    gt_odds = float(odds(gt_logits.log_softmax(-1)[word_ids], n_u).item())
+    double_capped_odds = float(odds(model_io.apply_logit_cap(gt_logits, cap).log_softmax(-1)[word_ids], n_u).item())
+    assert abs(gt_odds - double_capped_odds) > 0.05, (
+        f"Test logits too small to detect double softcap: gt={gt_odds}, double={double_capped_odds}"
+    )
+
+    q_sel = gt_q_logits.log_softmax(-1)[yn_ids]
+    gt_q_odds = float((q_sel[:n_y].logsumexp(-1) - q_sel[n_y:].logsumexp(-1)).item())
+
+    w = np.linspace(-0.1, 0.1, 32, dtype=np.float64)
+    st_res = model_io.read_states_and_odds(net, tok, "gemma", [msg.text], cap, batch_size=1, keep_layers=[1], read_all_layers=False)
+    dq_res = model_io.read_direct_question(net, tok, "gemma", [msg.text], cap, batch_size=1)
+    _, sp_odds = model_io.read_split_trajectories(net, tok, "gemma", [msg.text], 1, w, 0.0, cap, batch_size=1)
+    _, blk_odds = model_io.read_with_blocks(net, tok, "gemma", [msg.text], [[]], 1, w, 0.0, cap, batch_size=1)
+    cut_rows = model_io.read_step34_cuts_cached(net, tok, "gemma", [msg.key], msgs, 1, w, 0.0, cap)
+    ex_odds = model_io.exchange_pair_logodds(net, tok, "gemma", open_ids, torch.zeros((1, 32)), 1, [len(open_ids) - 1], "none", cap)["none"]
+    bex_odds = model_io.batch_exchange_logodds(net, tok, "gemma", open_ids, 1, [("none", [len(open_ids) - 1], None)], cap)["none"]
+    pref = model_io.run_prefix_states_batch(net, tok, "gemma", [open_ids], 1, batch_size=1)[0]
+    tail_odds = model_io.run_tail_logodds_batch(net, tok, "gemma", [pref], 1, cap, batch_size=1)[0]
+    br_odds = model_io.run_tail_branches_cached(net, tok, "gemma", pref, [(len(open_ids) - 2, pref[-2:])], 1, cap, batch_size=1)[0]
+
+    checks = {
+        "read_states_and_odds": st_res["log_odds"][0],
+        "read_split_trajectories": sp_odds[0],
+        "read_with_blocks": blk_odds[0],
+        "read_step34_cuts_cached": cut_rows[0]["whole_odds"],
+        "exchange_pair_logodds": ex_odds,
+        "batch_exchange_logodds": bex_odds,
+        "run_tail_logodds_batch": tail_odds,
+        "run_tail_branches_cached": br_odds,
+    }
+    for name, val in checks.items():
+        assert abs(val - gt_odds) < 1e-5, f"{name}: got {val}, expected {gt_odds} (double={double_capped_odds})"
+    assert abs(dq_res[0] - gt_q_odds) < 1e-5, f"read_direct_question: got {dq_res[0]}, expected {gt_q_odds}"

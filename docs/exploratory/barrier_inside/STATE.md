@@ -18,6 +18,7 @@ Updated: 2026-12-27 06:58 UTC
 - Offline analysis (`results.json`, `RESULT.md`), figures (`lead_figure.{png,svg}`, `barriers_five_panels.{png,svg}`), and self-contained offline mobile-friendly `interactive.html` generated and verified (zero-context figure reader `v3`: zero clipping/overlap, 10-second main point).
 - Independent recount (`scripts/barrier_inside/recount_audit.py` -> `recount_report.json`): `594` checks, `0` point mismatches, `0` exact mismatches (`13` independent-seed CI percentile differences `<= 0.022`).
 - Adversarial claim audit (`scripts/barrier_inside/break_claims.py` -> `CLAIMS_AUDIT.md`): `8` `holds`, `14` `holds with a limit`, `2` `drop` + `1` split `drop`/`holds with a limit`; `doctor_first` scope wording, rounding consistency, `no_barrier` baseline note, and 200-draw null caveats folded into `RESULT.md`.
+- Draft PR #235 opened against `main` (`ceee69ae`, never merged). Codex review `6519855103` caught Gemma's double logit softcap in `scripts/barrier_inside/model_io.py` (fixed with regression test; landed Wave 1/3C `log_odds`/`direct_q` limitation disclosed in `RESULT.md`, `CLAIMS_AUDIT.md`, and `PLAN.md` — Qwen, Gemma written replies, and Step 2 hidden-state probes unaffected) and flagged inherited `.github/trigger/jlens-readout.json` diff vs `main` (unmodified vs `c1a4dab`, left untouched for trigger safety and asked `@codex`).
 
 ## Minutes used
 - Total logged in `data/exploratory/barrier_inside/minutes.csv`: **1,133 / 1,140 usable** (`1,200` total, `60` reserved for PR checks; `7` usable minutes unspent).
@@ -29,4 +30,4 @@ Updated: 2026-12-27 06:58 UTC
 - No further study CI runs planned.
 
 ## Next
-- Expand `tests/test_barrier_inside.py`, run final tests/lint/diff checks, commit (without touching `run_request.json`), push `gemini/barrier-inside`, open one Draft PR into `main` (never merge), post `@codex review`, check `pr_checks.yml`, address any review findings, and deliver the 1-page mobile report.
+- Push single-softcap fix, respond on Codex threads `5065037069` and `5065037073`, re-run `@codex review`, dispatch `pr_checks.yml` once within the 60m PR reserve, and deliver the 1-page mobile report.

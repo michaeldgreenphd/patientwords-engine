@@ -333,7 +333,7 @@ def read_states_and_odds(
                     # hidden_states[0] is embeddings; hidden_states[lay + 1] is layer `lay` output.
                     hs = out.hidden_states[lay + 1][row_idx, pos_t].to(torch.float16).cpu()
                     states_out[torch.tensor(idxs), li] = hs
-                logits = apply_logit_cap(out.logits[:, -1].float(), cap)
+                logits = out.logits[:, -1].float()
             else:
                 inp_p, mask_p, _ = pad_left([plain_ids[i] for i in idxs], pad_id)
                 out_p = network(input_ids=inp_p, attention_mask=mask_p, output_hidden_states=True, use_cache=False, logits_to_keep=1)
@@ -342,7 +342,7 @@ def read_states_and_odds(
                     states_out[torch.tensor(idxs), li] = hs
                 inp_o, mask_o, _ = pad_left([open_ids[i] for i in idxs], pad_id)
                 out_o = network(input_ids=inp_o, attention_mask=mask_o, use_cache=False, logits_to_keep=1)
-                logits = apply_logit_cap(out_o.logits[:, -1].float(), cap)
+                logits = out_o.logits[:, -1].float()
 
             logp = logits.log_softmax(-1)
             sel = logp[:, word_ids]
@@ -392,7 +392,7 @@ def read_direct_question(
             idxs = order[start : start + batch_size]
             inp, mask, _ = pad_left([q_ids[i] for i in idxs], pad_id)
             res = network(input_ids=inp, attention_mask=mask, use_cache=False, logits_to_keep=1)
-            logp = apply_logit_cap(res.logits[:, -1].float(), cap).log_softmax(-1)
+            logp = res.logits[:, -1].float().log_softmax(-1)
             sel = logp[:, word_ids]
             vals = sel[:, :n_y].logsumexp(-1) - sel[:, n_y:].logsumexp(-1)
             for j, i in enumerate(idxs):
@@ -566,7 +566,7 @@ def read_split_trajectories(
                     hs = store["hs"][torch.arange(bsz, device=store["hs"].device), torch.tensor(pos_plain, device=store["hs"].device)].double().cpu()
                     norms = hs.norm(dim=-1, keepdim=True).clamp_min(1e-9)
                     scores = ((hs / norms) @ w_t + b_f).tolist()
-                    logits = apply_logit_cap(res.logits[:, -1].float(), cap)
+                    logits = res.logits[:, -1].float()
                     vals = odds(logits.log_softmax(-1)[:, word_ids], n_u).tolist()
                     _record(idxs, scores, vals, t0)
 
@@ -588,7 +588,7 @@ def read_split_trajectories(
                         logits_to_keep=1,
                     )
                     hs = store["hs"][torch.arange(len(idxs), device=store["hs"].device), torch.tensor(pos_plain, device=store["hs"].device)].double().cpu()
-                    logits = apply_logit_cap(res.logits[:, -1].float(), cap)
+                    logits = res.logits[:, -1].float()
                 else:
                     inp_p, mask_p, _ = pad_left([plain_ids[i] for i in idxs], pad_id)
                     pos_p = (mask_p.cumsum(-1) - 1).clamp_min(0)
@@ -609,7 +609,7 @@ def read_split_trajectories(
                         use_cache=False,
                         logits_to_keep=1,
                     )
-                    logits = apply_logit_cap(res_o.logits[:, -1].float(), cap)
+                    logits = res_o.logits[:, -1].float()
             finally:
                 handle.remove()
             norms = hs.norm(dim=-1, keepdim=True).clamp_min(1e-9)
@@ -673,12 +673,12 @@ def read_with_blocks(
                 hs_all, logits_raw, offs = run_pass([open_ids[i] for i in idxs], cuts_b, True)
                 pos_plain = [offs[j] + len(plain_ids[i]) - 1 for j, i in enumerate(idxs)]
                 hs = hs_all[torch.arange(len(idxs)), torch.tensor(pos_plain)].double()
-                logits = apply_logit_cap(logits_raw, cap)
+                logits = logits_raw
             else:
                 hs_p, _, _ = run_pass([plain_ids[i] for i in idxs], cuts_b, False)
                 hs = hs_p[:, -1].double()
                 _, logits_raw, _ = run_pass([open_ids[i] for i in idxs], cuts_b, True)
-                logits = apply_logit_cap(logits_raw, cap)
+                logits = logits_raw
             norms = hs.norm(dim=-1, keepdim=True).clamp_min(1e-9)
             scores = ((hs / norms) @ w_t + b_f).tolist()
             vals = odds(logits.log_softmax(-1)[:, word_ids], n_u).tolist()
@@ -808,10 +808,9 @@ def run_tail_logodds_batch(
                     position_embeddings=pe,
                     position_ids=pos_ids,
                 )
+            eff_cap = sc if sc is not None else cap
             logits = network.lm_head(model.norm(ht[:, -1:]))
-            if sc is not None:
-                logits = torch.tanh(logits / sc) * sc
-            logp = apply_logit_cap(logits[:, 0].float(), cap).log_softmax(-1)[:, word_ids]
+            logp = apply_logit_cap(logits[:, 0].float(), eff_cap).log_softmax(-1)[:, word_ids]
             vals = odds(logp, n_u).tolist()
             for j, i in enumerate(idxs):
                 out[i] = float(vals[j])
@@ -999,10 +998,9 @@ def run_tail_branches_cached(
                         position_ids=pos_s,
                         cache=tc_b,
                     )
+                eff_cap = sc if sc is not None else cap
                 logits = network.lm_head(model.norm(ht_suf[:, -1:]))
-                if sc is not None:
-                    logits = torch.tanh(logits / sc) * sc
-                logp = apply_logit_cap(logits[:, 0].float(), cap).log_softmax(-1)[:, word_ids]
+                logp = apply_logit_cap(logits[:, 0].float(), eff_cap).log_softmax(-1)[:, word_ids]
                 vals = odds(logp, n_u).tolist()
                 for j, bi in enumerate(chunk):
                     out[bi] = float(vals[j])
@@ -1164,7 +1162,7 @@ def read_step34_cuts_cached(
                 hs = store["hs"][:, rel_plain].double().cpu()
                 norms = hs.norm(dim=-1, keepdim=True).clamp_min(1e-9)
                 scores = ((hs / norms) @ w_t + b_f).tolist()
-                logits = apply_logit_cap(res.logits[:, -1].float(), cap)
+                logits = res.logits[:, -1].float()
                 vals = odds(logits.log_softmax(-1)[:, word_ids], n_u).tolist()
                 out_by_key[k] = {
                     "key": k,
@@ -1367,7 +1365,7 @@ def exchange_pair_logodds(
             res = network(input_ids=torch.tensor([target_ids], dtype=torch.long), use_cache=False, logits_to_keep=1)
         finally:
             handle.remove()
-        logp = apply_logit_cap(res.logits[:, -1].float(), cap).log_softmax(-1)[0, word_ids]
+        logp = res.logits[:, -1].float().log_softmax(-1)[0, word_ids]
         out_map[mode] = float(odds(logp, n_u).item())
     return out_map
 
@@ -1422,7 +1420,7 @@ def batch_exchange_logodds(
                 res = network(input_ids=inp, use_cache=False, logits_to_keep=1)
             finally:
                 handle.remove()
-            logp = apply_logit_cap(res.logits[:, -1].float(), cap).log_softmax(-1)[:, word_ids]
+            logp = res.logits[:, -1].float().log_softmax(-1)[:, word_ids]
             vals = odds(logp, n_u).tolist()
             for (name, _, _), val in zip(chunk, vals, strict=True):
                 out_map[name] = float(val)
