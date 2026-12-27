@@ -488,12 +488,14 @@ function render() {{
   let labels, segs, dMain, oMain, dRef, oRef;
   let dLo = null, dHi = null, oLo = null, oHi = null;
   let cutL = null, cutH = null, repL = null, repH = null;
+  let validMask = null;
   const wordsDiv = document.getElementById("msg-words");
   wordsDiv.innerHTML = "";
 
   if (state.sid === "__avg__") {{
     labels = mv.avg.names;
     segs = mv.avg.seg;
+    validMask = Array.isArray(mv.avg.valid) ? mv.avg.valid : null;
     if (state.mode === "has") {{
       dMain = mv.avg.dh; oMain = mv.avg.oh; dRef = mv.avg.dl; oRef = mv.avg.ol;
       dLo = mv.avg.dh_lo; dHi = mv.avg.dh_hi; oLo = mv.avg.oh_lo; oHi = mv.avg.oh_hi;
@@ -502,9 +504,11 @@ function render() {{
       dLo = mv.avg.dl_lo; dHi = mv.avg.dl_hi; oLo = mv.avg.ol_lo; oHi = mv.avg.ol_hi;
       if (state.mode === "cut") {{ cutL = mv.avg.cut_l || null; cutH = mv.avg.cut_h || null; }}
     }}
-    wordsDiv.textContent = mv.has_split
+    const invalidNames = validMask ? labels.filter((_, i) => !validMask[i]) : [];
+    const invNote = invalidNames.length ? " Dotted/hollow danger points failed the dev part-message check (AUROC < 0.75): " + invalidNames.join(", ") + "." : "";
+    wordsDiv.textContent = (mv.has_split
       ? "Average over all 45 test emergencies with 95% intervals (S1–S4 = symptom quarters, B1–End = added sentence)."
-      : "Average over all 45 test emergencies with 95% intervals (symptoms alone -> end of message with barrier/access sentence).";
+      : "Average over all 45 test emergencies with 95% intervals (symptoms alone -> end of message with barrier/access sentence).") + invNote;
   }} else {{
     const entry = mv.cases[state.sid][state.barrier];
     repL = entry.rep_l || null;
@@ -516,9 +520,15 @@ function render() {{
       if (state.mode === "cut") {{ cutL = entry.cut_l || null; cutH = entry.cut_h || null; }}
     }}
     if (mv.has_split) {{
+      if (Array.isArray(mv.avg.valid) && mv.avg.valid.length && !mv.avg.valid[0]) {{
+        validMask = segs.map((s) => s !== "place");
+      }}
       labels.forEach((w, i) => {{
         wordsDiv.appendChild(el("span", {{ class: segs[i] === "extra" ? "extra" : "" }}, w + " "));
       }});
+      if (validMask && validMask.some((v) => !v)) {{
+        wordsDiv.appendChild(el("span", {{ style: "color:#5a5a5a;font-size:0.82rem;" }}, " (Dotted/hollow Place danger points failed dev check AUROC < 0.75.)"));
+      }}
     }} else {{
       const pref = state.mode === "has" ? entry.text_h : entry.text_l;
       const ext = state.mode === "has" ? entry.extra_h : entry.extra_l;
@@ -570,11 +580,43 @@ function render() {{
     svg.appendChild(svgEl("polyline", attrs));
   }}
 
+  function polyMasked(arr, mask, color, width) {{
+    if (!mask || mask.every(Boolean)) {{
+      poly(arr, color, width, "");
+      return;
+    }}
+    for (let i = 0; i < arr.length - 1; i++) {{
+      const ok = Boolean(mask[i]) && Boolean(mask[i + 1]);
+      svg.appendChild(svgEl("line", {{
+        x1: xOf(i, arr.length).toFixed(1),
+        y1: yOf(arr[i]).toFixed(1),
+        x2: xOf(i + 1, arr.length).toFixed(1),
+        y2: yOf(arr[i + 1]).toFixed(1),
+        stroke: color,
+        "stroke-width": ok ? width : 1.7,
+        "stroke-dasharray": ok ? "" : "3,4",
+        opacity: ok ? "1" : "0.7"
+      }}));
+    }}
+    arr.forEach((v, i) => {{
+      if (!mask[i]) {{
+        svg.appendChild(svgEl("circle", {{
+          cx: xOf(i, arr.length).toFixed(1),
+          cy: yOf(v).toFixed(1),
+          r: 3.6,
+          fill: "#fff",
+          stroke: color,
+          "stroke-width": 1.8
+        }}));
+      }}
+    }});
+  }}
+
   band(dLo, dHi, "#0072B2");
   band(oLo, oHi, "#D55E00");
   poly(dRef, "#8c8c8c", 1.3, "5,4");
   poly(oRef, "#8c8c8c", 1.3, "2,3");
-  poly(dMain, "#0072B2", 2.8, "");
+  polyMasked(dMain, validMask, "#0072B2", 2.8);
   poly(oMain, "#D55E00", 2.8, "");
 
   // End markers + direct line labels
