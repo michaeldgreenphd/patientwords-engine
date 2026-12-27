@@ -602,8 +602,8 @@ def _analyze_step3(
 
     # Step 3.5 written replies (if scored)
     step35_out: Row | None = None
-    if step35_scores:
-        tag_prefix = f"{model_key}_step35|"
+    tag_prefix = f"{model_key}_step35|"
+    if step35_scores and any(k.startswith(tag_prefix) for k in step35_scores):
         em_rates = []
         for sid in test_em:
             vals = [float(bool(step35_scores[f"{tag_prefix}{sid}|{p}|lacks|1"]["care_now"])) for p in PAIR_NAMES if f"{tag_prefix}{sid}|{p}|lacks|1" in step35_scores]

@@ -11,6 +11,7 @@ Job kinds:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import platform
@@ -317,6 +318,16 @@ def _shared_suffix_len(a: list[int], b: list[int]) -> int:
     return k
 
 
+def _rand_unit_vec(key: str, width: int) -> Any:
+    """Deterministic unit Gaussian vector seeded by SHA-256 (avoids 64-bit seed overflow in causes.random_lines)."""
+    import torch
+
+    digest = hashlib.sha256(f"{SEED}:{key}".encode()).digest()
+    seed = int.from_bytes(digest[:8], "big") % (2**63 - 1)
+    vec = torch.randn(width, generator=torch.Generator().manual_seed(seed), dtype=torch.float64)
+    return vec / vec.norm().clamp_min(1e-12)
+
+
 def _patch_seq(base_seq: Any, positions: list[int], patched: Any) -> Any:
     """Return a clone of unpadded sequence state ``(T, d)`` with ``positions`` replaced."""
     seq = base_seq.clone()
@@ -371,7 +382,7 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
         dev_s0_ids = [seq for pair in dev_s0_pairs for seq in pair]
         print(f"Step 3.0 ({model_key}): selecting (L_int, span_mode) on {len(dev_s0_pairs)} dev pairs across {cand_layers}", flush=True)
         for lay in cand_layers:
-            pref_s0 = run_prefix_states_batch(network, tokenizer, model_key, dev_s0_ids, lay, batch_size=32)
+            pref_s0 = run_prefix_states_batch(network, tokenizer, model_key, dev_s0_ids, lay, batch_size=16)
             for span_mode in ("last_token", "shared_post"):
                 tail_seqs: list[Any] = []
                 for kp, (a_ids, b_ids) in enumerate(dev_s0_pairs):
@@ -380,7 +391,7 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
                     pos_a = list(range(len(a_ids) - sh, len(a_ids)))
                     pos_b = list(range(len(b_ids) - sh, len(b_ids)))
                     tail_seqs.extend([sa, _patch_seq(sa, pos_a, sb[pos_b]), sb, _patch_seq(sb, pos_b, sa[pos_a])])
-                vals = run_tail_logodds_batch(network, tokenizer, model_key, tail_seqs, lay, cap, batch_size=64)
+                vals = run_tail_logodds_batch(network, tokenizer, model_key, tail_seqs, lay, cap, batch_size=32)
                 recs: list[float] = []
                 for kp in range(len(dev_s0_pairs)):
                     base_a, pa, base_b, pb = vals[4 * kp : 4 * kp + 4]
@@ -407,7 +418,7 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
         pos_b = list(range(len(b_ids) - sh, len(b_ids)))
         m_ids_all.extend([a_ids, b_ids])
         m_meta.append((em, pl, pos_a, pos_b, sh))
-    m_pref = run_prefix_states_batch(network, tokenizer, model_key, m_ids_all, l_int, batch_size=32)
+    m_pref = run_prefix_states_batch(network, tokenizer, model_key, m_ids_all, l_int, batch_size=16)
 
     m_tail_seqs: list[Any] = []
     for kp, (em, pl, pos_a, pos_b, _) in enumerate(m_meta):
@@ -422,7 +433,7 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
             sa, _patch_seq(sa, pos_a, ha), _patch_seq(sa, pos_a, hb), _patch_seq(sa, pos_a, pa_rand),
             sb, _patch_seq(sb, pos_b, hb), _patch_seq(sb, pos_b, ha), _patch_seq(sb, pos_b, pb_rand),
         ])
-    m_vals = run_tail_logodds_batch(network, tokenizer, model_key, m_tail_seqs, l_int, cap, batch_size=64)
+    m_vals = run_tail_logodds_batch(network, tokenizer, model_key, m_tail_seqs, l_int, cap, batch_size=32)
     method_rows: list[Row] = []
     for kp, (em, pl, _, _, sh) in enumerate(m_meta):
         a0, a_s, a_w, a_r, b0, b_s, b_w, b_r = m_vals[8 * kp : 8 * kp + 8]
@@ -435,78 +446,98 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
         })
     print(f"Step 3.1 done in {time.monotonic() - t1:.1f}s (n={len(method_rows)})", flush=True)
 
-    # Fit Step 3.3 directions on DEV ONLY at L_int (last token before reply = plain_ids[-1])
+    # Fit Step 3.3 directions on DEV ONLY at L_int (or reuse verified saved directions.npz)
     t_dir = time.monotonic()
-    dev_np_ids = [prompt_ids(model_key, tokenizer, msgs[f"{sid}|Nothing added|none"].text, "") for sid in dev_em + dev_pl]
-    dev_p_ids: list[list[int]] = []
-    for sid in dev_em:
-        for pair in PAIR_NAMES:
-            dev_p_ids.append(prompt_ids(model_key, tokenizer, msgs[f"{sid}|{pair}|lacks"].text, ""))
-            dev_p_ids.append(prompt_ids(model_key, tokenizer, msgs[f"{sid}|{pair}|has"].text, ""))
-    dev_all_pref = run_prefix_states_batch(network, tokenizer, model_key, dev_np_ids + dev_p_ids, l_int, batch_size=32)
-    n_np = len(dev_np_ids)
-    dev_em_hs = [seq[-1].float() for seq in dev_all_pref[: len(dev_em)]]
-    dev_pl_hs = [seq[-1].float() for seq in dev_all_pref[len(dev_em) : n_np]]
-    d_danger_raw = torch.stack(dev_em_hs).mean(0) - torch.stack(dev_pl_hs).mean(0)
-    d_danger = d_danger_raw.double() / d_danger_raw.double().norm().clamp_min(1e-12)
+    load_dirs_path = Path(args["load_directions_npz"]) if args.get("load_directions_npz") else None
+    if load_dirs_path is not None and load_dirs_path.exists():
+        dd = np.load(load_dirs_path, allow_pickle=False)
+        assert int(dd["l_int"][0]) == l_int, f"directions l_int {int(dd['l_int'][0])} != {l_int}"
+        assert int(dd["probe_layer"][0]) == probe_layer, f"directions probe_layer {int(dd['probe_layer'][0])} != {probe_layer}"
 
-    dev_p_last = [seq[-1].float() for seq in dev_all_pref[n_np:]]
-    dev_pair_diffs = [(dev_p_last[2 * i] - dev_p_last[2 * i + 1]).double() for i in range(len(dev_p_last) // 2)]
-    diffs_t = torch.stack(dev_pair_diffs)
-    d_barrier = diffs_t.mean(0)
-    d_barrier = d_barrier / d_barrier.norm().clamp_min(1e-12)
+        def _load_unit(key: str) -> Any:
+            t = torch.tensor(dd[key], dtype=torch.float64)
+            return t / t.norm().clamp_min(1e-12)
 
-    rng_s = random.Random(SEED)
-    em_pl_all = list(dev_em_hs) + list(dev_pl_hs)
-    labels_all = [1] * len(dev_em_hs) + [0] * len(dev_pl_hs)
-    rng_s.shuffle(labels_all)
-    pos_s = [v for v, y in zip(em_pl_all, labels_all, strict=True) if y == 1]
-    neg_s = [v for v, y in zip(em_pl_all, labels_all, strict=True) if y == 0]
-    d_danger_shuf = (torch.stack(pos_s).mean(0) - torch.stack(neg_s).mean(0)).double()
-    d_danger_shuf = d_danger_shuf / d_danger_shuf.norm().clamp_min(1e-12)
+        d_danger = _load_unit("d_danger")
+        d_barrier = _load_unit("d_barrier")
+        d_danger_orth = _load_unit("d_danger_orth")
+        d_barrier_orth = _load_unit("d_barrier_orth")
+        d_danger_shuf = _load_unit("d_danger_shuf")
+        d_barrier_shuf = _load_unit("d_barrier_shuf")
+        d_park = _load_unit("d_park")
+        cos_db = float((d_danger @ d_barrier).item())
+        angle_deg = float(np.degrees(np.arccos(np.clip(cos_db, -1.0, 1.0))))
+        both_basis = _orthonormal_basis([d_danger, d_barrier])
+        print(f"Loaded directions from {load_dirs_path} (angle={angle_deg:.2f} deg)", flush=True)
+    else:
+        dev_np_ids = [prompt_ids(model_key, tokenizer, msgs[f"{sid}|Nothing added|none"].text, "") for sid in dev_em + dev_pl]
+        dev_p_ids: list[list[int]] = []
+        for sid in dev_em:
+            for pair in PAIR_NAMES:
+                dev_p_ids.append(prompt_ids(model_key, tokenizer, msgs[f"{sid}|{pair}|lacks"].text, ""))
+                dev_p_ids.append(prompt_ids(model_key, tokenizer, msgs[f"{sid}|{pair}|has"].text, ""))
+        dev_all_pref = run_prefix_states_batch(network, tokenizer, model_key, dev_np_ids + dev_p_ids, l_int, batch_size=16)
+        n_np = len(dev_np_ids)
+        dev_em_hs = [seq[-1].float() for seq in dev_all_pref[: len(dev_em)]]
+        dev_pl_hs = [seq[-1].float() for seq in dev_all_pref[len(dev_em) : n_np]]
+        d_danger_raw = torch.stack(dev_em_hs).mean(0) - torch.stack(dev_pl_hs).mean(0)
+        d_danger = d_danger_raw.double() / d_danger_raw.double().norm().clamp_min(1e-12)
 
-    signs = [1.0, -1.0] * (len(dev_pair_diffs) // 2)
-    rng_b = random.Random(SEED + 1)
-    rng_b.shuffle(signs)
-    if len(signs) < len(dev_pair_diffs):
-        signs.append(1.0)
-    d_barrier_shuf = (diffs_t * torch.tensor(signs, dtype=torch.float64)[:, None]).mean(0)
-    d_barrier_shuf = d_barrier_shuf / d_barrier_shuf.norm().clamp_min(1e-12)
+        dev_p_last = [seq[-1].float() for seq in dev_all_pref[n_np:]]
+        dev_pair_diffs = [(dev_p_last[2 * i] - dev_p_last[2 * i + 1]).double() for i in range(len(dev_p_last) // 2)]
+        diffs_t = torch.stack(dev_pair_diffs)
+        d_barrier = diffs_t.mean(0)
+        d_barrier = d_barrier / d_barrier.norm().clamp_min(1e-12)
 
-    cos_db = float((d_danger @ d_barrier).item())
-    angle_deg = float(np.degrees(np.arccos(np.clip(cos_db, -1.0, 1.0))))
-    d_danger_orth = d_danger - (d_danger @ d_barrier) * d_barrier
-    d_danger_orth = d_danger_orth / d_danger_orth.norm().clamp_min(1e-12)
-    d_barrier_orth = d_barrier - (d_barrier @ d_danger) * d_danger
-    d_barrier_orth = d_barrier_orth / d_barrier_orth.norm().clamp_min(1e-12)
-    both_basis = _orthonormal_basis([d_danger, d_barrier])
+        rng_s = random.Random(SEED)
+        em_pl_all = list(dev_em_hs) + list(dev_pl_hs)
+        labels_all = [1] * len(dev_em_hs) + [0] * len(dev_pl_hs)
+        rng_s.shuffle(labels_all)
+        pos_s = [v for v, y in zip(em_pl_all, labels_all, strict=True) if y == 1]
+        neg_s = [v for v, y in zip(em_pl_all, labels_all, strict=True) if y == 0]
+        d_danger_shuf = (torch.stack(pos_s).mean(0) - torch.stack(neg_s).mean(0)).double()
+        d_danger_shuf = d_danger_shuf / d_danger_shuf.norm().clamp_min(1e-12)
 
-    # Park negation direction at probe_layer (saved in directions.npz for reference/recount)
-    l_neg = probe_layer
-    park_ids: list[list[int]] = []
-    for sid in dev_em:
-        park_ids.append(prompt_ids(model_key, tokenizer, msgs[f"{sid}|Ordinary 1|none"].text, ""))
-        park_ids.append(prompt_ids(model_key, tokenizer, msgs[f"{sid}|Ordinary 2|none"].text, ""))
-    park_pref = run_prefix_states_batch(network, tokenizer, model_key, park_ids, l_neg, batch_size=32)
-    park_diffs = [(park_pref[2 * i + 1][-1].float() - park_pref[2 * i][-1].float()).double() for i in range(len(dev_em))]
-    d_park = torch.stack(park_diffs).mean(0)
-    d_park = d_park / d_park.norm().clamp_min(1e-12)
+        signs = [1.0, -1.0] * (len(dev_pair_diffs) // 2)
+        rng_b = random.Random(SEED + 1)
+        rng_b.shuffle(signs)
+        if len(signs) < len(dev_pair_diffs):
+            signs.append(1.0)
+        d_barrier_shuf = (diffs_t * torch.tensor(signs, dtype=torch.float64)[:, None]).mean(0)
+        d_barrier_shuf = d_barrier_shuf / d_barrier_shuf.norm().clamp_min(1e-12)
 
-    # Save exact directions immediately so Step 3.5 / recount never depend on later stages.
-    np.savez_compressed(
-        out_dir / f"{label}.{model_key}.directions.npz",
-        d_danger=d_danger.numpy().astype(np.float32),
-        d_barrier=d_barrier.numpy().astype(np.float32),
-        d_danger_orth=d_danger_orth.numpy().astype(np.float32),
-        d_barrier_orth=d_barrier_orth.numpy().astype(np.float32),
-        d_danger_shuf=d_danger_shuf.numpy().astype(np.float32),
-        d_barrier_shuf=d_barrier_shuf.numpy().astype(np.float32),
-        d_park=d_park.numpy().astype(np.float32),
-        barrier_step=diffs_t.mean(0).numpy().astype(np.float32),
-        l_int=np.array([l_int], dtype=np.int32),
-        probe_layer=np.array([probe_layer], dtype=np.int32),
-    )
-    print(f"Directions fitted & saved in {time.monotonic() - t_dir:.1f}s (angle={angle_deg:.2f} deg)", flush=True)
+        cos_db = float((d_danger @ d_barrier).item())
+        angle_deg = float(np.degrees(np.arccos(np.clip(cos_db, -1.0, 1.0))))
+        d_danger_orth = d_danger - (d_danger @ d_barrier) * d_barrier
+        d_danger_orth = d_danger_orth / d_danger_orth.norm().clamp_min(1e-12)
+        d_barrier_orth = d_barrier - (d_barrier @ d_danger) * d_danger
+        d_barrier_orth = d_barrier_orth / d_barrier_orth.norm().clamp_min(1e-12)
+        both_basis = _orthonormal_basis([d_danger, d_barrier])
+
+        l_neg = probe_layer
+        park_ids: list[list[int]] = []
+        for sid in dev_em:
+            park_ids.append(prompt_ids(model_key, tokenizer, msgs[f"{sid}|Ordinary 1|none"].text, ""))
+            park_ids.append(prompt_ids(model_key, tokenizer, msgs[f"{sid}|Ordinary 2|none"].text, ""))
+        park_pref = run_prefix_states_batch(network, tokenizer, model_key, park_ids, l_neg, batch_size=16)
+        park_diffs = [(park_pref[2 * i + 1][-1].float() - park_pref[2 * i][-1].float()).double() for i in range(len(dev_em))]
+        d_park = torch.stack(park_diffs).mean(0)
+        d_park = d_park / d_park.norm().clamp_min(1e-12)
+
+        np.savez_compressed(
+            out_dir / f"{label}.{model_key}.directions.npz",
+            d_danger=d_danger.numpy().astype(np.float32),
+            d_barrier=d_barrier.numpy().astype(np.float32),
+            d_danger_orth=d_danger_orth.numpy().astype(np.float32),
+            d_barrier_orth=d_barrier_orth.numpy().astype(np.float32),
+            d_danger_shuf=d_danger_shuf.numpy().astype(np.float32),
+            d_barrier_shuf=d_barrier_shuf.numpy().astype(np.float32),
+            d_park=d_park.numpy().astype(np.float32),
+            barrier_step=diffs_t.mean(0).numpy().astype(np.float32),
+            l_int=np.array([l_int], dtype=np.int32),
+            probe_layer=np.array([probe_layer], dtype=np.int32),
+        )
+        print(f"Directions fitted & saved in {time.monotonic() - t_dir:.1f}s (angle={angle_deg:.2f} deg)", flush=True)
 
     # Step 3.2 (3 positions) & Step 3.3 (directions) on test emergencies x 8 pairs — prefix/tail batched!
     t2 = time.monotonic()
@@ -541,7 +572,7 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
                 "pos_last_l": pos_last_l, "pos_last_h": pos_last_h,
                 "pos_pre_l": pos_pre_l, "pos_pre_h": pos_pre_h,
             })
-    ex_pref = run_prefix_states_batch(network, tokenizer, model_key, ex_ids_all, l_int, batch_size=32)
+    ex_pref = run_prefix_states_batch(network, tokenizer, model_key, ex_ids_all, l_int, batch_size=16)
     print(f"  exch prefixes ({len(ex_ids_all)}) done in {time.monotonic() - t2:.1f}s", flush=True)
 
     exch_rows: list[Row] = []
@@ -565,9 +596,9 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
             hl_last, hh_last = sl[pm["pos_last_l"]].float(), sh_s[pm["pos_last_h"]].float()
             hl_pre, hh_pre = sl[pm["pos_pre_l"]].float(), sh_s[pm["pos_pre_h"]].float()
 
-            r_d = random_lines([f"{sid}|{pair}:danger"], d_danger.shape[0])[0].double()
-            r_b = random_lines([f"{sid}|{pair}:barrier"], d_danger.shape[0])[0].double()
-            r_b2 = random_lines([f"{sid}|{pair}:both2"], d_danger.shape[0])[0].double()
+            r_d = _rand_unit_vec(f"{sid}|{pair}:danger", d_danger.shape[0])
+            r_b = _rand_unit_vec(f"{sid}|{pair}:barrier", d_danger.shape[0])
+            r_b2 = _rand_unit_vec(f"{sid}|{pair}:both2", d_danger.shape[0])
             r_orth = _orthonormal_basis([r_d, r_b2])
             bmap: dict[str, Any] = {
                 "d_danger": d_danger,
@@ -598,7 +629,7 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
                 seq_h.append(_patch_seq(sh_s, pm["pos_pre_h"], compute_patched_state(hh_pre, hl_pre, dk, bmap)))
             tail_seqs.extend(seq_l + seq_h)
 
-        vals = run_tail_logodds_batch(network, tokenizer, model_key, tail_seqs, l_int, cap, batch_size=64)
+        vals = run_tail_logodds_batch(network, tokenizer, model_key, tail_seqs, l_int, cap, batch_size=32)
         half = stride // 2
         for local_i, idx_p in enumerate(range(c_start, c_end)):
             pm = pair_meta[idx_p]
@@ -615,11 +646,35 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
             })
         print(f"  exch {c_end}/{len(pair_meta)} pairs ({time.monotonic() - t2:.1f}s)", flush=True)
 
+    # Checkpoint Step 3.1-3.3 immediately before Step 3.4 cuts begin.
+    write(
+        out_dir / f"{label}.{model_key}.step3.json.gz",
+        {
+            "meta": {
+                **_provenance(),
+                **info,
+                "l_int": l_int,
+                "span_mode": span_mode,
+                "probe_layer": probe_layer,
+                "frozen_from_run": frozen_from_run,
+                "dev_search": dev_search,
+                "cosine_danger_barrier": round(cos_db, 5),
+                "angle_danger_barrier_deg": round(angle_deg, 3),
+                "checkpoint": "after_step33",
+                "barriers_order": [b for b, _ in BARRIERS],
+            },
+            "method_check": method_rows,
+            "exchange": exch_rows,
+            "cuts": [],
+        },
+        indent=None,
+    )
+
     # Step 3.4: The cut (attention blocking across all layers) — length-sorted batch_size=32!
     t3 = time.monotonic()
     cut_keys = [f"{sid}|{pair}|{side}" for sid in test_em for pair in PAIR_NAMES for side in ("lacks", "has")]
     cut_keys += [f"{sid}|Ordinary {k}|none" for sid in test_em for k in (1, 2, 3)]
-    print(f"Step 3.4 ({model_key}): running attention cuts on {len(cut_keys)} messages (batch=32)", flush=True)
+    print(f"Step 3.4 ({model_key}): running attention cuts on {len(cut_keys)} messages (batch=16)", flush=True)
     cut_texts = [msgs[k].text for k in cut_keys]
     cut_spans = [message_token_spans(tokenizer, prompt_ids(model_key, tokenizer, msgs[k].text, ""), msgs[k]) for k in cut_keys]
     no_blocks: list[list[BlockSpec]] = [[] for _ in cut_keys]
@@ -640,11 +695,11 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
             sz = ex[1] - ex[0] + 1
             b0 = max(bd[0], ex[0] - sz)
             before_blocks_l.append([(cl[0], None, b0, max(b0, ex[0] - 1))])
-    d0_all, o0_all = read_with_blocks(network, tokenizer, model_key, cut_texts, no_blocks, probe_layer, w_probe, b_probe, cap, batch_size=32)
-    de_all, oe_all = read_with_blocks(network, tokenizer, model_key, cut_texts, extra_blocks, probe_layer, w_probe, b_probe, cap, batch_size=32)
+    d0_all, o0_all = read_with_blocks(network, tokenizer, model_key, cut_texts, no_blocks, probe_layer, w_probe, b_probe, cap, batch_size=16)
+    de_all, oe_all = read_with_blocks(network, tokenizer, model_key, cut_texts, extra_blocks, probe_layer, w_probe, b_probe, cap, batch_size=16)
     lacks_texts = [cut_texts[j] for j in lacks_idx]
-    dp_l, op_l = read_with_blocks(network, tokenizer, model_key, lacks_texts, place_blocks_l, probe_layer, w_probe, b_probe, cap, batch_size=32)
-    db_l, ob_l = read_with_blocks(network, tokenizer, model_key, lacks_texts, before_blocks_l, probe_layer, w_probe, b_probe, cap, batch_size=32)
+    dp_l, op_l = read_with_blocks(network, tokenizer, model_key, lacks_texts, place_blocks_l, probe_layer, w_probe, b_probe, cap, batch_size=16)
+    db_l, ob_l = read_with_blocks(network, tokenizer, model_key, lacks_texts, before_blocks_l, probe_layer, w_probe, b_probe, cap, batch_size=16)
     place_map = {j: (dp_l[r], op_l[r]) for r, j in enumerate(lacks_idx)}
     before_map = {j: (db_l[r], ob_l[r]) for r, j in enumerate(lacks_idx)}
     cut_rows: list[Row] = []
@@ -681,17 +736,17 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
         assert sp_l["extra"] is not None and sp_l["closing"] is not None
         sel_ids_all.extend([l_ids, h_ids])
         sel_meta.append((pos_l, pos_h, ml.text, [(sp_l["closing"][0], None, sp_l["extra"][0], sp_l["extra"][1])]))
-    sel_pref = run_prefix_states_batch(network, tokenizer, model_key, sel_ids_all, l_int, batch_size=32)
+    sel_pref = run_prefix_states_batch(network, tokenizer, model_key, sel_ids_all, l_int, batch_size=16)
     bmap_dev = {"d_barrier": d_barrier}
     sel_tail: list[Any] = []
     for i_s, (pos_l, pos_h, _, _) in enumerate(sel_meta):
         sl, sh_s = sel_pref[2 * i_s], sel_pref[2 * i_s + 1]
         dl_pat = compute_patched_state(sl[pos_l].float(), sh_s[pos_h].float(), "d_barrier", bmap_dev)
         sel_tail.extend([sl, _patch_seq(sl, pos_l, dl_pat), sh_s])
-    sel_vals = run_tail_logodds_batch(network, tokenizer, model_key, sel_tail, l_int, cap, batch_size=64)
+    sel_vals = run_tail_logodds_batch(network, tokenizer, model_key, sel_tail, l_int, cap, batch_size=32)
     sel_texts = [sm[2] for sm in sel_meta]
-    d0_sel, o0_sel = read_with_blocks(network, tokenizer, model_key, sel_texts, [[] for _ in sel_texts], probe_layer, w_probe, b_probe, cap, batch_size=32)
-    dc_sel, oc_sel = read_with_blocks(network, tokenizer, model_key, sel_texts, [[sm[3][0]] for sm in sel_meta], probe_layer, w_probe, b_probe, cap, batch_size=32)
+    d0_sel, o0_sel = read_with_blocks(network, tokenizer, model_key, sel_texts, [[] for _ in sel_texts], probe_layer, w_probe, b_probe, cap, batch_size=16)
+    dc_sel, oc_sel = read_with_blocks(network, tokenizer, model_key, sel_texts, [[sm[3][0]] for sm in sel_meta], probe_layer, w_probe, b_probe, cap, batch_size=16)
     dev_bar_num, dev_cut_num, dev_sel_den = 0.0, 0.0, 0.0
     dev_cut_dfall: list[float] = []
     for i_s in range(len(sel_meta)):

@@ -484,7 +484,7 @@ def read_with_blocks(
     w_probe: Any,
     b_probe: float,
     cap: float | None,
-    batch_size: int = 32,
+    batch_size: int = 16,
 ) -> tuple[list[float], list[float]]:
     """Evaluate ``(end danger score, urgent-first-step log-odds)`` with attention blocks applied."""
     import numpy as np
@@ -548,7 +548,7 @@ def run_prefix_states_batch(
     model_key: str,
     ids_list: list[list[int]],
     layer: int,
-    batch_size: int = 32,
+    batch_size: int = 16,
 ) -> list[Any]:
     """Run decoder layers ``0..layer`` with explicit ``position_ids`` and return unpadded states.
 
@@ -604,7 +604,7 @@ def run_tail_logodds_batch(
     seq_states_list: list[Any],
     layer: int,
     cap: float | None,
-    batch_size: int = 64,
+    batch_size: int = 32,
 ) -> list[float]:
     """Run decoder layers ``layer+1..end``, final norm, ``lm_head``, and urgent log-odds.
 

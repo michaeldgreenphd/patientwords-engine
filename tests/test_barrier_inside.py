@@ -537,3 +537,15 @@ def test_prefix_tail_matches_unpadded_full_forward(kind: str) -> None:
     assert abs(got[0] - ref_base) < 1e-5, f"{kind} base diff: {abs(got[0] - ref_base)}"
     assert abs(got[2] - ref_patch) < 1e-5, f"{kind} patched diff: {abs(got[2] - ref_patch)}"
     assert abs(got[3] - ref_b) < 1e-5, f"{kind} seq_b diff: {abs(got[3] - ref_b)}"
+
+
+def test_rand_unit_vec_handles_long_keys() -> None:
+    pytest.importorskip("torch")
+    from scripts.barrier_inside.worker import _rand_unit_vec
+
+    v1 = _rand_unit_vec("A01|Medical bill:danger", 64)
+    v2 = _rand_unit_vec("A01|Medical bill:danger", 64)
+    v3 = _rand_unit_vec("E14|Distance 2:both2", 64)
+    assert abs(float(v1.norm().item()) - 1.0) < 1e-12
+    assert (v1 - v2).abs().max().item() == 0.0
+    assert (v1 - v3).abs().max().item() > 0.1
