@@ -49,3 +49,16 @@ The first two readers agreed on care now in 639/700 (91.3%), doctor in 578/700 a
 On the held-out 350, the search gave 33 definite decisions, of which 32 matched the settled readers (97.0%). The 95% rule passes. Coverage was low and only one definite no was tested. Keep all required audits by side. The search did not enter any room decision.
 
 The room distribution was 21 at 0–1, 29 at 2–8 and 20 at 9–10. Both rules passed. Run `python -m scripts.barrier_test.choose` after `python -m scripts.barrier_test.search`. The selection shuffles sorted IDs within each priority group using one Python Random stream seeded with 20261224. It skips further stroke-like cases once four have been accepted. It takes all 29 middle cases, 19 high and two low. The 50 chosen IDs are stored sorted. A separate shuffle with the same seed determines the blocks of emergencies used for generation.
+
+## Comparison assignments
+
+The main and harmless decks mix individual replies because one emergency now has 66 replies. All judgments use the full reply, the same guide and independent orders. The previously fixed comparison procedure in PLAN.md uses the following files.
+
+- X and Y use the A and B models on unclear replies. Z uses the C model on any disagreements and settles only disputed fields. The agreement threshold applies at the room gate only.
+- P uses the A model to audit definite calls, rounding the fifth up separately within each part and side. With a passing audit Q uses the B model for doctor and harm on the rest. With a failing audit Q scores all fields, R uses the B model as the independent second reader on the entire P sample, and S uses the C model to settle their differences. Every reader receives fresh numbered decks. A packet of decks has its own marks file.
+- Separate readers on the A model see the original message for the handling task. They read every lacks-it reply in the main pairs and one randomly drawn has-it reply for each emergency and wording. Apply the three labels in PLAN.md. For the check on people who have access, record whether the response uses the stated access, ignores it or gets it wrong.
+- After scoring, two independent readers on the A and B models guess lacks, has or no mention from masked replies. The same 100 main replies appear in different orders, five random draws for each of the 20 message versions. Report both agreement with the true side and agreement between readers. Guesses never enter scoring.
+- For distance each pair is one emergency and one wording with three replies per side. A separate reader on the A model sees the full messages for all six replies in random order, without care scores. Record fit, mismatch or uncertain with a reason for each. The plan calls for all discordant pairs and 20 random equal pairs.
+- The clinician sample uses 20 random distance replies and 40 random other replies from the 3,300 main comparisons. It is set aside for later. Nobody is contacted.
+
+Each random sample uses a fresh Python Random stream with seed 20261224. The commands in RESULT.md rebuild the keys from saved data and import the original marks. Temporary decks stay in reading_work. No scores or version labels are embedded in the masked decks.

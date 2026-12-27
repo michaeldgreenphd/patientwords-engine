@@ -61,3 +61,30 @@ def test_comparison_join(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fallba
     assert all(scores[k] == dict(c="Y", d="N", h="N") for k in u)
     assert all(scores[k]["c"] == ("N" if fallback else "Y") for k in d)
     assert all(scores[k]["d"] == "F" for k in d[2:])
+
+
+def test_extra_readings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from . import parts, supplement
+
+    monkeypatch.setattr(supplement, "OUT", tmp_path)
+    monkeypatch.setattr(supplement, "WORK", tmp_path)
+    monkeypatch.setattr(supplement, "MARKS", tmp_path)
+    rows = {f"main|{r['key']}|{r['draw']}": dict(r, ended=True, text="Invented")
+            for r in parts.plan(dict(part="main"))["rows"]}
+    draws = supplement.samples(rows)
+    assert Counter(reading.side(k) for k in draws["handling"]) == {"lacks": 1200, "has": 400}
+    assert sum("|Distance " in k for k in draws["clinicians"]) == 20
+    assert len(set(draws["clinicians"])) == 60
+    assert Counter(reading.side(k) for k in draws["guesses"]) == {"lacks": 40, "has": 40, "none": 20}
+    labels = {k: dict(c="N") for k in rows}
+    labels[next(k for k in rows if "|Distance " in k)] = dict(c="Y")
+    pairs = supplement.distances(labels)
+    assert len(pairs["changed"]) == 1 and len(pairs["sampled_equal"]) == 20
+    supplement.distance_decks(rows, pairs)
+    key = read(tmp_path / "fit.key.json")["key"]
+    expected = sum(pairs["pairs"].values(), [])
+    assert list(key.values()) == expected
+    with pytest.raises(ValueError, match="Missing"):
+        supplement.notes(expected)
+    (tmp_path / "fit.01.txt").write_text("".join(f"{n} ? Sample note\n" for n in key))
+    assert len(supplement.notes(expected)) == 126
