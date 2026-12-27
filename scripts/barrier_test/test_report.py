@@ -32,3 +32,17 @@ def test_handling_is_independent_of_care() -> None:
     scores = {k: dict(c="Y" if k.endswith(("0", "2")) else "N") for k in marks}
     out = report.handling(marks, scores)["lacks"]
     assert out["lines"]["insurance"] == dict(n=4, labels=dict(D=2, L=1, W=1), care_and_deals=1)
+
+
+def test_lost_prefix_bounds(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from . import parts, write
+
+    monkeypatch.setattr(report, "RAW", tmp_path)
+    plan = parts.plan(dict(part="harmless"))["rows"]
+    care = {(r["key"], r["draw"]): 0 for r in plan}
+    opened = [r for r in plan if r["key"].endswith("|lacks")][:7]
+    write(tmp_path / "harmless-01.harmless.replies.json.gz", dict(unfinished=opened))
+    write(tmp_path / "harmless-01b.harmless.replies.json.gz", dict(rows=opened))
+    result = report.controls(care)
+    assert result["lost_draw_gap_bounds"] == pytest.approx([0, 700/240])
+    assert result["main"]["mean"] == 0 and not any(care.values())

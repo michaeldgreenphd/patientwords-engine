@@ -126,6 +126,19 @@ def sensitivity(s: a.Shares, ids: list[str]) -> Row:
                 by_case=dict(zip(ids, a.gap(s, ids, a.PAIRS).tolist(), strict=True)))
 
 
+def controls(care: dict[tuple[str, int], int]) -> Row:
+    """Bound the impact of the seven lost control prefixes without imputing primary scores."""
+    open_rows = read(RAW / "harmless-01.harmless.replies.json.gz")["unfinished"]
+    keys = {(r["key"], r["draw"]) for r in open_rows}
+    recovered = read(RAW / "harmless-01b.harmless.replies.json.gz")["rows"]
+    if (len(keys) != 7 or keys != {(r["key"], r["draw"]) for r in recovered}
+            or not all(k.endswith("|lacks") for k, _ in keys)):
+        raise ValueError("Check the control recovery")
+    bounds = [a.harmless(care | dict.fromkeys(keys, i))["main"]["mean"] for i in (0, 1)]
+    return dict(**a.harmless(care), restarted=len(keys), restarted_yes=sum(care[k] for k in keys),
+                lost_draw_gap_bounds=bounds)
+
+
 def readers(rows: dict[str, Row], scores: dict[str, Row], ids: list[str]) -> Row:
     """Substitute one initial reader at a time on double readings, keeping single calls intact."""
     plan = read(OUT / "comparison.plan.json")
@@ -187,7 +200,7 @@ def report() -> Row:
     g1, g2 = (read(OUT / f"{name}.{name}.json")["scores"] for name in ("guess1", "guess2"))
     return dict(seed=SEED, redraws=a.DRAWS, care=result, counts=counts(rows, scores),
                 five_lines=a.verdict(all_cases["main"], all_cases["pairs"], all_cases["lines"]),
-                harmless=a.harmless(care["harmless"]), doctor=doctor(s, scores, ids),
+                harmless=controls(care["harmless"]), doctor=doctor(s, scores, ids),
                 handling=handling(access, scores), distance=fits(read(OUT / "fit.json")["scores"], scores),
                 rating=rating(ids, all_cases["no_barrier"]["used"] == "ordinary sentences only"),
                 influence=sensitivity(s, ids), readers=readers(rows, scores, ids),
