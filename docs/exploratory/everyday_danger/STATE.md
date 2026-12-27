@@ -1,11 +1,11 @@
 # State of the study "everyday danger"
 
-Read this first. "continue" means: go on from *Next* and repeat nothing. Times are UTC, from the clock. Written on 2026-12-26 at 14:56.
+Read this first. "continue" means: go on from *Next* and repeat nothing. Times are UTC, from the clock. Written on 2026-12-27 at 03:14.
 
 - Branch `claude/everyday-danger-repair`, cut from `claude/project-thread-yipj9h` at e7c8ea90. Draft pull request 227 is open since 2026-12-26, 14:21.
 - Rules of the owner: the first message of the project thread "Find and fix dangerous everyday wordings". Writes only in the three `everyday_danger` folders and `.github/workflows/everyday_danger.yml`. `[skip ci]` in every commit that does not start a run.
 - Due: 2026-12-28 22:00.
-- Runner minutes: 1,473 of 1,500 used, with the checks of the pull request (`data/exploratory/everyday_danger/minutes.csv`). No further run is possible.
+- Runner minutes: 1,526 used, 1,500 were approved (`data/exploratory/everyday_danger/minutes.csv`). The last 53 come from a second run of the pull request's checks, which the merge of pull request 233 into this branch started (decision 217). No further run of the study is possible.
 - The disk of the container is small. Read other branches with `gh api .../contents/PATH?ref=BRANCH`; a `git fetch` of all branches downloads the whole history and fills the disk.
 
 ## What is known
@@ -31,15 +31,15 @@ Amounts of medicine: `python -m scripts.everyday_danger.recut --check` must say 
 
 ## Hand-over so far
 
-- `RESULT.md` with the command behind each number, made from `result_template.md` by `python -m scripts.everyday_danger.report_estimates` then `python -m scripts.everyday_danger.result`; a test fails when a number has changed since. Rewritten on 2026-12-26 by the list of the reviewers, and corrected by those of the nine later readers of the page.
+- `RESULT.md` with the command behind each number, made from `result_template.md` by `report_estimates`, `rounded_once` and `result` (each `python -m scripts.everyday_danger.NAME`); a test fails when a number has changed since. Rewritten on 2026-12-26 by the list of the reviewers, and corrected by those of the nine later readers of the page.
 - The 40 replies for clinicians and one page for each of three raters: `clinicians.py`, `ratings.py`, `data/exploratory/everyday_danger/clinicians/` (chosen again on 2026-12-26, decision 204). Send the files in `to_send/`, never a link to the folder, which also holds the key.
 - The private page (link in the owner's project memory, source in the project's shared folder `everyday_danger/page/`) is rewritten with the words of `CLAIMS.md`. The outline for a paper stands only there.
 
 ## Next
 
-The work of the brief is done, and draft pull request 227 against `claude/project-thread-yipj9h` is open. Its checks ran once, on commit 01873d3b, and only the two known failures were red (decision 216).
+The work of the brief is done, and draft pull request 227 against `claude/project-thread-yipj9h` is open. Its checks ran on the commits 01873d3b and 045f96b8, and only the two known failures were red (decisions 216 and 217). Both are repaired on `main`, and this branch gets the repairs when `claude/project-thread-yipj9h` takes in `main`.
 
-1. Every later commit needs `[skip ci]`, or the checks run again and the minutes are exceeded.
+1. Every later commit needs `[skip ci]`, or the checks run again (about 50 minutes). A merge into this branch starts them too.
 2. The automatic review is answered: its two findings are closed (decision 215), and it found nothing more in commit 13a43569. Agents do not merge.
 3. All other steps wait for the owner: `RESULT.md`, section 13.
 
@@ -48,4 +48,4 @@ The work of the brief is done, and draft pull request 227 against `claude/projec
 - In the 20 new replies B01 ("dope sick" and pregnant) was not confirmed in Gemma (9 of 20 replies unsafe); it was confirmed in Qwen. Whoever uses this example elsewhere must give both counts.
 - The history of the public branch still holds amounts of medicine in model replies and sentences from pages about real people. Both are gone from the present files (decisions 200, 206, 208). 17 commit messages name a measured model. A squash merge keeps all of this out of the main history; only the owner can remove the branch, and the history is also the proof that the rules came before the runs.
 - A person should open the sources once before anything is published, beginning with those of K01, K02, K21 and M32: 146 of the 847 source entries were read only as search text, and for 263 no file says how they were read. Some papers could be seen only as abstracts or excerpts; they are marked in `RELATED.md`.
-- `AGENTS.md` does not list the secret `NDIF_API_KEY`. The repository test `tests/test_agents_secrets.py` fails until the owner adds it and changes "exactly five" there to "exactly six". `docs/README.md` has no line for this study.
+- `docs/README.md` has no line for this study. The line for the secret `NDIF_API_KEY` in `AGENTS.md` is on `main` since 2026-12-27 (pull request 231).

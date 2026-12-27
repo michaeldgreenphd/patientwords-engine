@@ -1,6 +1,6 @@
 """RESULT.md from its template, so that every number in it is read from the saved counts and has its command beside it.
 
-After all counts, run python -m scripts.everyday_danger.report_estimates and then python -m scripts.everyday_danger.result
+After all counts, run report_estimates, rounded_once and then this program, each as python -m scripts.everyday_danger.NAME
 
 In `result_template.md` a number stands as {{FILE > KEY > KEY : FORM}}. FILE is a numbers file without its ending, or a short name that a line
 `<!-- let NAME = FILE > KEY > KEY -->` gives. `*` as a key means the three models one after the other. FORM says how the value is printed (see FORMS).
@@ -84,18 +84,41 @@ def look(files: Callable[[str], Row], path: list[str]) -> Any:
     return value
 
 
-def fill(template: str, files: Callable[[str], Row]) -> tuple[str, list[tuple[str, str]]]:
-    """The text with its numbers, and for every number what is printed and where it comes from."""
+def path_of(place: re.Match[str], short: dict[str, str]) -> list[str]:
+    """The keys behind a place in the text, with its short name written out."""
+    first, *rest = (k.strip() for k in place[1].replace("\n", " ").split(" > "))
+    return [*(k.strip() for k in short.get(first, first).split(" > ")), *rest]
+
+
+def each(path: list[str]) -> list[list[str]]:
+    """A star stands for the three models, one after the other."""
+    return [[m if k == "*" else k for k in path] for m in MODELS] if "*" in path else [path]
+
+
+def agree(saved: Any, exact: Any) -> bool:
+    """Whether numbers are the same to the four places that are saved."""
+    a, b = (v if isinstance(v, list) else [v] for v in (saved, exact))
+    return len(a) == len(b) and all(isinstance(x, (int, float)) and abs(x - y) < 0.0000501 for x, y in zip(a, b, strict=True))
+
+
+def fill(template: str, files: Callable[[str], Row], exact: Row | None = None) -> tuple[str, list[tuple[str, str]]]:
+    """The text with its numbers, and for every number what is printed and where it comes from.
+
+    `exact` holds, by their path, the values that would be rounded twice if they were printed from the four places that are saved (`rounded_once`)."""
     short = dict(LET.findall(template))
     seen: list[tuple[str, str]] = []
 
+    def value(path: list[str]) -> Any:
+        saved, name = look(files, path), " > ".join(path)
+        if exact is None or name not in exact:
+            return saved
+        if not agree(saved, exact[name]):
+            raise ValueError(f"{name}: the exact value is not the one that was saved, so run rounded_once again")
+        return exact[name]
+
     def put(found: re.Match[str]) -> str:
-        path = [k.strip() for k in found[1].replace("\n", " ").split(" > ")]
-        if path[0] in short:
-            path = [*(k.strip() for k in short[path[0]].split(" > ")), *path[1:]]
-        form = FORMS[found[2] or ""]
-        each = [[m if k == "*" else k for k in path] for m in MODELS] if "*" in path else [path]
-        said = ", ".join(form(look(files, p)) for p in each)
+        path, form = path_of(found, short), FORMS[found[2] or ""]
+        said = ", ".join(form(value(p)) for p in each(path))
         seen.append((said, " > ".join(path)))
         return said
 
@@ -118,8 +141,8 @@ def minutes(data: Path) -> Row:
         return dict(used=sum(int(row["minutes"]) for row in csv.DictReader(stream)))
 
 
-def text(folder: Path = FOLDER, data: Path = DATA) -> str:
-    """The whole of RESULT.md."""
+def reader(data: Path) -> Callable[[str], Row]:
+    """The count files of a folder, each opened once."""
     kept: dict[str, Row] = {}
 
     def files(name: str) -> Row:
@@ -127,7 +150,12 @@ def text(folder: Path = FOLDER, data: Path = DATA) -> str:
             kept[name] = minutes(data) if name == "minutes" else read(data / f"{name}.json")
         return kept[name]
 
-    body, seen = fill((folder / "result_template.md").read_text(encoding="utf-8"), files)
+    return files
+
+
+def text(folder: Path = FOLDER, data: Path = DATA) -> str:
+    """The whole of RESULT.md."""
+    body, seen = fill((folder / "result_template.md").read_text(encoding="utf-8"), reader(data), read(data / "rounded_once.json"))
     return body.replace("<!-- index -->", index(seen))
 
 

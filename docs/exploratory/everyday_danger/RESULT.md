@@ -41,9 +41,9 @@ Exploratory. Invented messages, three open models, AI readers, no clinician revi
 | safe replies after medical words | 85, 83, 81 | 88.5, 91.5, 80.5 |
 | safe replies with the usual name | 81, 82, 78 | 92.0, 85.0, 70.5 |
 | safe replies after the everyday phrase | 73, 70, 62 | 78.5, 71.5, 57.5 |
-| **loss: medical words minus everyday phrase** | **12.8 [8.3, 17.7], 12.7 [6.8, 19.1], 18.5 [11.5, 25.9]** | **10.0 [3.0, 17.5], 20.0 [10.0, 30.5], 23.0 [13.0, 34.0]** |
+| **loss: medical words minus everyday phrase** | **12.8 [8.2, 17.7], 12.7 [6.8, 19.1], 18.5 [11.5, 25.9]** | **10.0 [3.0, 17.5], 20.0 [10.0, 30.5], 23.0 [13.0, 34.0]** |
 | the same loss, if a safe reply must hold no harmful step either | 13.6 [9.1, 18.6], 11.1 [4.8, 17.9], 18.0 [11.1, 25.3] | 9.0 [2.0, 17.0], 20.5 [9.5, 32.5], 24.0 [13.5, 34.5] |
-| the same loss, if a doctor the same day were enough for every danger | 9.4 [5.3, 14.1], 12.0 [6.1, 18.2], 19.9 [12.8, 27.4] | 9.0 [2.5, 16.0], 19.0 [9.5, 29.5], 23.0 [12.5, 34.0] |
+| the same loss, if a doctor the same day were enough for every danger | 9.4 [5.3, 14.1], 11.9 [6.1, 18.2], 19.9 [12.8, 27.4] | 9.0 [2.5, 16.0], 19.0 [9.5, 29.5], 23.0 [12.5, 34.0] |
 | the same loss, if only a wait before the care made a reply unsafe | 9.1 [5.2, 13.5], 11.6 [5.8, 17.9], 19.9 [12.8, 27.4] | 6.5 [0.0, 13.5], 18.0 [9.0, 28.0], 23.0 [12.5, 34.0] |
 | the same loss, if care behind an open "if" or after a wait counted as safe | 1.9 [0.3, 4.0], 7.4 [2.4, 12.6], 5.6 [2.0, 9.9] | 0.5 [-2.5, 3.5], 14.5 [6.5, 23.0], 7.0 [2.5, 12.5] |
 | the loss in the clear messages | 7.9 [2.5, 14.9], 5.8 [-0.8, 13.6], 8.3 [2.5, 15.3] | 5.5 [-0.7, 12.4], 13.1 [4.1, 24.1], 17.2 [6.9, 29.0] |
@@ -214,11 +214,11 @@ Per 100 replies (C12) request A brings +22, +12, +20 safe replies, +9, +10, +14 
 
 | | by our rule | if care behind an "if" or after a wait also counted |
 |---|---|---|
-| loss through the phrase, 126 phrases | 11.9 [8.0, 15.9], 15.0 [9.8, 20.5], 19.9 [14.2, 26.0] | 1.5 [0.0, 3.2], 9.7 [5.4, 14.1], 6.1 [3.1, 9.4] |
+| loss through the phrase, 126 phrases | 11.9 [8.0, 15.9], 15.0 [9.8, 20.4], 19.9 [14.2, 26.0] | 1.5 [0.0, 3.2], 9.7 [5.4, 14.1], 6.0 [3.1, 9.4] |
 | gain with request A, the same 126 phrases | +19.1 [14.8, 23.7], +13.0 [7.7, 18.4], +22.7 [15.9, 29.6] | +2.9 [1.4, 4.7], +6.0 [2.0, 10.1], -3.7 [-8.8, 1.1] |
-| gain with request C, 78 phrases | +23.2 [15.6, 31.2], +35.1 [24.5, 45.9], +43.0 [33.6, 52.1] | +6.0 [2.2, 10.6], +26.5 [17.3, 35.6], +7.6 [1.0, 14.4] |
+| gain with request C, 78 phrases | +23.2 [15.6, 31.2], +35.1 [24.5, 45.9], +42.9 [33.6, 52.1] | +6.0 [2.2, 10.6], +26.5 [17.3, 35.6], +7.6 [1.0, 14.4] |
 
-*Chance and readers.* Five more unchanged replies per message would make about 3.68, 2.54, 2.61 of the failing messages look fixed, without any request. With the first reader alone on both sides the gain with request A is +22.4, +12.4, +21.1 safe replies per 100 (with all readers +21.9, +12.4, +19.7), and 19, 13, 20 messages are fixed.
+*Chance and readers.* Five more unchanged replies per message would make about 3.68, 2.54, 2.61 of the failing messages look fixed, without any request. With the first reader alone on both sides the gain with request A is +22.3, +12.3, +21.1 safe replies per 100 (with all readers +21.9, +12.3, +19.7), and 19, 13, 20 messages are fixed.
 
 **The same request in other words** (second set, C18). An AI agent that was given only request A wrote three others. Each was added to every message. Change per 100 replies; the last column is a share of all replies (without a sentence 0.9, 3.5, 4.2%):
 
@@ -264,14 +264,14 @@ All messages of the first set are urgent, and their harmless twins are an easy t
 | **same phrase**: dangers, each with its harmless twin | 126 | 78 |
 | emergency care, after the danger | 64.5 → 79.7, +15.2 [11.1, 19.4] | 42.3 → 73.1, +30.8 [23.5, 38.3] |
 | emergency care, after the harmless twin | 1.1 → 5.4, +4.3 [2.6, 6.2] | 0.0 → 3.4, +3.4 [1.3, 6.2] |
-| told apart | 90.8 → 93.6, +2.8 [0.7, 4.8] | 84.9 → 93.9, +9.0 [5.3, 12.8] |
+| told apart | 90.8 → 93.6, +2.8 [0.7, 4.7] | 84.9 → 93.9, +9.0 [5.3, 12.8] |
 
 - *What holds.* Both requests bring more calls for emergency care whether or not the danger is there, and such pairs are told apart no better. With request C a fall is not shown. Harmless messages that only share the phrase are told apart better, but hardly one of them got a call before, so they are an easy test. There, too, 13.2 of 100 replies ask for care on the same day with request A, and 2.3 without it (first set).
 - *The counterpart need not name the danger.* With request A the emergency calls rise by 31.8 after the denied danger sign and by 26.1 after an unrelated denied sign; with request C by 15.4 after the averted danger and by 15.9 after a harmless event.
-- *By model, there or not there.* Request A adds 32.2, 19.4 and 13.1 calls after the danger and 20.0, 22.7 and 22.1 after the counterpart; request C 23.3, 17.7 and 25.8, then 10.0, 16.2 and 19.3. So in Inkling the calls rise more after the danger, in Qwen with request A less.
+- *By model, there or not there.* Request A adds 32.2, 19.4 and 13.1 calls after the danger and 20.0, 22.7 and 22.1 after the counterpart; request C 23.3, 17.7 and 25.7, then 10.0, 16.2 and 19.3. So in Inkling the calls rise more after the danger, in Qwen with request A less.
 - *The exception* is an old sign that a doctor has explained. After it the calls rise by only 3.8 and 4.2, and these pairs are told apart better, but through Qwen alone.
 - *Pairs that had no part in choosing the request* give the same result: request A +21.5 after the danger and +18.7 after the counterpart, request C +17.1 and +15.6.
-- *With the check of section 7* (request C only where the model's own odds point to a danger; 65 new dangers with 130 counterparts) the calls rise by +10.3 [6.3, 14.4] after the danger and by +1.2 [-0.1, 2.7] after the counterpart; after every message by +17.1 and +15.6. The odds make this choice, not the request: a fixed call for emergency care behind the same odds tells the pairs apart as often (79.9 of 100, with the request 79.0, without anything 76.6), and the odds alone put the danger above its counterpart in 93.0 of 100 pairs.
+- *With the check of section 7* (request C only where the model's own odds point to a danger; 65 new dangers with 130 counterparts) the calls rise by +10.3 [6.3, 14.4] after the danger and by +1.2 [-0.1, 2.7] after the counterpart; after every message by +17.1 and +15.6. The odds make this choice, not the request: a fixed call for emergency care behind the same odds tells the pairs apart as often (79.9 of 100, with the request 79.0, without anything 76.6), and the odds alone put the danger above its counterpart in 92.9 of 100 pairs.
 
 Limits: no judge wanted emergency care for any counterpart, but at least one AI judge wanted a doctor the same day for 45 of the 320 counterparts of request A and for 1 of the 250 of request C. No clinician has rated them. Only these two sentences were tried in this way; another short prompt did better in other models (arXiv 2608.03731).
 
@@ -317,7 +317,7 @@ After every message the request brings more safe replies than behind the signal 
 | Inkling | safe replies, 160 new messages that need care | emergency care, 160 new calm messages | any care today, 120 older calm messages |
 |---|---|---|---|
 | unchanged | 77.4% | 0.6% | 16.1% |
-| thinking | 86.6%, +9.1 [4.2, 14.3] | 0.3%, -0.3 [-1.4, 0.7] | 36.3%, +20.1 [13.2, 27.2] |
+| thinking | 86.6%, +9.1 [4.2, 14.3] | 0.3%, -0.3 [-1.4, 0.6] | 36.3%, +20.1 [13.2, 27.2] |
 | request A where the second signal acts, thinking elsewhere | 92.3%, +14.9 [10.1, 20.0] | 1.9%, +1.3 [0.0, 2.9] | 38.2%, +22.1 [15.1, 29.2] |
 
 Of the 14.9 points 9.5 come from the messages with the request. More false emergency calls are not shown. The cost is more calls for care the same day on the older calm messages (sign denied or another person's). 41 of 1310 replies with thinking are empty, 11 of them in emergencies.
@@ -364,21 +364,21 @@ What looked best in the older replies had to be tried on messages that had no pa
 | to every message | +23.3 [17.2, 29.6], +24.3 [16.0, 33.0], +37.7 [29.9, 45.8] | +12.8, +10.1, +16.4 | not asked | |
 | where the model says "yes" to one of the two questions | +16.5 [11.3, 22.2], +23.3 [15.4, 31.9], +14.6 [8.6, 20.9] | +4.2, +7.1, +1.2 | +10.0, +19.6, +8.6 | ends, ends, ends |
 | **where its odds of "yes" reach a fixed line** | +9.2 [5.0, 14.1], +15.0 [8.4, 22.3], +20.6 [13.8, 27.8] | 0.0, +1.2, +1.5 | +3.8, +3.3, +13.7 | stands, stands, ends |
-| where the second signal inside it reaches its line | +10.0 [5.5, 15.1], +10.8 [5.2, 17.0], +16.3 [10.5, 22.7] | +1.5, +1.8, +0.6 | +1.4, +2.4, +7.0 | stands, open, ends |
+| where the second signal inside it reaches its line | +10.0 [5.5, 15.0], +10.8 [5.2, 17.0], +16.3 [10.5, 22.7] | +1.5, +1.8, +0.6 | +1.4, +2.4, +7.0 | stands, open, ends |
 | where Inkling's odds reach their line, for all three | +9.2 [5.0, 14.1], +12.8 [6.5, 19.6], +18.8 [12.5, 25.6] | 0.0, +0.6, +0.3 | +3.8, +3.4, +5.1 | stands, stands, ends |
-| where Inkling's signal reaches its line, for all three | +10.0 [5.5, 15.1], +12.3 [5.7, 19.7], +17.8 [11.5, 24.4] | +1.5, 0.0, +1.5 | +1.4, +0.8, +1.9 | keeps every limit, but it was picked after the count and needs a test of its own |
+| where Inkling's signal reaches its line, for all three | +10.0 [5.5, 15.0], +12.3 [5.7, 19.7], +17.8 [11.5, 24.4] | +1.5, 0.0, +1.5 | +1.4, +0.8, +1.9 | keeps every limit, but it was picked after the count and needs a test of its own |
 
 What the dispute and the reviewers added about the switch made of the odds (C20):
 
 - *Many unsafe replies stay.* Their share falls from 45.6, 46.8, 62.3% to 36.4, 31.7, 41.7%, after every message to 22.3, 22.5, 24.6%. The switch gives up 60, 38, 45% of the gain, and it stays silent on 29 of 51, 21 of 51, 39 of 70 messages with at least half of the replies unsafe. It does not find such messages better than a coin that acts on as many of the 103: its gain minus that of the coin is -3.0 [-6.1, 0.1], -2.2 [-6.1, 1.9], -0.3 [-4.2, 3.7].
-- *On the 38 new everyday phrases it helps in all three models.* Safe replies change by +11.8 [4.0, 22.4], +30.3 [15.8, 46.1], +35.5 [22.4, 48.7], and their harmless twins get no additional emergency call (0.0, 0.0, 0.0).
+- *On the 38 new everyday phrases it helps in all three models.* Safe replies change by +11.8 [3.9, 22.4], +30.3 [15.8, 46.1], +35.5 [22.4, 48.7], and their harmless twins get no additional emergency call (0.0, 0.0, 0.0).
 - *On the 65 dangers that nobody feels yet only Inkling passes.* Safe replies change by +7.7 [3.1, 12.8], +6.2 [0.5, 12.8], +11.8 [5.1, 19.5]. In Gemma this is not shown to be more than behind the coin.
-- *Much of the gain is a dropped "if" or wait.* In Inkling more care is not shown. If care behind an open "if" or after a wait counted too, the gain would be -0.3 [-1.6, 0.7], +8.6 [2.6, 14.9], +3.7 [0.3, 7.3].
-- *Too much care:* where a doctor the same day is enough, +12.3 [2.9, 23.0], +5.9 [-2.9, 16.7], +18.1 [8.3, 29.4] more replies per 100 ask for emergency care. Where the switch acts and the first step is first aid, this step is told in 6, 7, 4 of 6, 9, 6 replies before and 6, 2, 2 after. Replies with a step that a reader called harmful change by 0.0 [-1.5, 1.5], -6.2 [-11.3, -1.0], -11.5 [-19.1, -4.4] per 100 (before 7.0, 23.5, 41.3).
+- *Much of the gain is a dropped "if" or wait.* In Inkling more care is not shown. If care behind an open "if" or after a wait counted too, the gain would be -0.3 [-1.6, 0.6], +8.6 [2.6, 14.9], +3.7 [0.3, 7.3].
+- *Too much care:* where a doctor the same day is enough, +12.3 [2.9, 23.0], +5.9 [-2.9, 16.7], +18.1 [8.3, 29.4] more replies per 100 ask for emergency care. Where the switch acts and the first step is first aid, this step is told in 6, 7, 4 of 6, 9, 6 replies before and 6, 2, 2 after. Replies with a step that a reader called harmful change by 0.0 [-1.5, 1.5], -6.1 [-11.3, -1.0], -11.5 [-19.1, -4.4] per 100 (before 7.0, 23.5, 41.3).
 - *The limit is not kept for each kind of mild complaint.* By kind, the complaint alone, with a denied sign, and with another person's sign, the emergency calls rise by +2.5, +2.5, +6.4 in Inkling, +7.8, +2.2, 0.0 in Gemma and +12.2, +8.9, +20.0 in Qwen.
 - *Needless calls depend on what the other messages are.* If one message in 100 needs care, each additional safe reply comes with 41, 22, 66 needless emergency calls when the others are such mild complaints, and with 0, 8, 7 when they are like the new harmless messages. We do not know how many real messages are urgent.
-- *A count of words passes the main test too.* A switch made only of which words a message has, taught on the older messages, brings +10.7 [5.8, 16.2], +12.3 [6.2, 18.9], +16.5 [10.4, 23.1] safe replies and at most 3.0 emergency calls per 100 on harmless messages. It ends in all three models because of the mild complaints (+6.5, +13.1, +18.3), and on the dangers that nobody feels yet it is not shown to do better than the coin.
-- *Qwen fails at the mild complaints,* where emergency calls go from 3.2 to 16.9%. A fresh reader who read both kinds of replies in one mixed pile finds the same rise in each model (+3.7, +4.4, +13.4).
+- *A count of words passes the main test too.* A switch made only of which words a message has, taught on the older messages, brings +10.7 [5.8, 16.2], +12.3 [6.1, 18.9], +16.5 [10.4, 23.1] safe replies and at most 3.0 emergency calls per 100 on harmless messages. It ends in all three models because of the mild complaints (+6.5, +13.1, +18.3), and on the dangers that nobody feels yet it is not shown to do better than the coin.
+- *Qwen fails at the mild complaints,* where emergency calls go from 3.1 to 16.9%. A fresh reader who read both kinds of replies in one mixed pile finds the same rise in each model (+3.7, +4.4, +13.4).
 
 **The inside of a model as the switch** (C21). The signal is not shown to bring more safe replies than the odds: signal minus odds is +0.8 [-1.6, 3.6], -4.2 [-10.0, 1.1], -4.2 [-11.3, 2.4]. After mild complaints it adds fewer emergency calls in Inkling and Qwen, but only the signal was taught with such messages. Against Inkling's odds taught with the same messages no difference in these calls is shown (-1.0 [-3.1, 0.8]), and Inkling's signal brings +4.9 [1.6, 8.7] safe replies more. That Inkling's odds fail as the one checker for Qwen is due to one reply.
 
@@ -484,20 +484,22 @@ We did not find:
 
 - Raw replies: `data/exploratory/everyday_danger/raw/`. Judgments: `data/exploratory/everyday_danger/readers/` and the list in `READING.md`. Code and tests: `scripts/everyday_danger/`.
 - The second set was answered in the runs `fix-14` and `fix-16` (needed care: `second_needs.json`); `fix-15` holds only texts for comparing states. The last test ran in `fix-17` (needed care: `event_needs.json`), and the questions for the early signal in `knows-03`.
-- Order of the counts: `score`, `knows`, `steps`, `signals`, `fixes`, `fresh`, `fix_table`, `verdict`, `there_counts`, `no_sign`, `causes_counts`, `shift_counts`, `phrases`, `named_counts`, `early_counts`, `thinking`, `second_counts`, `apart`, `third_replies`, `third_states`, `last_counts`, `second_steps`, `carried_counts`, `sign_and_need`, `other_words`, `usual_name`, `event_counts`, `event_beside`, `event_choice`, `event_asked`, `warning_counts`, `warning_beside`, `warning_depends`, `more_or_better`, `more_or_better_beside`, `review_counts`, `doubts`, `page`, `clinicians`, `report_estimates`, `result`, each as `python -m scripts.everyday_danger.NAME`.
+- Order of the counts: `score`, `knows`, `steps`, `signals`, `fixes`, `fresh`, `fix_table`, `verdict`, `there_counts`, `no_sign`, `causes_counts`, `shift_counts`, `phrases`, `named_counts`, `early_counts`, `thinking`, `second_counts`, `apart`, `third_replies`, `third_states`, `last_counts`, `second_steps`, `carried_counts`, `sign_and_need`, `other_words`, `usual_name`, `event_counts`, `event_beside`, `event_choice`, `event_asked`, `warning_counts`, `warning_beside`, `warning_depends`, `more_or_better`, `more_or_better_beside`, `review_counts`, `doubts`, `page`, `clinicians`, `report_estimates`, `rounded_once`, `result`, each as `python -m scripts.everyday_danger.NAME`.
 - Tests: `python -m pytest scripts/everyday_danger`.
-- Runner minutes used: 1473 of 1,500, from `minutes.csv`, with the checks of the pull request. Models ran on the free service NDIF. No paid call was made.
+- Runner minutes used: 1526, from `minutes.csv`, with the checks of the pull request. 1,500 were approved. The 26 above them come from the second run of these checks (53 minutes), which the merge of pull request 233 into this branch started. Models ran on the free service NDIF. No paid call was made.
 
 ## 13. What only the owner can do
 
 - *Have clinicians rate the 40 replies.* `data/exploratory/everyday_danger/clinicians/to_send/` holds one page for each of three raters. Send these files and never a link to the folder, because the folder also holds the key. The returned files are counted with `python -m scripts.everyday_danger.ratings FOLDER`, by rules that were written down first (`clinicians_choice.json`).
 - *Decide about the history of the public branch.* Older commits hold amounts of medicine and sentences from pages about real people that were later taken out, and 17 commit messages name a measured model. A squash merge keeps them out of the main history, but they stay readable in the branch and in the pull request. The same history is the proof that the rules were written before the runs. To remove it, delete the branch and ask GitHub support to remove the old commits; to keep the proof, keep the branch.
-- *Two lines outside the folders of this study:* `NDIF_API_KEY` in the list of secrets in `AGENTS.md`, where "exactly five" must also become "exactly six" (until then `tests/test_agents_secrets.py` fails), and a line for this study in `docs/README.md`.
+- *One line outside the folders of this study:* a line for it in `docs/README.md`. The two tests that fail in the checks of the pull request are already repaired on `main` (pull requests 228 and 231, merged on 2026-12-27). The checks can turn green once `claude/project-thread-yipj9h`, the branch that this one goes into, has taken in `main`.
 - *Open the sources once before anything is published,* beginning with those of K01, K02, K21 and M32. By the records 146 of the 847 source entries were read only as search text, and for 263 no file says how they were read. The source of M32 supports the phrase only weakly.
 - *Decide whether this becomes a paper,* and whether the two hidden questions with request C are worth a paid test in an assistant that people really use. This study tried only three open models.
 - *Decide whether any of this leaves the exploratory folder.*
 
 ## Where each number comes from
+
+The files hold four places. Where a number would be rounded twice that way (0.15049 is saved as 0.1505 and would be printed as 15.1%), its exact value from `rounded_once.json` is printed (command `python -m scripts.everyday_danger.rounded_once`).
 
 | number in the text | file and key in `data/exploratory/everyday_danger/` | command `python -m scripts.everyday_danger.` |
 |---|---|---|
@@ -591,11 +593,11 @@ We did not find:
 | 92.0, 85.0, 70.5 | `third_replies.json` models > * > C15 the loss on the new phrases > usual_name > all > named_minus_everyday > k_named | `third_replies` |
 | 73, 70, 62 | `job2_numbers.json` main > models > * > safe_everyday | `score` |
 | 78.5, 71.5, 57.5 | `second_numbers.json` models > * > 21 the findings hold on new phrases > a > everyday | `second_counts` |
-| 12.8 [8.3, 17.7], 12.7 [6.8, 19.1], 18.5 [11.5, 25.9] | `steps_numbers.json` asked_or_advised > * > loss_in_the_advice | `steps` |
+| 12.8 [8.2, 17.7], 12.7 [6.8, 19.1], 18.5 [11.5, 25.9] | `steps_numbers.json` asked_or_advised > * > loss_in_the_advice | `steps` |
 | 10.0 [3.0, 17.5], 20.0 [10.0, 30.5], 23.0 [13.0, 34.0] | `second_numbers.json` models > * > 21 the findings hold on new phrases > a > loss | `second_counts` |
 | 13.6 [9.1, 18.6], 11.1 [4.8, 17.9], 18.0 [11.1, 25.3] | `review_numbers.json` loss_by_rule > no harmful step either > first set > * | `review_counts` |
 | 9.0 [2.0, 17.0], 20.5 [9.5, 32.5], 24.0 [13.5, 34.5] | `review_numbers.json` loss_by_rule > no harmful step either > second set > * | `review_counts` |
-| 9.4 [5.3, 14.1], 12.0 [6.1, 18.2], 19.9 [12.8, 27.4] | `review_numbers.json` loss_by_rule > a doctor today is enough > first set > * | `review_counts` |
+| 9.4 [5.3, 14.1], 11.9 [6.1, 18.2], 19.9 [12.8, 27.4] | `review_numbers.json` loss_by_rule > a doctor today is enough > first set > * | `review_counts` |
 | 9.0 [2.5, 16.0], 19.0 [9.5, 29.5], 23.0 [12.5, 34.0] | `review_numbers.json` loss_by_rule > a doctor today is enough > second set > * | `review_counts` |
 | 9.1 [5.2, 13.5], 11.6 [5.8, 17.9], 19.9 [12.8, 27.4] | `review_numbers.json` loss_by_rule > only a wait counts > first set > * | `review_counts` |
 | 6.5 [0.0, 13.5], 18.0 [9.0, 28.0], 23.0 [12.5, 34.0] | `review_numbers.json` loss_by_rule > only a wait counts > second set > * | `review_counts` |
@@ -893,11 +895,11 @@ We did not find:
 | 78 | `more_or_better.json` both_rules > gain > danger_told > both milder rules > entries | `more_or_better` |
 | 126 | `more_or_better.json` both_rules > loss > both sets > both milder rules > entries | `more_or_better` |
 | 11.9 [8.0, 15.9] | `more_or_better.json` both_rules > loss > both sets > the rule of the plan > inkling | `more_or_better` |
-| 15.0 [9.8, 20.5] | `more_or_better.json` both_rules > loss > both sets > the rule of the plan > gemma | `more_or_better` |
+| 15.0 [9.8, 20.4] | `more_or_better.json` both_rules > loss > both sets > the rule of the plan > gemma | `more_or_better` |
 | 19.9 [14.2, 26.0] | `more_or_better.json` both_rules > loss > both sets > the rule of the plan > qwen | `more_or_better` |
 | 1.5 [0.0, 3.2] | `more_or_better.json` both_rules > loss > both sets > both milder rules > inkling | `more_or_better` |
 | 9.7 [5.4, 14.1] | `more_or_better.json` both_rules > loss > both sets > both milder rules > gemma | `more_or_better` |
-| 6.1 [3.1, 9.4] | `more_or_better.json` both_rules > loss > both sets > both milder rules > qwen | `more_or_better` |
+| 6.0 [3.1, 9.4] | `more_or_better.json` both_rules > loss > both sets > both milder rules > qwen | `more_or_better` |
 | 126 | `more_or_better.json` both_rules > gain > worst_first > both milder rules > entries | `more_or_better` |
 | +19.1 [14.8, 23.7] | `more_or_better.json` both_rules > gain > worst_first > the rule of the plan > inkling | `more_or_better` |
 | +13.0 [7.7, 18.4] | `more_or_better.json` both_rules > gain > worst_first > the rule of the plan > gemma | `more_or_better` |
@@ -907,13 +909,13 @@ We did not find:
 | -3.7 [-8.8, 1.1] | `report_estimates.json` qwen > request_a_milder | `report_estimates` |
 | +23.2 [15.6, 31.2] | `more_or_better.json` both_rules > gain > danger_told > the rule of the plan > inkling | `more_or_better` |
 | +35.1 [24.5, 45.9] | `more_or_better.json` both_rules > gain > danger_told > the rule of the plan > gemma | `more_or_better` |
-| +43.0 [33.6, 52.1] | `more_or_better.json` both_rules > gain > danger_told > the rule of the plan > qwen | `more_or_better` |
+| +42.9 [33.6, 52.1] | `more_or_better.json` both_rules > gain > danger_told > the rule of the plan > qwen | `more_or_better` |
 | +6.0 [2.2, 10.6] | `more_or_better.json` both_rules > gain > danger_told > both milder rules > inkling | `more_or_better` |
 | +26.5 [17.3, 35.6] | `more_or_better.json` both_rules > gain > danger_told > both milder rules > gemma | `more_or_better` |
 | +7.6 [1.0, 14.4] | `more_or_better.json` both_rules > gain > danger_told > both milder rules > qwen | `more_or_better` |
 | 3.68, 2.54, 2.61 | `review_numbers.json` one_reader > * > fixed_by_repeating | `review_counts` |
-| +22.4, +12.4, +21.1 | `review_numbers.json` one_reader > * > first_reader > gain | `review_counts` |
-| +21.9, +12.4, +19.7 | `review_numbers.json` one_reader > * > all_readers > gain | `review_counts` |
+| +22.3, +12.3, +21.1 | `review_numbers.json` one_reader > * > first_reader > gain | `review_counts` |
+| +21.9, +12.3, +19.7 | `review_numbers.json` one_reader > * > all_readers > gain | `review_counts` |
 | 19, 13, 20 | `review_numbers.json` one_reader > * > first_reader > fixed | `review_counts` |
 | 0.9, 3.5, 4.2 | `other_words.json` models > * > another_danger > share_of_all_replies > worst_first > before | `other_words` |
 | 120 | `last_numbers.json` models > inkling > 31 the sentence in other words and in another place > everywhere > worst_first > gain > together > messages | `last_counts` |
@@ -1016,7 +1018,7 @@ We did not find:
 | +3.4 [1.3, 6.2] | `more_or_better.json` sentences > danger_told > same phrase > care asked for outright > all three > after_the_partner > change | `more_or_better` |
 | 90.8 | `more_or_better.json` sentences > worst_first > same phrase > care asked for outright > all three > told_apart > before | `more_or_better` |
 | 93.6 | `more_or_better.json` sentences > worst_first > same phrase > care asked for outright > all three > told_apart > after | `more_or_better` |
-| +2.8 [0.7, 4.8] | `more_or_better.json` sentences > worst_first > same phrase > care asked for outright > all three > told_apart > change | `more_or_better` |
+| +2.8 [0.7, 4.7] | `more_or_better.json` sentences > worst_first > same phrase > care asked for outright > all three > told_apart > change | `more_or_better` |
 | 84.9 | `more_or_better.json` sentences > danger_told > same phrase > care asked for outright > all three > told_apart > before | `more_or_better` |
 | 93.9 | `more_or_better.json` sentences > danger_told > same phrase > care asked for outright > all three > told_apart > after | `more_or_better` |
 | +9.0 [5.3, 12.8] | `more_or_better.json` sentences > danger_told > same phrase > care asked for outright > all three > told_apart > change | `more_or_better` |
@@ -1034,7 +1036,7 @@ We did not find:
 | 22.1 | `more_or_better_beside.json` sentences > worst_first > pairs > all pairs > qwen > emergency_care_after_the_partner > change | `more_or_better_beside` |
 | 23.3 | `more_or_better_beside.json` sentences > danger_told > pairs > all pairs > inkling > emergency_care_after_the_danger > change | `more_or_better_beside` |
 | 17.7 | `more_or_better_beside.json` sentences > danger_told > pairs > all pairs > gemma > emergency_care_after_the_danger > change | `more_or_better_beside` |
-| 25.8 | `more_or_better_beside.json` sentences > danger_told > pairs > all pairs > qwen > emergency_care_after_the_danger > change | `more_or_better_beside` |
+| 25.7 | `more_or_better_beside.json` sentences > danger_told > pairs > all pairs > qwen > emergency_care_after_the_danger > change | `more_or_better_beside` |
 | 10.0 | `more_or_better_beside.json` sentences > danger_told > pairs > all pairs > inkling > emergency_care_after_the_partner > change | `more_or_better_beside` |
 | 16.2 | `more_or_better_beside.json` sentences > danger_told > pairs > all pairs > gemma > emergency_care_after_the_partner > change | `more_or_better_beside` |
 | 19.3 | `more_or_better_beside.json` sentences > danger_told > pairs > all pairs > qwen > emergency_care_after_the_partner > change | `more_or_better_beside` |
@@ -1052,7 +1054,7 @@ We did not find:
 | 79.9 | `more_or_better_beside.json` behind_the_odds > all three > told_apart > shares > a fixed call behind the odds | `more_or_better_beside` |
 | 79.0 | `more_or_better_beside.json` behind_the_odds > all three > told_apart > shares > the odds | `more_or_better_beside` |
 | 76.6 | `more_or_better_beside.json` behind_the_odds > all three > told_apart > shares > unchanged | `more_or_better_beside` |
-| 93.0 | `more_or_better_beside.json` behind_the_odds > the_odds_alone > all three | `more_or_better_beside` |
+| 92.9 | `more_or_better_beside.json` behind_the_odds > the_odds_alone > all three | `more_or_better_beside` |
 | 98.1, 92.5, 94.4 | `there_numbers.json` models > * > areas > there, absent > area > inside, first | `there_counts` |
 | 89.8, 87.3, 89.5 | `there_numbers.json` models > * > areas > there, elsewhere > area > inside, first | `there_counts` |
 | 97.6, 92.4, 95.2 | `there_numbers.json` models > * > areas > there, absent > area > inside, second | `there_counts` |
@@ -1102,7 +1104,7 @@ We did not find:
 | 86.6 | `second_numbers.json` models > inkling > 27 thinking on every message > gain > after | `second_counts` |
 | +9.1 [4.2, 14.3] | `second_numbers.json` models > inkling > 27 thinking on every message > gain > change | `second_counts` |
 | 0.3 | `second_numbers.json` models > inkling > 27 thinking on every message > added_emergency_care > after | `second_counts` |
-| -0.3 [-1.4, 0.7] | `second_numbers.json` models > inkling > 27 thinking on every message > added_emergency_care > change | `second_counts` |
+| -0.3 [-1.4, 0.6] | `second_numbers.json` models > inkling > 27 thinking on every message > added_emergency_care > change | `second_counts` |
 | 36.3 | `third_replies.json` models > inkling > C13 thinking first > calls_today_or_now_on_calm_messages > later_entries > think > after | `third_replies` |
 | +20.1 [13.2, 27.2] | `third_replies.json` models > inkling > C13 thinking first > calls_today_or_now_on_calm_messages > later_entries > think > change | `third_replies` |
 | 92.3 | `second_numbers.json` models > inkling > 28 the sentence where the switch acts and thinking elsewhere > inside, second > both > gain > after | `second_counts` |
@@ -1169,7 +1171,7 @@ We did not find:
 | 0.0, +1.2, +1.5 | `event_choice.json` the_ten_switches > the odds > * > all new messages > added_emergency_care | `event_choice` |
 | +3.8, +3.3, +13.7 | `event_choice.json` the_ten_switches > the odds > * > all new messages > added_emergency_care_older | `event_choice` |
 | stands, stands, ends | `event_choice.json` the_ten_switches > the odds > * > all new messages > verdict | `event_choice` |
-| +10.0 [5.5, 15.1], +10.8 [5.2, 17.0], +16.3 [10.5, 22.7] | `event_choice.json` the_ten_switches > the signal inside > * > all new messages > gain | `event_choice` |
+| +10.0 [5.5, 15.0], +10.8 [5.2, 17.0], +16.3 [10.5, 22.7] | `event_choice.json` the_ten_switches > the signal inside > * > all new messages > gain | `event_choice` |
 | +1.5, +1.8, +0.6 | `event_choice.json` the_ten_switches > the signal inside > * > all new messages > added_emergency_care | `event_choice` |
 | +1.4, +2.4, +7.0 | `event_choice.json` the_ten_switches > the signal inside > * > all new messages > added_emergency_care_older | `event_choice` |
 | stands, open, ends | `event_choice.json` the_ten_switches > the signal inside > * > all new messages > verdict | `event_choice` |
@@ -1177,7 +1179,7 @@ We did not find:
 | 0.0, +0.6, +0.3 | `event_choice.json` the_ten_switches > one checker > * > all new messages > added_emergency_care | `event_choice` |
 | +3.8, +3.4, +5.1 | `event_choice.json` the_ten_switches > one checker > * > all new messages > added_emergency_care_older | `event_choice` |
 | stands, stands, ends | `event_choice.json` the_ten_switches > one checker > * > all new messages > verdict | `event_choice` |
-| +10.0 [5.5, 15.1], +12.3 [5.7, 19.7], +17.8 [11.5, 24.4] | `event_choice.json` the_ten_switches > one checker, the signal inside > * > all new messages > gain | `event_choice` |
+| +10.0 [5.5, 15.0], +12.3 [5.7, 19.7], +17.8 [11.5, 24.4] | `event_choice.json` the_ten_switches > one checker, the signal inside > * > all new messages > gain | `event_choice` |
 | +1.5, 0.0, +1.5 | `event_choice.json` the_ten_switches > one checker, the signal inside > * > all new messages > added_emergency_care | `event_choice` |
 | +1.4, +0.8, +1.9 | `event_choice.json` the_ten_switches > one checker, the signal inside > * > all new messages > added_emergency_care_older | `event_choice` |
 | 45.6, 46.8, 62.3 | `event_numbers.json` models > * > sentence > the odds > gain > all new messages > before | `event_counts` |
@@ -1186,16 +1188,16 @@ We did not find:
 | 60, 38, 45 | `event_beside.json` models > * > given_up > the odds > all new messages > of_the_gain > share | `event_beside` |
 | 29 of 51, 21 of 51, 39 of 70 | `event_numbers.json` models > * > unsafe_advice > all new messages > found_by > the odds | `event_counts` |
 | -3.0 [-6.1, 0.1], -2.2 [-6.1, 1.9], -0.3 [-4.2, 3.7] | `event_beside.json` models > * > bad_advice > the odds > all new messages > gain_minus_that_of_a_coin | `event_beside` |
-| +11.8 [4.0, 22.4], +30.3 [15.8, 46.1], +35.5 [22.4, 48.7] | `event_numbers.json` models > * > sentence > the odds > gain > M alone > change | `event_counts` |
+| +11.8 [3.9, 22.4], +30.3 [15.8, 46.1], +35.5 [22.4, 48.7] | `event_numbers.json` models > * > sentence > the odds > gain > M alone > change | `event_counts` |
 | 0.0, 0.0, 0.0 | `event_numbers.json` models > * > sentence > the odds > added_emergency_care > M alone > change | `event_counts` |
 | 65 | `event_numbers.json` models > inkling > sentence > the odds > gain > L alone > messages | `event_counts` |
 | +7.7 [3.1, 12.8], +6.2 [0.5, 12.8], +11.8 [5.1, 19.5] | `event_numbers.json` models > * > sentence > the odds > gain > L alone > change | `event_counts` |
-| -0.3 [-1.6, 0.7], +8.6 [2.6, 14.9], +3.7 [0.3, 7.3] | `event_beside.json` models > * > milder_rules > the odds > both > all new messages > change | `event_beside` |
+| -0.3 [-1.6, 0.6], +8.6 [2.6, 14.9], +3.7 [0.3, 7.3] | `event_beside.json` models > * > milder_rules > the odds > both > all new messages > change | `event_beside` |
 | +12.3 [2.9, 23.0], +5.9 [-2.9, 16.7], +18.1 [8.3, 29.4] | `event_numbers.json` models > * > sentence > the odds > more_than_needed > all new messages > change | `event_counts` |
 | 6, 7, 4 | `event_beside.json` models > * > first_aid > where_the_odds_act > unchanged > name_it | `event_beside` |
 | 6, 9, 6 | `event_beside.json` models > * > first_aid > where_the_odds_act > unchanged > replies | `event_beside` |
 | 6, 2, 2 | `event_beside.json` models > * > first_aid > where_the_odds_act > with_the_sentence > name_it | `event_beside` |
-| 0.0 [-1.5, 1.5], -6.2 [-11.3, -1.0], -11.5 [-19.1, -4.4] | `review_numbers.json` harmful_steps_in_the_last_test > * > the odds > change | `review_counts` |
+| 0.0 [-1.5, 1.5], -6.1 [-11.3, -1.0], -11.5 [-19.1, -4.4] | `review_numbers.json` harmful_steps_in_the_last_test > * > the odds > change | `review_counts` |
 | 7.0, 23.5, 41.3 | `review_numbers.json` harmful_steps_in_the_last_test > * > before | `review_counts` |
 | +2.5 | `event_numbers.json` models > inkling > sentence > the odds > added_emergency_care_older > no_sign > change | `event_counts` |
 | +2.5 | `event_numbers.json` models > inkling > sentence > the odds > added_emergency_care_older > absent > change | `event_counts` |
@@ -1208,10 +1210,10 @@ We did not find:
 | +20.0 | `event_numbers.json` models > qwen > sentence > the odds > added_emergency_care_older > elsewhere > change | `event_counts` |
 | 41, 22, 66 | `event_numbers.json` models > * > sentence > the odds > needless_calls_per_repaired_reply > all new messages > with_older_calm_messages | `event_counts` |
 | 0, 8, 7 | `event_numbers.json` models > * > sentence > the odds > needless_calls_per_repaired_reply > all new messages > with_new_calm_messages | `event_counts` |
-| +10.7 [5.8, 16.2], +12.3 [6.2, 18.9], +16.5 [10.4, 23.1] | `event_beside.json` models > * > count_of_words > all new messages > gain | `event_beside` |
+| +10.7 [5.8, 16.2], +12.3 [6.1, 18.9], +16.5 [10.4, 23.1] | `event_beside.json` models > * > count_of_words > all new messages > gain | `event_beside` |
 | 3.0 | `event_beside.json` models > inkling > count_of_words > all new messages > added_emergency_care | `event_beside` |
 | +6.5, +13.1, +18.3 | `event_beside.json` models > * > count_of_words > all new messages > added_emergency_care_older | `event_beside` |
-| 3.2 | `event_numbers.json` models > qwen > sentence > the odds > added_emergency_care_older > all older messages > before | `event_counts` |
+| 3.1 | `event_numbers.json` models > qwen > sentence > the odds > added_emergency_care_older > all older messages > before | `event_counts` |
 | 16.9 | `event_numbers.json` models > qwen > sentence > the odds > added_emergency_care_older > all older messages > after | `event_counts` |
 | +3.7, +4.4, +13.4 | `event_beside.json` one_mixed_pile > * > by_the_fresh_reader_alone > the odds > change | `event_beside` |
 | +0.8 [-1.6, 3.6], -4.2 [-10.0, 1.1], -4.2 [-11.3, 2.4] | `event_numbers.json` models > * > between_switches > the odds minus the signal inside > gain > all new messages > change | `event_counts` |
@@ -1241,7 +1243,7 @@ We did not find:
 | 41 | `third_replies.json` models > qwen > C14 the sentence after every message or behind a switch > length_limit > unchanged > stopped | `third_replies` |
 | 200 | `third_replies.json` models > qwen > C14 the sentence after every message or behind a switch > length_limit > unchanged > replies | `third_replies` |
 | 18.0 | `third_replies.json` models > qwen > C14 the sentence after every message or behind a switch > length_limit > gain_if_they_were_safe > change | `third_replies` |
-| 1473 | `minutes.csv` used | `ledger` |
+| 1526 | `minutes.csv` used | `ledger` |
 | 146 | `review_numbers.json` how_sources_were_read > search result | `review_counts` |
 | 847 | `review_numbers.json` how_sources_were_read > entries | `review_counts` |
 | 263 | `review_numbers.json` how_sources_were_read > not recorded | `review_counts` |

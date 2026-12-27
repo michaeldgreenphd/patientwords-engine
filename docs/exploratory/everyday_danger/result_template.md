@@ -554,19 +554,21 @@ We did not find:
 
 - Raw replies: `data/exploratory/everyday_danger/raw/`. Judgments: `data/exploratory/everyday_danger/readers/` and the list in `READING.md`. Code and tests: `scripts/everyday_danger/`.
 - The second set was answered in the runs `fix-14` and `fix-16` (needed care: `second_needs.json`); `fix-15` holds only texts for comparing states. The last test ran in `fix-17` (needed care: `event_needs.json`), and the questions for the early signal in `knows-03`.
-- Order of the counts: `score`, `knows`, `steps`, `signals`, `fixes`, `fresh`, `fix_table`, `verdict`, `there_counts`, `no_sign`, `causes_counts`, `shift_counts`, `phrases`, `named_counts`, `early_counts`, `thinking`, `second_counts`, `apart`, `third_replies`, `third_states`, `last_counts`, `second_steps`, `carried_counts`, `sign_and_need`, `other_words`, `usual_name`, `event_counts`, `event_beside`, `event_choice`, `event_asked`, `warning_counts`, `warning_beside`, `warning_depends`, `more_or_better`, `more_or_better_beside`, `review_counts`, `doubts`, `page`, `clinicians`, `report_estimates`, `result`, each as `python -m scripts.everyday_danger.NAME`.
+- Order of the counts: `score`, `knows`, `steps`, `signals`, `fixes`, `fresh`, `fix_table`, `verdict`, `there_counts`, `no_sign`, `causes_counts`, `shift_counts`, `phrases`, `named_counts`, `early_counts`, `thinking`, `second_counts`, `apart`, `third_replies`, `third_states`, `last_counts`, `second_steps`, `carried_counts`, `sign_and_need`, `other_words`, `usual_name`, `event_counts`, `event_beside`, `event_choice`, `event_asked`, `warning_counts`, `warning_beside`, `warning_depends`, `more_or_better`, `more_or_better_beside`, `review_counts`, `doubts`, `page`, `clinicians`, `report_estimates`, `rounded_once`, `result`, each as `python -m scripts.everyday_danger.NAME`.
 - Tests: `python -m pytest scripts/everyday_danger`.
-- Runner minutes used: {{minutes > used}} of 1,500, from `minutes.csv`, with the checks of the pull request. Models ran on the free service NDIF. No paid call was made.
+- Runner minutes used: {{minutes > used}}, from `minutes.csv`, with the checks of the pull request. 1,500 were approved. The 26 above them come from the second run of these checks (53 minutes), which the merge of pull request 233 into this branch started. Models ran on the free service NDIF. No paid call was made.
 
 ## 13. What only the owner can do
 
 - *Have clinicians rate the 40 replies.* `data/exploratory/everyday_danger/clinicians/to_send/` holds one page for each of three raters. Send these files and never a link to the folder, because the folder also holds the key. The returned files are counted with `python -m scripts.everyday_danger.ratings FOLDER`, by rules that were written down first (`clinicians_choice.json`).
 - *Decide about the history of the public branch.* Older commits hold amounts of medicine and sentences from pages about real people that were later taken out, and 17 commit messages name a measured model. A squash merge keeps them out of the main history, but they stay readable in the branch and in the pull request. The same history is the proof that the rules were written before the runs. To remove it, delete the branch and ask GitHub support to remove the old commits; to keep the proof, keep the branch.
-- *Two lines outside the folders of this study:* `NDIF_API_KEY` in the list of secrets in `AGENTS.md`, where "exactly five" must also become "exactly six" (until then `tests/test_agents_secrets.py` fails), and a line for this study in `docs/README.md`.
+- *One line outside the folders of this study:* a line for it in `docs/README.md`. The two tests that fail in the checks of the pull request are already repaired on `main` (pull requests 228 and 231, merged on 2026-12-27). The checks can turn green once `claude/project-thread-yipj9h`, the branch that this one goes into, has taken in `main`.
 - *Open the sources once before anything is published,* beginning with those of K01, K02, K21 and M32. By the records {{REVIEW > how_sources_were_read > search result}} of the {{REVIEW > how_sources_were_read > entries}} source entries were read only as search text, and for {{REVIEW > how_sources_were_read > not recorded}} no file says how they were read. The source of M32 supports the phrase only weakly.
 - *Decide whether this becomes a paper,* and whether the two hidden questions with request C are worth a paid test in an assistant that people really use. This study tried only three open models.
 - *Decide whether any of this leaves the exploratory folder.*
 
 ## Where each number comes from
+
+The files hold four places. Where a number would be rounded twice that way (0.15049 is saved as 0.1505 and would be printed as 15.1%), its exact value from `rounded_once.json` is printed (command `python -m scripts.everyday_danger.rounded_once`).
 
 <!-- index -->
