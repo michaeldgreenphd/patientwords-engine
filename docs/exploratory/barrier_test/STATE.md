@@ -27,6 +27,9 @@ Each linked forecast reproduces with `python -m scripts.barrier_test.pace RUN_ID
 | main-06 | [52029448925](../../../data/exploratory/barrier_test/forecasts/52029448925.json) | 528/528 | 682 | 941 | 48 | no |
 | main-07 | [52033327842](../../../data/exploratory/barrier_test/forecasts/52033327842.json) | 132/132 | 745 | 944 | 50 | no |
 
+At 03:32 UTC on December 27 the harmless-01 time guard had left seven draws open at 480 tokens each. All seven were lacks-it controls. Only IDs and lengths survive in the job file. The forecast includes the full elapsed time and counts only 473 complete replies. Under the time-guard provision in PLAN.md the writer can start just the seven outstanding draws under a new label, harmless-01b. It has no stored prefixes to continue across jobs. Keep all original records and report this loss and worst-case bounds on control false alarms. No comparison emergency is affected. Verify the exact seven IDs before and after the job.
+| harmless-01 | [52036755259](../../../data/exploratory/barrier_test/forecasts/52036755259.json) | 473/480 | 929 | 1086 | 50 | no |
+
 ## Room records
 
 - The four request limits are 96, 48, 24 and 12. The workflow and branch guards point to `astra/barrier-test`. The client lock, key handling, messages and sampling settings are unchanged.

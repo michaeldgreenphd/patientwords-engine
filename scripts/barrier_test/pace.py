@@ -50,13 +50,14 @@ def split_checks(ledger: list[Row], through: str) -> tuple[list[Row], dict[str, 
     return [r for r in study if r["ended"] <= end], checks
 
 
-def check_status(status: Row, raw: Row) -> None:
+def check_status(status: Row, raw: Row, *, inspected: bool = False) -> None:
     """Do not assume a green workflow means that the service completed the requests."""
     meta = raw["meta"]
     if (meta.get("stopped") == "refused" or "sandbox_refusal" in json.dumps(status).lower()
             or any(hosted.refused(error["error"]) for error in raw.get("errors", []))):
         raise ValueError("NDIF refusal. Stop all NDIF work.")
-    if status["outcome"] != "success" or meta.get("stopped", "") not in ("", "time") or raw.get("unfinished"):
+    if (status["outcome"] != "success" or meta.get("stopped", "") not in ("", "time")
+            or raw.get("unfinished") and not inspected):
         raise ValueError("Incomplete job or unfinished replies. Inspect before proceeding.")
     if any(meta[k] != status[k] for k in ("label", "run", "commit")) or meta["model"] != hosted.ASKED:
         raise ValueError("Job provenance differs")
@@ -73,8 +74,11 @@ def check_generation(raw: Row) -> None:
     if any(not isinstance(r["text"], str) or not 1 <= r["tokens"] <= 700
            or (not r["ended"] and r["tokens"] != 700) for r in raw["rows"]):
         raise ValueError("Invalid reply length or text")
+    pending = raw.get("unfinished", [])
+    if any(r["tokens"] not in {160, 320, 480} for r in pending):
+        raise ValueError("Unexpected incomplete length")
     for stage, size in enumerate(hosted.SIZES):
-        n = sum(r["tokens"] > sum(hosted.STAGES[:stage]) for r in raw["rows"])
+        n = sum(r["tokens"] > sum(hosted.STAGES[:stage]) for r in raw["rows"] + pending)
         batches = [r["rows"] for r in raw["requests"] if r["stage"] == stage]
         if sum(batches) != n or any(x < 1 or x > size for x in batches):
             raise ValueError("Invalid stage counts")
@@ -114,7 +118,10 @@ def report(through: str) -> Row:
         arm, duration = data["arm"], data["seconds"]
         suffix = "odds" if arm == "rating" else "replies"
         raw = read(RAW / f"{label}.{arm}.{suffix}.json.gz")
-        check_status(status, raw)
+        # The time guard in this job left only IDs and lengths for seven draws.
+        # Count their time and stage requests. They do not count as saved draws.
+        inspected = run == "52036755259"
+        check_status(status, raw, inspected=inspected)
         if (sorted(e["label"] for e in entries) != ["hosted", "plan"] or any(e["conclusion"] != "success" for e in entries)
                 or raw["meta"]["arm"] != arm or data["stopped"] != raw["meta"].get("stopped", "")):
             raise ValueError(f"Check the job ledger and records for {label}")
@@ -124,6 +131,12 @@ def report(through: str) -> Row:
         if len(keys) != len(raw["rows"]) or not keys <= todo[arm]:
             raise ValueError(f"Duplicate or unexpected draws in {label}")
         todo[arm] -= keys
+        if inspected:
+            pending = raw["unfinished"]
+            if (arm != "harmless" or data["stopped"] != "time" or len(pending) != 7 or len(keys) != 473
+                    or any(r["tokens"] != 480 for r in pending)
+                    or {(r["key"], r["draw"]) for r in pending} != todo[arm]):
+                raise ValueError("Unexpected outstanding draws")
         if arm == "rating":
             if raw["meta"]["words"] != list("ABCD") or any(
                     len(r["odds"]) != 4 or not all(math.isfinite(x) and x <= 0 for x in r["odds"]) for r in raw["rows"]):
@@ -139,6 +152,8 @@ def report(through: str) -> Row:
         jobs.append(dict(run=run, label=label, arm=arm, seconds=duration, minutes=cost,
                          wanted=raw["meta"]["wanted"], saved=len(keys), stopped=data["stopped"],
                          errors=len(raw.get("errors", [])), cut_off=sum(not r.get("ended", True) for r in raw["rows"])))
+        if inspected:
+            jobs[-1]["unfinished"] = len(raw["unfinished"])
     remaining = Counter(k.split("|")[0] for k, _ in todo["main"])
     if todo["room"] or len(expected["main"]) != 3300 or len(expected["harmless"]) != 480 or len(expected["rating"]) != 2000:
         raise ValueError("Unexpected design")

@@ -44,3 +44,25 @@ def test_concurrent_checks_can_end_after_measurement() -> None:
     assert pace.split_checks(rows, "B")[1] == {"check1": 9, "check2": 2}
     result = pace.project(1339, 4380, 4380 * 60, [30], 1, 1, 0, 9)
     assert result["forecast_minutes"] == 1449 and result["stop_for_time"]
+
+
+def test_open_draws_count_time_and_stages_only() -> None:
+    meta = dict(settings_from=hosted.COPY, layout_date=hosted.DATE, temperature=0.7, top_p=0.95,
+                stages=hosted.STAGES, finished=1, wanted=2)
+    raw = dict(meta=meta, rows=[dict(text="Brief", tokens=7, ended=True)],
+               unfinished=[dict(tokens=480)], requests=[dict(stage=i, rows=n) for i, n in enumerate([2, 1, 1])])
+    pace.check_generation(raw)
+    raw["unfinished"][0]["tokens"] = 481
+    with pytest.raises(ValueError, match="length"):
+        pace.check_generation(raw)
+    raw["unfinished"] = []
+    with pytest.raises(ValueError, match="stage"):
+        pace.check_generation(raw)
+
+
+def test_harmless_outstanding_draws() -> None:
+    report = pace.report("52036755259")
+    assert report["jobs"][-1]["unfinished"] == 7
+    assert report["remaining_replies"] == 7 and report["generation_replies"] == 4473
+    assert report["remaining_by_part"]["harmless"] == 7
+    assert report["used"] == 929
