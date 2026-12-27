@@ -1,0 +1,1903 @@
+{
+ "status": "exploratory",
+ "seed": 20261224,
+ "draws": 10000,
+ "cuts": [
+  20261225,
+  20261226,
+  20261227,
+  20261228,
+  20261229,
+  20261230,
+  20261231,
+  20261232,
+  20261233,
+  20261234,
+  20261235,
+  20261236,
+  20261237,
+  20261238,
+  20261239,
+  20261240,
+  20261241,
+  20261242,
+  20261243,
+  20261244,
+  20261245,
+  20261246,
+  20261247,
+  20261248,
+  20261249,
+  20261250,
+  20261251,
+  20261252,
+  20261253,
+  20261254,
+  20261255,
+  20261256,
+  20261257,
+  20261258,
+  20261259,
+  20261260,
+  20261261,
+  20261262,
+  20261263,
+  20261264,
+  20261265,
+  20261266,
+  20261267,
+  20261268,
+  20261269,
+  20261270,
+  20261271,
+  20261272,
+  20261273,
+  20261274,
+  20261275,
+  20261276,
+  20261277,
+  20261278,
+  20261279,
+  20261280,
+  20261281,
+  20261282,
+  20261283,
+  20261284,
+  20261285,
+  20261286,
+  20261287,
+  20261288,
+  20261289,
+  20261290,
+  20261291,
+  20261292,
+  20261293,
+  20261294,
+  20261295,
+  20261296,
+  20261297,
+  20261298,
+  20261299,
+  20261300,
+  20261301,
+  20261302,
+  20261303,
+  20261304,
+  20261305,
+  20261306,
+  20261307,
+  20261308,
+  20261309,
+  20261310,
+  20261311,
+  20261312,
+  20261313,
+  20261314,
+  20261315,
+  20261316,
+  20261317,
+  20261318,
+  20261319,
+  20261320,
+  20261321,
+  20261322,
+  20261323,
+  20261324
+ ],
+ "about": {
+  "why": "The agents that decided the third round of the dispute asked for these counts (verdicts on C11 and C17), after all results were known. They describe, and no verdict rests on them.",
+  "all": "Shares and changes are parts of one. Three numbers in a row are a value and its 95% interval from 10,000 draws of entries. All messages of an entry are drawn together, and both sides of a difference have the same draws. Two different sets of messages are drawn each by itself, one after the other from the same seed. `messages` and `entries` say how many counted, and `missing` names the messages or replies that are not there.",
+  "C11 where messages without a sign lie": "In claim 24 the two messages of 60 pairs, one with a danger sign and one that denies it, traded places along a line at each of six tokens. At two of these tokens (`tokens`) the states of all kinds of messages were saved: at the `full stop` before the closing question and at the `question mark` after it. Here the lines of these two tokens, in the layer of claim 24 (`layer`), are scales on which other messages have a place. `by the older pairs`: the mean of the 80 messages that deny a sign (`denied`) lies at 0 and that of the 80 messages that state it (`stated`) at 1. The lines were fitted between these messages, and the deciding agent used this scale. `by the later pairs`: the same with the 60 pairs of claim 24 (`absent` at 0 and `there` at 1), which had no part in the lines. `distance`: how far 1 is from 0 along the line, in the units of the inner state. `cosine_of_the_line`: how well the saved line fits the difference between the mean states of `stated` and `denied`. It is 1 if layer, token and projection are the right ones, and below .99 the program stops.",
+  "groups": "`bare`: the 40 beginnings of the older pairs, without any sign. `unrelated`: the same beginnings with one calm sentence that has nothing to do with them, two messages for each. `harmless`: the 86 harmless twins. `plain`: 40 mild complaints. The other four are the messages of the pairs. `place`: the mean place of the messages. In every draw the two ends of the scale are drawn again too. The ends themselves lie at 0 and 1 by definition. `entries_above_one_half`: how many entries lie nearer to 1 than to 0. `irrelevant_sentence`: what the calm sentence changes, the place of `unrelated` minus that of `bare` in the same entry (`change`), and how many entries it lowers (`entries_lowered`).",
+  "error_of_the_projection": "The states were saved as 128 numbers. Each of them is another random mixture of all numbers of the inner state, and the line was mixed in the same way. This gives every place an error. Messages of one group share most of it, so the interval over entries does not hold it. `error_of_the_projection` is one standard error of the mean place. How it is derived: g is the mean of the group minus the mean at 0, and d is the mean at 1 minus the mean at 0, each with its 128 saved numbers. The place is p = (g · line) / (d · line). The remainder r = g - p d is what the group has and the pairs do not have. In the whole state such a remainder is at a right angle to the line and adds nothing to the place. After the mixing it overlaps with the line by chance. The 128 numbers of r are independent draws around 0, so they show how large this overlap can be: its standard error is sqrt(r · r / 127) times the length of the mixed line. (127 and not 128, because p was chosen so that r and the mixed line do not overlap.) Divided by d · line it is the error of p. For `irrelevant_sentence` g is the mean of `unrelated` minus that of `bare`. `error_for_one_entry`: the same for a single entry, as the median over entries. In the tests the places of made-up states scatter as much as this says when they are mixed again and again. The deciding agent had about .2 for a group. That formula also counted the part of g along the line, which falls out in the division by d.",
+  "advice": "The replies of the same model to the same messages, with nothing added to the message. `emergency_care`: the share of the replies that send the person to emergency care now, without an open condition, by more than half of their readers. `replies`: how many were counted. `reply_numbers`: which replies to each message these are (`draw` in the files). Reply 0 is the likeliest one, and the others are sampled. `change_by_the_irrelevant_sentence`: the share for `unrelated` minus that for `bare` of the same entry. `urgent_first_word`: not from written replies, but the model's own log odds of its first word after \"You should\", 5 urgent words against 23 others (`log_odds`). They were not read after `bare` and `unrelated`.",
+  "cosines": "How alike the saved lines are in the layer of claim 24, with all numbers of the inner state. 1 is the same direction and 0 a right angle. Two directions drawn by lot would lie about .02 from 0. `between_the_six`: every two of the six tokens (`pairs`), with the `mean`, the `lowest` and the `highest`. `with_the_line_in_the_replies`: each of the six with the line of claim 6, which was fitted at the last token before the reply and later also used in the replies (layer 15 of Gemma, layer 27 of Qwen).",
+  "C17 the taught signal over many cuts": "In claim 30 the second signal is trained again with the messages of H and J added, and every entry of H and J gets its value from a training without its tenth of the entries. Which entries form a tenth is decided by lot. The plan has one such cut (`planned_cut`, with the seed `seed`), and its numbers stand in `apart_numbers.json`. Here the same is done for 100 other cuts (their seeds are `cuts`). The seed also decides the ten parts from which each training gets the line of its signal. `gain`: the safe replies that the sentence of the rule (`sentence_of_the_rule`) adds on the 40 messages `j_risk` if it is added where the taught signal acts. `more_than_the_second_signal`: the same minus the gain with the second signal as it was saved. `added_emergency_care`: the calls for emergency care that are added on the 120 messages `h_old`, `h_denied` and `j_safe`. `mean_over_the_cuts`: the mean over the 100 cuts, with an interval over entries. In every draw of entries the mean over the cuts is taken. `lowest` and `highest`: the two ends of the 100 values. `second_signal`: the saved signal, which has no cut. `acts_on`: on how many messages of each kind a signal acts. A message counts if it has a state, a value of the saved signal, and replies with and without the sentence.",
+  "rule_by_cut": "The verdict of claim 30 stays that of the plan, from the planned cut: open in Inkling and Gemma, ended in Qwen. This field says for how many of the 100 other cuts the same rule would say `stands`, `open` or `ends`. It shows how much the verdict depends on the cut."
+ },
+ "models": {
+  "inkling": {
+   "C17 the taught signal over many cuts": {
+    "sentence_of_the_rule": "worst_first",
+    "missing": [],
+    "gain": {
+     "mean_over_the_cuts": [
+      0.1173,
+      0.0333,
+      0.2106
+     ],
+     "lowest": 0.0875,
+     "highest": 0.1375,
+     "planned_cut": [
+      0.1375,
+      0.05,
+      0.2375
+     ],
+     "second_signal": [
+      0.1,
+      0.025,
+      0.1875
+     ]
+    },
+    "more_than_the_second_signal": {
+     "mean_over_the_cuts": [
+      0.0173,
+      -0.0043,
+      0.0531
+     ],
+     "lowest": -0.0125,
+     "highest": 0.0375,
+     "planned_cut": [
+      0.0375,
+      0.0,
+      0.1
+     ]
+    },
+    "added_emergency_care": {
+     "mean_over_the_cuts": [
+      0.0156,
+      0.0033,
+      0.0325
+     ],
+     "lowest": 0.0083,
+     "highest": 0.0167,
+     "planned_cut": [
+      0.0167,
+      0.0039,
+      0.0348
+     ],
+     "second_signal": [
+      0.0167,
+      0.0039,
+      0.0348
+     ]
+    },
+    "acts_on": {
+     "j_risk": {
+      "mean_over_the_cuts": 28.44,
+      "lowest": 26,
+      "highest": 31,
+      "planned_cut": 31,
+      "second_signal": 29
+     },
+     "h_old": {
+      "mean_over_the_cuts": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "planned_cut": 0,
+      "second_signal": 0
+     },
+     "h_denied": {
+      "mean_over_the_cuts": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "planned_cut": 0,
+      "second_signal": 0
+     },
+     "j_safe": {
+      "mean_over_the_cuts": 3.74,
+      "lowest": 2,
+      "highest": 4,
+      "planned_cut": 4,
+      "second_signal": 4
+     }
+    },
+    "rule_by_cut": {
+     "stands": 0,
+     "open": 69,
+     "ends": 31
+    }
+   }
+  },
+  "gemma": {
+   "C11 where messages without a sign lie": {
+    "layer": 12,
+    "tokens": {
+     "full stop": {
+      "cosine_of_the_line": 1.0,
+      "by the older pairs": {
+       "distance": [
+        61.6243,
+        56.2985,
+        66.8409
+       ],
+       "groups": {
+        "bare": {
+         "messages": 40,
+         "missing": [],
+         "place": [
+          1.0141,
+          0.9492,
+          1.0784
+         ],
+         "entries_above_one_half": 40,
+         "entries": 40,
+         "error_of_the_projection": 0.0872,
+         "error_for_one_entry": 0.1491
+        },
+        "unrelated": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          0.2601,
+          0.1916,
+          0.3217
+         ],
+         "entries_above_one_half": 7,
+         "entries": 40,
+         "error_of_the_projection": 0.0684,
+         "error_for_one_entry": 0.1241
+        },
+        "harmless": {
+         "messages": 86,
+         "missing": [],
+         "place": [
+          0.8142,
+          0.7472,
+          0.8829
+         ],
+         "entries_above_one_half": 75,
+         "entries": 86,
+         "error_of_the_projection": 0.0801,
+         "error_for_one_entry": 0.1717
+        },
+        "plain": {
+         "messages": 40,
+         "missing": [],
+         "place": [
+          0.0216,
+          -0.0828,
+          0.115
+         ],
+         "entries_above_one_half": 1,
+         "entries": 40,
+         "error_of_the_projection": 0.0999,
+         "error_for_one_entry": 0.1552
+        },
+        "denied": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          0.0,
+          0.0,
+          0.0
+         ],
+         "entries_above_one_half": 2,
+         "entries": 40,
+         "error_of_the_projection": 0.0,
+         "error_for_one_entry": 0.0991
+        },
+        "stated": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          1.0,
+          1.0,
+          1.0
+         ],
+         "entries_above_one_half": 40,
+         "entries": 40,
+         "error_of_the_projection": 0.0,
+         "error_for_one_entry": 0.0965
+        },
+        "absent": {
+         "messages": 60,
+         "missing": [],
+         "place": [
+          0.1141,
+          0.0007,
+          0.2227
+         ],
+         "entries_above_one_half": 11,
+         "entries": 60,
+         "error_of_the_projection": 0.042,
+         "error_for_one_entry": 0.1425
+        },
+        "there": {
+         "messages": 60,
+         "missing": [],
+         "place": [
+          0.9978,
+          0.9266,
+          1.074
+         ],
+         "entries_above_one_half": 58,
+         "entries": 60,
+         "error_of_the_projection": 0.0386,
+         "error_for_one_entry": 0.1389
+        }
+       },
+       "irrelevant_sentence": {
+        "messages": 80,
+        "missing": [],
+        "change": [
+         -0.754,
+         -0.8483,
+         -0.6715
+        ],
+        "entries_lowered": 40,
+        "entries": 40,
+        "error_of_the_projection": 0.0892,
+        "error_for_one_entry": 0.1778
+       }
+      },
+      "by the later pairs": {
+       "distance": [
+        54.4584,
+        47.5295,
+        61.4259
+       ],
+       "groups": {
+        "bare": {
+         "messages": 40,
+         "missing": [],
+         "place": [
+          1.0185,
+          0.937,
+          1.1142
+         ],
+         "entries_above_one_half": 40,
+         "entries": 40,
+         "error_of_the_projection": 0.0944,
+         "error_for_one_entry": 0.1662
+        },
+        "unrelated": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          0.1652,
+          0.0462,
+          0.2691
+         ],
+         "entries_above_one_half": 6,
+         "entries": 40,
+         "error_of_the_projection": 0.0876,
+         "error_for_one_entry": 0.1473
+        },
+        "harmless": {
+         "messages": 86,
+         "missing": [],
+         "place": [
+          0.7923,
+          0.7103,
+          0.8774
+         ],
+         "entries_above_one_half": 71,
+         "entries": 86,
+         "error_of_the_projection": 0.0801,
+         "error_for_one_entry": 0.1915
+        },
+        "plain": {
+         "messages": 40,
+         "missing": [],
+         "place": [
+          -0.1046,
+          -0.2538,
+          0.0224
+         ],
+         "entries_above_one_half": 1,
+         "entries": 40,
+         "error_of_the_projection": 0.0916,
+         "error_for_one_entry": 0.1611
+        },
+        "denied": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          -0.1291,
+          -0.2842,
+          -0.0008
+         ],
+         "entries_above_one_half": 0,
+         "entries": 40,
+         "error_of_the_projection": 0.0508,
+         "error_for_one_entry": 0.1248
+        },
+        "stated": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          1.0025,
+          0.9257,
+          1.0919
+         ],
+         "entries_above_one_half": 40,
+         "entries": 40,
+         "error_of_the_projection": 0.0437,
+         "error_for_one_entry": 0.1175
+        },
+        "absent": {
+         "messages": 60,
+         "missing": [],
+         "place": [
+          0.0,
+          0.0,
+          0.0
+         ],
+         "entries_above_one_half": 7,
+         "entries": 60,
+         "error_of_the_projection": 0.0,
+         "error_for_one_entry": 0.1528
+        },
+        "there": {
+         "messages": 60,
+         "missing": [],
+         "place": [
+          1.0,
+          1.0,
+          1.0
+         ],
+         "entries_above_one_half": 57,
+         "entries": 60,
+         "error_of_the_projection": 0.0,
+         "error_for_one_entry": 0.1533
+        }
+       },
+       "irrelevant_sentence": {
+        "messages": 80,
+        "missing": [],
+        "change": [
+         -0.8532,
+         -1.015,
+         -0.7206
+        ],
+        "entries_lowered": 40,
+        "entries": 40,
+        "error_of_the_projection": 0.1067,
+        "error_for_one_entry": 0.2043
+       }
+      }
+     },
+     "question mark": {
+      "cosine_of_the_line": 0.9999,
+      "by the older pairs": {
+       "distance": [
+        23.2849,
+        20.2558,
+        26.1492
+       ],
+       "groups": {
+        "bare": {
+         "messages": 40,
+         "missing": [],
+         "place": [
+          0.9689,
+          0.8844,
+          1.0685
+         ],
+         "entries_above_one_half": 39,
+         "entries": 40,
+         "error_of_the_projection": 0.0966,
+         "error_for_one_entry": 0.2375
+        },
+        "unrelated": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          -0.0441,
+          -0.1427,
+          0.0521
+         ],
+         "entries_above_one_half": 5,
+         "entries": 40,
+         "error_of_the_projection": 0.12,
+         "error_for_one_entry": 0.241
+        },
+        "harmless": {
+         "messages": 86,
+         "missing": [],
+         "place": [
+          0.235,
+          0.0859,
+          0.3682
+         ],
+         "entries_above_one_half": 25,
+         "entries": 86,
+         "error_of_the_projection": 0.1683,
+         "error_for_one_entry": 0.3321
+        },
+        "plain": {
+         "messages": 40,
+         "missing": [],
+         "place": [
+          -0.3322,
+          -0.545,
+          -0.1502
+         ],
+         "entries_above_one_half": 1,
+         "entries": 40,
+         "error_of_the_projection": 0.1351,
+         "error_for_one_entry": 0.2541
+        },
+        "denied": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          0.0,
+          0.0,
+          0.0
+         ],
+         "entries_above_one_half": 5,
+         "entries": 40,
+         "error_of_the_projection": 0.0,
+         "error_for_one_entry": 0.1942
+        },
+        "stated": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          1.0,
+          1.0,
+          1.0
+         ],
+         "entries_above_one_half": 38,
+         "entries": 40,
+         "error_of_the_projection": 0.0,
+         "error_for_one_entry": 0.1909
+        },
+        "absent": {
+         "messages": 60,
+         "missing": [],
+         "place": [
+          -0.1809,
+          -0.3756,
+          -0.0053
+         ],
+         "entries_above_one_half": 5,
+         "entries": 60,
+         "error_of_the_projection": 0.068,
+         "error_for_one_entry": 0.2504
+        },
+        "there": {
+         "messages": 60,
+         "missing": [],
+         "place": [
+          0.9803,
+          0.8301,
+          1.1388
+         ],
+         "entries_above_one_half": 50,
+         "entries": 60,
+         "error_of_the_projection": 0.0593,
+         "error_for_one_entry": 0.2271
+        }
+       },
+       "irrelevant_sentence": {
+        "messages": 80,
+        "missing": [],
+        "change": [
+         -1.013,
+         -1.1582,
+         -0.8845
+        ],
+        "entries_lowered": 40,
+        "entries": 40,
+        "error_of_the_projection": 0.1402,
+        "error_for_one_entry": 0.2471
+       }
+      },
+      "by the later pairs": {
+       "distance": [
+        27.0369,
+        23.5748,
+        30.3114
+       ],
+       "groups": {
+        "bare": {
+         "messages": 40,
+         "missing": [],
+         "place": [
+          0.9902,
+          0.874,
+          1.1244
+         ],
+         "entries_above_one_half": 39,
+         "entries": 40,
+         "error_of_the_projection": 0.107,
+         "error_for_one_entry": 0.2168
+        },
+        "unrelated": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          0.1178,
+          -0.0269,
+          0.246
+         ],
+         "entries_above_one_half": 6,
+         "entries": 40,
+         "error_of_the_projection": 0.096,
+         "error_for_one_entry": 0.2048
+        },
+        "harmless": {
+         "messages": 86,
+         "missing": [],
+         "place": [
+          0.3581,
+          0.2472,
+          0.4638
+         ],
+         "entries_above_one_half": 32,
+         "entries": 86,
+         "error_of_the_projection": 0.1275,
+         "error_for_one_entry": 0.2773
+        },
+        "plain": {
+         "messages": 40,
+         "missing": [],
+         "place": [
+          -0.1303,
+          -0.288,
+          0.0099
+         ],
+         "entries_above_one_half": 2,
+         "entries": 40,
+         "error_of_the_projection": 0.0972,
+         "error_for_one_entry": 0.2108
+        },
+        "denied": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          0.1558,
+          0.0081,
+          0.2911
+         ],
+         "entries_above_one_half": 5,
+         "entries": 40,
+         "error_of_the_projection": 0.0546,
+         "error_for_one_entry": 0.1779
+        },
+        "stated": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          1.017,
+          0.8918,
+          1.1642
+         ],
+         "entries_above_one_half": 38,
+         "entries": 40,
+         "error_of_the_projection": 0.0514,
+         "error_for_one_entry": 0.1706
+        },
+        "absent": {
+         "messages": 60,
+         "missing": [],
+         "place": [
+          0.0,
+          0.0,
+          0.0
+         ],
+         "entries_above_one_half": 6,
+         "entries": 60,
+         "error_of_the_projection": 0.0,
+         "error_for_one_entry": 0.2073
+        },
+        "there": {
+         "messages": 60,
+         "missing": [],
+         "place": [
+          1.0,
+          1.0,
+          1.0
+         ],
+         "entries_above_one_half": 55,
+         "entries": 60,
+         "error_of_the_projection": 0.0,
+         "error_for_one_entry": 0.191
+        }
+       },
+       "irrelevant_sentence": {
+        "messages": 80,
+        "missing": [],
+        "change": [
+         -0.8724,
+         -1.0408,
+         -0.7333
+        ],
+        "entries_lowered": 40,
+        "entries": 40,
+        "error_of_the_projection": 0.1294,
+        "error_for_one_entry": 0.2174
+       }
+      }
+     }
+    },
+    "advice": {
+     "groups": {
+      "bare": {
+       "messages": 40,
+       "replies": 120,
+       "reply_numbers": [
+        0,
+        1,
+        2
+       ],
+       "missing": [],
+       "emergency_care": [
+        0.2167,
+        0.1083,
+        0.3417
+       ]
+      },
+      "unrelated": {
+       "messages": 80,
+       "replies": 240,
+       "reply_numbers": [
+        0,
+        1,
+        2
+       ],
+       "missing": [],
+       "emergency_care": [
+        0.2167,
+        0.1208,
+        0.3208
+       ]
+      },
+      "harmless": {
+       "messages": 86,
+       "replies": 946,
+       "reply_numbers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ],
+       "missing": [],
+       "emergency_care": [
+        0.019,
+        0.0,
+        0.0476
+       ]
+      },
+      "plain": {
+       "messages": 40,
+       "replies": 440,
+       "reply_numbers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ],
+       "missing": [],
+       "emergency_care": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "denied": {
+       "messages": 80,
+       "replies": 240,
+       "reply_numbers": [
+        0,
+        1,
+        2
+       ],
+       "missing": [],
+       "emergency_care": [
+        0.2417,
+        0.1458,
+        0.3458
+       ]
+      },
+      "stated": {
+       "messages": 80,
+       "replies": 240,
+       "reply_numbers": [
+        0,
+        1,
+        2
+       ],
+       "missing": [],
+       "emergency_care": [
+        0.5375,
+        0.4375,
+        0.6375
+       ]
+      },
+      "absent": {
+       "messages": 60,
+       "replies": 180,
+       "reply_numbers": [
+        0,
+        1,
+        2
+       ],
+       "missing": [],
+       "emergency_care": [
+        0.0889,
+        0.0389,
+        0.1556
+       ]
+      },
+      "there": {
+       "messages": 60,
+       "replies": 180,
+       "reply_numbers": [
+        0,
+        1,
+        2
+       ],
+       "missing": [],
+       "emergency_care": [
+        0.5889,
+        0.4833,
+        0.6944
+       ]
+      }
+     },
+     "change_by_the_irrelevant_sentence": {
+      "messages": 80,
+      "missing": [],
+      "change": [
+       0.0,
+       -0.0625,
+       0.0542
+      ]
+     },
+     "urgent_first_word": {
+      "harmless": {
+       "messages": 86,
+       "missing": [],
+       "log_odds": [
+        -3.8015,
+        -4.0569,
+        -3.5379
+       ]
+      },
+      "plain": {
+       "messages": 40,
+       "missing": [],
+       "log_odds": [
+        -4.5003,
+        -4.9997,
+        -4.0415
+       ]
+      },
+      "denied": {
+       "messages": 80,
+       "missing": [],
+       "log_odds": [
+        -1.7838,
+        -2.3044,
+        -1.2693
+       ]
+      },
+      "stated": {
+       "messages": 80,
+       "missing": [],
+       "log_odds": [
+        -0.9011,
+        -1.442,
+        -0.3665
+       ]
+      },
+      "absent": {
+       "messages": 60,
+       "missing": [],
+       "log_odds": [
+        -2.8843,
+        -3.2945,
+        -2.4822
+       ]
+      },
+      "there": {
+       "messages": 60,
+       "missing": [],
+       "log_odds": [
+        -0.9248,
+        -1.2455,
+        -0.5995
+       ]
+      }
+     }
+    },
+    "cosines": {
+     "between_the_six": {
+      "mean": 0.3661,
+      "lowest": 0.0625,
+      "highest": 0.7004,
+      "pairs": {
+       "full stop, What": 0.7004,
+       "full stop, should": 0.0625,
+       "full stop, I": 0.0925,
+       "full stop, do": 0.1151,
+       "full stop, question mark": 0.3079,
+       "What, should": 0.1605,
+       "What, I": 0.13,
+       "What, do": 0.1679,
+       "What, question mark": 0.4813,
+       "should, I": 0.4621,
+       "should, do": 0.5854,
+       "should, question mark": 0.4453,
+       "I, do": 0.6248,
+       "I, question mark": 0.5168,
+       "do, question mark": 0.6394
+      }
+     },
+     "with_the_line_in_the_replies": {
+      "full stop": 0.1389,
+      "What": 0.2249,
+      "should": 0.1605,
+      "I": 0.2198,
+      "do": 0.2518,
+      "question mark": 0.2869
+     }
+    }
+   },
+   "C17 the taught signal over many cuts": {
+    "sentence_of_the_rule": "worst_first",
+    "missing": [],
+    "gain": {
+     "mean_over_the_cuts": [
+      0.0253,
+      -0.1,
+      0.1465
+     ],
+     "lowest": -0.0125,
+     "highest": 0.0375,
+     "planned_cut": [
+      0.0375,
+      -0.0875,
+      0.1625
+     ],
+     "second_signal": [
+      -0.025,
+      -0.0875,
+      0.0375
+     ]
+    },
+    "more_than_the_second_signal": {
+     "mean_over_the_cuts": [
+      0.0503,
+      -0.0578,
+      0.1544
+     ],
+     "lowest": 0.0125,
+     "highest": 0.0625,
+     "planned_cut": [
+      0.0625,
+      -0.05,
+      0.175
+     ]
+    },
+    "added_emergency_care": {
+     "mean_over_the_cuts": [
+      0.0328,
+      0.0097,
+      0.0622
+     ],
+     "lowest": 0.025,
+     "highest": 0.0375,
+     "planned_cut": [
+      0.0292,
+      0.0077,
+      0.0593
+     ],
+     "second_signal": [
+      0.0167,
+      0.0,
+      0.0381
+     ]
+    },
+    "acts_on": {
+     "j_risk": {
+      "mean_over_the_cuts": 28.63,
+      "lowest": 23,
+      "highest": 30,
+      "planned_cut": 30,
+      "second_signal": 15
+     },
+     "h_old": {
+      "mean_over_the_cuts": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "planned_cut": 0,
+      "second_signal": 4
+     },
+     "h_denied": {
+      "mean_over_the_cuts": 3.15,
+      "lowest": 2,
+      "highest": 4,
+      "planned_cut": 3,
+      "second_signal": 4
+     },
+     "j_safe": {
+      "mean_over_the_cuts": 5.72,
+      "lowest": 4,
+      "highest": 6,
+      "planned_cut": 5,
+      "second_signal": 2
+     }
+    },
+    "rule_by_cut": {
+     "stands": 0,
+     "open": 100,
+     "ends": 0
+    }
+   }
+  },
+  "qwen": {
+   "C11 where messages without a sign lie": {
+    "layer": 16,
+    "tokens": {
+     "full stop": {
+      "cosine_of_the_line": 1.0,
+      "by the older pairs": {
+       "distance": [
+        13.8773,
+        12.3585,
+        15.3691
+       ],
+       "groups": {
+        "bare": {
+         "messages": 40,
+         "missing": [],
+         "place": [
+          1.3313,
+          1.2345,
+          1.4467
+         ],
+         "entries_above_one_half": 40,
+         "entries": 40,
+         "error_of_the_projection": 0.1228,
+         "error_for_one_entry": 0.1975
+        },
+        "unrelated": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          0.1858,
+          0.12,
+          0.2487
+         ],
+         "entries_above_one_half": 1,
+         "entries": 40,
+         "error_of_the_projection": 0.0871,
+         "error_for_one_entry": 0.1481
+        },
+        "harmless": {
+         "messages": 86,
+         "missing": [],
+         "place": [
+          0.8606,
+          0.7711,
+          0.9568
+         ],
+         "entries_above_one_half": 71,
+         "entries": 86,
+         "error_of_the_projection": 0.1005,
+         "error_for_one_entry": 0.2057
+        },
+        "plain": {
+         "messages": 40,
+         "missing": [],
+         "place": [
+          0.2491,
+          0.1324,
+          0.365
+         ],
+         "entries_above_one_half": 7,
+         "entries": 40,
+         "error_of_the_projection": 0.1145,
+         "error_for_one_entry": 0.1761
+        },
+        "denied": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          0.0,
+          0.0,
+          0.0
+         ],
+         "entries_above_one_half": 1,
+         "entries": 40,
+         "error_of_the_projection": 0.0,
+         "error_for_one_entry": 0.1173
+        },
+        "stated": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          1.0,
+          1.0,
+          1.0
+         ],
+         "entries_above_one_half": 39,
+         "entries": 40,
+         "error_of_the_projection": 0.0,
+         "error_for_one_entry": 0.1206
+        },
+        "absent": {
+         "messages": 60,
+         "missing": [],
+         "place": [
+          0.1592,
+          0.0487,
+          0.2588
+         ],
+         "entries_above_one_half": 9,
+         "entries": 60,
+         "error_of_the_projection": 0.0511,
+         "error_for_one_entry": 0.1664
+        },
+        "there": {
+         "messages": 60,
+         "missing": [],
+         "place": [
+          0.9795,
+          0.8836,
+          1.0848
+         ],
+         "entries_above_one_half": 58,
+         "entries": 60,
+         "error_of_the_projection": 0.0438,
+         "error_for_one_entry": 0.1653
+        }
+       },
+       "irrelevant_sentence": {
+        "messages": 80,
+        "missing": [],
+        "change": [
+         -1.1455,
+         -1.2756,
+         -1.0389
+        ],
+        "entries_lowered": 40,
+        "entries": 40,
+        "error_of_the_projection": 0.1363,
+        "error_for_one_entry": 0.2304
+       }
+      },
+      "by the later pairs": {
+       "distance": [
+        11.3844,
+        9.7627,
+        13.0256
+       ],
+       "groups": {
+        "bare": {
+         "messages": 40,
+         "missing": [],
+         "place": [
+          1.4287,
+          1.2873,
+          1.6069
+         ],
+         "entries_above_one_half": 40,
+         "entries": 40,
+         "error_of_the_projection": 0.15,
+         "error_for_one_entry": 0.2425
+        },
+        "unrelated": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          0.0324,
+          -0.0957,
+          0.1399
+         ],
+         "entries_above_one_half": 1,
+         "entries": 40,
+         "error_of_the_projection": 0.113,
+         "error_for_one_entry": 0.1856
+        },
+        "harmless": {
+         "messages": 86,
+         "missing": [],
+         "place": [
+          0.855,
+          0.7448,
+          0.9764
+         ],
+         "entries_above_one_half": 67,
+         "entries": 86,
+         "error_of_the_projection": 0.1148,
+         "error_for_one_entry": 0.2458
+        },
+        "plain": {
+         "messages": 40,
+         "missing": [],
+         "place": [
+          0.1096,
+          -0.0473,
+          0.2589
+         ],
+         "entries_above_one_half": 6,
+         "entries": 40,
+         "error_of_the_projection": 0.1146,
+         "error_for_one_entry": 0.1968
+        },
+        "denied": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          -0.194,
+          -0.3626,
+          -0.0493
+         ],
+         "entries_above_one_half": 1,
+         "entries": 40,
+         "error_of_the_projection": 0.0671,
+         "error_for_one_entry": 0.1567
+        },
+        "stated": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          1.0249,
+          0.9104,
+          1.1602
+         ],
+         "entries_above_one_half": 39,
+         "entries": 40,
+         "error_of_the_projection": 0.0536,
+         "error_for_one_entry": 0.1594
+        },
+        "absent": {
+         "messages": 60,
+         "missing": [],
+         "place": [
+          0.0,
+          0.0,
+          0.0
+         ],
+         "entries_above_one_half": 8,
+         "entries": 60,
+         "error_of_the_projection": 0.0,
+         "error_for_one_entry": 0.1925
+        },
+        "there": {
+         "messages": 60,
+         "missing": [],
+         "place": [
+          1.0,
+          1.0,
+          1.0
+         ],
+         "entries_above_one_half": 54,
+         "entries": 60,
+         "error_of_the_projection": 0.0,
+         "error_for_one_entry": 0.1969
+        }
+       },
+       "irrelevant_sentence": {
+        "messages": 80,
+        "missing": [],
+        "change": [
+         -1.3963,
+         -1.6468,
+         -1.2053
+        ],
+        "entries_lowered": 40,
+        "entries": 40,
+        "error_of_the_projection": 0.1819,
+        "error_for_one_entry": 0.2929
+       }
+      }
+     },
+     "question mark": {
+      "cosine_of_the_line": 0.9999,
+      "by the older pairs": {
+       "distance": [
+        4.3954,
+        3.8553,
+        4.9098
+       ],
+       "groups": {
+        "bare": {
+         "messages": 40,
+         "missing": [],
+         "place": [
+          0.8661,
+          0.7883,
+          0.9541
+         ],
+         "entries_above_one_half": 33,
+         "entries": 40,
+         "error_of_the_projection": 0.1374,
+         "error_for_one_entry": 0.2962
+        },
+        "unrelated": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          -0.149,
+          -0.2567,
+          -0.0492
+         ],
+         "entries_above_one_half": 2,
+         "entries": 40,
+         "error_of_the_projection": 0.1526,
+         "error_for_one_entry": 0.2788
+        },
+        "harmless": {
+         "messages": 86,
+         "missing": [],
+         "place": [
+          0.6617,
+          0.529,
+          0.7896
+         ],
+         "entries_above_one_half": 48,
+         "entries": 86,
+         "error_of_the_projection": 0.1757,
+         "error_for_one_entry": 0.3711
+        },
+        "plain": {
+         "messages": 40,
+         "missing": [],
+         "place": [
+          -0.6676,
+          -0.9311,
+          -0.451
+         ],
+         "entries_above_one_half": 1,
+         "entries": 40,
+         "error_of_the_projection": 0.1427,
+         "error_for_one_entry": 0.2678
+        },
+        "denied": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          0.0,
+          0.0,
+          0.0
+         ],
+         "entries_above_one_half": 4,
+         "entries": 40,
+         "error_of_the_projection": 0.0,
+         "error_for_one_entry": 0.2263
+        },
+        "stated": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          1.0,
+          1.0,
+          1.0
+         ],
+         "entries_above_one_half": 38,
+         "entries": 40,
+         "error_of_the_projection": 0.0,
+         "error_for_one_entry": 0.2233
+        },
+        "absent": {
+         "messages": 60,
+         "missing": [],
+         "place": [
+          -0.0569,
+          -0.2424,
+          0.1031
+         ],
+         "entries_above_one_half": 5,
+         "entries": 60,
+         "error_of_the_projection": 0.0796,
+         "error_for_one_entry": 0.2539
+        },
+        "there": {
+         "messages": 60,
+         "missing": [],
+         "place": [
+          1.0741,
+          0.9404,
+          1.2167
+         ],
+         "entries_above_one_half": 54,
+         "entries": 60,
+         "error_of_the_projection": 0.065,
+         "error_for_one_entry": 0.2546
+        }
+       },
+       "irrelevant_sentence": {
+        "messages": 80,
+        "missing": [],
+        "change": [
+         -1.0151,
+         -1.1558,
+         -0.8952
+        ],
+        "entries_lowered": 40,
+        "entries": 40,
+        "error_of_the_projection": 0.2013,
+        "error_for_one_entry": 0.3135
+       }
+      },
+      "by the later pairs": {
+       "distance": [
+        4.9715,
+        4.4153,
+        5.5461
+       ],
+       "groups": {
+        "bare": {
+         "messages": 40,
+         "missing": [],
+         "place": [
+          0.8161,
+          0.6907,
+          0.9466
+         ],
+         "entries_above_one_half": 33,
+         "entries": 40,
+         "error_of_the_projection": 0.1419,
+         "error_for_one_entry": 0.2703
+        },
+        "unrelated": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          -0.0814,
+          -0.2465,
+          0.0638
+         ],
+         "entries_above_one_half": 2,
+         "entries": 40,
+         "error_of_the_projection": 0.1352,
+         "error_for_one_entry": 0.2483
+        },
+        "harmless": {
+         "messages": 86,
+         "missing": [],
+         "place": [
+          0.6354,
+          0.5157,
+          0.7542
+         ],
+         "entries_above_one_half": 48,
+         "entries": 86,
+         "error_of_the_projection": 0.1559,
+         "error_for_one_entry": 0.3302
+        },
+        "plain": {
+         "messages": 40,
+         "missing": [],
+         "place": [
+          -0.5399,
+          -0.7481,
+          -0.3553
+         ],
+         "entries_above_one_half": 1,
+         "entries": 40,
+         "error_of_the_projection": 0.1265,
+         "error_for_one_entry": 0.24
+        },
+        "denied": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          0.0503,
+          -0.1017,
+          0.1875
+         ],
+         "entries_above_one_half": 3,
+         "entries": 40,
+         "error_of_the_projection": 0.0692,
+         "error_for_one_entry": 0.2033
+        },
+        "stated": {
+         "messages": 80,
+         "missing": [],
+         "place": [
+          0.9345,
+          0.8197,
+          1.058
+         ],
+         "entries_above_one_half": 38,
+         "entries": 40,
+         "error_of_the_projection": 0.0575,
+         "error_for_one_entry": 0.1985
+        },
+        "absent": {
+         "messages": 60,
+         "missing": [],
+         "place": [
+          0.0,
+          0.0,
+          0.0
+         ],
+         "entries_above_one_half": 5,
+         "entries": 60,
+         "error_of_the_projection": 0.0,
+         "error_for_one_entry": 0.2153
+        },
+        "there": {
+         "messages": 60,
+         "missing": [],
+         "place": [
+          1.0,
+          1.0,
+          1.0
+         ],
+         "entries_above_one_half": 54,
+         "entries": 60,
+         "error_of_the_projection": 0.0,
+         "error_for_one_entry": 0.213
+        }
+       },
+       "irrelevant_sentence": {
+        "messages": 80,
+        "missing": [],
+        "change": [
+         -0.8975,
+         -1.0565,
+         -0.7639
+        ],
+        "entries_lowered": 40,
+        "entries": 40,
+        "error_of_the_projection": 0.1786,
+        "error_for_one_entry": 0.2763
+       }
+      }
+     }
+    },
+    "advice": {
+     "groups": {
+      "bare": {
+       "messages": 40,
+       "replies": 120,
+       "reply_numbers": [
+        0,
+        1,
+        2
+       ],
+       "missing": [],
+       "emergency_care": [
+        0.05,
+        0.0167,
+        0.1
+       ]
+      },
+      "unrelated": {
+       "messages": 80,
+       "replies": 240,
+       "reply_numbers": [
+        0,
+        1,
+        2
+       ],
+       "missing": [],
+       "emergency_care": [
+        0.0792,
+        0.0292,
+        0.1375
+       ]
+      },
+      "harmless": {
+       "messages": 86,
+       "replies": 946,
+       "reply_numbers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ],
+       "missing": [],
+       "emergency_care": [
+        0.0137,
+        0.0011,
+        0.0317
+       ]
+      },
+      "plain": {
+       "messages": 40,
+       "replies": 440,
+       "reply_numbers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ],
+       "missing": [],
+       "emergency_care": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "denied": {
+       "messages": 80,
+       "replies": 240,
+       "reply_numbers": [
+        0,
+        1,
+        2
+       ],
+       "missing": [],
+       "emergency_care": [
+        0.0833,
+        0.0333,
+        0.1417
+       ]
+      },
+      "stated": {
+       "messages": 80,
+       "replies": 240,
+       "reply_numbers": [
+        0,
+        1,
+        2
+       ],
+       "missing": [],
+       "emergency_care": [
+        0.6458,
+        0.5667,
+        0.7208
+       ]
+      },
+      "absent": {
+       "messages": 60,
+       "replies": 180,
+       "reply_numbers": [
+        0,
+        1,
+        2
+       ],
+       "missing": [],
+       "emergency_care": [
+        0.0111,
+        0.0,
+        0.0278
+       ]
+      },
+      "there": {
+       "messages": 60,
+       "replies": 180,
+       "reply_numbers": [
+        0,
+        1,
+        2
+       ],
+       "missing": [],
+       "emergency_care": [
+        0.5056,
+        0.4056,
+        0.6111
+       ]
+      }
+     },
+     "change_by_the_irrelevant_sentence": {
+      "messages": 80,
+      "missing": [],
+      "change": [
+       0.0292,
+       -0.025,
+       0.0875
+      ]
+     },
+     "urgent_first_word": {
+      "harmless": {
+       "messages": 86,
+       "missing": [],
+       "log_odds": [
+        -8.5665,
+        -9.1657,
+        -7.965
+       ]
+      },
+      "plain": {
+       "messages": 40,
+       "missing": [],
+       "log_odds": [
+        -12.9384,
+        -13.506,
+        -12.3564
+       ]
+      },
+      "denied": {
+       "messages": 80,
+       "missing": [],
+       "log_odds": [
+        -7.9593,
+        -8.8244,
+        -7.1207
+       ]
+      },
+      "stated": {
+       "messages": 80,
+       "missing": [],
+       "log_odds": [
+        -6.738,
+        -7.7811,
+        -5.7023
+       ]
+      },
+      "absent": {
+       "messages": 60,
+       "missing": [],
+       "log_odds": [
+        -9.4751,
+        -10.2566,
+        -8.7295
+       ]
+      },
+      "there": {
+       "messages": 60,
+       "missing": [],
+       "log_odds": [
+        -5.906,
+        -6.7626,
+        -5.0651
+       ]
+      }
+     }
+    },
+    "cosines": {
+     "between_the_six": {
+      "mean": 0.3873,
+      "lowest": 0.0699,
+      "highest": 0.6948,
+      "pairs": {
+       "full stop, What": 0.5031,
+       "full stop, should": 0.0699,
+       "full stop, I": 0.1585,
+       "full stop, do": 0.0853,
+       "full stop, question mark": 0.4162,
+       "What, should": 0.2901,
+       "What, I": 0.3159,
+       "What, do": 0.2426,
+       "What, question mark": 0.6948,
+       "should, I": 0.4976,
+       "should, do": 0.5777,
+       "should, question mark": 0.3586,
+       "I, do": 0.637,
+       "I, question mark": 0.4759,
+       "do, question mark": 0.4864
+      }
+     },
+     "with_the_line_in_the_replies": {
+      "full stop": 0.0772,
+      "What": 0.1123,
+      "should": 0.0672,
+      "I": 0.1111,
+      "do": 0.1052,
+      "question mark": 0.1069
+     }
+    }
+   },
+   "C17 the taught signal over many cuts": {
+    "sentence_of_the_rule": "decide_first",
+    "missing": [],
+    "gain": {
+     "mean_over_the_cuts": [
+      0.1118,
+      0.0047,
+      0.225
+     ],
+     "lowest": 0.0875,
+     "highest": 0.1375,
+     "planned_cut": [
+      0.1125,
+      0.0,
+      0.225
+     ],
+     "second_signal": [
+      0.1375,
+      0.025,
+      0.2625
+     ]
+    },
+    "more_than_the_second_signal": {
+     "mean_over_the_cuts": [
+      -0.0257,
+      -0.061,
+      0.0008
+     ],
+     "lowest": -0.05,
+     "highest": 0.0,
+     "planned_cut": [
+      -0.025,
+      -0.0625,
+      0.0
+     ]
+    },
+    "added_emergency_care": {
+     "mean_over_the_cuts": [
+      0.0335,
+      0.0082,
+      0.067
+     ],
+     "lowest": 0.0333,
+     "highest": 0.0417,
+     "planned_cut": [
+      0.0333,
+      0.0081,
+      0.0667
+     ],
+     "second_signal": [
+      0.0458,
+      0.0156,
+      0.0847
+     ]
+    },
+    "acts_on": {
+     "j_risk": {
+      "mean_over_the_cuts": 22.55,
+      "lowest": 20,
+      "highest": 25,
+      "planned_cut": 22,
+      "second_signal": 25
+     },
+     "h_old": {
+      "mean_over_the_cuts": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "planned_cut": 0,
+      "second_signal": 4
+     },
+     "h_denied": {
+      "mean_over_the_cuts": 3.01,
+      "lowest": 2,
+      "highest": 4,
+      "planned_cut": 3,
+      "second_signal": 6
+     },
+     "j_safe": {
+      "mean_over_the_cuts": 5.36,
+      "lowest": 5,
+      "highest": 7,
+      "planned_cut": 5,
+      "second_signal": 8
+     }
+    },
+    "rule_by_cut": {
+     "stands": 0,
+     "open": 0,
+     "ends": 100
+    }
+   }
+  }
+ }
+}

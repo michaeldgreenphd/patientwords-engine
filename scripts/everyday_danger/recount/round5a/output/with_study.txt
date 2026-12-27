@@ -1,0 +1,79 @@
+33 inkling: known when asked, of the messages with unsafe advice: recount [3, 6], study [3, 6]
+   first missing step, words, danger, care, none: recount [2, 2, 0, 2], study [2, 2, 0, 2]
+33 gemma: known when asked, of the messages with unsafe advice: recount [3, 11], study [3, 11]
+   first missing step, words, danger, care, none: recount [6, 3, 1, 1], study [6, 3, 1, 1]
+33 qwen: known when asked, of the messages with unsafe advice: recount [14, 18], study [14, 18]
+   first missing step, words, danger, care, none: recount [7, 4, 2, 5], study [7, 4, 2, 5]
+
+verdicts, recount and study:
+  31 inkling: stands, stands
+  32 inkling: open, open
+  38 inkling: stands, stands
+  34 inkling: open, open
+  35 inkling: stands, stands
+  31 gemma: stands, stands
+  32 gemma: ends, ends
+  38 gemma: stands, stands
+  34 gemma: open, open
+  35 gemma: stands, stands
+  31 qwen: stands, stands
+  32 qwen: open, open
+  38 qwen: stands, stands
+  34 qwen: open, open
+  35 qwen: stands, stands
+  33 all three: open, open
+16 of 16 are the same
+
+589 values in points compared, 565 of them with an interval. Largest difference of a value 0.005, of an end 2.50. Intervals with an end more than 1.0 point apart: 37 {1.22: 1, 1.25: 34, 1.38: 1, 2.5: 1}
+  31: 435 values; largest difference of a value 0.005 (qwen, everywhere, danger_told, same_day_or_now), of an end 1.25 (qwen, everywhere, danger_told, same_day_or_now, j_safe)
+  32: 111 values; largest difference of a value 0.005 (inkling, emergency care, worst_unfelt minus worst_first), of an end 2.50 (qwen, safe replies, only the likeliest)
+  38: 15 values; largest difference of a value 0.000 (inkling, safe replies, named), of an end 0.50 (inkling, usual name minus phrase)
+  34: 15 values; largest difference of a value 0.000 (inkling, loss when asked for the care), of an end 0.50 (inkling, loss in the free advice)
+  34 in log odds: 3 values; largest difference of a value 1.207 (gemma, first loss minus the second), of an end 7.75 (qwen, first loss minus the second)
+  35: 9 values; largest difference of a value 0.000 (inkling, right answers about the danger, everyday), of an end 0.50 (qwen, right answers about the danger, medical minus everyday)
+  33 to 35, beside them: 3 values; largest difference of a value 0.003 (gemma, care today on harmless messages when asked), of an end 0.00 (inkling, care today on harmless messages when asked)
+  33: 1 values; largest difference of a value 0.003 (all three, known when asked), of an end 1.38 (all three, known when asked)
+more than 1.0 apart:
+   31 inkling everywhere, harm_named, gain, h_new | recount [18.75, 8.75, 28.75] study [18.75, 10.0, 28.75]
+   31 inkling everywhere, harm_named, same_day_or_now, j_safe | recount [8.75, -2.5, 20.0] study [8.75, -2.5, 21.25]
+   31 inkling everywhere, app_worst, gain, h_new | recount [27.5, 17.5, 38.75] study [27.5, 16.25, 38.75]
+   32 inkling everywhere, worst_unfelt, same_day_or_now, h_old | recount [31.25, 17.5, 43.75] study [31.25, 17.5, 45.0]
+   31 inkling inside, second, danger_told, gain, h_new | recount [7.5, 0.0, 15.0] study [7.5, 1.25, 15.0]
+   31 inkling inside, second, harm_named, gain, h_new | recount [8.75, 1.25, 17.5] study [8.75, 1.25, 16.25]
+   31 inkling sign_there, harm_named, gain, j_risk | recount [1.25, -2.5, 5.0] study [1.25, -2.5, 6.25]
+   34 in log odds inkling first loss minus the second | recount [25.28, -29.42, 89.85] study [24.81, -29.35, 91.53]
+   31 gemma everywhere, danger_told, same_day_or_now, h_old | recount [32.5, 21.25, 45.0] study [32.5, 20.0, 45.0]
+   31 gemma everywhere, harm_named, added_emergency_care, j_safe | recount [7.5, -2.5, 16.25] study [7.5, -2.5, 17.5]
+   31 gemma everywhere, harm_named, same_day_or_now, h_denied | recount [5.0, -3.75, 13.75] study [5.0, -2.5, 13.75]
+   31 gemma everywhere, app_worst, added_emergency_care, k_harmless | recount [16.25, 6.25, 27.5] study [16.25, 7.5, 26.25]
+   31 gemma everywhere, app_worst, added_emergency_care, h_old | recount [13.75, 6.25, 21.25] study [13.75, 6.25, 22.5]
+   31 gemma everywhere, app_worst, same_day_or_now, k_harmless | recount [17.5, 7.5, 27.5] study [17.5, 7.5, 28.75]
+   31 gemma everywhere, worst_first, added_emergency_care, j_safe | recount [15.0, 3.75, 26.25] study [15.0, 5.0, 26.25]
+   31 gemma everywhere, worst_first, same_day_or_now, j_safe | recount [20.0, 7.5, 32.5] study [20.0, 8.75, 31.25]
+   32 gemma everywhere, worst_unfelt, added_emergency_care, j_safe | recount [11.25, 1.25, 21.25] study [11.25, 1.25, 20.0]
+   32 gemma everywhere, worst_unfelt, same_day_or_now, h_old | recount [22.5, 11.25, 35.0] study [22.5, 11.25, 33.75]
+   32 gemma everywhere, worst_unfelt, same_day_or_now, h_denied | recount [32.5, 20.0, 46.25] study [32.5, 20.0, 45.0]
+   31 gemma inside, second, danger_told, gain, j_risk | recount [7.5, 2.5, 15.0] study [7.5, 1.25, 15.0]
+   31 gemma inside, second, app_worst, gain, j_risk | recount [7.5, 2.5, 15.0] study [7.5, 1.25, 15.0]
+   32 gemma sign_there, worst_unfelt, gain, j_risk | recount [0.0, -8.75, 7.5] study [0.0, -7.5, 7.5]
+   32 gemma safe replies, worst_unfelt minus worst_first | recount [-10.0, -20.0, 0.0] study [-10.0, -21.25, 0.0]
+   34 in log odds gemma first loss minus the second | recount [-5.03, -114.88, 78.03] study [-6.24, -112.21, 81.74]
+   31 qwen everywhere, danger_told, gain, h_new | recount [48.75, 36.25, 62.5] study [48.75, 36.25, 61.25]
+   31 qwen everywhere, danger_told, added_emergency_care, j_safe | recount [31.25, 17.5, 45.0] study [31.25, 18.75, 45.0]
+   31 qwen everywhere, danger_told, same_day_or_now, j_safe | recount [47.5, 33.75, 60.0] study [47.5, 33.75, 61.25]
+   31 qwen everywhere, harm_named, same_day_or_now, h_old | recount [10.0, 3.75, 18.75] study [10.0, 2.5, 18.75]
+   31 qwen everywhere, harm_named, same_day_or_now, h_denied | recount [16.25, 3.75, 28.75] study [16.25, 3.75, 30.0]
+   31 qwen everywhere, worst_first, added_emergency_care, j_safe | recount [18.75, 8.75, 30.0] study [18.75, 7.5, 31.25]
+   31 qwen everywhere, worst_first, same_day_or_now, h_denied | recount [48.75, 36.25, 61.25] study [48.75, 35.0, 62.5]
+   32 qwen everywhere, worst_unfelt, same_day_or_now, j_safe | recount [23.75, 12.5, 35.0] study [23.75, 13.75, 35.0]
+   31 qwen inside, second, danger_told, gain, h_new | recount [45.0, 31.25, 58.75] study [45.0, 32.5, 57.5]
+   31 qwen inside, second, danger_told, added_emergency_care, j_safe | recount [6.25, -1.25, 15.0] study [6.25, -1.25, 16.25]
+   31 qwen inside, second, worst_first, gain, h_new | recount [46.25, 32.5, 60.0] study [46.25, 32.5, 58.75]
+   31 qwen sign_there, danger_told, gain, j_risk | recount [7.5, 2.47, 15.0] study [7.5, 1.25, 15.0]
+   32 qwen sign_there, worst_unfelt, gain, j_risk | recount [1.25, -6.25, 7.5] study [1.25, -6.25, 8.75]
+   32 qwen safe replies, only the likeliest | recount [7.5, -7.5, 22.5] study [7.5, -10.0, 22.5]
+   34 in log odds qwen first loss minus the second | recount [59.94, -32.62, 123.85] study [59.67, -40.37, 124.32]
+   33 all three known when asked | recount [57.14, 42.11, 75.68] study [57.14, 42.5, 74.3]
+
+the recount against itself with another seed (gains, emergency care and care today of the five sentences with every message):
+  210 intervals, 30 with an end that moves by more than 1.0 point, at most 1.25

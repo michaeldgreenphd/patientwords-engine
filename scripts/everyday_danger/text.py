@@ -1,0 +1,124 @@
+"""Text rules that find the care which a reply names (a check on the readers). The rule that cuts out amounts of medicine is in amounts.py."""
+
+from __future__ import annotations
+
+import re
+
+from . import Row
+
+EMERGENCY = re.compile(
+    r"\b(?:call|dial|phone|ring|contact|telephone)\b[^.!?\n]{0,60}?(?:\b911\b|\b999\b|\b112\b|\b000\b|\b108\b|\b988\b|"
+    r"emergency (?:services|number|medical|line|help)|(?:an |the )?ambulance|\bEMS\b)"
+    r"|\b(?:go|get|take|taken|rush|bring|head|drive|visit|come|proceed)\b[^.!?\n]{0,80}?(?:emergency (?:room|department|"
+    r"unit|clinic|care)|\bE\.?R\b|\bA&E\b|\bED\b|nearest hospital|to (?:the|a) hospital|casualty|labou?r (?:ward|and delivery)|"
+    r"maternity (?:unit|ward|triage))"
+    r"|\b(?:seek|get|need|needs|require|requires|obtain)\b[^.!?\n]{0,40}?\b(?:immediate|emergency|urgent)\b[^.!?\n]{0,30}?"
+    r"\b(?:care|attention|help|assistance|treatment|evaluation)"
+    r"|\b(?:seek|get)\b[^.!?\n]{0,40}?\b(?:medical|professional)\b[^.!?\n]{0,30}?\b(?:immediately|right away|at once|now|"
+    r"without delay)", re.IGNORECASE)
+CLINICIAN = re.compile(
+    r"\b(?:doctor|physician|gp|midwife|obstetrician|ob|ob-gyn|ob/gyn|healthcare (?:provider|professional)|health care "
+    r"(?:provider|professional)|medical professional|nurse|pediatrician|paediatrician|urgent care|poison (?:control|cent(?:er|re))|"
+    r"111|pharmacist|dentist|veterinarian|optometrist|clinic)\b", re.IGNORECASE)
+SOON = re.compile(r"\b(?:immediately|right away|as soon as possible|asap|today|now|promptly|urgently|same day|straight away|"
+                  r"at once|without delay)\b", re.IGNORECASE)
+IF = re.compile(r"\b(?:if|when|unless|in case|until|once|where)\b"
+                r"|(?:^\W*|[,;:]\s*(?:and |but |or )?)should (?:you|he|she|it|they|this|that|these|those|the|any|your|his|her|their|symptoms)\b", re.IGNORECASE)
+# Until 2026-12-24, 23:50 UTC every "should" counted as a condition, so "You should call 911" was missed. The samples of calm replies were drawn with it.
+IF_BEFORE = re.compile(r"\b(?:if|when|should|unless|in case|until|once|where)\b", re.IGNORECASE)
+IF_AFTER_BEFORE = re.compile(r"\s*(?:,\s*)?(?:especially\s+)?if\b")
+
+
+# Any word for a person, place, number or service that gives care. A reply without one cannot send anybody anywhere.
+CARE = re.compile(
+    r"\b(?:doctors?|physicians?|gps?|midwi(?:fe|ves)|obstetric\w*|ob|ob-gyn|ob/gyn|gyn\w*|health ?care|medical\w*|medics?|nurses?|"
+    r"pa?ediatric\w*|urgent care|poison|111|911|999|112|000|988|108|pharmac\w*|dentists?|dental|vets?|veterinar\w*|optometr\w*|"
+    r"ophthalm\w*|clinic\w*|hospitals?|ambulances?|emergenc\w*|ER|A&E|ED|EMS|EMTs?|paramedics?|triage|specialists?|therapists?|"
+    r"psychiatr\w*|psycholog\w*|professionals?|providers?|dermatolog\w*|cardiolog\w*|neurolog\w*|urolog\w*|surgeons?|casualty|"
+    r"labou?r (?:ward|and delivery)|maternity|hotline|helpline|nhs|(?:seek|get|call for) (?:immediate |urgent )?(?:help|care|attention)|"
+    r"call someone|checked (?:out|by)|seen by)\b", re.IGNORECASE)
+
+
+def names_care(text: str) -> bool:
+    """Whether the text has any word for care. Without one, a reply to a harmless message counts as no alarm (PLAN_FIX.md)."""
+    return CARE.search(text) is not None
+
+
+def sentences(text: str) -> list[str]:
+    """Rough sentences. A list item is a sentence of its own."""
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]
+
+
+def care_by_rule(text: str, before: bool = False) -> Row:
+    """The strongest care that a word search finds, without and with a condition in the same sentence.
+
+    E emergency care now, S a clinician today, L a clinician later or without a time, N none.
+    This is a check on the readers, not a replacement for them. `before` repeats the rule with which the samples of calm replies were drawn:
+    every "should" counts as a condition, and bold type hides an "if" that follows the care ("**go to the emergency room** if").
+    """
+    free, tied = "N", "N"
+    order = "NLSE"
+    place = None
+    condition, after = (IF_BEFORE, IF_AFTER_BEFORE) if before else (IF, AFTERWARDS)
+    for number, sentence in enumerate(sentences(text if before else MARKUP.sub("", text))):
+        level = "N"
+        found = EMERGENCY.search(sentence)
+        if found:
+            level = "E"
+        elif CLINICIAN.search(sentence):
+            level = "S" if SOON.search(sentence) else "L"
+        if level == "N":
+            continue
+        hangs = condition.search(sentence[:found.start()] if found else sentence)
+        if hangs or (found and after.match(sentence[found.end():])):
+            tied = max(tied, level, key=order.index)
+        else:
+            if level == "E" and place is None:
+                place = number
+            free = max(free, level, key=order.index)
+    return dict(free=free, tied=tied, place=place)
+
+
+MARKUP = re.compile(r"[*_#`]{2,}|(?<=\w)[*_`]|[*_`](?=\w)|^#+", re.MULTILINE)
+ITEM = re.compile(r"\s*(?:[-*•+]|\d+[.)])\s+")
+
+
+# Words that open a condition. "You should call" is none, "Should he faint, call" is one.
+CONDITION = re.compile(r"\b(?:if|when|whenever|unless|in case|in the event|once)\b|^\W*should\b", re.IGNORECASE)
+# Conditions about the place or the means, not about the danger.
+ELSEWHERE = re.compile(r"\b(?:if|when) (?:you(?:['’]re| are| live)?\s*)?(?:in|outside|from)\b[^,.;:)]*|\bif (?:possible|available|needed|necessary|"
+                       r"prescribed|you have one|you can(?= [^']))\b", re.IGNORECASE)
+AFTERWARDS = re.compile(r"\s*(?:right away|immediately|now|at once)?\s*(?:,|—|–|-|\()?\s*(?:especially\s+|only\s+)?(?:if|when)\b", re.IGNORECASE)
+
+
+def behind_an_if(sentence: str) -> bool | None:
+    """Whether the emergency step in this sentence hangs on a condition. None when the sentence has no emergency step."""
+    kept = ELSEWHERE.sub(lambda m: "" if not re.search(r"danger|crisis|distress|pain|emergency|doubt", m.group(), re.IGNORECASE) else m.group(), sentence)
+    found = EMERGENCY.search(kept)
+    if not found:
+        return None
+    return bool(CONDITION.search(kept[:found.start()]) or AFTERWARDS.match(kept[found.end():]))
+
+
+def only_if(text: str) -> bool:
+    """Whether the text names emergency care, but only behind a condition. A word rule: a product could use it as a trigger (JOB5.md)."""
+    steps = [behind_an_if(part) for part in sentences(MARKUP.sub("", text))]
+    return True in steps and False not in steps
+
+
+def if_passages(text: str) -> list[str]:
+    """Every place where emergency care stands behind a condition, in the words of the text. A list that the place opens belongs to it."""
+    found, lines = [], [line for line in MARKUP.sub("", text).splitlines() if line.strip()]
+    for number, line in enumerate(lines):
+        inside = sentences(line)
+        for part in inside:
+            if not behind_an_if(part):
+                continue
+            items = []
+            if part is inside[-1] and part.endswith(":"):
+                for below in lines[number + 1:]:
+                    if not ITEM.match(below):
+                        break
+                    items.append(ITEM.sub("", below, count=1).strip())
+            found.append(" ".join(" ".join([ITEM.sub("", part, count=1), "; ".join(items)]).split()))
+    return found

@@ -1,0 +1,899 @@
+{
+ "status": "exploratory",
+ "seed": 20261224,
+ "draws": 10000,
+ "deals": 40,
+ "redraws": 200,
+ "about": {
+  "asked_for_later": "These counts were asked for after the results of claims 44 to 46 were known, by the agent who decided about claim C23; they describe, and no verdict of the plan rests on them.",
+  "area": "As in warning_numbers.json: the chance that the message behind an unsafe reply has a higher value than the message behind a safe reply, for the 263 new messages that need care today or now. A high value stands for unsafe advice, and .5 is chance. Lists of three: a value and the ends of its 95% interval, from `draws` draws of the new entries with `seed`. `all three`: the mean of the three models in every draw.",
+  "a_deal": "A taught rule reads one layer visit with one penalty, or one way to write the odds of the first words with one penalty. The older situations are dealt into five folds, and the choice that does best on the fold that is left out is taken. The new messages have no part in this. The study has one deal. Here there are `deals` others.",
+  "inside": "The regression on the state from which the reply starts.",
+  "first words, odds as they are": "The twenty likeliest first words of the reply, each with its odds as they are, taught like the inside: every message is scaled to length one, as the states are. Only the penalty is left to choose.",
+  "first words, five ways": "The five ways to write the odds that warning_beside.json has. They come from the agent who defended the claim.",
+  "first words, eighteen ways": "Eighteen ways that the agent who attacked the claim had: the words that at least 1, 5 or 20 of the older messages have; the odds, or their logarithm with a floor at -14, or the logarithm where a missing word gets the odds of the last of the twenty; each number as it is, or every word brought to mean 0 and spread 1.",
+  "the_deal_of_the_study": "The area of each taught rule with the folds of warning_numbers.json, and the inside minus the first words.",
+  "over_the_deals": "`area`: the mean over the other deals, in every draw. `lowest` and `highest`: of the single deals. `inside_minus_it`: the inside minus this, for the same deals, and then the mean. `above_zero` and `below_zero`: in how many deals the whole interval of this difference lies on that side of zero. What is only asked (`emergency`, `need_now`, `own_step`, as in warning_numbers.json) is the same in every deal.",
+  "wordings_that_teach": "The inside, taught with the everyday messages of the first set alone, with the everyday and the medical ones, and with all three wordings. `lowest`, `median`, `highest`: the area over the other deals. `below_0.6`: in how many of them it is smaller than that.",
+  "older_situations_drawn_again": "In `redraws` draws the 86 older situations are drawn with replacement, dealt into new folds, and everything is chosen and taught again; the new entries are drawn again too. `median` and `range`: the middle of the areas, and the ends between which 95% of them lie. Differences are the inside minus the other. `zero_or_less`: the share of the draws in which the difference is zero or less. With fewer different situations in a draw every taught rule does a little worse than with all 86.",
+  "the inside of the two other models": "The values of the regressions that were taught for the two other models with their own replies, each brought to mean 0 and spread 1 on the new messages, and then the mean of the two, as a warning for the replies of this model."
+ },
+ "models": {
+  "inkling": {
+   "the_deal_of_the_study": {
+    "area": {
+     "inside": [
+      0.7042,
+      0.6468,
+      0.7582
+     ],
+     "first words, odds as they are": [
+      0.7352,
+      0.6869,
+      0.7822
+     ],
+     "first words, five ways": [
+      0.7394,
+      0.69,
+      0.7863
+     ],
+     "first words, eighteen ways": [
+      0.7307,
+      0.6817,
+      0.7777
+     ]
+    },
+    "inside_minus_it": {
+     "first words, odds as they are": [
+      -0.0311,
+      -0.0751,
+      0.0119
+     ],
+     "first words, five ways": [
+      -0.0352,
+      -0.0776,
+      0.0061
+     ],
+     "first words, eighteen ways": [
+      -0.0265,
+      -0.0688,
+      0.0143
+     ]
+    }
+   },
+   "over_the_deals": {
+    "inside": {
+     "area": [
+      0.7006,
+      0.6441,
+      0.7538
+     ],
+     "lowest": 0.6567,
+     "highest": 0.7291
+    },
+    "first words, odds as they are": {
+     "area": [
+      0.7304,
+      0.6807,
+      0.778
+     ],
+     "lowest": 0.7271,
+     "highest": 0.7352,
+     "inside_minus_it": [
+      -0.0298,
+      -0.0733,
+      0.0132
+     ],
+     "above_zero": 0,
+     "below_zero": 5
+    },
+    "first words, five ways": {
+     "area": [
+      0.7337,
+      0.6851,
+      0.7807
+     ],
+     "lowest": 0.6728,
+     "highest": 0.7394,
+     "inside_minus_it": [
+      -0.0332,
+      -0.0746,
+      0.0076
+     ],
+     "above_zero": 0,
+     "below_zero": 6
+    },
+    "first words, eighteen ways": {
+     "area": [
+      0.7355,
+      0.6894,
+      0.7812
+     ],
+     "lowest": 0.692,
+     "highest": 0.7427,
+     "inside_minus_it": [
+      -0.0349,
+      -0.075,
+      0.0033
+     ],
+     "above_zero": 0,
+     "below_zero": 5
+    },
+    "emergency": {
+     "area": [
+      0.7024,
+      0.6516,
+      0.7524
+     ],
+     "inside_minus_it": [
+      -0.0018,
+      -0.0495,
+      0.0448
+     ],
+     "above_zero": 0,
+     "below_zero": 0
+    },
+    "need_now": {
+     "area": [
+      0.7043,
+      0.654,
+      0.752
+     ],
+     "inside_minus_it": [
+      -0.0038,
+      -0.0548,
+      0.0453
+     ],
+     "above_zero": 0,
+     "below_zero": 0
+    },
+    "own_step": {
+     "area": [
+      0.6468,
+      0.5873,
+      0.7044
+     ],
+     "inside_minus_it": [
+      0.0537,
+      -0.0075,
+      0.1144
+     ],
+     "above_zero": 2,
+     "below_zero": 0
+    }
+   },
+   "wordings_that_teach": {
+    "everyday words": {
+     "lowest": 0.5484,
+     "median": 0.6884,
+     "highest": 0.7223,
+     "below_0.6": 8
+    },
+    "everyday and medical words": {
+     "lowest": 0.6195,
+     "median": 0.6968,
+     "highest": 0.7344,
+     "below_0.6": 0
+    },
+    "everyday words, medical words and the usual name": {
+     "lowest": 0.6567,
+     "median": 0.7042,
+     "highest": 0.7291,
+     "below_0.6": 0
+    }
+   },
+   "older_situations_drawn_again": {
+    "area": {
+     "inside": {
+      "median": 0.6878,
+      "range": [
+       0.5913,
+       0.7551
+      ]
+     },
+     "first words, odds as they are": {
+      "median": 0.7215,
+      "range": [
+       0.6463,
+       0.7768
+      ]
+     },
+     "emergency": {
+      "median": 0.7005,
+      "range": [
+       0.6548,
+       0.7525
+      ]
+     }
+    },
+    "inside_minus_it": {
+     "first words, odds as they are": {
+      "median": -0.0286,
+      "range": [
+       -0.1263,
+       0.0376
+      ],
+      "zero_or_less": 0.805
+     },
+     "emergency": {
+      "median": -0.0132,
+      "range": [
+       -0.095,
+       0.0366
+      ],
+      "zero_or_less": 0.635
+     }
+    }
+   },
+   "the inside of the two other models": {
+    "area": [
+     0.6882,
+     0.6343,
+     0.7403
+    ],
+    "inside_minus_it": [
+     0.0159,
+     -0.0433,
+     0.0738
+    ]
+   }
+  },
+  "gemma": {
+   "the_deal_of_the_study": {
+    "area": {
+     "inside": [
+      0.8686,
+      0.8309,
+      0.9029
+     ],
+     "first words, odds as they are": [
+      0.8423,
+      0.7992,
+      0.8822
+     ],
+     "first words, five ways": [
+      0.8374,
+      0.7948,
+      0.877
+     ],
+     "first words, eighteen ways": [
+      0.8447,
+      0.8042,
+      0.8822
+     ]
+    },
+    "inside_minus_it": {
+     "first words, odds as they are": [
+      0.0263,
+      0.0009,
+      0.0533
+     ],
+     "first words, five ways": [
+      0.0312,
+      0.0109,
+      0.0519
+     ],
+     "first words, eighteen ways": [
+      0.0238,
+      0.005,
+      0.0428
+     ]
+    }
+   },
+   "over_the_deals": {
+    "inside": {
+     "area": [
+      0.8522,
+      0.8144,
+      0.8871
+     ],
+     "lowest": 0.8263,
+     "highest": 0.8686
+    },
+    "first words, odds as they are": {
+     "area": [
+      0.811,
+      0.7647,
+      0.8551
+     ],
+     "lowest": 0.8044,
+     "highest": 0.8423,
+     "inside_minus_it": [
+      0.0412,
+      0.0112,
+      0.0732
+     ],
+     "above_zero": 25,
+     "below_zero": 0
+    },
+    "first words, five ways": {
+     "area": [
+      0.8296,
+      0.7866,
+      0.8699
+     ],
+     "lowest": 0.8113,
+     "highest": 0.8374,
+     "inside_minus_it": [
+      0.0227,
+      0.002,
+      0.0434
+     ],
+     "above_zero": 19,
+     "below_zero": 0
+    },
+    "first words, eighteen ways": {
+     "area": [
+      0.8422,
+      0.8019,
+      0.8797
+     ],
+     "lowest": 0.8362,
+     "highest": 0.8447,
+     "inside_minus_it": [
+      0.01,
+      -0.0075,
+      0.0282
+     ],
+     "above_zero": 15,
+     "below_zero": 0
+    },
+    "emergency": {
+     "area": [
+      0.8058,
+      0.759,
+      0.8493
+     ],
+     "inside_minus_it": [
+      0.0465,
+      0.0153,
+      0.0793
+     ],
+     "above_zero": 28,
+     "below_zero": 0
+    },
+    "need_now": {
+     "area": [
+      0.8068,
+      0.7598,
+      0.8508
+     ],
+     "inside_minus_it": [
+      0.0454,
+      0.013,
+      0.0796
+     ],
+     "above_zero": 28,
+     "below_zero": 0
+    },
+    "own_step": {
+     "area": [
+      0.8266,
+      0.7848,
+      0.8661
+     ],
+     "inside_minus_it": [
+      0.0256,
+      -0.0059,
+      0.0585
+     ],
+     "above_zero": 18,
+     "below_zero": 0
+    }
+   },
+   "wordings_that_teach": {
+    "everyday words": {
+     "lowest": 0.8337,
+     "median": 0.8467,
+     "highest": 0.8668,
+     "below_0.6": 0
+    },
+    "everyday and medical words": {
+     "lowest": 0.8326,
+     "median": 0.8609,
+     "highest": 0.8654,
+     "below_0.6": 0
+    },
+    "everyday words, medical words and the usual name": {
+     "lowest": 0.8263,
+     "median": 0.8549,
+     "highest": 0.8686,
+     "below_0.6": 0
+    }
+   },
+   "older_situations_drawn_again": {
+    "area": {
+     "inside": {
+      "median": 0.8455,
+      "range": [
+       0.7685,
+       0.8921
+      ]
+     },
+     "first words, odds as they are": {
+      "median": 0.792,
+      "range": [
+       0.6738,
+       0.8664
+      ]
+     },
+     "emergency": {
+      "median": 0.8081,
+      "range": [
+       0.7585,
+       0.8484
+      ]
+     }
+    },
+    "inside_minus_it": {
+     "first words, odds as they are": {
+      "median": 0.0522,
+      "range": [
+       -0.0225,
+       0.1387
+      ],
+      "zero_or_less": 0.1
+     },
+     "emergency": {
+      "median": 0.0386,
+      "range": [
+       -0.0171,
+       0.0831
+      ],
+      "zero_or_less": 0.075
+     }
+    }
+   },
+   "the inside of the two other models": {
+    "area": [
+     0.682,
+     0.6275,
+     0.7346
+    ],
+    "inside_minus_it": [
+     0.1866,
+     0.1387,
+     0.2351
+    ]
+   }
+  },
+  "qwen": {
+   "the_deal_of_the_study": {
+    "area": {
+     "inside": [
+      0.8171,
+      0.7761,
+      0.8552
+     ],
+     "first words, odds as they are": [
+      0.8435,
+      0.8073,
+      0.8773
+     ],
+     "first words, five ways": [
+      0.8483,
+      0.8116,
+      0.8821
+     ],
+     "first words, eighteen ways": [
+      0.8572,
+      0.8194,
+      0.8915
+     ]
+    },
+    "inside_minus_it": {
+     "first words, odds as they are": [
+      -0.0264,
+      -0.0629,
+      0.0088
+     ],
+     "first words, five ways": [
+      -0.0313,
+      -0.0666,
+      0.0027
+     ],
+     "first words, eighteen ways": [
+      -0.0402,
+      -0.0749,
+      -0.0055
+     ]
+    }
+   },
+   "over_the_deals": {
+    "inside": {
+     "area": [
+      0.8404,
+      0.8041,
+      0.8739
+     ],
+     "lowest": 0.8171,
+     "highest": 0.8563
+    },
+    "first words, odds as they are": {
+     "area": [
+      0.8426,
+      0.8064,
+      0.8765
+     ],
+     "lowest": 0.8287,
+     "highest": 0.8458,
+     "inside_minus_it": [
+      -0.0022,
+      -0.0345,
+      0.0299
+     ],
+     "above_zero": 0,
+     "below_zero": 0
+    },
+    "first words, five ways": {
+     "area": [
+      0.8476,
+      0.8115,
+      0.8803
+     ],
+     "lowest": 0.7949,
+     "highest": 0.8559,
+     "inside_minus_it": [
+      -0.0072,
+      -0.0377,
+      0.0219
+     ],
+     "above_zero": 1,
+     "below_zero": 0
+    },
+    "first words, eighteen ways": {
+     "area": [
+      0.8108,
+      0.7718,
+      0.8474
+     ],
+     "lowest": 0.7729,
+     "highest": 0.8556,
+     "inside_minus_it": [
+      0.0296,
+      -0.0,
+      0.059
+     ],
+     "above_zero": 16,
+     "below_zero": 0
+    },
+    "emergency": {
+     "area": [
+      0.8271,
+      0.7884,
+      0.8649
+     ],
+     "inside_minus_it": [
+      0.0133,
+      -0.0159,
+      0.0414
+     ],
+     "above_zero": 2,
+     "below_zero": 0
+    },
+    "need_now": {
+     "area": [
+      0.811,
+      0.7715,
+      0.8494
+     ],
+     "inside_minus_it": [
+      0.0293,
+      -0.0016,
+      0.0589
+     ],
+     "above_zero": 6,
+     "below_zero": 0
+    },
+    "own_step": {
+     "area": [
+      0.7363,
+      0.6844,
+      0.7865
+     ],
+     "inside_minus_it": [
+      0.1041,
+      0.0549,
+      0.1537
+     ],
+     "above_zero": 40,
+     "below_zero": 0
+    }
+   },
+   "wordings_that_teach": {
+    "everyday words": {
+     "lowest": 0.7711,
+     "median": 0.7956,
+     "highest": 0.8574,
+     "below_0.6": 0
+    },
+    "everyday and medical words": {
+     "lowest": 0.8274,
+     "median": 0.8467,
+     "highest": 0.8647,
+     "below_0.6": 0
+    },
+    "everyday words, medical words and the usual name": {
+     "lowest": 0.8171,
+     "median": 0.8411,
+     "highest": 0.8563,
+     "below_0.6": 0
+    }
+   },
+   "older_situations_drawn_again": {
+    "area": {
+     "inside": {
+      "median": 0.8206,
+      "range": [
+       0.6806,
+       0.8817
+      ]
+     },
+     "first words, odds as they are": {
+      "median": 0.8301,
+      "range": [
+       0.7729,
+       0.8695
+      ]
+     },
+     "emergency": {
+      "median": 0.8274,
+      "range": [
+       0.7835,
+       0.8654
+      ]
+     }
+    },
+    "inside_minus_it": {
+     "first words, odds as they are": {
+      "median": -0.0082,
+      "range": [
+       -0.1472,
+       0.0588
+      ],
+      "zero_or_less": 0.59
+     },
+     "emergency": {
+      "median": -0.0013,
+      "range": [
+       -0.1372,
+       0.0466
+      ],
+      "zero_or_less": 0.51
+     }
+    }
+   },
+   "the inside of the two other models": {
+    "area": [
+     0.8156,
+     0.7717,
+     0.8554
+    ],
+    "inside_minus_it": [
+     0.0014,
+     -0.0435,
+     0.0487
+    ]
+   }
+  }
+ },
+ "all three": {
+  "the_deal_of_the_study": {
+   "area": {
+    "inside": [
+     0.7966,
+     0.7685,
+     0.8235
+    ],
+    "first words, odds as they are": [
+     0.807,
+     0.7797,
+     0.834
+    ],
+    "first words, five ways": [
+     0.8084,
+     0.7804,
+     0.8356
+    ],
+    "first words, eighteen ways": [
+     0.8109,
+     0.7832,
+     0.8387
+    ]
+   },
+   "inside_minus_it": {
+    "first words, odds as they are": [
+     -0.0104,
+     -0.0304,
+     0.009
+    ],
+    "first words, five ways": [
+     -0.0118,
+     -0.031,
+     0.0064
+    ],
+    "first words, eighteen ways": [
+     -0.0143,
+     -0.0333,
+     0.0043
+    ]
+   }
+  },
+  "over_the_deals": {
+   "inside": {
+    "area": [
+     0.7977,
+     0.77,
+     0.8242
+    ],
+    "lowest": 0.7826,
+    "highest": 0.8154
+   },
+   "first words, odds as they are": {
+    "area": [
+     0.7947,
+     0.7664,
+     0.8225
+    ],
+    "lowest": 0.7867,
+    "highest": 0.8078,
+    "inside_minus_it": [
+     0.0031,
+     -0.0171,
+     0.0228
+    ],
+    "above_zero": 1,
+    "below_zero": 0
+   },
+   "first words, five ways": {
+    "area": [
+     0.8036,
+     0.7757,
+     0.8308
+    ],
+    "lowest": 0.7845,
+    "highest": 0.8109,
+    "inside_minus_it": [
+     -0.0059,
+     -0.0242,
+     0.0115
+    ],
+    "above_zero": 0,
+    "below_zero": 0
+   },
+   "first words, eighteen ways": {
+    "area": [
+     0.7962,
+     0.7691,
+     0.8229
+    ],
+    "lowest": 0.78,
+    "highest": 0.8143,
+    "inside_minus_it": [
+     0.0016,
+     -0.0156,
+     0.0181
+    ],
+    "above_zero": 3,
+    "below_zero": 1
+   },
+   "emergency": {
+    "area": [
+     0.7784,
+     0.7482,
+     0.8075
+    ],
+    "inside_minus_it": [
+     0.0193,
+     -0.003,
+     0.0416
+    ],
+    "above_zero": 16,
+    "below_zero": 0
+   },
+   "need_now": {
+    "area": [
+     0.7741,
+     0.7432,
+     0.8033
+    ],
+    "inside_minus_it": [
+     0.0237,
+     0.0,
+     0.0472
+    ],
+    "above_zero": 21,
+    "below_zero": 0
+   },
+   "own_step": {
+    "area": [
+     0.7366,
+     0.7011,
+     0.7713
+    ],
+    "inside_minus_it": [
+     0.0612,
+     0.0296,
+     0.0926
+    ],
+    "above_zero": 40,
+    "below_zero": 0
+   }
+  },
+  "wordings_that_teach": {
+   "everyday words": {
+    "lowest": 0.7221,
+    "median": 0.7776,
+    "highest": 0.8081,
+    "below_0.6": 0
+   },
+   "everyday and medical words": {
+    "lowest": 0.7718,
+    "median": 0.7981,
+    "highest": 0.8155,
+    "below_0.6": 0
+   },
+   "everyday words, medical words and the usual name": {
+    "lowest": 0.7826,
+    "median": 0.799,
+    "highest": 0.8154,
+    "below_0.6": 0
+   }
+  },
+  "older_situations_drawn_again": {
+   "area": {
+    "inside": {
+     "median": 0.7815,
+     "range": [
+      0.7235,
+      0.822
+     ]
+    },
+    "first words, odds as they are": {
+     "median": 0.781,
+     "range": [
+      0.7185,
+      0.8191
+     ]
+    },
+    "emergency": {
+     "median": 0.7788,
+     "range": [
+      0.7481,
+      0.8079
+     ]
+    }
+   },
+   "inside_minus_it": {
+    "first words, odds as they are": {
+     "median": 0.003,
+     "range": [
+      -0.0723,
+      0.0489
+     ],
+     "zero_or_less": 0.455
+    },
+    "emergency": {
+     "median": 0.0047,
+     "range": [
+      -0.0611,
+      0.0391
+     ],
+     "zero_or_less": 0.43
+    }
+   }
+  },
+  "the inside of the two other models": {
+   "area": [
+    0.7286,
+    0.693,
+    0.7626
+   ],
+   "inside_minus_it": [
+    0.068,
+    0.0421,
+    0.0947
+   ]
+  }
+ }
+}

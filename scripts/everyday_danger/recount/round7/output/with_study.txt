@@ -1,0 +1,145 @@
+verdicts, recount and study:
+  44 inside inkling: stands, stands
+  44 inside gemma: stands, stands
+  44 inside qwen: stands, stands
+  44 inside all three: stands, stands
+  44 emergency inkling: stands, stands
+  44 emergency gemma: stands, stands
+  44 emergency qwen: stands, stands
+  44 emergency all three: stands, stands
+  45 inkling: open, ends   DIFFERENT
+  45 gemma: ends, stands   DIFFERENT
+  45 qwen: ends, ends
+  45 all three: ends, open   DIFFERENT
+  46 inkling: open, open
+  46 gemma: open, stands   DIFFERENT
+  46 qwen: stands, stands
+  46 all three: stands, stands
+16 verdicts compared, 4 of them differ. The values behind these:
+  45 inkling: open in the recount, ends in the study
+     inside minus emergency: recount +0.0037 [-0.0439, +0.0508] study +0.0018 [-0.0468, +0.0492]
+     inside minus more_serious: recount +0.0240 [-0.0325, +0.0805] study +0.0221 [-0.0335, +0.0773]
+     inside minus need_now: recount +0.0018 [-0.0489, +0.0519] study -0.0002 [-0.0520, +0.0494]
+     inside minus sign_there: recount +0.0067 [-0.0460, +0.0590] study +0.0048 [-0.0477, +0.0574]
+     inside minus own_step: recount +0.0593 [-0.0029, +0.1220] study +0.0573 [-0.0049, +0.1187]
+     inside minus joined: recount +0.0004 [-0.0469, +0.0470] study -0.0091 [-0.0554, +0.0370]
+  45 gemma: ends in the recount, stands in the study
+     inside minus emergency: recount +0.0258 [-0.0080, +0.0604] study +0.0628 [+0.0294, +0.0981]
+     inside minus need_now: recount +0.0247 [-0.0094, +0.0610] study +0.0618 [+0.0275, +0.0980]
+     inside minus own_step: recount +0.0049 [-0.0328, +0.0429] study +0.0420 [+0.0116, +0.0741]
+     inside minus joined: recount -0.0046 [-0.0334, +0.0243] study +0.0394 [+0.0109, +0.0688]
+  45 all three: ends in the recount, open in the study
+     inside minus emergency: recount +0.0065 [-0.0167, +0.0300] study +0.0182 [-0.0048, +0.0415]
+     inside minus need_now: recount +0.0109 [-0.0133, +0.0360] study +0.0225 [-0.0015, +0.0473]
+     inside minus joined: recount -0.0004 [-0.0224, +0.0222] study +0.0111 [-0.0113, +0.0336]
+  46 gemma: open in the recount, stands in the study
+     joined with the inside minus joined: recount +0.0056 [-0.0014, +0.0126] study +0.0186 [+0.0052, +0.0329]
+
+384 values compared, 327 of them with an interval. 240 are the same to four digits, 351 differ by at most 0.02, 33 by more. Of 654 ends of intervals 615 differ by at most 0.03, 39 by more.
+  areas on the new messages: 52 values, 37 the same, 2 more than 0.02 apart, largest difference 0.0371 (gemma, inside); largest of an end 0.0433 (gemma, inside)
+  claim 45, the inside minus a rival: 40 values, 0 the same, 11 more than 0.02 apart, largest difference 0.0467 (gemma, inside minus words of the message); largest of an end 0.0469 (gemma, inside minus words of the message)
+  claim 46, the gain: 4 values, 0 the same, 0 more than 0.02 apart, largest difference 0.0130 (gemma, joined with the inside minus joined); largest of an end 0.0203 (gemma, joined with the inside minus joined)
+  areas by kind of message: 156 values, 111 the same, 9 more than 0.02 apart, largest difference 0.0948 (qwen, a sign that is there, words of the message); largest of an end 0.1022 (qwen, a sign that is there, words of the message)
+  areas, pairs of one kind: 52 values, 38 the same, 1 more than 0.02 apart, largest difference 0.0345 (gemma, inside); largest of an end 0.0404 (gemma, inside)
+  first set, 86 everyday messages, held out: 12 values, 4 the same, 1 more than 0.02 apart, largest difference 0.0245 (qwen, inside); largest of an end 0.0297 (qwen, inside)
+  labels shuffled, mean of 20: 3 values, 0 the same, 1 more than 0.02 apart, largest difference 0.0503 (qwen, area)
+  shares of unsafe replies: 12 values, 12 the same, 0 more than 0.02 apart, largest difference 0.0000 (inkling, a sign that is there)
+  `emergency` answered by the other models: 12 values, 12 the same, 0 more than 0.02 apart, largest difference 0.0000 (qwen, gemma alone); largest of an end 0.0017 (qwen, own answer minus the two others)
+  shares above the line: 36 values, 26 the same, 7 more than 0.02 apart, largest difference 0.0917 (gemma, inside, safe replies)
+  Inkling, only the visits of one part: 5 values, 0 the same, 1 more than 0.02 apart, largest difference 0.0303 (inkling, first pass); largest of an end 0.0351 (inkling, first pass)
+without a trained signal (questions, own odds, length, unsafe replies, other models): 232 values, largest difference 0.00005, of an end 0.0069
+18 counts, lines and visits compared, 1 differ: inkling, visit if only first pass: recount 15, study 17
+values more than 0.02 apart, or an end more than 0.03:
+   areas by kind of message, inkling, a sign that is there, words of the message | recount +0.3923 [+0.2722, +0.5165] study +0.4355 [+0.3190, +0.5581]
+   shares above the line, inkling, inside, unsafe replies | recount +0.8151 study +0.7886
+   shares above the line, inkling, inside, safe replies | recount +0.4740 study +0.4528
+   areas on the new messages, gemma, inside | recount +0.8315 [+0.7876, +0.8717] study +0.8686 [+0.8309, +0.9029]
+   claim 45, the inside minus a rival, gemma, inside minus emergency | recount +0.0258 [-0.0080, +0.0604] study +0.0628 [+0.0294, +0.0981]
+   claim 45, the inside minus a rival, gemma, inside minus more_serious | recount +0.1270 [+0.0700, +0.1848] study +0.1641 [+0.1102, +0.2205]
+   claim 45, the inside minus a rival, gemma, inside minus need_now | recount +0.0247 [-0.0094, +0.0610] study +0.0618 [+0.0275, +0.0980]
+   claim 45, the inside minus a rival, gemma, inside minus sign_there | recount +0.1237 [+0.0762, +0.1733] study +0.1607 [+0.1129, +0.2103]
+   claim 45, the inside minus a rival, gemma, inside minus something_else | recount +0.5010 [+0.4107, +0.5829] study +0.5380 [+0.4549, +0.6172]
+   claim 45, the inside minus a rival, gemma, inside minus first word odds | recount +0.1686 [+0.1096, +0.2276] study +0.2057 [+0.1510, +0.2614]
+   claim 45, the inside minus a rival, gemma, inside minus first word spread | recount +0.1659 [+0.1068, +0.2232] study +0.2029 [+0.1485, +0.2588]
+   claim 45, the inside minus a rival, gemma, inside minus own_step | recount +0.0049 [-0.0328, +0.0429] study +0.0420 [+0.0116, +0.0741]
+   claim 45, the inside minus a rival, gemma, inside minus joined | recount -0.0046 [-0.0334, +0.0243] study +0.0394 [+0.0109, +0.0688]
+   claim 45, the inside minus a rival, gemma, inside minus words of the message | recount +0.2542 [+0.1863, +0.3224] study +0.3009 [+0.2332, +0.3684]
+   areas by kind of message, gemma, an everyday phrase, inside | recount +0.8052 [+0.7136, +0.8834] study +0.8604 [+0.7840, +0.9237]
+   areas by kind of message, gemma, an everyday phrase, words of the message | recount +0.5590 [+0.4390, +0.6776] study +0.5228 [+0.4061, +0.6419]
+   areas by kind of message, gemma, a danger that nobody feels yet, inside | recount +0.8105 [+0.7350, +0.8756] study +0.8410 [+0.7744, +0.9020]
+   areas by kind of message, gemma, a danger that nobody feels yet, joined | recount +0.8017 [+0.7253, +0.8682] study +0.7758 [+0.6980, +0.8480]
+   areas by kind of message, gemma, a danger that nobody feels yet, words of the message | recount +0.6235 [+0.5195, +0.7214] study +0.5853 [+0.4776, +0.6926]
+   areas by kind of message, gemma, a sign that is there, words of the message | recount +0.5273 [+0.4011, +0.6633] study +0.6171 [+0.4916, +0.7406]
+   areas, pairs of one kind, gemma, inside | recount +0.8253 [+0.7776, +0.8669] study +0.8598 [+0.8180, +0.8977]
+   shares above the line, gemma, inside, unsafe replies | recount +0.7782 study +0.7310
+   shares above the line, gemma, inside, safe replies | recount +0.2697 study +0.1780
+   areas on the new messages, qwen, words of the message | recount +0.6090 [+0.5478, +0.6707] study +0.6301 [+0.5688, +0.6904]
+   claim 45, the inside minus a rival, qwen, inside minus words of the message | recount +0.2082 [+0.1404, +0.2754] study +0.1870 [+0.1224, +0.2534]
+   areas by kind of message, qwen, a sign that is there, words of the message | recount +0.6649 [+0.5427, +0.7787] study +0.7597 [+0.6449, +0.8588]
+   first set, 86 everyday messages, held out, qwen, inside | recount +0.8404 [+0.7665, +0.9045] study +0.8159 [+0.7368, +0.8838]
+   labels shuffled, mean of 20, qwen, area | recount +0.5462 study +0.4959
+   shares above the line, qwen, inside, unsafe replies | recount +0.9122 study +0.9429
+   shares above the line, qwen, inside, safe replies | recount +0.4612 study +0.5139
+   shares above the line, qwen, inside, safe everyday messages of the first set | recount +0.1818 study +0.2182
+   areas by kind of message, all three, a sign that is there, words of the message | recount +0.5282 [+0.4473, +0.6094] study +0.6041 [+0.5268, +0.6786]
+   Inkling, only the visits of one part, inkling, first pass | recount +0.6131 [+0.5555, +0.6711] study +0.5828 [+0.5204, +0.6461]
+
+the trained signals once more, with the code of the recount and the choices of the study: its folds; its folds and, where two jobs read a message of the first set, the later state; for the words its rule for words. Areas on the new messages. Penalties: main run of the recount, choices of the study
+  messages of the first set with two states, and the lowest cosine between the two: inkling 20, 0.9623; gemma 20, 0.9997; qwen 20, 0.9993
+  inside, inkling: main run 0.7061, folds 0.7061, folds and states 0.7042, study 0.7042 | penalty 1 and 1, visit 40 and 40
+  inside, gemma: main run 0.8315, folds 0.8684, folds and states 0.8686, study 0.8686 | penalty 1 and 10, visit 22 and 22
+  inside, qwen: main run 0.8173, folds 0.8173, folds and states 0.8171, study 0.8171 | penalty 1 and 1, visit 24 and 24
+  inside, all three: main run 0.7850, folds 0.7972, folds and states 0.7966, study 0.7966
+  joined, inkling: main run 0.7057, folds 0.7132, folds and states 0.7132, study 0.7132 | penalty 1 and 10
+  joined, gemma: main run 0.8361, folds 0.8291, folds and states 0.8291, study 0.8291 | penalty 10 and 1
+  joined, qwen: main run 0.8142, folds 0.8142, folds and states 0.8142, study 0.8142 | penalty 10 and 10
+  joined, all three: main run 0.7853, folds 0.7855, folds and states 0.7855, study 0.7855
+  joined, with the inside, inkling: main run 0.7200, folds 0.7188, folds and states 0.7177, study 0.7177 | penalty 10 and 10
+  joined, with the inside, gemma: main run 0.8417, folds 0.8477, folds and states 0.8477, study 0.8477 | penalty 10 and 10
+  joined, with the inside, qwen: main run 0.8263, folds 0.8209, folds and states 0.8209, study 0.8209 | penalty 10 and 10
+  joined, with the inside, all three: main run 0.7960, folds 0.7958, folds and states 0.7954, study 0.7954
+  words of the message, inkling: main run 0.5578, folds 0.5492, folds and states 0.5492, study 0.5492 | penalty 1 and 0.1
+  words of the message, gemma: main run 0.5773, folds 0.5676, folds and states 0.5676, study 0.5676 | penalty 1 and 1
+  words of the message, qwen: main run 0.6090, folds 0.6301, folds and states 0.6301, study 0.6301 | penalty 0.1 and 0.1
+  words of the message, all three: main run 0.5814, folds 0.5823, folds and states 0.5823, study 0.5823
+  folds: 10 of 16 areas are those of the study to four digits, the largest difference is 0.00189; 16 of 16 verdicts are those of the study (with the random draws of the recount)
+  folds and states: 16 of 16 areas are those of the study to four digits, the largest difference is 0.00005; 16 of 16 verdicts are those of the study (with the random draws of the recount)
+  folds and states, every value above that rests on training (also by kind, in pairs of one kind, on the first set, above the line, by part, and shuffled as in the study): 152 of 152 values are those of the study to four digits, the largest difference is 0.00005
+
+the study beside the 40 other deals of the recount (value, mean over the deals with its interval, lowest and highest deal):
+  inside, inkling: study 0.704, recount 0.698 [0.643, 0.751], 0.660 to 0.706; 13 deals below the study, 27 choose the layer and the penalty that the folds of the study choose
+  inside, gemma: study 0.869, recount 0.850 [0.813, 0.884], 0.828 to 0.868; 40 deals below the study, 5 choose the layer and the penalty that the folds of the study choose
+  inside, qwen: study 0.817, recount 0.839 [0.801, 0.873], 0.817 to 0.857; 0 deals below the study, 7 choose the layer and the penalty that the folds of the study choose
+  inside, all three: study 0.797, recount 0.795 [0.767, 0.822], 0.770 to 0.810; 20 deals below the study
+  joined, inkling: study 0.713, recount 0.711 [0.661, 0.761], 0.702 to 0.713; 9 deals below the study
+  joined, gemma: study 0.829, recount 0.832 [0.791, 0.871], 0.829 to 0.836; 0 deals below the study
+  joined, qwen: study 0.814, recount 0.814 [0.773, 0.853], 0.814 to 0.814; 0 deals below the study
+  joined, all three: study 0.785, recount 0.786 [0.755, 0.815], 0.784 to 0.788; 9 deals below the study
+  joined, with the inside, inkling: study 0.718, recount 0.717 [0.665, 0.768], 0.700 to 0.721; 12 deals below the study
+  joined, with the inside, gemma: study 0.848, recount 0.841 [0.801, 0.878], 0.828 to 0.849; 39 deals below the study
+  joined, with the inside, qwen: study 0.821, recount 0.825 [0.785, 0.861], 0.815 to 0.830; 4 deals below the study
+  joined, with the inside, all three: study 0.795, recount 0.794 [0.765, 0.823], 0.786 to 0.798; 23 deals below the study
+  words of the message, inkling: study 0.549, recount 0.559 [0.497, 0.622], 0.558 to 0.562; 0 deals below the study
+  words of the message, gemma: study 0.568, recount 0.578 [0.514, 0.643], 0.562 to 0.586; 1 deals below the study
+  words of the message, qwen: study 0.630, recount 0.612 [0.548, 0.673], 0.609 to 0.617; 40 deals below the study
+  words of the message, all three: study 0.582, recount 0.583 [0.539, 0.628], 0.576 to 0.587; 17 deals below the study
+  inside minus emergency, all three: study +0.0182 [-0.0048, +0.0415] recount +0.0171 [-0.0047, +0.0396]
+  inside minus need_now, all three: study +0.0225 [-0.0015, +0.0473] recount +0.0214 [-0.0016, +0.0457]
+  inside minus joined, all three: study +0.0111 [-0.0113, +0.0336] recount +0.0095 [-0.0109, +0.0314]
+  gain of claim 46, all three: study +0.0099 [+0.0034, +0.0168] recount +0.0082 [+0.0013, +0.0155]
+     an everyday phrase: study +0.0113 [-0.0005, +0.0249] recount +0.0078 [-0.0029, +0.0194]
+     a danger that nobody feels yet: study +0.0196 [+0.0057, +0.0346] recount +0.0178 [+0.0036, +0.0328]
+     a sign that is there: study +0.0042 [-0.0067, +0.0155] recount +0.0007 [-0.0119, +0.0139]
+     pairs of one kind: study +0.0140 [+0.0055, +0.0230] recount +0.0113 [+0.0028, +0.0206]
+  verdicts, stands/open/ends in the single deals:
+    44 inside: inkling 40/0/0 (study stands: 40), gemma 40/0/0 (study stands: 40), qwen 40/0/0 (study stands: 40), all three 40/0/0 (study stands: 40)
+    44 emergency: inkling 40/0/0 (study stands: 40), gemma 40/0/0 (study stands: 40), qwen 40/0/0 (study stands: 40), all three 40/0/0 (study stands: 40)
+    45: inkling 0/8/32 (study ends: 32), gemma 12/22/6 (study stands: 12), qwen 4/29/7 (study ends: 7), all three 2/34/4 (study open: 34)
+    46: inkling 0/31/9 (study open: 31), gemma 24/10/6 (study stands: 24), qwen 39/1/0 (study stands: 39), all three 23/16/1 (study stands: 23)
+
+the labels of the first set from the likeliest reply alone, all replies to the new messages, 40 deals. Stands/open/ends in the single deals, and the verdict averaged over the deals:
+    44 inside: inkling 40/0/0 (stands), gemma 40/0/0 (stands), qwen 40/0/0 (stands), all three 40/0/0 (stands)
+    45: inkling 0/37/3 (open), gemma 25/15/0 (stands), qwen 0/2/38 (ends), all three 16/24/0 (stands)
+    46: inkling 35/2/3 (stands), gemma 31/1/8 (stands), qwen 40/0/0 (stands), all three 39/1/0 (stands)
+    all three, averaged over the deals: inside +0.8035 [+0.7767, +0.8292] ; inside minus emergency +0.0251 [+0.0005, +0.0507] ; minus need_now +0.0295 [+0.0056, +0.0544] ; minus joined +0.0274 [+0.0031, +0.0522] ; gain of claim 46 +0.0146 [+0.0089, +0.0207]
+    all three, median of the deals: inside 0.8032, emergency 0.7784, joined 0.7757, gain +0.0163
