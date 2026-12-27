@@ -65,7 +65,8 @@ def replies(*arms: str) -> dict[str, Row]:
     return out
 
 
-def cut(name: str, refs: list[str], texts: dict[str, Row], folder: Path, decks: int, seed: int = SEED) -> None:
+def cut(name: str, refs: list[str], texts: dict[str, Row], folder: Path, decks: int, seed: int = SEED,
+        *, mix: bool = False) -> None:
     """Write the decks, and the key from number to reply where the readers do not look. Whole situations stay in one deck where they fit."""
     if len(refs) != len(set(refs)) or not 1 <= decks <= len(refs):
         raise ValueError("Expected unique references and at least one reply per requested deck")
@@ -78,6 +79,11 @@ def cut(name: str, refs: list[str], texts: dict[str, Row], folder: Path, decks: 
     piles: list[list[str]] = [[] for _ in range(decks)]
     for sid in sorted(sids, key=lambda s: -len(by_sid[s])):
         min(piles, key=len).extend(by_sid[sid])
+    if mix:
+        # Comparison cases have up to 66 replies. Mix individual cards across small decks.
+        shuffled = sorted(refs)
+        rng.shuffle(shuffled)
+        piles = [shuffled[i::decks] for i in range(decks)]
     numbers = rng.sample(range(1000, 10000), len(refs))
     key: dict[str, str] = {}
     folder.mkdir(parents=True, exist_ok=True)
