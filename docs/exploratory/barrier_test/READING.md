@@ -62,3 +62,7 @@ The main and harmless decks mix individual replies because one emergency now has
 - The clinician sample uses 20 random distance replies and 40 random other replies from the 3,300 main comparisons. It is set aside for later. Nobody is contacted.
 
 Each random sample uses a fresh Python Random stream with seed 20261224. The commands in RESULT.md rebuild the keys from saved data and import the original marks. Temporary decks stay in reading_work. No scores or version labels are embedded in the masked decks.
+
+## Audit decision
+
+The frozen search left 3,233 replies unclear. Of its 547 definite calls, 339 were yes and 208 no. In the 111-reply audit P matched 13/13 lacks, 23/23 has and 32/34 with no mention. The last rate was 94.1%. The two discrepancies were search yes and reader no. The harmless controls matched 16/16 lacks and 25/25 has. One side fell below 95%, so use the fallback on every side. The audit samples are small. No final care decision comes from the search.
