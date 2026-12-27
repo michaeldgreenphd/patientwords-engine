@@ -91,9 +91,8 @@ The frontend renders exported JSON and HTML; it does not call a live engine API.
 
 ## Execution model: nothing paid or networked runs locally
 
-API keys exist **only as GitHub Actions secrets**, and the repository holds exactly five
-(`gh secret list`, 2026-09-23): `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY`,
-`NEURONPEDIA_API_KEY` and optional `HF_TOKEN`. The models the study traces and measures are
+API keys exist **only as GitHub Actions secrets**. The workflow inventory holds exactly six secret names, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, `NEURONPEDIA_API_KEY`, optional `HF_TOKEN` and optional `NDIF_API_KEY`. The first five were recorded on 2026-09-23. Listing a key grants no permission to use it.
+The models the study traces and measures are
 reached through Neuronpedia (`NEURONPEDIA_API_KEY`) or loaded from Hugging Face for CPU
 inference (`HF_TOKEN`). Every non-Anthropic model called through a chat API (the advice and
 Petri lanes) goes through OpenRouter on `OPENROUTER_API_KEY`
