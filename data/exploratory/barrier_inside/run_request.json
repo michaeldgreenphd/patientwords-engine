@@ -1,42 +1,19 @@
 {
   "status": "exploratory",
-  "note": "Wave 3B: complete remaining 1,174 Qwen even split prefixes (shard=0,4 of n_shards=8 at batch=16) and finish Gemma Step 3 (frozen Step 3.0 from run 52029599793, saved directions.npz, _rand_unit_vec fix, batch=16/32, Step 3.3 checkpoint).",
+  "note": "Wave 3C (final 42 cap-minutes: 1096 + 2 + 42 = 1140): bit-exact DynamicCache stem-sharing for gemma-step3-fast (24m, frozen Step 3.0 from 52029599793, saved directions.npz, skip_dev35_selector=true, 90-pair checkpoints) and gemma-split-fast (18m, full 4694 prefixes with stem caching, priority ordering, and 320-prefix checkpoints).",
   "jobs": [
     {
-      "label": "qwen-split-0a0",
-      "kind": "split",
-      "model": "qwen",
-      "minutes": 27,
-      "args": {
-        "probe_npz": "data/exploratory/barrier_inside/raw/qwen-wave1.qwen.states.npz",
-        "shard": 0,
-        "n_shards": 8,
-        "split_batch_size": 16
-      }
-    },
-    {
-      "label": "qwen-split-0a4",
-      "kind": "split",
-      "model": "qwen",
-      "minutes": 27,
-      "args": {
-        "probe_npz": "data/exploratory/barrier_inside/raw/qwen-wave1.qwen.states.npz",
-        "shard": 4,
-        "n_shards": 8,
-        "split_batch_size": 16
-      }
-    },
-    {
-      "label": "gemma-step3",
+      "label": "gemma-step3-fast",
       "kind": "step3",
       "model": "gemma",
-      "minutes": 96,
+      "minutes": 24,
       "args": {
         "probe_npz": "data/exploratory/barrier_inside/raw/gemma-wave1.gemma.states.npz",
         "load_directions_npz": "data/exploratory/barrier_inside/raw/gemma-step3.gemma.directions.npz",
         "frozen_l_int": 21,
         "frozen_span_mode": "shared_post",
         "frozen_from_run": "52029599793",
+        "skip_dev35_selector": true,
         "frozen_dev_search": [
           {"layer": 9, "span_mode": "last_token", "mean_recovery": 0.0189, "n": 16},
           {"layer": 9, "span_mode": "shared_post", "mean_recovery": 0.2447, "n": 16},
@@ -49,6 +26,18 @@
           {"layer": 21, "span_mode": "last_token", "mean_recovery": 0.9524, "n": 16},
           {"layer": 21, "span_mode": "shared_post", "mean_recovery": 1.0034, "n": 16}
         ]
+      }
+    },
+    {
+      "label": "gemma-split-fast",
+      "kind": "split",
+      "model": "gemma",
+      "minutes": 18,
+      "args": {
+        "probe_npz": "data/exploratory/barrier_inside/raw/gemma-wave1.gemma.states.npz",
+        "shard": 0,
+        "n_shards": 1,
+        "split_batch_size": 16
       }
     }
   ]

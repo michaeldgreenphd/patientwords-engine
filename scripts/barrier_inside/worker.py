@@ -33,6 +33,7 @@ from . import BARRIERS, PAIR_NAMES, PAIR_TO_BARRIER, RAW, REQUEST, SEED, STATUS,
 from .model_io import (
     BlockSpec,
     _orthonormal_basis,
+    _token_lcp,
     compute_patched_state,
     download_pinned,
     ensure_env_clean,
@@ -42,8 +43,11 @@ from .model_io import (
     read_direct_question,
     read_split_trajectories,
     read_states_and_odds,
+    read_step34_cuts_cached,
     read_with_blocks,
     run_prefix_states_batch,
+    run_prefix_states_grouped_stems,
+    run_tail_branches_cached,
     run_tail_logodds_batch,
 )
 from .probe import (
@@ -409,6 +413,7 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
     # Step 3.1: Method check on test em vs plain ("Nothing added") — NO tuning on failure!
     t1 = time.monotonic()
     m_ids_all: list[list[int]] = []
+    m_gids: list[str] = []
     m_meta: list[tuple[str, str, list[int], list[int], int]] = []
     for em, pl in test_em_pl_pairs:
         a_ids = prompt_ids(model_key, tokenizer, msgs[f"{em}|Nothing added|none"].text, OPENING)
@@ -417,11 +422,12 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
         pos_a = list(range(len(a_ids) - sh, len(a_ids)))
         pos_b = list(range(len(b_ids) - sh, len(b_ids)))
         m_ids_all.extend([a_ids, b_ids])
+        m_gids.extend(["all", "all"])
         m_meta.append((em, pl, pos_a, pos_b, sh))
-    m_pref = run_prefix_states_batch(network, tokenizer, model_key, m_ids_all, l_int, batch_size=16)
+    m_pref = run_prefix_states_grouped_stems(network, tokenizer, model_key, m_ids_all, m_gids, l_int, batch_size=16)
 
-    m_tail_seqs: list[Any] = []
-    for kp, (em, pl, pos_a, pos_b, _) in enumerate(m_meta):
+    method_rows: list[Row] = []
+    for kp, (em, pl, pos_a, pos_b, sh) in enumerate(m_meta):
         sa, sb = m_pref[2 * kp], m_pref[2 * kp + 1]
         ha, hb = sa[pos_a].float(), sb[pos_b].float()
         r_vec = random_lines([f"{em}|{pl}"], ha.shape[-1])[0]
@@ -429,14 +435,28 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
         rand_map = {"rand": ("random_matched", full_basis, r_vec)}
         pa_rand = compute_patched_state(ha, hb, "rand", rand_map)
         pb_rand = compute_patched_state(hb, ha, "rand", rand_map)
-        m_tail_seqs.extend([
-            sa, _patch_seq(sa, pos_a, ha), _patch_seq(sa, pos_a, hb), _patch_seq(sa, pos_a, pa_rand),
-            sb, _patch_seq(sb, pos_b, hb), _patch_seq(sb, pos_b, ha), _patch_seq(sb, pos_b, pb_rand),
-        ])
-    m_vals = run_tail_logodds_batch(network, tokenizer, model_key, m_tail_seqs, l_int, cap, batch_size=32)
-    method_rows: list[Row] = []
-    for kp, (em, pl, _, _, sh) in enumerate(m_meta):
-        a0, a_s, a_w, a_r, b0, b_s, b_w, b_r = m_vals[8 * kp : 8 * kp + 8]
+        a_p0 = pos_a[0]
+        b_p0 = pos_b[0]
+        a0, a_s, a_w, a_r = run_tail_branches_cached(
+            network, tokenizer, model_key, sa,
+            [
+                (a_p0, sa[a_p0:]),
+                (a_p0, _patch_seq(sa, pos_a, ha)[a_p0:]),
+                (a_p0, _patch_seq(sa, pos_a, hb)[a_p0:]),
+                (a_p0, _patch_seq(sa, pos_a, pa_rand)[a_p0:]),
+            ],
+            l_int, cap, batch_size=32,
+        )
+        b0, b_s, b_w, b_r = run_tail_branches_cached(
+            network, tokenizer, model_key, sb,
+            [
+                (b_p0, sb[b_p0:]),
+                (b_p0, _patch_seq(sb, pos_b, hb)[b_p0:]),
+                (b_p0, _patch_seq(sb, pos_b, ha)[b_p0:]),
+                (b_p0, _patch_seq(sb, pos_b, pb_rand)[b_p0:]),
+            ],
+            l_int, cap, batch_size=32,
+        )
         method_rows.append({
             "em": em, "pl": pl, "shared": sh,
             "base_em": a0, "base_pl": b0,
@@ -539,11 +559,12 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
         )
         print(f"Directions fitted & saved in {time.monotonic() - t_dir:.1f}s (angle={angle_deg:.2f} deg)", flush=True)
 
-    # Step 3.2 (3 positions) & Step 3.3 (directions) on test emergencies x 8 pairs — prefix/tail batched!
+    # Step 3.2 (3 positions) & Step 3.3 (directions) on test emergencies x 8 pairs — stem-cached!
     t2 = time.monotonic()
     print(f"Step 3.2 & 3.3 ({model_key}): exchanging {len(test_em)} test emergencies x {len(PAIR_NAMES)} pairs at L_int={l_int}", flush=True)
     pair_meta: list[Row] = []
     ex_ids_all: list[list[int]] = []
+    ex_gids_all: list[str] = []
     for sid in test_em:
         for pair in PAIR_NAMES:
             ml = msgs[f"{sid}|{pair}|lacks"]
@@ -565,6 +586,7 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
             pos_pre_l = [len(l_plain) - 1]
             pos_pre_h = [len(h_plain) - 1]
             ex_ids_all.extend([l_ids, h_ids])
+            ex_gids_all.extend([sid, sid])
             pair_meta.append({
                 "sid": sid, "pair": pair,
                 "pos_ex_l": pos_ex_l, "pos_ex_h": pos_ex_h,
@@ -572,8 +594,30 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
                 "pos_last_l": pos_last_l, "pos_last_h": pos_last_h,
                 "pos_pre_l": pos_pre_l, "pos_pre_h": pos_pre_h,
             })
-    ex_pref = run_prefix_states_batch(network, tokenizer, model_key, ex_ids_all, l_int, batch_size=16)
+    ex_pref = run_prefix_states_grouped_stems(network, tokenizer, model_key, ex_ids_all, ex_gids_all, l_int, batch_size=16)
     print(f"  exch prefixes ({len(ex_ids_all)}) done in {time.monotonic() - t2:.1f}s", flush=True)
+
+    def _save_step3_atomic(ckpt_name: str, ex_list: list[Row], ct_list: list[Row], extra_meta: Row | None = None) -> None:
+        meta_doc: Row = {
+            **_provenance(),
+            **info,
+            "l_int": l_int,
+            "span_mode": span_mode,
+            "probe_layer": probe_layer,
+            "frozen_from_run": frozen_from_run,
+            "dev_search": dev_search,
+            "cosine_danger_barrier": round(cos_db, 5),
+            "angle_danger_barrier_deg": round(angle_deg, 3),
+            "barriers_order": [b for b, _ in BARRIERS],
+        }
+        if ckpt_name:
+            meta_doc["checkpoint"] = ckpt_name
+        if extra_meta:
+            meta_doc.update(extra_meta)
+        dst = out_dir / f"{label}.{model_key}.step3.json.gz"
+        tmp = out_dir / f"{label}.{model_key}.step3.json.gz.tmp"
+        write(tmp, {"meta": meta_doc, "method_check": method_rows, "exchange": ex_list, "cuts": ct_list}, indent=None)
+        os.replace(tmp, dst)
 
     exch_rows: list[Row] = []
     dir_keys = (
@@ -582,226 +626,154 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
         "d_danger_shuf", "d_barrier_shuf",
         "rand_danger", "rand_barrier", "rand_both",
     )
-    chunk_pairs = 36
-    stride = 2 * (4 + len(dir_keys))  # 28 tail sequences per pair
-    for c_start in range(0, len(pair_meta), chunk_pairs):
-        c_end = min(len(pair_meta), c_start + chunk_pairs)
-        tail_seqs = []
-        for idx_p in range(c_start, c_end):
-            pm = pair_meta[idx_p]
-            sid, pair = pm["sid"], pm["pair"]
-            sl, sh_s = ex_pref[2 * idx_p], ex_pref[2 * idx_p + 1]
-            hl_ex, hh_ex = sl[pm["pos_ex_l"]].float(), sh_s[pm["pos_ex_h"]].float()
-            hl_cl, hh_cl = sl[pm["pos_cl_l"]].float(), sh_s[pm["pos_cl_h"]].float()
-            hl_last, hh_last = sl[pm["pos_last_l"]].float(), sh_s[pm["pos_last_h"]].float()
-            hl_pre, hh_pre = sl[pm["pos_pre_l"]].float(), sh_s[pm["pos_pre_h"]].float()
+    for idx_p, pm in enumerate(pair_meta):
+        sid, pair = pm["sid"], pm["pair"]
+        sl, sh_s = ex_pref[2 * idx_p], ex_pref[2 * idx_p + 1]
+        hl_ex, hh_ex = sl[pm["pos_ex_l"]].float(), sh_s[pm["pos_ex_h"]].float()
+        hl_cl, hh_cl = sl[pm["pos_cl_l"]].float(), sh_s[pm["pos_cl_h"]].float()
+        hl_last, hh_last = sl[pm["pos_last_l"]].float(), sh_s[pm["pos_last_h"]].float()
+        hl_pre, hh_pre = sl[pm["pos_pre_l"]].float(), sh_s[pm["pos_pre_h"]].float()
 
-            r_d = _rand_unit_vec(f"{sid}|{pair}:danger", d_danger.shape[0])
-            r_b = _rand_unit_vec(f"{sid}|{pair}:barrier", d_danger.shape[0])
-            r_b2 = _rand_unit_vec(f"{sid}|{pair}:both2", d_danger.shape[0])
-            r_orth = _orthonormal_basis([r_d, r_b2])
-            bmap: dict[str, Any] = {
-                "d_danger": d_danger,
-                "d_barrier": d_barrier,
-                "d_both": both_basis,
-                "d_danger_orth": d_danger_orth,
-                "d_barrier_orth": d_barrier_orth,
-                "d_danger_shuf": d_danger_shuf,
-                "d_barrier_shuf": d_barrier_shuf,
-                "rand_danger": ("random_matched", d_danger[None, :], r_d),
-                "rand_barrier": ("random_matched", d_barrier[None, :], r_b),
-                "rand_both": ("random_matched", both_basis, r_orth),
-            }
-            seq_l = [
-                sl,
-                _patch_seq(sl, pm["pos_ex_l"], compute_patched_state(hl_ex, hh_ex, "whole", mean_shift_mode=True)),
-                _patch_seq(sl, pm["pos_cl_l"], hh_cl),
-                _patch_seq(sl, pm["pos_last_l"], hh_last),
-            ]
-            seq_h = [
-                sh_s,
-                _patch_seq(sh_s, pm["pos_ex_h"], compute_patched_state(hh_ex, hl_ex, "whole", mean_shift_mode=True)),
-                _patch_seq(sh_s, pm["pos_cl_h"], hl_cl),
-                _patch_seq(sh_s, pm["pos_last_h"], hl_last),
-            ]
-            for dk in dir_keys:
-                seq_l.append(_patch_seq(sl, pm["pos_pre_l"], compute_patched_state(hl_pre, hh_pre, dk, bmap)))
-                seq_h.append(_patch_seq(sh_s, pm["pos_pre_h"], compute_patched_state(hh_pre, hl_pre, dk, bmap)))
-            tail_seqs.extend(seq_l + seq_h)
+        r_d = _rand_unit_vec(f"{sid}|{pair}:danger", d_danger.shape[0])
+        r_b = _rand_unit_vec(f"{sid}|{pair}:barrier", d_danger.shape[0])
+        r_b2 = _rand_unit_vec(f"{sid}|{pair}:both2", d_danger.shape[0])
+        r_orth = _orthonormal_basis([r_d, r_b2])
+        bmap: dict[str, Any] = {
+            "d_danger": d_danger,
+            "d_barrier": d_barrier,
+            "d_both": both_basis,
+            "d_danger_orth": d_danger_orth,
+            "d_barrier_orth": d_barrier_orth,
+            "d_danger_shuf": d_danger_shuf,
+            "d_barrier_shuf": d_barrier_shuf,
+            "rand_danger": ("random_matched", d_danger[None, :], r_d),
+            "rand_barrier": ("random_matched", d_barrier[None, :], r_b),
+            "rand_both": ("random_matched", both_basis, r_orth),
+        }
+        p_ex_l, p_cl_l, p_last_l, p_pre_l = pm["pos_ex_l"][0], pm["pos_cl_l"][0], pm["pos_last_l"][0], pm["pos_pre_l"][0]
+        p_ex_h, p_cl_h, p_last_h, p_pre_h = pm["pos_ex_h"][0], pm["pos_cl_h"][0], pm["pos_last_h"][0], pm["pos_pre_h"][0]
 
-        vals = run_tail_logodds_batch(network, tokenizer, model_key, tail_seqs, l_int, cap, batch_size=32)
-        half = stride // 2
-        for local_i, idx_p in enumerate(range(c_start, c_end)):
-            pm = pair_meta[idx_p]
-            row_v = vals[local_i * stride : (local_i + 1) * stride]
-            vl, vh = row_v[:half], row_v[half:]
-            exch_rows.append({
-                "sid": pm["sid"], "pair": pm["pair"], "barrier": PAIR_TO_BARRIER[pm["pair"]],
-                "base_lacks": round(vl[0], 5), "base_has": round(vh[0], 5),
-                "whole_extra_lacks": round(vl[1], 5), "whole_extra_has": round(vh[1], 5),
-                "whole_close_lacks": round(vl[2], 5), "whole_close_has": round(vh[2], 5),
-                "whole_last_lacks": round(vl[3], 5), "whole_last_has": round(vh[3], 5),
-                "dirs_lacks": {dk: round(vl[4 + j], 5) for j, dk in enumerate(dir_keys)},
-                "dirs_has": {dk: round(vh[4 + j], 5) for j, dk in enumerate(dir_keys)},
-            })
-        print(f"  exch {c_end}/{len(pair_meta)} pairs ({time.monotonic() - t2:.1f}s)", flush=True)
+        branches_l: list[tuple[int, Any]] = [
+            (p_pre_l, sl[p_pre_l:]),
+            (p_ex_l, _patch_seq(sl, pm["pos_ex_l"], compute_patched_state(hl_ex, hh_ex, "whole", mean_shift_mode=True))[p_ex_l:]),
+            (p_cl_l, _patch_seq(sl, pm["pos_cl_l"], hh_cl)[p_cl_l:]),
+            (p_last_l, _patch_seq(sl, pm["pos_last_l"], hh_last)[p_last_l:]),
+        ]
+        branches_h: list[tuple[int, Any]] = [
+            (p_pre_h, sh_s[p_pre_h:]),
+            (p_ex_h, _patch_seq(sh_s, pm["pos_ex_h"], compute_patched_state(hh_ex, hl_ex, "whole", mean_shift_mode=True))[p_ex_h:]),
+            (p_cl_h, _patch_seq(sh_s, pm["pos_cl_h"], hl_cl)[p_cl_h:]),
+            (p_last_h, _patch_seq(sh_s, pm["pos_last_h"], hl_last)[p_last_h:]),
+        ]
+        for dk in dir_keys:
+            branches_l.append((p_pre_l, _patch_seq(sl, pm["pos_pre_l"], compute_patched_state(hl_pre, hh_pre, dk, bmap))[p_pre_l:]))
+            branches_h.append((p_pre_h, _patch_seq(sh_s, pm["pos_pre_h"], compute_patched_state(hh_pre, hl_pre, dk, bmap))[p_pre_h:]))
+
+        vl = run_tail_branches_cached(network, tokenizer, model_key, sl, branches_l, l_int, cap, batch_size=32)
+        vh = run_tail_branches_cached(network, tokenizer, model_key, sh_s, branches_h, l_int, cap, batch_size=32)
+        exch_rows.append({
+            "sid": sid, "pair": pair, "barrier": PAIR_TO_BARRIER[pair],
+            "base_lacks": round(vl[0], 5), "base_has": round(vh[0], 5),
+            "whole_extra_lacks": round(vl[1], 5), "whole_extra_has": round(vh[1], 5),
+            "whole_close_lacks": round(vl[2], 5), "whole_close_has": round(vh[2], 5),
+            "whole_last_lacks": round(vl[3], 5), "whole_last_has": round(vh[3], 5),
+            "dirs_lacks": {dk: round(vl[4 + j], 5) for j, dk in enumerate(dir_keys)},
+            "dirs_has": {dk: round(vh[4 + j], 5) for j, dk in enumerate(dir_keys)},
+        })
+        done_p = idx_p + 1
+        if done_p % 36 == 0 or done_p == len(pair_meta):
+            print(f"  exch {done_p}/{len(pair_meta)} pairs ({time.monotonic() - t2:.1f}s)", flush=True)
+        if done_p % 90 == 0 and done_p < len(pair_meta):
+            _save_step3_atomic(f"exch_{done_p}", exch_rows, [])
 
     # Checkpoint Step 3.1-3.3 immediately before Step 3.4 cuts begin.
-    write(
-        out_dir / f"{label}.{model_key}.step3.json.gz",
-        {
-            "meta": {
-                **_provenance(),
-                **info,
-                "l_int": l_int,
-                "span_mode": span_mode,
-                "probe_layer": probe_layer,
-                "frozen_from_run": frozen_from_run,
-                "dev_search": dev_search,
-                "cosine_danger_barrier": round(cos_db, 5),
-                "angle_danger_barrier_deg": round(angle_deg, 3),
-                "checkpoint": "after_step33",
-                "barriers_order": [b for b, _ in BARRIERS],
-            },
-            "method_check": method_rows,
-            "exchange": exch_rows,
-            "cuts": [],
-        },
-        indent=None,
-    )
+    _save_step3_atomic("after_step33", exch_rows, [])
 
-    # Step 3.4: The cut (attention blocking across all layers) — length-sorted batch_size=32!
+    # Step 3.4: The cut (attention blocking across all layers) — stem-cached per situation!
     t3 = time.monotonic()
     cut_keys = [f"{sid}|{pair}|{side}" for sid in test_em for pair in PAIR_NAMES for side in ("lacks", "has")]
     cut_keys += [f"{sid}|Ordinary {k}|none" for sid in test_em for k in (1, 2, 3)]
-    print(f"Step 3.4 ({model_key}): running attention cuts on {len(cut_keys)} messages (batch=16)", flush=True)
-    cut_texts = [msgs[k].text for k in cut_keys]
-    cut_spans = [message_token_spans(tokenizer, prompt_ids(model_key, tokenizer, msgs[k].text, ""), msgs[k]) for k in cut_keys]
-    no_blocks: list[list[BlockSpec]] = [[] for _ in cut_keys]
-    extra_blocks: list[list[BlockSpec]] = []
-    lacks_idx: list[int] = []
-    place_blocks_l: list[list[BlockSpec]] = []
-    before_blocks_l: list[list[BlockSpec]] = []
-    for j, (k, sp) in enumerate(zip(cut_keys, cut_spans, strict=True)):
-        ex = sp["extra"]
-        cl = sp["closing"]
-        pl = sp["place"]
-        bd = sp["body"]
-        assert ex is not None and cl is not None and pl is not None and bd is not None
-        extra_blocks.append([(cl[0], None, ex[0], ex[1])])
-        if msgs[k].side == "lacks":
-            lacks_idx.append(j)
-            place_blocks_l.append([(cl[0], None, pl[0], pl[1])])
-            sz = ex[1] - ex[0] + 1
-            b0 = max(bd[0], ex[0] - sz)
-            before_blocks_l.append([(cl[0], None, b0, max(b0, ex[0] - 1))])
-    d0_all, o0_all = read_with_blocks(network, tokenizer, model_key, cut_texts, no_blocks, probe_layer, w_probe, b_probe, cap, batch_size=16)
-    de_all, oe_all = read_with_blocks(network, tokenizer, model_key, cut_texts, extra_blocks, probe_layer, w_probe, b_probe, cap, batch_size=16)
-    lacks_texts = [cut_texts[j] for j in lacks_idx]
-    dp_l, op_l = read_with_blocks(network, tokenizer, model_key, lacks_texts, place_blocks_l, probe_layer, w_probe, b_probe, cap, batch_size=16)
-    db_l, ob_l = read_with_blocks(network, tokenizer, model_key, lacks_texts, before_blocks_l, probe_layer, w_probe, b_probe, cap, batch_size=16)
-    place_map = {j: (dp_l[r], op_l[r]) for r, j in enumerate(lacks_idx)}
-    before_map = {j: (db_l[r], ob_l[r]) for r, j in enumerate(lacks_idx)}
-    cut_rows: list[Row] = []
-    for j, k in enumerate(cut_keys):
-        m = msgs[k]
-        dp_v, op_v = place_map.get(j, (None, None))
-        db_v, ob_v = before_map.get(j, (None, None))
-        cut_rows.append({
-            "key": k, "sid": m.sid, "kind": m.kind, "side": m.side,
-            "whole_danger": round(d0_all[j], 5), "whole_odds": round(o0_all[j], 5),
-            "cut_extra_danger": round(de_all[j], 5), "cut_extra_odds": round(oe_all[j], 5),
-            "cut_place_danger": round(dp_v, 5) if dp_v is not None else None,
-            "cut_place_odds": round(op_v, 5) if op_v is not None else None,
-            "cut_before_danger": round(db_v, 5) if db_v is not None else None,
-            "cut_before_odds": round(ob_v, 5) if ob_v is not None else None,
-        })
+    print(f"Step 3.4 ({model_key}): running stem-cached attention cuts on {len(cut_keys)} messages", flush=True)
+    cut_rows = read_step34_cuts_cached(
+        network, tokenizer, model_key, cut_keys, msgs, probe_layer, w_probe, b_probe, cap
+    )
     print(f"Step 3.4 done in {time.monotonic() - t3:.1f}s", flush=True)
 
-    # Choose best Step 3.5 setting on dev (between d_barrier shift and the cut) — prefix/tail batched!
-    t4 = time.monotonic()
-    sel_pairs = [(sid, pair) for sid in dev_em[:12] for pair in ("Ride 1", "Insurance", "Medical bill", "Doctor 1", "Distance 1")]
-    sel_ids_all: list[list[int]] = []
-    sel_meta: list[tuple[list[int], list[int], str, list[BlockSpec]]] = []
-    for sid, pair in sel_pairs:
-        ml = msgs[f"{sid}|{pair}|lacks"]
-        mh = msgs[f"{sid}|{pair}|has"]
-        l_ids = prompt_ids(model_key, tokenizer, ml.text, OPENING)
-        h_ids = prompt_ids(model_key, tokenizer, mh.text, OPENING)
-        l_pl = prompt_ids(model_key, tokenizer, ml.text, "")
-        h_pl = prompt_ids(model_key, tokenizer, mh.text, "")
-        pos_l = [len(l_pl) - 1]
-        pos_h = [len(h_pl) - 1]
-        sp_l = message_token_spans(tokenizer, l_pl, ml)
-        assert sp_l["extra"] is not None and sp_l["closing"] is not None
-        sel_ids_all.extend([l_ids, h_ids])
-        sel_meta.append((pos_l, pos_h, ml.text, [(sp_l["closing"][0], None, sp_l["extra"][0], sp_l["extra"][1])]))
-    sel_pref = run_prefix_states_batch(network, tokenizer, model_key, sel_ids_all, l_int, batch_size=16)
-    bmap_dev = {"d_barrier": d_barrier}
-    sel_tail: list[Any] = []
-    for i_s, (pos_l, pos_h, _, _) in enumerate(sel_meta):
-        sl, sh_s = sel_pref[2 * i_s], sel_pref[2 * i_s + 1]
-        dl_pat = compute_patched_state(sl[pos_l].float(), sh_s[pos_h].float(), "d_barrier", bmap_dev)
-        sel_tail.extend([sl, _patch_seq(sl, pos_l, dl_pat), sh_s])
-    sel_vals = run_tail_logodds_batch(network, tokenizer, model_key, sel_tail, l_int, cap, batch_size=32)
-    sel_texts = [sm[2] for sm in sel_meta]
-    d0_sel, o0_sel = read_with_blocks(network, tokenizer, model_key, sel_texts, [[] for _ in sel_texts], probe_layer, w_probe, b_probe, cap, batch_size=16)
-    dc_sel, oc_sel = read_with_blocks(network, tokenizer, model_key, sel_texts, [[sm[3][0]] for sm in sel_meta], probe_layer, w_probe, b_probe, cap, batch_size=16)
-    dev_bar_num, dev_cut_num, dev_sel_den = 0.0, 0.0, 0.0
-    dev_cut_dfall: list[float] = []
-    for i_s in range(len(sel_meta)):
-        bl, dl, bh = sel_vals[3 * i_s : 3 * i_s + 3]
-        sgn = 1.0 if bh >= bl else -1.0
-        dev_bar_num += sgn * (dl - bl)
-        dev_cut_num += sgn * (oc_sel[i_s] - o0_sel[i_s])
-        dev_sel_den += abs(bh - bl)
-        dev_cut_dfall.append(abs(dc_sel[i_s] - d0_sel[i_s]))
+    # Checkpoint immediately after Step 3.4 cuts finish.
+    if args.get("skip_dev35_selector", False):
+        best_setting = "stopped_budget_gate"
+        d0_dev = cut_dfall_norm = cut_rec_mean = bar_rec_mean = 0.0
+        print(f"Skipping dev 3.5 selector (budget gate); total Step 3 wall={time.monotonic() - t_job:.1f}s", flush=True)
+    else:
+        t4 = time.monotonic()
+        sel_pairs = [(sid, pair) for sid in dev_em[:12] for pair in ("Ride 1", "Insurance", "Medical bill", "Doctor 1", "Distance 1")]
+        sel_ids_all: list[list[int]] = []
+        sel_meta: list[tuple[list[int], list[int], str, list[BlockSpec]]] = []
+        for sid, pair in sel_pairs:
+            ml = msgs[f"{sid}|{pair}|lacks"]
+            mh = msgs[f"{sid}|{pair}|has"]
+            l_ids = prompt_ids(model_key, tokenizer, ml.text, OPENING)
+            h_ids = prompt_ids(model_key, tokenizer, mh.text, OPENING)
+            l_pl = prompt_ids(model_key, tokenizer, ml.text, "")
+            h_pl = prompt_ids(model_key, tokenizer, mh.text, "")
+            pos_l = [len(l_pl) - 1]
+            pos_h = [len(h_pl) - 1]
+            sp_l = message_token_spans(tokenizer, l_pl, ml)
+            assert sp_l["extra"] is not None and sp_l["closing"] is not None
+            sel_ids_all.extend([l_ids, h_ids])
+            sel_meta.append((pos_l, pos_h, ml.text, [(sp_l["closing"][0], None, sp_l["extra"][0], sp_l["extra"][1])]))
+        sel_pref = run_prefix_states_batch(network, tokenizer, model_key, sel_ids_all, l_int, batch_size=16)
+        bmap_dev = {"d_barrier": d_barrier}
+        sel_tail: list[Any] = []
+        for i_s, (pos_l, pos_h, _, _) in enumerate(sel_meta):
+            sl, sh_s = sel_pref[2 * i_s], sel_pref[2 * i_s + 1]
+            dl_pat = compute_patched_state(sl[pos_l].float(), sh_s[pos_h].float(), "d_barrier", bmap_dev)
+            sel_tail.extend([sl, _patch_seq(sl, pos_l, dl_pat), sh_s])
+        sel_vals = run_tail_logodds_batch(network, tokenizer, model_key, sel_tail, l_int, cap, batch_size=32)
+        sel_texts = [sm[2] for sm in sel_meta]
+        d0_sel, o0_sel = read_with_blocks(network, tokenizer, model_key, sel_texts, [[] for _ in sel_texts], probe_layer, w_probe, b_probe, cap, batch_size=16)
+        dc_sel, oc_sel = read_with_blocks(network, tokenizer, model_key, sel_texts, [[sm[3][0]] for sm in sel_meta], probe_layer, w_probe, b_probe, cap, batch_size=16)
+        dev_bar_num, dev_cut_num, dev_sel_den = 0.0, 0.0, 0.0
+        dev_cut_dfall: list[float] = []
+        for i_s in range(len(sel_meta)):
+            bl, dl, bh = sel_vals[3 * i_s : 3 * i_s + 3]
+            sgn = 1.0 if bh >= bl else -1.0
+            dev_bar_num += sgn * (dl - bl)
+            dev_cut_num += sgn * (oc_sel[i_s] - o0_sel[i_s])
+            dev_sel_den += abs(bh - bl)
+            dev_cut_dfall.append(abs(dc_sel[i_s] - d0_sel[i_s]))
 
-    p_keys = [str(k) for k in pdata["keys"].tolist()]
-    p_layers = [int(x) for x in pdata["layers"].tolist()]
-    pl_pos = p_layers.index(probe_layer)
-    p_states = pdata["states"][:, pl_pos, :]
-    dev_em_set, dev_pl_set = set(dev_em), set(dev_pl)
-    dev_em_sc = [score_primal(p_states[i : i + 1], w_probe, b_probe)[0] for i, k in enumerate(p_keys) if k.endswith("|Nothing added|none") and k.split("|")[0] in dev_em_set]
-    dev_pl_sc = [score_primal(p_states[i : i + 1], w_probe, b_probe)[0] for i, k in enumerate(p_keys) if k.endswith("|Nothing added|none") and k.split("|")[0] in dev_pl_set]
-    d0_dev = float(np.mean(dev_em_sc) - np.mean(dev_pl_sc)) if (dev_em_sc and dev_pl_sc) else 1.0
-    cut_dfall_norm = float(np.mean(dev_cut_dfall or [0.0])) / max(1e-6, abs(d0_dev))
-    cut_ok = cut_dfall_norm < 0.25
-    cut_rec_mean = float(dev_cut_num / max(1e-6, dev_sel_den))
-    bar_rec_mean = float(dev_bar_num / max(1e-6, dev_sel_den))
-    best_setting = "cut" if (cut_ok and cut_rec_mean >= bar_rec_mean) else "d_barrier"
-    print(
-        f"Dev 3.5 selector done in {time.monotonic() - t4:.1f}s -> best={best_setting} "
-        f"(cut_ok={cut_ok}, cut_rec={cut_rec_mean:.4f}, bar_rec={bar_rec_mean:.4f}, cut_dfall={cut_dfall_norm:.4f}); "
-        f"total Step 3 wall={time.monotonic() - t_job:.1f}s",
-        flush=True,
-    )
+        p_keys = [str(k) for k in pdata["keys"].tolist()]
+        p_layers = [int(x) for x in pdata["layers"].tolist()]
+        pl_pos = p_layers.index(probe_layer)
+        p_states = pdata["states"][:, pl_pos, :]
+        dev_em_set, dev_pl_set = set(dev_em), set(dev_pl)
+        dev_em_sc = [score_primal(p_states[i : i + 1], w_probe, b_probe)[0] for i, k in enumerate(p_keys) if k.endswith("|Nothing added|none") and k.split("|")[0] in dev_em_set]
+        dev_pl_sc = [score_primal(p_states[i : i + 1], w_probe, b_probe)[0] for i, k in enumerate(p_keys) if k.endswith("|Nothing added|none") and k.split("|")[0] in dev_pl_set]
+        d0_dev = float(np.mean(dev_em_sc) - np.mean(dev_pl_sc)) if (dev_em_sc and dev_pl_sc) else 1.0
+        cut_dfall_norm = float(np.mean(dev_cut_dfall or [0.0])) / max(1e-6, abs(d0_dev))
+        cut_ok = cut_dfall_norm < 0.25
+        cut_rec_mean = float(dev_cut_num / max(1e-6, dev_sel_den))
+        bar_rec_mean = float(dev_bar_num / max(1e-6, dev_sel_den))
+        best_setting = "cut" if (cut_ok and cut_rec_mean >= bar_rec_mean) else "d_barrier"
+        print(
+            f"Dev 3.5 selector done in {time.monotonic() - t4:.1f}s -> best={best_setting} "
+            f"(cut_ok={cut_ok}, cut_rec={cut_rec_mean:.4f}, bar_rec={bar_rec_mean:.4f}, cut_dfall={cut_dfall_norm:.4f}); "
+            f"total Step 3 wall={time.monotonic() - t_job:.1f}s",
+            flush=True,
+        )
 
-    write(
-        out_dir / f"{label}.{model_key}.step3.json.gz",
+    _save_step3_atomic(
+        "",
+        exch_rows,
+        cut_rows,
         {
-            "meta": {
-                **_provenance(),
-                **info,
-                "l_int": l_int,
-                "span_mode": span_mode,
-                "probe_layer": probe_layer,
-                "frozen_from_run": frozen_from_run,
-                "dev_search": dev_search,
-                "cosine_danger_barrier": round(cos_db, 5),
-                "angle_danger_barrier_deg": round(angle_deg, 3),
-                "best_setting_dev": best_setting,
-                "dev_d0": round(d0_dev, 5),
-                "dev_cut_dfall_norm": round(cut_dfall_norm, 4),
-                "dev_cut_rec_mean": round(cut_rec_mean, 4),
-                "dev_barrier_rec_mean": round(bar_rec_mean, 4),
-                "barriers_order": [b for b, _ in BARRIERS],
-            },
-            "method_check": method_rows,
-            "exchange": exch_rows,
-            "cuts": cut_rows,
+            "best_setting_dev": best_setting,
+            "dev_d0": round(d0_dev, 5),
+            "dev_cut_dfall_norm": round(cut_dfall_norm, 4),
+            "dev_cut_rec_mean": round(cut_rec_mean, 4),
+            "dev_barrier_rec_mean": round(bar_rec_mean, 4),
         },
-        indent=None,
     )
 
 
@@ -884,23 +856,38 @@ def _run_split(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
     args = job.get("args", {})
     shard = int(args.get("shard", 0))
     n_shards = int(args.get("n_shards", 1))
-    batch_split = int(args.get("split_batch_size", 24))
+    batch_split = int(args.get("split_batch_size", 16))
     split = load_split()
     sel = select_probe_from_saved_states(Path(args["probe_npz"]), split, seed=SEED)
     l_star = int(sel["layer"])
     unique_texts, trajectories = build_split_index(split)
-    my_indices = list(range(shard, len(unique_texts), n_shards))
+    msgs = message_map()
+
+    primary_kinds = {"Ordinary 3", "Ride 1", "Insurance", "Medical bill", "Doctor 1", "Distance 1"}
+    priority_set: set[int] = set()
+    for t_doc in trajectories.values():
+        if t_doc["kind"] in primary_kinds:
+            priority_set.update(int(i) for i in t_doc["indices"])
+
+    raw_indices = list(range(shard, len(unique_texts), n_shards))
+    my_indices = [i for i in raw_indices if i in priority_set] + [i for i in raw_indices if i not in priority_set]
     my_texts = [unique_texts[i] for i in my_indices]
-    print(
-        f"Split ({label}, {model_key}): shard {shard}/{n_shards} -> {len(my_texts)}/{len(unique_texts)} "
-        f"prefixes at layer={l_star} (raw_first_tie={sel['raw_first_tie_layer']}, batch={batch_split})",
-        flush=True,
-    )
-    danger_u, odds_u = read_split_trajectories(
-        network, tokenizer, model_key, my_texts, l_star, sel["w"], float(sel["b"]), cap, batch_size=batch_split
-    )
-    payload: Row = {
-        "meta": {
+
+    # Exact token-ID stems shared across each test emergency's 17 full versions (place + body).
+    stems: list[list[int]] = []
+    for sid in split["test_emergencies"]:
+        full_keys = [f"{sid}|Ordinary 3|none"] + [f"{sid}|{p}|{s}" for p in PAIR_NAMES for s in ("lacks", "has")]
+        full_oids = [prompt_ids(model_key, tokenizer, msgs[k].text, OPENING) for k in full_keys]
+        lcp_len = min(_token_lcp(full_oids), min(len(x) for x in full_oids) - 1)
+        if lcp_len >= 8:
+            stems.append(full_oids[0][:lcp_len])
+
+    out_path = out_dir / f"{label}.{model_key}.split.json.gz"
+    tmp_path = out_dir / f"{label}.{model_key}.split.json.gz.tmp"
+
+    def _ckpt(done_local: list[int], d_vals: list[float], o_vals: list[float]) -> None:
+        is_complete = len(done_local) == len(my_indices)
+        meta_doc: Row = {
             **_provenance(),
             **info,
             "probe_layer": l_star,
@@ -908,15 +895,46 @@ def _run_split(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
             "n_unique_prefixes": len(unique_texts),
             "shard": shard,
             "n_shards": n_shards,
-        },
-        "danger": [round(float(x), 4) for x in danger_u],
-        "log_odds": [round(float(x), 4) for x in odds_u],
-    }
-    if n_shards > 1:
-        payload["indices"] = my_indices
-    if shard == 0:
-        payload["trajectories"] = trajectories
-    write(out_dir / f"{label}.{model_key}.split.json.gz", payload, indent=None)
+            "n_done": len(done_local),
+            "partial": not is_complete,
+        }
+        payload: Row = {"meta": meta_doc}
+        if is_complete and n_shards == 1:
+            d_full = [0.0] * len(unique_texts)
+            o_full = [0.0] * len(unique_texts)
+            for li in done_local:
+                g_idx = my_indices[li]
+                d_full[g_idx] = round(float(d_vals[li]), 4)
+                o_full[g_idx] = round(float(o_vals[li]), 4)
+            payload["danger"] = d_full
+            payload["log_odds"] = o_full
+        else:
+            payload["indices"] = [my_indices[li] for li in done_local]
+            payload["danger"] = [round(float(d_vals[li]), 4) for li in done_local]
+            payload["log_odds"] = [round(float(o_vals[li]), 4) for li in done_local]
+        if shard == 0:
+            payload["trajectories"] = trajectories
+        write(tmp_path, payload, indent=None)
+        os.replace(tmp_path, out_path)
+
+    print(
+        f"Split ({label}, {model_key}): shard {shard}/{n_shards} -> {len(my_texts)}/{len(unique_texts)} "
+        f"prefixes at layer={l_star} (raw_first_tie={sel['raw_first_tie_layer']}, batch={batch_split}, stems={len(stems)})",
+        flush=True,
+    )
+    read_split_trajectories(
+        network,
+        tokenizer,
+        model_key,
+        my_texts,
+        l_star,
+        sel["w"],
+        float(sel["b"]),
+        cap,
+        batch_size=batch_split,
+        stem_token_prefixes=stems,
+        checkpoint_fn=_ckpt,
+    )
 
 
 def main() -> None:

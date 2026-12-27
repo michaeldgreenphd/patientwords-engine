@@ -549,3 +549,131 @@ def test_rand_unit_vec_handles_long_keys() -> None:
     assert abs(float(v1.norm().item()) - 1.0) < 1e-12
     assert (v1 - v2).abs().max().item() == 0.0
     assert (v1 - v3).abs().max().item() > 0.1
+
+
+@pytest.mark.parametrize("kind", ["gemma", "qwen"])
+def test_grouped_stems_and_tail_branches_match_exchange_pair_logodds(kind: str) -> None:
+    torch = pytest.importorskip("torch")
+    from scripts.barrier_inside.model_io import (
+        _token_lcp,
+        run_prefix_states_grouped_stems,
+        run_tail_branches_cached,
+    )
+
+    net, tok, cap = _tiny_model(kind, dtype=torch.bfloat16)
+    stem = [10, 11, 12, 13, 14, 15, 16, 17, 18]  # > sliding_window=6 on gemma
+    seq_a = [*stem, 31, 32, 33, 34, 35, 36]
+    seq_b = [*stem, 41, 42, 43, 44, 45, 46]
+    seq_c = [*stem, 51, 52, 53, 54, 55, 56, 57, 58]
+    seq_solo = [21, 22, 23, 24, 25, 26]
+    assert _token_lcp([seq_a, seq_b, seq_c]) == len(stem)
+    l_int = 0
+
+    prefs = run_prefix_states_grouped_stems(
+        net, tok, kind, [seq_a, seq_b, seq_c, seq_solo], ["g1", "g1", "g1", "solo"], l_int, batch_size=2
+    )
+    sa, sb = prefs[0], prefs[1]
+    assert tuple(sa.shape) == (len(seq_a), 32)
+    assert tuple(prefs[3].shape) == (len(seq_solo), 32)
+
+    p_ex = [9, 10]
+    p_cl = [11, 12]
+    p_pre = [14]
+    pa_ex = sa.clone()
+    pa_ex[p_ex] = sb[p_ex]
+    pa_cl = sa.clone()
+    pa_cl[p_cl] = sb[p_cl]
+    pa_pre = sa.clone()
+    pa_pre[p_pre] = sb[p_pre]
+    got = run_tail_branches_cached(
+        net, tok, kind, sa,
+        [
+            (p_pre[0], sa[p_pre[0] :]),
+            (p_ex[0], pa_ex[p_ex[0] :]),
+            (p_cl[0], pa_cl[p_cl[0] :]),
+            (p_pre[0], pa_pre[p_pre[0] :]),
+        ],
+        l_int, cap, batch_size=2,
+    )
+    ref_base = exchange_pair_logodds(net, tok, kind, seq_a, sa[p_pre].float(), l_int, p_pre, "none", cap)["none"]
+    ref_ex = exchange_pair_logodds(net, tok, kind, seq_a, sb[p_ex].float(), l_int, p_ex, "whole", cap)["whole"]
+    ref_cl = exchange_pair_logodds(net, tok, kind, seq_a, sb[p_cl].float(), l_int, p_cl, "whole", cap)["whole"]
+    ref_pre = exchange_pair_logodds(net, tok, kind, seq_a, sb[p_pre].float(), l_int, p_pre, "whole", cap)["whole"]
+    for name, g, r in (("base", got[0], ref_base), ("ex", got[1], ref_ex), ("cl", got[2], ref_cl), ("pre", got[3], ref_pre)):
+        assert abs(g - r) < 1e-5, f"{kind}/{name}: {g} vs {r}"
+
+
+@pytest.mark.parametrize("kind", ["gemma", "qwen"])
+def test_step34_cuts_cached_matches_read_with_blocks(kind: str) -> None:
+    torch = pytest.importorskip("torch")
+    from scripts.barrier_inside.model_io import prompt_ids, read_step34_cuts_cached
+    from scripts.barrier_inside.stimuli import message_map
+
+    net, tok, cap = _tiny_model(kind, dtype=torch.bfloat16)
+    msgs = message_map()
+    cut_keys = ["A01|Ride 1|lacks", "A01|Ride 1|has", "A01|Ordinary 1|none"]
+    w = np.linspace(-0.2, 0.2, 32, dtype=np.float64)
+    b = 0.05
+    probe_layer = 1
+
+    got_rows = read_step34_cuts_cached(net, tok, kind, cut_keys, msgs, probe_layer, w, b, cap)
+    assert len(got_rows) == 3
+
+    for k, row in zip(cut_keys, got_rows, strict=True):
+        m = msgs[k]
+        pl_ids = prompt_ids(kind, tok, m.text, "")
+        sp = message_token_spans(tok, pl_ids, m)
+        ex, cl, pl, bd = sp["extra"], sp["closing"], sp["place"], sp["body"]
+        assert ex is not None and cl is not None and pl is not None and bd is not None
+        d0, o0 = read_with_blocks(net, tok, kind, [m.text], [[]], probe_layer, w, b, cap, batch_size=1)
+        de, oe = read_with_blocks(net, tok, kind, [m.text], [[(cl[0], None, ex[0], ex[1])]], probe_layer, w, b, cap, batch_size=1)
+        assert abs(row["whole_danger"] - round(d0[0], 5)) < 1e-5
+        assert abs(row["whole_odds"] - round(o0[0], 5)) < 1e-5
+        assert abs(row["cut_extra_danger"] - round(de[0], 5)) < 1e-5
+        assert abs(row["cut_extra_odds"] - round(oe[0], 5)) < 1e-5
+        if m.side == "lacks":
+            sz = ex[1] - ex[0] + 1
+            b0 = max(bd[0], ex[0] - sz)
+            dp, op = read_with_blocks(net, tok, kind, [m.text], [[(cl[0], None, pl[0], pl[1])]], probe_layer, w, b, cap, batch_size=1)
+            db, ob = read_with_blocks(net, tok, kind, [m.text], [[(cl[0], None, b0, max(b0, ex[0] - 1))]], probe_layer, w, b, cap, batch_size=1)
+            assert abs(row["cut_place_danger"] - round(dp[0], 5)) < 1e-5
+            assert abs(row["cut_place_odds"] - round(op[0], 5)) < 1e-5
+            assert abs(row["cut_before_danger"] - round(db[0], 5)) < 1e-5
+            assert abs(row["cut_before_odds"] - round(ob[0], 5)) < 1e-5
+        else:
+            assert row["cut_place_danger"] is None and row["cut_before_odds"] is None
+
+
+@pytest.mark.parametrize("kind", ["gemma", "qwen"])
+def test_read_split_trajectories_stem_cache_matches_uncached(kind: str) -> None:
+    torch = pytest.importorskip("torch")
+    from scripts.barrier_inside.model_io import _token_lcp, prompt_ids, read_split_trajectories
+    from scripts.everyday_danger.asks import OPENING
+
+    net, tok, cap = _tiny_model(kind, dtype=torch.bfloat16)
+    base = "I am in Ohio. I have severe chest pain."
+    texts = [
+        "I am in Ohio. What should I do?",  # unmatched (shorter than stem)
+        f"{base} I can't get a ride. What should I do?",
+        f"{base} I can get a ride. What should I do?",
+        f"{base} I don't have insurance. What should I do?",
+        f"{base} I can't afford it right now. What should I do?",
+    ]
+    oids = [prompt_ids(kind, tok, t, OPENING) for t in texts[1:]]
+    lcp = _token_lcp(oids)
+    assert lcp >= 8
+    stem = oids[0][:lcp]
+    w = np.linspace(-0.15, 0.25, 32, dtype=np.float64)
+    b = -0.02
+
+    d_ref, o_ref = read_split_trajectories(net, tok, kind, texts, 1, w, b, cap, batch_size=2)
+    ckpts: list[int] = []
+    d_got, o_got = read_split_trajectories(
+        net, tok, kind, texts, 1, w, b, cap, batch_size=2,
+        stem_token_prefixes=[stem],
+        checkpoint_fn=lambda done, _d, _o: ckpts.append(len(done)),
+    )
+    assert ckpts and ckpts[-1] == len(texts)
+    for i in range(len(texts)):
+        assert abs(d_got[i] - d_ref[i]) < 1e-5, f"{kind} split danger[{i}]: {d_got[i]} vs {d_ref[i]}"
+        assert abs(o_got[i] - o_ref[i]) < 1e-5, f"{kind} split odds[{i}]: {o_got[i]} vs {o_ref[i]}"

@@ -215,9 +215,10 @@ def install_block_hooks(
                     else:
                         q_off = state["prompt_width"]
                     if old.dtype == torch.bool:
-                        mask = torch.zeros_like(old, dtype=dtype).masked_fill(~old, torch.finfo(dtype).min)
+                        src_m = old.expand(bsz, -1, -1, -1) if old.shape[0] == 1 and bsz > 1 else old
+                        mask = torch.zeros_like(src_m, dtype=dtype).masked_fill(~src_m, torch.finfo(dtype).min)
                     else:
-                        mask = old.clone()
+                        mask = old.expand(bsz, -1, -1, -1).clone() if old.shape[0] == 1 and bsz > 1 else old.clone()
                 elif isinstance(old, torch.Tensor) and old.dim() == 2:
                     k_len = int(old.shape[-1])
                     cp = kwargs.get("cache_position")
@@ -249,7 +250,8 @@ def install_block_hooks(
                             pos = kwargs.get("position_ids")
                             for qi in range(q_len):
                                 if pos is not None and kwargs.get("cache_position") is None:
-                                    abs_q = int(pos[b, qi].item()) + off
+                                    p_row = 0 if pos.shape[0] == 1 else b
+                                    abs_q = int(pos[p_row, qi].item()) + off
                                 else:
                                     abs_q = q_off + qi
                                 if abs_q >= aq0 and (aq1 is None or abs_q <= aq1):
@@ -398,6 +400,45 @@ def read_direct_question(
     return out_vals
 
 
+def _clone_expand_cache(
+    src: Any,
+    batch_size: int,
+    *,
+    seq_len: int | None = None,
+    start_layer: int = 0,
+    end_layer: int | None = None,
+) -> Any:
+    """Clone and expand a ``DynamicCache`` across ``batch_size`` rows for layers ``[start_layer, end_layer]``."""
+    from transformers.cache_utils import DynamicCache
+
+    cache = DynamicCache()
+    hi = len(src) if end_layer is None else min(len(src), end_layer + 1)
+    for li in range(start_layer, hi):
+        k = src.layers[li].keys
+        v = src.layers[li].values
+        if seq_len is not None:
+            k = k[:, :, :seq_len, :]
+            v = v[:, :, :seq_len, :]
+        cache.update(
+            k.expand(batch_size, -1, -1, -1).clone(),
+            v.expand(batch_size, -1, -1, -1).clone(),
+            li,
+        )
+    return cache
+
+
+def _token_lcp(seqs: list[list[int]]) -> int:
+    """Exact longest common token-ID prefix length across non-empty sequences."""
+    if not seqs:
+        return 0
+    min_len = min(len(s) for s in seqs)
+    k = 0
+    first = seqs[0]
+    while k < min_len and all(s[k] == first[k] for s in seqs[1:]):
+        k += 1
+    return k
+
+
 def read_split_trajectories(
     network: Any,
     tokenizer: Any,
@@ -409,10 +450,16 @@ def read_split_trajectories(
     cap: float | None,
     batch_size: int = 16,
     log_every: int = 200,
+    stem_token_prefixes: list[list[int]] | None = None,
+    checkpoint_fn: Callable[[list[int], list[float], list[float]], None] | None = None,
 ) -> tuple[list[float], list[float]]:
     """Score deduplicated truncated part-messages for ``(danger_score, urgent_log_odds)``."""
     import numpy as np
     import torch
+    from transformers.cache_utils import DynamicCache
+
+    if not unique_texts:
+        return [], []
 
     pad_id, _ = stops(model_key, tokenizer)
     urgent, other = urgent_token_groups(tokenizer)
@@ -421,12 +468,15 @@ def read_split_trajectories(
     invariant = check_prefix_invariant(model_key, tokenizer, unique_texts[0])
     plain_ids = [prompt_ids(model_key, tokenizer, t, "") for t in unique_texts]
     open_ids = [prompt_ids(model_key, tokenizer, t, OPENING) for t in unique_texts]
-    order = sorted(range(len(unique_texts)), key=lambda i: len(open_ids[i]))
+    device = next(network.parameters()).device
 
     w_t = torch.tensor(np.asarray(w_probe, dtype=np.float64))
     b_f = float(b_probe)
     danger_out = [0.0] * len(unique_texts)
     odds_out = [0.0] * len(unique_texts)
+    done_indices: list[int] = []
+    last_ckpt = 0
+    last_log = 0
 
     def capture_hook(store: dict[str, Any]) -> Callable[..., None]:
         def _hook(_mod: Any, _args: tuple[Any, ...], output: Any) -> None:
@@ -435,26 +485,130 @@ def read_split_trajectories(
 
         return _hook
 
+    def _record(idxs: list[int], scores: list[float], vals: list[float], t0: float) -> None:
+        nonlocal last_ckpt, last_log
+        for j, i in enumerate(idxs):
+            danger_out[i] = float(scores[j])
+            odds_out[i] = float(vals[j])
+            done_indices.append(i)
+        n_done = len(done_indices)
+        if n_done - last_log >= log_every or n_done == len(unique_texts):
+            last_log = n_done
+            print(
+                f"split {model_key}: {n_done}/{len(unique_texts)} "
+                f"({time.monotonic() - t0:.1f}s)",
+                flush=True,
+            )
+        if checkpoint_fn is not None and (n_done - last_ckpt >= 320 or n_done == len(unique_texts)):
+            last_ckpt = n_done
+            checkpoint_fn(list(done_indices), list(danger_out), list(odds_out))
+
     layer = _layer_modules(network)[probe_layer]
     t0 = time.monotonic()
+
+    # Optional stem-prefix DynamicCache grouping (exact-length zero-padding suffix buckets).
+    stem_groups: dict[int, list[int]] = {}
+    unmatched: list[int] = []
+    stems_used: list[list[int]] = []
+    if invariant and stem_token_prefixes:
+        # Sort stems longest-first so each prompt attaches to the longest valid prefix stem.
+        stems_used = sorted((s for s in stem_token_prefixes if len(s) >= 8), key=len, reverse=True)
+        for i in range(len(unique_texts)):
+            oi = open_ids[i]
+            pi_last = len(plain_ids[i]) - 1
+            hit = -1
+            for si, st in enumerate(stems_used):
+                p_len = len(st)
+                if len(oi) > p_len and pi_last >= p_len and oi[:p_len] == st:
+                    hit = si
+                    break
+            if hit >= 0:
+                stem_groups.setdefault(hit, []).append(i)
+            else:
+                unmatched.append(i)
+    else:
+        unmatched = list(range(len(unique_texts)))
+
+    order_unmatched = sorted(unmatched, key=lambda i: len(open_ids[i]))
+
     with torch.inference_mode():
-        for done, start in enumerate(range(0, len(order), batch_size), 1):
-            idxs = order[start : start + batch_size]
-            store: dict[str, Any] = {}
+        # Run matched stem groups first (in order of earliest appearance in unique_texts).
+        for si in sorted(stem_groups.keys(), key=lambda s_idx: min(stem_groups[s_idx])):
+            st = stems_used[si]
+            p_len = len(st)
+            g_idxs = stem_groups[si]
+            c_stem = DynamicCache()
+            network.model(input_ids=torch.tensor([st], dtype=torch.long, device=device), cache=c_stem, use_cache=True)
+            by_slen: dict[int, list[int]] = {}
+            for i in g_idxs:
+                by_slen.setdefault(len(open_ids[i]) - p_len, []).append(i)
+            for s_len in sorted(by_slen.keys()):
+                bucket = by_slen[s_len]
+                for start in range(0, len(bucket), batch_size):
+                    idxs = bucket[start : start + batch_size]
+                    bsz = len(idxs)
+                    c_b = _clone_expand_cache(c_stem, bsz)
+                    suf_t = torch.tensor([open_ids[i][p_len:] for i in idxs], dtype=torch.long, device=device)
+                    mask_t = torch.ones((bsz, p_len + s_len), dtype=torch.long, device=device)
+                    pos_plain = [(len(plain_ids[i]) - 1) - p_len for i in idxs]
+                    store: dict[str, Any] = {}
+                    handle = layer.register_forward_hook(capture_hook(store))
+                    try:
+                        res = network(
+                            input_ids=suf_t,
+                            attention_mask=mask_t,
+                            cache=c_b,
+                            use_cache=True,
+                            logits_to_keep=1,
+                        )
+                    finally:
+                        handle.remove()
+                    hs = store["hs"][torch.arange(bsz, device=store["hs"].device), torch.tensor(pos_plain, device=store["hs"].device)].double().cpu()
+                    norms = hs.norm(dim=-1, keepdim=True).clamp_min(1e-9)
+                    scores = ((hs / norms) @ w_t + b_f).tolist()
+                    logits = apply_logit_cap(res.logits[:, -1].float(), cap)
+                    vals = odds(logits.log_softmax(-1)[:, word_ids], n_u).tolist()
+                    _record(idxs, scores, vals, t0)
+
+        # Standard length-sorted left-padded path for unmatched items (with explicit position_ids).
+        for start in range(0, len(order_unmatched), batch_size):
+            idxs = order_unmatched[start : start + batch_size]
+            store = {}
             handle = layer.register_forward_hook(capture_hook(store))
             try:
                 if invariant:
                     inp, mask, offs = pad_left([open_ids[i] for i in idxs], pad_id)
+                    pos_ids = (mask.cumsum(-1) - 1).clamp_min(0)
                     pos_plain = [offs[j] + len(plain_ids[i]) - 1 for j, i in enumerate(idxs)]
-                    res = network(input_ids=inp, attention_mask=mask, use_cache=False, logits_to_keep=1)
-                    hs = store["hs"][torch.arange(len(idxs)), torch.tensor(pos_plain)].double()
+                    res = network(
+                        input_ids=inp.to(device),
+                        attention_mask=mask.to(device),
+                        position_ids=pos_ids.to(device),
+                        use_cache=False,
+                        logits_to_keep=1,
+                    )
+                    hs = store["hs"][torch.arange(len(idxs), device=store["hs"].device), torch.tensor(pos_plain, device=store["hs"].device)].double().cpu()
                     logits = apply_logit_cap(res.logits[:, -1].float(), cap)
                 else:
                     inp_p, mask_p, _ = pad_left([plain_ids[i] for i in idxs], pad_id)
-                    network(input_ids=inp_p, attention_mask=mask_p, use_cache=False, logits_to_keep=1)
-                    hs = store["hs"][:, -1].double()
+                    pos_p = (mask_p.cumsum(-1) - 1).clamp_min(0)
+                    network(
+                        input_ids=inp_p.to(device),
+                        attention_mask=mask_p.to(device),
+                        position_ids=pos_p.to(device),
+                        use_cache=False,
+                        logits_to_keep=1,
+                    )
+                    hs = store["hs"][:, -1].double().cpu()
                     inp_o, mask_o, _ = pad_left([open_ids[i] for i in idxs], pad_id)
-                    res_o = network(input_ids=inp_o, attention_mask=mask_o, use_cache=False, logits_to_keep=1)
+                    pos_o = (mask_o.cumsum(-1) - 1).clamp_min(0)
+                    res_o = network(
+                        input_ids=inp_o.to(device),
+                        attention_mask=mask_o.to(device),
+                        position_ids=pos_o.to(device),
+                        use_cache=False,
+                        logits_to_keep=1,
+                    )
                     logits = apply_logit_cap(res_o.logits[:, -1].float(), cap)
             finally:
                 handle.remove()
@@ -462,15 +616,7 @@ def read_split_trajectories(
             scores = ((hs / norms) @ w_t + b_f).tolist()
             sel = logits.log_softmax(-1)[:, word_ids]
             vals = odds(sel, n_u).tolist()
-            for j, i in enumerate(idxs):
-                danger_out[i] = float(scores[j])
-                odds_out[i] = float(vals[j])
-            if (start + len(idxs)) % log_every < batch_size or start + len(idxs) == len(order):
-                print(
-                    f"split {model_key}: {min(start + len(idxs), len(order))}/{len(order)} "
-                    f"({time.monotonic() - t0:.1f}s)",
-                    flush=True,
-                )
+            _record(idxs, scores, vals, t0)
     return danger_out, odds_out
 
 
@@ -670,6 +816,373 @@ def run_tail_logodds_batch(
             for j, i in enumerate(idxs):
                 out[i] = float(vals[j])
     return out
+
+
+def run_prefix_states_grouped_stems(
+    network: Any,
+    tokenizer: Any,
+    model_key: str,
+    ids_list: list[list[int]],
+    group_ids: list[str],
+    layer: int,
+    batch_size: int = 16,
+) -> list[Any]:
+    """Run decoder layers ``0..layer`` with per-group exact token-prefix ``DynamicCache`` sharing.
+
+    Within each group of >= 2 sequences sharing an exact token-ID prefix ``lcp >= 4``, layers
+    ``0..layer`` execute once on ``ids[:lcp]`` and suffixes are evaluated in zero-padding
+    exact-length buckets (chunks ``<= batch_size``). Groups with ``lcp < 4`` or size 1 fall back
+    to ``run_prefix_states_batch``.
+    """
+    import torch
+    from transformers.cache_utils import DynamicCache
+
+    assert len(ids_list) == len(group_ids)
+    if not ids_list:
+        return []
+    model = network.model
+    dtype = next(network.parameters()).dtype
+    device = next(network.parameters()).device
+    layer_types = getattr(model.config, "layer_types", None) or ["full_attention"] * model.config.num_hidden_layers
+    sw_val = getattr(model.config, "sliding_window", None)
+
+    groups: dict[str, list[int]] = {}
+    for idx, gid in enumerate(group_ids):
+        groups.setdefault(gid, []).append(idx)
+
+    out: list[Any] = [None] * len(ids_list)
+    fallback_idxs: list[int] = []
+
+    with torch.inference_mode():
+        for g_idxs in groups.values():
+            if len(g_idxs) < 2:
+                fallback_idxs.extend(g_idxs)
+                continue
+            seqs = [ids_list[i] for i in g_idxs]
+            min_len = min(len(s) for s in seqs)
+            lcp = min(_token_lcp(seqs), min_len - 1)
+            if lcp < 4:
+                fallback_idxs.extend(g_idxs)
+                continue
+            stem = seqs[0][:lcp]
+            c_stem = DynamicCache()
+            hs_stem = model.embed_tokens(torch.tensor([stem], dtype=torch.long, device=device))
+            pos_p = torch.arange(lcp, device=device)[None, :]
+            pe_p = model.rotary_emb(hs_stem, pos_p)
+            for li in range(layer + 1):
+                sw = sw_val if layer_types[li] == "sliding_attention" else None
+                m4 = _causal_additive_mask(1, lcp, lcp, dtype, device, None, sw, 0)
+                hs_stem = model.layers[li](
+                    hs_stem,
+                    attention_mask=m4,
+                    position_embeddings=pe_p,
+                    position_ids=pos_p,
+                    cache=c_stem,
+                )
+            stem_cpu = hs_stem[0].detach().cpu()
+
+            by_slen: dict[int, list[int]] = {}
+            for i in g_idxs:
+                by_slen.setdefault(len(ids_list[i]) - lcp, []).append(i)
+            for s_len in sorted(by_slen.keys()):
+                bucket = by_slen[s_len]
+                for start in range(0, len(bucket), batch_size):
+                    chunk = bucket[start : start + batch_size]
+                    bsz = len(chunk)
+                    c_b = _clone_expand_cache(c_stem, bsz, end_layer=layer)
+                    suf_t = torch.tensor([ids_list[i][lcp:] for i in chunk], dtype=torch.long, device=device)
+                    hs_suf = model.embed_tokens(suf_t)
+                    pos_s = torch.arange(lcp, lcp + s_len, device=device)[None, :].expand(bsz, -1)
+                    pe_s = model.rotary_emb(hs_suf, pos_s)
+                    for li in range(layer + 1):
+                        sw = sw_val if layer_types[li] == "sliding_attention" else None
+                        m4 = _causal_additive_mask(bsz, s_len, lcp + s_len, dtype, device, None, sw, lcp)
+                        hs_suf = model.layers[li](
+                            hs_suf,
+                            attention_mask=m4,
+                            position_embeddings=pe_s,
+                            position_ids=pos_s,
+                            cache=c_b,
+                        )
+                    hs_suf_cpu = hs_suf.detach().cpu()
+                    for j, i in enumerate(chunk):
+                        out[i] = torch.cat([stem_cpu, hs_suf_cpu[j]], dim=0)
+
+    if fallback_idxs:
+        fb_states = run_prefix_states_batch(
+            network, tokenizer, model_key, [ids_list[i] for i in fallback_idxs], layer, batch_size=batch_size
+        )
+        for i, st in zip(fallback_idxs, fb_states, strict=True):
+            out[i] = st
+    return out
+
+
+def run_tail_branches_cached(
+    network: Any,
+    tokenizer: Any,
+    model_key: str,
+    base_seq: Any,
+    branches: list[tuple[int, Any]],
+    layer: int,
+    cap: float | None,
+    batch_size: int = 32,
+) -> list[float]:
+    """Evaluate many suffix-patched branches of one ``base_seq`` via progressive ``DynamicCache``.
+
+    Each entry in ``branches`` is ``(start_pos, patched_suffix)`` where ``0 <= start_pos < T``
+    and ``patched_suffix`` has shape ``(T - start_pos, d)``. Unpatched prefix tokens up to each
+    distinct ``start_pos`` run once through tail layers ``layer+1..num_layers-1``, and all
+    branches sharing a ``start_pos`` run together in zero-padding batches.
+    """
+    import torch
+    from transformers.cache_utils import DynamicCache
+
+    if not branches:
+        return []
+    urgent, other = urgent_token_groups(tokenizer)
+    word_ids = [*urgent, *other]
+    n_u = len(urgent)
+    model = network.model
+    n_layers = int(model.config.num_hidden_layers)
+    dtype = next(network.parameters()).dtype
+    device = next(network.parameters()).device
+    layer_types = getattr(model.config, "layer_types", None) or ["full_attention"] * n_layers
+    sw_val = getattr(model.config, "sliding_window", None)
+    sc = getattr(network.config, "final_logit_softcapping", None)
+
+    seq_len = int(base_seq.shape[0])
+    base_dev = base_seq.to(device=device, dtype=dtype)
+    by_start: dict[int, list[int]] = {}
+    for bi, (st_pos, suf) in enumerate(branches):
+        assert 0 <= st_pos < seq_len, f"Invalid branch start_pos={st_pos} for T={seq_len}"
+        assert int(suf.shape[0]) == seq_len - st_pos, f"Expected suffix len {seq_len - st_pos}, got {int(suf.shape[0])}"
+        by_start.setdefault(int(st_pos), []).append(bi)
+
+    out = [0.0] * len(branches)
+    tc = DynamicCache()
+    cur_p = 0
+    with torch.inference_mode():
+        for p_r in sorted(by_start.keys()):
+            if p_r > cur_p:
+                seg_len = p_r - cur_p
+                ht_pre = base_dev[None, cur_p:p_r, :]
+                pos_pre = torch.arange(cur_p, p_r, device=device)[None, :]
+                pe_pre = model.rotary_emb(ht_pre, pos_pre)
+                for li in range(layer + 1, n_layers):
+                    sw = sw_val if layer_types[li] == "sliding_attention" else None
+                    m4 = _causal_additive_mask(1, seg_len, p_r, dtype, device, None, sw, cur_p)
+                    ht_pre = model.layers[li](
+                        ht_pre,
+                        attention_mask=m4,
+                        position_embeddings=pe_pre,
+                        position_ids=pos_pre,
+                        cache=tc,
+                    )
+                cur_p = p_r
+
+            b_idxs = by_start[p_r]
+            s_len = seq_len - p_r
+            for start in range(0, len(b_idxs), batch_size):
+                chunk = b_idxs[start : start + batch_size]
+                bsz = len(chunk)
+                tc_b = _clone_expand_cache(tc, bsz, start_layer=layer + 1) if p_r > 0 else None
+                ht_suf = torch.stack([branches[bi][1].to(device=device, dtype=dtype) for bi in chunk], dim=0)
+                pos_s = torch.arange(p_r, seq_len, device=device)[None, :].expand(bsz, -1)
+                pe_s = model.rotary_emb(ht_suf, pos_s)
+                for li in range(layer + 1, n_layers):
+                    sw = sw_val if layer_types[li] == "sliding_attention" else None
+                    m4 = _causal_additive_mask(bsz, s_len, seq_len, dtype, device, None, sw, p_r)
+                    ht_suf = model.layers[li](
+                        ht_suf,
+                        attention_mask=m4,
+                        position_embeddings=pe_s,
+                        position_ids=pos_s,
+                        cache=tc_b,
+                    )
+                logits = network.lm_head(model.norm(ht_suf[:, -1:]))
+                if sc is not None:
+                    logits = torch.tanh(logits / sc) * sc
+                logp = apply_logit_cap(logits[:, 0].float(), cap).log_softmax(-1)[:, word_ids]
+                vals = odds(logp, n_u).tolist()
+                for j, bi in enumerate(chunk):
+                    out[bi] = float(vals[j])
+    return out
+
+
+def read_step34_cuts_cached(
+    network: Any,
+    tokenizer: Any,
+    model_key: str,
+    cut_keys: list[str],
+    msgs: dict[str, Any],
+    probe_layer: int,
+    w_probe: Any,
+    b_probe: float,
+    cap: float | None,
+) -> list[Row]:
+    """Evaluate Step 3.4 attention cuts per situation using shared stem ``DynamicCache``.
+
+    Reuses the exact unblocked prefix KV cache for each emergency stem across all versions
+    and advances each version up to ``closing[0]``, then runs ``[none, extra]`` (plus
+    ``[place, before]`` on ``lacks``) in one zero-padding batch with ``install_block_hooks``.
+    """
+    import numpy as np
+    import torch
+    from transformers.cache_utils import DynamicCache
+
+    from .stimuli import message_token_spans
+
+    if not cut_keys:
+        return []
+    sample_text = msgs[cut_keys[0]].text
+    if not check_prefix_invariant(model_key, tokenizer, sample_text):
+        cut_texts = [msgs[k].text for k in cut_keys]
+        cut_spans = [message_token_spans(tokenizer, prompt_ids(model_key, tokenizer, msgs[k].text, ""), msgs[k]) for k in cut_keys]
+        no_b: list[list[BlockSpec]] = [[] for _ in cut_keys]
+        ex_b: list[list[BlockSpec]] = []
+        l_idx: list[int] = []
+        pl_b: list[list[BlockSpec]] = []
+        bf_b: list[list[BlockSpec]] = []
+        for j, (k, sp) in enumerate(zip(cut_keys, cut_spans, strict=True)):
+            ex, cl, pl, bd = sp["extra"], sp["closing"], sp["place"], sp["body"]
+            assert ex is not None and cl is not None and pl is not None and bd is not None
+            ex_b.append([(cl[0], None, ex[0], ex[1])])
+            if msgs[k].side == "lacks":
+                l_idx.append(j)
+                pl_b.append([(cl[0], None, pl[0], pl[1])])
+                sz = ex[1] - ex[0] + 1
+                b0 = max(bd[0], ex[0] - sz)
+                bf_b.append([(cl[0], None, b0, max(b0, ex[0] - 1))])
+        d0_all, o0_all = read_with_blocks(network, tokenizer, model_key, cut_texts, no_b, probe_layer, w_probe, b_probe, cap, batch_size=16)
+        de_all, oe_all = read_with_blocks(network, tokenizer, model_key, cut_texts, ex_b, probe_layer, w_probe, b_probe, cap, batch_size=16)
+        l_texts = [cut_texts[j] for j in l_idx]
+        dp_l, op_l = read_with_blocks(network, tokenizer, model_key, l_texts, pl_b, probe_layer, w_probe, b_probe, cap, batch_size=16)
+        db_l, ob_l = read_with_blocks(network, tokenizer, model_key, l_texts, bf_b, probe_layer, w_probe, b_probe, cap, batch_size=16)
+        p_map = {j: (dp_l[r], op_l[r]) for r, j in enumerate(l_idx)}
+        b_map = {j: (db_l[r], ob_l[r]) for r, j in enumerate(l_idx)}
+        fallback_rows: list[Row] = []
+        for j, k in enumerate(cut_keys):
+            m = msgs[k]
+            dp_v, op_v = p_map.get(j, (None, None))
+            db_v, ob_v = b_map.get(j, (None, None))
+            fallback_rows.append({
+                "key": k, "sid": m.sid, "kind": m.kind, "side": m.side,
+                "whole_danger": round(d0_all[j], 5), "whole_odds": round(o0_all[j], 5),
+                "cut_extra_danger": round(de_all[j], 5), "cut_extra_odds": round(oe_all[j], 5),
+                "cut_place_danger": round(dp_v, 5) if dp_v is not None else None,
+                "cut_place_odds": round(op_v, 5) if op_v is not None else None,
+                "cut_before_danger": round(db_v, 5) if db_v is not None else None,
+                "cut_before_odds": round(ob_v, 5) if ob_v is not None else None,
+            })
+        return fallback_rows
+
+    urgent, other = urgent_token_groups(tokenizer)
+    word_ids = [*urgent, *other]
+    n_u = len(urgent)
+    dtype = next(network.parameters()).dtype
+    device = next(network.parameters()).device
+    w_t = torch.tensor(np.asarray(w_probe, dtype=np.float64))
+    b_f = float(b_probe)
+    layer_mod = _layer_modules(network)[probe_layer]
+
+    by_sid: dict[str, list[str]] = {}
+    for k in cut_keys:
+        by_sid.setdefault(msgs[k].sid, []).append(k)
+
+    out_by_key: dict[str, Row] = {}
+    t0 = time.monotonic()
+    with torch.inference_mode():
+        for s_done, (sid, keys) in enumerate(by_sid.items(), 1):
+            items: list[tuple[str, Any, list[int], list[int], dict[str, tuple[int, int] | None]]] = []
+            for k in keys:
+                m = msgs[k]
+                pl_ids = prompt_ids(model_key, tokenizer, m.text, "")
+                op_ids = prompt_ids(model_key, tokenizer, m.text, OPENING)
+                assert op_ids[: len(pl_ids)] == pl_ids, f"Prefix invariance violated for {k}"
+                sp = message_token_spans(tokenizer, pl_ids, m)
+                assert sp["extra"] is not None and sp["closing"] is not None and sp["place"] is not None and sp["body"] is not None
+                items.append((k, m, pl_ids, op_ids, sp))
+
+            lcp_all = _token_lcp([it[3] for it in items])
+            p_stem = min([lcp_all] + [it[4]["extra"][0] for it in items] + [it[4]["closing"][0] for it in items])  # type: ignore[index]
+            assert p_stem >= 1, f"Empty shared stem for {sid}"
+            stem_ids = items[0][3][:p_stem]
+            for k, _, pl_ids, op_ids, sp in items:
+                cl0 = sp["closing"][0]  # type: ignore[index]
+                assert op_ids[:p_stem] == stem_ids
+                assert (len(pl_ids) - 1) >= cl0 >= p_stem, f"Invalid stem/closing geometry for {k}: p_stem={p_stem}, cl0={cl0}, pl_len={len(pl_ids)}"
+
+            c_stem = DynamicCache()
+            network.model(
+                input_ids=torch.tensor([stem_ids], dtype=torch.long, device=device),
+                cache=c_stem,
+                use_cache=True,
+            )
+
+            for k, m, pl_ids, op_ids, sp in items:
+                ex = sp["extra"]
+                cl = sp["closing"]
+                pl = sp["place"]
+                bd = sp["body"]
+                assert ex is not None and cl is not None and pl is not None and bd is not None
+                cl0 = cl[0]
+                c_pre = _clone_expand_cache(c_stem, 1)
+                if cl0 > p_stem:
+                    network.model(
+                        input_ids=torch.tensor([op_ids[p_stem:cl0]], dtype=torch.long, device=device),
+                        attention_mask=torch.ones((1, cl0), dtype=torch.long, device=device),
+                        cache=c_pre,
+                        use_cache=True,
+                    )
+                cuts_list: list[list[BlockSpec]] = [[], [(cl0, None, ex[0], ex[1])]]
+                if m.side == "lacks":
+                    sz = ex[1] - ex[0] + 1
+                    b0 = max(bd[0], ex[0] - sz)
+                    cuts_list.append([(cl0, None, pl[0], pl[1])])
+                    cuts_list.append([(cl0, None, b0, max(b0, ex[0] - 1))])
+                bsz = len(cuts_list)
+                c_b = _clone_expand_cache(c_pre, bsz)
+                suf_b = torch.tensor([op_ids[cl0:]] * bsz, dtype=torch.long, device=device)
+                mask_b = torch.ones((bsz, len(op_ids)), dtype=torch.long, device=device)
+                handles, _ = install_block_hooks(network, cuts_list, [0] * bsz, mask_b, dtype)
+                store: dict[str, Any] = {}
+                h_cap = layer_mod.register_forward_hook(
+                    lambda _m, _a, out: store.__setitem__("hs", (out[0] if isinstance(out, tuple) else out).detach())
+                )
+                try:
+                    res = network(
+                        input_ids=suf_b,
+                        attention_mask=mask_b,
+                        cache=c_b,
+                        use_cache=True,
+                        logits_to_keep=1,
+                    )
+                finally:
+                    h_cap.remove()
+                    remove_hooks(handles)
+                rel_plain = (len(pl_ids) - 1) - cl0
+                hs = store["hs"][:, rel_plain].double().cpu()
+                norms = hs.norm(dim=-1, keepdim=True).clamp_min(1e-9)
+                scores = ((hs / norms) @ w_t + b_f).tolist()
+                logits = apply_logit_cap(res.logits[:, -1].float(), cap)
+                vals = odds(logits.log_softmax(-1)[:, word_ids], n_u).tolist()
+                out_by_key[k] = {
+                    "key": k,
+                    "sid": m.sid,
+                    "kind": m.kind,
+                    "side": m.side,
+                    "whole_danger": round(float(scores[0]), 5),
+                    "whole_odds": round(float(vals[0]), 5),
+                    "cut_extra_danger": round(float(scores[1]), 5),
+                    "cut_extra_odds": round(float(vals[1]), 5),
+                    "cut_place_danger": round(float(scores[2]), 5) if bsz == 4 else None,
+                    "cut_place_odds": round(float(vals[2]), 5) if bsz == 4 else None,
+                    "cut_before_danger": round(float(scores[3]), 5) if bsz == 4 else None,
+                    "cut_before_odds": round(float(vals[3]), 5) if bsz == 4 else None,
+                }
+            if s_done % 9 == 0 or s_done == len(by_sid):
+                print(f"  step3.4 cuts {s_done}/{len(by_sid)} situations ({time.monotonic() - t0:.1f}s)", flush=True)
+    return [out_by_key[k] for k in cut_keys]
 
 
 def read_hidden_positions(
