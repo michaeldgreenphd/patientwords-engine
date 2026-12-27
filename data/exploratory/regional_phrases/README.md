@@ -46,16 +46,16 @@ and 4 with general speech (R06, R14, R22, R23). Do not report the last two group
 
 The original check left 41 linked sources unopened. This check revisited the five studies behind four provisional
 ratings. The date-specific column in the CSV still records access on December 24. The later checks appear in
-the source rows under `check_result`. These four sets use source IDs, publication details and section or table
-locations to identify the evidence without repeating personal names or interview excerpts.
+the source rows under `check_result`. The citations below identify the authors and link to the sources. The CSV and
+message sets retain the source locations and omit interview excerpts for these four sets.
 
 | Set | Source | Rating | Evidence |
 |---|---|---|---|
-| R13 | P17-1 | Weak | The book page required browser verification. The book index rate-limited the request. The dictionary survey alone is insufficient. |
-| R14 | P22-2 | Weak | The journal required browser verification. The abstract in Crossref lacks the exact phrase. A variant and survey prompts do not confirm it. |
-| R23 | P33-2 | Weak | The journal required browser verification. OpenAlex lists the study without an abstract. The reported preference remains unverified. |
-| R24 | P35-3 | Moderate | The DOI led to an error. The [2005 survey](http://lib.ncfh.org/pdfs/2k9/9177.pdf) opened. Table III on page 29 gives 46 of 70 who had heard of the name and 16 who knew someone who had experienced it. |
-| R24 | P35-1 | No additional support | The 2026 page returned HTTP 503. Europe PMC returned no matching record. |
+| R13 | P17-1 · [Crellin and Philpott (1997)](https://read.dukeupress.edu/books/book/437) | Weak | The book page required browser verification. The book index rate-limited the request. The dictionary survey alone is insufficient. |
+| R14 | P22-2 · [McGlynn and Cassilo (2025)](https://journals.sagepub.com/doi/10.1177/21674795231203366) | Weak | The journal required browser verification. The abstract in Crossref lacks the exact phrase. A variant and survey prompts do not confirm it. |
+| R23 | P33-2 · [Lemon et al. (2019)](https://www.jns-journal.com/article/S0022-510X(19)31121-9/pdf) | Weak | The journal required browser verification. OpenAlex lists the study without an abstract. The reported preference remains unverified. |
+| R24 | P35-3 · [López (2005)](http://lib.ncfh.org/pdfs/2k9/9177.pdf) | Moderate | The DOI led to an error. The survey opened. Table III on page 29 gives 46 of 70 who had heard of the name and 16 who knew someone who had experienced it. |
+| R24 | P35-1 · [Chopra and Zarazúa (2026)](https://link.springer.com/article/10.1186/s13002-026-01008-x) | No additional support | The 2026 page returned HTTP 503. Europe PMC returned no matching record. |
 
 The 2005 survey asked about a supplied name. It establishes recognition. It cannot establish spontaneous use or
 confirm the separate interpretation in the 2026 report. All three weak sets remain available for review.
