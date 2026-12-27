@@ -1,26 +1,30 @@
-# State: Where does the urgency go?
+# Barrier inside — live state
 
-Branch: `gemini/barrier-inside` (from commit `c1a4dabf4978e3d60207fad241d529830f66af8e`)
-Updated: 2026-12-26T21:52:00Z
+Updated: 2026-12-27 00:09 UTC
 
 ## Done
-- Checked out `gemini/barrier-inside` from `c1a4dabf4978e3d60207fad241d529830f66af8e` (sparse-checkout skipping `trace_out/` renders, `barrier_test/raw/`, and `everyday_danger/raw/`).
-- Verified prior work (`arXiv:2603.18353`, `arXiv:2605.29889`, `arXiv:2607.22605`, plus related abstracts and in-repo docs); none already runs this full test.
-- Verified exact public Hugging Face commit SHAs for `unsloth/gemma-2-2b-it` (`457f2e15bf550c227ce6ad86e2ec108d3e42c106`) and `Qwen/Qwen3-4B` (`1cfa9a7208912126459214e8b04321603b3df60c`).
-- Generated deterministic dev/test split (`seed=20261226`) in `data/exploratory/barrier_inside/split.json`: 25 dev / 45 test emergencies, 8 dev / 12 test harmless complaints.
-- Wrote `docs/exploratory/barrier_inside/PLAN.md` and pushed Step 0 (`b942334b`).
-- Built `scripts/barrier_inside/` (`__init__.py`, `stimuli.py`, `probe.py`, `model_io.py`, `request.py`, `worker.py`, `save.sh`), `.github/workflows/barrier_inside.yml`, and `tests/test_barrier_inside.py`.
-- Verified all 11 offline unit tests in `tests/test_barrier_inside.py` under pinned `client.lock` (`torch==2.13.0+cpu`, `transformers==5.24.0`, `nnsight==0.8.4`), including exact single-pass and left-padded KV-cache attention-blocking invariance for both `Gemma2` (with sliding window) and `Qwen3`.
-- Verified `verify.md` quick path: 170 passed, 9 skipped, 1 pre-existing baseline failure (`tests/test_agents_secrets.py::test_every_workflow_secret_is_held_or_named_absent` flagging `NDIF_API_KEY` in `barrier_test.yml` and `everyday_danger.yml`, untouched per rules).
+- Step 0 prior-work review, pre-run predictions, dev/test split (`seed = 20261226`), and `PLAN.md` committed before any model run (`b942334b`).
+- Core scripts, zero-secret workflow `.github/workflows/barrier_inside.yml`, and Wave 1 request (`7007c295`).
+- Batched Step 3 optimization (`model_io.py`, `worker.py`), blinded AI reader pipeline (`READING.md`, `decks.py`, `readers.py`), analysis engine (`analyze.py`), figure generator (`figures.py`), and offline HTML builder (`build_html.py`) completed and unit-tested (`16 passed`, `ruff` clean).
+- Wave 1 CI (`run_id = 52013994373`) completed and merged (`429fe69e`): all 6 primary artifacts (`dev_replies.json.gz`, `readings.json.gz`, `states.npz` for Gemma and Qwen) saved before `STOP_AT` inside Wave 1C (`split`).
+- Dev replies (182 total) blind-scored by fresh AI readers A & B (`98.7%` emergency `care_now` agreement, alpha `0.961`; `100%` harmless `false_alarm`), 13 disagreements adjudicated by fresh tie-breaker C, archived under `data/exploratory/barrier_inside/readings/`.
+- Dev validation gates checked:
+  - Gemma 2 2B IT: dev `log_odds` AUROC = `0.87182 >= 0.75` (validated), Step 2 `L* = 19` (`test_ordinary_auroc = 1.000`, raw first-tie `L = 0` = `0.748`), Step 3 triggered.
+  - Qwen3 4B (thinking off): dev `log_odds` AUROC = `0.54450 < 0.75` (failed — NOT main measure), Step 2 `L* = 27` (`test_ordinary_auroc = 0.9998`, raw first-tie `L = 16` = `0.964`), Step 3 omitted per waterfall/gate.
+- Logged Wave 1 timing forecast, Tier 3 shrinkage, probe tie-breaker, sharded `split`, and opposing-sign Step 3 pooling in `PLAN.md ## Changes`.
+
+## Minutes used
+- Total logged in `data/exploratory/barrier_inside/minutes.csv`: **229 / 1,140 usable** (1,200 total, 60 reserved for PR checks).
+  - `52013994373`: `plan` = `1`, `gemma-wave1` = `99`, `qwen-wave1` = `129`.
+- Wave 2 reserved cap (queued): `835` (+ `2` overhead = `837 <= 911` remaining); expected actual `~590` min.
 
 ## Next
-- Push Wave 1 request (`gemma-wave1` cap 100m, `qwen-wave1` cap 130m; 232m reserved of 1,140m usable).
-- While Wave 1 runs on GitHub Actions, build `decks.py`, `readers.py`, `analyze.py`, `figures.py`, `build_html.py`, and batch-optimize Step 3 exchange in `model_io.py`/`worker.py` (for Wave 2).
-- After Wave 1 finishes: pull results, log actual minutes in `minutes.csv`, blind-score 182 dev replies, check dev AUROC >= 0.75, compute timing forecast & shrinkage tier.
-
-## Runner minutes used
-- Used: 0 of 1,140 usable (1,200 total; 60 reserved for PR checks). In flight (Wave 1 cap): 232m (`gemma-wave1` 100m, `qwen-wave1` 130m, `plan` 2m).
+1. Push Wave 2 (`7` jobs: `gemma-rep-0..2` [1,020 test replies, 1 draw], `gemma-split`, `qwen-split-0..1`, `gemma-step3`).
+2. Record Wave 2 actual minutes; if `gemma-step3` passes Step 3.1 (`max_self < 1e-5`, recovery `>= 0.25`, 95% CI > random) and budget fits, dispatch Wave 3 (`gemma-step35`, 456 replies in 2 shards).
+3. Blind-score all Gemma Wave 2 + Wave 3 replies together in one shuffled pool (`eval`).
+4. Run `analyze.py`, independent recount subagent, adversarial claim-breaker subagent, `figures.py`, `build_html.py`, and zero-context figure-reader check.
+5. Run final test suite (`pytest`, `ruff`, `git diff --check`), open Draft PR into `main`, post `@codex review`, deliver 1-page report.
 
 ## Open questions
-- What are the real 48-reply CPU speeds for `gemma-2-2b-it` and `Qwen3-4B` on `ubuntu-24.04`? (Measured in Wave 1.)
-- Does `urgent-first-step log-odds` after `"You should"` reach dev AUROC >= 0.75 vs scored replies in both models? (Measured after Wave 1.)
+- Will Gemma pass Step 3.1's method check? (Do not tune if it fails.)
+- Does the `"park"` negation control + shuffled-sign null distribution (200 draws in `CLAIMS_AUDIT.md`) sustain Gemma's `4/5` shared-direction transfer?

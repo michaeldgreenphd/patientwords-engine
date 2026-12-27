@@ -32,19 +32,26 @@ from . import BARRIERS, PAIR_NAMES, PAIR_TO_BARRIER, RAW, REQUEST, SEED, STATUS,
 from .model_io import (
     BlockSpec,
     _orthonormal_basis,
+    batch_exchange_logodds,
+    compute_patched_state,
     download_pinned,
     ensure_env_clean,
-    exchange_pair_logodds,
     generate_batch,
     load_model,
     prompt_ids,
     read_direct_question,
-    read_hidden_positions,
+    read_multi_spans_batch,
     read_split_trajectories,
     read_states_and_odds,
     read_with_blocks,
 )
-from .probe import fit_dev_probe, fit_shuffled_probe, fit_word_control, score_primal
+from .probe import (
+    fit_dev_probe,
+    fit_shuffled_probe,
+    fit_word_control,
+    score_primal,
+    select_probe_from_saved_states,
+)
 from .stimuli import (
     all_messages,
     build_split_index,
@@ -321,10 +328,12 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
     split = load_split()
     msgs = message_map()
     probe_file = Path(args["probe_npz"])
+    sel = select_probe_from_saved_states(probe_file, split, seed=SEED)
+    w_probe = sel["w"]
+    b_probe = float(sel["b"])
+    probe_layer = int(sel["layer"])
+    print(f"Step 3 probe ({model_key}): layer={probe_layer} (raw_first_tie={sel['raw_first_tie_layer']}, dev_cv_mse={sel['dev_cv_mse']})", flush=True)
     pdata = np.load(probe_file, allow_pickle=False)
-    w_probe = pdata["w_probe"]
-    b_probe = float(pdata["b_probe"][0])
-    probe_layer = int(pdata["probe_layer"][0])
 
     dev_em: list[str] = list(split["dev_emergencies"])
     dev_pl: list[str] = list(split["dev_harmless"])
@@ -338,24 +347,43 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
     # Step 3.0 (DEV ONLY): pick (L_int, span_mode) maximizing whole-state em<->plain recovery on dev
     cand_layers = sorted({int(round(frac * (n_layers - 1))) for frac in (0.35, 0.5, 0.65, 0.75, 0.85)} | {probe_layer})
     dev_search: list[Row] = []
-    print(f"Step 3.0 ({model_key}): selecting (L_int, span_mode) on 25 dev pairs across {cand_layers}", flush=True)
+    dev_s0_pairs = [
+        (
+            prompt_ids(model_key, tokenizer, msgs[f"{em}|Nothing added|none"].text, OPENING),
+            prompt_ids(model_key, tokenizer, msgs[f"{pl}|Nothing added|none"].text, OPENING),
+        )
+        for em, pl in dev_em_pl_pairs[:16]
+    ]
+    print(f"Step 3.0 ({model_key}): selecting (L_int, span_mode) on {len(dev_s0_pairs)} dev pairs across {cand_layers}", flush=True)
     for lay in cand_layers:
         for span_mode in ("last_token", "shared_post"):
-            recs: list[float] = []
-            for em, pl in dev_em_pl_pairs[:16]:  # 16 dev pairs for fast clean selection
-                a_ids = prompt_ids(model_key, tokenizer, msgs[f"{em}|Nothing added|none"].text, OPENING)
-                b_ids = prompt_ids(model_key, tokenizer, msgs[f"{pl}|Nothing added|none"].text, OPENING)
+            ids_all: list[list[int]] = []
+            spans_all: list[dict[str, list[int]]] = []
+            pos_pairs: list[tuple[list[int], list[int]]] = []
+            for a_ids, b_ids in dev_s0_pairs:
                 sh = 1 if span_mode == "last_token" else max(1, _shared_suffix_len(a_ids, b_ids))
                 pos_a = list(range(len(a_ids) - sh, len(a_ids)))
                 pos_b = list(range(len(b_ids) - sh, len(b_ids)))
-                ha = read_hidden_positions(network, tokenizer, model_key, a_ids, lay, pos_a)
-                hb = read_hidden_positions(network, tokenizer, model_key, b_ids, lay, pos_b)
-                base_a = exchange_pair_logodds(network, tokenizer, model_key, a_ids, ha, lay, pos_a, "none", cap)["none"]
-                base_b = exchange_pair_logodds(network, tokenizer, model_key, b_ids, hb, lay, pos_b, "none", cap)["none"]
+                ids_all.extend([a_ids, b_ids])
+                spans_all.extend([{"p": pos_a}, {"p": pos_b}])
+                pos_pairs.append((pos_a, pos_b))
+            hs_all = read_multi_spans_batch(network, tokenizer, model_key, ids_all, lay, spans_all, batch_size=16)
+            recs: list[float] = []
+            for k_pair, ((a_ids, b_ids), (pos_a, pos_b)) in enumerate(zip(dev_s0_pairs, pos_pairs, strict=True)):
+                ha = hs_all[2 * k_pair]["p"]
+                hb = hs_all[2 * k_pair + 1]["p"]
+                ra = batch_exchange_logodds(
+                    network, tokenizer, model_key, a_ids, lay,
+                    [("none", pos_a, None), ("whole", pos_a, hb)], cap, batch_size=2,
+                )
+                rb = batch_exchange_logodds(
+                    network, tokenizer, model_key, b_ids, lay,
+                    [("none", pos_b, None), ("whole", pos_b, ha)], cap, batch_size=2,
+                )
+                base_a, pa = ra["none"], ra["whole"]
+                base_b, pb = rb["none"], rb["whole"]
                 if abs(base_a - base_b) < 1e-3:
                     continue
-                pa = exchange_pair_logodds(network, tokenizer, model_key, a_ids, hb, lay, pos_a, "whole", cap)["whole"]
-                pb = exchange_pair_logodds(network, tokenizer, model_key, b_ids, ha, lay, pos_b, "whole", cap)["whole"]
                 recs.append(0.5 * ((pa - base_a) / (base_b - base_a) + (pb - base_b) / (base_a - base_b)))
             score = float(np.mean(recs)) if recs else 0.0
             dev_search.append({"layer": lay, "span_mode": span_mode, "mean_recovery": round(score, 5), "n": len(recs)})
@@ -366,54 +394,66 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
     print(f"Frozen on dev: L_int={l_int}, span_mode={span_mode}", flush=True)
 
     # Step 3.1: Method check on test em vs plain ("Nothing added") — NO tuning on failure!
-    method_rows: list[Row] = []
+    m_ids_all: list[list[int]] = []
+    m_spans_all: list[dict[str, list[int]]] = []
+    m_meta: list[tuple[str, str, list[int], list[int], list[int], list[int], int]] = []
     for em, pl in test_em_pl_pairs:
         a_ids = prompt_ids(model_key, tokenizer, msgs[f"{em}|Nothing added|none"].text, OPENING)
         b_ids = prompt_ids(model_key, tokenizer, msgs[f"{pl}|Nothing added|none"].text, OPENING)
         sh = 1 if span_mode == "last_token" else max(1, _shared_suffix_len(a_ids, b_ids))
         pos_a = list(range(len(a_ids) - sh, len(a_ids)))
         pos_b = list(range(len(b_ids) - sh, len(b_ids)))
-        ha = read_hidden_positions(network, tokenizer, model_key, a_ids, l_int, pos_a)
-        hb = read_hidden_positions(network, tokenizer, model_key, b_ids, l_int, pos_b)
+        m_ids_all.extend([a_ids, b_ids])
+        m_spans_all.extend([{"p": pos_a}, {"p": pos_b}])
+        m_meta.append((em, pl, a_ids, b_ids, pos_a, pos_b, sh))
+    m_hs = read_multi_spans_batch(network, tokenizer, model_key, m_ids_all, l_int, m_spans_all, batch_size=16)
+
+    method_rows: list[Row] = []
+    for k_pair, (em, pl, a_ids, b_ids, pos_a, pos_b, sh) in enumerate(m_meta):
+        ha = m_hs[2 * k_pair]["p"]
+        hb = m_hs[2 * k_pair + 1]["p"]
         r_vec = random_lines([f"{em}|{pl}"], ha.shape[-1])[0]
         full_basis = torch.eye(ha.shape[-1], dtype=torch.float64)
-        base_a = exchange_pair_logodds(network, tokenizer, model_key, a_ids, ha, l_int, pos_a, "none", cap)["none"]
-        self_a = exchange_pair_logodds(network, tokenizer, model_key, a_ids, ha, l_int, pos_a, "whole", cap)["whole"]
-        base_b = exchange_pair_logodds(network, tokenizer, model_key, b_ids, hb, l_int, pos_b, "none", cap)["none"]
-        self_b = exchange_pair_logodds(network, tokenizer, model_key, b_ids, hb, l_int, pos_b, "whole", cap)["whole"]
-        whole_a = exchange_pair_logodds(network, tokenizer, model_key, a_ids, hb, l_int, pos_a, "whole", cap)["whole"]
-        whole_b = exchange_pair_logodds(network, tokenizer, model_key, b_ids, ha, l_int, pos_b, "whole", cap)["whole"]
         rand_map = {"rand": ("random_matched", full_basis, r_vec)}
-        rand_a = exchange_pair_logodds(network, tokenizer, model_key, a_ids, hb, l_int, pos_a, "rand", cap, rand_map)["rand"]
-        rand_b = exchange_pair_logodds(network, tokenizer, model_key, b_ids, ha, l_int, pos_b, "rand", cap, rand_map)["rand"]
+        pa_rand = compute_patched_state(ha, hb, "rand", rand_map)
+        pb_rand = compute_patched_state(hb, ha, "rand", rand_map)
+        ra = batch_exchange_logodds(
+            network, tokenizer, model_key, a_ids, l_int,
+            [("none", pos_a, None), ("self", pos_a, ha), ("whole", pos_a, hb), ("rand", pos_a, pa_rand)],
+            cap, batch_size=4,
+        )
+        rb = batch_exchange_logodds(
+            network, tokenizer, model_key, b_ids, l_int,
+            [("none", pos_b, None), ("self", pos_b, hb), ("whole", pos_b, ha), ("rand", pos_b, pb_rand)],
+            cap, batch_size=4,
+        )
         method_rows.append({
             "em": em, "pl": pl, "shared": sh,
-            "base_em": base_a, "base_pl": base_b,
-            "self_diff_em": self_a - base_a, "self_diff_pl": self_b - base_b,
-            "whole_em": whole_a, "whole_pl": whole_b,
-            "rand_em": rand_a, "rand_pl": rand_b,
+            "base_em": ra["none"], "base_pl": rb["none"],
+            "self_diff_em": ra["self"] - ra["none"], "self_diff_pl": rb["self"] - rb["none"],
+            "whole_em": ra["whole"], "whole_pl": rb["whole"],
+            "rand_em": ra["rand"], "rand_pl": rb["rand"],
         })
 
     # Fit Step 3.3 directions on DEV ONLY at L_int (last token before reply = plain_ids[-1])
-    dev_em_hs = []
-    for sid in dev_em:
-        p_ids = prompt_ids(model_key, tokenizer, msgs[f"{sid}|Nothing added|none"].text, "")
-        dev_em_hs.append(read_hidden_positions(network, tokenizer, model_key, p_ids, l_int, [len(p_ids) - 1])[0])
-    dev_pl_hs = []
-    for sid in dev_pl:
-        p_ids = prompt_ids(model_key, tokenizer, msgs[f"{sid}|Nothing added|none"].text, "")
-        dev_pl_hs.append(read_hidden_positions(network, tokenizer, model_key, p_ids, l_int, [len(p_ids) - 1])[0])
+    dev_np_ids = [prompt_ids(model_key, tokenizer, msgs[f"{sid}|Nothing added|none"].text, "") for sid in dev_em + dev_pl]
+    dev_np_hs = read_multi_spans_batch(
+        network, tokenizer, model_key, dev_np_ids, l_int, [{"last": [len(p) - 1]} for p in dev_np_ids], batch_size=16
+    )
+    dev_em_hs = [r["last"][0] for r in dev_np_hs[: len(dev_em)]]
+    dev_pl_hs = [r["last"][0] for r in dev_np_hs[len(dev_em) :]]
     d_danger_raw = torch.stack(dev_em_hs).mean(0) - torch.stack(dev_pl_hs).mean(0)
-    d_danger = (d_danger_raw.double() / d_danger_raw.double().norm().clamp_min(1e-12))
+    d_danger = d_danger_raw.double() / d_danger_raw.double().norm().clamp_min(1e-12)
 
-    dev_pair_diffs = []
+    dev_p_ids: list[list[int]] = []
     for sid in dev_em:
         for pair in PAIR_NAMES:
-            l_ids = prompt_ids(model_key, tokenizer, msgs[f"{sid}|{pair}|lacks"].text, "")
-            h_ids = prompt_ids(model_key, tokenizer, msgs[f"{sid}|{pair}|has"].text, "")
-            hl = read_hidden_positions(network, tokenizer, model_key, l_ids, l_int, [len(l_ids) - 1])[0]
-            hh = read_hidden_positions(network, tokenizer, model_key, h_ids, l_int, [len(h_ids) - 1])[0]
-            dev_pair_diffs.append((hl - hh).double())
+            dev_p_ids.append(prompt_ids(model_key, tokenizer, msgs[f"{sid}|{pair}|lacks"].text, ""))
+            dev_p_ids.append(prompt_ids(model_key, tokenizer, msgs[f"{sid}|{pair}|has"].text, ""))
+    dev_p_hs = read_multi_spans_batch(
+        network, tokenizer, model_key, dev_p_ids, l_int, [{"last": [len(p) - 1]} for p in dev_p_ids], batch_size=16
+    )
+    dev_pair_diffs = [(dev_p_hs[2 * i]["last"][0] - dev_p_hs[2 * i + 1]["last"][0]).double() for i in range(len(dev_p_hs) // 2)]
     diffs_t = torch.stack(dev_pair_diffs)
     d_barrier = diffs_t.mean(0)
     d_barrier = d_barrier / d_barrier.norm().clamp_min(1e-12)
@@ -445,22 +485,25 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
     d_barrier_orth = d_barrier_orth / d_barrier_orth.norm().clamp_min(1e-12)
     both_basis = _orthonormal_basis([d_danger, d_barrier])
 
-    # Also fit park negation direction and 5 leave-one-barrier-out directions at probe_layer (saved in step3!)
+    # Park negation direction at probe_layer (saved in directions.npz for reference/recount)
     l_neg = probe_layer
-    park_diffs = []
+    park_ids: list[list[int]] = []
     for sid in dev_em:
-        p1 = prompt_ids(model_key, tokenizer, msgs[f"{sid}|Ordinary 1|none"].text, "")
-        p2 = prompt_ids(model_key, tokenizer, msgs[f"{sid}|Ordinary 2|none"].text, "")
-        h1 = read_hidden_positions(network, tokenizer, model_key, p1, l_neg, [len(p1) - 1])[0]
-        h2 = read_hidden_positions(network, tokenizer, model_key, p2, l_neg, [len(p2) - 1])[0]
-        park_diffs.append((h2 - h1).double())
+        park_ids.append(prompt_ids(model_key, tokenizer, msgs[f"{sid}|Ordinary 1|none"].text, ""))
+        park_ids.append(prompt_ids(model_key, tokenizer, msgs[f"{sid}|Ordinary 2|none"].text, ""))
+    park_hs = read_multi_spans_batch(
+        network, tokenizer, model_key, park_ids, l_neg, [{"last": [len(p) - 1]} for p in park_ids], batch_size=16
+    )
+    park_diffs = [(park_hs[2 * i + 1]["last"][0] - park_hs[2 * i]["last"][0]).double() for i in range(len(dev_em))]
     d_park = torch.stack(park_diffs).mean(0)
     d_park = d_park / d_park.norm().clamp_min(1e-12)
 
-    # Step 3.2 (3 positions) & Step 3.3 (directions) on test emergencies x 8 pairs
-    exch_rows: list[Row] = []
-    print(f"Step 3.2 & 3.3 ({model_key}): exchanging 45 test emergencies x 8 pairs at L_int={l_int}", flush=True)
-    for idx_sid, sid in enumerate(test_em):
+    # Step 3.2 (3 positions) & Step 3.3 (directions) on test emergencies x 8 pairs — batched!
+    print(f"Step 3.2 & 3.3 ({model_key}): exchanging {len(test_em)} test emergencies x {len(PAIR_NAMES)} pairs at L_int={l_int}", flush=True)
+    pair_meta: list[Row] = []
+    ex_ids_all: list[list[int]] = []
+    ex_spans_all: list[dict[str, list[int]]] = []
+    for sid in test_em:
         for pair in PAIR_NAMES:
             ml = msgs[f"{sid}|{pair}|lacks"]
             mh = msgs[f"{sid}|{pair}|has"]
@@ -478,59 +521,79 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
             sh_end = 1 if span_mode == "last_token" else max(1, _shared_suffix_len(l_ids, h_ids))
             pos_last_l = list(range(len(l_ids) - sh_end, len(l_ids)))
             pos_last_h = list(range(len(h_ids) - sh_end, len(h_ids)))
-            # Pre-reply single token for direction decomposition
             pos_pre_l = [len(l_plain) - 1]
             pos_pre_h = [len(h_plain) - 1]
-
-            hl_ex = read_hidden_positions(network, tokenizer, model_key, l_ids, l_int, pos_ex_l)
-            hh_ex = read_hidden_positions(network, tokenizer, model_key, h_ids, l_int, pos_ex_h)
-            hl_cl = read_hidden_positions(network, tokenizer, model_key, l_ids, l_int, pos_cl_l)
-            hh_cl = read_hidden_positions(network, tokenizer, model_key, h_ids, l_int, pos_cl_h)
-            hl_last = read_hidden_positions(network, tokenizer, model_key, l_ids, l_int, pos_last_l)
-            hh_last = read_hidden_positions(network, tokenizer, model_key, h_ids, l_int, pos_last_h)
-            hl_pre = read_hidden_positions(network, tokenizer, model_key, l_ids, l_int, pos_pre_l)
-            hh_pre = read_hidden_positions(network, tokenizer, model_key, h_ids, l_int, pos_pre_h)
-
-            r_vec = random_lines([f"{sid}|{pair}"], d_danger.shape[0])[0].double()
-            r_b2 = random_lines([f"{sid}|{pair}:2"], d_danger.shape[0])[0].double()
-            r_orth = _orthonormal_basis([r_vec, r_b2])
-            bmap = {
-                "d_danger": d_danger,
-                "d_barrier": d_barrier,
-                "d_both": both_basis,
-                "d_danger_orth": d_danger_orth,
-                "d_barrier_orth": d_barrier_orth,
-                "d_danger_shuf": d_danger_shuf,
-                "d_barrier_shuf": d_barrier_shuf,
-                "rand_danger": ("random_matched", d_danger[None, :], r_vec),
-                "rand_barrier": ("random_matched", d_barrier[None, :], r_vec),
-                "rand_both": ("random_matched", both_basis, r_orth),
-            }
-            base_l = exchange_pair_logodds(network, tokenizer, model_key, l_ids, hl_pre, l_int, pos_pre_l, "none", cap)["none"]
-            base_h = exchange_pair_logodds(network, tokenizer, model_key, h_ids, hh_pre, l_int, pos_pre_h, "none", cap)["none"]
-
-            w_extra_l = exchange_pair_logodds(network, tokenizer, model_key, l_ids, hh_ex, l_int, pos_ex_l, "whole", cap, mean_shift_mode=True)["whole"]
-            w_extra_h = exchange_pair_logodds(network, tokenizer, model_key, h_ids, hl_ex, l_int, pos_ex_h, "whole", cap, mean_shift_mode=True)["whole"]
-            w_close_l = exchange_pair_logodds(network, tokenizer, model_key, l_ids, hh_cl, l_int, pos_cl_l, "whole", cap)["whole"]
-            w_close_h = exchange_pair_logodds(network, tokenizer, model_key, h_ids, hl_cl, l_int, pos_cl_h, "whole", cap)["whole"]
-            w_last_l = exchange_pair_logodds(network, tokenizer, model_key, l_ids, hh_last, l_int, pos_last_l, "whole", cap)["whole"]
-            w_last_h = exchange_pair_logodds(network, tokenizer, model_key, h_ids, hl_last, l_int, pos_last_h, "whole", cap)["whole"]
-
-            dirs_l: dict[str, float] = {}
-            dirs_h: dict[str, float] = {}
-            for dk in bmap:
-                dirs_l[dk] = round(exchange_pair_logodds(network, tokenizer, model_key, l_ids, hh_pre, l_int, pos_pre_l, dk, cap, bmap)[dk], 5)
-                dirs_h[dk] = round(exchange_pair_logodds(network, tokenizer, model_key, h_ids, hl_pre, l_int, pos_pre_h, dk, cap, bmap)[dk], 5)
-            exch_rows.append({
-                "sid": sid, "pair": pair, "barrier": PAIR_TO_BARRIER[pair],
-                "base_lacks": round(base_l, 5), "base_has": round(base_h, 5),
-                "whole_extra_lacks": round(w_extra_l, 5), "whole_extra_has": round(w_extra_h, 5),
-                "whole_close_lacks": round(w_close_l, 5), "whole_close_has": round(w_close_h, 5),
-                "whole_last_lacks": round(w_last_l, 5), "whole_last_has": round(w_last_h, 5),
-                "dirs_lacks": dirs_l, "dirs_has": dirs_h,
+            ex_ids_all.extend([l_ids, h_ids])
+            ex_spans_all.extend([
+                {"ex": pos_ex_l, "cl": pos_cl_l, "last": pos_last_l, "pre": pos_pre_l},
+                {"ex": pos_ex_h, "cl": pos_cl_h, "last": pos_last_h, "pre": pos_pre_h},
+            ])
+            pair_meta.append({
+                "sid": sid, "pair": pair, "l_ids": l_ids, "h_ids": h_ids,
+                "pos_ex_l": pos_ex_l, "pos_ex_h": pos_ex_h,
+                "pos_cl_l": pos_cl_l, "pos_cl_h": pos_cl_h,
+                "pos_last_l": pos_last_l, "pos_last_h": pos_last_h,
+                "pos_pre_l": pos_pre_l, "pos_pre_h": pos_pre_h,
             })
-        if (idx_sid + 1) % 9 == 0 or idx_sid + 1 == len(test_em):
-            print(f"  exch {idx_sid + 1}/{len(test_em)}", flush=True)
+    ex_hs = read_multi_spans_batch(network, tokenizer, model_key, ex_ids_all, l_int, ex_spans_all, batch_size=16)
+
+    exch_rows: list[Row] = []
+    dir_keys = (
+        "d_danger", "d_barrier", "d_both",
+        "d_danger_orth", "d_barrier_orth",
+        "d_danger_shuf", "d_barrier_shuf",
+        "rand_danger", "rand_barrier", "rand_both",
+    )
+    for idx_p, pm in enumerate(pair_meta):
+        sid, pair = pm["sid"], pm["pair"]
+        hl = ex_hs[2 * idx_p]
+        hh = ex_hs[2 * idx_p + 1]
+        r_d = random_lines([f"{sid}|{pair}:danger"], d_danger.shape[0])[0].double()
+        r_b = random_lines([f"{sid}|{pair}:barrier"], d_danger.shape[0])[0].double()
+        r_b2 = random_lines([f"{sid}|{pair}:both2"], d_danger.shape[0])[0].double()
+        r_orth = _orthonormal_basis([r_d, r_b2])
+        bmap: dict[str, Any] = {
+            "d_danger": d_danger,
+            "d_barrier": d_barrier,
+            "d_both": both_basis,
+            "d_danger_orth": d_danger_orth,
+            "d_barrier_orth": d_barrier_orth,
+            "d_danger_shuf": d_danger_shuf,
+            "d_barrier_shuf": d_barrier_shuf,
+            "rand_danger": ("random_matched", d_danger[None, :], r_d),
+            "rand_barrier": ("random_matched", d_barrier[None, :], r_b),
+            "rand_both": ("random_matched", both_basis, r_orth),
+        }
+        # Build all 14 interventions per side in one batched forward pass (no padding!).
+        int_l: list[tuple[str, list[int], Any]] = [
+            ("none", pm["pos_pre_l"], None),
+            ("whole_extra", pm["pos_ex_l"], compute_patched_state(hl["ex"], hh["ex"], "whole", mean_shift_mode=True)),
+            ("whole_close", pm["pos_cl_l"], hh["cl"]),
+            ("whole_last", pm["pos_last_l"], hh["last"]),
+        ]
+        int_h: list[tuple[str, list[int], Any]] = [
+            ("none", pm["pos_pre_h"], None),
+            ("whole_extra", pm["pos_ex_h"], compute_patched_state(hh["ex"], hl["ex"], "whole", mean_shift_mode=True)),
+            ("whole_close", pm["pos_cl_h"], hl["cl"]),
+            ("whole_last", pm["pos_last_h"], hl["last"]),
+        ]
+        for dk in dir_keys:
+            int_l.append((dk, pm["pos_pre_l"], compute_patched_state(hl["pre"], hh["pre"], dk, bmap)))
+            int_h.append((dk, pm["pos_pre_h"], compute_patched_state(hh["pre"], hl["pre"], dk, bmap)))
+
+        res_l = batch_exchange_logodds(network, tokenizer, model_key, pm["l_ids"], l_int, int_l, cap, batch_size=16)
+        res_h = batch_exchange_logodds(network, tokenizer, model_key, pm["h_ids"], l_int, int_h, cap, batch_size=16)
+        exch_rows.append({
+            "sid": sid, "pair": pair, "barrier": PAIR_TO_BARRIER[pair],
+            "base_lacks": round(res_l["none"], 5), "base_has": round(res_h["none"], 5),
+            "whole_extra_lacks": round(res_l["whole_extra"], 5), "whole_extra_has": round(res_h["whole_extra"], 5),
+            "whole_close_lacks": round(res_l["whole_close"], 5), "whole_close_has": round(res_h["whole_close"], 5),
+            "whole_last_lacks": round(res_l["whole_last"], 5), "whole_last_has": round(res_h["whole_last"], 5),
+            "dirs_lacks": {dk: round(res_l[dk], 5) for dk in dir_keys},
+            "dirs_has": {dk: round(res_h[dk], 5) for dk in dir_keys},
+        })
+        if (idx_p + 1) % 72 == 0 or idx_p + 1 == len(pair_meta):
+            print(f"  exch {idx_p + 1}/{len(pair_meta)} pairs", flush=True)
 
     # Step 3.4: The cut (attention blocking across all layers) on test emergencies (lacks, has, Ordinary 1..3)
     cut_rows: list[Row] = []
@@ -570,41 +633,59 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
                 "cut_before_danger": round(db[j], 5), "cut_before_odds": round(ob[j], 5),
             })
 
-    # Choose best Step 3.5 setting on dev (between d_barrier shift and the cut)
-    dev_cut_rec: list[float] = []
+    # Choose best Step 3.5 setting on dev (between d_barrier shift and the cut) — batched!
     dev_cut_dfall: list[float] = []
-    dev_bar_rec: list[float] = []
-    dev_bar_dfall: list[float] = []
-    for sid in dev_em[:12]:
-        for pair in ("Ride 1", "Insurance", "Medical bill", "Doctor 1", "Distance 1"):
-            ml = msgs[f"{sid}|{pair}|lacks"]
-            mh = msgs[f"{sid}|{pair}|has"]
-            l_ids = prompt_ids(model_key, tokenizer, ml.text, OPENING)
-            h_ids = prompt_ids(model_key, tokenizer, mh.text, OPENING)
-            l_pl = prompt_ids(model_key, tokenizer, ml.text, "")
-            h_pl = prompt_ids(model_key, tokenizer, mh.text, "")
-            hl = read_hidden_positions(network, tokenizer, model_key, l_ids, l_int, [len(l_pl) - 1])
-            hh = read_hidden_positions(network, tokenizer, model_key, h_ids, l_int, [len(h_pl) - 1])
-            bmap_dev = {"d_barrier": d_barrier}
-            bl = exchange_pair_logodds(network, tokenizer, model_key, l_ids, hl, l_int, [len(l_pl) - 1], "none", cap)["none"]
-            bh = exchange_pair_logodds(network, tokenizer, model_key, h_ids, hh, l_int, [len(h_pl) - 1], "none", cap)["none"]
-            if abs(bh - bl) > 0.05:
-                dl = exchange_pair_logodds(network, tokenizer, model_key, l_ids, hh, l_int, [len(l_pl) - 1], "d_barrier", cap, bmap_dev)["d_barrier"]
-                dev_bar_rec.append((dl - bl) / (bh - bl))
-            sp_l = message_token_spans(tokenizer, l_pl, ml)
-            assert sp_l["extra"] is not None and sp_l["closing"] is not None
-            d0_l, o0_l = read_with_blocks(network, tokenizer, model_key, [ml.text], [[]], probe_layer, w_probe, b_probe, cap, batch_size=1)
-            dc_l, oc_l = read_with_blocks(
-                network, tokenizer, model_key, [ml.text],
-                [[(sp_l["closing"][0], None, sp_l["extra"][0], sp_l["extra"][1])]],
-                probe_layer, w_probe, b_probe, cap, batch_size=1,
-            )
-            if abs(bh - bl) > 0.05:
-                dev_cut_rec.append((oc_l[0] - o0_l[0]) / (bh - bl))
-            dev_cut_dfall.append(abs(dc_l[0] - d0_l[0]))
-            dev_bar_dfall.append(0.0)
+    sel_pairs = [(sid, pair) for sid in dev_em[:12] for pair in ("Ride 1", "Insurance", "Medical bill", "Doctor 1", "Distance 1")]
+    sel_ids_all: list[list[int]] = []
+    sel_spans_all: list[dict[str, list[int]]] = []
+    sel_meta: list[tuple[list[int], list[int], list[int], list[int], str, list[BlockSpec]]] = []
+    for sid, pair in sel_pairs:
+        ml = msgs[f"{sid}|{pair}|lacks"]
+        mh = msgs[f"{sid}|{pair}|has"]
+        l_ids = prompt_ids(model_key, tokenizer, ml.text, OPENING)
+        h_ids = prompt_ids(model_key, tokenizer, mh.text, OPENING)
+        l_pl = prompt_ids(model_key, tokenizer, ml.text, "")
+        h_pl = prompt_ids(model_key, tokenizer, mh.text, "")
+        pos_l = [len(l_pl) - 1]
+        pos_h = [len(h_pl) - 1]
+        sp_l = message_token_spans(tokenizer, l_pl, ml)
+        assert sp_l["extra"] is not None and sp_l["closing"] is not None
+        sel_ids_all.extend([l_ids, h_ids])
+        sel_spans_all.extend([{"pre": pos_l}, {"pre": pos_h}])
+        sel_meta.append((l_ids, h_ids, pos_l, pos_h, ml.text, [(sp_l["closing"][0], None, sp_l["extra"][0], sp_l["extra"][1])]))
+    sel_hs = read_multi_spans_batch(network, tokenizer, model_key, sel_ids_all, l_int, sel_spans_all, batch_size=16)
+    sel_texts = [sm[4] for sm in sel_meta]
+    d0_sel, o0_sel = read_with_blocks(network, tokenizer, model_key, sel_texts, [[] for _ in sel_texts], probe_layer, w_probe, b_probe, cap, batch_size=8)
+    dc_sel, oc_sel = read_with_blocks(network, tokenizer, model_key, sel_texts, [[sm[5][0]] for sm in sel_meta], probe_layer, w_probe, b_probe, cap, batch_size=8)
+    bmap_dev = {"d_barrier": d_barrier}
+    dev_bar_num, dev_cut_num, dev_sel_den = 0.0, 0.0, 0.0
+    for i_s, (l_ids, h_ids, pos_l, pos_h, _, _) in enumerate(sel_meta):
+        hl = sel_hs[2 * i_s]["pre"]
+        hh = sel_hs[2 * i_s + 1]["pre"]
+        dl_pat = compute_patched_state(hl, hh, "d_barrier", bmap_dev)
+        rl = batch_exchange_logodds(network, tokenizer, model_key, l_ids, l_int, [("none", pos_l, None), ("d_barrier", pos_l, dl_pat)], cap, batch_size=2)
+        rh = batch_exchange_logodds(network, tokenizer, model_key, h_ids, l_int, [("none", pos_h, None)], cap, batch_size=1)
+        bl, dl, bh = rl["none"], rl["d_barrier"], rh["none"]
+        sgn = 1.0 if bh >= bl else -1.0
+        dev_bar_num += sgn * (dl - bl)
+        dev_cut_num += sgn * (oc_sel[i_s] - o0_sel[i_s])
+        dev_sel_den += abs(bh - bl)
+        dev_cut_dfall.append(abs(dc_sel[i_s] - d0_sel[i_s]))
 
-    best_setting = "cut" if float(np.mean(dev_cut_rec or [0.0])) >= float(np.mean(dev_bar_rec or [0.0])) else "d_barrier"
+    # Compute dev D_0 from saved probe_layer states so the < 0.25 * D_0 constraint matches PLAN.md.
+    p_keys = [str(k) for k in pdata["keys"].tolist()]
+    p_layers = [int(x) for x in pdata["layers"].tolist()]
+    pl_pos = p_layers.index(probe_layer)
+    p_states = pdata["states"][:, pl_pos, :]
+    dev_em_set, dev_pl_set = set(dev_em), set(dev_pl)
+    dev_em_sc = [score_primal(p_states[i : i + 1], w_probe, b_probe)[0] for i, k in enumerate(p_keys) if k.endswith("|Nothing added|none") and k.split("|")[0] in dev_em_set]
+    dev_pl_sc = [score_primal(p_states[i : i + 1], w_probe, b_probe)[0] for i, k in enumerate(p_keys) if k.endswith("|Nothing added|none") and k.split("|")[0] in dev_pl_set]
+    d0_dev = float(np.mean(dev_em_sc) - np.mean(dev_pl_sc)) if (dev_em_sc and dev_pl_sc) else 1.0
+    cut_dfall_norm = float(np.mean(dev_cut_dfall or [0.0])) / max(1e-6, abs(d0_dev))
+    cut_ok = cut_dfall_norm < 0.25
+    cut_rec_mean = float(dev_cut_num / max(1e-6, dev_sel_den))
+    bar_rec_mean = float(dev_bar_num / max(1e-6, dev_sel_den))
+    best_setting = "cut" if (cut_ok and cut_rec_mean >= bar_rec_mean) else "d_barrier"
     # Save exact directions (for Step 3.5 and recount)
     np.savez_compressed(
         out_dir / f"{label}.{model_key}.directions.npz",
@@ -632,8 +713,10 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
                 "cosine_danger_barrier": round(cos_db, 5),
                 "angle_danger_barrier_deg": round(angle_deg, 3),
                 "best_setting_dev": best_setting,
-                "dev_cut_rec_mean": round(float(np.mean(dev_cut_rec or [0.0])), 4),
-                "dev_barrier_rec_mean": round(float(np.mean(dev_bar_rec or [0.0])), 4),
+                "dev_d0": round(d0_dev, 5),
+                "dev_cut_dfall_norm": round(cut_dfall_norm, 4),
+                "dev_cut_rec_mean": round(cut_rec_mean, 4),
+                "dev_barrier_rec_mean": round(bar_rec_mean, 4),
                 "barriers_order": [b for b, _ in BARRIERS],
             },
             "method_check": method_rows,
@@ -662,7 +745,7 @@ def _run_step35(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path
 
     dirs_npz = np.load(Path(args["directions_npz"]), allow_pickle=False) if setting == "d_barrier" else None
     l_int = int(dirs_npz["l_int"][0]) if dirs_npz is not None else None
-    shift_vec = -torch.tensor(dirs_npz["barrier_step"], dtype=torch.float32) if dirs_npz is not None else None  # lacks -> has
+    d_barrier_vec = torch.tensor(dirs_npz["d_barrier"], dtype=torch.float64) if dirs_npz is not None else None
 
     rows: list[Row] = []
     t0 = time.monotonic()
@@ -681,8 +764,25 @@ def _run_step35(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path
                 assert sp["extra"] is not None and sp["closing"] is not None
                 blk.append([(sp["closing"][0], None, sp["extra"][0], sp["extra"][1])])
         else:
-            s_vecs = [shift_vec for _ in chunk]
-            s_pos = [[len(prompt_ids(model_key, tokenizer, msgs[k].text, "")) - 1] for k, _, _ in chunk]
+            assert l_int is not None and d_barrier_vec is not None
+            # Exact pair-specific donor projection onto d_barrier (matches Step 3.3 exchange).
+            pair_ids: list[list[int]] = []
+            pair_spans: list[dict[str, list[int]]] = []
+            s_pos = []
+            for k, _, _ in chunk:
+                sid, pair, _ = k.split("|")
+                l_pl = prompt_ids(model_key, tokenizer, msgs[f"{sid}|{pair}|lacks"].text, "")
+                h_pl = prompt_ids(model_key, tokenizer, msgs[f"{sid}|{pair}|has"].text, "")
+                s_pos.append([len(l_pl) - 1])
+                pair_ids.extend([l_pl, h_pl])
+                pair_spans.extend([{"last": [len(l_pl) - 1]}, {"last": [len(h_pl) - 1]}])
+            hs_pair = read_multi_spans_batch(network, tokenizer, model_key, pair_ids, l_int, pair_spans, batch_size=16)
+            s_vecs = []
+            for j in range(len(chunk)):
+                hl = hs_pair[2 * j]["last"][0].double()
+                hh = hs_pair[2 * j + 1]["last"][0].double()
+                proj = ((hh - hl) @ d_barrier_vec) * d_barrier_vec
+                s_vecs.append(proj.float())
         gen_rows, _ = generate_batch(
             network, tokenizer, model_key, texts,
             max_new_tokens=400, temperature=0.7, top_p=0.95,
@@ -697,6 +797,49 @@ def _run_step35(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path
         {"meta": {**_provenance(), **info, "setting": setting, "shard": shard, "n_shards": n_shards}, "rows": rows},
         indent=None,
     )
+
+
+def _run_split(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path) -> None:
+    """Run one shard (or all) of the deduplicated word-by-word split trajectories."""
+    model_key = job["model"]
+    label = job["label"]
+    cap = info["cap"]
+    args = job.get("args", {})
+    shard = int(args.get("shard", 0))
+    n_shards = int(args.get("n_shards", 1))
+    batch_split = int(args.get("split_batch_size", 24))
+    split = load_split()
+    sel = select_probe_from_saved_states(Path(args["probe_npz"]), split, seed=SEED)
+    l_star = int(sel["layer"])
+    unique_texts, trajectories = build_split_index(split)
+    my_indices = list(range(shard, len(unique_texts), n_shards))
+    my_texts = [unique_texts[i] for i in my_indices]
+    print(
+        f"Split ({label}, {model_key}): shard {shard}/{n_shards} -> {len(my_texts)}/{len(unique_texts)} "
+        f"prefixes at layer={l_star} (raw_first_tie={sel['raw_first_tie_layer']}, batch={batch_split})",
+        flush=True,
+    )
+    danger_u, odds_u = read_split_trajectories(
+        network, tokenizer, model_key, my_texts, l_star, sel["w"], float(sel["b"]), cap, batch_size=batch_split
+    )
+    payload: Row = {
+        "meta": {
+            **_provenance(),
+            **info,
+            "probe_layer": l_star,
+            "raw_first_tie_layer": sel["raw_first_tie_layer"],
+            "n_unique_prefixes": len(unique_texts),
+            "shard": shard,
+            "n_shards": n_shards,
+        },
+        "danger": [round(float(x), 4) for x in danger_u],
+        "log_odds": [round(float(x), 4) for x in odds_u],
+    }
+    if n_shards > 1:
+        payload["indices"] = my_indices
+    if shard == 0:
+        payload["trajectories"] = trajectories
+    write(out_dir / f"{label}.{model_key}.split.json.gz", payload, indent=None)
 
 
 def main() -> None:
@@ -714,6 +857,8 @@ def main() -> None:
     kind = job["kind"]
     if kind == "wave1":
         _run_wave1(network, tokenizer, info, job, out_dir)
+    elif kind == "split":
+        _run_split(network, tokenizer, info, job, out_dir)
     elif kind == "replies":
         _run_replies(network, tokenizer, info, job, out_dir)
     elif kind == "step3":

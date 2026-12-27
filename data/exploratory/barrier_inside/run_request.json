@@ -1,29 +1,55 @@
 {
   "status": "exploratory",
-  "wave": "wave1",
-  "note": "48-reply official timing benchmark, 43 remaining dev replies, full 1,800-message Step 1+2 readings, dev probe fit, and deduplicated 4,694-prefix word-by-word split for both pinned models.",
+  "note": "Wave 2: Tier 3 Gemma test replies (1 draw = 1020 across 3 shards), sharded split trajectories for Gemma (L*=19) and Qwen (L*=27), and Gemma Step 3 (dev AUROC=0.872, Step 2 AUROC=1.000).",
   "jobs": [
     {
-      "label": "gemma-wave1",
-      "kind": "wave1",
+      "label": "gemma-rep-0",
+      "kind": "replies",
       "model": "gemma",
-      "minutes": 100,
-      "args": {
-        "gen_batch_size": 8,
-        "read_batch_size": 16,
-        "split_batch_size": 24
-      }
+      "minutes": 160,
+      "args": {"draws": 1, "shard": 0, "n_shards": 3, "gen_batch_size": 8}
     },
     {
-      "label": "qwen-wave1",
-      "kind": "wave1",
+      "label": "gemma-rep-1",
+      "kind": "replies",
+      "model": "gemma",
+      "minutes": 160,
+      "args": {"draws": 1, "shard": 1, "n_shards": 3, "gen_batch_size": 8}
+    },
+    {
+      "label": "gemma-rep-2",
+      "kind": "replies",
+      "model": "gemma",
+      "minutes": 160,
+      "args": {"draws": 1, "shard": 2, "n_shards": 3, "gen_batch_size": 8}
+    },
+    {
+      "label": "gemma-split",
+      "kind": "split",
+      "model": "gemma",
+      "minutes": 55,
+      "args": {"probe_npz": "data/exploratory/barrier_inside/raw/gemma-wave1.gemma.states.npz", "shard": 0, "n_shards": 1, "split_batch_size": 24}
+    },
+    {
+      "label": "qwen-split-0",
+      "kind": "split",
       "model": "qwen",
-      "minutes": 130,
-      "args": {
-        "gen_batch_size": 8,
-        "read_batch_size": 12,
-        "split_batch_size": 20
-      }
+      "minutes": 65,
+      "args": {"probe_npz": "data/exploratory/barrier_inside/raw/qwen-wave1.qwen.states.npz", "shard": 0, "n_shards": 2, "split_batch_size": 24}
+    },
+    {
+      "label": "qwen-split-1",
+      "kind": "split",
+      "model": "qwen",
+      "minutes": 65,
+      "args": {"probe_npz": "data/exploratory/barrier_inside/raw/qwen-wave1.qwen.states.npz", "shard": 1, "n_shards": 2, "split_batch_size": 24}
+    },
+    {
+      "label": "gemma-step3",
+      "kind": "step3",
+      "model": "gemma",
+      "minutes": 170,
+      "args": {"probe_npz": "data/exploratory/barrier_inside/raw/gemma-wave1.gemma.states.npz"}
     }
   ]
 }

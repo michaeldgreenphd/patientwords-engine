@@ -13,7 +13,7 @@ from . import BRANCH, BUDGET_USABLE, MINUTES, MODELS, REQUEST, Row, read
 OVERHEAD = 2  # Plan job rounded up plus safety minute.
 MOST_JOBS = 8
 LONGEST = 240
-KINDS = ("wave1", "replies", "step3", "step35")
+KINDS = ("wave1", "split", "replies", "step3", "step35")
 
 
 def used_minutes(ledger: Path = MINUTES) -> int:

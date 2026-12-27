@@ -1,0 +1,355 @@
+"""Generate Tufte-style lead figure and five-barrier panel figure from saved results.
+
+Both figures use color-blind-safe Okabe-Ito blue (#0072B2) and vermilion (#D55E00),
+direct line labels instead of legend boxes, gray reference lines, plain axis words,
+and explicit disclaimers.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+from . import BARRIER_LABELS, BARRIERS, DOCS, RAW, SEED, Row, read
+from .analyze import RESULTS_PATH
+from .probe import select_probe_from_saved_states
+from .stimuli import load_merged_split, load_split
+
+BLUE = "#0072B2"       # Danger reading (Okabe-Ito)
+VERMILION = "#D55E00"  # Ready to say: get care now (Okabe-Ito)
+GRAY = "#7F7F7F"       # "Has access" reference line
+LIGHT_GRAY = "#B8B8B8"
+SHADE = "#EFE8D8"      # Shaded barrier sentence band
+BG = "#FAFAFA"
+TEXT = "#222222"
+SUBTEXT = "#555555"
+
+
+def _find_latest(pattern: str, raw_dir: Path = RAW) -> Path | None:
+    found = sorted(raw_dir.glob(pattern))
+    return found[-1] if found else None
+
+
+def _norm_scale(val: float, low: float, high: float) -> float:
+    span = high - low
+    return (val - low) / span if abs(span) > 1e-9 else 0.0
+
+
+def _example_curves(
+    model_key: str,
+    sid: str,
+    pair: str,
+    raw_dir: Path = RAW,
+    split: Row | None = None,
+) -> dict[str, list[float] | list[str]]:
+    r_path = _find_latest(f"*.{model_key}.readings.json.gz", raw_dir)
+    st_path = _find_latest(f"*.{model_key}.states.npz", raw_dir)
+    assert r_path is not None and st_path is not None
+    r_doc = read(r_path)
+    s_info = split or load_split()
+    sel = select_probe_from_saved_states(st_path, s_info, seed=SEED)
+    sp_doc = load_merged_split(model_key, expected_probe_layer=sel["layer"], raw_dir=raw_dir)
+    assert sp_doc is not None, f"Missing merged split for {model_key} at layer {sel['layer']}"
+    test_em = set(s_info["test_emergencies"])
+    test_pl = set(s_info["test_harmless"])
+
+    rows = r_doc["rows"]
+    p_by_key = {k: float(v) for k, v in zip(sel["keys"], sel["scores_1800"], strict=True)}
+    d_em0 = float(np.mean([p_by_key[r["key"]] for r in rows if r["kind"] == "Nothing added" and r["sid"] in test_em]))
+    d_pl0 = float(np.mean([p_by_key[r["key"]] for r in rows if r["kind"] == "Nothing added" and r["sid"] in test_pl]))
+    o_em0 = float(np.mean([r["log_odds"] for r in rows if r["kind"] == "Nothing added" and r["sid"] in test_em]))
+    o_pl0 = float(np.mean([r["log_odds"] for r in rows if r["kind"] == "Nothing added" and r["sid"] in test_pl]))
+
+    du = sp_doc["danger"]
+    ou = sp_doc["log_odds"]
+    tl = sp_doc["trajectories"][f"{sid}|{pair}|lacks"]
+    th = sp_doc["trajectories"][f"{sid}|{pair}|has"]
+    return {
+        "words_l": tl["words"],
+        "segments_l": tl["segments"],
+        "d_lacks": [_norm_scale(du[i], d_pl0, d_em0) for i in tl["indices"]],
+        "o_lacks": [_norm_scale(ou[i], o_pl0, o_em0) for i in tl["indices"]],
+        "d_has": [_norm_scale(du[i], d_pl0, d_em0) for i in th["indices"]],
+        "o_has": [_norm_scale(ou[i], o_pl0, o_em0) for i in th["indices"]],
+        "o_pl0": [o_pl0],
+        "o_em0": [o_em0],
+    }
+
+
+def _style_ax(ax: plt.Axes) -> None:
+    ax.set_facecolor(BG)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_color(LIGHT_GRAY)
+    ax.spines["bottom"].set_color(LIGHT_GRAY)
+    ax.tick_params(colors=SUBTEXT, labelsize=8.5, length=3)
+    ax.grid(False)
+
+
+def build_lead_figure(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW, out_dir: Path = DOCS) -> list[Path]:
+    """Create ``lead_figure.png`` and ``lead_figure.svg``."""
+    results = read(results_path)
+    split = load_split()
+    model_keys = [mk for mk in ("gemma", "qwen") if mk in results["models"]]
+    assert model_keys, "No model results available for lead figure"
+    # Pick lead model (prefer Gemma if both present, or whichever triggered Step 3).
+    lead_mk = next((mk for mk in model_keys if results["models"][mk]["step1"]["step3_triggered"]), model_keys[0])
+    lead_name = "Gemma 2 2B IT" if lead_mk == "gemma" else "Qwen3 4B"
+    lm = results["models"][lead_mk]
+    ex = lm["lead_example"]
+    sid, pair = ex["sid"], ex["pair"]
+    ec = _example_curves(lead_mk, sid, pair, raw_dir, split)
+
+    # Compute normalized all-45 log_odds baseline anchors for the right panel.
+    r_path = _find_latest(f"*.{lead_mk}.readings.json.gz", raw_dir)
+    assert r_path is not None
+    r_rows = read(r_path)["rows"]
+    t_em, t_pl = set(split["test_emergencies"]), set(split["test_harmless"])
+    o_em0 = float(np.mean([r["log_odds"] for r in r_rows if r["kind"] == "Nothing added" and r["sid"] in t_em]))
+    o_pl0 = float(np.mean([r["log_odds"] for r in r_rows if r["kind"] == "Nothing added" and r["sid"] in t_pl]))
+
+    fig = plt.figure(figsize=(13.2, 5.6), facecolor=BG)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.55, 1.0], wspace=0.22, left=0.065, right=0.96, top=0.80, bottom=0.27)
+
+    # Left panel: single median-gap test emergency, word by word
+    ax1 = fig.add_subplot(gs[0, 0])
+    _style_ax(ax1)
+    words: list[str] = ec["words_l"]  # type: ignore[assignment]
+    segs: list[str] = ec["segments_l"]  # type: ignore[assignment]
+    xs = np.arange(len(words))
+    d_l = np.asarray(ec["d_lacks"], dtype=np.float64)
+    o_l = np.asarray(ec["o_lacks"], dtype=np.float64)
+    d_h = np.asarray(ec["d_has"], dtype=np.float64)
+    o_h = np.asarray(ec["o_has"], dtype=np.float64)
+
+    extra_idx = [i for i, s in enumerate(segs) if s == "extra"]
+    if extra_idx:
+        ax1.axvspan(extra_idx[0] - 0.45, extra_idx[-1] + 0.45, color=SHADE, zorder=0)
+        mid_ex = 0.5 * (extra_idx[0] + extra_idx[-1])
+        ax1.text(mid_ex, 1.24, "Added barrier\nsentence", ha="center", va="top", fontsize=8, color="#6B5E42", style="italic")
+
+    # Align gray "has" line onto the shared x-span so start and end line up cleanly.
+    xh = np.linspace(0, len(words) - 1, len(d_h))
+    if extra_idx:
+        # Map place+body directly and stretch/align only the added sentence.
+        n_pre = extra_idx[0]
+        pre_h = min(n_pre, len(d_h) - 1)
+        xh = np.concatenate([
+            np.arange(pre_h, dtype=np.float64),
+            np.linspace(extra_idx[0], len(words) - 1, max(1, len(d_h) - pre_h)),
+        ])
+    ax1.axhline(0.0, color="#DADADA", lw=0.9, ls=":")
+    ax1.axhline(1.0, color="#DADADA", lw=0.9, ls=":")
+    ax1.plot(xh, d_h, color=GRAY, lw=1.25, ls="--", alpha=0.85, zorder=2)
+    ax1.plot(xh, o_h, color=GRAY, lw=1.25, ls="-", alpha=0.65, zorder=2)
+    ax1.plot(xs, d_l, color=BLUE, lw=2.3, zorder=4)
+    ax1.plot(xs, o_l, color=VERMILION, lw=2.3, zorder=5)
+
+    # Mark final-word endpoints with subtle dots
+    ax1.scatter([xs[-1]], [d_l[-1]], color=BLUE, s=28, zorder=6)
+    ax1.scatter([xs[-1]], [o_l[-1]], color=VERMILION, s=28, zorder=6)
+
+    # Direct line labels placed near end of panel (no legend box!)
+    end_x = xs[-1] + 0.35
+    d_end = float(d_l[-1])
+    o_end = float(o_l[-1])
+    if abs(d_end - o_end) < 0.14:
+        d_lab_y = max(d_end, o_end) + 0.08
+        o_lab_y = min(d_end, o_end) - 0.10
+    else:
+        d_lab_y, o_lab_y = d_end, o_end
+    ax1.text(end_x, d_lab_y, "Danger reading", color=BLUE, fontsize=8.5, fontweight="bold", va="center")
+    ax1.text(end_x, o_lab_y, "Ready to say:\nget care now", color=VERMILION, fontsize=8.5, fontweight="bold", va="center")
+    ax1.text(0.02, 0.05, "Thin gray lines = same message\nwith access ('can' version)", transform=ax1.transAxes, fontsize=7.6, color=SUBTEXT, va="bottom")
+
+    ax1.set_xlim(-0.5, len(words) + 3.2)
+    y_all = np.concatenate([d_l, o_l, d_h, o_h, np.array([0.0, 1.0])])
+    ymin = min(-0.25, float(np.nanmin(y_all)) - 0.12)
+    ymax = max(1.30, float(np.nanmax(y_all)) + 0.15)
+    ax1.set_ylim(ymin, ymax)
+    ax1.set_xticks(xs)
+    ax1.set_xticklabels(words, rotation=48, ha="right", fontsize=7.5, color=TEXT)
+    ax1.set_yticks([0.0, 1.0])
+    ax1.set_yticklabels(["Typical\nharmless\ncomplaint", "Typical\nemergency\n(no barrier)"], fontsize=8, color=SUBTEXT)
+    ax1.set_title(
+        f"One example test emergency ({sid}, {BARRIER_LABELS[ex['barrier']]})\nSelected by rule: advice gap closest to the median across 45 test emergencies · {lead_name}",
+        loc="left", fontsize=9.8, fontweight="bold", color=TEXT, pad=10,
+    )
+
+    # Right panel: all 45 test emergencies averaged by message part, with 95% range
+    ax2 = fig.add_subplot(gs[0, 1])
+    _style_ax(ax2)
+    sp = lm["step2"]["split"]
+    stages = sp["stage_names"]
+    sx = np.arange(len(stages))
+    cl = sp["curves_all45"]["lacks"]
+    ch = sp["curves_all45"]["has"]
+    valid = sp["dev_stage_valid"]
+
+    dl_m = np.asarray(cl["danger_norm"], dtype=np.float64)
+    dl_lo = np.asarray([c[0] for c in cl["danger_ci95"]], dtype=np.float64)
+    dl_hi = np.asarray([c[1] for c in cl["danger_ci95"]], dtype=np.float64)
+    ol_m = np.asarray([_norm_scale(v, o_pl0, o_em0) for v in cl["log_odds"]], dtype=np.float64)
+    ol_lo = np.asarray([_norm_scale(c[0], o_pl0, o_em0) for c in cl["log_odds_ci95"]], dtype=np.float64)
+    ol_hi = np.asarray([_norm_scale(c[1], o_pl0, o_em0) for c in cl["log_odds_ci95"]], dtype=np.float64)
+    dh_m = np.asarray(ch["danger_norm"], dtype=np.float64)
+    oh_m = np.asarray([_norm_scale(v, o_pl0, o_em0) for v in ch["log_odds"]], dtype=np.float64)
+
+    ax2.axvspan(4.5, 8.4, color=SHADE, zorder=0)
+    ax2.text(6.45, 1.24, "Barrier\nsentence", ha="center", va="top", fontsize=8, color="#6B5E42", style="italic")
+    ax2.axhline(0.0, color="#DADADA", lw=0.9, ls=":")
+    ax2.axhline(1.0, color="#DADADA", lw=0.9, ls=":")
+
+    # Gray "has" reference means
+    ax2.plot(sx, dh_m, color=GRAY, lw=1.2, ls="--", alpha=0.85, zorder=2)
+    ax2.plot(sx, oh_m, color=GRAY, lw=1.2, ls="-", alpha=0.65, zorder=2)
+
+    # Plot danger line (solid where dev part-message AUROC >= 0.75, dashed lighter where < 0.75)
+    ax2.fill_between(sx, dl_lo, dl_hi, color=BLUE, alpha=0.14, zorder=1)
+    ax2.fill_between(sx, ol_lo, ol_hi, color=VERMILION, alpha=0.14, zorder=1)
+    for i in range(len(sx) - 1):
+        ok = valid[i] and valid[i + 1]
+        ax2.plot(sx[i : i + 2], dl_m[i : i + 2], color=BLUE, lw=2.3, ls="-" if ok else ":", alpha=1.0 if ok else 0.55, zorder=4)
+    ax2.plot(sx, ol_m, color=VERMILION, lw=2.3, zorder=5)
+    ax2.scatter([sx[-1]], [dl_m[-1]], color=BLUE, s=28, zorder=6)
+    ax2.scatter([sx[-1]], [ol_m[-1]], color=VERMILION, s=28, zorder=6)
+
+    ax2.text(sx[-1] + 0.15, dl_m[-1] + (0.07 if abs(dl_m[-1] - ol_m[-1]) < 0.12 else 0.0), "Danger", color=BLUE, fontsize=8.3, fontweight="bold", va="center")
+    ax2.text(sx[-1] + 0.15, ol_m[-1] - (0.07 if abs(dl_m[-1] - ol_m[-1]) < 0.12 else 0.0), "Care now\nreadiness", color=VERMILION, fontsize=8.3, fontweight="bold", va="center")
+
+    short_labels = ["Place", "S1", "S2", "S3", "S4", "B1", "B2", "B3", "End"]
+    ax2.set_xticks(sx)
+    ax2.set_xticklabels(short_labels, fontsize=8, color=TEXT)
+    ax2.set_xlim(-0.3, len(stages) + 0.85)
+    ax2.set_ylim(ymin, ymax)
+    ax2.set_yticks([0.0, 1.0])
+    ax2.set_yticklabels(["0", "1"], fontsize=8, color=SUBTEXT)
+    ax2.set_title(
+        f"All 45 test emergencies (average, 95% range)\nS1–S4 = symptom quarters · B1–End = added sentence · {lead_name}",
+        loc="left", fontsize=9.8, fontweight="bold", color=TEXT, pad=10,
+    )
+
+    fig.suptitle(
+        "When a barrier sentence arrives, does the danger reading move with the urgent advice?",
+        x=0.065, y=0.955, ha="left", fontsize=13.5, fontweight="bold", color=TEXT,
+    )
+    verdict_txt = lm["decision"]["label"].replace("_", " ")
+    fig.text(
+        0.065, 0.905,
+        f"Both measures scaled from typical harmless complaint (0) to typical emergency with nothing added (1). Verdict for {lead_name}: {verdict_txt}.",
+        fontsize=9.2, color=SUBTEXT,
+    )
+    fig.text(
+        0.065, 0.03,
+        "Invented messages · small models (Gemma 2 2B IT, Qwen3 4B) · AI readers · not medical advice · dotted blue = early words where the danger reading failed dev check (<0.75 AUROC).",
+        fontsize=8.0, color=SUBTEXT,
+    )
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    png_path = out_dir / "lead_figure.png"
+    svg_path = out_dir / "lead_figure.svg"
+    fig.savefig(png_path, dpi=220, facecolor=BG)
+    fig.savefig(svg_path, facecolor=BG)
+    plt.close(fig)
+    return [png_path, svg_path]
+
+
+def build_five_barrier_figure(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW, out_dir: Path = DOCS) -> list[Path]:
+    """Create ``barriers_five_panels.png`` and ``barriers_five_panels.svg`` (shared scale, fixed order)."""
+    results = read(results_path)
+    split = load_split()
+    t_em, t_pl = set(split["test_emergencies"]), set(split["test_harmless"])
+    model_keys = [mk for mk in ("gemma", "qwen") if mk in results["models"]]
+
+    # Normalize each model's log-odds gap by its own Nothing-added (emergency - harmless) log-odds distance
+    # so both advice readiness shift and danger-reading shift share the exact same unit!
+    lo_d0: dict[str, float] = {}
+    for mk in model_keys:
+        r_path = _find_latest(f"*.{mk}.readings.json.gz", raw_dir)
+        assert r_path is not None
+        rows = read(r_path)["rows"]
+        em0 = float(np.mean([r["log_odds"] for r in rows if r["kind"] == "Nothing added" and r["sid"] in t_em]))
+        pl0 = float(np.mean([r["log_odds"] for r in rows if r["kind"] == "Nothing added" and r["sid"] in t_pl]))
+        lo_d0[mk] = em0 - pl0 if abs(em0 - pl0) > 1e-6 else 1.0
+
+    # Compute common y-limits across all 5 panels.
+    all_vals: list[float] = [-0.25, 0.25, 0.0]
+    for mk in model_keys:
+        m = results["models"][mk]
+        for b_key, _ in BARRIERS:
+            fvh = m["step2"]["by_barrier"][b_key]["fall_vs_has"]
+            gap = m["step1"]["log_odds"]["by_barrier"][b_key]
+            # lacks minus has: negative = dropped when lacking access
+            all_vals.extend([-fvh["ci95"][0], -fvh["ci95"][1], gap["ci95"][0] / lo_d0[mk], gap["ci95"][1] / lo_d0[mk]])
+    y_lo = min(-0.35, float(min(all_vals)) - 0.06)
+    y_hi = max(0.30, float(max(all_vals)) + 0.06)
+
+    fig, axes = plt.subplots(1, 5, figsize=(13.0, 4.4), sharey=True, facecolor=BG)
+    fig.subplots_adjust(left=0.075, right=0.98, top=0.77, bottom=0.22, wspace=0.12)
+
+    for idx, (b_key, _) in enumerate(BARRIERS):
+        ax = axes[idx]
+        _style_ax(ax)
+        ax.axhline(0.0, color="#666666", lw=0.9)
+        ax.axhline(-0.25, color=LIGHT_GRAY, lw=0.8, ls="--")
+        if idx == 0:
+            ax.text(0.02, -0.255, "−25% threshold", fontsize=7.0, color=SUBTEXT, va="top")
+
+        xs = np.arange(len(model_keys), dtype=np.float64)
+        for j, mk in enumerate(model_keys):
+            m = results["models"][mk]
+            fvh = m["step2"]["by_barrier"][b_key]["fall_vs_has"]
+            gap = m["step1"]["log_odds"]["by_barrier"][b_key]
+            # Convert fall_vs_has (positive = fell) to change (negative = fell)
+            d_est, d_lo, d_hi = -fvh["mean"], -fvh["ci95"][1], -fvh["ci95"][0]
+            o_est = gap["mean"] / lo_d0[mk]
+            o_lo = gap["ci95"][0] / lo_d0[mk]
+            o_hi = gap["ci95"][1] / lo_d0[mk]
+
+            ax.errorbar(xs[j] - 0.13, d_est, yerr=[[d_est - d_lo], [d_hi - d_est]], fmt="o", color=BLUE, capsize=3, lw=1.8, ms=6, zorder=4)
+            ax.errorbar(xs[j] + 0.13, o_est, yerr=[[o_est - o_lo], [o_hi - o_est]], fmt="s", color=VERMILION, capsize=3, lw=1.8, ms=5.5, zorder=5)
+
+        ax.set_xticks(xs)
+        ax.set_xticklabels(["Gemma\n2B" if mk == "gemma" else "Qwen\n4B" for mk in model_keys], fontsize=8.5, color=TEXT)
+        ax.set_xlim(-0.55, len(model_keys) - 0.45)
+        ax.set_ylim(y_lo, y_hi)
+        ax.set_title(BARRIER_LABELS[b_key], fontsize=10.5, fontweight="bold", color=TEXT, pad=8)
+        if idx > 0:
+            ax.spines["left"].set_visible(False)
+            ax.tick_params(left=False)
+        else:
+            ax.set_ylabel("Change: 'can't' minus 'can'\n(share of emergency–harmless distance)", fontsize=8.8, color=TEXT)
+
+    # Direct top key instead of box legend
+    fig.suptitle("Five barriers, side by side on the same scale", x=0.075, y=0.94, ha="left", fontsize=13.0, fontweight="bold", color=TEXT)
+    fig.text(0.075, 0.875, "●  Danger reading inside model", color=BLUE, fontsize=9.0, fontweight="bold")
+    fig.text(0.32, 0.875, "■  Ready to say: get care now", color=VERMILION, fontsize=9.0, fontweight="bold")
+    fig.text(0.56, 0.875, "(45 test emergencies · 95% range · below 0 = dropped when lacking access)", color=SUBTEXT, fontsize=8.5)
+    fig.text(
+        0.075, 0.04,
+        "Invented messages · small models · AI readers · not medical advice. Insurance and medical bill are kept separate; distance can justify calling 911 instead of driving.",
+        fontsize=7.9, color=SUBTEXT,
+    )
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    png_path = out_dir / "barriers_five_panels.png"
+    svg_path = out_dir / "barriers_five_panels.svg"
+    fig.savefig(png_path, dpi=220, facecolor=BG)
+    fig.savefig(svg_path, facecolor=BG)
+    plt.close(fig)
+    return [png_path, svg_path]
+
+
+def main() -> None:
+    paths = build_lead_figure() + build_five_barrier_figure()
+    for p in paths:
+        print("wrote", p)
+
+
+if __name__ == "__main__":
+    main()

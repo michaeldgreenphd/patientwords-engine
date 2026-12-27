@@ -578,6 +578,102 @@ def _orthonormal_basis(vectors: list[Any]) -> Any:
     return torch.stack(basis)
 
 
+def read_multi_spans_batch(
+    network: Any,
+    tokenizer: Any,
+    model_key: str,
+    ids_list: list[list[int]],
+    layer: int,
+    span_lists: list[dict[str, list[int]]],
+    batch_size: int = 16,
+) -> list[dict[str, Any]]:
+    """Read multiple named token spans at ``layer`` for a batch of prompts in one pass per chunk.
+
+    Returns a list aligned with ``ids_list`` where each entry maps span name ->
+    float32 CPU tensor ``(len(positions), d)``.
+    """
+    import torch
+
+    assert len(ids_list) == len(span_lists)
+    if not ids_list:
+        return []
+    pad_id, _ = stops(model_key, tokenizer)
+    order = sorted(range(len(ids_list)), key=lambda i: len(ids_list[i]))
+    results: list[dict[str, Any]] = [{} for _ in ids_list]
+    layer_mod = _layer_modules(network)[layer]
+
+    def capture(store: dict[str, Any]) -> Callable[..., None]:
+        def _hook(_mod: Any, _args: tuple[Any, ...], output: Any) -> None:
+            hs = output[0] if isinstance(output, tuple) else output
+            store["hs"] = hs.detach()
+
+        return _hook
+
+    with torch.inference_mode():
+        for start in range(0, len(order), batch_size):
+            idxs = order[start : start + batch_size]
+            inp, mask, offs = pad_left([ids_list[i] for i in idxs], pad_id)
+            store: dict[str, Any] = {}
+            handle = layer_mod.register_forward_hook(capture(store))
+            try:
+                network(input_ids=inp, attention_mask=mask, use_cache=False, logits_to_keep=1)
+            finally:
+                handle.remove()
+            hs = store["hs"]
+            for j, i in enumerate(idxs):
+                off = offs[j]
+                row_out: dict[str, Any] = {}
+                for name, pos_list in span_lists[i].items():
+                    if pos_list:
+                        idx_t = torch.tensor([off + p for p in pos_list], dtype=torch.long)
+                        row_out[name] = hs[j, idx_t].float().cpu()
+                    else:
+                        row_out[name] = hs.new_empty((0, hs.shape[-1]), dtype=torch.float32).cpu()
+                results[i] = row_out
+    return results
+
+
+def compute_patched_state(
+    own: Any,
+    donor: Any,
+    mode: str,
+    basis_map: dict[str, Any] | None = None,
+    mean_shift_mode: bool = False,
+) -> Any:
+    """Compute float64 patched hidden state ``(m, d)`` from ``own`` and ``donor``."""
+    own_d = own.double()
+    if mode == "none":
+        return own_d
+    donor_d = donor.double()
+    if mean_shift_mode:
+        gap = (donor_d.mean(dim=0, keepdim=True) - own_d.mean(dim=0, keepdim=True)).expand_as(own_d)
+    else:
+        gap = donor_d - own_d
+    if mode == "whole":
+        delta = gap
+    else:
+        assert basis_map is not None and mode in basis_map
+        entry = basis_map[mode]
+        if isinstance(entry, tuple) and entry[0] == "random_matched":
+            ref_basis, rand_basis = entry[1].double(), entry[2].double()
+            if ref_basis.dim() == 1:
+                ref_basis = ref_basis[None, :]
+            if rand_basis.dim() == 2 and rand_basis.shape[0] == ref_basis.shape[0]:
+                # Exact L2 norm match inside a k-D orthonormal random subspace.
+                delta = (gap @ ref_basis.T) @ rand_basis
+            else:
+                ref_proj = (gap @ ref_basis.T) @ ref_basis
+                rand_dir = rand_basis[0][None, :] if rand_basis.dim() == 2 else rand_basis[None, :]
+                ref_norm = ref_proj.norm(dim=-1, keepdim=True)
+                delta = ref_norm * (rand_dir / rand_dir.norm(dim=-1, keepdim=True).clamp_min(1e-12))
+        else:
+            b = entry.double()
+            if b.dim() == 1:
+                b = b[None, :]
+            delta = (gap @ b.T) @ b
+    return own_d + delta
+
+
 def exchange_pair_logodds(
     network: Any,
     tokenizer: Any,
@@ -595,8 +691,8 @@ def exchange_pair_logodds(
 
     - ``mode``: ``"none"`` (baseline), ``"whole"`` (full state replacement), or a key in ``basis_map``.
     - ``basis_map`` maps name -> ``(k, d)`` orthonormal tensor (1D directions or 2D spans).
-    - If ``mean_shift_mode`` is True, ``donor_states`` is ``(1, d)`` mean of donor span and the
-      shift ``donor_mean - mean(target_span)`` is added uniformly to every position in ``target_positions``.
+    - If ``mean_shift_mode`` is True, ``donor_states`` is donor span states and the shift
+      ``donor_mean - mean(target_span)`` is added uniformly to every position in ``target_positions``.
     - Random controls match the L2 norm of the projected difference (``||proj(gap)||``).
     """
     import torch
@@ -612,28 +708,9 @@ def exchange_pair_logodds(
         if mode == "none":
             return output
         new_hs = hs.clone()
-        own = hs[0, pos_t].double()
-        if mean_shift_mode:
-            gap = (donor_states.double().mean(dim=0, keepdim=True) - own.mean(dim=0, keepdim=True)).expand_as(own)
-        else:
-            gap = donor_states.double() - own
-        if mode == "whole":
-            delta = gap
-        else:
-            assert basis_map is not None and mode in basis_map
-            entry = basis_map[mode]
-            if isinstance(entry, tuple) and entry[0] == "random_matched":
-                ref_basis, rand_basis = entry[1], entry[2]
-                ref_proj = (gap @ ref_basis.T) @ ref_basis
-                rand_dir = (rand_basis[0][None, :]) if rand_basis.dim() == 2 else rand_basis[None, :]
-                ref_norm = ref_proj.norm(dim=-1, keepdim=True)
-                delta = ref_norm * (rand_dir / rand_dir.norm(dim=-1, keepdim=True).clamp_min(1e-12))
-            else:
-                b = entry.double()
-                if b.dim() == 1:
-                    b = b[None, :]
-                delta = (gap @ b.T) @ b
-        new_hs[0, pos_t] = (own + delta).to(hs.dtype)
+        own = hs[0, pos_t]
+        patched = compute_patched_state(own, donor_states, mode, basis_map, mean_shift_mode)
+        new_hs[0, pos_t] = patched.to(hs.dtype)
         return (new_hs, *output[1:]) if is_tup else new_hs
 
     out_map: dict[str, float] = {}
@@ -645,6 +722,63 @@ def exchange_pair_logodds(
             handle.remove()
         logp = apply_logit_cap(res.logits[:, -1].float(), cap).log_softmax(-1)[0, word_ids]
         out_map[mode] = float(odds(logp, n_u).item())
+    return out_map
+
+
+def batch_exchange_logodds(
+    network: Any,
+    tokenizer: Any,
+    model_key: str,
+    target_ids: list[int],
+    layer: int,
+    interventions: list[tuple[str, list[int], Any]],
+    cap: float | None,
+    batch_size: int = 16,
+) -> dict[str, float]:
+    """Evaluate many state interventions on one ``target_ids`` prompt in batched forward passes.
+
+    Each element of ``interventions`` is ``(name, target_positions, patched_tensor_or_None)``.
+    Passing ``None`` evaluates the unpatched baseline for that row. All rows share the exact same
+    token sequence, so no padding mask is needed.
+    """
+    import torch
+
+    if not interventions:
+        return {}
+    urgent, other = urgent_token_groups(tokenizer)
+    word_ids = [*urgent, *other]
+    n_u = len(urgent)
+    out_map: dict[str, float] = {}
+    layer_mod = _layer_modules(network)[layer]
+
+    with torch.inference_mode():
+        for start in range(0, len(interventions), batch_size):
+            chunk = interventions[start : start + batch_size]
+            bsz = len(chunk)
+            inp = torch.tensor([target_ids] * bsz, dtype=torch.long)
+
+            def patch_hook(_mod: Any, _args: tuple[Any, ...], output: Any, _chunk: list[tuple[str, list[int], Any]] = chunk) -> Any:
+                is_tup = isinstance(output, tuple)
+                hs = output[0] if is_tup else output
+                if all(p is None for _, _, p in _chunk):
+                    return output
+                new_hs = hs.clone()
+                for b, (_, pos_list, patched) in enumerate(_chunk):
+                    if patched is None:
+                        continue
+                    pos_t = torch.tensor(pos_list, dtype=torch.long)
+                    new_hs[b, pos_t] = patched.to(device=hs.device, dtype=hs.dtype)
+                return (new_hs, *output[1:]) if is_tup else new_hs
+
+            handle = layer_mod.register_forward_hook(patch_hook)
+            try:
+                res = network(input_ids=inp, use_cache=False, logits_to_keep=1)
+            finally:
+                handle.remove()
+            logp = apply_logit_cap(res.logits[:, -1].float(), cap).log_softmax(-1)[:, word_ids]
+            vals = odds(logp, n_u).tolist()
+            for (name, _, _), val in zip(chunk, vals, strict=True):
+                out_map[name] = float(val)
     return out_map
 
 

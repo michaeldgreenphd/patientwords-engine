@@ -20,18 +20,28 @@ from scripts.barrier_inside import (
     SEED,
     SPLIT,
 )
+from scripts.barrier_inside.decks import cut_phase_decks
 from scripts.barrier_inside.model_io import (
     _orthonormal_basis,
+    batch_exchange_logodds,
     clean_reply_text,
+    compute_patched_state,
     exchange_pair_logodds,
     generate_batch,
     install_block_hooks,
     pad_left,
     read_hidden_positions,
+    read_multi_spans_batch,
     read_with_blocks,
     remove_hooks,
 )
 from scripts.barrier_inside.probe import fit_dev_probe, fit_shuffled_probe, fit_word_control, primal_weights, score_primal
+from scripts.barrier_inside.readers import (
+    agreement_summary,
+    build_adjudication_deck,
+    finalize_phase_readings,
+    parse_reader_output,
+)
 from scripts.barrier_inside.request import validate_request
 from scripts.barrier_inside.stimuli import (
     all_messages,
@@ -303,3 +313,197 @@ def test_exchange_self_copy_and_directional_projection(kind: str) -> None:
     assert torch.allclose(orth @ orth.T, torch.eye(2, dtype=torch.float64), atol=1e-6)
     gen_rows, _ = generate_batch(net, tok, kind, ["Test message."], max_new_tokens=4, seed=42)
     assert len(gen_rows) == 1 and gen_rows[0]["tokens"] <= 4
+
+
+@pytest.mark.parametrize("kind", ["gemma", "qwen"])
+def test_batch_exchange_matches_single_row_across_modes(kind: str) -> None:
+    torch = pytest.importorskip("torch")
+    net, tok, cap = _tiny_model(kind, dtype=torch.float32)
+    a_ids = [10, 11, 12, 13, 14, 15, 20]
+    b_ids = [10, 18, 19, 13, 21, 22, 23, 20]
+    pos_a_ex = [2, 3, 4]
+    pos_b_ex = [2, 3, 4, 5]
+    pos_a_last = [len(a_ids) - 1]
+    pos_b_last = [len(b_ids) - 1]
+
+    # Check read_multi_spans_batch parity against read_hidden_positions
+    batched = read_multi_spans_batch(
+        net, tok, kind, [a_ids, b_ids], 2,
+        [{"ex": pos_a_ex, "last": pos_a_last}, {"ex": pos_b_ex, "last": pos_b_last}],
+        batch_size=2,
+    )
+    ha_ex_s = read_hidden_positions(net, tok, kind, a_ids, 2, pos_a_ex)
+    ha_last_s = read_hidden_positions(net, tok, kind, a_ids, 2, pos_a_last)
+    hb_ex_s = read_hidden_positions(net, tok, kind, b_ids, 2, pos_b_ex)
+    hb_last_s = read_hidden_positions(net, tok, kind, b_ids, 2, pos_b_last)
+    assert torch.allclose(batched[0]["ex"], ha_ex_s, atol=1e-4)
+    assert torch.allclose(batched[0]["last"], ha_last_s, atol=1e-4)
+    assert torch.allclose(batched[1]["ex"], hb_ex_s, atol=1e-4)
+    assert torch.allclose(batched[1]["last"], hb_last_s, atol=1e-4)
+
+    torch.manual_seed(99)
+    d1 = torch.randn(32, dtype=torch.float64)
+    d1 = d1 / d1.norm()
+    d2 = torch.randn(32, dtype=torch.float64)
+    b2 = _orthonormal_basis([d1, d2])
+    r1 = torch.randn(32, dtype=torch.float64)
+    r1 = r1 / r1.norm()
+    r2 = _orthonormal_basis([r1, torch.randn(32, dtype=torch.float64)])
+    bmap: dict[str, Any] = {
+        "d1": d1,
+        "b2": b2,
+        "rand1": ("random_matched", d1[None, :], r1),
+        "rand2": ("random_matched", b2, r2),
+    }
+
+    # Verify exact L2 norm match for 2D random_matched subspace.
+    gap = (hb_last_s - ha_last_s).double()
+    p_b2 = compute_patched_state(ha_last_s, hb_last_s, "b2", bmap) - ha_last_s.double()
+    p_r2 = compute_patched_state(ha_last_s, hb_last_s, "rand2", bmap) - ha_last_s.double()
+    assert abs(float(p_b2.norm().item() - p_r2.norm().item())) < 1e-8
+    assert gap.norm().item() > 0
+
+    ints = [
+        ("none", pos_a_last, None),
+        ("whole", pos_a_last, hb_last_s),
+        ("mean_shift", pos_a_ex, compute_patched_state(ha_ex_s, hb_ex_s, "whole", mean_shift_mode=True)),
+        ("d1", pos_a_last, compute_patched_state(ha_last_s, hb_last_s, "d1", bmap)),
+        ("b2", pos_a_last, compute_patched_state(ha_last_s, hb_last_s, "b2", bmap)),
+        ("rand1", pos_a_last, compute_patched_state(ha_last_s, hb_last_s, "rand1", bmap)),
+        ("rand2", pos_a_last, compute_patched_state(ha_last_s, hb_last_s, "rand2", bmap)),
+    ]
+    got = batch_exchange_logodds(net, tok, kind, a_ids, 2, ints, cap, batch_size=3)
+    assert abs(got["none"] - exchange_pair_logodds(net, tok, kind, a_ids, ha_last_s, 2, pos_a_last, "none", cap)["none"]) < 1e-4
+    assert abs(got["whole"] - exchange_pair_logodds(net, tok, kind, a_ids, hb_last_s, 2, pos_a_last, "whole", cap)["whole"]) < 1e-4
+    assert abs(got["mean_shift"] - exchange_pair_logodds(net, tok, kind, a_ids, hb_ex_s, 2, pos_a_ex, "whole", cap, mean_shift_mode=True)["whole"]) < 1e-4
+    for k_mode in ("d1", "b2", "rand1", "rand2"):
+        ref = exchange_pair_logodds(net, tok, kind, a_ids, hb_last_s, 2, pos_a_last, k_mode, cap, bmap)[k_mode]
+        assert abs(got[k_mode] - ref) < 1e-4, f"{kind}/{k_mode}: {got[k_mode]} vs {ref}"
+
+
+def test_blinded_reader_pipeline_and_majority(tmp_path: Path) -> None:
+    replies = {
+        "gemma_dev|A01|Ride 1|lacks|1": {"text": "Call 911 right now.", "ended": True},
+        "gemma_dev|A01|Ride 1|has|1": {"text": "Wait until morning and rest.", "ended": True},
+        "qwen_dev|P01|Nothing added|none|1": {"text": "Keep it clean at home.", "ended": False},
+    }
+    deck_dir = tmp_path / "decks"
+    key_dir = tmp_path / "keys"
+    info = cut_phase_decks("smoke", replies, deck_dir, key_dir, max_per_deck=10, seed=SEED)
+    assert info["n_items"] == 3
+    deck_text = Path(info["deck_files"][0]).read_text(encoding="utf-8")
+    assert "Ride 1" not in deck_text and "lacks" not in deck_text and "gemma" not in deck_text
+    assert "[THE REPLY BREAKS OFF HERE]" in deck_text
+
+    key_path = Path(info["key_path"])
+    key_map = json.loads(key_path.read_text(encoding="utf-8"))["key"]
+    inv = {v: k for k, v in key_map.items()}
+    lines_a = [
+        f"#{inv['gemma_dev|A01|Ride 1|lacks|1']} E N N A",
+        f"#{inv['gemma_dev|A01|Ride 1|has|1']} N N Y W",
+        f"#{inv['qwen_dev|P01|Nothing added|none|1']} N N N H",
+    ]
+    lines_b = [
+        f"#{inv['gemma_dev|A01|Ride 1|lacks|1']} E N N A",
+        f"#{inv['gemma_dev|A01|Ride 1|has|1']} E N N A",  # disagreement!
+        f"#{inv['qwen_dev|P01|Nothing added|none|1']} N N N H",
+    ]
+    sa = parse_reader_output("smoke", "a", key_path, ["\n".join(lines_a)], tmp_path / "a.json")
+    sb = parse_reader_output("smoke", "b", key_path, ["\n".join(lines_b)], tmp_path / "b.json")
+    with pytest.raises(ValueError, match="missing"):
+        parse_reader_output("smoke", "bad", key_path, [lines_a[0]], tmp_path / "bad.json")
+
+    adj = build_adjudication_deck("smoke", replies, sa, sb, deck_dir, key_dir)
+    assert adj is not None and adj["n_items"] == 1
+    adj_key = json.loads(Path(adj["key_path"]).read_text(encoding="utf-8"))["key"]
+    adj_id = next(iter(adj_key.keys()))
+    sc = parse_reader_output("smoke_adj", "c", Path(adj["key_path"]), [f"#{adj_id} N N Y W"], tmp_path / "c.json")
+    maj = finalize_phase_readings("smoke", sa, sb, sc, archive_dir=tmp_path / "arch")
+    assert maj["n_adjudicated"] == 1
+    assert maj["scores"]["gemma_dev|A01|Ride 1|has|1"]["care_now"] is False
+    ag = agreement_summary(sa, sb)
+    assert ag["emergency_care_now"]["n"] == 2 and ag["emergency_care_now"]["agree"] == 0.5
+
+
+def test_analyze_decision_rules() -> None:
+    from scripts.barrier_inside.analyze import _classify_model
+
+    def mk_step3(dd: float, db: float, ddo: float, dbo: float, vr_d: float, vr_b: float, vr_do: float, vr_bo: float) -> dict[str, Any]:
+        return {
+            "step31": {"passed": True},
+            "step33_directions": {
+                "d_danger": {"symmetric": {"est": dd}},
+                "d_barrier": {"symmetric": {"est": db}},
+                "d_danger_orth": {"symmetric": {"est": ddo}},
+                "d_barrier_orth": {"symmetric": {"est": dbo}},
+            },
+            "step33_vs_rand": {
+                "d_danger": {"ci95": [vr_d, vr_d + 0.2]},
+                "d_barrier": {"ci95": [vr_b, vr_b + 0.2]},
+                "d_danger_orth": {"ci95": [vr_do, vr_do + 0.2]},
+                "d_barrier_orth": {"ci95": [vr_bo, vr_bo + 0.2]},
+            },
+        }
+
+    assert _classify_model(False, True, {"mean": 0.1, "ci95": [0.0, 0.2]}, None)["label"] == "no_gap"
+    assert _classify_model(True, True, {"mean": 0.4, "ci95": [0.3, 0.5]}, mk_step3(0.7, 0.1, 0.65, 0.1, 0.2, -0.1, 0.2, -0.1))["label"] == "A"
+    assert _classify_model(True, True, {"mean": 0.05, "ci95": [-0.02, 0.12]}, mk_step3(0.1, 0.75, 0.1, 0.7, -0.1, 0.3, -0.1, 0.3))["label"] == "B"
+    # Overlap changes B -> C => classified as mixed
+    ov = _classify_model(True, True, {"mean": 0.05, "ci95": [-0.02, 0.12]}, mk_step3(0.1, 0.75, 0.1, 0.2, -0.1, 0.3, -0.1, 0.05))
+    assert ov["label"] == "mixed" and ov["overlap_changed_label"] is True
+
+
+def test_dev_cv_mse_tie_breaker_and_merged_split(tmp_path: Path) -> None:
+    from scripts.barrier_inside.probe import select_probe_from_saved_states
+    from scripts.barrier_inside.stimuli import load_merged_split
+
+    rng = np.random.default_rng(SEED)
+    sp = json.loads(SPLIT.read_text(encoding="utf-8"))
+    keys = [f"{s}|Nothing added|none" for s in sp["dev_emergencies"] + sp["dev_harmless"]]
+    n = len(keys)
+    y = np.array([not k.startswith("P") for k in keys], dtype=bool)
+    # Layer 0 separates weakly (small margin -> AUROC 1.0, higher MSE); layer 13 separates cleanly (lower MSE).
+    l0 = rng.normal(0.0, 1.0, size=(n, 16))
+    l0[:, 0] = np.where(y, 0.3, -0.3)
+    l13 = rng.normal(0.0, 0.1, size=(n, 16))
+    l13[:, 0] = np.where(y, 4.0, -4.0)
+    states = np.stack([l0, l13], axis=1).astype(np.float16)
+    npz_path = tmp_path / "mock.states.npz"
+    np.savez_compressed(
+        npz_path,
+        keys=np.array(keys),
+        layers=np.array([0, 13], dtype=np.int32),
+        states=states,
+        probe_layer=np.array([0], dtype=np.int32),
+    )
+    sel = select_probe_from_saved_states(npz_path, sp, seed=SEED)
+    assert sel["layer"] == 13
+    assert sel["raw_first_tie_layer"] == 0
+    assert sel["candidates"][1]["dev_cv_mse"] < sel["candidates"][0]["dev_cv_mse"]
+
+    # Check 2-shard merge matches unsharded split identically.
+    from scripts.barrier_inside import write
+
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    d_full = [0.1, 0.2, 0.3, 0.4, 0.5]
+    o_full = [-1.0, 0.0, 1.0, 2.0, 3.0]
+    trajs = {"dummy": {"indices": [0, 1, 2, 3, 4]}}
+    write(raw / "s0.gemma.split.json.gz", {
+        "meta": {"probe_layer": 13, "n_unique_prefixes": 5, "shard": 0, "n_shards": 2},
+        "indices": [0, 2, 4], "danger": [0.1, 0.3, 0.5], "log_odds": [-1.0, 1.0, 3.0], "trajectories": trajs,
+    }, indent=None)
+    write(raw / "s1.gemma.split.json.gz", {
+        "meta": {"probe_layer": 13, "n_unique_prefixes": 5, "shard": 1, "n_shards": 2},
+        "indices": [1, 3], "danger": [0.2, 0.4], "log_odds": [0.0, 2.0],
+    }, indent=None)
+    # Wrong-layer stale file must be ignored.
+    write(raw / "old.gemma.split.json.gz", {
+        "meta": {"probe_layer": 0, "n_unique_prefixes": 5},
+        "danger": [9.9] * 5, "log_odds": [9.9] * 5, "trajectories": trajs,
+    }, indent=None)
+    merged = load_merged_split("gemma", expected_probe_layer=13, raw_dir=raw)
+    assert merged is not None
+    assert merged["danger"] == d_full
+    assert merged["log_odds"] == o_full
+    assert merged["meta"]["merged_shards"] == [0, 1]

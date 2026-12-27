@@ -278,3 +278,53 @@ def message_token_spans(tokenizer: Any, ids: list[int], msg: Message) -> dict[st
         ),
         "closing": token_span_for_chars(tokenizer, ids, base + closing_c[0], base + closing_c[1]),
     }
+
+
+def load_merged_split(model_key: str, expected_probe_layer: int | None = None, raw_dir: Any = None) -> Row | None:
+    """Load single or sharded ``*.{model_key}.split.json.gz`` files matching ``expected_probe_layer``."""
+    from pathlib import Path
+
+    from . import RAW
+
+    folder = Path(raw_dir) if raw_dir is not None else RAW
+    matches: list[Row] = []
+    for path in sorted(folder.glob(f"*.{model_key}.split.json.gz")):
+        doc = read(path)
+        lay = int(doc["meta"]["probe_layer"])
+        if expected_probe_layer is not None and lay != int(expected_probe_layer):
+            continue
+        matches.append(doc)
+    if not matches:
+        return None
+    # Prefer complete unsharded file if present at the matching layer.
+    for doc in reversed(matches):
+        if "indices" not in doc and "trajectories" in doc:
+            return doc
+    # Otherwise merge sharded files by unique index.
+    n_total = int(matches[0]["meta"]["n_unique_prefixes"])
+    danger: list[float | None] = [None] * n_total
+    log_odds: list[float | None] = [None] * n_total
+    trajs: dict[str, Row] | None = None
+    seen_shards: list[int] = []
+    for doc in matches:
+        if int(doc["meta"]["n_unique_prefixes"]) != n_total:
+            continue
+        if "trajectories" in doc and doc["trajectories"]:
+            trajs = doc["trajectories"]
+        if "indices" not in doc:
+            continue
+        for pos, val_d, val_o in zip(doc["indices"], doc["danger"], doc["log_odds"], strict=True):
+            danger[int(pos)] = float(val_d)
+            log_odds[int(pos)] = float(val_o)
+        seen_shards.append(int(doc["meta"].get("shard", -1)))
+    if any(v is None for v in danger) or any(v is None for v in log_odds):
+        missing = sum(1 for v in danger if v is None)
+        raise ValueError(f"Incomplete sharded split for {model_key} (layer={expected_probe_layer}): {missing}/{n_total} missing")
+    if trajs is None:
+        _, trajs = build_split_index(load_split())
+    return {
+        "meta": {**matches[0]["meta"], "merged_shards": sorted(set(seen_shards))},
+        "danger": [float(v) for v in danger],  # type: ignore[arg-type]
+        "log_odds": [float(v) for v in log_odds],  # type: ignore[arg-type]
+        "trajectories": trajs,
+    }
