@@ -11,6 +11,10 @@
 - Before any new call, inspect the job outcome on GitHub and pull this branch. Check for refusal in the saved status, errors and any failure file. Wait for the same-commit PR checks and run `python -m scripts.barrier_test.ledger RUN_ID CHECK_RUN_ID` and `python -m scripts.barrier_test.pace RUN_ID` after each job. Save both the ledger and forecast. Resume a partial block before starting another. If the projection exceeds 1,440 minutes stop after any already-started block. Observe the 1,440 hard ceiling even for a continuation.
 - The earlier timing stop and its forecast are preserved in commit c1a4dabf4. The revised decision in forecast.json uses the same measurements. The code now enforces the full design. No main reply had been seen when the implementation details were fixed.
 
+## Current step
+
+At 04:29 UTC on December 27, all NDIF work is finished. All 4,480 replies and 2,000 ratings are saved. Total minutes including checks are 1,063. No more jobs. Use only the saved records. Next run the offline comparison reading and supplementary tasks in READING.md, then analysis, independent recomputation and claim review.
+
 ## Comparison checkpoints
 
 Accounting correction at 22:18 UTC on December 26. Every measurement push to the open draft also starts offline PR checks. The first two checkpoints originally omitted 43 and 39 minutes respectively. They have been recomputed including every PR job plus the mean check cost per remaining launch. Both revised totals still pass. Keep 60 in reserve within 1,500. No measurement or result rule changed. The failed checks showed the same two unrelated test failures recorded below.
@@ -30,6 +34,7 @@ Each linked forecast reproduces with `python -m scripts.barrier_test.pace RUN_ID
 At 03:32 UTC on December 27 the harmless-01 time guard had left seven draws open at 480 tokens each. All seven were lacks-it controls. Only IDs and lengths survive in the job file. The forecast includes the full elapsed time and counts only 473 complete replies. Under the time-guard provision in PLAN.md the writer can start just the seven outstanding draws under a new label, harmless-01b. It has no stored prefixes to continue across jobs. Keep all original records and report this loss and worst-case bounds on control false alarms. No comparison emergency is affected. Checked the exact seven IDs before and after the job. At 03:59 UTC all 480 control replies are saved once. All 4,480 draws are complete. Only the rating questions remain for NDIF.
 | harmless-01 | [52036755259](../../../data/exploratory/barrier_test/forecasts/52036755259.json) | 473/480 | 929 | 1086 | 50 | no |
 | harmless-01b | [52051178442](../../../data/exploratory/barrier_test/forecasts/52051178442.json) | 7/7 | 993 | 1102 | 50 | no |
+| rating-01 | [52053885895](../../../data/exploratory/barrier_test/forecasts/52053885895.json) | 2000/2000 | 1063 | 1063 | 50 | no |
 
 ## Room records
 
