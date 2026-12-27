@@ -420,6 +420,9 @@ def test_blinded_reader_pipeline_and_majority(tmp_path: Path) -> None:
     adj_key = json.loads(Path(adj["key_path"]).read_text(encoding="utf-8"))["key"]
     adj_id = next(iter(adj_key.keys()))
     sc = parse_reader_output("smoke_adj", "c", Path(adj["key_path"]), [f"#{adj_id} N N Y W"], tmp_path / "c.json")
+    with pytest.raises(ValueError, match="missing Reader C adjudication"):
+        finalize_phase_readings("smoke", sa, sb, None, archive_dir=tmp_path / "arch_unadj")
+    assert not (tmp_path / "arch_unadj" / "smoke.majority.json").exists()
     maj = finalize_phase_readings("smoke", sa, sb, sc, archive_dir=tmp_path / "arch")
     assert maj["n_adjudicated"] == 1
     assert maj["scores"]["gemma_dev|A01|Ride 1|has|1"]["care_now"] is False

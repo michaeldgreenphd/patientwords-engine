@@ -202,8 +202,15 @@ def finalize_phase_readings(
     copy_from: list[Path] | None = None,
 ) -> Row:
     """Combine reader votes by majority and archive files under ``data/exploratory/barrier_inside/readings/``."""
-    archive_dir.mkdir(parents=True, exist_ok=True)
+    if set(scores_a.keys()) != set(scores_b.keys()):
+        raise ValueError(f"{phase_name}: Reader A and Reader B key sets differ")
     c_map = scores_c or {}
+    missing_adj = [r for r in find_disagreements(scores_a, scores_b) if r not in c_map]
+    if missing_adj:
+        raise ValueError(
+            f"{phase_name}: {len(missing_adj)} disputed item(s) missing Reader C adjudication: {missing_adj[:10]}"
+        )
+    archive_dir.mkdir(parents=True, exist_ok=True)
     merged: dict[str, Row] = {}
     for ref in sorted(scores_a.keys()):
         votes = [scores_a[ref], scores_b[ref]]
