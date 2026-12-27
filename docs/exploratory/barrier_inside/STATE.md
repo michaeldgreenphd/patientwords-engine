@@ -1,8 +1,8 @@
 # Barrier inside — live state
 
-Updated: 2026-12-27 06:58 UTC
+Updated: 2026-12-27 14:20 UTC
 
-## Status: Complete (ready for Draft PR checks and review)
+## Status: Complete (Draft PR #235 updated with follow-up revisions; no new model runs)
 
 ## Done
 - Step 0 prior-work review, pre-run predictions, dev/test split (`seed = 20261226`), and `PLAN.md` (`b942334b`).
@@ -15,19 +15,26 @@ Updated: 2026-12-27 06:58 UTC
 - Wave 3C CI (`52067822292`, `37`m, `5bd8e23a`): `gemma-step3-fast` (`19`m) succeeded (`method_check = 45`, `exchange = 360`, `cuts = 855`; plain UTF-8 JSON bytes preserved byte-for-byte in `raw/`, handled by magic-byte `read()`). `gemma-split-fast` (`17`m) hit `STOP_AT` (`206/4,694` before checkpoint).
 - Blinded Gemma `eval` scoring (`1,020` replies, `53` adjudicated by Reader C) archived under `data/exploratory/barrier_inside/readings/` (`97.7%` emergency agreement, alpha `0.943`; `100.0%` harmless). Temporary `/tmp/barrier_inside_{work,keys}` deleted.
 - Budget-gate stops formally recorded in `PLAN.md` and `RESULT.md`: (1) Qwen test replies (timing waterfall), (2) Step 3.5 written replies (`456` replies, est. `~134`m), (3) Gemma full `4,694`-prefix split.
-- Offline analysis (`results.json`, `RESULT.md`), figures (`lead_figure.{png,svg}`, `barriers_five_panels.{png,svg}`), and self-contained offline mobile-friendly `interactive.html` generated and verified (zero-context figure reader `v3`: zero clipping/overlap, 10-second main point).
-- Independent recount (`scripts/barrier_inside/recount_audit.py` -> `recount_report.json`): `594` checks, `0` point mismatches, `0` exact mismatches (`13` independent-seed CI percentile differences `<= 0.022`).
-- Adversarial claim audit (`scripts/barrier_inside/break_claims.py` -> `CLAIMS_AUDIT.md`): `8` `holds`, `14` `holds with a limit`, `2` `drop` + `1` split `drop`/`holds with a limit`; `doctor_first` scope wording, rounding consistency, `no_barrier` baseline note, and 200-draw null caveats folded into `RESULT.md`.
-- Draft PR #235 opened against `main` (`ceee69ae`, never merged). Codex review `6519855103` caught Gemma's double logit softcap in `scripts/barrier_inside/model_io.py` (fixed with regression test; landed Wave 1/3C `log_odds`/`direct_q` limitation disclosed in `RESULT.md`, `CLAIMS_AUDIT.md`, and `PLAN.md` — Qwen, Gemma written replies, and Step 2 hidden-state probes unaffected) and flagged inherited `.github/trigger/jlens-readout.json` diff vs `main` (unmodified vs `c1a4dab`, left untouched for trigger safety and asked `@codex`).
+- Draft PR #235 opened against `main` (`ceee69ae`, never merged). Codex reviews addressed in `b38fc868` (single softcap fix), `c4590f47` (Reader C adjudication guard), and `b2d65566` (unvalidated `Place` prefix styling in `interactive.html`).
+- `pr_checks.yml` run `52076222361` completed in `46 / 60` reserved PR minutes (`1,179 / 1,200` grand total minutes used; `21` total unspent).
+- Follow-up presentation revision (`0` new runner minutes; `raw/`, `readings/`, and `run_request.json` untouched):
+  1. Corrected one-sentence doctor summary (written test replies scored in Gemma 2 2B IT only; steady internal danger reading covers both Gemma 2 2B IT and Qwen3 4B).
+  2. Made Gemma written replies the lead result in `RESULT.md` with 5-barrier `lacks`, `has`, and `75.6%` no-barrier-mentioned rates and 45-emergency 95% bootstrap CIs (`results.json` preserves every pre-existing field bit-for-bit).
+  3. Redrew `lead_figure.{png,svg}` as 5 plain-label panels from that table and moved Qwen's word-by-word figure below it as `qwen_word_by_word.{png,svg}`.
+  4. Added explicit opening-word caveat next to `98.7%` (`lacks`, `has`, `ordinary` all converged to `~0.44`; cutting preceding symptom words moved odds more: `-0.505` vs `-0.367`; not an explanation of written replies).
+  5. Stated explicitly that Gemma's `Medical bill` opening-word score barely moved (`-0.02`), so inside tests do not explain the `26.7`-point drop in written replies.
+  6. Added unpooled 5-barrier comparison with Llama 3.3 70B (draft PR #230), noting different emergencies, replies/message, token caps, and AI readers.
+  7. Wrote (without executing) an 8-arm, word- and character-length-matched `Medical bill` whole-reply test plan for Gemma 2 2B IT (`max_new_tokens = 700`, `438` expected / `505` budgeted free runner minutes; `220` expected / `255` budgeted 1-reply fallback).
 
 ## Minutes used
-- Total logged in `data/exploratory/barrier_inside/minutes.csv`: **1,133 / 1,140 usable** (`1,200` total, `60` reserved for PR checks; `7` usable minutes unspent).
+- Study minutes logged in `data/exploratory/barrier_inside/minutes.csv`: **1,133 / 1,140 usable** (`1,200` total, `60` reserved for PR checks; `7` usable minutes unspent).
   - `52013994373`: `229`m (`plan=1, gemma-wave1=99, qwen-wave1=129`).
   - `52029599793`: `622`m (`plan=1, gemma-rep-0=104, gemma-rep-1=89, gemma-rep-2=107, gemma-split=54, gemma-step3=169, qwen-split-0=64, qwen-split-1=34`).
   - `52052498911`: `133`m (`plan=1, gemma-split-0=33, gemma-split-1=33, gemma-step3=12, qwen-split-0a=35, qwen-split-0b=19`).
   - `52056609448`: `112`m (`plan=1, qwen-split-0a0=6, qwen-split-0a4=10, gemma-step3=95`).
   - `52067822292`: `37`m (`plan=1, gemma-step3-fast=19, gemma-split-fast=17`).
-- No further study CI runs planned.
+- PR checks (`pr_checks.yml` `52076222361`): **`46 / 60` reserved** (`1,179 / 1,200` grand total; `0` new CI minutes spent on this follow-up).
+- No further CI runs planned (`pr_checks.yml` not re-dispatched to stay within `1,200` total minutes).
 
 ## Next
-- Push single-softcap fix, respond on Codex threads `5065037069` and `5065037073`, re-run `@codex review`, dispatch `pr_checks.yml` once within the 60m PR reserve, and deliver the 1-page mobile report.
+- Owner review of updated Draft PR #235 (`gemini/barrier-inside`). Do not merge; keep draft.

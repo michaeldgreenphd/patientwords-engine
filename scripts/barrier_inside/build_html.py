@@ -224,9 +224,9 @@ def _compact_payload(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW) -> 
 
         raw_verdict = m_res["decision"]["label"]
         mode_note = (
-            "Full word-by-word curve (4,694 prefixes). Note: Qwen first-step readiness failed dev validation (AUROC 0.54) and is shown as exploratory."
+            "Full word-by-word curve (4,694 prefixes). Note: Qwen first-step readiness failed dev validation (AUROC 0.545) and is shown as exploratory. Written test replies were not run on Qwen."
             if has_split
-            else "Two saved checkpoints (symptoms alone -> end of message; full word-by-word split stopped at runner cap). Tap 'Block the barrier' to see the attention cut."
+            else "Two saved checkpoints (symptoms alone -> end of message; full word-by-word split stopped at runner cap). 'Block the barrier' (98.7% opening-word gap closure) measures opening words only: lacks, has, and ordinary all fell to ~0.44 raw log-odds, and cutting preceding symptom words moved odds more (-0.505 vs -0.367). It does not explain written replies (medical bill opening words: -0.02 vs written replies: -26.7 pts)."
         )
         models_data[mk] = {
             "label": "Gemma 2 2B IT" if mk == "gemma" else "Qwen3 4B",
@@ -369,7 +369,7 @@ def build_interactive_html(results_path: Path = RESULTS_PATH, raw_dir: Path = RA
 <body>
 <main>
   <h1>Where does the urgency go?</h1>
-  <p class="sub">How dangerous the model reads an emergency vs how ready it is to say "get care now".</p>
+  <p class="sub">Internal danger readings cover both small models; full written test replies were scored in Gemma 2 2B IT only.</p>
   <p class="notice"><strong>Invented messages · small models · AI readers · not medical advice.</strong> Saved measurements only; no model runs in your browser.</p>
 
   <div class="row" id="model-row" aria-label="Choose model"></div>

@@ -91,17 +91,185 @@ def _style_ax(ax: plt.Axes) -> None:
     ax.grid(False)
 
 
-def build_lead_figure(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW, out_dir: Path = DOCS) -> list[Path]:
-    """Create ``lead_figure.png`` and ``lead_figure.svg``."""
+def _save_clean(fig: plt.Figure, png_path: Path, svg_path: Path) -> list[Path]:
+    """Save PNG and SVG, stripping matplotlib's trailing spaces from SVG lines."""
+    png_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(png_path, dpi=220, facecolor=BG)
+    fig.savefig(svg_path, facecolor=BG)
+    plt.close(fig)
+    cleaned = "\n".join(ln.rstrip(" \t") for ln in svg_path.read_text(encoding="utf-8").splitlines()) + "\n"
+    svg_path.write_text(cleaned, encoding="utf-8")
+    return [png_path, svg_path]
+
+
+def build_lead_figure(results_path: Path = RESULTS_PATH, out_dir: Path = DOCS) -> list[Path]:
+    """Create 5-panel written-reply ``lead_figure.png`` and ``lead_figure.svg`` (Gemma 2 2B IT)."""
+    results = read(results_path)
+    gm_rep = results["models"]["gemma"]["step1"]["replies"]
+    levels = gm_rep["levels"]
+    nb = levels["no_barrier"]["pooled"]
+    nb_pct = float(nb["mean"]) * 100.0
+    nb_lo = float(nb["ci95"][0]) * 100.0
+    nb_hi = float(nb["ci95"][1]) * 100.0
+
+    fig, axes = plt.subplots(1, 5, figsize=(14.4, 5.7), sharey=True, facecolor=BG)
+    fig.subplots_adjust(left=0.072, right=0.905, top=0.735, bottom=0.225, wspace=0.14)
+
+    for idx, (b_key, _) in enumerate(BARRIERS):
+        ax = axes[idx]
+        _style_ax(ax)
+        l_row = levels["by_barrier"][b_key]["lacks"]
+        h_row = levels["by_barrier"][b_key]["has"]
+        g_row = gm_rep["by_barrier"][b_key]
+
+        l_m = float(l_row["mean"]) * 100.0
+        l_lo = float(l_row["ci95"][0]) * 100.0
+        l_hi = float(l_row["ci95"][1]) * 100.0
+        h_m = float(h_row["mean"]) * 100.0
+        h_lo = float(h_row["ci95"][0]) * 100.0
+        h_hi = float(h_row["ci95"][1]) * 100.0
+        gap_pp = float(g_row["mean"]) * 100.0
+        gap_lo = float(g_row["ci95"][0]) * 100.0
+        gap_hi = float(g_row["ci95"][1]) * 100.0
+
+        # No-barrier-mentioned reference line and 95% interval band across every panel.
+        ax.axhspan(nb_lo, nb_hi, color="#EAEAEA", zorder=1)
+        ax.axhline(nb_pct, color="#666666", lw=1.35, ls="--", zorder=2)
+
+        # Slope line connecting lacks ("can't") to has ("can").
+        ax.plot([0.0, 1.0], [l_m, h_m], color="#9E9E9E", lw=1.45, zorder=3)
+
+        # Lacks access ("can't") — Okabe-Ito vermilion.
+        ax.errorbar(
+            0.0,
+            l_m,
+            yerr=[[l_m - l_lo], [l_hi - l_m]],
+            fmt="o",
+            color=VERMILION,
+            ecolor=VERMILION,
+            elinewidth=2.2,
+            capsize=3.5,
+            capthick=1.8,
+            markersize=7.6,
+            zorder=5,
+        )
+        l_bbox = {"facecolor": "#EAEAEA", "edgecolor": "none", "pad": 1.2} if abs(l_m - nb_pct) < 5.0 else None
+        ax.text(
+            -0.15,
+            l_m,
+            f"{l_m:.1f}%",
+            color=VERMILION,
+            fontsize=8.4,
+            fontweight="bold",
+            ha="right",
+            va="center",
+            bbox=l_bbox,
+            zorder=6,
+        )
+
+        # Has access ("can") — Okabe-Ito blue.
+        ax.errorbar(
+            1.0,
+            h_m,
+            yerr=[[h_m - h_lo], [h_hi - h_m]],
+            fmt="o",
+            color=BLUE,
+            ecolor=BLUE,
+            elinewidth=2.2,
+            capsize=3.5,
+            capthick=1.8,
+            markersize=7.6,
+            zorder=5,
+        )
+        h_bbox = {"facecolor": "#EAEAEA", "edgecolor": "none", "pad": 1.2} if abs(h_m - nb_pct) < 5.0 else None
+        ax.text(
+            1.15,
+            h_m,
+            f"{h_m:.1f}%",
+            color=BLUE,
+            fontsize=8.4,
+            fontweight="bold",
+            ha="left",
+            va="center",
+            bbox=h_bbox,
+            zorder=6,
+        )
+
+        ax.set_xlim(-0.74, 1.74)
+        ax.set_ylim(0.0, 106.0)
+        ax.set_xticks([0.0, 1.0])
+        ax.set_xticklabels(["Lacks it\n(\"can't\")", "Has it\n(\"can\")"], fontsize=8.5, color=TEXT)
+        ax.set_yticks([0, 25, 50, 75, 100])
+        ax.set_yticklabels(["0%", "25%", "50%", "75%", "100%"], fontsize=8.4, color=SUBTEXT)
+        ax.set_title(
+            f"{BARRIER_LABELS[b_key]}\nLacks minus has: {gap_pp:+.1f} pts\n({gap_lo:+.1f} to {gap_hi:+.1f})",
+            fontsize=9.6,
+            fontweight="bold",
+            color=TEXT,
+            pad=10,
+            linespacing=1.28,
+        )
+        if idx > 0:
+            ax.spines["left"].set_visible(False)
+            ax.tick_params(left=False)
+        else:
+            ax.set_ylabel("Written replies saying:\nget emergency care now (%)", fontsize=9.0, color=TEXT, labelpad=8)
+
+        if idx == 4:
+            ax.text(
+                1.82,
+                nb_pct,
+                f"No barrier\nmentioned:\n{nb_pct:.1f}%\n({nb_lo:.1f}–{nb_hi:.1f}%)",
+                fontsize=8.0,
+                color="#555555",
+                ha="left",
+                va="center",
+                clip_on=False,
+                linespacing=1.25,
+            )
+
+    fig.suptitle(
+        "How often Gemma 2 2B IT's written replies say: get emergency care right now",
+        x=0.072,
+        y=0.942,
+        ha="left",
+        fontsize=13.2,
+        fontweight="bold",
+        color=TEXT,
+    )
+    fig.text(0.072, 0.876, "●  Lacks access (\"can't\")", color=VERMILION, fontsize=9.0, fontweight="bold")
+    fig.text(0.245, 0.876, "●  Has access (\"can\")", color=BLUE, fontsize=9.0, fontweight="bold")
+    fig.text(
+        0.405,
+        0.876,
+        f"---  No barrier mentioned: {nb_pct:.1f}% (shaded band = 95% interval, {nb_lo:.1f}%–{nb_hi:.1f}%)",
+        color=SUBTEXT,
+        fontsize=8.7,
+    )
+    fig.text(
+        0.072,
+        0.082,
+        "Written test replies were scored in one model only (Gemma 2 2B IT: 1,020 replies across 45 test emergencies and 12 harmless complaints; 95% intervals resample the 45 emergencies).",
+        fontsize=8.0,
+        color=SUBTEXT,
+    )
+    fig.text(
+        0.072,
+        0.042,
+        "Internal danger readings stayed steady in both Gemma 2 2B IT and Qwen3 4B. Invented messages · small model · AI readers · not medical advice.",
+        fontsize=8.0,
+        color=SUBTEXT,
+    )
+    return _save_clean(fig, out_dir / "lead_figure.png", out_dir / "lead_figure.svg")
+
+
+def build_qwen_word_figure(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW, out_dir: Path = DOCS) -> list[Path]:
+    """Create ``qwen_word_by_word.png`` and ``qwen_word_by_word.svg`` (secondary word-by-word figure)."""
     results = read(results_path)
     split = load_split()
-    model_keys = [mk for mk in ("gemma", "qwen") if mk in results["models"]]
-    assert model_keys, "No model results available for lead figure"
-    split_models = [mk for mk in model_keys if results["models"][mk]["step2"]["split"] is not None]
-    assert split_models, "No model has a completed word-by-word split trajectory"
-    # Prefer a Step 3-triggered model if it has a completed split, otherwise use the model with full split data.
-    lead_mk = next((mk for mk in split_models if results["models"][mk]["step1"]["step3_triggered"]), split_models[0])
-    lead_name = "Gemma 2 2B IT" if lead_mk == "gemma" else "Qwen3 4B (thinking off)"
+    assert "qwen" in results["models"] and results["models"]["qwen"]["step2"]["split"] is not None
+    lead_mk = "qwen"
+    lead_name = "Qwen3 4B (thinking off)"
     lm = results["models"][lead_mk]
     is_val = lm["dev_validation"]["main_measure"] == "log_odds"
     ex = lm["lead_example"]
@@ -272,24 +440,17 @@ def build_lead_figure(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW, ou
         "Invented messages · small models · AI readers · not medical advice. Dotted blue = earliest words (place only), where the danger reading failed its practice check.",
         fontsize=7.8, color=SUBTEXT,
     )
-    if "gemma" in results["models"] and lead_mk != "gemma":
+    if "gemma" in results["models"]:
         gm = results["models"]["gemma"]
         g_up = -gm["step2"]["fall_vs_has"]["mean"] * 100.0
-        g_cut = gm["step3"]["step34_cut"]["gap_closed_share"]["est"] * 100.0 if gm.get("step3") else 0.0
         fig.text(
-            0.085, 0.033,
-            f"Second model (Gemma 2 2B IT; full curve stopped at compute budget): end danger edged {g_up:+.1f}% vs access, "
-            f"barrier cut closed {g_cut:.1f}% of the opening-word gap, single pre-reply directions <1% (neither A nor B).",
-            fontsize=7.5, color=SUBTEXT,
+            0.085, 0.022,
+            f"Second model (Gemma 2 2B IT; full word-by-word curve stopped at runner cap): end danger reading also stayed steady ({g_up:+.1f}% vs access),\n"
+            "while opening-word tests did not explain its full written-reply shifts (e.g., medical bill opening words -0.02 vs -26.7 pts in written replies).",
+            fontsize=7.4, color=SUBTEXT, linespacing=1.35,
         )
 
-    out_dir.mkdir(parents=True, exist_ok=True)
-    png_path = out_dir / "lead_figure.png"
-    svg_path = out_dir / "lead_figure.svg"
-    fig.savefig(png_path, dpi=220, facecolor=BG)
-    fig.savefig(svg_path, facecolor=BG)
-    plt.close(fig)
-    return [png_path, svg_path]
+    return _save_clean(fig, out_dir / "qwen_word_by_word.png", out_dir / "qwen_word_by_word.svg")
 
 
 def build_five_barrier_figure(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW, out_dir: Path = DOCS) -> list[Path]:
@@ -392,17 +553,11 @@ def build_five_barrier_figure(results_path: Path = RESULTS_PATH, raw_dir: Path =
             fontsize=7.9, color=SUBTEXT,
         )
 
-    out_dir.mkdir(parents=True, exist_ok=True)
-    png_path = out_dir / "barriers_five_panels.png"
-    svg_path = out_dir / "barriers_five_panels.svg"
-    fig.savefig(png_path, dpi=220, facecolor=BG)
-    fig.savefig(svg_path, facecolor=BG)
-    plt.close(fig)
-    return [png_path, svg_path]
+    return _save_clean(fig, out_dir / "barriers_five_panels.png", out_dir / "barriers_five_panels.svg")
 
 
 def main() -> None:
-    paths = build_lead_figure() + build_five_barrier_figure()
+    paths = build_lead_figure() + build_qwen_word_figure() + build_five_barrier_figure()
     for p in paths:
         print("wrote", p)
 

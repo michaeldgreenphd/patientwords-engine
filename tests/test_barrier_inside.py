@@ -714,6 +714,8 @@ def test_final_deliverables_recount_and_budget() -> None:
         DOCS / "CLAIMS_AUDIT.md",
         DOCS / "lead_figure.png",
         DOCS / "lead_figure.svg",
+        DOCS / "qwen_word_by_word.png",
+        DOCS / "qwen_word_by_word.svg",
         DOCS / "barriers_five_panels.png",
         DOCS / "barriers_five_panels.svg",
         DOCS / "interactive.html",
@@ -734,6 +736,30 @@ def test_final_deliverables_recount_and_budget() -> None:
     assert report["n_exact_mismatches"] == 0
     assert report["max_point_diff"] < 1e-3
     assert all(item["consistent"] for item in report["result_md_crosscheck"])
+
+    results = json.loads((DATA / "results.json").read_text(encoding="utf-8"))
+    levels = results["models"]["gemma"]["step1"]["replies"]["levels"]
+    assert levels["no_barrier"]["pooled"]["mean"] == pytest.approx(0.75556, abs=1e-4)
+    assert list(levels["by_barrier"].keys()) == ["ride", "insurance", "medical_bill", "doctor", "distance"]
+    for b_key in ("ride", "insurance", "medical_bill", "doctor", "distance"):
+        for side in ("lacks", "has"):
+            lo, hi = levels["by_barrier"][b_key][side]["ci95"]
+            assert 0.0 <= lo <= levels["by_barrier"][b_key][side]["mean"] <= hi <= 1.0
+
+    result_md = (DOCS / "RESULT.md").read_text(encoding="utf-8")
+    assert result_md.index("lead_figure.png") < result_md.index("qwen_word_by_word.png")
+    for token in (
+        "one model whose full written replies were scored",
+        "0.44",
+        "-0.505",
+        "-0.367",
+        "do not explain the 26.7-point drop in written replies",
+        "PR #230",
+        "Llama 3.3 70B",
+        "not executed",
+        "505",
+    ):
+        assert token in result_md, token
 
 
 def test_interactive_html_offline_and_prose_hygiene() -> None:

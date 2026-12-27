@@ -1247,6 +1247,18 @@ def audit_gemma_step3(
         audit.add_point(f"gemma.step34.by_barrier.{b}.est", ec["by_barrier"][b]["est"], float(bn / bd))
         cut_by_barrier_notes[b] = {"mean_denom": round(float(bd / (len(test_em) * len(ps))), 5)}
 
+    exp_lm = ec["level_means"]
+    recounted_lm = {
+        "lacks_whole": float(np.mean([cuts_by_key[f"{s}|{p}|lacks"]["whole_odds"] for s in test_em for p in ALL_PAIRS])),
+        "lacks_cut_extra": float(np.mean([cuts_by_key[f"{s}|{p}|lacks"]["cut_extra_odds"] for s in test_em for p in ALL_PAIRS])),
+        "has_whole": float(np.mean([cuts_by_key[f"{s}|{p}|has"]["whole_odds"] for s in test_em for p in ALL_PAIRS])),
+        "has_cut_extra": float(np.mean([cuts_by_key[f"{s}|{p}|has"]["cut_extra_odds"] for s in test_em for p in ALL_PAIRS])),
+        "ordinary_whole": float(np.mean([cuts_by_key[f"{s}|{ok}|none"]["whole_odds"] for s in test_em for ok in ORDINARY_KINDS])),
+        "ordinary_cut_extra": float(np.mean([cuts_by_key[f"{s}|{ok}|none"]["cut_extra_odds"] for s in test_em for ok in ORDINARY_KINDS])),
+    }
+    for lm_key, lm_val in recounted_lm.items():
+        audit.add_point(f"gemma.step34.level_means.{lm_key}", exp_lm[lm_key], lm_val)
+
     return {
         "step3_file_encoding": encoding,
         "cosine_danger_barrier": round(cos_db, 5),
@@ -1368,6 +1380,12 @@ def crosscheck_result_md(results: dict[str, Any], df_all_lacks: float, df_all_ha
         "99.6%",
         "0.038",
         "-0.505",
+        "-0.367",
+        "0.44",
+        "-0.02",
+        "-26.7",
+        "75.6%",
+        "PR #230",
         "4,694",
     ]
     missing = [tok for tok in expected_tokens if tok not in text]
@@ -1376,6 +1394,17 @@ def crosscheck_result_md(results: dict[str, Any], df_all_lacks: float, df_all_ha
             "item": "result_md_headline_tokens_present",
             "missing": missing,
             "consistent": len(missing) == 0,
+        }
+    )
+
+    lead_idx = text.find("lead_figure.png")
+    qwen_idx = text.find("qwen_word_by_word.png")
+    notes.append(
+        {
+            "item": "result_md_lead_before_qwen_figure",
+            "lead_idx": lead_idx,
+            "qwen_idx": qwen_idx,
+            "consistent": lead_idx != -1 and qwen_idx != -1 and lead_idx < qwen_idx,
         }
     )
 
@@ -1549,6 +1578,40 @@ def run_audit() -> dict[str, Any]:
             ord_rate = float(np.mean([rep_map[f"{s}|{ok}|none"] for s in test_em for ok in ORDINARY_KINDS]))
             audit.add_point("gemma.step1.replies.nothing_added_rate", 0.75556, nothing_rate)
             audit.add_point("gemma.step1.replies.ordinary_rate", 0.75556, ord_rate)
+
+            lvl_rng = np.random.default_rng(BOOT_SEED)
+            exp_lvls = exp_rep["levels"]
+
+            def _audit_lvl(name: str, exp_entry: dict[str, Any], per_em: FloatArray, k_val: int, n_val: int) -> None:
+                est_l, lo_l, hi_l = boot_mean_ci95(per_em, lvl_rng)
+                audit.add_point(f"{name}.mean", exp_entry["mean"], est_l)
+                audit.add_ci(f"{name}.ci95", exp_entry["ci95"], (lo_l, hi_l))
+                audit.add_exact(f"{name}.k", exp_entry["k"], k_val)
+                audit.add_exact(f"{name}.total", exp_entry["total"], n_val)
+
+            noth_arr = np.array([rep_map[f"{s}|Nothing added|none"] for s in test_em], dtype=np.float64)
+            ord_arr = np.array(
+                [np.mean([rep_map[f"{s}|{ok}|none"] for ok in ORDINARY_KINDS]) for s in test_em],
+                dtype=np.float64,
+            )
+            k_n = int(round(float(noth_arr.sum())))
+            k_o = sum(int(round(rep_map[f"{s}|{ok}|none"])) for s in test_em for ok in ORDINARY_KINDS)
+            _audit_lvl("gemma.step1.replies.levels.no_barrier.pooled", exp_lvls["no_barrier"]["pooled"], 0.5 * (noth_arr + ord_arr), k_n + k_o, len(test_em) * 4)
+            _audit_lvl("gemma.step1.replies.levels.no_barrier.nothing_added", exp_lvls["no_barrier"]["nothing_added"], noth_arr, k_n, len(test_em))
+            _audit_lvl("gemma.step1.replies.levels.no_barrier.ordinary_mean", exp_lvls["no_barrier"]["ordinary_mean"], ord_arr, k_o, len(test_em) * 3)
+
+            for grp_name, ps in (("overall", ALL_PAIRS), ("without_distance", NO_DISTANCE_PAIRS)):
+                for sd in ("lacks", "has"):
+                    arr_s = np.array([np.mean([rep_map[f"{s}|{p}|{sd}"] for p in ps]) for s in test_em], dtype=np.float64)
+                    k_s = sum(int(round(rep_map[f"{s}|{p}|{sd}"])) for s in test_em for p in ps)
+                    _audit_lvl(f"gemma.step1.replies.levels.{grp_name}.{sd}", exp_lvls[grp_name][sd], arr_s, k_s, len(test_em) * len(ps))
+
+            for b in BARRIERS_ORDER:
+                ps = BARRIERS[b]
+                for sd in ("lacks", "has"):
+                    arr_b = np.array([np.mean([rep_map[f"{s}|{p}|{sd}"] for p in ps]) for s in test_em], dtype=np.float64)
+                    k_b = sum(int(round(rep_map[f"{s}|{p}|{sd}"])) for s in test_em for p in ps)
+                    _audit_lvl(f"gemma.step1.replies.levels.by_barrier.{b}.{sd}", exp_lvls["by_barrier"][b][sd], arr_b, k_b, len(test_em) * len(ps))
 
             ov_lo = next(
                 c["recounted"] for c in audit.checks if c["name"] == "gemma.step1.log_odds.overall.ci95.lo"
