@@ -4,8 +4,9 @@
 What this is. One offline computation: from a table of replies with their coded tiers, flags and readers' codes,
 it decides which pairs meet the replication rule, and it computes the rates, the control for chance, the
 no-advice estimate and the versions that the amendment reports beside the rule. It implements sections 4.4,
-5.4, 6.4 to 6.6, 7.5, 8, 9.1, 9.2 and 10.1 to 10.5 of the amendment's final copy; each step names its section.
-The amendment text itself is added to docs/preregistration_advice.md by a separate pull request. When this
+5.4, 6.4 to 6.6, 7.5, 8, 9.1, 9.2 and 10.1 to 10.5 of the amendment as approved; each step names its section.
+The amendment's text is docs/preregistration_advice_amendment7.md; its approval record is in
+docs/preregistration_advice.md. When this
 script was first committed it had run on synthetic cases only: no reply had been collected under the amendment.
 
 What it reads. Three files of one case directory, in the format of docs/advice_amendment7_rule_contract.md
