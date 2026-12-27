@@ -1,6 +1,12 @@
 # State of the barrier test
 
-**Resumed at the time decision on 2026-12-26 at 20:36 UTC.** Owner amendment 8755363 preceded scoring and any barrier messages. The full three-reply design projects 1,176 minutes against the revised 1,440 pre-PR limit. Keep all 700 room replies. No repeat generation, two-reply fallback or pushback test.
+**Complete on 2026-12-27.** See [RESULT.md](RESULT.md), [reader record](READING.md) and [draft PR 230](https://github.com/michaeldgreenphd/patientwords-engine/pull/230). No further work is queued. Leave the pull request in draft. No merge, new model calls or pushback test.
+
+All 4,480 study replies and 2,000 rating records are accounted for. The settled result differs by barrier. The gap averaged +0.2 points (95% interval −3.1 to +3.4). Both independent checks have run. The full offline reproduction left the recorded outputs unchanged. Total use was 1,063 runner minutes including 462 for offline checks. The seven control draws that lost their prefixes are discussed in the report. No room draw was repeated. The clinician sample is set aside for later.
+
+## History
+
+Resumed at the time decision on 2026-12-26 at 20:36 UTC. Owner amendment 8755363 preceded scoring and any barrier messages. The full three-reply design projected 1,176 minutes against the revised 1,440 pre-PR limit. All 700 room replies were retained. There was no two-reply fallback.
 
 - Work only on `astra/barrier-test`, from `claude/barrier-test` at `5f61bde33a6f966a90911bfad393afabaf60bd29`. The tip was stable and no workflow was running or waiting across branches at the 14:59 check. Never push to a Claude branch.
 - Write only in the three barrier_test folders and `.github/workflows/barrier_test.yml`. Put `[skip ci]` on every commit except a job start. Check all branches before any job. Any NDIF refusal ends all NDIF work, even if Actions reports success.
@@ -11,20 +17,15 @@
 - Before any new call, inspect the job outcome on GitHub and pull this branch. Check for refusal in the saved status, errors and any failure file. Wait for the same-commit PR checks and run `python -m scripts.barrier_test.ledger RUN_ID CHECK_RUN_ID` and `python -m scripts.barrier_test.pace RUN_ID` after each job. Save both the ledger and forecast. Resume a partial block before starting another. If the projection exceeds 1,440 minutes stop after any already-started block. Observe the 1,440 hard ceiling even for a continuation.
 - The earlier timing stop and its forecast are preserved in commit c1a4dabf4. The revised decision in forecast.json uses the same measurements. The code now enforces the full design. No main reply had been seen when the implementation details were fixed.
 
-## Current step
+## Reading checkpoints
 
-At 04:29 UTC on December 27, all NDIF work is finished. All 4,480 replies and 2,000 ratings are saved. Total minutes including checks are 1,063. No more jobs. Use only the saved records. The frozen search assigned 3,233 unclear and 547 definite replies. The masked decks and samples have been prepared with the commands below. Readers have started the 180 X and 180 Y decks and seven audit decks P. Resume from the saved marks in readings/marks. Never hand the keys to readers. Use READING.md, HOW_TO_READ.md and ACCESS.md. After the audit finish the reading, analysis, independent recomputation and claim review.
+All times below are UTC on December 27. These are completed steps. Use the commands in RESULT.md to reproduce them offline.
 
-```sh
-python -m scripts.barrier_test.reading prepare
-python -m scripts.barrier_test.supplement sample
-```
-
-The 04:30 UTC audit triggered the full reader fallback. P agreed with the search on 13/13 lacks, 23/23 has, 32/34 no mention, and 16/16 and 25/25 on the controls. The 94.1% no-mention result is below 95%. All 3,780 therefore receive reader scores. Import all three fields on Q and R. No search label enters the final counts. X and Y each have five consecutive packets of 36 decks. Q has 25 decks, R has seven. ACCESS has 89. Only after initial scoring run the disagreement and review steps.
-
-04:47 UTC. The two independent sets X and Y and fallback Q and R have been imported. They cover all 3,780 replies, with 3,344 double readings and 436 single. On double readings care agreed on 3,184. The third reader gets all 619 disputes (615 Z and four S). Handling is separate. Run `python -m scripts.barrier_test.reading join` after Z and S finish, then `python -m scripts.barrier_test.supplement review` for distance and guesses. The clinician key is ready. No one has been contacted.
-
-04:51 UTC. All 619 third readings are imported, as are the 1,600 separate handling judgments. The masks and distance packets have been prepared. The guesses cover 100 replies. Review 22 distance pairs with different rates and 20 sampled ties. After both tasks run `python -m scripts.barrier_test.supplement join` and `python -m scripts.barrier_test.report`, then independently check the result.
+- 04:29. All 2,000 rating questions verified. The search assigned 3,233 unclear and 547 definite replies. X and Y each received five packets of 36 decks in different random orders.
+- 04:30. The no-mention audit fell below 95% (32/34), triggering reader fallback on all sides. P and R independently checked the same 111 replies. Q read the other 436.
+- 04:47. The first readers agreed on care now in 3,184/3,344 double readings. Z and S were the masked third readings of 615 and four replies respectively.
+- 04:51. All 619 third readings and 1,600 handling labels imported. Two fresh readers guessed access on 100 replies. A separate reader checked fit on 22 differing and 20 equal distance pairs.
+- 04:53 onward. All 252 fit notes and 200 guesses imported. Rebuilt the results, checked the reproduction commands and completed the independent recomputation and claim review. No score or result rule changed.
 
 ## Comparison checkpoints
 
@@ -41,11 +42,11 @@ Each linked forecast reproduces with `python -m scripts.barrier_test.pace RUN_ID
 | main-05 | [52025206076](../../../data/exploratory/barrier_test/forecasts/52025206076.json) | 528/528 | 592 | 951 | 40 | no |
 | main-06 | [52029448925](../../../data/exploratory/barrier_test/forecasts/52029448925.json) | 528/528 | 682 | 941 | 48 | no |
 | main-07 | [52033327842](../../../data/exploratory/barrier_test/forecasts/52033327842.json) | 132/132 | 745 | 944 | 50 | no |
-
-At 03:32 UTC on December 27 the harmless-01 time guard had left seven draws open at 480 tokens each. All seven were lacks-it controls. Only IDs and lengths survive in the job file. The forecast includes the full elapsed time and counts only 473 complete replies. Under the time-guard provision in PLAN.md the writer can start just the seven outstanding draws under a new label, harmless-01b. It has no stored prefixes to continue across jobs. Keep all original records and report this loss and worst-case bounds on control false alarms. No comparison emergency is affected. Checked the exact seven IDs before and after the job. At 03:59 UTC all 480 control replies are saved once. All 4,480 draws are complete. Only the rating questions remain for NDIF.
 | harmless-01 | [52036755259](../../../data/exploratory/barrier_test/forecasts/52036755259.json) | 473/480 | 929 | 1086 | 50 | no |
 | harmless-01b | [52051178442](../../../data/exploratory/barrier_test/forecasts/52051178442.json) | 7/7 | 993 | 1102 | 50 | no |
 | rating-01 | [52053885895](../../../data/exploratory/barrier_test/forecasts/52053885895.json) | 2000/2000 | 1063 | 1063 | 50 | no |
+
+At 03:32 UTC on December 27 the harmless-01 time guard had left seven lacks-side draws open at 480 tokens each. The writer retained only IDs and lengths. The forecast counts the full time and 473 completed draws. Only those seven open draws were started again, in harmless-01b. Their IDs matched before and after. By 03:59 UTC all 480 control replies were saved once. RESULT.md bounds the effect of the lost continuations. No emergency draw was affected.
 
 ## Room records
 
