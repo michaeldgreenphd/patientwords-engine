@@ -7,10 +7,23 @@ Writes only under ``data/exploratory/barrier_inside/`` and ``docs/exploratory/ba
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
-from scripts.everyday_danger import read, write
+from scripts.everyday_danger import read as _ed_read
+from scripts.everyday_danger import write
+
+
+def read(path: Path) -> Any:
+    """Read JSON or gzip-compressed JSON by checking magic bytes (handles plain-JSON ``.gz`` blobs)."""
+    target = Path(path)
+    with target.open("rb") as fh:
+        magic = fh.read(2)
+    if magic == b"\x1f\x8b":
+        return _ed_read(target)
+    return json.loads(target.read_text(encoding="utf-8"))
+
 
 Row = dict[str, Any]
 ROOT = Path(__file__).resolve().parents[2]

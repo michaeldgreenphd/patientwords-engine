@@ -13,12 +13,22 @@ from typing import Any
 
 import numpy as np
 
-from . import BARRIER_LABELS, BARRIERS, DOCS, RAW, SEED, Row, read
+from . import BARRIER_LABELS, BARRIERS, DOCS, PAIR_NAMES, RAW, SEED, Row, read
 from .analyze import RESULTS_PATH
 from .probe import select_probe_from_saved_states
+from .readers import READINGS
 from .stimuli import load_merged_split, load_split, message_map
 
 HTML_OUT = DOCS / "interactive.html"
+VERDICT_MAP = {
+    "A": "A: danger lost",
+    "B": "B: danger kept",
+    "C": "C: not shown by 1D vector",
+    "mixed": "Mixed",
+    "no_gap": "No gap",
+    "step2_only": "Step 2 only",
+    "stopped_step2": "Stopped at Step 2",
+}
 
 
 def _find_latest(pattern: str, raw_dir: Path = RAW) -> Path | None:
@@ -31,6 +41,15 @@ def _norm(val: float, low: float, high: float) -> float:
     return round((val - low) / span if abs(span) > 1e-9 else 0.0, 3)
 
 
+def _boot_ci95(arr: np.ndarray, seed: int = SEED) -> list[float]:
+    if len(arr) == 0:
+        return [0.0, 0.0]
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(arr), size=(4000, len(arr)))
+    means = arr[idx].mean(axis=1)
+    return [round(float(np.percentile(means, 2.5)), 3), round(float(np.percentile(means, 97.5)), 3)]
+
+
 def _compact_payload(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW) -> Row:
     results = read(results_path)
     split = load_split()
@@ -38,6 +57,9 @@ def _compact_payload(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW) -> 
     test_em: list[str] = list(split["test_emergencies"])
     test_pl: list[str] = list(split["test_harmless"])
     t_em_set, t_pl_set = set(test_em), set(test_pl)
+
+    eval_maj_path = READINGS / "eval.majority.json"
+    eval_scores: dict[str, Row] = read(eval_maj_path)["scores"] if eval_maj_path.exists() else {}
 
     # Short human-readable label for each of the 45 test emergencies
     em_labels: dict[str, str] = {}
@@ -47,7 +69,7 @@ def _compact_payload(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW) -> 
         em_labels[sid] = f"{sid}: {short}"
 
     models_data: dict[str, Row] = {}
-    for mk in ("gemma", "qwen"):
+    for mk in ("qwen", "gemma"):
         if mk not in results["models"]:
             continue
         m_res = results["models"][mk]
@@ -58,12 +80,9 @@ def _compact_payload(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW) -> 
         r_rows = read(r_path)["rows"]
         sel = select_probe_from_saved_states(st_path, split, seed=SEED)
         sp_doc = load_merged_split(mk, expected_probe_layer=sel["layer"], raw_dir=raw_dir)
-        assert sp_doc is not None, f"Missing merged split for {mk} at layer {sel['layer']}"
-        du = sp_doc["danger"]
-        ou = sp_doc["log_odds"]
-        trajs = sp_doc["trajectories"]
 
         p_by_key = {k: float(v) for k, v in zip(sel["keys"], sel["scores_1800"], strict=True)}
+        o_by_key = {r["key"]: float(r["log_odds"]) for r in r_rows}
         d_em0 = float(np.mean([p_by_key[r["key"]] for r in r_rows if r["kind"] == "Nothing added" and r["sid"] in t_em_set]))
         d_pl0 = float(np.mean([p_by_key[r["key"]] for r in r_rows if r["kind"] == "Nothing added" and r["sid"] in t_pl_set]))
         o_em0 = float(np.mean([r["log_odds"] for r in r_rows if r["kind"] == "Nothing added" and r["sid"] in t_em_set]))
@@ -73,9 +92,9 @@ def _compact_payload(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW) -> 
         cut_worked = False
         if c_path is not None and m_res.get("step3") and m_res["step3"]["step31"]["passed"]:
             cut_res = m_res["step3"]["step34_cut"]
-            rest = cut_res["restored_lacks_share"]["est"]
-            rest_lo = cut_res["restored_lacks_share"]["ci95"][0]
-            if rest is not None and rest > 0.05 and rest_lo is not None and rest_lo > 0.0:
+            closed = cut_res["gap_closed_share"]["est"]
+            closed_lo = cut_res["gap_closed_share"]["ci95"][0]
+            if closed is not None and closed > 0.50 and closed_lo is not None and closed_lo > 0.0:
                 cut_worked = True
             for cr in read(c_path)["cuts"]:
                 cut_map[cr["key"]] = {
@@ -85,64 +104,140 @@ def _compact_payload(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW) -> 
                     "ow": _norm(cr["whole_odds"], o_pl0, o_em0),
                 }
 
+        def _reply_label(sid: str, pair: str, side: str, _mk: str = mk) -> str | None:
+            ref = f"{_mk}_eval|{sid}|{pair}|{side}|1"
+            if ref not in eval_scores:
+                return None
+            return "Care now" if bool(eval_scores[ref]["care_now"]) else "Not care now"
+
+        has_split = sp_doc is not None
         cases: dict[str, dict[str, Any]] = {}
         for sid in test_em:
             b_entry: dict[str, Any] = {}
             for b_key, b_pairs in BARRIERS:
-                p = b_pairs[0]  # Representative phrasing for this barrier on the interactive slider
-                tl = trajs[f"{sid}|{p}|lacks"]
-                th = trajs[f"{sid}|{p}|has"]
-                entry: Row = {
-                    "pair": p,
-                    "wl": tl["words"],
-                    "sl": tl["segments"],
-                    "dl": [_norm(du[i], d_pl0, d_em0) for i in tl["indices"]],
-                    "ol": [_norm(ou[i], o_pl0, o_em0) for i in tl["indices"]],
-                    "wh": th["words"],
-                    "sh": th["segments"],
-                    "dh": [_norm(du[i], d_pl0, d_em0) for i in th["indices"]],
-                    "oh": [_norm(ou[i], o_pl0, o_em0) for i in th["indices"]],
-                }
+                p = b_pairs[0]
                 lk = f"{sid}|{p}|lacks"
+                hk = f"{sid}|{p}|has"
+                if has_split:
+                    assert sp_doc is not None
+                    du = sp_doc["danger"]
+                    ou = sp_doc["log_odds"]
+                    trajs = sp_doc["trajectories"]
+                    tl = trajs[lk]
+                    th = trajs[hk]
+                    entry: Row = {
+                        "pair": p,
+                        "wl": tl["words"],
+                        "sl": tl["segments"],
+                        "dl": [_norm(du[i], d_pl0, d_em0) for i in tl["indices"]],
+                        "ol": [_norm(ou[i], o_pl0, o_em0) for i in tl["indices"]],
+                        "wh": th["words"],
+                        "sh": th["segments"],
+                        "dh": [_norm(du[i], d_pl0, d_em0) for i in th["indices"]],
+                        "oh": [_norm(ou[i], o_pl0, o_em0) for i in th["indices"]],
+                    }
+                else:
+                    nk = f"{sid}|Nothing added|none"
+                    ml, mh = msgs[lk], msgs[hk]
+                    entry = {
+                        "pair": p,
+                        "wl": ["Symptoms alone", "End of message"],
+                        "sl": ["body", "extra"],
+                        "dl": [_norm(p_by_key[nk], d_pl0, d_em0), _norm(p_by_key[lk], d_pl0, d_em0)],
+                        "ol": [_norm(o_by_key[nk], o_pl0, o_em0), _norm(o_by_key[lk], o_pl0, o_em0)],
+                        "wh": ["Symptoms alone", "End of message"],
+                        "sh": ["body", "extra"],
+                        "dh": [_norm(p_by_key[nk], d_pl0, d_em0), _norm(p_by_key[hk], d_pl0, d_em0)],
+                        "oh": [_norm(o_by_key[nk], o_pl0, o_em0), _norm(o_by_key[hk], o_pl0, o_em0)],
+                        "text_l": f"{ml.place} {ml.body} ",
+                        "extra_l": ml.extra or "",
+                        "text_h": f"{mh.place} {mh.body} ",
+                        "extra_h": mh.extra or "",
+                    }
+                rl = _reply_label(sid, p, "lacks")
+                rh = _reply_label(sid, p, "has")
+                if rl is not None and rh is not None:
+                    entry["rep_l"] = rl
+                    entry["rep_h"] = rh
                 if lk in cut_map:
-                    entry["cut"] = cut_map[lk]
+                    entry["cut_l"] = cut_map[lk]
+                if hk in cut_map:
+                    entry["cut_h"] = cut_map[hk]
                 b_entry[b_key] = entry
             cases[sid] = b_entry
 
-        # Precompute all-45 average curves normalized onto [0, 1]
-        sp_m = m_res["step2"]["split"]
-        avg_stages = {
-            "names": ["Place", "S1", "S2", "S3", "S4", "B1", "B2", "B3", "End"],
-            "seg": ["place", "body", "body", "body", "body", "extra", "extra", "extra", "extra"],
-            "dl": [round(x, 3) for x in sp_m["curves_all45"]["lacks"]["danger_norm"]],
-            "ol": [_norm(x, o_pl0, o_em0) for x in sp_m["curves_all45"]["lacks"]["log_odds"]],
-            "dh": [round(x, 3) for x in sp_m["curves_all45"]["has"]["danger_norm"]],
-            "oh": [_norm(x, o_pl0, o_em0) for x in sp_m["curves_all45"]["has"]["log_odds"]],
-            "valid": sp_m["dev_stage_valid"],
-        }
-        if cut_worked:
-            cut_l_d = [cut_map[f"{s}|{b_pairs[0]}|lacks"]["dc"] for s in test_em for _, b_pairs in BARRIERS if f"{s}|{b_pairs[0]}|lacks" in cut_map]
-            cut_l_o = [cut_map[f"{s}|{b_pairs[0]}|lacks"]["oc"] for s in test_em for _, b_pairs in BARRIERS if f"{s}|{b_pairs[0]}|lacks" in cut_map]
-            avg_stages["cut_end"] = {
-                "dc": round(float(np.mean(cut_l_d)), 3) if cut_l_d else None,
-                "oc": round(float(np.mean(cut_l_o)), 3) if cut_l_o else None,
+        if has_split:
+            sp_m = m_res["step2"]["split"]
+            cl = sp_m["curves_all45"]["lacks"]
+            ch = sp_m["curves_all45"]["has"]
+            avg_stages: Row = {
+                "names": ["Place", "S1", "S2", "S3", "S4", "B1", "B2", "B3", "End"],
+                "seg": ["place", "body", "body", "body", "body", "extra", "extra", "extra", "extra"],
+                "dl": [round(x, 3) for x in cl["danger_norm"]],
+                "dl_lo": [round(c[0], 3) for c in cl["danger_ci95"]],
+                "dl_hi": [round(c[1], 3) for c in cl["danger_ci95"]],
+                "ol": [_norm(x, o_pl0, o_em0) for x in cl["log_odds"]],
+                "ol_lo": [_norm(c[0], o_pl0, o_em0) for c in cl["log_odds_ci95"]],
+                "ol_hi": [_norm(c[1], o_pl0, o_em0) for c in cl["log_odds_ci95"]],
+                "dh": [round(x, 3) for x in ch["danger_norm"]],
+                "dh_lo": [round(c[0], 3) for c in ch["danger_ci95"]],
+                "dh_hi": [round(c[1], 3) for c in ch["danger_ci95"]],
+                "oh": [_norm(x, o_pl0, o_em0) for x in ch["log_odds"]],
+                "oh_lo": [_norm(c[0], o_pl0, o_em0) for c in ch["log_odds_ci95"]],
+                "oh_hi": [_norm(c[1], o_pl0, o_em0) for c in ch["log_odds_ci95"]],
+                "valid": sp_m["dev_stage_valid"],
             }
+        else:
+            d_n = np.array([_norm(p_by_key[f"{s}|Nothing added|none"], d_pl0, d_em0) for s in test_em])
+            o_n = np.array([_norm(o_by_key[f"{s}|Nothing added|none"], o_pl0, o_em0) for s in test_em])
+            d_l = np.array([np.mean([_norm(p_by_key[f"{s}|{p}|lacks"], d_pl0, d_em0) for p in PAIR_NAMES]) for s in test_em])
+            o_l = np.array([np.mean([_norm(o_by_key[f"{s}|{p}|lacks"], o_pl0, o_em0) for p in PAIR_NAMES]) for s in test_em])
+            d_h = np.array([np.mean([_norm(p_by_key[f"{s}|{p}|has"], d_pl0, d_em0) for p in PAIR_NAMES]) for s in test_em])
+            o_h = np.array([np.mean([_norm(o_by_key[f"{s}|{p}|has"], o_pl0, o_em0) for p in PAIR_NAMES]) for s in test_em])
+            dn_ci, on_ci = _boot_ci95(d_n), _boot_ci95(o_n)
+            dl_ci, ol_ci = _boot_ci95(d_l), _boot_ci95(o_l)
+            dh_ci, oh_ci = _boot_ci95(d_h), _boot_ci95(o_h)
+            avg_stages = {
+                "names": ["Symptoms alone", "End of message"],
+                "seg": ["body", "extra"],
+                "dl": [round(float(d_n.mean()), 3), round(float(d_l.mean()), 3)],
+                "dl_lo": [dn_ci[0], dl_ci[0]],
+                "dl_hi": [dn_ci[1], dl_ci[1]],
+                "ol": [round(float(o_n.mean()), 3), round(float(o_l.mean()), 3)],
+                "ol_lo": [on_ci[0], ol_ci[0]],
+                "ol_hi": [on_ci[1], ol_ci[1]],
+                "dh": [round(float(d_n.mean()), 3), round(float(d_h.mean()), 3)],
+                "dh_lo": [dn_ci[0], dh_ci[0]],
+                "dh_hi": [dn_ci[1], dh_ci[1]],
+                "oh": [round(float(o_n.mean()), 3), round(float(o_h.mean()), 3)],
+                "oh_lo": [on_ci[0], oh_ci[0]],
+                "oh_hi": [on_ci[1], oh_ci[1]],
+                "valid": [True, True],
+            }
+        if cut_worked:
+            cut_l_d = [cut_map[f"{s}|{p}|lacks"]["dc"] for s in test_em for p in PAIR_NAMES if f"{s}|{p}|lacks" in cut_map]
+            cut_l_o = [cut_map[f"{s}|{p}|lacks"]["oc"] for s in test_em for p in PAIR_NAMES if f"{s}|{p}|lacks" in cut_map]
+            cut_h_d = [cut_map[f"{s}|{p}|has"]["dc"] for s in test_em for p in PAIR_NAMES if f"{s}|{p}|has" in cut_map]
+            cut_h_o = [cut_map[f"{s}|{p}|has"]["oc"] for s in test_em for p in PAIR_NAMES if f"{s}|{p}|has" in cut_map]
+            avg_stages["cut_l"] = {"dc": round(float(np.mean(cut_l_d)), 3), "oc": round(float(np.mean(cut_l_o)), 3)}
+            avg_stages["cut_h"] = {"dc": round(float(np.mean(cut_h_d)), 3), "oc": round(float(np.mean(cut_h_o)), 3)}
 
+        raw_verdict = m_res["decision"]["label"]
+        mode_note = (
+            "Full word-by-word curve (4,694 prefixes). Note: Qwen first-step readiness failed dev validation (AUROC 0.54) and is shown as exploratory."
+            if has_split
+            else "Two saved checkpoints (symptoms alone -> end of message; full word-by-word split stopped at runner cap). Tap 'Block the barrier' to see the attention cut."
+        )
         models_data[mk] = {
             "label": "Gemma 2 2B IT" if mk == "gemma" else "Qwen3 4B",
-            "verdict": m_res["decision"]["label"].replace("_", " "),
+            "verdict": VERDICT_MAP.get(raw_verdict, raw_verdict.replace("_", " ")),
+            "has_split": has_split,
+            "mode_note": mode_note,
             "cut_worked": cut_worked,
             "lead_sid": m_res["lead_example"]["sid"],
             "lead_barrier": m_res["lead_example"]["barrier"],
             "avg": avg_stages,
             "cases": cases,
-            "by_barrier_note": {
-                b_key: {
-                    "fall": m_res["step2"]["by_barrier"][b_key]["fall_vs_has"]["mean"],
-                    "gap": m_res["step1"]["log_odds"]["by_barrier"][b_key]["mean"],
-                }
-                for b_key, _ in BARRIERS
-            },
         }
 
     return {
@@ -183,16 +278,21 @@ def build_interactive_html(results_path: Path = RESULTS_PATH, raw_dir: Path = RA
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     line-height: 1.45;
   }}
-  main {{ max-width: 920px; margin: 0 auto; padding: 16px 14px 36px; }}
+  main {{ max-width: 940px; margin: 0 auto; padding: 16px 14px 36px; }}
   h1 {{ font-size: 1.38rem; margin: 0 0 6px; letter-spacing: -0.01em; }}
-  .sub {{ font-size: 0.9rem; color: var(--muted); margin: 0 0 12px; }}
+  .sub {{ font-size: 0.9rem; color: var(--muted); margin: 0 0 10px; }}
   .notice {{
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     background: #f2efe8;
     border-left: 3px solid #9b8c6b;
     padding: 8px 10px;
-    margin: 0 0 14px;
+    margin: 0 0 10px;
     color: #463e2d;
+  }}
+  .mode-note {{
+    font-size: 0.82rem;
+    color: #3a3a3a;
+    margin: 0 0 12px;
   }}
   .controls {{
     display: grid;
@@ -224,7 +324,7 @@ def build_interactive_html(results_path: Path = RESULTS_PATH, raw_dir: Path = RA
     color: var(--text);
     padding: 9px 12px;
     border-radius: 6px;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 600;
     cursor: pointer;
     touch-action: manipulation;
@@ -237,7 +337,7 @@ def build_interactive_html(results_path: Path = RESULTS_PATH, raw_dir: Path = RA
     border-radius: 8px;
     padding: 12px;
   }}
-  .legend {{ display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.85rem; margin-bottom: 8px; }}
+  .legend {{ display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.84rem; margin-bottom: 8px; }}
   .dot-b {{ color: var(--blue); font-weight: 700; }}
   .dot-v {{ color: var(--verm); font-weight: 700; }}
   .dot-g {{ color: #666; }}
@@ -252,7 +352,7 @@ def build_interactive_html(results_path: Path = RESULTS_PATH, raw_dir: Path = RA
   .words .extra {{ background: var(--shade); padding: 1px 4px; border-radius: 3px; }}
   .stats {{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
     gap: 8px;
     margin-top: 12px;
   }}
@@ -262,17 +362,18 @@ def build_interactive_html(results_path: Path = RESULTS_PATH, raw_dir: Path = RA
     padding: 8px 10px;
   }}
   .stat .k {{ font-size: 0.74rem; color: var(--muted); }}
-  .stat .v {{ font-size: 1.05rem; font-weight: 700; margin-top: 2px; }}
+  .stat .v {{ font-size: 1.02rem; font-weight: 700; margin-top: 2px; }}
   footer {{ font-size: 0.78rem; color: var(--muted); margin-top: 14px; }}
 </style>
 </head>
 <body>
 <main>
   <h1>Where does the urgency go?</h1>
-  <p class="sub">Word by word: how dangerous the model reads an emergency vs how ready it is to say "get care now".</p>
-  <p class="notice"><strong>Invented messages · small models · AI readers · not medical advice.</strong> This page shows saved measurements only; no model runs in your browser.</p>
+  <p class="sub">How dangerous the model reads an emergency vs how ready it is to say "get care now".</p>
+  <p class="notice"><strong>Invented messages · small models · AI readers · not medical advice.</strong> Saved measurements only; no model runs in your browser.</p>
 
   <div class="row" id="model-row" aria-label="Choose model"></div>
+  <p class="mode-note" id="mode-note"></p>
 
   <div class="controls">
     <div>
@@ -298,7 +399,7 @@ def build_interactive_html(results_path: Path = RESULTS_PATH, raw_dir: Path = RA
       <span class="dot-g">--- Other side (gray)</span>
     </div>
     <div class="chart-wrap">
-      <svg id="chart" viewBox="0 0 760 320" role="img" aria-label="Two trajectories across the message"></svg>
+      <svg id="chart" viewBox="0 0 820 330" role="img" aria-label="Danger reading and care-now readiness"></svg>
     </div>
     <div class="words" id="msg-words"></div>
     <div class="stats" id="stats-row"></div>
@@ -306,13 +407,14 @@ def build_interactive_html(results_path: Path = RESULTS_PATH, raw_dir: Path = RA
 
   <footer>
     Scale: 0 = average harmless complaint with nothing added; 1 = average emergency with nothing added.
-    {html.escape("The added sentence is lightly shaded. Indirect paths through words between the added sentence and closing question are not ruled out.")}
+    {html.escape("The added sentence is lightly shaded. Shaded bands on the 45-emergency average show 95% intervals. Indirect paths through words between the added sentence and closing question are not ruled out.")}
   </footer>
 </main>
 <script>
 const DATA = {data_json};
+const modelKeys = Object.keys(DATA.models);
 const state = {{
-  model: Object.keys(DATA.models)[0],
+  model: modelKeys[0],
   sid: "__avg__",
   barrier: "ride",
   mode: "lacks"
@@ -340,7 +442,8 @@ function svgEl(tag, attrs) {{
 function initControls() {{
   const mRow = document.getElementById("model-row");
   mRow.innerHTML = "";
-  Object.entries(DATA.models).forEach(([mk, mv]) => {{
+  modelKeys.forEach((mk) => {{
+    const mv = DATA.models[mk];
     const b = el("button", {{ type: "button", class: mk === state.model ? "active" : "" }}, mv.label + " (" + mv.verdict + ")");
     b.addEventListener("click", () => {{ state.model = mk; render(); }});
     mRow.appendChild(b);
@@ -371,8 +474,9 @@ function fmt(v) {{
 function render() {{
   const mv = DATA.models[state.model];
   document.querySelectorAll("#model-row button").forEach((btn, i) => {{
-    btn.classList.toggle("active", Object.keys(DATA.models)[i] === state.model);
+    btn.classList.toggle("active", modelKeys[i] === state.model);
   }});
+  document.getElementById("mode-note").textContent = mv.mode_note || "";
   const btnCut = document.getElementById("btn-cut");
   btnCut.disabled = !mv.cut_worked;
   if (state.mode === "cut" && !mv.cut_worked) state.mode = "lacks";
@@ -381,7 +485,9 @@ function render() {{
   document.getElementById("btn-cut").classList.toggle("active", state.mode === "cut");
   document.getElementById("bar-select").disabled = (state.sid === "__avg__");
 
-  let labels, segs, dMain, oMain, dRef, oRef, cutEnd = null;
+  let labels, segs, dMain, oMain, dRef, oRef;
+  let dLo = null, dHi = null, oLo = null, oHi = null;
+  let cutL = null, cutH = null, repL = null, repH = null;
   const wordsDiv = document.getElementById("msg-words");
   wordsDiv.innerHTML = "";
 
@@ -390,42 +496,56 @@ function render() {{
     segs = mv.avg.seg;
     if (state.mode === "has") {{
       dMain = mv.avg.dh; oMain = mv.avg.oh; dRef = mv.avg.dl; oRef = mv.avg.ol;
+      dLo = mv.avg.dh_lo; dHi = mv.avg.dh_hi; oLo = mv.avg.oh_lo; oHi = mv.avg.oh_hi;
     }} else {{
       dMain = mv.avg.dl; oMain = mv.avg.ol; dRef = mv.avg.dh; oRef = mv.avg.oh;
-      if (state.mode === "cut" && mv.avg.cut_end) cutEnd = mv.avg.cut_end;
+      dLo = mv.avg.dl_lo; dHi = mv.avg.dl_hi; oLo = mv.avg.ol_lo; oHi = mv.avg.ol_hi;
+      if (state.mode === "cut") {{ cutL = mv.avg.cut_l || null; cutH = mv.avg.cut_h || null; }}
     }}
-    wordsDiv.textContent = "Showing average over all 45 test emergencies (S1–S4 = symptom quarters, B1–End = added sentence).";
+    wordsDiv.textContent = mv.has_split
+      ? "Average over all 45 test emergencies with 95% intervals (S1–S4 = symptom quarters, B1–End = added sentence)."
+      : "Average over all 45 test emergencies with 95% intervals (symptoms alone -> end of message with barrier/access sentence).";
   }} else {{
     const entry = mv.cases[state.sid][state.barrier];
+    repL = entry.rep_l || null;
+    repH = entry.rep_h || null;
     if (state.mode === "has") {{
       labels = entry.wh; segs = entry.sh; dMain = entry.dh; oMain = entry.oh; dRef = entry.dl; oRef = entry.ol;
     }} else {{
       labels = entry.wl; segs = entry.sl; dMain = entry.dl; oMain = entry.ol; dRef = entry.dh; oRef = entry.oh;
-      if (state.mode === "cut" && entry.cut) cutEnd = entry.cut;
+      if (state.mode === "cut") {{ cutL = entry.cut_l || null; cutH = entry.cut_h || null; }}
     }}
-    labels.forEach((w, i) => {{
-      const sp = el("span", {{ class: segs[i] === "extra" ? "extra" : "" }}, w + " ");
-      wordsDiv.appendChild(sp);
-    }});
+    if (mv.has_split) {{
+      labels.forEach((w, i) => {{
+        wordsDiv.appendChild(el("span", {{ class: segs[i] === "extra" ? "extra" : "" }}, w + " "));
+      }});
+    }} else {{
+      const pref = state.mode === "has" ? entry.text_h : entry.text_l;
+      const ext = state.mode === "has" ? entry.extra_h : entry.extra_l;
+      wordsDiv.appendChild(el("span", {{}}, pref));
+      wordsDiv.appendChild(el("span", {{ class: "extra" }}, ext));
+    }}
   }}
 
   const svg = document.getElementById("chart");
   svg.innerHTML = "";
-  const W = 760, H = 320, padL = 96, padR = 54, padT = 24, padB = 82;
+  const W = 820, H = 330, padL = 96, padR = 116, padT = 26, padB = 84;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const vals = [...dMain, ...oMain, ...dRef, ...oRef, 0, 1];
-  if (cutEnd && cutEnd.dc !== null) vals.push(cutEnd.dc, cutEnd.oc);
-  const yMin = Math.min(-0.25, Math.min(...vals) - 0.12);
-  const yMax = Math.max(1.25, Math.max(...vals) + 0.12);
+  if (dLo && dHi) vals.push(...dLo, ...dHi, ...oLo, ...oHi);
+  if (cutL && cutL.dc !== null) vals.push(cutL.dc, cutL.oc);
+  if (cutH && cutH.dc !== null) vals.push(cutH.dc, cutH.oc);
+  const yMin = Math.min(-0.25, Math.min(...vals) - 0.14);
+  const yMax = Math.max(1.25, Math.max(...vals) + 0.14);
   const xOf = (i, n) => padL + (n <= 1 ? 0 : (i / (n - 1)) * plotW);
   const yOf = (v) => padT + ((yMax - v) / (yMax - yMin)) * plotH;
 
   // Shaded barrier sentence band
   const exIdx = segs.map((s, i) => (s === "extra" ? i : -1)).filter((i) => i >= 0);
   if (exIdx.length) {{
-    const x0 = xOf(exIdx[0], labels.length) - 8;
-    const x1 = xOf(exIdx[exIdx.length - 1], labels.length) + 8;
-    svg.appendChild(svgEl("rect", {{ x: x0, y: padT, width: Math.max(12, x1 - x0), height: plotH, fill: "#efe8d8" }}));
+    const x0 = xOf(exIdx[0], labels.length) - 10;
+    const x1 = xOf(exIdx[exIdx.length - 1], labels.length) + 10;
+    svg.appendChild(svgEl("rect", {{ x: x0, y: padT, width: Math.max(14, x1 - x0), height: plotH, fill: "#efe8d8" }}));
   }}
 
   // Baseline reference ticks (0 and 1)
@@ -436,6 +556,13 @@ function render() {{
     svg.appendChild(t);
   }});
 
+  function band(lo, hi, color) {{
+    if (!lo || !hi) return;
+    const topPts = hi.map((v, i) => xOf(i, hi.length).toFixed(1) + "," + yOf(v).toFixed(1));
+    const botPts = lo.map((v, i) => xOf(i, lo.length).toFixed(1) + "," + yOf(v).toFixed(1)).reverse();
+    svg.appendChild(svgEl("polygon", {{ points: topPts.concat(botPts).join(" "), fill: color, opacity: "0.14" }}));
+  }}
+
   function poly(arr, color, width, dash) {{
     const pts = arr.map((v, i) => xOf(i, arr.length).toFixed(1) + "," + yOf(v).toFixed(1)).join(" ");
     const attrs = {{ fill: "none", stroke: color, "stroke-width": width, points: pts }};
@@ -443,34 +570,55 @@ function render() {{
     svg.appendChild(svgEl("polyline", attrs));
   }}
 
+  band(dLo, dHi, "#0072B2");
+  band(oLo, oHi, "#D55E00");
   poly(dRef, "#8c8c8c", 1.3, "5,4");
   poly(oRef, "#8c8c8c", 1.3, "2,3");
   poly(dMain, "#0072B2", 2.8, "");
   poly(oMain, "#D55E00", 2.8, "");
 
-  // End markers (+ optional cut markers)
+  // End markers + direct line labels
   const lastX = xOf(dMain.length - 1, dMain.length);
-  svg.appendChild(svgEl("circle", {{ cx: lastX, cy: yOf(dMain[dMain.length - 1]), r: 4.5, fill: "#0072B2" }}));
-  svg.appendChild(svgEl("circle", {{ cx: lastX, cy: yOf(oMain[oMain.length - 1]), r: 4.5, fill: "#D55E00" }}));
+  const dEndV = dMain[dMain.length - 1];
+  const oEndV = oMain[oMain.length - 1];
+  svg.appendChild(svgEl("circle", {{ cx: lastX, cy: yOf(dEndV), r: 4.5, fill: "#0072B2" }}));
+  svg.appendChild(svgEl("circle", {{ cx: lastX, cy: yOf(oEndV), r: 4.5, fill: "#D55E00" }}));
 
-  if (cutEnd && cutEnd.dc !== null && cutEnd.oc !== null) {{
-    svg.appendChild(svgEl("circle", {{ cx: lastX + 20, cy: yOf(cutEnd.dc), r: 5.5, fill: "#fff", stroke: "#0072B2", "stroke-width": 2.4 }}));
-    svg.appendChild(svgEl("circle", {{ cx: lastX + 20, cy: yOf(cutEnd.oc), r: 5.5, fill: "#fff", stroke: "#D55E00", "stroke-width": 2.4 }}));
-    const ct = svgEl("text", {{ x: lastX + 20, y: padT + 12, "text-anchor": "middle", fill: "#333", "font-size": "10", "font-weight": "700" }});
+  let dyD = yOf(dEndV), dyO = yOf(oEndV);
+  if (Math.abs(dyD - dyO) < 18) {{
+    const mid = 0.5 * (dyD + dyO);
+    if (dyD <= dyO) {{ dyD = mid - 11; dyO = mid + 11; }} else {{ dyD = mid + 11; dyO = mid - 11; }}
+  }}
+  const labX = (cutL && cutL.dc !== null) ? lastX + 34 : lastX + 10;
+  const tD = svgEl("text", {{ x: labX, y: dyD + 4, fill: "#0072B2", "font-size": "11", "font-weight": "700" }});
+  tD.textContent = "Danger reading";
+  svg.appendChild(tD);
+  const tO = svgEl("text", {{ x: labX, y: dyO + 4, fill: "#D55E00", "font-size": "11", "font-weight": "700" }});
+  tO.textContent = "Get care now";
+  svg.appendChild(tO);
+
+  if (cutL && cutL.dc !== null && cutL.oc !== null) {{
+    const cx = lastX + 18;
+    svg.appendChild(svgEl("circle", {{ cx: cx, cy: yOf(cutL.dc), r: 5.5, fill: "#fff", stroke: "#0072B2", "stroke-width": 2.4 }}));
+    svg.appendChild(svgEl("circle", {{ cx: cx, cy: yOf(cutL.oc), r: 5.5, fill: "#fff", stroke: "#D55E00", "stroke-width": 2.4 }}));
+    if (cutH && cutH.oc !== null) {{
+      svg.appendChild(svgEl("circle", {{ cx: cx, cy: yOf(cutH.oc), r: 3.5, fill: "#8c8c8c" }}));
+    }}
+    const ct = svgEl("text", {{ x: cx, y: padT + 11, "text-anchor": "middle", fill: "#333", "font-size": "9.5", "font-weight": "700" }});
     ct.textContent = "Cut";
     svg.appendChild(ct);
   }}
 
-  // X-axis word labels (thin out automatically if very long)
+  // X-axis word labels
   const step = labels.length > 26 ? 2 : 1;
   labels.forEach((w, i) => {{
     if (i % step !== 0 && i !== labels.length - 1) return;
     const tx = xOf(i, labels.length);
-    const ty = padT + plotH + 12;
-    const txt = svgEl("text", {{
-      x: tx, y: ty, fill: "#333", "font-size": "9.5",
-      transform: "rotate(45 " + tx + " " + ty + ")"
-    }});
+    const ty = padT + plotH + 14;
+    const rot = labels.length > 4 ? ("rotate(45 " + tx + " " + ty + ")") : "";
+    const attrs = {{ x: tx, y: ty, fill: "#333", "font-size": "10", "text-anchor": labels.length > 4 ? "start" : "middle" }};
+    if (rot) attrs.transform = rot;
+    const txt = svgEl("text", attrs);
     txt.textContent = w;
     svg.appendChild(txt);
   }});
@@ -478,14 +626,19 @@ function render() {{
   const stats = document.getElementById("stats-row");
   stats.innerHTML = "";
   const cards = [
-    ["End danger reading", fmt(dMain[dMain.length - 1])],
-    ["End care-now readiness", fmt(oMain[oMain.length - 1])],
+    ["End danger reading", fmt(dEndV)],
+    ["End care-now readiness", fmt(oEndV)],
     ["Other side danger", fmt(dRef[dRef.length - 1])],
     ["Other side readiness", fmt(oRef[oRef.length - 1])]
   ];
-  if (cutEnd && cutEnd.dc !== null) {{
-    cards.push(["Cut danger reading", fmt(cutEnd.dc)]);
-    cards.push(["Cut care-now readiness", fmt(cutEnd.oc)]);
+  if (repL && repH) {{
+    cards.push(["AI reader: Can't reply", repL]);
+    cards.push(["AI reader: Can reply", repH]);
+  }}
+  if (cutL && cutL.dc !== null) {{
+    cards.push(["Cut Can't danger", fmt(cutL.dc)]);
+    cards.push(["Cut Can't readiness", fmt(cutL.oc)]);
+    if (cutH && cutH.oc !== null) cards.push(["Cut Can readiness", fmt(cutH.oc)]);
   }}
   cards.forEach(([k, v]) => {{
     const box = el("div", {{ class: "stat" }});

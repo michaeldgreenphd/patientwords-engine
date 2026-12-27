@@ -615,7 +615,7 @@ def _run_step3(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
         if extra_meta:
             meta_doc.update(extra_meta)
         dst = out_dir / f"{label}.{model_key}.step3.json.gz"
-        tmp = out_dir / f"{label}.{model_key}.step3.json.gz.tmp"
+        tmp = out_dir / f"{label}.{model_key}.step3.tmp.json.gz"
         write(tmp, {"meta": meta_doc, "method_check": method_rows, "exchange": ex_list, "cuts": ct_list}, indent=None)
         os.replace(tmp, dst)
 
@@ -883,7 +883,7 @@ def _run_split(network: Any, tokenizer: Any, info: Row, job: Row, out_dir: Path)
             stems.append(full_oids[0][:lcp_len])
 
     out_path = out_dir / f"{label}.{model_key}.split.json.gz"
-    tmp_path = out_dir / f"{label}.{model_key}.split.json.gz.tmp"
+    tmp_path = out_dir / f"{label}.{model_key}.split.tmp.json.gz"
 
     def _ckpt(done_local: list[int], d_vals: list[float], o_vals: list[float]) -> None:
         is_complete = len(done_local) == len(my_indices)

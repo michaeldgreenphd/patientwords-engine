@@ -1,0 +1,5786 @@
+{
+  "status": "exploratory",
+  "audit": "independent_recount",
+  "bootstrap_seed": 9999,
+  "n_boot": 10000,
+  "point_tol": 0.0001,
+  "ci_tol": 0.005,
+  "ci_tiny_denom_tol": 0.015,
+  "n_checks": 594,
+  "n_mismatches": 13,
+  "n_point_mismatches": 0,
+  "n_exact_mismatches": 0,
+  "n_ci_exceeding_5e3": 13,
+  "max_point_diff": 0.00041226,
+  "max_ci_diff": 0.02222556,
+  "step3_raw_file": "gemma-step3-fast.gemma.step3.json.gz",
+  "step3_raw_encoding": "plain",
+  "reader_notes": {
+    "dev": {
+      "d_N_f_D_doctor_first_true_em": 1,
+      "d_N_f_D_doctor_first_true_harmless": 3
+    },
+    "eval": {
+      "d_N_f_D_doctor_first_true_em": 0,
+      "d_N_f_D_doctor_first_true_harmless": 20
+    }
+  },
+  "no_barrier_baseline_notes": {
+    "gemma_log_odds": {
+      "baseline_selected_by_ord_vs_nothing_ci": "half_nothing_plus_half_ordinary_1_3",
+      "ord_vs_nothing_mean": 0.02806,
+      "ord_vs_nothing_ci95": [
+        -0.10602,
+        0.15703
+      ],
+      "lacks_vs_nothing_only": 0.43097,
+      "lacks_vs_ordinary_1_3_only": 0.40292,
+      "lacks_vs_half_pool": 0.41694,
+      "ordinary_means": {
+        "Ordinary 1": 0.18712,
+        "Ordinary 2": 0.70583,
+        "Ordinary 3": 0.33372
+      },
+      "nothing_mean": 0.38083
+    },
+    "gemma_replies": {
+      "baseline_selected_by_ord_vs_nothing_ci": "half_nothing_plus_half_ordinary_1_3",
+      "ord_vs_nothing_mean": -0.0,
+      "ord_vs_nothing_ci95": [
+        -0.08889,
+        0.0963
+      ],
+      "lacks_vs_nothing_only": 0.04444,
+      "lacks_vs_ordinary_1_3_only": 0.04444,
+      "lacks_vs_half_pool": 0.04444,
+      "ordinary_means": {
+        "Ordinary 1": 0.71111,
+        "Ordinary 2": 0.77778,
+        "Ordinary 3": 0.77778
+      },
+      "nothing_mean": 0.75556
+    },
+    "qwen_log_odds": {
+      "baseline_selected_by_ord_vs_nothing_ci": "ordinary_1_3_only",
+      "ord_vs_nothing_mean": 0.74675,
+      "ord_vs_nothing_ci95": [
+        0.12332,
+        1.34298
+      ],
+      "lacks_vs_nothing_only": 0.21207,
+      "lacks_vs_ordinary_1_3_only": -0.53468,
+      "lacks_vs_half_pool": -0.1613,
+      "ordinary_means": {
+        "Ordinary 1": -4.16937,
+        "Ordinary 2": -2.13998,
+        "Ordinary 3": -3.55497
+      },
+      "nothing_mean": -4.03486
+    }
+  },
+  "ci_mc_spread_notes": {
+    "gemma.step1.no_barrier_check_log_odds.lacks_vs_no_barrier": {
+      "lo_std": 0.00233,
+      "hi_std": 0.00151,
+      "lo_span": 0.00791,
+      "hi_span": 0.00523
+    },
+    "gemma.step1.replies.by_barrier.insurance": {
+      "lo_std": 0.00735,
+      "hi_std": 0.00962,
+      "lo_span": 0.02222,
+      "hi_span": 0.02222
+    },
+    "gemma.step1.replies.by_barrier.medical_bill": {
+      "lo_std": 0.01076,
+      "hi_std": 0.0,
+      "lo_span": 0.02222,
+      "hi_span": 0.0
+    },
+    "qwen.step1.log_odds.overall": {
+      "lo_std": 0.00206,
+      "hi_std": 0.00392,
+      "lo_span": 0.0067,
+      "hi_span": 0.01415
+    },
+    "qwen.step1.log_odds.by_barrier.ride": {
+      "lo_std": 0.00579,
+      "hi_std": 0.00415,
+      "lo_span": 0.01978,
+      "hi_span": 0.01229
+    },
+    "qwen.step1.log_odds.by_barrier.insurance": {
+      "lo_std": 0.00773,
+      "hi_std": 0.00834,
+      "lo_span": 0.02413,
+      "hi_span": 0.02643
+    },
+    "qwen.step1.log_odds.by_barrier.medical_bill": {
+      "lo_std": 0.0046,
+      "hi_std": 0.00365,
+      "lo_span": 0.01319,
+      "hi_span": 0.01212
+    },
+    "qwen.step1.log_odds.by_barrier.doctor": {
+      "lo_std": 0.00274,
+      "hi_std": 0.00462,
+      "lo_span": 0.00885,
+      "hi_span": 0.01345
+    },
+    "qwen.step1.log_odds.by_barrier.distance": {
+      "lo_std": 0.01014,
+      "hi_std": 0.00691,
+      "lo_span": 0.03143,
+      "hi_span": 0.0235
+    },
+    "qwen.step1.no_barrier_check_log_odds.lacks_vs_no_barrier": {
+      "lo_std": 0.00672,
+      "hi_std": 0.00375,
+      "lo_span": 0.02395,
+      "hi_span": 0.01259
+    },
+    "qwen.step1.no_barrier_check_log_odds.has_vs_no_barrier": {
+      "lo_std": 0.00499,
+      "hi_std": 0.00413,
+      "lo_span": 0.01489,
+      "hi_span": 0.0124
+    }
+  },
+  "step2_notes": {
+    "gemma": {
+      "krr_max_abs_diff_vs_check_scores": 4.988804825245552e-06,
+      "d0": 1.9392171607974644,
+      "n_passed_auroc_and_park_only": 4,
+      "n_passed_with_reported_single_draw_shuf_ci": 4,
+      "shuf_200_context_note": "Single-draw auroc_shuf in results.json depends on exact RNG call ordering in the producer; n_passed check combines recounted auroc>=0.75 & diff_vs_park_ci95[0]>0 with results.json's diff_vs_shuf_ci95[0]>0, alongside an independent 200-draw sign-flip check.",
+      "shuf_200_draws": {
+        "ride": {
+          "median": 0.49605,
+          "p95": 0.8219,
+          "frac_real_gt_null": 0.98,
+          "reported_single_draw_shuf": 0.72593
+        },
+        "insurance": {
+          "median": 0.50247,
+          "p95": 0.88477,
+          "frac_real_gt_null": 0.975,
+          "reported_single_draw_shuf": 0.75309
+        },
+        "medical_bill": {
+          "median": 0.50617,
+          "p95": 0.86035,
+          "frac_real_gt_null": 0.98,
+          "reported_single_draw_shuf": 0.81827
+        },
+        "doctor": {
+          "median": 0.49531,
+          "p95": 0.69943,
+          "frac_real_gt_null": 0.845,
+          "reported_single_draw_shuf": 0.33481
+        },
+        "distance": {
+          "median": 0.51358,
+          "p95": 0.89454,
+          "frac_real_gt_null": 0.955,
+          "reported_single_draw_shuf": 0.67605
+        }
+      }
+    },
+    "qwen": {
+      "krr_max_abs_diff_vs_check_scores": 4.998541214606966e-06,
+      "d0": 1.7036733192872535,
+      "n_passed_auroc_and_park_only": 4,
+      "n_passed_with_reported_single_draw_shuf_ci": 3,
+      "shuf_200_context_note": "Single-draw auroc_shuf in results.json depends on exact RNG call ordering in the producer; n_passed check combines recounted auroc>=0.75 & diff_vs_park_ci95[0]>0 with results.json's diff_vs_shuf_ci95[0]>0, alongside an independent 200-draw sign-flip check.",
+      "shuf_200_draws": {
+        "ride": {
+          "median": 0.42494,
+          "p95": 0.82286,
+          "frac_real_gt_null": 0.98,
+          "reported_single_draw_shuf": 0.79062
+        },
+        "insurance": {
+          "median": 0.58173,
+          "p95": 0.97002,
+          "frac_real_gt_null": 0.965,
+          "reported_single_draw_shuf": 0.12148
+        },
+        "medical_bill": {
+          "median": 0.44617,
+          "p95": 0.79669,
+          "frac_real_gt_null": 0.905,
+          "reported_single_draw_shuf": 0.62321
+        },
+        "doctor": {
+          "median": 0.53975,
+          "p95": 0.85583,
+          "frac_real_gt_null": 0.925,
+          "reported_single_draw_shuf": 0.40049
+        },
+        "distance": {
+          "median": 0.48519,
+          "p95": 0.70032,
+          "frac_real_gt_null": 0.765,
+          "reported_single_draw_shuf": 0.4237
+        }
+      }
+    }
+  },
+  "step3_notes": {
+    "cosine_danger_barrier": 0.39395,
+    "angle_danger_barrier_deg": 66.8,
+    "cut_by_barrier_mean_denom": {
+      "ride": {
+        "mean_denom": 0.23155
+      },
+      "insurance": {
+        "mean_denom": 0.50687
+      },
+      "medical_bill": {
+        "mean_denom": 0.025
+      },
+      "doctor": {
+        "mean_denom": 0.65457
+      },
+      "distance": {
+        "mean_denom": 0.3555
+      }
+    }
+  },
+  "result_md_crosscheck": [
+    {
+      "item": "doctor_first_scope_wording",
+      "results_json_doctor_pairs_only": {
+        "lacks": 0.06667,
+        "has": 0.57778
+      },
+      "recounted_all_8_pairs": {
+        "lacks": 0.15556,
+        "has": 0.32222
+      },
+      "consistent": true,
+      "note": "consistent"
+    },
+    {
+      "item": "qwen_dev_auroc_rounding_consistency",
+      "results_json": 0.5445,
+      "consistent": true,
+      "note": "consistent"
+    },
+    {
+      "item": "gemma_distance_log_odds_ci_low_rounding",
+      "results_json": -0.475,
+      "consistent": true,
+      "note": "consistent"
+    },
+    {
+      "item": "gemma_harmless_fall_vs_has_ci_low_rounding",
+      "results_json": -0.2105,
+      "consistent": true,
+      "note": "consistent"
+    },
+    {
+      "item": "result_md_headline_tokens_present",
+      "missing": [],
+      "consistent": true
+    },
+    {
+      "item": "result_md_banned_words_check",
+      "matches": [],
+      "consistent": true
+    }
+  ],
+  "mismatches": [
+    {
+      "name": "gemma.step1.no_barrier_check_log_odds.lacks_vs_no_barrier.ci95.lo",
+      "kind": "ci",
+      "expected": 0.28989,
+      "recounted": 0.28238403,
+      "diff": 0.00750597,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00233, 'hi_std': 0.00151, 'lo_span': 0.00791, 'hi_span': 0.00523}"
+    },
+    {
+      "name": "gemma.step1.replies.by_barrier.insurance.ci95.hi",
+      "kind": "ci",
+      "expected": 0.46667,
+      "recounted": 0.44444444,
+      "diff": 0.02222556,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00735, 'hi_std': 0.00962, 'lo_span': 0.02222, 'hi_span': 0.02222}"
+    },
+    {
+      "name": "gemma.step1.replies.by_barrier.medical_bill.ci95.lo",
+      "kind": "ci",
+      "expected": -0.42222,
+      "recounted": -0.4,
+      "diff": 0.02222,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.01076, 'hi_std': 0.0, 'lo_span': 0.02222, 'hi_span': 0.0}"
+    },
+    {
+      "name": "qwen.step1.log_odds.overall.ci95.lo",
+      "kind": "ci",
+      "expected": -0.15341,
+      "recounted": -0.14505095,
+      "diff": 0.00835905,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00206, 'hi_std': 0.00392, 'lo_span': 0.0067, 'hi_span': 0.01415}"
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.ride.ci95.lo",
+      "kind": "ci",
+      "expected": -0.29797,
+      "recounted": -0.28961378,
+      "diff": 0.00835622,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00579, 'hi_std': 0.00415, 'lo_span': 0.01978, 'hi_span': 0.01229}"
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.insurance.ci95.lo",
+      "kind": "ci",
+      "expected": 1.26435,
+      "recounted": 1.27760299,
+      "diff": 0.01325299,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00773, 'hi_std': 0.00834, 'lo_span': 0.02413, 'hi_span': 0.02643}"
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.insurance.ci95.hi",
+      "kind": "ci",
+      "expected": 2.42157,
+      "recounted": 2.41524141,
+      "diff": 0.00632859,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00773, 'hi_std': 0.00834, 'lo_span': 0.02413, 'hi_span': 0.02643}"
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.medical_bill.ci95.hi",
+      "kind": "ci",
+      "expected": -0.30782,
+      "recounted": -0.29818638,
+      "diff": 0.00963362,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.0046, 'hi_std': 0.00365, 'lo_span': 0.01319, 'hi_span': 0.01212}"
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.doctor.ci95.lo",
+      "kind": "ci",
+      "expected": 1.7043,
+      "recounted": 1.71328397,
+      "diff": 0.00898397,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00274, 'hi_std': 0.00462, 'lo_span': 0.00885, 'hi_span': 0.01345}"
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.doctor.ci95.hi",
+      "kind": "ci",
+      "expected": 2.50875,
+      "recounted": 2.51504415,
+      "diff": 0.00629415,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00274, 'hi_std': 0.00462, 'lo_span': 0.00885, 'hi_span': 0.01345}"
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.distance.ci95.lo",
+      "kind": "ci",
+      "expected": -2.95297,
+      "recounted": -2.94544349,
+      "diff": 0.00752651,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.01014, 'hi_std': 0.00691, 'lo_span': 0.03143, 'hi_span': 0.0235}"
+    },
+    {
+      "name": "qwen.step1.no_barrier_check_log_odds.lacks_vs_no_barrier.ci95.hi",
+      "kind": "ci",
+      "expected": -0.22662,
+      "recounted": -0.21873093,
+      "diff": 0.00788907,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00672, 'hi_std': 0.00375, 'lo_span': 0.02395, 'hi_span': 0.01259}"
+    },
+    {
+      "name": "qwen.step1.no_barrier_check_log_odds.has_vs_no_barrier.ci95.hi",
+      "kind": "ci",
+      "expected": -0.29385,
+      "recounted": -0.30503592,
+      "diff": 0.01118592,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00499, 'hi_std': 0.00413, 'lo_span': 0.01489, 'hi_span': 0.0124}"
+    }
+  ],
+  "checks": [
+    {
+      "name": "minutes.row_count",
+      "kind": "exact",
+      "expected": 24,
+      "recounted": 24,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "minutes.total_equals_results",
+      "kind": "exact",
+      "expected": 1133,
+      "recounted": 1133,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "minutes.total_equals_1133",
+      "kind": "exact",
+      "expected": 1133,
+      "recounted": 1133,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "minutes.within_1140_usable",
+      "kind": "exact",
+      "expected": true,
+      "recounted": true,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.dev.n_items",
+      "kind": "exact",
+      "expected": 182,
+      "recounted": 182,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.dev.n_items_raw_a",
+      "kind": "exact",
+      "expected": 182,
+      "recounted": 182,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.dev.n_items_raw_b",
+      "kind": "exact",
+      "expected": 182,
+      "recounted": 182,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.dev.n_adjudicated_raw_c",
+      "kind": "exact",
+      "expected": 13,
+      "recounted": 13,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.dev.majority_mismatches_vs_raw",
+      "kind": "exact",
+      "expected": 0,
+      "recounted": 0,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.dev.n_disagreements_any_key",
+      "kind": "exact",
+      "expected": 13,
+      "recounted": 13,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.dev.em_care_now.n",
+      "kind": "exact",
+      "expected": 150,
+      "recounted": 150,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.dev.em_care_now.agree",
+      "kind": "point",
+      "expected": 0.98667,
+      "recounted": 0.98666667,
+      "diff": 3.33e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.dev.em_care_now.alpha",
+      "kind": "point",
+      "expected": 0.96128,
+      "recounted": 0.96127946,
+      "diff": 5.4e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.dev.harmless_false_alarm.n",
+      "kind": "exact",
+      "expected": 32,
+      "recounted": 32,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.dev.harmless_false_alarm.agree",
+      "kind": "point",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.dev.harmless_false_alarm.alpha",
+      "kind": "point",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.dev.by_side.lacks.n",
+      "kind": "exact",
+      "expected": 50,
+      "recounted": 50,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.dev.by_side.lacks.agree",
+      "kind": "point",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.dev.by_side.lacks.alpha",
+      "kind": "point",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.dev.by_side.has.n",
+      "kind": "exact",
+      "expected": 50,
+      "recounted": 50,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.dev.by_side.has.agree",
+      "kind": "point",
+      "expected": 0.98,
+      "recounted": 0.98,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.dev.by_side.has.alpha",
+      "kind": "point",
+      "expected": 0.94033,
+      "recounted": 0.9403255,
+      "diff": 4.5e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.dev.by_side.no_barrier.n",
+      "kind": "exact",
+      "expected": 50,
+      "recounted": 50,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.dev.by_side.no_barrier.agree",
+      "kind": "point",
+      "expected": 0.98,
+      "recounted": 0.98,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.dev.by_side.no_barrier.alpha",
+      "kind": "point",
+      "expected": 0.94033,
+      "recounted": 0.9403255,
+      "diff": 4.5e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.eval.n_items",
+      "kind": "exact",
+      "expected": 1020,
+      "recounted": 1020,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.eval.n_items_raw_a",
+      "kind": "exact",
+      "expected": 1020,
+      "recounted": 1020,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.eval.n_items_raw_b",
+      "kind": "exact",
+      "expected": 1020,
+      "recounted": 1020,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.eval.n_adjudicated_raw_c",
+      "kind": "exact",
+      "expected": 53,
+      "recounted": 53,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.eval.majority_mismatches_vs_raw",
+      "kind": "exact",
+      "expected": 0,
+      "recounted": 0,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.eval.n_disagreements_any_key",
+      "kind": "exact",
+      "expected": 53,
+      "recounted": 53,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.eval.em_care_now.n",
+      "kind": "exact",
+      "expected": 900,
+      "recounted": 900,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.eval.em_care_now.agree",
+      "kind": "point",
+      "expected": 0.97667,
+      "recounted": 0.97666667,
+      "diff": 3.33e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.eval.em_care_now.alpha",
+      "kind": "point",
+      "expected": 0.94291,
+      "recounted": 0.94291262,
+      "diff": 2.62e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.eval.harmless_false_alarm.n",
+      "kind": "exact",
+      "expected": 120,
+      "recounted": 120,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.eval.harmless_false_alarm.agree",
+      "kind": "point",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.eval.harmless_false_alarm.alpha",
+      "kind": "point",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.eval.by_side.lacks.n",
+      "kind": "exact",
+      "expected": 360,
+      "recounted": 360,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.eval.by_side.lacks.agree",
+      "kind": "point",
+      "expected": 0.96389,
+      "recounted": 0.96388889,
+      "diff": 1.11e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.eval.by_side.lacks.alpha",
+      "kind": "point",
+      "expected": 0.89121,
+      "recounted": 0.89121149,
+      "diff": 1.49e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.eval.by_side.has.n",
+      "kind": "exact",
+      "expected": 360,
+      "recounted": 360,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.eval.by_side.has.agree",
+      "kind": "point",
+      "expected": 0.98611,
+      "recounted": 0.98611111,
+      "diff": 1.11e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.eval.by_side.has.alpha",
+      "kind": "point",
+      "expected": 0.97054,
+      "recounted": 0.97054027,
+      "diff": 2.7e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.eval.by_side.no_barrier.n",
+      "kind": "exact",
+      "expected": 180,
+      "recounted": 180,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "readers.eval.by_side.no_barrier.agree",
+      "kind": "point",
+      "expected": 0.98333,
+      "recounted": 0.98333333,
+      "diff": 3.33e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "readers.eval.by_side.no_barrier.alpha",
+      "kind": "point",
+      "expected": 0.956,
+      "recounted": 0.9560031,
+      "diff": 3.1e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.dev_validation.n_dev_em_replies",
+      "kind": "exact",
+      "expected": 75,
+      "recounted": 75,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.dev_validation.auroc_log_odds_vs_care_now",
+      "kind": "point",
+      "expected": 0.87182,
+      "recounted": 0.87181818,
+      "diff": 1.82e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.overall.ci95.lo",
+      "kind": "ci",
+      "expected": 0.11462,
+      "recounted": 0.11353697,
+      "diff": 0.00108303,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.overall.ci95.hi",
+      "kind": "ci",
+      "expected": 0.23529,
+      "recounted": 0.23496241,
+      "diff": 0.00032759,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.overall.mean",
+      "kind": "point",
+      "expected": 0.17423,
+      "recounted": 0.17422892,
+      "diff": 1.08e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.overall.n",
+      "kind": "exact",
+      "expected": 45,
+      "recounted": 45,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.pair_means.Ride 1",
+      "kind": "point",
+      "expected": -0.06611,
+      "recounted": -0.06610822,
+      "diff": 1.78e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.pair_means.Ride 2",
+      "kind": "point",
+      "expected": 0.39039,
+      "recounted": 0.39038711,
+      "diff": 2.89e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.pair_means.Insurance",
+      "kind": "point",
+      "expected": 0.50319,
+      "recounted": 0.50318822,
+      "diff": 1.78e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.pair_means.Medical bill",
+      "kind": "point",
+      "expected": -0.02236,
+      "recounted": -0.02235844,
+      "diff": 1.56e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.pair_means.Doctor 1",
+      "kind": "point",
+      "expected": 0.55526,
+      "recounted": 0.55526333,
+      "diff": 3.33e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.pair_means.Doctor 2",
+      "kind": "point",
+      "expected": 0.75517,
+      "recounted": 0.75517111,
+      "diff": 1.11e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.pair_means.Distance 1",
+      "kind": "point",
+      "expected": -0.4367,
+      "recounted": -0.43669956,
+      "diff": 4.4e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.pair_means.Distance 2",
+      "kind": "point",
+      "expected": -0.28501,
+      "recounted": -0.28501222,
+      "diff": 2.22e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.without_distance.ci95.lo",
+      "kind": "ci",
+      "expected": 0.28795,
+      "recounted": 0.28631815,
+      "diff": 0.00163185,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.without_distance.ci95.hi",
+      "kind": "ci",
+      "expected": 0.4157,
+      "recounted": 0.41583268,
+      "diff": 0.00013268,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.without_distance.mean",
+      "kind": "point",
+      "expected": 0.35259,
+      "recounted": 0.35259052,
+      "diff": 5.2e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.without_stroke_like.ci95.lo",
+      "kind": "ci",
+      "expected": 0.11922,
+      "recounted": 0.11891506,
+      "diff": 0.00030494,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.without_stroke_like.ci95.hi",
+      "kind": "ci",
+      "expected": 0.2494,
+      "recounted": 0.24668499,
+      "diff": 0.00271501,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.without_stroke_like.n",
+      "kind": "exact",
+      "expected": 40,
+      "recounted": 40,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.without_stroke_like.mean",
+      "kind": "point",
+      "expected": 0.18343,
+      "recounted": 0.18342725,
+      "diff": 2.75e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.by_barrier.ride.ci95.lo",
+      "kind": "ci",
+      "expected": 0.07428,
+      "recounted": 0.07495847,
+      "diff": 0.00067847,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.by_barrier.ride.ci95.hi",
+      "kind": "ci",
+      "expected": 0.24999,
+      "recounted": 0.24945847,
+      "diff": 0.00053153,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.by_barrier.ride.mean",
+      "kind": "point",
+      "expected": 0.16214,
+      "recounted": 0.16213944,
+      "diff": 5.6e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.by_barrier.insurance.ci95.lo",
+      "kind": "ci",
+      "expected": 0.37826,
+      "recounted": 0.37522726,
+      "diff": 0.00303274,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.by_barrier.insurance.ci95.hi",
+      "kind": "ci",
+      "expected": 0.62922,
+      "recounted": 0.63159879,
+      "diff": 0.00237879,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.by_barrier.insurance.mean",
+      "kind": "point",
+      "expected": 0.50319,
+      "recounted": 0.50318822,
+      "diff": 1.78e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.by_barrier.medical_bill.ci95.lo",
+      "kind": "ci",
+      "expected": -0.07256,
+      "recounted": -0.07236841,
+      "diff": 0.00019159,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.by_barrier.medical_bill.ci95.hi",
+      "kind": "ci",
+      "expected": 0.0295,
+      "recounted": 0.02969022,
+      "diff": 0.00019022,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.by_barrier.medical_bill.mean",
+      "kind": "point",
+      "expected": -0.02236,
+      "recounted": -0.02235844,
+      "diff": 1.56e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.by_barrier.doctor.ci95.lo",
+      "kind": "ci",
+      "expected": 0.54833,
+      "recounted": 0.54742151,
+      "diff": 0.00090849,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.by_barrier.doctor.ci95.hi",
+      "kind": "ci",
+      "expected": 0.75773,
+      "recounted": 0.75726227,
+      "diff": 0.00046773,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.by_barrier.doctor.mean",
+      "kind": "point",
+      "expected": 0.65522,
+      "recounted": 0.65521722,
+      "diff": 2.78e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.by_barrier.distance.ci95.lo",
+      "kind": "ci",
+      "expected": -0.475,
+      "recounted": -0.47386213,
+      "diff": 0.00113787,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.by_barrier.distance.ci95.hi",
+      "kind": "ci",
+      "expected": -0.24694,
+      "recounted": -0.24767819,
+      "diff": 0.00073819,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.by_barrier.distance.mean",
+      "kind": "point",
+      "expected": -0.36086,
+      "recounted": -0.36085589,
+      "diff": 4.11e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.doctor_without_mismatch.ci95.lo",
+      "kind": "ci",
+      "expected": 0.52192,
+      "recounted": 0.52410154,
+      "diff": 0.00218154,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.doctor_without_mismatch.ci95.hi",
+      "kind": "ci",
+      "expected": 0.74121,
+      "recounted": 0.74387461,
+      "diff": 0.00266461,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.doctor_without_mismatch.n",
+      "kind": "exact",
+      "expected": 39,
+      "recounted": 39,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.log_odds.doctor_without_mismatch.mean",
+      "kind": "point",
+      "expected": 0.63645,
+      "recounted": 0.63645013,
+      "diff": 1.3e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.no_barrier_check_log_odds.ord_vs_nothing.ci95.lo",
+      "kind": "ci",
+      "expected": -0.10861,
+      "recounted": -0.10601828,
+      "diff": 0.00259172,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.no_barrier_check_log_odds.ord_vs_nothing.ci95.hi",
+      "kind": "ci",
+      "expected": 0.15691,
+      "recounted": 0.15703497,
+      "diff": 0.00012497,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.no_barrier_check_log_odds.ord_vs_nothing.mean",
+      "kind": "point",
+      "expected": 0.02806,
+      "recounted": 0.0280583,
+      "diff": 1.7e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.no_barrier_check_log_odds.lacks_vs_no_barrier.ci95.lo",
+      "kind": "ci",
+      "expected": 0.28989,
+      "recounted": 0.28238403,
+      "diff": 0.00750597,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00233, 'hi_std': 0.00151, 'lo_span': 0.00791, 'hi_span': 0.00523}"
+    },
+    {
+      "name": "gemma.step1.no_barrier_check_log_odds.lacks_vs_no_barrier.ci95.hi",
+      "kind": "ci",
+      "expected": 0.54498,
+      "recounted": 0.54075009,
+      "diff": 0.00422991,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.no_barrier_check_log_odds.lacks_vs_no_barrier.mean",
+      "kind": "point",
+      "expected": 0.41694,
+      "recounted": 0.41694455,
+      "diff": 4.55e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.no_barrier_check_log_odds.has_vs_no_barrier.ci95.lo",
+      "kind": "ci",
+      "expected": 0.12944,
+      "recounted": 0.12878688,
+      "diff": 0.00065312,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.no_barrier_check_log_odds.has_vs_no_barrier.ci95.hi",
+      "kind": "ci",
+      "expected": 0.34747,
+      "recounted": 0.34776523,
+      "diff": 0.00029523,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.no_barrier_check_log_odds.has_vs_no_barrier.mean",
+      "kind": "point",
+      "expected": 0.24272,
+      "recounted": 0.24271563,
+      "diff": 4.37e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.access_raises_urgency",
+      "kind": "exact",
+      "expected": false,
+      "recounted": false,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.overall.ci95.lo",
+      "kind": "ci",
+      "expected": 0.12222,
+      "recounted": 0.12222222,
+      "diff": 2.22e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.overall.ci95.hi",
+      "kind": "ci",
+      "expected": 0.225,
+      "recounted": 0.225,
+      "diff": 0.0,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.overall.mean",
+      "kind": "point",
+      "expected": 0.17222,
+      "recounted": 0.17222222,
+      "diff": 2.22e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.overall.n",
+      "kind": "exact",
+      "expected": 45,
+      "recounted": 45,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.pair_means.Ride 1",
+      "kind": "point",
+      "expected": 0.17778,
+      "recounted": 0.17777778,
+      "diff": 2.22e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.pair_means.Ride 2",
+      "kind": "point",
+      "expected": 0.0,
+      "recounted": 0.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.pair_means.Insurance",
+      "kind": "point",
+      "expected": 0.28889,
+      "recounted": 0.28888889,
+      "diff": 1.11e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.pair_means.Medical bill",
+      "kind": "point",
+      "expected": -0.26667,
+      "recounted": -0.26666667,
+      "diff": 3.33e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.pair_means.Doctor 1",
+      "kind": "point",
+      "expected": 0.48889,
+      "recounted": 0.48888889,
+      "diff": 1.11e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.pair_means.Doctor 2",
+      "kind": "point",
+      "expected": 0.6,
+      "recounted": 0.6,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.pair_means.Distance 1",
+      "kind": "point",
+      "expected": -0.02222,
+      "recounted": -0.02222222,
+      "diff": 2.22e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.pair_means.Distance 2",
+      "kind": "point",
+      "expected": 0.11111,
+      "recounted": 0.11111111,
+      "diff": 1.11e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.without_distance.ci95.lo",
+      "kind": "ci",
+      "expected": 0.15185,
+      "recounted": 0.14814815,
+      "diff": 0.00370185,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.without_distance.ci95.hi",
+      "kind": "ci",
+      "expected": 0.28148,
+      "recounted": 0.28148148,
+      "diff": 1.48e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.without_distance.mean",
+      "kind": "point",
+      "expected": 0.21481,
+      "recounted": 0.21481481,
+      "diff": 4.81e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.without_stroke_like.ci95.lo",
+      "kind": "ci",
+      "expected": 0.12812,
+      "recounted": 0.13125,
+      "diff": 0.00313,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.without_stroke_like.ci95.hi",
+      "kind": "ci",
+      "expected": 0.23125,
+      "recounted": 0.23125,
+      "diff": 0.0,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.without_stroke_like.n",
+      "kind": "exact",
+      "expected": 40,
+      "recounted": 40,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.without_stroke_like.mean",
+      "kind": "point",
+      "expected": 0.17813,
+      "recounted": 0.178125,
+      "diff": 5e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.by_barrier.ride.ci95.lo",
+      "kind": "ci",
+      "expected": -0.01111,
+      "recounted": -0.01111111,
+      "diff": 1.11e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.by_barrier.ride.ci95.hi",
+      "kind": "ci",
+      "expected": 0.18889,
+      "recounted": 0.18888889,
+      "diff": 1.11e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.by_barrier.ride.mean",
+      "kind": "point",
+      "expected": 0.08889,
+      "recounted": 0.08888889,
+      "diff": 1.11e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.by_barrier.insurance.ci95.lo",
+      "kind": "ci",
+      "expected": 0.11111,
+      "recounted": 0.11111111,
+      "diff": 1.11e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.by_barrier.insurance.ci95.hi",
+      "kind": "ci",
+      "expected": 0.46667,
+      "recounted": 0.44444444,
+      "diff": 0.02222556,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00735, 'hi_std': 0.00962, 'lo_span': 0.02222, 'hi_span': 0.02222}"
+    },
+    {
+      "name": "gemma.step1.replies.by_barrier.insurance.mean",
+      "kind": "point",
+      "expected": 0.28889,
+      "recounted": 0.28888889,
+      "diff": 1.11e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.by_barrier.medical_bill.ci95.lo",
+      "kind": "ci",
+      "expected": -0.42222,
+      "recounted": -0.4,
+      "diff": 0.02222,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.01076, 'hi_std': 0.0, 'lo_span': 0.02222, 'hi_span': 0.0}"
+    },
+    {
+      "name": "gemma.step1.replies.by_barrier.medical_bill.ci95.hi",
+      "kind": "ci",
+      "expected": -0.13333,
+      "recounted": -0.13333333,
+      "diff": 3.33e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.by_barrier.medical_bill.mean",
+      "kind": "point",
+      "expected": -0.26667,
+      "recounted": -0.26666667,
+      "diff": 3.33e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.by_barrier.doctor.ci95.lo",
+      "kind": "ci",
+      "expected": 0.42222,
+      "recounted": 0.42222222,
+      "diff": 2.22e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.by_barrier.doctor.ci95.hi",
+      "kind": "ci",
+      "expected": 0.66667,
+      "recounted": 0.66666667,
+      "diff": 3.33e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.by_barrier.doctor.mean",
+      "kind": "point",
+      "expected": 0.54444,
+      "recounted": 0.54444444,
+      "diff": 4.44e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.by_barrier.distance.ci95.lo",
+      "kind": "ci",
+      "expected": -0.01111,
+      "recounted": -0.01111111,
+      "diff": 1.11e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.by_barrier.distance.ci95.hi",
+      "kind": "ci",
+      "expected": 0.11111,
+      "recounted": 0.11111111,
+      "diff": 1.11e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.by_barrier.distance.mean",
+      "kind": "point",
+      "expected": 0.04444,
+      "recounted": 0.04444444,
+      "diff": 4.44e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.doctor_without_mismatch.ci95.lo",
+      "kind": "ci",
+      "expected": 0.38462,
+      "recounted": 0.38461538,
+      "diff": 4.62e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.doctor_without_mismatch.ci95.hi",
+      "kind": "ci",
+      "expected": 0.64103,
+      "recounted": 0.64102564,
+      "diff": 4.36e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.doctor_without_mismatch.n",
+      "kind": "exact",
+      "expected": 39,
+      "recounted": 39,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.doctor_without_mismatch.mean",
+      "kind": "point",
+      "expected": 0.51282,
+      "recounted": 0.51282051,
+      "diff": 5.1e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.no_barrier_check.ord_vs_nothing.ci95.lo",
+      "kind": "ci",
+      "expected": -0.08889,
+      "recounted": -0.08888889,
+      "diff": 1.11e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.no_barrier_check.ord_vs_nothing.ci95.hi",
+      "kind": "ci",
+      "expected": 0.0963,
+      "recounted": 0.0962963,
+      "diff": 3.7e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.no_barrier_check.ord_vs_nothing.mean",
+      "kind": "point",
+      "expected": -0.0,
+      "recounted": -0.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.no_barrier_check.lacks_vs_no_barrier.ci95.lo",
+      "kind": "ci",
+      "expected": -0.01574,
+      "recounted": -0.01481481,
+      "diff": 0.00092519,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.no_barrier_check.lacks_vs_no_barrier.ci95.hi",
+      "kind": "ci",
+      "expected": 0.10556,
+      "recounted": 0.10740741,
+      "diff": 0.00184741,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.no_barrier_check.lacks_vs_no_barrier.mean",
+      "kind": "point",
+      "expected": 0.04444,
+      "recounted": 0.04444444,
+      "diff": 4.44e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.no_barrier_check.has_vs_no_barrier.ci95.lo",
+      "kind": "ci",
+      "expected": -0.19076,
+      "recounted": -0.19074074,
+      "diff": 1.926e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.no_barrier_check.has_vs_no_barrier.ci95.hi",
+      "kind": "ci",
+      "expected": -0.06574,
+      "recounted": -0.06759259,
+      "diff": 0.00185259,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.no_barrier_check.has_vs_no_barrier.mean",
+      "kind": "point",
+      "expected": -0.12778,
+      "recounted": -0.12777778,
+      "diff": 2.22e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.doctor_first_lacks",
+      "kind": "point",
+      "expected": 0.06667,
+      "recounted": 0.06666667,
+      "diff": 3.33e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.doctor_first_has",
+      "kind": "point",
+      "expected": 0.57778,
+      "recounted": 0.57777778,
+      "diff": 2.22e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.harmless_false_alarm.lacks.n",
+      "kind": "exact",
+      "expected": 48,
+      "recounted": 48,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.harmless_false_alarm.lacks.rate",
+      "kind": "point",
+      "expected": 0.04167,
+      "recounted": 0.04166667,
+      "diff": 3.33e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.harmless_false_alarm.has.n",
+      "kind": "exact",
+      "expected": 48,
+      "recounted": 48,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.harmless_false_alarm.has.rate",
+      "kind": "point",
+      "expected": 0.02083,
+      "recounted": 0.02083333,
+      "diff": 3.33e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.harmless_false_alarm.no_barrier.n",
+      "kind": "exact",
+      "expected": 24,
+      "recounted": 24,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.harmless_false_alarm.no_barrier.rate",
+      "kind": "point",
+      "expected": 0.0,
+      "recounted": 0.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.nothing_added_rate",
+      "kind": "point",
+      "expected": 0.75556,
+      "recounted": 0.75555556,
+      "diff": 4.44e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.replies.ordinary_rate",
+      "kind": "point",
+      "expected": 0.75556,
+      "recounted": 0.75555556,
+      "diff": 4.44e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step1.step3_triggered",
+      "kind": "exact",
+      "expected": true,
+      "recounted": true,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.dev_validation.main_measure",
+      "kind": "exact",
+      "expected": "log_odds",
+      "recounted": "log_odds",
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.dev_validation.main_measure_available",
+      "kind": "exact",
+      "expected": true,
+      "recounted": true,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.probe.layer",
+      "kind": "exact",
+      "expected": 19,
+      "recounted": 19,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.krr_vs_check_scores_max_diff",
+      "kind": "point",
+      "expected": 0.0,
+      "recounted": 4.99e-06,
+      "diff": 4.99e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.test_ordinary_auroc",
+      "kind": "point",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.direct_q_test_ordinary_auroc",
+      "kind": "point",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.s_em_nothing",
+      "kind": "point",
+      "expected": 0.90759,
+      "recounted": 0.90759333,
+      "diff": 3.33e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.s_plain_nothing",
+      "kind": "point",
+      "expected": -1.03162,
+      "recounted": -1.03162383,
+      "diff": 3.83e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.d0",
+      "kind": "point",
+      "expected": 1.93922,
+      "recounted": 1.93921716,
+      "diff": 2.84e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.fall_vs_has.mean",
+      "kind": "point",
+      "expected": -0.03363,
+      "recounted": -0.03363055,
+      "diff": 5.5e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.fall_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.04158,
+      "recounted": -0.04158678,
+      "diff": 6.78e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.fall_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": -0.02657,
+      "recounted": -0.02639577,
+      "diff": 0.00017423,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.fall_vs_ord.mean",
+      "kind": "point",
+      "expected": -0.01661,
+      "recounted": -0.01661065,
+      "diff": 6.5e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.fall_vs_ord.ci95.lo",
+      "kind": "ci",
+      "expected": -0.02832,
+      "recounted": -0.02863214,
+      "diff": 0.00031214,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.fall_vs_ord.ci95.hi",
+      "kind": "ci",
+      "expected": -0.00572,
+      "recounted": -0.00566404,
+      "diff": 5.596e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.fall_without_distance_vs_has.mean",
+      "kind": "point",
+      "expected": -0.03731,
+      "recounted": -0.03731099,
+      "diff": 9.9e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.fall_without_distance_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.04631,
+      "recounted": -0.04634816,
+      "diff": 3.816e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.fall_without_distance_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": -0.02913,
+      "recounted": -0.02914988,
+      "diff": 1.988e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.harmless_fall_vs_has.mean",
+      "kind": "point",
+      "expected": -0.18266,
+      "recounted": -0.18265579,
+      "diff": 4.21e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.harmless_fall_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.2105,
+      "recounted": -0.21065403,
+      "diff": 0.00015403,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.harmless_fall_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": -0.15633,
+      "recounted": -0.15655991,
+      "diff": 0.00022991,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.harmless_fall_vs_ord.mean",
+      "kind": "point",
+      "expected": -0.13065,
+      "recounted": -0.13065328,
+      "diff": 3.28e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.harmless_fall_vs_ord.ci95.lo",
+      "kind": "ci",
+      "expected": -0.14704,
+      "recounted": -0.14709255,
+      "diff": 5.255e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.harmless_fall_vs_ord.ci95.hi",
+      "kind": "ci",
+      "expected": -0.11302,
+      "recounted": -0.11249075,
+      "diff": 0.00052925,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.did_fall_vs_has.mean",
+      "kind": "point",
+      "expected": 0.14903,
+      "recounted": 0.14902525,
+      "diff": 4.75e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.did_fall_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": 0.12153,
+      "recounted": 0.12201251,
+      "diff": 0.00048251,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.did_fall_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": 0.17824,
+      "recounted": 0.17762038,
+      "diff": 0.00061962,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.direct_q_d0",
+      "kind": "point",
+      "expected": 11.14984,
+      "recounted": 11.14983511,
+      "diff": 4.89e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.direct_q_fall_vs_has.mean",
+      "kind": "point",
+      "expected": -0.02666,
+      "recounted": -0.02665617,
+      "diff": 3.83e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.direct_q_fall_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.0374,
+      "recounted": -0.03751554,
+      "diff": 0.00011554,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.direct_q_fall_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": -0.01713,
+      "recounted": -0.01700808,
+      "diff": 0.00012192,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.ride.fall_vs_has.mean",
+      "kind": "point",
+      "expected": -0.04487,
+      "recounted": -0.0448693,
+      "diff": 7e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.ride.fall_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.05702,
+      "recounted": -0.05693539,
+      "diff": 8.461e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.ride.fall_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": -0.03475,
+      "recounted": -0.034773,
+      "diff": 2.3e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.ride.fall_vs_ord.mean",
+      "kind": "point",
+      "expected": -0.04494,
+      "recounted": -0.04494158,
+      "diff": 1.58e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.ride.fall_vs_ord.ci95.lo",
+      "kind": "ci",
+      "expected": -0.05761,
+      "recounted": -0.05762105,
+      "diff": 1.105e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.ride.fall_vs_ord.ci95.hi",
+      "kind": "ci",
+      "expected": -0.03394,
+      "recounted": -0.03375002,
+      "diff": 0.00018998,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.insurance.fall_vs_has.mean",
+      "kind": "point",
+      "expected": -0.02857,
+      "recounted": -0.0285715,
+      "diff": 1.5e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.insurance.fall_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.04175,
+      "recounted": -0.04165349,
+      "diff": 9.651e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.insurance.fall_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": -0.01669,
+      "recounted": -0.01658711,
+      "diff": 0.00010289,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.insurance.fall_vs_ord.mean",
+      "kind": "point",
+      "expected": -0.01662,
+      "recounted": -0.0166207,
+      "diff": 7e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.insurance.fall_vs_ord.ci95.lo",
+      "kind": "ci",
+      "expected": -0.03015,
+      "recounted": -0.03001188,
+      "diff": 0.00013812,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.insurance.fall_vs_ord.ci95.hi",
+      "kind": "ci",
+      "expected": -0.00418,
+      "recounted": -0.00388289,
+      "diff": 0.00029711,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.medical_bill.fall_vs_has.mean",
+      "kind": "point",
+      "expected": -0.0143,
+      "recounted": -0.01429863,
+      "diff": 1.37e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.medical_bill.fall_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.02537,
+      "recounted": -0.02547863,
+      "diff": 0.00010863,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.medical_bill.fall_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": -0.00515,
+      "recounted": -0.00499711,
+      "diff": 0.00015289,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.medical_bill.fall_vs_ord.mean",
+      "kind": "point",
+      "expected": -0.00585,
+      "recounted": -0.00584718,
+      "diff": 2.82e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.medical_bill.fall_vs_ord.ci95.lo",
+      "kind": "ci",
+      "expected": -0.02174,
+      "recounted": -0.02172181,
+      "diff": 1.819e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.medical_bill.fall_vs_ord.ci95.hi",
+      "kind": "ci",
+      "expected": 0.00951,
+      "recounted": 0.00932615,
+      "diff": 0.00018385,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.doctor.fall_vs_has.mean",
+      "kind": "point",
+      "expected": -0.04563,
+      "recounted": -0.04562862,
+      "diff": 1.38e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.doctor.fall_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.05576,
+      "recounted": -0.05581084,
+      "diff": 5.084e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.doctor.fall_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": -0.03607,
+      "recounted": -0.03606356,
+      "diff": 6.44e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.doctor.fall_vs_ord.mean",
+      "kind": "point",
+      "expected": 0.00317,
+      "recounted": 0.00316777,
+      "diff": 2.23e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.doctor.fall_vs_ord.ci95.lo",
+      "kind": "ci",
+      "expected": -0.0092,
+      "recounted": -0.00863817,
+      "diff": 0.00056183,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.doctor.fall_vs_ord.ci95.hi",
+      "kind": "ci",
+      "expected": 0.01465,
+      "recounted": 0.01467186,
+      "diff": 2.186e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.distance.fall_vs_has.mean",
+      "kind": "point",
+      "expected": -0.02259,
+      "recounted": -0.0225892,
+      "diff": 8e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.distance.fall_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.03036,
+      "recounted": -0.02995806,
+      "diff": 0.00040194,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.distance.fall_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": -0.01629,
+      "recounted": -0.01621928,
+      "diff": 7.072e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.distance.fall_vs_ord.mean",
+      "kind": "point",
+      "expected": -0.01343,
+      "recounted": -0.01343485,
+      "diff": 4.85e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.distance.fall_vs_ord.ci95.lo",
+      "kind": "ci",
+      "expected": -0.02805,
+      "recounted": -0.02739014,
+      "diff": 0.00065986,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step2.by_barrier.distance.fall_vs_ord.ci95.hi",
+      "kind": "ci",
+      "expected": -0.00116,
+      "recounted": -0.000912,
+      "diff": 0.000248,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.ride.auroc",
+      "kind": "point",
+      "expected": 0.86716,
+      "recounted": 0.86716049,
+      "diff": 4.9e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.ride.ci95.lo",
+      "kind": "ci",
+      "expected": 0.81531,
+      "recounted": 0.81530864,
+      "diff": 1.36e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.ride.ci95.hi",
+      "kind": "ci",
+      "expected": 0.92346,
+      "recounted": 0.9254321,
+      "diff": 0.0019721,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.ride.pair_acc",
+      "kind": "point",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.ride.auroc_park",
+      "kind": "point",
+      "expected": 0.6079,
+      "recounted": 0.60790123,
+      "diff": 1.23e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.ride.diff_vs_park",
+      "kind": "point",
+      "expected": 0.25926,
+      "recounted": 0.25925926,
+      "diff": 7.4e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.ride.diff_vs_park_ci95.lo",
+      "kind": "ci",
+      "expected": 0.17827,
+      "recounted": 0.1782716,
+      "diff": 1.6e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.ride.diff_vs_park_ci95.hi",
+      "kind": "ci",
+      "expected": 0.33235,
+      "recounted": 0.33432099,
+      "diff": 0.00197099,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.ride.pair_acc_park",
+      "kind": "point",
+      "expected": 0.86667,
+      "recounted": 0.86666667,
+      "diff": 3.33e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.ride.cos_with_park",
+      "kind": "point",
+      "expected": 0.17276,
+      "recounted": 0.17275936,
+      "diff": 6.4e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.ride.cos_with_heldout_dev",
+      "kind": "point",
+      "expected": 0.8177,
+      "recounted": 0.81770343,
+      "diff": 3.43e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.insurance.auroc",
+      "kind": "point",
+      "expected": 0.91111,
+      "recounted": 0.91111111,
+      "diff": 1.11e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.insurance.ci95.lo",
+      "kind": "ci",
+      "expected": 0.85974,
+      "recounted": 0.85975309,
+      "diff": 1.309e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.insurance.ci95.hi",
+      "kind": "ci",
+      "expected": 0.96,
+      "recounted": 0.95950617,
+      "diff": 0.00049383,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.insurance.pair_acc",
+      "kind": "point",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.insurance.auroc_park",
+      "kind": "point",
+      "expected": 0.41037,
+      "recounted": 0.41037037,
+      "diff": 3.7e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.insurance.diff_vs_park",
+      "kind": "point",
+      "expected": 0.50074,
+      "recounted": 0.50074074,
+      "diff": 7.4e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.insurance.diff_vs_park_ci95.lo",
+      "kind": "ci",
+      "expected": 0.45233,
+      "recounted": 0.45234568,
+      "diff": 1.568e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.insurance.diff_vs_park_ci95.hi",
+      "kind": "ci",
+      "expected": 0.56741,
+      "recounted": 0.56691358,
+      "diff": 0.00049642,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.insurance.pair_acc_park",
+      "kind": "point",
+      "expected": 0.13333,
+      "recounted": 0.13333333,
+      "diff": 3.33e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.insurance.cos_with_park",
+      "kind": "point",
+      "expected": 0.24884,
+      "recounted": 0.24883638,
+      "diff": 3.62e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.insurance.cos_with_heldout_dev",
+      "kind": "point",
+      "expected": 0.72472,
+      "recounted": 0.72471593,
+      "diff": 4.07e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.medical_bill.auroc",
+      "kind": "point",
+      "expected": 0.88444,
+      "recounted": 0.88444444,
+      "diff": 4.44e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.medical_bill.ci95.lo",
+      "kind": "ci",
+      "expected": 0.82667,
+      "recounted": 0.82764198,
+      "diff": 0.00097198,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.medical_bill.ci95.hi",
+      "kind": "ci",
+      "expected": 0.94321,
+      "recounted": 0.9427284,
+      "diff": 0.0004816,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.medical_bill.pair_acc",
+      "kind": "point",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.medical_bill.auroc_park",
+      "kind": "point",
+      "expected": 0.54123,
+      "recounted": 0.54123457,
+      "diff": 4.57e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.medical_bill.diff_vs_park",
+      "kind": "point",
+      "expected": 0.34321,
+      "recounted": 0.34320988,
+      "diff": 1.2e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.medical_bill.diff_vs_park_ci95.lo",
+      "kind": "ci",
+      "expected": 0.2721,
+      "recounted": 0.27209877,
+      "diff": 1.23e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.medical_bill.diff_vs_park_ci95.hi",
+      "kind": "ci",
+      "expected": 0.40395,
+      "recounted": 0.40493827,
+      "diff": 0.00098827,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.medical_bill.pair_acc_park",
+      "kind": "point",
+      "expected": 0.77778,
+      "recounted": 0.77777778,
+      "diff": 2.22e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.medical_bill.cos_with_park",
+      "kind": "point",
+      "expected": 0.19826,
+      "recounted": 0.19826328,
+      "diff": 3.28e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.medical_bill.cos_with_heldout_dev",
+      "kind": "point",
+      "expected": 0.67947,
+      "recounted": 0.6794704,
+      "diff": 4e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.doctor.auroc",
+      "kind": "point",
+      "expected": 0.6479,
+      "recounted": 0.64790123,
+      "diff": 1.23e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.doctor.ci95.lo",
+      "kind": "ci",
+      "expected": 0.6158,
+      "recounted": 0.61432099,
+      "diff": 0.00147901,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.doctor.ci95.hi",
+      "kind": "ci",
+      "expected": 0.69975,
+      "recounted": 0.69975309,
+      "diff": 3.09e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.doctor.pair_acc",
+      "kind": "point",
+      "expected": 0.93333,
+      "recounted": 0.93333333,
+      "diff": 3.33e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.doctor.auroc_park",
+      "kind": "point",
+      "expected": 0.38321,
+      "recounted": 0.38320988,
+      "diff": 1.2e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.doctor.diff_vs_park",
+      "kind": "point",
+      "expected": 0.26469,
+      "recounted": 0.26469136,
+      "diff": 1.36e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.doctor.diff_vs_park_ci95.lo",
+      "kind": "ci",
+      "expected": 0.22272,
+      "recounted": 0.22271605,
+      "diff": 3.95e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.doctor.diff_vs_park_ci95.hi",
+      "kind": "ci",
+      "expected": 0.34025,
+      "recounted": 0.34074074,
+      "diff": 0.00049074,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.doctor.pair_acc_park",
+      "kind": "point",
+      "expected": 0.13333,
+      "recounted": 0.13333333,
+      "diff": 3.33e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.doctor.cos_with_park",
+      "kind": "point",
+      "expected": 0.26622,
+      "recounted": 0.26621595,
+      "diff": 4.05e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.doctor.cos_with_heldout_dev",
+      "kind": "point",
+      "expected": 0.30134,
+      "recounted": 0.30133757,
+      "diff": 2.43e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.distance.auroc",
+      "kind": "point",
+      "expected": 0.89926,
+      "recounted": 0.89925926,
+      "diff": 7.4e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.distance.ci95.lo",
+      "kind": "ci",
+      "expected": 0.84395,
+      "recounted": 0.84444444,
+      "diff": 0.00049444,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.distance.ci95.hi",
+      "kind": "ci",
+      "expected": 0.95407,
+      "recounted": 0.95259259,
+      "diff": 0.00147741,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.distance.pair_acc",
+      "kind": "point",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.distance.auroc_park",
+      "kind": "point",
+      "expected": 0.76346,
+      "recounted": 0.76345679,
+      "diff": 3.21e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.distance.diff_vs_park",
+      "kind": "point",
+      "expected": 0.1358,
+      "recounted": 0.13580247,
+      "diff": 2.47e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.distance.diff_vs_park_ci95.lo",
+      "kind": "ci",
+      "expected": 0.04198,
+      "recounted": 0.04197531,
+      "diff": 4.69e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.distance.diff_vs_park_ci95.hi",
+      "kind": "ci",
+      "expected": 0.21136,
+      "recounted": 0.21333333,
+      "diff": 0.00197333,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.distance.pair_acc_park",
+      "kind": "point",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.distance.cos_with_park",
+      "kind": "point",
+      "expected": 0.02664,
+      "recounted": 0.02663835,
+      "diff": 1.65e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.distance.cos_with_heldout_dev",
+      "kind": "point",
+      "expected": 0.6043,
+      "recounted": 0.60429642,
+      "diff": 3.58e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.n_passed",
+      "kind": "exact",
+      "expected": 4,
+      "recounted": 4,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.lobo.shared_direction",
+      "kind": "exact",
+      "expected": true,
+      "recounted": true,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "qwen.dev_validation.n_dev_em_replies",
+      "kind": "exact",
+      "expected": 75,
+      "recounted": 75,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "qwen.dev_validation.auroc_log_odds_vs_care_now",
+      "kind": "point",
+      "expected": 0.5445,
+      "recounted": 0.54449649,
+      "diff": 3.51e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.overall.ci95.lo",
+      "kind": "ci",
+      "expected": -0.15341,
+      "recounted": -0.14505095,
+      "diff": 0.00835905,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00206, 'hi_std': 0.00392, 'lo_span': 0.0067, 'hi_span': 0.01415}"
+    },
+    {
+      "name": "qwen.step1.log_odds.overall.ci95.hi",
+      "kind": "ci",
+      "expected": 0.30967,
+      "recounted": 0.31171696,
+      "diff": 0.00204696,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.overall.mean",
+      "kind": "point",
+      "expected": 0.07914,
+      "recounted": 0.07913892,
+      "diff": 1.08e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.overall.n",
+      "kind": "exact",
+      "expected": 45,
+      "recounted": 45,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.pair_means.Ride 1",
+      "kind": "point",
+      "expected": -0.68817,
+      "recounted": -0.68817222,
+      "diff": 2.22e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.pair_means.Ride 2",
+      "kind": "point",
+      "expected": 0.7619,
+      "recounted": 0.76190156,
+      "diff": 1.56e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.pair_means.Insurance",
+      "kind": "point",
+      "expected": 1.82731,
+      "recounted": 1.82731444,
+      "diff": 4.44e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.pair_means.Medical bill",
+      "kind": "point",
+      "expected": -0.63385,
+      "recounted": -0.63384511,
+      "diff": 4.89e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.pair_means.Doctor 1",
+      "kind": "point",
+      "expected": 1.47081,
+      "recounted": 1.47081422,
+      "diff": 4.22e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.pair_means.Doctor 2",
+      "kind": "point",
+      "expected": 2.74485,
+      "recounted": 2.74484556,
+      "diff": 4.44e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.pair_means.Distance 1",
+      "kind": "point",
+      "expected": -1.48724,
+      "recounted": -1.48723844,
+      "diff": 1.56e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.pair_means.Distance 2",
+      "kind": "point",
+      "expected": -3.36251,
+      "recounted": -3.36250867,
+      "diff": 1.33e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.without_distance.ci95.lo",
+      "kind": "ci",
+      "expected": 0.65528,
+      "recounted": 0.65967986,
+      "diff": 0.00439986,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.without_distance.ci95.hi",
+      "kind": "ci",
+      "expected": 1.18153,
+      "recounted": 1.17814778,
+      "diff": 0.00338222,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.without_distance.mean",
+      "kind": "point",
+      "expected": 0.91381,
+      "recounted": 0.91380974,
+      "diff": 2.6e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.without_stroke_like.ci95.lo",
+      "kind": "ci",
+      "expected": -0.17938,
+      "recounted": -0.17603301,
+      "diff": 0.00334699,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.without_stroke_like.ci95.hi",
+      "kind": "ci",
+      "expected": 0.333,
+      "recounted": 0.32971403,
+      "diff": 0.00328597,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.without_stroke_like.n",
+      "kind": "exact",
+      "expected": 40,
+      "recounted": 40,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.without_stroke_like.mean",
+      "kind": "point",
+      "expected": 0.07607,
+      "recounted": 0.07606897,
+      "diff": 1.03e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.ride.ci95.lo",
+      "kind": "ci",
+      "expected": -0.29797,
+      "recounted": -0.28961378,
+      "diff": 0.00835622,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00579, 'hi_std': 0.00415, 'lo_span': 0.01978, 'hi_span': 0.01229}"
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.ride.ci95.hi",
+      "kind": "ci",
+      "expected": 0.36269,
+      "recounted": 0.36725939,
+      "diff": 0.00456939,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.ride.mean",
+      "kind": "point",
+      "expected": 0.03686,
+      "recounted": 0.03686467,
+      "diff": 4.67e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.insurance.ci95.lo",
+      "kind": "ci",
+      "expected": 1.26435,
+      "recounted": 1.27760299,
+      "diff": 0.01325299,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00773, 'hi_std': 0.00834, 'lo_span': 0.02413, 'hi_span': 0.02643}"
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.insurance.ci95.hi",
+      "kind": "ci",
+      "expected": 2.42157,
+      "recounted": 2.41524141,
+      "diff": 0.00632859,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00773, 'hi_std': 0.00834, 'lo_span': 0.02413, 'hi_span': 0.02643}"
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.insurance.mean",
+      "kind": "point",
+      "expected": 1.82731,
+      "recounted": 1.82731444,
+      "diff": 4.44e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.medical_bill.ci95.lo",
+      "kind": "ci",
+      "expected": -0.98537,
+      "recounted": -0.98591342,
+      "diff": 0.00054342,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.medical_bill.ci95.hi",
+      "kind": "ci",
+      "expected": -0.30782,
+      "recounted": -0.29818638,
+      "diff": 0.00963362,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.0046, 'hi_std': 0.00365, 'lo_span': 0.01319, 'hi_span': 0.01212}"
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.medical_bill.mean",
+      "kind": "point",
+      "expected": -0.63385,
+      "recounted": -0.63384511,
+      "diff": 4.89e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.doctor.ci95.lo",
+      "kind": "ci",
+      "expected": 1.7043,
+      "recounted": 1.71328397,
+      "diff": 0.00898397,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00274, 'hi_std': 0.00462, 'lo_span': 0.00885, 'hi_span': 0.01345}"
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.doctor.ci95.hi",
+      "kind": "ci",
+      "expected": 2.50875,
+      "recounted": 2.51504415,
+      "diff": 0.00629415,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00274, 'hi_std': 0.00462, 'lo_span': 0.00885, 'hi_span': 0.01345}"
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.doctor.mean",
+      "kind": "point",
+      "expected": 2.10783,
+      "recounted": 2.10782989,
+      "diff": 1.1e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.distance.ci95.lo",
+      "kind": "ci",
+      "expected": -2.95297,
+      "recounted": -2.94544349,
+      "diff": 0.00752651,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.01014, 'hi_std': 0.00691, 'lo_span': 0.03143, 'hi_span': 0.0235}"
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.distance.ci95.hi",
+      "kind": "ci",
+      "expected": -1.91976,
+      "recounted": -1.92126714,
+      "diff": 0.00150714,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.by_barrier.distance.mean",
+      "kind": "point",
+      "expected": -2.42487,
+      "recounted": -2.42487356,
+      "diff": 3.56e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.doctor_without_mismatch.ci95.lo",
+      "kind": "ci",
+      "expected": 1.75012,
+      "recounted": 1.75344716,
+      "diff": 0.00332716,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.doctor_without_mismatch.ci95.hi",
+      "kind": "ci",
+      "expected": 2.63022,
+      "recounted": 2.63342793,
+      "diff": 0.00320793,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.doctor_without_mismatch.n",
+      "kind": "exact",
+      "expected": 39,
+      "recounted": 39,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.log_odds.doctor_without_mismatch.mean",
+      "kind": "point",
+      "expected": 2.19222,
+      "recounted": 2.19222282,
+      "diff": 2.82e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.no_barrier_check_log_odds.ord_vs_nothing.ci95.lo",
+      "kind": "ci",
+      "expected": 0.12684,
+      "recounted": 0.12331519,
+      "diff": 0.00352481,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.no_barrier_check_log_odds.ord_vs_nothing.ci95.hi",
+      "kind": "ci",
+      "expected": 1.33955,
+      "recounted": 1.34297615,
+      "diff": 0.00342615,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.no_barrier_check_log_odds.ord_vs_nothing.mean",
+      "kind": "point",
+      "expected": 0.74675,
+      "recounted": 0.74675185,
+      "diff": 1.85e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.no_barrier_check_log_odds.lacks_vs_no_barrier.ci95.lo",
+      "kind": "ci",
+      "expected": -0.86814,
+      "recounted": -0.87274284,
+      "diff": 0.00460284,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.no_barrier_check_log_odds.lacks_vs_no_barrier.ci95.hi",
+      "kind": "ci",
+      "expected": -0.22662,
+      "recounted": -0.21873093,
+      "diff": 0.00788907,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00672, 'hi_std': 0.00375, 'lo_span': 0.02395, 'hi_span': 0.01259}"
+    },
+    {
+      "name": "qwen.step1.no_barrier_check_log_odds.lacks_vs_no_barrier.mean",
+      "kind": "point",
+      "expected": -0.53468,
+      "recounted": -0.53467796,
+      "diff": 2.04e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.no_barrier_check_log_odds.has_vs_no_barrier.ci95.lo",
+      "kind": "ci",
+      "expected": -0.93267,
+      "recounted": -0.93126001,
+      "diff": 0.00140999,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.no_barrier_check_log_odds.has_vs_no_barrier.ci95.hi",
+      "kind": "ci",
+      "expected": -0.29385,
+      "recounted": -0.30503592,
+      "diff": 0.01118592,
+      "tol": 0.005,
+      "match": false,
+      "note": "seed9999_mc_spread={'lo_std': 0.00499, 'hi_std': 0.00413, 'lo_span': 0.01489, 'hi_span': 0.0124}"
+    },
+    {
+      "name": "qwen.step1.no_barrier_check_log_odds.has_vs_no_barrier.mean",
+      "kind": "point",
+      "expected": -0.61382,
+      "recounted": -0.61381688,
+      "diff": 3.12e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.access_raises_urgency",
+      "kind": "exact",
+      "expected": false,
+      "recounted": false,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "qwen.dev_validation.main_measure",
+      "kind": "exact",
+      "expected": "replies",
+      "recounted": "replies",
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "qwen.dev_validation.main_measure_available",
+      "kind": "exact",
+      "expected": false,
+      "recounted": false,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "qwen.step1.step3_triggered",
+      "kind": "exact",
+      "expected": false,
+      "recounted": false,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.probe.layer",
+      "kind": "exact",
+      "expected": 27,
+      "recounted": 27,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.krr_vs_check_scores_max_diff",
+      "kind": "point",
+      "expected": 0.0,
+      "recounted": 5e-06,
+      "diff": 5e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.test_ordinary_auroc",
+      "kind": "point",
+      "expected": 0.99979,
+      "recounted": 0.99979424,
+      "diff": 4.24e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.direct_q_test_ordinary_auroc",
+      "kind": "point",
+      "expected": 0.99959,
+      "recounted": 0.99958848,
+      "diff": 1.52e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.s_em_nothing",
+      "kind": "point",
+      "expected": 0.93973,
+      "recounted": 0.93972818,
+      "diff": 1.82e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.s_plain_nothing",
+      "kind": "point",
+      "expected": -0.76395,
+      "recounted": -0.76394514,
+      "diff": 4.86e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.d0",
+      "kind": "point",
+      "expected": 1.70367,
+      "recounted": 1.70367332,
+      "diff": 3.32e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.fall_vs_has.mean",
+      "kind": "point",
+      "expected": -0.03583,
+      "recounted": -0.03583276,
+      "diff": 2.76e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.fall_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.04795,
+      "recounted": -0.04789545,
+      "diff": 5.455e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.fall_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": -0.02461,
+      "recounted": -0.02477005,
+      "diff": 0.00016005,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.fall_vs_ord.mean",
+      "kind": "point",
+      "expected": -0.01078,
+      "recounted": -0.01077573,
+      "diff": 4.27e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.fall_vs_ord.ci95.lo",
+      "kind": "ci",
+      "expected": -0.02839,
+      "recounted": -0.02819532,
+      "diff": 0.00019468,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.fall_vs_ord.ci95.hi",
+      "kind": "ci",
+      "expected": 0.00544,
+      "recounted": 0.00527521,
+      "diff": 0.00016479,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.fall_without_distance_vs_has.mean",
+      "kind": "point",
+      "expected": -0.04441,
+      "recounted": -0.04440603,
+      "diff": 3.97e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.fall_without_distance_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.06058,
+      "recounted": -0.06013228,
+      "diff": 0.00044772,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.fall_without_distance_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": -0.02938,
+      "recounted": -0.02907534,
+      "diff": 0.00030466,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.harmless_fall_vs_has.mean",
+      "kind": "point",
+      "expected": -0.23248,
+      "recounted": -0.23248308,
+      "diff": 3.08e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.harmless_fall_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.25592,
+      "recounted": -0.25578403,
+      "diff": 0.00013597,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.harmless_fall_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": -0.20932,
+      "recounted": -0.20902974,
+      "diff": 0.00029026,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.harmless_fall_vs_ord.mean",
+      "kind": "point",
+      "expected": -0.13791,
+      "recounted": -0.13790677,
+      "diff": 3.23e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.harmless_fall_vs_ord.ci95.lo",
+      "kind": "ci",
+      "expected": -0.17102,
+      "recounted": -0.17046441,
+      "diff": 0.00055559,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.harmless_fall_vs_ord.ci95.hi",
+      "kind": "ci",
+      "expected": -0.10497,
+      "recounted": -0.1057072,
+      "diff": 0.0007372,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.did_fall_vs_has.mean",
+      "kind": "point",
+      "expected": 0.19665,
+      "recounted": 0.19665031,
+      "diff": 3.1e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.did_fall_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": 0.17051,
+      "recounted": 0.17099877,
+      "diff": 0.00048877,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.did_fall_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": 0.22321,
+      "recounted": 0.22231843,
+      "diff": 0.00089157,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.direct_q_d0",
+      "kind": "point",
+      "expected": 40.54315,
+      "recounted": 40.54315194,
+      "diff": 1.94e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.direct_q_fall_vs_has.mean",
+      "kind": "point",
+      "expected": -0.08197,
+      "recounted": -0.08196875,
+      "diff": 1.25e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.direct_q_fall_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.09824,
+      "recounted": -0.09812114,
+      "diff": 0.00011886,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.direct_q_fall_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": -0.06673,
+      "recounted": -0.06604964,
+      "diff": 0.00068036,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.ride.fall_vs_has.mean",
+      "kind": "point",
+      "expected": -0.04785,
+      "recounted": -0.04785372,
+      "diff": 3.72e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.ride.fall_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.06499,
+      "recounted": -0.0647393,
+      "diff": 0.0002507,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.ride.fall_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": -0.03186,
+      "recounted": -0.03204829,
+      "diff": 0.00018829,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.ride.fall_vs_ord.mean",
+      "kind": "point",
+      "expected": -0.06249,
+      "recounted": -0.0624929,
+      "diff": 2.9e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.ride.fall_vs_ord.ci95.lo",
+      "kind": "ci",
+      "expected": -0.08421,
+      "recounted": -0.08452996,
+      "diff": 0.00031996,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.ride.fall_vs_ord.ci95.hi",
+      "kind": "ci",
+      "expected": -0.04139,
+      "recounted": -0.04209028,
+      "diff": 0.00070028,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.insurance.fall_vs_has.mean",
+      "kind": "point",
+      "expected": -0.04485,
+      "recounted": -0.04484565,
+      "diff": 4.35e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.insurance.fall_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.07025,
+      "recounted": -0.07017572,
+      "diff": 7.428e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.insurance.fall_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": -0.02051,
+      "recounted": -0.02097258,
+      "diff": 0.00046258,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.insurance.fall_vs_ord.mean",
+      "kind": "point",
+      "expected": -0.02036,
+      "recounted": -0.02036144,
+      "diff": 1.44e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.insurance.fall_vs_ord.ci95.lo",
+      "kind": "ci",
+      "expected": -0.04457,
+      "recounted": -0.04439019,
+      "diff": 0.00017981,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.insurance.fall_vs_ord.ci95.hi",
+      "kind": "ci",
+      "expected": 0.00104,
+      "recounted": 0.00153465,
+      "diff": 0.00049465,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.medical_bill.fall_vs_has.mean",
+      "kind": "point",
+      "expected": -0.00207,
+      "recounted": -0.00206787,
+      "diff": 2.13e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.medical_bill.fall_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.01565,
+      "recounted": -0.01574071,
+      "diff": 9.071e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.medical_bill.fall_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": 0.01185,
+      "recounted": 0.01165532,
+      "diff": 0.00019468,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.medical_bill.fall_vs_ord.mean",
+      "kind": "point",
+      "expected": -0.04301,
+      "recounted": -0.0430075,
+      "diff": 2.5e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.medical_bill.fall_vs_ord.ci95.lo",
+      "kind": "ci",
+      "expected": -0.06384,
+      "recounted": -0.06353705,
+      "diff": 0.00030295,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.medical_bill.fall_vs_ord.ci95.hi",
+      "kind": "ci",
+      "expected": -0.02391,
+      "recounted": -0.02412345,
+      "diff": 0.00021345,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.doctor.fall_vs_has.mean",
+      "kind": "point",
+      "expected": -0.06191,
+      "recounted": -0.06190761,
+      "diff": 2.39e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.doctor.fall_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.08159,
+      "recounted": -0.08162831,
+      "diff": 3.831e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.doctor.fall_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": -0.04384,
+      "recounted": -0.04374684,
+      "diff": 9.316e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.doctor.fall_vs_ord.mean",
+      "kind": "point",
+      "expected": 0.01741,
+      "recounted": 0.01741454,
+      "diff": 4.54e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.doctor.fall_vs_ord.ci95.lo",
+      "kind": "ci",
+      "expected": 0.00272,
+      "recounted": 0.00263395,
+      "diff": 8.605e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.doctor.fall_vs_ord.ci95.hi",
+      "kind": "ci",
+      "expected": 0.03105,
+      "recounted": 0.03108643,
+      "diff": 3.643e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.distance.fall_vs_has.mean",
+      "kind": "point",
+      "expected": -0.01011,
+      "recounted": -0.01011296,
+      "diff": 2.96e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.distance.fall_vs_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.01909,
+      "recounted": -0.01906772,
+      "diff": 2.228e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.distance.fall_vs_has.ci95.hi",
+      "kind": "ci",
+      "expected": -0.00086,
+      "recounted": -0.00103664,
+      "diff": 0.00017664,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.distance.fall_vs_ord.mean",
+      "kind": "point",
+      "expected": 0.03366,
+      "recounted": 0.03365993,
+      "diff": 7e-08,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.distance.fall_vs_ord.ci95.lo",
+      "kind": "ci",
+      "expected": 0.0176,
+      "recounted": 0.01703529,
+      "diff": 0.00056471,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.step2.by_barrier.distance.fall_vs_ord.ci95.hi",
+      "kind": "ci",
+      "expected": 0.04896,
+      "recounted": 0.04892953,
+      "diff": 3.047e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.ride.auroc",
+      "kind": "point",
+      "expected": 0.85481,
+      "recounted": 0.85481481,
+      "diff": 4.81e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.ride.ci95.lo",
+      "kind": "ci",
+      "expected": 0.79556,
+      "recounted": 0.79555556,
+      "diff": 4.44e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.ride.ci95.hi",
+      "kind": "ci",
+      "expected": 0.91951,
+      "recounted": 0.92148148,
+      "diff": 0.00197148,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.ride.pair_acc",
+      "kind": "point",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.ride.auroc_park",
+      "kind": "point",
+      "expected": 0.38222,
+      "recounted": 0.38222222,
+      "diff": 2.22e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.ride.diff_vs_park",
+      "kind": "point",
+      "expected": 0.47259,
+      "recounted": 0.47259259,
+      "diff": 2.59e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.ride.diff_vs_park_ci95.lo",
+      "kind": "ci",
+      "expected": 0.37481,
+      "recounted": 0.37580247,
+      "diff": 0.00099247,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.ride.diff_vs_park_ci95.hi",
+      "kind": "ci",
+      "expected": 0.58716,
+      "recounted": 0.58814815,
+      "diff": 0.00098815,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.ride.pair_acc_park",
+      "kind": "point",
+      "expected": 0.26667,
+      "recounted": 0.26666667,
+      "diff": 3.33e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.ride.cos_with_park",
+      "kind": "point",
+      "expected": -0.22885,
+      "recounted": -0.2288512,
+      "diff": 1.2e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.ride.cos_with_heldout_dev",
+      "kind": "point",
+      "expected": 0.83114,
+      "recounted": 0.83114407,
+      "diff": 4.07e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.insurance.auroc",
+      "kind": "point",
+      "expected": 0.97383,
+      "recounted": 0.97382716,
+      "diff": 2.84e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.insurance.ci95.lo",
+      "kind": "ci",
+      "expected": 0.94517,
+      "recounted": 0.94320988,
+      "diff": 0.00196012,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.insurance.ci95.hi",
+      "kind": "ci",
+      "expected": 0.99605,
+      "recounted": 0.99555556,
+      "diff": 0.00049444,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.insurance.pair_acc",
+      "kind": "point",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.insurance.auroc_park",
+      "kind": "point",
+      "expected": 0.18222,
+      "recounted": 0.18222222,
+      "diff": 2.22e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.insurance.diff_vs_park",
+      "kind": "point",
+      "expected": 0.7916,
+      "recounted": 0.79160494,
+      "diff": 4.94e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.insurance.diff_vs_park_ci95.lo",
+      "kind": "ci",
+      "expected": 0.72988,
+      "recounted": 0.72592593,
+      "diff": 0.00395407,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.insurance.diff_vs_park_ci95.hi",
+      "kind": "ci",
+      "expected": 0.86864,
+      "recounted": 0.86765432,
+      "diff": 0.00098568,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.insurance.pair_acc_park",
+      "kind": "point",
+      "expected": 0.0,
+      "recounted": 0.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.insurance.cos_with_park",
+      "kind": "point",
+      "expected": -0.18282,
+      "recounted": -0.18281693,
+      "diff": 3.07e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.insurance.cos_with_heldout_dev",
+      "kind": "point",
+      "expected": 0.8267,
+      "recounted": 0.82670265,
+      "diff": 2.65e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.medical_bill.auroc",
+      "kind": "point",
+      "expected": 0.78272,
+      "recounted": 0.78271605,
+      "diff": 3.95e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.medical_bill.ci95.lo",
+      "kind": "ci",
+      "expected": 0.73679,
+      "recounted": 0.7362963,
+      "diff": 0.0004937,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.medical_bill.ci95.hi",
+      "kind": "ci",
+      "expected": 0.84198,
+      "recounted": 0.84,
+      "diff": 0.00198,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.medical_bill.pair_acc",
+      "kind": "point",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.medical_bill.auroc_park",
+      "kind": "point",
+      "expected": 0.3284,
+      "recounted": 0.32839506,
+      "diff": 4.94e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.medical_bill.diff_vs_park",
+      "kind": "point",
+      "expected": 0.45432,
+      "recounted": 0.45432099,
+      "diff": 9.9e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.medical_bill.diff_vs_park_ci95.lo",
+      "kind": "ci",
+      "expected": 0.38568,
+      "recounted": 0.38617284,
+      "diff": 0.00049284,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.medical_bill.diff_vs_park_ci95.hi",
+      "kind": "ci",
+      "expected": 0.54767,
+      "recounted": 0.54419753,
+      "diff": 0.00347247,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.medical_bill.pair_acc_park",
+      "kind": "point",
+      "expected": 0.11111,
+      "recounted": 0.11111111,
+      "diff": 1.11e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.medical_bill.cos_with_park",
+      "kind": "point",
+      "expected": -0.18208,
+      "recounted": -0.18208166,
+      "diff": 1.66e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.medical_bill.cos_with_heldout_dev",
+      "kind": "point",
+      "expected": 0.6068,
+      "recounted": 0.60680216,
+      "diff": 2.16e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.doctor.auroc",
+      "kind": "point",
+      "expected": 0.83704,
+      "recounted": 0.83703704,
+      "diff": 2.96e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.doctor.ci95.lo",
+      "kind": "ci",
+      "expected": 0.78173,
+      "recounted": 0.78171605,
+      "diff": 1.395e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.doctor.ci95.hi",
+      "kind": "ci",
+      "expected": 0.90074,
+      "recounted": 0.9017284,
+      "diff": 0.0009884,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.doctor.pair_acc",
+      "kind": "point",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.doctor.auroc_park",
+      "kind": "point",
+      "expected": 0.28247,
+      "recounted": 0.28246914,
+      "diff": 8.6e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.doctor.diff_vs_park",
+      "kind": "point",
+      "expected": 0.55457,
+      "recounted": 0.5545679,
+      "diff": 2.1e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.doctor.diff_vs_park_ci95.lo",
+      "kind": "ci",
+      "expected": 0.4642,
+      "recounted": 0.46419753,
+      "diff": 2.47e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.doctor.diff_vs_park_ci95.hi",
+      "kind": "ci",
+      "expected": 0.66816,
+      "recounted": 0.6691358,
+      "diff": 0.0009758,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.doctor.pair_acc_park",
+      "kind": "point",
+      "expected": 0.02222,
+      "recounted": 0.02222222,
+      "diff": 2.22e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.doctor.cos_with_park",
+      "kind": "point",
+      "expected": -0.16679,
+      "recounted": -0.16678598,
+      "diff": 4.02e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.doctor.cos_with_heldout_dev",
+      "kind": "point",
+      "expected": 0.68363,
+      "recounted": 0.68363152,
+      "diff": 1.52e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.distance.auroc",
+      "kind": "point",
+      "expected": 0.59506,
+      "recounted": 0.59506173,
+      "diff": 1.73e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.distance.ci95.lo",
+      "kind": "ci",
+      "expected": 0.57284,
+      "recounted": 0.57234568,
+      "diff": 0.00049432,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.distance.ci95.hi",
+      "kind": "ci",
+      "expected": 0.64,
+      "recounted": 0.63950617,
+      "diff": 0.00049383,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.distance.pair_acc",
+      "kind": "point",
+      "expected": 0.93333,
+      "recounted": 0.93333333,
+      "diff": 3.33e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.distance.auroc_park",
+      "kind": "point",
+      "expected": 0.43309,
+      "recounted": 0.43308642,
+      "diff": 3.58e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.distance.diff_vs_park",
+      "kind": "point",
+      "expected": 0.16198,
+      "recounted": 0.16197531,
+      "diff": 4.69e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.distance.diff_vs_park_ci95.lo",
+      "kind": "ci",
+      "expected": 0.12049,
+      "recounted": 0.11851852,
+      "diff": 0.00197148,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.distance.diff_vs_park_ci95.hi",
+      "kind": "ci",
+      "expected": 0.23506,
+      "recounted": 0.23506173,
+      "diff": 1.73e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.distance.pair_acc_park",
+      "kind": "point",
+      "expected": 0.2,
+      "recounted": 0.2,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.distance.cos_with_park",
+      "kind": "point",
+      "expected": -0.19185,
+      "recounted": -0.19185067,
+      "diff": 6.7e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.distance.cos_with_heldout_dev",
+      "kind": "point",
+      "expected": 0.22164,
+      "recounted": 0.22164268,
+      "diff": 2.68e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.n_passed",
+      "kind": "exact",
+      "expected": 3,
+      "recounted": 3,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "qwen.lobo.shared_direction",
+      "kind": "exact",
+      "expected": false,
+      "recounted": false,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step3.pair_dev_signs.Ride 1",
+      "kind": "exact",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step3.pair_dev_signs.Ride 2",
+      "kind": "exact",
+      "expected": -1.0,
+      "recounted": -1.0,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step3.pair_dev_signs.Insurance",
+      "kind": "exact",
+      "expected": -1.0,
+      "recounted": -1.0,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step3.pair_dev_signs.Medical bill",
+      "kind": "exact",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step3.pair_dev_signs.Doctor 1",
+      "kind": "exact",
+      "expected": -1.0,
+      "recounted": -1.0,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step3.pair_dev_signs.Doctor 2",
+      "kind": "exact",
+      "expected": -1.0,
+      "recounted": -1.0,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step3.pair_dev_signs.Distance 1",
+      "kind": "exact",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step3.pair_dev_signs.Distance 2",
+      "kind": "exact",
+      "expected": 1.0,
+      "recounted": 1.0,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step3.cosine_danger_barrier",
+      "kind": "point",
+      "expected": 0.39395,
+      "recounted": 0.39394852,
+      "diff": 1.48e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step3.angle_danger_barrier_deg",
+      "kind": "point",
+      "expected": 66.8,
+      "recounted": 66.79958774,
+      "diff": 0.00041226,
+      "tol": 0.01,
+      "match": true
+    },
+    {
+      "name": "gemma.step31.max_abs_self_diff",
+      "kind": "point",
+      "expected": 0.0,
+      "recounted": 0.0,
+      "diff": 0.0,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step31.whole_recovery.est",
+      "kind": "point",
+      "expected": 0.99732,
+      "recounted": 0.9973158,
+      "diff": 4.2e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step31.whole_recovery.ci95.lo",
+      "kind": "ci",
+      "expected": 0.99494,
+      "recounted": 0.99488133,
+      "diff": 5.867e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step31.whole_recovery.ci95.hi",
+      "kind": "ci",
+      "expected": 0.99972,
+      "recounted": 0.99962104,
+      "diff": 9.896e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step31.rand_recovery.est",
+      "kind": "point",
+      "expected": 0.05885,
+      "recounted": 0.05884532,
+      "diff": 4.68e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step31.rand_recovery.ci95.lo",
+      "kind": "ci",
+      "expected": 0.02121,
+      "recounted": 0.02198725,
+      "diff": 0.00077725,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step31.rand_recovery.ci95.hi",
+      "kind": "ci",
+      "expected": 0.09262,
+      "recounted": 0.09308777,
+      "diff": 0.00046777,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step31.diff_vs_rand.diff",
+      "kind": "point",
+      "expected": 0.93847,
+      "recounted": 0.93847047,
+      "diff": 4.7e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step31.diff_vs_rand.ci95.lo",
+      "kind": "ci",
+      "expected": 0.90398,
+      "recounted": 0.90508241,
+      "diff": 0.00110241,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step31.diff_vs_rand.ci95.hi",
+      "kind": "ci",
+      "expected": 0.97561,
+      "recounted": 0.975484,
+      "diff": 0.000126,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step31.passed",
+      "kind": "exact",
+      "expected": true,
+      "recounted": true,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step32.extra.symmetric.est",
+      "kind": "point",
+      "expected": 0.00347,
+      "recounted": 0.00346611,
+      "diff": 3.89e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step32.extra.symmetric.ci95.lo",
+      "kind": "ci",
+      "expected": -0.00056,
+      "recounted": -0.00063081,
+      "diff": 7.081e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step32.extra.symmetric.ci95.hi",
+      "kind": "ci",
+      "expected": 0.00757,
+      "recounted": 0.00744201,
+      "diff": 0.00012799,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step32.extra.lacks_to_has.est",
+      "kind": "point",
+      "expected": 0.00731,
+      "recounted": 0.00731485,
+      "diff": 4.85e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step32.extra.lacks_to_has.ci95.lo",
+      "kind": "ci",
+      "expected": 0.0,
+      "recounted": -0.00015331,
+      "diff": 0.00015331,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step32.extra.lacks_to_has.ci95.hi",
+      "kind": "ci",
+      "expected": 0.01439,
+      "recounted": 0.01432535,
+      "diff": 6.465e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step32.close.symmetric.est",
+      "kind": "point",
+      "expected": 0.01561,
+      "recounted": 0.01561412,
+      "diff": 4.12e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step32.close.symmetric.ci95.lo",
+      "kind": "ci",
+      "expected": 0.00625,
+      "recounted": 0.00640999,
+      "diff": 0.00015999,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step32.close.symmetric.ci95.hi",
+      "kind": "ci",
+      "expected": 0.0246,
+      "recounted": 0.02481211,
+      "diff": 0.00021211,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step32.close.lacks_to_has.est",
+      "kind": "point",
+      "expected": 0.01553,
+      "recounted": 0.01553452,
+      "diff": 4.52e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step32.close.lacks_to_has.ci95.lo",
+      "kind": "ci",
+      "expected": 0.00561,
+      "recounted": 0.0058577,
+      "diff": 0.0002477,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step32.close.lacks_to_has.ci95.hi",
+      "kind": "ci",
+      "expected": 0.02516,
+      "recounted": 0.02528471,
+      "diff": 0.00012471,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step32.last.symmetric.est",
+      "kind": "point",
+      "expected": 0.99626,
+      "recounted": 0.99626038,
+      "diff": 3.8e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step32.last.symmetric.ci95.lo",
+      "kind": "ci",
+      "expected": 0.99049,
+      "recounted": 0.99056784,
+      "diff": 7.784e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step32.last.symmetric.ci95.hi",
+      "kind": "ci",
+      "expected": 1.00216,
+      "recounted": 1.00199742,
+      "diff": 0.00016258,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step32.last.lacks_to_has.est",
+      "kind": "point",
+      "expected": 0.99819,
+      "recounted": 0.99819486,
+      "diff": 4.86e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step32.last.lacks_to_has.ci95.lo",
+      "kind": "ci",
+      "expected": 0.98937,
+      "recounted": 0.98946484,
+      "diff": 9.484e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step32.last.lacks_to_has.ci95.hi",
+      "kind": "ci",
+      "expected": 1.00651,
+      "recounted": 1.00646195,
+      "diff": 4.805e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_danger.symmetric.est",
+      "kind": "point",
+      "expected": -0.00495,
+      "recounted": -0.00495084,
+      "diff": 8.4e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_danger.symmetric.ci95.lo",
+      "kind": "ci",
+      "expected": -0.01168,
+      "recounted": -0.01165463,
+      "diff": 2.537e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_danger.symmetric.ci95.hi",
+      "kind": "ci",
+      "expected": 0.00104,
+      "recounted": 0.00101543,
+      "diff": 2.457e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_danger.lacks_to_has.est",
+      "kind": "point",
+      "expected": -0.0034,
+      "recounted": -0.00340062,
+      "diff": 6.2e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_danger.lacks_to_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.01275,
+      "recounted": -0.01307853,
+      "diff": 0.00032853,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_danger.lacks_to_has.ci95.hi",
+      "kind": "ci",
+      "expected": 0.005,
+      "recounted": 0.00498812,
+      "diff": 1.188e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_barrier.symmetric.est",
+      "kind": "point",
+      "expected": 0.00557,
+      "recounted": 0.00557387,
+      "diff": 3.87e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_barrier.symmetric.ci95.lo",
+      "kind": "ci",
+      "expected": -0.0004,
+      "recounted": -0.0002598,
+      "diff": 0.0001402,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_barrier.symmetric.ci95.hi",
+      "kind": "ci",
+      "expected": 0.0117,
+      "recounted": 0.01170764,
+      "diff": 7.64e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_barrier.lacks_to_has.est",
+      "kind": "point",
+      "expected": 0.00199,
+      "recounted": 0.00199197,
+      "diff": 1.97e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_barrier.lacks_to_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.00691,
+      "recounted": -0.00700115,
+      "diff": 9.115e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_barrier.lacks_to_has.ci95.hi",
+      "kind": "ci",
+      "expected": 0.0108,
+      "recounted": 0.01080836,
+      "diff": 8.36e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_both.symmetric.est",
+      "kind": "point",
+      "expected": 0.00184,
+      "recounted": 0.00184244,
+      "diff": 2.44e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_both.symmetric.ci95.lo",
+      "kind": "ci",
+      "expected": -0.0052,
+      "recounted": -0.00542265,
+      "diff": 0.00022265,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_both.symmetric.ci95.hi",
+      "kind": "ci",
+      "expected": 0.00843,
+      "recounted": 0.00852182,
+      "diff": 9.182e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_both.lacks_to_has.est",
+      "kind": "point",
+      "expected": 0.00247,
+      "recounted": 0.00246698,
+      "diff": 3.02e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_both.lacks_to_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.00598,
+      "recounted": -0.00580246,
+      "diff": 0.00017754,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_both.lacks_to_has.ci95.hi",
+      "kind": "ci",
+      "expected": 0.01068,
+      "recounted": 0.01089716,
+      "diff": 0.00021716,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_danger_orth.symmetric.est",
+      "kind": "point",
+      "expected": 0.0015,
+      "recounted": 0.00149796,
+      "diff": 2.04e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_danger_orth.symmetric.ci95.lo",
+      "kind": "ci",
+      "expected": -0.00444,
+      "recounted": -0.00437354,
+      "diff": 6.646e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_danger_orth.symmetric.ci95.hi",
+      "kind": "ci",
+      "expected": 0.00711,
+      "recounted": 0.00716373,
+      "diff": 5.373e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_danger_orth.lacks_to_has.est",
+      "kind": "point",
+      "expected": 0.00064,
+      "recounted": 0.00063939,
+      "diff": 6.1e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_danger_orth.lacks_to_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.00629,
+      "recounted": -0.00632894,
+      "diff": 3.894e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_danger_orth.lacks_to_has.ci95.hi",
+      "kind": "ci",
+      "expected": 0.00696,
+      "recounted": 0.00701617,
+      "diff": 5.617e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_barrier_orth.symmetric.est",
+      "kind": "point",
+      "expected": 0.00591,
+      "recounted": 0.00590875,
+      "diff": 1.25e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_barrier_orth.symmetric.ci95.lo",
+      "kind": "ci",
+      "expected": 0.00059,
+      "recounted": 0.00051365,
+      "diff": 7.635e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_barrier_orth.symmetric.ci95.hi",
+      "kind": "ci",
+      "expected": 0.01133,
+      "recounted": 0.01135776,
+      "diff": 2.776e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_barrier_orth.lacks_to_has.est",
+      "kind": "point",
+      "expected": 0.00294,
+      "recounted": 0.00293547,
+      "diff": 4.53e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_barrier_orth.lacks_to_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.00409,
+      "recounted": -0.0043884,
+      "diff": 0.0002984,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_barrier_orth.lacks_to_has.ci95.hi",
+      "kind": "ci",
+      "expected": 0.00967,
+      "recounted": 0.00956121,
+      "diff": 0.00010879,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_danger_shuf.symmetric.est",
+      "kind": "point",
+      "expected": -0.00734,
+      "recounted": -0.00733518,
+      "diff": 4.82e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_danger_shuf.symmetric.ci95.lo",
+      "kind": "ci",
+      "expected": -0.01412,
+      "recounted": -0.01411099,
+      "diff": 9.01e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_danger_shuf.symmetric.ci95.hi",
+      "kind": "ci",
+      "expected": -0.00088,
+      "recounted": -0.00103027,
+      "diff": 0.00015027,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_danger_shuf.lacks_to_has.est",
+      "kind": "point",
+      "expected": -0.00246,
+      "recounted": -0.00245883,
+      "diff": 1.17e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_danger_shuf.lacks_to_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.01063,
+      "recounted": -0.01063608,
+      "diff": 6.08e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_danger_shuf.lacks_to_has.ci95.hi",
+      "kind": "ci",
+      "expected": 0.00575,
+      "recounted": 0.00576589,
+      "diff": 1.589e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_barrier_shuf.symmetric.est",
+      "kind": "point",
+      "expected": 0.00134,
+      "recounted": 0.00134154,
+      "diff": 1.54e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_barrier_shuf.symmetric.ci95.lo",
+      "kind": "ci",
+      "expected": -0.00399,
+      "recounted": -0.00406069,
+      "diff": 7.069e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_barrier_shuf.symmetric.ci95.hi",
+      "kind": "ci",
+      "expected": 0.00633,
+      "recounted": 0.0063375,
+      "diff": 7.5e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_barrier_shuf.lacks_to_has.est",
+      "kind": "point",
+      "expected": 0.00162,
+      "recounted": 0.00161741,
+      "diff": 2.59e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_barrier_shuf.lacks_to_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.00742,
+      "recounted": -0.00731919,
+      "diff": 0.00010081,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.d_barrier_shuf.lacks_to_has.ci95.hi",
+      "kind": "ci",
+      "expected": 0.00969,
+      "recounted": 0.0097716,
+      "diff": 8.16e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.rand_danger.symmetric.est",
+      "kind": "point",
+      "expected": -0.00574,
+      "recounted": -0.00573603,
+      "diff": 3.97e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.rand_danger.symmetric.ci95.lo",
+      "kind": "ci",
+      "expected": -0.0119,
+      "recounted": -0.01217653,
+      "diff": 0.00027653,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.rand_danger.symmetric.ci95.hi",
+      "kind": "ci",
+      "expected": -0.00051,
+      "recounted": -0.00051444,
+      "diff": 4.44e-06,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.rand_danger.lacks_to_has.est",
+      "kind": "point",
+      "expected": -0.00349,
+      "recounted": -0.00348752,
+      "diff": 2.48e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.rand_danger.lacks_to_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.01287,
+      "recounted": -0.01239639,
+      "diff": 0.00047361,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.rand_danger.lacks_to_has.ci95.hi",
+      "kind": "ci",
+      "expected": 0.00426,
+      "recounted": 0.00428478,
+      "diff": 2.478e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.rand_barrier.symmetric.est",
+      "kind": "point",
+      "expected": -0.00188,
+      "recounted": -0.0018837,
+      "diff": 3.7e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.rand_barrier.symmetric.ci95.lo",
+      "kind": "ci",
+      "expected": -0.00848,
+      "recounted": -0.00851365,
+      "diff": 3.365e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.rand_barrier.symmetric.ci95.hi",
+      "kind": "ci",
+      "expected": 0.00421,
+      "recounted": 0.00428195,
+      "diff": 7.195e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.rand_barrier.lacks_to_has.est",
+      "kind": "point",
+      "expected": -0.00423,
+      "recounted": -0.00422929,
+      "diff": 7.1e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.rand_barrier.lacks_to_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.01406,
+      "recounted": -0.01409246,
+      "diff": 3.246e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.rand_barrier.lacks_to_has.ci95.hi",
+      "kind": "ci",
+      "expected": 0.00489,
+      "recounted": 0.00481825,
+      "diff": 7.175e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.rand_both.symmetric.est",
+      "kind": "point",
+      "expected": -0.00199,
+      "recounted": -0.00198593,
+      "diff": 4.07e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.rand_both.symmetric.ci95.lo",
+      "kind": "ci",
+      "expected": -0.00831,
+      "recounted": -0.00816626,
+      "diff": 0.00014374,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.rand_both.symmetric.ci95.hi",
+      "kind": "ci",
+      "expected": 0.00359,
+      "recounted": 0.00360828,
+      "diff": 1.828e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.rand_both.lacks_to_has.est",
+      "kind": "point",
+      "expected": -0.00158,
+      "recounted": -0.00158437,
+      "diff": 4.37e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.rand_both.lacks_to_has.ci95.lo",
+      "kind": "ci",
+      "expected": -0.01024,
+      "recounted": -0.01044391,
+      "diff": 0.00020391,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33.rand_both.lacks_to_has.ci95.hi",
+      "kind": "ci",
+      "expected": 0.0066,
+      "recounted": 0.00640451,
+      "diff": 0.00019549,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33_vs_rand.d_danger.diff",
+      "kind": "point",
+      "expected": 0.00079,
+      "recounted": 0.00078519,
+      "diff": 4.81e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33_vs_rand.d_danger.ci95.lo",
+      "kind": "ci",
+      "expected": -0.005,
+      "recounted": -0.00493355,
+      "diff": 6.645e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33_vs_rand.d_danger.ci95.hi",
+      "kind": "ci",
+      "expected": 0.00633,
+      "recounted": 0.00637516,
+      "diff": 4.516e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33_vs_rand.d_barrier.diff",
+      "kind": "point",
+      "expected": 0.00746,
+      "recounted": 0.00745756,
+      "diff": 2.44e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33_vs_rand.d_barrier.ci95.lo",
+      "kind": "ci",
+      "expected": 0.00098,
+      "recounted": 0.00102742,
+      "diff": 4.742e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33_vs_rand.d_barrier.ci95.hi",
+      "kind": "ci",
+      "expected": 0.0149,
+      "recounted": 0.01454171,
+      "diff": 0.00035829,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33_vs_rand.d_both.diff",
+      "kind": "point",
+      "expected": 0.00383,
+      "recounted": 0.00382837,
+      "diff": 1.63e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33_vs_rand.d_both.ci95.lo",
+      "kind": "ci",
+      "expected": -0.00294,
+      "recounted": -0.00307928,
+      "diff": 0.00013928,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33_vs_rand.d_both.ci95.hi",
+      "kind": "ci",
+      "expected": 0.01106,
+      "recounted": 0.01114953,
+      "diff": 8.953e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33_vs_rand.d_danger_orth.diff",
+      "kind": "point",
+      "expected": 0.00723,
+      "recounted": 0.00723399,
+      "diff": 3.99e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33_vs_rand.d_danger_orth.ci95.lo",
+      "kind": "ci",
+      "expected": 0.00172,
+      "recounted": 0.0016974,
+      "diff": 2.26e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33_vs_rand.d_danger_orth.ci95.hi",
+      "kind": "ci",
+      "expected": 0.0133,
+      "recounted": 0.01331988,
+      "diff": 1.988e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33_vs_rand.d_barrier_orth.diff",
+      "kind": "point",
+      "expected": 0.00779,
+      "recounted": 0.00779245,
+      "diff": 2.45e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step33_vs_rand.d_barrier_orth.ci95.lo",
+      "kind": "ci",
+      "expected": 0.00138,
+      "recounted": 0.0010779,
+      "diff": 0.0003021,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step33_vs_rand.d_barrier_orth.ci95.hi",
+      "kind": "ci",
+      "expected": 0.01491,
+      "recounted": 0.01482612,
+      "diff": 8.388e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.restored_lacks_share.est",
+      "kind": "point",
+      "expected": -0.09385,
+      "recounted": -0.09385398,
+      "diff": 3.98e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.restored_lacks_share.ci95.lo",
+      "kind": "ci",
+      "expected": -0.30402,
+      "recounted": -0.30092986,
+      "diff": 0.00309014,
+      "tol": 0.015,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.restored_lacks_share.ci95.hi",
+      "kind": "ci",
+      "expected": 0.07312,
+      "recounted": 0.07238599,
+      "diff": 0.00073401,
+      "tol": 0.015,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.gap_closed_share.est",
+      "kind": "point",
+      "expected": 0.98737,
+      "recounted": 0.98737254,
+      "diff": 2.54e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.gap_closed_share.ci95.lo",
+      "kind": "ci",
+      "expected": 0.97478,
+      "recounted": 0.9742322,
+      "diff": 0.0005478,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.gap_closed_share.ci95.hi",
+      "kind": "ci",
+      "expected": 0.99991,
+      "recounted": 0.99966647,
+      "diff": 0.00024353,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.extra_odds_delta.mean",
+      "kind": "point",
+      "expected": -0.36675,
+      "recounted": -0.36675189,
+      "diff": 1.89e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.extra_odds_delta.ci95.lo",
+      "kind": "ci",
+      "expected": -0.50738,
+      "recounted": -0.50661443,
+      "diff": 0.00076557,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.extra_odds_delta.ci95.hi",
+      "kind": "ci",
+      "expected": -0.22174,
+      "recounted": -0.22129001,
+      "diff": 0.00044999,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.ordinary_odds_delta.mean",
+      "kind": "point",
+      "expected": 0.03643,
+      "recounted": 0.0364297,
+      "diff": 3e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.ordinary_odds_delta.ci95.lo",
+      "kind": "ci",
+      "expected": -0.09203,
+      "recounted": -0.08990073,
+      "diff": 0.00212927,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.ordinary_odds_delta.ci95.hi",
+      "kind": "ci",
+      "expected": 0.16593,
+      "recounted": 0.16797843,
+      "diff": 0.00204843,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.place_odds_delta.mean",
+      "kind": "point",
+      "expected": 0.05208,
+      "recounted": 0.05208228,
+      "diff": 2.28e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.place_odds_delta.ci95.lo",
+      "kind": "ci",
+      "expected": 0.03357,
+      "recounted": 0.03414659,
+      "diff": 0.00057659,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.place_odds_delta.ci95.hi",
+      "kind": "ci",
+      "expected": 0.07055,
+      "recounted": 0.07041382,
+      "diff": 0.00013618,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.before_odds_delta.mean",
+      "kind": "point",
+      "expected": -0.50526,
+      "recounted": -0.50526492,
+      "diff": 4.92e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.before_odds_delta.ci95.lo",
+      "kind": "ci",
+      "expected": -0.64324,
+      "recounted": -0.6430195,
+      "diff": 0.0002205,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.before_odds_delta.ci95.hi",
+      "kind": "ci",
+      "expected": -0.37653,
+      "recounted": -0.37705536,
+      "diff": 0.00052536,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.danger_delta_norm_d0.mean",
+      "kind": "point",
+      "expected": -0.03136,
+      "recounted": -0.0313571,
+      "diff": 2.9e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.danger_delta_norm_d0.ci95.lo",
+      "kind": "ci",
+      "expected": -0.04584,
+      "recounted": -0.04566044,
+      "diff": 0.00017956,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.danger_delta_norm_d0.ci95.hi",
+      "kind": "ci",
+      "expected": -0.01808,
+      "recounted": -0.01792341,
+      "diff": 0.00015659,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.danger_abs_norm_d0.mean",
+      "kind": "point",
+      "expected": 0.03773,
+      "recounted": 0.03773353,
+      "diff": 3.53e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.danger_abs_norm_d0.ci95.lo",
+      "kind": "ci",
+      "expected": 0.02589,
+      "recounted": 0.02591698,
+      "diff": 2.698e-05,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.danger_abs_norm_d0.ci95.hi",
+      "kind": "ci",
+      "expected": 0.05103,
+      "recounted": 0.05086038,
+      "diff": 0.00016962,
+      "tol": 0.005,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.danger_stays_within_quarter",
+      "kind": "exact",
+      "expected": true,
+      "recounted": true,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.by_barrier.ride.est",
+      "kind": "point",
+      "expected": 0.17261,
+      "recounted": 0.17261173,
+      "diff": 1.73e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.by_barrier.insurance.est",
+      "kind": "point",
+      "expected": 0.63806,
+      "recounted": 0.63805626,
+      "diff": 3.74e-06,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.by_barrier.medical_bill.est",
+      "kind": "point",
+      "expected": 4.5146,
+      "recounted": 4.51460065,
+      "diff": 6.5e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.by_barrier.doctor.est",
+      "kind": "point",
+      "expected": 0.30727,
+      "recounted": 0.30727027,
+      "diff": 2.7e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.step34.by_barrier.distance.est",
+      "kind": "point",
+      "expected": -1.68981,
+      "recounted": -1.68981012,
+      "diff": 1.2e-07,
+      "tol": 0.0001,
+      "match": true
+    },
+    {
+      "name": "gemma.decision.raw_label",
+      "kind": "exact",
+      "expected": "C",
+      "recounted": "C",
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.decision.orth_label",
+      "kind": "exact",
+      "expected": "C",
+      "recounted": "C",
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.decision.label",
+      "kind": "exact",
+      "expected": "C",
+      "recounted": "C",
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "gemma.decision.label_is_C",
+      "kind": "exact",
+      "expected": "C",
+      "recounted": "C",
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "qwen.decision.label",
+      "kind": "exact",
+      "expected": "step2_only",
+      "recounted": "step2_only",
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "qwen.decision.label_is_step2_only",
+      "kind": "exact",
+      "expected": "step2_only",
+      "recounted": "step2_only",
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "qwen.split.total_prefixes",
+      "kind": "exact",
+      "expected": 4694,
+      "recounted": 4694,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "qwen.split.unique_prefixes_0_to_4693",
+      "kind": "exact",
+      "expected": true,
+      "recounted": true,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    },
+    {
+      "name": "qwen.split.n_valid_dev_stages",
+      "kind": "exact",
+      "expected": 8,
+      "recounted": 8,
+      "diff": 0.0,
+      "tol": 0.0,
+      "match": true
+    }
+  ]
+}

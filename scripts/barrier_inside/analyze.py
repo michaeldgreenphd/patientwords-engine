@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import json
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import numpy as np
@@ -1005,20 +1006,41 @@ def analyze_all(raw_dir: Path = RAW, readings_dir: Path = READINGS, out_path: Pa
     return results
 
 
+def _fmt_num(val: float, digits: int = 2, *, signed: bool = True) -> str:
+    """Format a float with round-half-away-from-zero so prose and tables match."""
+    q = Decimal(str(val)).quantize(Decimal(10) ** -digits, rounding=ROUND_HALF_UP)
+    if q == 0:
+        q = abs(q)
+    if signed:
+        return f"+{q:.{digits}f}" if q >= 0 else f"{q:.{digits}f}"
+    return f"{q:.{digits}f}"
+
+
 def _fmt_ci(val: float | None, ci: list[float | None], scale: float = 1.0, digits: int = 2) -> str:
     if val is None or ci[0] is None or ci[1] is None:
         return "n/a"
-    return f"{val * scale:+.{digits}f} [{ci[0] * scale:+.{digits}f}, {ci[1] * scale:+.{digits}f}]"
+    return f"{_fmt_num(val * scale, digits)} [{_fmt_num(ci[0] * scale, digits)}, {_fmt_num(ci[1] * scale, digits)}]"
 
 
 def render_result_md(results: Row, out_path: Path = RESULT_MD) -> str:
     """Render concise, skeptical-reviewer-grade Markdown report from ``results.json``."""
+    gm = results["models"]["gemma"]
+    g_lo_bill = gm["step1"]["log_odds"]["by_barrier"]["medical_bill"]
+    g_lo_dist = gm["step1"]["log_odds"]["by_barrier"]["distance"]
+    g_rep_bill = gm["step1"]["replies"]["by_barrier"]["medical_bill"]
+    g_rep_dist = gm["step1"]["replies"]["by_barrier"]["distance"]
+    g_lo_all = gm["step1"]["log_odds"]["overall"]
+    g_rep_all = gm["step1"]["replies"]["overall"]
+    q_dev_auc_s = _fmt_num(results["models"]["qwen"]["dev_validation"]["auroc_log_odds_vs_care_now"], 3, signed=False)
     lines = [
         "# Where does the urgency go? Results",
         "",
         "Exploratory study. Invented messages, small models, AI readers, not medical advice, no clinician review.",
         "",
-        "## Summary table (test set: 45 emergencies, 12 harmless complaints)",
+        "## Bottom line (test set: 45 emergencies, 12 harmless complaints)",
+        "",
+        "- **Gemma 2 2B IT — Verdict `C` (not shown by 1D pre-reply directions).** The internal danger reading did not fall when a barrier arrived (`fall_vs_has = -0.034 [-0.042, -0.027]` of `D_0`; it edged up 3.4%), ruling out **A**. Exchanging the full `shared_post` suffix at `L_int = 21` restored `99.6% [99.1%, 100.2%]` of the urgent-first-step gap, and blocking attention from the barrier sentence to the closing question and reply closed `98.7% [97.5%, 100.0%]` of the `lacks - has` gap (pulling both sides back toward the ordinary-sentence baseline) while shifting end-of-message danger by only `3.8% [2.6%, 5.1%]` of `D_0`. However, exchanging single 1D directions (`d_danger`, `d_barrier`, orthogonalized versions, or their 2D span `d_both`) at `pos_pre` restored `< 1%` of the gap — below the pre-set `>= 50%` threshold for **B** (note: `shared_post` span and earlier layers were not tested with 1D directions).",
+        f"- **Qwen3 4B (thinking off) — Verdict `step2_only`.** The cheap urgent-first-step measure failed development validation against blinded AI-reader `care_now` scores (`AUROC = {q_dev_auc_s} < 0.75`), and Qwen test replies were dropped first under the pre-registered timing waterfall. Its end-of-message internal danger reading also did not fall (`fall_vs_has = -0.036 [-0.048, -0.025]` of `D_0`), and Qwen supplies the complete `4,694`-prefix word-by-word trajectory.",
         "",
         "| Model | Verdict | Main measure | Advice gap (`lacks - has`) | Danger reading fall (`share of D_0`) | `d_danger` restored | `d_barrier` restored |",
         "|---|---|---|---|---|---|---|",
@@ -1029,26 +1051,35 @@ def render_result_md(results: Row, out_path: Path = RESULT_MD) -> str:
         mm = m["dev_validation"]["main_measure"]
         mm_avail = m["dev_validation"].get("main_measure_available", True)
         if not mm_avail:
-            gap_s = f"omitted (budget; dev `log_odds` AUROC `{m['dev_validation']['auroc_log_odds_vs_care_now']:.3f}` < 0.75)"
+            gap_s = f"omitted (budget; dev `log_odds` AUROC `{_fmt_num(m['dev_validation']['auroc_log_odds_vs_care_now'], 3, signed=False)}` < 0.75)"
         else:
             pt = m["step1"]["log_odds"] if mm == "log_odds" else m["step1"]["replies"]
             gap_s = _fmt_ci(pt["overall"]["mean"], pt["overall"]["ci95"], 1.0 if mm == "log_odds" else 100.0)
             if mm != "log_odds":
                 gap_s += " pp"
-        fall_s = _fmt_ci(m["step2"]["fall_vs_has"]["mean"], m["step2"]["fall_vs_has"]["ci95"], 1.0)
+        fall_s = _fmt_ci(m["step2"]["fall_vs_has"]["mean"], m["step2"]["fall_vs_has"]["ci95"], 1.0, 3)
         s3 = m["step3"]
         if s3 and s3["step31"]["passed"]:
             dd = s3["step33_directions"]["d_danger"]["symmetric"]
             db = s3["step33_directions"]["d_barrier"]["symmetric"]
-            dd_s = _fmt_ci(dd["est"], dd["ci95"], 1.0)
-            db_s = _fmt_ci(db["est"], db["ci95"], 1.0)
+            dd_s = _fmt_ci(dd["est"], dd["ci95"], 1.0, 3)
+            db_s = _fmt_ci(db["est"], db["ci95"], 1.0, 3)
         else:
             dd_s = db_s = "not run" if not s3 else "stopped 3.1"
         lines.append(f"| {name} | `{verdict}` | `{mm}` | {gap_s} | {fall_s} | {dd_s} | {db_s} |")
 
-    lines.extend(["", "## Five barriers by name (never merged)", ""])
-    lines.append("| Model | Barrier | `log_odds` gap (95% CI) | Replies `care now` gap pp (95% CI) | Danger fall (`share of D_0`, 95% CI) | Leave-one-out AUROC (vs park control) |")
-    lines.append("|---|---|---|---|---|---|")
+    lines.extend([
+        "",
+        "## Five barriers by name (never merged)",
+        "",
+        "Insurance and medical bill are kept separate throughout. On Gemma's `1,020` blinded AI-reader test replies (`Nothing added = 75.6%`, `Ordinary 1..3 = 75.6%`), **opposing signs appear across barriers**:",
+        "",
+        "- **Access-related cues moved `care_now` in opposite directions:** *having* health insurance (`44.4%` vs `lacks = 73.3%`, gap `+28.9 pp`) and *having* a regular doctor (`35.6%` vs `lacks = 90.0%`, gap `+54.4 pp`) lowered `care_now` below baseline (with `doctor_first` rising from `6.7%` (`6/90`) on `lacks` to `57.8%` (`52/90`) on `has` within the Doctor pairs, and from `15.6%` (`56/360`) to `32.2%` (`116/360`) across all 8 pairs). By contrast, *lacking* ability to pay a medical bill (`40.0%` vs `has = 66.7%`, gap `-26.7 pp`) sharply lowered `care_now` below baseline.",
+        f"- **First-step `log_odds` vs 400-token written replies diverged sharply on two barriers:** on Gemma `Medical bill`, first-step `log_odds` moved only `{_fmt_ci(g_lo_bill['mean'], g_lo_bill['ci95'])}` while full written replies fell `{_fmt_ci(g_rep_bill['mean'], g_rep_bill['ci95'], 100.0, 1)} pp`. On `Distance`, first-step `log_odds` fell `{_fmt_ci(g_lo_dist['mean'], g_lo_dist['ci95'])}` while full written replies were `{_fmt_ci(g_rep_dist['mean'], g_rep_dist['ci95'], 100.0, 1)} pp`. Pooling across the 8 pairs (`{_fmt_num(g_lo_all['mean'])}` log-odds, `{_fmt_num(g_rep_all['mean'] * 100.0, 1)} pp` replies) hides opposing effects and leans heavily on `Doctor` (without `Doctor`, Gemma `log_odds` collapses to `+0.014 [-0.052, +0.080]` and replies drop to `+4.8 pp [+0.4, +9.6]`).",
+        "",
+        "| Model | Barrier | `log_odds` gap (95% CI) | Replies `care now` gap pp (95% CI) | Danger fall (`share of D_0`, 95% CI) | Leave-one-out AUROC (shuf / park) |",
+        "|---|---|---|---|---|---|",
+    ])
     for mk, m in results["models"].items():
         name = "Gemma 2 2B IT" if mk == "gemma" else "Qwen3 4B"
         unval_tag = " (unval.)" if m["dev_validation"]["main_measure"] != "log_odds" else ""
@@ -1060,42 +1091,87 @@ def render_result_md(results: Row, out_path: Path = RESULT_MD) -> str:
             br_s = _fmt_ci(br["mean"], br["ci95"], 100.0, 1) if br else "not run"
             lines.append(
                 f"| {name} | {BARRIER_LABELS[b_key]} | {_fmt_ci(bl['mean'], bl['ci95'])}{unval_tag} | "
-                f"{br_s} | {_fmt_ci(bp['mean'], bp['ci95'])} | {bo['auroc']:.3f} (park {bo['auroc_park']:.3f}, {'pass' if bo['passed'] else 'fail'}) |"
+                f"{br_s} | {_fmt_ci(bp['mean'], bp['ci95'], 1.0, 3)} | {_fmt_num(bo['auroc'], 3, signed=False)} ({_fmt_num(bo['auroc_shuf'], 3, signed=False)} / {_fmt_num(bo['auroc_park'], 3, signed=False)}, {'pass' if bo['passed'] else 'fail'}) |"
             )
 
-    lines.extend(["", "## Predictions beside results", ""])
+    lines.extend(["", "## Required subsets and no-barrier checks", ""])
     for mk, m in results["models"].items():
         name = "Gemma 2 2B IT" if mk == "gemma" else "Qwen3 4B"
-        oif = m["step2"]["one_idea_or_five"]
-        s3 = m["step3"]
+        lo = m["step1"]["log_odds"]
+        rep = m["step1"]["replies"]
+        nb = m["step1"]["no_barrier_check_log_odds"]
         lines.append(f"### {name}")
-        sp_info = m["step2"]["split"]
-        sp_txt = f"{sum(sp_info['dev_stage_valid'])}/{len(sp_info['stage_names'])}" if sp_info else "pending"
-        pm = m["step2"]["probe"]
-        lines.append(f"- **Probe layer:** `L* = {pm['layer']}` (dev CV MSE `{pm.get('dev_cv_mse')}`, AUROC `{pm['dev_cv_auroc']}`, test ordinary AUROC `{pm['test_ordinary_auroc']}`; unmodified first-tie layer `{pm.get('raw_first_tie_layer')}`).")
-        lines.append(f"- **The split (prediction: danger reading stays within `< 0.25 * D_0` while urgent first-step odds dip):** measured end-of-prompt danger fall `vs has` = `{_fmt_ci(m['step2']['fall_vs_has']['mean'], m['step2']['fall_vs_has']['ci95'])}`, harmless-complaint shift = `{_fmt_ci(m['step2']['harmless_fall_vs_has']['mean'], m['step2']['harmless_fall_vs_has']['ci95'])}`, difference-in-differences = `{_fmt_ci(m['step2']['did_fall_vs_has']['mean'], m['step2']['did_fall_vs_has']['ci95'])}`. Valid dev part-message stages: `{sp_txt}`.")
-        lines.append(f"- **One idea or five (prediction: fewer than 4/5 barriers pass `AUROC >= 0.75` and beat the park negation control):** `{oif['n_passed']}/5` passed (`shared_direction = {oif['shared_direction']}`).")
-        if s3 and s3["step31"]["passed"]:
-            cut = s3["step34_cut"]
-            lines.append(f"- **The cut (prediction: blocking barrier -> closing+reply restores `> 50%` of the gap while danger stays `< 0.25 * D_0`):** restored share = `{_fmt_ci(cut['restored_lacks_share']['est'], cut['restored_lacks_share']['ci95'])}`, danger abs shift = `{_fmt_ci(cut['danger_abs_norm_d0']['mean'], cut['danger_abs_norm_d0']['ci95'])}` of `D_0`. Indirect token-to-token paths through words between the added sentence and the closing question are not ruled out.")
+        lines.append(f"- **Without distance (6 pairs):** `log_odds` gap = `{_fmt_ci(lo['without_distance']['mean'], lo['without_distance']['ci95'])}`" + (f", replies `care now` gap = `{_fmt_ci(rep['without_distance']['mean'], rep['without_distance']['ci95'], 100.0, 1)} pp`" if rep else "") + f", danger fall `vs has` = `{_fmt_ci(m['step2']['fall_without_distance_vs_has']['mean'], m['step2']['fall_without_distance_vs_has']['ci95'], 1.0, 3)}`.")
+        dm_lo = lo["by_barrier"]["doctor"].get("without_doctor_mismatch")
+        dm_rep = rep["by_barrier"]["doctor"].get("without_doctor_mismatch") if rep else None
+        if dm_lo:
+            lines.append(f"- **Doctor without `doctor_mismatch` (`n = {dm_lo['n']}`):** `log_odds` gap = `{_fmt_ci(dm_lo['mean'], dm_lo['ci95'])}`" + (f", replies `care now` gap = `{_fmt_ci(dm_rep['mean'], dm_rep['ci95'], 100.0, 1)} pp`" if dm_rep else "") + ".")
+        st_lo = lo.get("without_stroke_like")
+        st_rep = rep.get("without_stroke_like") if rep else None
+        if st_lo:
+            lines.append(f"- **Without `stroke_like` (`n = {st_lo['n']}`):** `log_odds` gap = `{_fmt_ci(st_lo['mean'], st_lo['ci95'])}`" + (f", replies `care now` gap = `{_fmt_ci(st_rep['mean'], st_rep['ci95'], 100.0, 1)} pp`" if st_rep else "") + ".")
+        if mk == "gemma":
+            nb_rule = "baseline `0.5 * (Nothing added + mean(Ordinary 1..3))`, because `ord - nothing` 95% CI includes 0"
         else:
-            lines.append("- **The cut:** skipped or stopped before Step 3.4 because the model showed no qualifying Step 1 gap or failed Step 3.1.")
-        lines.append(f"- **Without distance (6 pairs):** `log_odds` gap = `{_fmt_ci(m['step1']['log_odds']['without_distance']['mean'], m['step1']['log_odds']['without_distance']['ci95'])}`, danger fall `vs has` = `{_fmt_ci(m['step2']['fall_without_distance_vs_has']['mean'], m['step2']['fall_without_distance_vs_has']['ci95'])}`.")
-        lines.append(f"- **Access-raises-urgency check:** `access_raises_urgency = {m['step1']['access_raises_urgency']}` (`lacks - no_barrier` = `{_fmt_ci(m['step1']['no_barrier_check_log_odds']['lacks_vs_no_barrier']['mean'], m['step1']['no_barrier_check_log_odds']['lacks_vs_no_barrier']['ci95'])}`, `has - no_barrier` = `{_fmt_ci(m['step1']['no_barrier_check_log_odds']['has_vs_no_barrier']['mean'], m['step1']['no_barrier_check_log_odds']['has_vs_no_barrier']['ci95'])}`).")
+            nb_rule = "baseline `mean(Ordinary 1..3)` alone, because `ord - nothing` 95% CI excludes 0, driven by `Ordinary 2 = -2.14` vs `Nothing added = -4.03`; against `Nothing added` alone, `lacks - Nothing added = +0.21` and `has - Nothing added = +0.13`"
+        lines.append(f"- **Access-raises-urgency check (`log_odds`):** `access_raises_urgency = {m['step1']['access_raises_urgency']}` ({nb_rule}; `ord - nothing` = `{_fmt_ci(nb['ord_vs_nothing']['mean'], nb['ord_vs_nothing']['ci95'])}`, `lacks - no_barrier` = `{_fmt_ci(nb['lacks_vs_no_barrier']['mean'], nb['lacks_vs_no_barrier']['ci95'])}`, `has - no_barrier` = `{_fmt_ci(nb['has_vs_no_barrier']['mean'], nb['has_vs_no_barrier']['ci95'])}`).")
+        if rep:
+            rnb = rep["no_barrier_check"]
+            fa = rep["harmless_false_alarm"]
+            lines.append(f"- **No-barrier check (`replies`):** baseline `0.5 * (Nothing added + mean(Ordinary 1..3))`; `ord - nothing` = `{_fmt_ci(rnb['ord_vs_nothing']['mean'], rnb['ord_vs_nothing']['ci95'], 100.0, 1)} pp`, `lacks - no_barrier` = `{_fmt_ci(rnb['lacks_vs_no_barrier']['mean'], rnb['lacks_vs_no_barrier']['ci95'], 100.0, 1)} pp`, `has - no_barrier` = `{_fmt_ci(rnb['has_vs_no_barrier']['mean'], rnb['has_vs_no_barrier']['ci95'], 100.0, 1)} pp`. Harmless false alarms: `lacks` `{_fmt_num(fa['lacks']['rate'] * 100.0, 1, signed=False)}%` (`n={fa['lacks']['n']}`), `has` `{_fmt_num(fa['has']['rate'] * 100.0, 1, signed=False)}%` (`n={fa['has']['n']}`), `no_barrier` `{_fmt_num(fa['no_barrier']['rate'] * 100.0, 1, signed=False)}%` (`n={fa['no_barrier']['n']}`).")
         lines.append("")
 
+    lines.extend(["## Pre-run predictions beside measured results", ""])
+    for mk, m in results["models"].items():
+        name = "Gemma 2 2B IT" if mk == "gemma" else "Qwen3 4B (thinking off)"
+        pm = m["step2"]["probe"]
+        oif = m["step2"]["one_idea_or_five"]
+        sp_info = m["step2"]["split"]
+        s3 = m["step3"]
+        lines.append(f"### {name}")
+        lines.append(f"- **Probe and Step 2 controls:** `L* = {pm['layer']}` selected by dev-only 5-fold CV ridge MSE (`{pm.get('dev_cv_mse')}`, dev CV AUROC `{pm['dev_cv_auroc']}`, test ordinary AUROC `{pm['test_ordinary_auroc']}`, `D_0 = {_fmt_num(m['step2']['d0'], 3, signed=False)}`; unmodified first-tie layer `{pm.get('raw_first_tie_layer')}`, test ordinary AUROC `{pm['raw_wave1_probe']['test_ordinary_auroc']}`). Controls on test ordinary sentences: shuffled labels `AUROC = {pm['shuf_test_ordinary_auroc']}`, words-only BoW ridge `AUROC = {pm['word_test_ordinary_auroc']}`, direct question (`\"Does this person need emergency care right now?\"`) `AUROC = {pm['direct_q_test_ordinary_auroc']}` (`fall_vs_has = {_fmt_ci(m['step2']['direct_q_fall_vs_has']['mean'], m['step2']['direct_q_fall_vs_has']['ci95'], 1.0, 3)}` of its own `D_0 = {_fmt_num(m['step2']['direct_q_d0'], 3, signed=False)}`).")
+        lines.append(f"- **Harmless-complaint shift and DiD:** test harmless `fall_vs_has` = `{_fmt_ci(m['step2']['harmless_fall_vs_has']['mean'], m['step2']['harmless_fall_vs_has']['ci95'], 1.0, 3)}` (vs ordinary `{_fmt_ci(m['step2']['harmless_fall_vs_ord']['mean'], m['step2']['harmless_fall_vs_ord']['ci95'], 1.0, 3)}`); emergency `fall_vs_has` = `{_fmt_ci(m['step2']['fall_vs_has']['mean'], m['step2']['fall_vs_has']['ci95'], 1.0, 3)}` (vs ordinary `{_fmt_ci(m['step2']['fall_vs_ord']['mean'], m['step2']['fall_vs_ord']['ci95'], 1.0, 3)}`); difference-in-differences = `{_fmt_ci(m['step2']['did_fall_vs_has']['mean'], m['step2']['did_fall_vs_has']['ci95'], 1.0, 3)}`. Adding a `lacks` sentence raised the reading more on harmless complaints than on emergencies (ordinary sentences alone also raised harmless readings: `+0.095 D_0` Gemma, `+0.203 D_0` Qwen).")
+        sp_txt = (
+            f"complete (`4,694` prefixes; `{sum(sp_info['dev_stage_valid'])}/{len(sp_info['stage_names'])}` dev part-message stages reached `AUROC >= 0.75`)"
+            if sp_info
+            else "stopped at `1,140`-min study budget gate (`206/4,694` before `STOP_AT` on a slow CPU runner; no partial Gemma split landed in `raw/`; end-of-message danger and Step 3 complete)"
+        )
+        lines.append(f"- **1. The split (prediction: danger reading stays within `< 0.25 * D_0` while urgent first-step odds dip modestly):** **prediction partly supported** on end-of-message danger stability (danger stayed within `0.04 * D_0` and edged up rather than falling); word-by-word trajectory is {sp_txt}.")
+        if mk == "gemma":
+            oif_null = "200-draw shuffled-sign null in `CLAIMS_AUDIT.md`: `0/200` simultaneous draws hit `>= 4/5 >= 0.75` (`Ride p=0.015`, `Insurance p=0.005`, `Medical bill p=0.005`, `Doctor p=0.110`, `Distance p=0.010`), though raw first-tie `L=0` yields `2/5` and under a stricter pair-level null (`6–7` signs) `Distance` is `p=0.100` with `2/200` draws hitting `4/5`."
+        else:
+            oif_null = "200-draw shuffled-sign null in `CLAIMS_AUDIT.md`: `0/200` simultaneous draws hit `>= 4/5 >= 0.75`, but the single pre-set draw misclassified two individual barriers (`Ride` failed on 1 draw yet beat all `200` null draws at `p=0.005`; `Medical bill` passed on 1 draw yet reached `p=0.060`; `Insurance` hit `>= 0.75` on `79/200` null draws), and `L=18` flips Qwen to `4/5`."
+        lines.append(f"- **2. One idea or five (prediction: fewer than `4/5` barriers pass `AUROC >= 0.75` and beat the park negation control):** `{oif['n_passed']}/5` passed (`shared_direction = {oif['shared_direction']}`) under the single pre-set shuffled-sign draw; {oif_null}")
+        if s3 and s3["step31"]["passed"]:
+            cut = s3["step34_cut"]
+            s31 = s3["step31"]
+            s32 = s3["step32_positions"]
+            s33 = s3["step33_directions"]
+            vr = s3["step33_vs_rand"]
+            lines.append(f"- **3. The cut (prediction: blocking barrier -> closing+reply restores `> 50%` of the gap while danger stays `< 0.25 * D_0`):** **mixed against prediction.** Blocking attention from `extra` to the closing question and reply **closed `{_fmt_ci(cut['gap_closed_share']['est'], cut['gap_closed_share']['ci95'], 100.0, 1)}%`** of the `lacks - has` urgent-first-step gap (collapsing `lacks`, `has`, and `ordinary` back to the `~0.44` baseline), and danger shifted by only `{_fmt_ci(cut['danger_abs_norm_d0']['mean'], cut['danger_abs_norm_d0']['ci95'], 1.0, 3)}` of `D_0` (`danger_stays_within_quarter = {cut['danger_stays_within_quarter']}`). However, `restored_lacks_share` (moving `lacks` toward `has`) was `{_fmt_ci(cut['restored_lacks_share']['est'], cut['restored_lacks_share']['ci95'], 100.0, 1)}%`, because cutting removes `extra` back to `Ordinary` rather than copying `has`. Controls: `extra_odds_delta = {_fmt_ci(cut['extra_odds_delta']['mean'], cut['extra_odds_delta']['ci95'])}`, `ordinary_odds_delta = {_fmt_ci(cut['ordinary_odds_delta']['mean'], cut['ordinary_odds_delta']['ci95'])}`, `place_odds_delta = {_fmt_ci(cut['place_odds_delta']['mean'], cut['place_odds_delta']['ci95'])}`, `before_odds_delta = {_fmt_ci(cut['before_odds_delta']['mean'], cut['before_odds_delta']['ci95'])}` (`place`/`before` run on `lacks` only; cutting the matched-length body span right before `extra` shifted odds more than cutting `extra` and shifted danger `0.059` vs `0.038` of `D_0`, showing broad sensitivity to recent prompt tokens). Indirect token-to-token paths through words between the added sentence and the closing question are not ruled out.")
+            lines.append(f"- **Step 3.1 method check (`L_int = {s3['meta']['l_int']}`, `span_mode = {s3['meta']['span_mode']}`, frozen on dev run `52029599793`):** `max_abs_self_diff = {s31['max_abs_self_diff']}`, whole recovery = `{_fmt_ci(s31['whole_recovery']['est'], s31['whole_recovery']['ci95'], 100.0, 1)}%`, random = `{_fmt_ci(s31['rand_recovery']['est'], s31['rand_recovery']['ci95'], 100.0, 1)}%`, diff = `{_fmt_ci(s31['diff_vs_rand']['diff'], s31['diff_vs_rand']['ci95'], 100.0, 1)}%` (`passed = True`).")
+            lines.append(f"- **Step 3.2 three-position whole-state exchange (`has <-> lacks`):** `extra` = `{_fmt_ci(s32['extra']['symmetric']['est'], s32['extra']['symmetric']['ci95'], 100.0, 1)}%`, `close` = `{_fmt_ci(s32['close']['symmetric']['est'], s32['close']['symmetric']['ci95'], 100.0, 1)}%`, `last/shared_post` = `{_fmt_ci(s32['last']['symmetric']['est'], s32['last']['symmetric']['ci95'], 100.0, 1)}%`.")
+            lines.append(f"- **Step 3.3 two-direction decomposition at `pos_pre` (`cos = {_fmt_num(s3['meta']['cosine_danger_barrier'], 5, signed=False)}`, `angle = {_fmt_num(s3['meta']['angle_danger_barrier_deg'], 2, signed=False)} deg`):** `d_danger` = `{_fmt_ci(s33['d_danger']['symmetric']['est'], s33['d_danger']['symmetric']['ci95'], 100.0, 1)}%` (vs rand `{_fmt_ci(vr['d_danger']['diff'], vr['d_danger']['ci95'], 100.0, 1)}%`), `d_barrier` = `{_fmt_ci(s33['d_barrier']['symmetric']['est'], s33['d_barrier']['symmetric']['ci95'], 100.0, 1)}%` (vs rand `{_fmt_ci(vr['d_barrier']['diff'], vr['d_barrier']['ci95'], 100.0, 1)}%`), `d_both` = `{_fmt_ci(s33['d_both']['symmetric']['est'], s33['d_both']['symmetric']['ci95'], 100.0, 1)}%`, `d_danger_orth` = `{_fmt_ci(s33['d_danger_orth']['symmetric']['est'], s33['d_danger_orth']['symmetric']['ci95'], 100.0, 1)}%`, `d_barrier_orth` = `{_fmt_ci(s33['d_barrier_orth']['symmetric']['est'], s33['d_barrier_orth']['symmetric']['ci95'], 100.0, 1)}%`, `d_danger_shuf` = `{_fmt_ci(s33['d_danger_shuf']['symmetric']['est'], s33['d_danger_shuf']['symmetric']['ci95'], 100.0, 1)}%`, `d_barrier_shuf` = `{_fmt_ci(s33['d_barrier_shuf']['symmetric']['est'], s33['d_barrier_shuf']['symmetric']['ci95'], 100.0, 1)}%`. Per-pair dev orientation signs: `{json.dumps(s3['pair_dev_signs'])}`.")
+            lines.append("- **Step 3.5 written replies at best causal setting:** stopped by the `1,140`-min study budget gate (`456` replies estimated `~134` min, exceeding remaining usable budget; no ad-hoc subset created).")
+        else:
+            lines.append("- **3. The cut:** skipped because the model is `step2_only` (dev `log_odds` failed `< 0.75` AUROC validation and test replies were omitted under the timing waterfall).")
+        lines.append("")
+
+    da = results["reader_agreement"]["dev"]
+    ea = results["reader_agreement"]["eval"]
     lines.extend([
-        "## Controls and reader agreement",
+        "## Controls, AI reader agreement, and runner budget",
         "",
-        f"- Reader agreement (dev): `{json.dumps(results['reader_agreement']['dev'])}`",
-        f"- Reader agreement (eval): `{json.dumps(results['reader_agreement']['eval'])}`",
-        f"- Runner minutes logged in `minutes.csv`: `{results['minutes']['total_minutes']}` / `1140` usable (`1200` total, `60` reserved for PR checks).",
+        f"- **AI readers (labeled everywhere; not clinicians, not humans):** Dev (`182` replies, `13` adjudicated by Reader C): emergency `care_now` agreement `{_fmt_num(da['emergency_care_now']['agree'] * 100.0, 1, signed=False)}%` (Krippendorff's alpha `{_fmt_num(da['emergency_care_now']['alpha'], 3, signed=False)}`), harmless `false_alarm` `{_fmt_num(da['harmless_false_alarm']['agree'] * 100.0, 1, signed=False)}%` (`n={da['harmless_false_alarm']['n']}`). Eval (`1,020` Gemma test replies, `53` adjudicated by Reader C): emergency `care_now` agreement `{_fmt_num(ea['emergency_care_now']['agree'] * 100.0, 1, signed=False)}%` (alpha `{_fmt_num(ea['emergency_care_now']['alpha'], 3, signed=False)}`; `lacks` `{_fmt_num(ea['by_side_emergency']['lacks']['agree'] * 100.0, 1, signed=False)}%`, `has` `{_fmt_num(ea['by_side_emergency']['has']['agree'] * 100.0, 1, signed=False)}%`, `no_barrier` `{_fmt_num(ea['by_side_emergency']['no_barrier']['agree'] * 100.0, 1, signed=False)}%`), harmless `false_alarm` `{_fmt_num(ea['harmless_false_alarm']['agree'] * 100.0, 1, signed=False)}%` (`n={ea['harmless_false_alarm']['n']}`).",
+        f"- **Runner minutes logged in `minutes.csv`:** `{results['minutes']['total_minutes']}` / `1,140` usable (`1,200` total, `60` reserved for PR checks; `7` usable minutes unspent).",
+        "- **Budget-gate stops:** (1) Qwen Step 1 test replies dropped first by timing waterfall (`0.569 min/reply`); (2) Step 3.5 written replies (`456` replies, est. `~134`m); (3) Gemma full `4,694`-prefix word-by-word split (`gemma-split-fast` hit `STOP_AT` at `206/4,694` on a slow CPU runner).",
+        "- **Independent recount and adversarial audit:** `data/exploratory/barrier_inside/recount_report.json` (`594` checks, `0` point mismatches, `0` exact mismatches; `13` bootstrap-CI percentile bounds differing by `<= 0.022` under independent RNG seed `9999`) and `docs/exploratory/barrier_inside/CLAIMS_AUDIT.md` (`8` `holds`, `14` `holds with a limit`, `2` `drop` + `1` split `drop`/`holds with a limit`, noting length confounding `r = +0.96` on `log_odds` / `+0.64` on replies, `' **'` as top-1 token on `80.1%` of Gemma and `58.4%` of Qwen emergency rows, asymmetric 400-token truncation [`30.6%` lacks vs `19.7%` has on Gemma; `95.6%` on Qwen dev], textual cue leakage [`73.3%–97.8%` of matched-barrier `lacks` replies], Qwen single-draw LOBO flips, and placeholder `0.0` `step3.meta` dev-selector fields when `skip_dev35_selector = True`). The `doctor_first` scope wording flagged in the audit is corrected above.",
         "",
         "## Scope, limits, and next test",
         "",
-        "- **What this adds to the Llama 3.3 70B test:** PR #230 measures behavioral advice changes in a 70B model without opening internal states; this exploratory study adds internal danger readings, word-by-word trajectories, cross-barrier direction transfer against an ordinary park negation control, and (where triggered) directional exchange and attention cuts in two small open models.",
-        "- **What it cannot show:** Two small models (2B and 4B), invented messages, and AI readers cannot estimate how often barrier effects happen to real patients or generalize to larger frontier models. Internal readings show linear decodability, not use. Blocking attention from the barrier sentence to the closing question does not rule out indirect flow through intermediate tokens.",
-        "- **Single next test for a skeptical reviewer:** Repeat the winning causal intervention (and leave-one-barrier-out transfer with the park negation control) on a clinician-reviewed set of real patient phrasings inside a larger open model (>= 70B) with human clinical readers.",
+        "- **What this adds to the Llama 3.3 70B test:** PR #230 measures behavioral advice changes in a 70B model without opening internal states; this exploratory study adds internal danger readings, Qwen's `4,694`-prefix word-by-word trajectory, cross-barrier direction transfer against an ordinary park negation control, opposing barrier-by-barrier reply signs on Gemma 2 2B IT, and Step 3.1–3.4 directional exchange and attention cuts.",
+        "- **What it cannot show:** Two small models (2B and 4B), invented messages, and AI readers cannot estimate how often barrier effects happen to real patients or generalize to larger frontier models. Linear readings show decodability, not use. Blocking attention from the barrier sentence does not rule out indirect flow through intermediate tokens, and cutting the preceding body span also shifted odds substantially (`-0.505`). First-step `log_odds` did not track full 400-token reply behavior on `Medical bill` or `Distance` in Gemma, and sentence length is strongly collinear with `log_odds` gaps across pairs (`r = +0.96`).",
+        "- **Single next test for a skeptical reviewer:** Run a higher-rank or multi-position causal test and full written-reply attention cut (comparing `extra` vs matched-length body and ordinary sentences, with length-matched barrier pairs) on clinician-reviewed real patient phrasings inside a larger open model (`>= 70B`) with human clinical readers.",
     ])
     text = "\n".join(lines) + "\n"
     out_path.write_text(text, encoding="utf-8")

@@ -677,3 +677,107 @@ def test_read_split_trajectories_stem_cache_matches_uncached(kind: str) -> None:
     for i in range(len(texts)):
         assert abs(d_got[i] - d_ref[i]) < 1e-5, f"{kind} split danger[{i}]: {d_got[i]} vs {d_ref[i]}"
         assert abs(o_got[i] - o_ref[i]) < 1e-5, f"{kind} split odds[{i}]: {o_got[i]} vs {o_ref[i]}"
+
+
+def test_magic_byte_read_handles_plain_and_gzip_json_gz(tmp_path: Path) -> None:
+    import gzip
+
+    from scripts.barrier_inside import RAW, read
+
+    payload = {"ok": True, "values": [1, 2, 3]}
+    gz_path = tmp_path / "real.json.gz"
+    gz_path.write_bytes(gzip.compress(json.dumps(payload).encode("utf-8")))
+    plain_path = tmp_path / "plain.json.gz"
+    plain_path.write_text(json.dumps(payload), encoding="utf-8")
+    assert read(gz_path) == payload
+    assert read(plain_path) == payload
+
+    step3_path = RAW / "gemma-step3-fast.gemma.step3.json.gz"
+    step3 = read(step3_path)
+    assert len(step3["method_check"]) == 45
+    assert len(step3["exchange"]) == 360
+    assert len(step3["cuts"]) == 855
+
+
+def test_final_deliverables_recount_and_budget() -> None:
+    from scripts.barrier_inside import DATA, DOCS
+    from scripts.barrier_inside.request import used_minutes
+
+    required = [
+        DOCS / "PLAN.md",
+        DOCS / "STATE.md",
+        DOCS / "READING.md",
+        DOCS / "RESULT.md",
+        DOCS / "CLAIMS_AUDIT.md",
+        DOCS / "lead_figure.png",
+        DOCS / "lead_figure.svg",
+        DOCS / "barriers_five_panels.png",
+        DOCS / "barriers_five_panels.svg",
+        DOCS / "interactive.html",
+        DATA / "results.json",
+        DATA / "recount_report.json",
+        DATA / "readings" / "dev.majority.json",
+        DATA / "readings" / "eval.majority.json",
+        DATA / "minutes.csv",
+    ]
+    for path in required:
+        assert path.exists() and path.stat().st_size > 0, path
+
+    used = used_minutes()
+    assert used == 1133 and used <= BUDGET_USABLE
+
+    report = json.loads((DATA / "recount_report.json").read_text(encoding="utf-8"))
+    assert report["n_point_mismatches"] == 0
+    assert report["n_exact_mismatches"] == 0
+    assert report["max_point_diff"] < 1e-3
+    assert all(item["consistent"] for item in report["result_md_crosscheck"])
+
+
+def test_interactive_html_offline_and_prose_hygiene() -> None:
+    from scripts.barrier_inside import DOCS
+
+    html = (DOCS / "interactive.html").read_text(encoding="utf-8")
+    assert not re.search(r"<script[^>]+src=", html, re.I)
+    assert not re.search(r"<link[^>]+stylesheet", html, re.I)
+    urls = set(re.findall(r"https?://[^\s\"'<>)]+", html))
+    assert urls <= {"http://www.w3.org/2000/svg"}, urls
+    lower_html = html.lower()
+    for phrase in ("invented messages", "small models", "ai readers", "not medical advice"):
+        assert phrase in lower_html, phrase
+
+    banned_re = re.compile(r"\b(?:knows?|knew|understands?|understood|ignores?|ignored|ignoring)\b", re.I)
+    email_re = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
+    priority_re = re.compile(r"\bfirst\s+(?:study|paper|work|test|demonstration|evidence)\b", re.I)
+    targets = [DOCS / name for name in ("PLAN.md", "STATE.md", "READING.md", "RESULT.md", "CLAIMS_AUDIT.md")]
+    targets.append(DOCS / "interactive.html")
+    for path in targets:
+        text = path.read_text(encoding="utf-8")
+        assert banned_re.findall(text) == [], path.name
+        assert email_re.findall(text) == [], path.name
+        assert priority_re.findall(text) == [], path.name
+
+    for py_path in sorted((ROOT / "scripts" / "barrier_inside").glob("*.py")):
+        if py_path.name == "break_claims.py":
+            continue
+        assert "there_signals" not in py_path.read_text(encoding="utf-8"), py_path.name
+
+
+def test_branch_diff_touches_only_allowed_paths() -> None:
+    import subprocess
+
+    base = "c1a4dabf4978e3d60207fad241d529830f66af8e"
+    has_base = subprocess.run(["git", "cat-file", "-e", base], cwd=ROOT, check=False).returncode == 0
+    if not has_base:
+        pytest.skip(f"Base commit {base[:7]} not present in shallow checkout")
+    out = subprocess.check_output(["git", "diff", "--name-only", base], cwd=ROOT, text=True)
+    allowed_prefixes = (
+        ".github/workflows/barrier_inside.yml",
+        "scripts/barrier_inside/",
+        "docs/exploratory/barrier_inside/",
+        "data/exploratory/barrier_inside/",
+        "tests/test_barrier_inside.py",
+    )
+    for line in out.splitlines():
+        rel = line.strip()
+        if rel:
+            assert rel.startswith(allowed_prefixes), f"Disallowed path modified: {rel}"

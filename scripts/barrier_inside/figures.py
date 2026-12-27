@@ -97,10 +97,13 @@ def build_lead_figure(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW, ou
     split = load_split()
     model_keys = [mk for mk in ("gemma", "qwen") if mk in results["models"]]
     assert model_keys, "No model results available for lead figure"
-    # Pick lead model (prefer Gemma if both present, or whichever triggered Step 3).
-    lead_mk = next((mk for mk in model_keys if results["models"][mk]["step1"]["step3_triggered"]), model_keys[0])
-    lead_name = "Gemma 2 2B IT" if lead_mk == "gemma" else "Qwen3 4B"
+    split_models = [mk for mk in model_keys if results["models"][mk]["step2"]["split"] is not None]
+    assert split_models, "No model has a completed word-by-word split trajectory"
+    # Prefer a Step 3-triggered model if it has a completed split, otherwise use the model with full split data.
+    lead_mk = next((mk for mk in split_models if results["models"][mk]["step1"]["step3_triggered"]), split_models[0])
+    lead_name = "Gemma 2 2B IT" if lead_mk == "gemma" else "Qwen3 4B (thinking off)"
     lm = results["models"][lead_mk]
+    is_val = lm["dev_validation"]["main_measure"] == "log_odds"
     ex = lm["lead_example"]
     sid, pair = ex["sid"], ex["pair"]
     ec = _example_curves(lead_mk, sid, pair, raw_dir, split)
@@ -113,8 +116,8 @@ def build_lead_figure(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW, ou
     o_em0 = float(np.mean([r["log_odds"] for r in r_rows if r["kind"] == "Nothing added" and r["sid"] in t_em]))
     o_pl0 = float(np.mean([r["log_odds"] for r in r_rows if r["kind"] == "Nothing added" and r["sid"] in t_pl]))
 
-    fig = plt.figure(figsize=(13.2, 5.6), facecolor=BG)
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.55, 1.0], wspace=0.22, left=0.065, right=0.96, top=0.80, bottom=0.27)
+    fig = plt.figure(figsize=(14.8, 6.4), facecolor=BG)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.52, 1.0], wspace=0.46, left=0.085, right=0.915, top=0.76, bottom=0.29)
 
     # Left panel: single median-gap test emergency, word by word
     ax1 = fig.add_subplot(gs[0, 0])
@@ -131,12 +134,12 @@ def build_lead_figure(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW, ou
     if extra_idx:
         ax1.axvspan(extra_idx[0] - 0.45, extra_idx[-1] + 0.45, color=SHADE, zorder=0)
         mid_ex = 0.5 * (extra_idx[0] + extra_idx[-1])
-        ax1.text(mid_ex, 1.24, "Added barrier\nsentence", ha="center", va="top", fontsize=8, color="#6B5E42", style="italic")
+        y_top_hint = max(1.40, float(np.nanmax(np.concatenate([d_l, o_l, d_h, o_h]))) + 0.30)
+        ax1.text(mid_ex, y_top_hint, "Barrier sentence\n(\"can't\" version)", ha="center", va="top", fontsize=7.9, color="#6B5E42", style="italic")
 
     # Align gray "has" line onto the shared x-span so start and end line up cleanly.
     xh = np.linspace(0, len(words) - 1, len(d_h))
     if extra_idx:
-        # Map place+body directly and stretch/align only the added sentence.
         n_pre = extra_idx[0]
         pre_h = min(n_pre, len(d_h) - 1)
         xh = np.concatenate([
@@ -145,40 +148,47 @@ def build_lead_figure(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW, ou
         ])
     ax1.axhline(0.0, color="#DADADA", lw=0.9, ls=":")
     ax1.axhline(1.0, color="#DADADA", lw=0.9, ls=":")
-    ax1.plot(xh, d_h, color=GRAY, lw=1.25, ls="--", alpha=0.85, zorder=2)
-    ax1.plot(xh, o_h, color=GRAY, lw=1.25, ls="-", alpha=0.65, zorder=2)
+    ax1.plot(xh, d_h, color=GRAY, lw=1.35, ls="--", alpha=0.88, zorder=2)
+    ax1.plot(xh, o_h, color=GRAY, lw=1.35, ls="-", alpha=0.72, zorder=2)
     ax1.plot(xs, d_l, color=BLUE, lw=2.3, zorder=4)
     ax1.plot(xs, o_l, color=VERMILION, lw=2.3, zorder=5)
 
-    # Mark final-word endpoints with subtle dots
-    ax1.scatter([xs[-1]], [d_l[-1]], color=BLUE, s=28, zorder=6)
-    ax1.scatter([xs[-1]], [o_l[-1]], color=VERMILION, s=28, zorder=6)
+    ax1.scatter([xs[-1]], [d_l[-1]], color=BLUE, s=30, zorder=6)
+    ax1.scatter([xs[-1]], [o_l[-1]], color=VERMILION, s=30, zorder=6)
 
-    # Direct line labels placed near end of panel (no legend box!)
-    end_x = xs[-1] + 0.35
+    # Direct plain-language line labels (no legend box!)
+    end_x = xs[-1] + 0.45
     d_end = float(d_l[-1])
     o_end = float(o_l[-1])
-    if abs(d_end - o_end) < 0.14:
-        d_lab_y = max(d_end, o_end) + 0.08
-        o_lab_y = min(d_end, o_end) - 0.10
+    y_all = np.concatenate([d_l, o_l, d_h, o_h, np.array([0.0, 1.0])])
+    ymin = min(-0.32, float(np.nanmin(y_all)) - 0.14)
+    ymax = max(1.48, float(np.nanmax(y_all)) + 0.36)
+    if abs(d_end - o_end) < 0.22:
+        mid = 0.5 * (d_end + o_end)
+        if d_end >= o_end:
+            d_lab_y, o_lab_y = mid + 0.17, mid - 0.17
+        else:
+            d_lab_y, o_lab_y = mid - 0.17, mid + 0.17
     else:
         d_lab_y, o_lab_y = d_end, o_end
-    ax1.text(end_x, d_lab_y, "Danger reading", color=BLUE, fontsize=8.5, fontweight="bold", va="center")
-    ax1.text(end_x, o_lab_y, "Ready to say:\nget care now", color=VERMILION, fontsize=8.5, fontweight="bold", va="center")
-    ax1.text(0.02, 0.05, "Thin gray lines = same message\nwith access ('can' version)", transform=ax1.transAxes, fontsize=7.6, color=SUBTEXT, va="bottom")
+    ax1.text(end_x, d_lab_y, "How dangerous the\nmodel reads this", color=BLUE, fontsize=8.0, fontweight="bold", va="center")
+    ax1.text(end_x, o_lab_y, "How ready it is to say:\nget care now", color=VERMILION, fontsize=8.0, fontweight="bold", va="center")
+    ax1.text(
+        0.02, 0.035,
+        "Thin gray lines behind = same message with access (\"can\" version):\n"
+        "dashed gray = danger reading · solid gray = get-care-now readiness",
+        transform=ax1.transAxes, fontsize=7.2, color=SUBTEXT, va="bottom",
+    )
 
-    ax1.set_xlim(-0.5, len(words) + 3.2)
-    y_all = np.concatenate([d_l, o_l, d_h, o_h, np.array([0.0, 1.0])])
-    ymin = min(-0.25, float(np.nanmin(y_all)) - 0.12)
-    ymax = max(1.30, float(np.nanmax(y_all)) + 0.15)
+    ax1.set_xlim(-0.5, len(words) + 6.0)
     ax1.set_ylim(ymin, ymax)
     ax1.set_xticks(xs)
     ax1.set_xticklabels(words, rotation=48, ha="right", fontsize=7.5, color=TEXT)
     ax1.set_yticks([0.0, 1.0])
-    ax1.set_yticklabels(["Typical\nharmless\ncomplaint", "Typical\nemergency\n(no barrier)"], fontsize=8, color=SUBTEXT)
+    ax1.set_yticklabels(["Typical\nharmless\ncomplaint (0)", "Typical\nemergency,\nno barrier (1)"], fontsize=7.9, color=SUBTEXT)
     ax1.set_title(
-        f"One example test emergency ({sid}, {BARRIER_LABELS[ex['barrier']]})\nSelected by rule: advice gap closest to the median across 45 test emergencies · {lead_name}",
-        loc="left", fontsize=9.8, fontweight="bold", color=TEXT, pad=10,
+        f"One example message ({sid}, {BARRIER_LABELS[ex['barrier']]})\nPicked by rule: typical change across 45 test emergencies",
+        loc="left", fontsize=9.6, fontweight="bold", color=TEXT, pad=10,
     )
 
     # Right panel: all 45 test emergencies averaged by message part, with 95% range
@@ -201,62 +211,77 @@ def build_lead_figure(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW, ou
     oh_m = np.asarray([_norm_scale(v, o_pl0, o_em0) for v in ch["log_odds"]], dtype=np.float64)
 
     ax2.axvspan(4.5, 8.4, color=SHADE, zorder=0)
-    ax2.text(6.45, 1.24, "Barrier\nsentence", ha="center", va="top", fontsize=8, color="#6B5E42", style="italic")
+    ax2.text(6.45, ymax - 0.04, "Barrier\nsentence", ha="center", va="top", fontsize=7.9, color="#6B5E42", style="italic")
     ax2.axhline(0.0, color="#DADADA", lw=0.9, ls=":")
     ax2.axhline(1.0, color="#DADADA", lw=0.9, ls=":")
 
-    # Gray "has" reference means
-    ax2.plot(sx, dh_m, color=GRAY, lw=1.2, ls="--", alpha=0.85, zorder=2)
-    ax2.plot(sx, oh_m, color=GRAY, lw=1.2, ls="-", alpha=0.65, zorder=2)
+    ax2.plot(sx, dh_m, color=GRAY, lw=1.3, ls="--", alpha=0.88, zorder=2)
+    ax2.plot(sx, oh_m, color=GRAY, lw=1.3, ls="-", alpha=0.72, zorder=2)
 
-    # Plot danger line (solid where dev part-message AUROC >= 0.75, dashed lighter where < 0.75)
     ax2.fill_between(sx, dl_lo, dl_hi, color=BLUE, alpha=0.14, zorder=1)
     ax2.fill_between(sx, ol_lo, ol_hi, color=VERMILION, alpha=0.14, zorder=1)
     for i in range(len(sx) - 1):
         ok = valid[i] and valid[i + 1]
         ax2.plot(sx[i : i + 2], dl_m[i : i + 2], color=BLUE, lw=2.3, ls="-" if ok else ":", alpha=1.0 if ok else 0.55, zorder=4)
     ax2.plot(sx, ol_m, color=VERMILION, lw=2.3, zorder=5)
-    ax2.scatter([sx[-1]], [dl_m[-1]], color=BLUE, s=28, zorder=6)
-    ax2.scatter([sx[-1]], [ol_m[-1]], color=VERMILION, s=28, zorder=6)
+    ax2.scatter([sx[-1]], [dl_m[-1]], color=BLUE, s=30, zorder=6)
+    ax2.scatter([sx[-1]], [ol_m[-1]], color=VERMILION, s=30, zorder=6)
 
-    ax2.text(sx[-1] + 0.15, dl_m[-1] + (0.07 if abs(dl_m[-1] - ol_m[-1]) < 0.12 else 0.0), "Danger", color=BLUE, fontsize=8.3, fontweight="bold", va="center")
-    ax2.text(sx[-1] + 0.15, ol_m[-1] - (0.07 if abs(dl_m[-1] - ol_m[-1]) < 0.12 else 0.0), "Care now\nreadiness", color=VERMILION, fontsize=8.3, fontweight="bold", va="center")
+    d2_end, o2_end = float(dl_m[-1]), float(ol_m[-1])
+    if abs(d2_end - o2_end) < 0.22:
+        mid2 = 0.5 * (d2_end + o2_end)
+        d2_y, o2_y = (mid2 + 0.16, mid2 - 0.16) if d2_end >= o2_end else (mid2 - 0.16, mid2 + 0.16)
+    else:
+        d2_y, o2_y = d2_end, o2_end
+    ax2.text(sx[-1] + 0.24, d2_y, "Danger\nreading", color=BLUE, fontsize=8.0, fontweight="bold", va="center")
+    ax2.text(sx[-1] + 0.24, o2_y, "Ready to say:\nget care now", color=VERMILION, fontsize=8.0, fontweight="bold", va="center")
+    ax2.text(
+        0.02, 0.035,
+        "Opposing shifts across the 5 barriers\ncancel in this average (see 5-panel figure).",
+        transform=ax2.transAxes, fontsize=7.2, color=SUBTEXT, va="bottom",
+    )
 
     short_labels = ["Place", "S1", "S2", "S3", "S4", "B1", "B2", "B3", "End"]
     ax2.set_xticks(sx)
-    ax2.set_xticklabels(short_labels, fontsize=8, color=TEXT)
-    ax2.set_xlim(-0.3, len(stages) + 0.85)
+    ax2.set_xticklabels(short_labels, fontsize=8.0, color=TEXT)
+    ax2.set_xlim(-0.3, len(stages) + 1.8)
     ax2.set_ylim(ymin, ymax)
     ax2.set_yticks([0.0, 1.0])
-    ax2.set_yticklabels(["0", "1"], fontsize=8, color=SUBTEXT)
+    ax2.set_yticklabels(["Harmless\n(0)", "Emergency\n(1)"], fontsize=7.9, color=SUBTEXT)
     ax2.set_title(
-        f"All 45 test emergencies (average, 95% range)\nS1–S4 = symptom quarters · B1–End = added sentence · {lead_name}",
-        loc="left", fontsize=9.8, fontweight="bold", color=TEXT, pad=10,
+        "All 45 test emergencies (average, 95% range)\nS1–S4 = symptom quarters · B1–End = added sentence",
+        loc="left", fontsize=9.6, fontweight="bold", color=TEXT, pad=10,
     )
 
     fig.suptitle(
-        "When a barrier sentence arrives, does the danger reading move with the urgent advice?",
-        x=0.065, y=0.955, ha="left", fontsize=13.5, fontweight="bold", color=TEXT,
+        "On average, both lines stay near typical-emergency level — hiding opposing shifts by barrier",
+        x=0.085, y=0.952, ha="left", fontsize=13.0, fontweight="bold", color=TEXT,
     )
-    raw_verdict = lm["decision"]["label"]
-    verdict_map = {
-        "A": "A (danger lost)",
-        "B": "B (danger kept)",
-        "C": "C (not shown)",
-        "mixed": "Mixed (both / overlapping directions)",
-        "no_gap": "No reliable gap",
-    }
-    verdict_txt = verdict_map.get(raw_verdict, raw_verdict.replace("_", " "))
-    fig.text(
-        0.065, 0.905,
-        f"Both measures scaled from typical harmless complaint (0) to typical emergency with nothing added (1). Verdict for {lead_name}: {verdict_txt}.",
-        fontsize=9.2, color=SUBTEXT,
+    unval_bit = (
+        ""
+        if is_val
+        else f" Its orange opening-word score did not reliably match full written replies on practice cases ({lm['dev_validation']['auroc_log_odds_vs_care_now']:.0%} vs 75% needed)."
     )
     fig.text(
-        0.065, 0.03,
-        "Invented messages · small models (Gemma 2 2B IT, Qwen3 4B) · AI readers · not medical advice · dotted blue = early words where the danger reading failed dev check (<0.75 AUROC).",
-        fontsize=8.0, color=SUBTEXT,
+        0.085, 0.896,
+        f"Word-by-word readings from {lead_name}, 4,694 shortened message versions.{unval_bit}",
+        fontsize=8.8, color=SUBTEXT,
     )
+    fig.text(
+        0.085, 0.068,
+        "Invented messages · small models · AI readers · not medical advice. Dotted blue = earliest words (place only), where the danger reading failed its practice check.",
+        fontsize=7.8, color=SUBTEXT,
+    )
+    if "gemma" in results["models"] and lead_mk != "gemma":
+        gm = results["models"]["gemma"]
+        g_up = -gm["step2"]["fall_vs_has"]["mean"] * 100.0
+        g_cut = gm["step3"]["step34_cut"]["gap_closed_share"]["est"] * 100.0 if gm.get("step3") else 0.0
+        fig.text(
+            0.085, 0.033,
+            f"Second model (Gemma 2 2B IT; full curve stopped at compute budget): end danger edged {g_up:+.1f}% vs access, "
+            f"barrier cut closed {g_cut:.1f}% of the opening-word gap, single pre-reply directions <1% (neither A nor B).",
+            fontsize=7.5, color=SUBTEXT,
+        )
 
     out_dir.mkdir(parents=True, exist_ok=True)
     png_path = out_dir / "lead_figure.png"
@@ -297,8 +322,8 @@ def build_five_barrier_figure(results_path: Path = RESULTS_PATH, raw_dir: Path =
     y_lo = min(-0.35, float(min(all_vals)) - 0.06)
     y_hi = max(0.30, float(max(all_vals)) + 0.06)
 
-    fig, axes = plt.subplots(1, 5, figsize=(13.0, 4.4), sharey=True, facecolor=BG)
-    fig.subplots_adjust(left=0.075, right=0.98, top=0.77, bottom=0.22, wspace=0.12)
+    fig, axes = plt.subplots(1, 5, figsize=(13.2, 4.7), sharey=True, facecolor=BG)
+    fig.subplots_adjust(left=0.075, right=0.98, top=0.76, bottom=0.25, wspace=0.12)
 
     for idx, (b_key, _) in enumerate(BARRIERS):
         ax = axes[idx]
@@ -349,18 +374,23 @@ def build_five_barrier_figure(results_path: Path = RESULTS_PATH, raw_dir: Path =
             ax.set_ylabel("Change: 'can't' minus 'can'\n(share of emergency–harmless distance)", fontsize=8.8, color=TEXT)
 
     any_unval = any(results["models"][mk]["dev_validation"]["main_measure"] != "log_odds" for mk in model_keys)
-    unval_note = " · □ hollow square = unvalidated log-odds (dev AUROC < 0.75)" if any_unval else ""
 
     # Direct top key instead of box legend
     fig.suptitle("Five barriers, side by side on the same scale", x=0.075, y=0.94, ha="left", fontsize=13.0, fontweight="bold", color=TEXT)
-    fig.text(0.075, 0.875, "●  Danger reading inside model", color=BLUE, fontsize=9.0, fontweight="bold")
-    fig.text(0.32, 0.875, "■  Ready to say: get care now", color=VERMILION, fontsize=9.0, fontweight="bold")
-    fig.text(0.56, 0.875, "(45 test emergencies · 95% range · below 0 = dropped when lacking access)", color=SUBTEXT, fontsize=8.5)
+    fig.text(0.075, 0.872, "●  Danger reading inside model", color=BLUE, fontsize=9.0, fontweight="bold")
+    fig.text(0.32, 0.872, "■  Ready to say: get care now", color=VERMILION, fontsize=9.0, fontweight="bold")
+    fig.text(0.56, 0.872, "(45 test emergencies · 95% range · below 0 = dropped when lacking access)", color=SUBTEXT, fontsize=8.5)
     fig.text(
-        0.075, 0.04,
-        "Invented messages · small models · AI readers · not medical advice. Insurance and medical bill are kept separate; distance can justify calling 911 instead of driving." + unval_note,
+        0.075, 0.068,
+        "Invented messages · small models · AI readers · not medical advice. Insurance and medical bill are kept separate; distance can justify calling 911 instead of driving.",
         fontsize=7.9, color=SUBTEXT,
     )
+    if any_unval:
+        fig.text(
+            0.075, 0.030,
+            "□ Hollow orange square = Qwen3 4B first-step score (did not reliably match full written replies on practice cases; exploratory only).",
+            fontsize=7.9, color=SUBTEXT,
+        )
 
     out_dir.mkdir(parents=True, exist_ok=True)
     png_path = out_dir / "barriers_five_panels.png"
