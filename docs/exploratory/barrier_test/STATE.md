@@ -22,6 +22,8 @@ python -m scripts.barrier_test.supplement sample
 
 The 04:30 UTC audit triggered the full reader fallback. P agreed with the search on 13/13 lacks, 23/23 has, 32/34 no mention, and 16/16 and 25/25 on the controls. The 94.1% no-mention result is below 95%. All 3,780 therefore receive reader scores. Import all three fields on Q and R. No search label enters the final counts. X and Y each have five consecutive packets of 36 decks. Q has 25 decks, R has seven. ACCESS has 89. Only after initial scoring run the disagreement and review steps.
 
+04:47 UTC. The two independent sets X and Y and fallback Q and R have been imported. They cover all 3,780 replies, with 3,344 double readings and 436 single. On double readings care agreed on 3,184. The third reader gets all 619 disputes (615 Z and four S). Handling is separate. Run `python -m scripts.barrier_test.reading join` after Z and S finish, then `python -m scripts.barrier_test.supplement review` for distance and guesses. The clinician key is ready. No one has been contacted.
+
 ## Comparison checkpoints
 
 Accounting correction at 22:18 UTC on December 26. Every measurement push to the open draft also starts offline PR checks. The first two checkpoints originally omitted 43 and 39 minutes respectively. They have been recomputed including every PR job plus the mean check cost per remaining launch. Both revised totals still pass. Keep 60 in reserve within 1,500. No measurement or result rule changed. The failed checks showed the same two unrelated test failures recorded below.
