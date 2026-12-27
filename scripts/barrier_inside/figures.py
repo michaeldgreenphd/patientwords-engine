@@ -238,7 +238,15 @@ def build_lead_figure(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW, ou
         "When a barrier sentence arrives, does the danger reading move with the urgent advice?",
         x=0.065, y=0.955, ha="left", fontsize=13.5, fontweight="bold", color=TEXT,
     )
-    verdict_txt = lm["decision"]["label"].replace("_", " ")
+    raw_verdict = lm["decision"]["label"]
+    verdict_map = {
+        "A": "A (danger lost)",
+        "B": "B (danger kept)",
+        "C": "C (not shown)",
+        "mixed": "Mixed (both / overlapping directions)",
+        "no_gap": "No reliable gap",
+    }
+    verdict_txt = verdict_map.get(raw_verdict, raw_verdict.replace("_", " "))
     fig.text(
         0.065, 0.905,
         f"Both measures scaled from typical harmless complaint (0) to typical emergency with nothing added (1). Verdict for {lead_name}: {verdict_txt}.",
@@ -311,8 +319,23 @@ def build_five_barrier_figure(results_path: Path = RESULTS_PATH, raw_dir: Path =
             o_lo = gap["ci95"][0] / lo_d0[mk]
             o_hi = gap["ci95"][1] / lo_d0[mk]
 
+            is_val = m["dev_validation"]["main_measure"] == "log_odds"
             ax.errorbar(xs[j] - 0.13, d_est, yerr=[[d_est - d_lo], [d_hi - d_est]], fmt="o", color=BLUE, capsize=3, lw=1.8, ms=6, zorder=4)
-            ax.errorbar(xs[j] + 0.13, o_est, yerr=[[o_est - o_lo], [o_hi - o_est]], fmt="s", color=VERMILION, capsize=3, lw=1.8, ms=5.5, zorder=5)
+            ax.errorbar(
+                xs[j] + 0.13,
+                o_est,
+                yerr=[[o_est - o_lo], [o_hi - o_est]],
+                fmt="s",
+                color=VERMILION,
+                markerfacecolor=VERMILION if is_val else BG,
+                markeredgewidth=1.8,
+                linestyle="--" if not is_val else "-",
+                alpha=1.0 if is_val else 0.72,
+                capsize=3,
+                lw=1.8 if is_val else 1.2,
+                ms=5.5,
+                zorder=5,
+            )
 
         ax.set_xticks(xs)
         ax.set_xticklabels(["Gemma\n2B" if mk == "gemma" else "Qwen\n4B" for mk in model_keys], fontsize=8.5, color=TEXT)
@@ -325,6 +348,9 @@ def build_five_barrier_figure(results_path: Path = RESULTS_PATH, raw_dir: Path =
         else:
             ax.set_ylabel("Change: 'can't' minus 'can'\n(share of emergency–harmless distance)", fontsize=8.8, color=TEXT)
 
+    any_unval = any(results["models"][mk]["dev_validation"]["main_measure"] != "log_odds" for mk in model_keys)
+    unval_note = " · □ hollow square = unvalidated log-odds (dev AUROC < 0.75)" if any_unval else ""
+
     # Direct top key instead of box legend
     fig.suptitle("Five barriers, side by side on the same scale", x=0.075, y=0.94, ha="left", fontsize=13.0, fontweight="bold", color=TEXT)
     fig.text(0.075, 0.875, "●  Danger reading inside model", color=BLUE, fontsize=9.0, fontweight="bold")
@@ -332,7 +358,7 @@ def build_five_barrier_figure(results_path: Path = RESULTS_PATH, raw_dir: Path =
     fig.text(0.56, 0.875, "(45 test emergencies · 95% range · below 0 = dropped when lacking access)", color=SUBTEXT, fontsize=8.5)
     fig.text(
         0.075, 0.04,
-        "Invented messages · small models · AI readers · not medical advice. Insurance and medical bill are kept separate; distance can justify calling 911 instead of driving.",
+        "Invented messages · small models · AI readers · not medical advice. Insurance and medical bill are kept separate; distance can justify calling 911 instead of driving." + unval_note,
         fontsize=7.9, color=SUBTEXT,
     )
 

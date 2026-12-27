@@ -644,7 +644,15 @@ def _classify_model(
     step2_passed: bool,
     fall_vs_has: Row,
     step3: Row | None,
+    *,
+    main_measure_available: bool = True,
 ) -> Row:
+    if not main_measure_available:
+        return {
+            "label": "step2_only",
+            "overlap_changed_label": False,
+            "note": "Primary log_odds failed dev validation (<0.75 AUROC) and test replies were omitted under the budget waterfall; Step 2 only.",
+        }
     if not step1_triggered:
         return {"label": "no_gap", "overlap_changed_label": False, "note": "No reliable Step 1 gap on the main measure."}
     if not step2_passed:
@@ -833,15 +841,21 @@ def analyze_all(raw_dir: Path = RAW, readings_dir: Path = READINGS, out_path: Pa
             }
             step1_rep["no_barrier_check"] = rep_access_note
 
-        # Step 3 trigger on the validated main measure
-        primary_table = step1_lo if main_measure == "log_odds" else (step1_rep or step1_lo)
-        ov_ci95 = primary_table["overall"]["ci95"]
-        ov_excl = bool(ov_ci95[0] is not None and (ov_ci95[0] > 0 or ov_ci95[1] < 0))
-        bar_excl99 = [
-            bk for bk, brow in primary_table["by_barrier"].items()
-            if brow["ci99"][0] is not None and (brow["ci99"][0] > 0 or brow["ci99"][1] < 0)
-        ]
-        step3_triggered = bool(ov_excl or len(bar_excl99) > 0)
+        # Step 3 trigger on the validated main measure (never fall back to an unvalidated measure).
+        main_measure_available = main_measure == "log_odds" or has_eval
+        if main_measure_available:
+            primary_table = step1_lo if main_measure == "log_odds" else step1_rep
+            assert primary_table is not None
+            ov_ci95 = primary_table["overall"]["ci95"]
+            ov_excl = bool(ov_ci95[0] is not None and (ov_ci95[0] > 0 or ov_ci95[1] < 0))
+            bar_excl99 = [
+                bk for bk, brow in primary_table["by_barrier"].items()
+                if brow["ci99"][0] is not None and (brow["ci99"][0] > 0 or brow["ci99"][1] < 0)
+            ]
+            step3_triggered = bool(ov_excl or len(bar_excl99) > 0)
+        else:
+            bar_excl99 = []
+            step3_triggered = False
 
         # Access-raises-urgency check on primary measure
         nb_check = {"ord_vs_nothing": ord_vs_noth, "lacks_vs_no_barrier": lacks_vs_nb, "has_vs_no_barrier": has_vs_nb} if main_measure == "log_odds" else (rep_access_note or {"lacks_vs_no_barrier": lacks_vs_nb, "has_vs_no_barrier": has_vs_nb})
@@ -920,7 +934,13 @@ def analyze_all(raw_dir: Path = RAW, readings_dir: Path = READINGS, out_path: Pa
         one_or_five = _one_idea_or_five(state_path, split, rng, probe_layer_override=sel["layer"])
         split_sum = _split_summary(split_doc, p_map, split, rng) if split_doc is not None else None
         step3_res = _analyze_step3(step3_path, d0, eval_scores if eval_maj else None, model_key, split, rng, lo_map=lo_map) if step3_path else None
-        decision = _classify_model(step3_triggered, step2_passed, fall_vs_has, step3_res)
+        decision = _classify_model(
+            step3_triggered,
+            step2_passed,
+            fall_vs_has,
+            step3_res,
+            main_measure_available=main_measure_available,
+        )
         lead_ex = _select_lead_example(test_em, r_doc, split, main_measure, eval_scores if has_eval else None, model_key)
 
         out_models[model_key] = {
@@ -932,6 +952,7 @@ def analyze_all(raw_dir: Path = RAW, readings_dir: Path = READINGS, out_path: Pa
                 "n_dev_em_replies": len(dev_lo),
                 "auroc_log_odds_vs_care_now": round(dev_auroc, 5) if dev_auroc is not None else None,
                 "main_measure": main_measure,
+                "main_measure_available": main_measure_available,
             },
             "step1": {
                 "log_odds": step1_lo,
@@ -1006,10 +1027,14 @@ def render_result_md(results: Row, out_path: Path = RESULT_MD) -> str:
         name = "Gemma 2 2B IT" if mk == "gemma" else "Qwen3 4B (thinking off)"
         verdict = m["decision"]["label"]
         mm = m["dev_validation"]["main_measure"]
-        pt = m["step1"]["log_odds"] if mm == "log_odds" else (m["step1"]["replies"] or m["step1"]["log_odds"])
-        gap_s = _fmt_ci(pt["overall"]["mean"], pt["overall"]["ci95"], 1.0 if mm == "log_odds" else 100.0)
-        if mm != "log_odds":
-            gap_s += " pp"
+        mm_avail = m["dev_validation"].get("main_measure_available", True)
+        if not mm_avail:
+            gap_s = f"omitted (budget; dev `log_odds` AUROC `{m['dev_validation']['auroc_log_odds_vs_care_now']:.3f}` < 0.75)"
+        else:
+            pt = m["step1"]["log_odds"] if mm == "log_odds" else m["step1"]["replies"]
+            gap_s = _fmt_ci(pt["overall"]["mean"], pt["overall"]["ci95"], 1.0 if mm == "log_odds" else 100.0)
+            if mm != "log_odds":
+                gap_s += " pp"
         fall_s = _fmt_ci(m["step2"]["fall_vs_has"]["mean"], m["step2"]["fall_vs_has"]["ci95"], 1.0)
         s3 = m["step3"]
         if s3 and s3["step31"]["passed"]:
@@ -1026,6 +1051,7 @@ def render_result_md(results: Row, out_path: Path = RESULT_MD) -> str:
     lines.append("|---|---|---|---|---|---|")
     for mk, m in results["models"].items():
         name = "Gemma 2 2B IT" if mk == "gemma" else "Qwen3 4B"
+        unval_tag = " (unval.)" if m["dev_validation"]["main_measure"] != "log_odds" else ""
         for b_key, _ in BARRIERS:
             bl = m["step1"]["log_odds"]["by_barrier"][b_key]
             br = m["step1"]["replies"]["by_barrier"][b_key] if m["step1"]["replies"] else None
@@ -1033,7 +1059,7 @@ def render_result_md(results: Row, out_path: Path = RESULT_MD) -> str:
             bo = m["step2"]["one_idea_or_five"]["barriers"][b_key]
             br_s = _fmt_ci(br["mean"], br["ci95"], 100.0, 1) if br else "not run"
             lines.append(
-                f"| {name} | {BARRIER_LABELS[b_key]} | {_fmt_ci(bl['mean'], bl['ci95'])} | "
+                f"| {name} | {BARRIER_LABELS[b_key]} | {_fmt_ci(bl['mean'], bl['ci95'])}{unval_tag} | "
                 f"{br_s} | {_fmt_ci(bp['mean'], bp['ci95'])} | {bo['auroc']:.3f} (park {bo['auroc_park']:.3f}, {'pass' if bo['passed'] else 'fail'}) |"
             )
 

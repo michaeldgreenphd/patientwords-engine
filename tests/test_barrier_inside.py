@@ -34,6 +34,8 @@ from scripts.barrier_inside.model_io import (
     read_multi_spans_batch,
     read_with_blocks,
     remove_hooks,
+    run_prefix_states_batch,
+    run_tail_logodds_batch,
 )
 from scripts.barrier_inside.probe import fit_dev_probe, fit_shuffled_probe, fit_word_control, primal_weights, score_primal
 from scripts.barrier_inside.readers import (
@@ -507,3 +509,31 @@ def test_dev_cv_mse_tie_breaker_and_merged_split(tmp_path: Path) -> None:
     assert merged["danger"] == d_full
     assert merged["log_odds"] == o_full
     assert merged["meta"]["merged_shards"] == [0, 1]
+
+
+@pytest.mark.parametrize("kind", ["gemma", "qwen"])
+def test_prefix_tail_matches_unpadded_full_forward(kind: str) -> None:
+    torch = pytest.importorskip("torch")
+    net, tok, cap = _tiny_model(kind, dtype=torch.bfloat16)
+    seq_a = [10, 11, 12, 13, 14, 15, 20]
+    seq_b = [10, 18, 19, 13, 21, 22, 23, 24, 25, 20]
+    l_int = 1
+
+    pref = run_prefix_states_batch(net, tok, kind, [seq_a, seq_b], l_int, batch_size=2)
+    sa, sb = pref[0], pref[1]
+    assert tuple(sa.shape) == (len(seq_a), 32) and tuple(sb.shape) == (len(seq_b), 32)
+
+    patched_a = sa.clone()
+    patched_a[-2:] = sb[-2:]
+    self_a = sa.clone()
+    self_a[-2:] = sa[-2:]
+    got = run_tail_logodds_batch(net, tok, kind, [sa, self_a, patched_a, sb], l_int, cap, batch_size=3)
+
+    ref_base = exchange_pair_logodds(net, tok, kind, seq_a, sa[-2:].float(), l_int, [len(seq_a) - 2, len(seq_a) - 1], "none", cap)["none"]
+    ref_patch = exchange_pair_logodds(net, tok, kind, seq_a, sb[-2:].float(), l_int, [len(seq_a) - 2, len(seq_a) - 1], "whole", cap)["whole"]
+    ref_b = exchange_pair_logodds(net, tok, kind, seq_b, sb[-1:].float(), l_int, [len(seq_b) - 1], "none", cap)["none"]
+
+    assert got[1] == got[0], f"{kind} self-copy diff nonzero: {got[1] - got[0]}"
+    assert abs(got[0] - ref_base) < 1e-5, f"{kind} base diff: {abs(got[0] - ref_base)}"
+    assert abs(got[2] - ref_patch) < 1e-5, f"{kind} patched diff: {abs(got[2] - ref_patch)}"
+    assert abs(got[3] - ref_b) < 1e-5, f"{kind} seq_b diff: {abs(got[3] - ref_b)}"

@@ -74,7 +74,8 @@ def _compact_payload(results_path: Path = RESULTS_PATH, raw_dir: Path = RAW) -> 
         if c_path is not None and m_res.get("step3") and m_res["step3"]["step31"]["passed"]:
             cut_res = m_res["step3"]["step34_cut"]
             rest = cut_res["restored_lacks_share"]["est"]
-            if rest is not None and rest > 0.05:
+            rest_lo = cut_res["restored_lacks_share"]["ci95"][0]
+            if rest is not None and rest > 0.05 and rest_lo is not None and rest_lo > 0.0:
                 cut_worked = True
             for cr in read(c_path)["cuts"]:
                 cut_map[cr["key"]] = {
@@ -410,7 +411,7 @@ function render() {{
 
   const svg = document.getElementById("chart");
   svg.innerHTML = "";
-  const W = 760, H = 320, padL = 56, padR = 50, padT = 24, padB = 82;
+  const W = 760, H = 320, padL = 96, padR = 54, padT = 24, padB = 82;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const vals = [...dMain, ...oMain, ...dRef, ...oRef, 0, 1];
   if (cutEnd && cutEnd.dc !== null) vals.push(cutEnd.dc, cutEnd.oc);

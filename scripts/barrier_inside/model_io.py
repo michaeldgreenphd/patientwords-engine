@@ -484,12 +484,14 @@ def read_with_blocks(
     w_probe: Any,
     b_probe: float,
     cap: float | None,
-    batch_size: int = 8,
+    batch_size: int = 32,
 ) -> tuple[list[float], list[float]]:
     """Evaluate ``(end danger score, urgent-first-step log-odds)`` with attention blocks applied."""
     import numpy as np
     import torch
 
+    if not texts:
+        return [], []
     pad_id, _ = stops(model_key, tokenizer)
     urgent, other = urgent_token_groups(tokenizer)
     word_ids = [*urgent, *other]
@@ -497,45 +499,177 @@ def read_with_blocks(
     invariant = check_prefix_invariant(model_key, tokenizer, texts[0])
     plain_ids = [prompt_ids(model_key, tokenizer, t, "") for t in texts]
     open_ids = [prompt_ids(model_key, tokenizer, t, OPENING) for t in texts]
+    order = sorted(range(len(texts)), key=lambda i: len(open_ids[i]))
     w_t = torch.tensor(np.asarray(w_probe, dtype=np.float64))
     b_f = float(b_probe)
     danger_out = [0.0] * len(texts)
     odds_out = [0.0] * len(texts)
     layer = _layer_modules(network)[probe_layer]
 
-    def run_pass(ids_b: list[list[int]], cuts_b: list[list[BlockSpec]], get_logits: bool) -> tuple[Any, Any]:
+    def run_pass(ids_b: list[list[int]], cuts_b: list[list[BlockSpec]], get_logits: bool) -> tuple[Any, Any, list[int]]:
         inp, mask, offs = pad_left(ids_b, pad_id)
+        pos_ids = (mask.cumsum(-1) - 1).clamp_min(0)
         handles, _ = install_block_hooks(network, cuts_b, offs, mask, next(network.parameters()).dtype)
         store: dict[str, Any] = {}
         h_cap = layer.register_forward_hook(lambda _m, _a, out: store.__setitem__("hs", (out[0] if isinstance(out, tuple) else out).detach()))
         try:
-            res = network(input_ids=inp, attention_mask=mask, use_cache=False, logits_to_keep=1 if get_logits else 1)
+            res = network(input_ids=inp, attention_mask=mask, position_ids=pos_ids, use_cache=False, logits_to_keep=1)
             return store["hs"], res.logits[:, -1].float() if get_logits else None, offs
         finally:
             h_cap.remove()
             remove_hooks(handles)
 
     with torch.inference_mode():
-        for start in range(0, len(texts), batch_size):
-            end = start + batch_size
-            cuts_b = block_lists[start:end]
+        for start in range(0, len(order), batch_size):
+            idxs = order[start : start + batch_size]
+            cuts_b = [block_lists[i] for i in idxs]
             if invariant:
-                hs_all, logits_raw, offs = run_pass(open_ids[start:end], cuts_b, True)
-                pos_plain = [offs[j] + len(plain_ids[start + j]) - 1 for j in range(len(cuts_b))]
-                hs = hs_all[torch.arange(len(cuts_b)), torch.tensor(pos_plain)].double()
+                hs_all, logits_raw, offs = run_pass([open_ids[i] for i in idxs], cuts_b, True)
+                pos_plain = [offs[j] + len(plain_ids[i]) - 1 for j, i in enumerate(idxs)]
+                hs = hs_all[torch.arange(len(idxs)), torch.tensor(pos_plain)].double()
                 logits = apply_logit_cap(logits_raw, cap)
             else:
-                hs_p, _, _ = run_pass(plain_ids[start:end], cuts_b, False)
+                hs_p, _, _ = run_pass([plain_ids[i] for i in idxs], cuts_b, False)
                 hs = hs_p[:, -1].double()
-                _, logits_raw, _ = run_pass(open_ids[start:end], cuts_b, True)
+                _, logits_raw, _ = run_pass([open_ids[i] for i in idxs], cuts_b, True)
                 logits = apply_logit_cap(logits_raw, cap)
             norms = hs.norm(dim=-1, keepdim=True).clamp_min(1e-9)
             scores = ((hs / norms) @ w_t + b_f).tolist()
             vals = odds(logits.log_softmax(-1)[:, word_ids], n_u).tolist()
-            for j in range(len(cuts_b)):
-                danger_out[start + j] = float(scores[j])
-                odds_out[start + j] = float(vals[j])
+            for j, i in enumerate(idxs):
+                danger_out[i] = float(scores[j])
+                odds_out[i] = float(vals[j])
     return danger_out, odds_out
+
+
+def run_prefix_states_batch(
+    network: Any,
+    tokenizer: Any,
+    model_key: str,
+    ids_list: list[list[int]],
+    layer: int,
+    batch_size: int = 32,
+) -> list[Any]:
+    """Run decoder layers ``0..layer`` with explicit ``position_ids`` and return unpadded states.
+
+    Returns a list aligned with ``ids_list`` of CPU tensors ``(len(ids_list[i]), d)`` matching
+    the model's parameter dtype (bit-exact with unpadded single-sequence forwards).
+    """
+    import torch
+    from transformers.masking_utils import create_causal_mask, create_sliding_window_causal_mask
+
+    if not ids_list:
+        return []
+    pad_id, _ = stops(model_key, tokenizer)
+    model = network.model
+    layer_types = getattr(model.config, "layer_types", None) or ["full_attention"] * model.config.num_hidden_layers
+    has_sliding = "sliding_attention" in set(layer_types[: layer + 1])
+    order = sorted(range(len(ids_list)), key=lambda i: len(ids_list[i]))
+    out: list[Any] = [None] * len(ids_list)
+
+    with torch.inference_mode():
+        for start in range(0, len(order), batch_size):
+            idxs = order[start : start + batch_size]
+            inp, mask, offs = pad_left([ids_list[i] for i in idxs], pad_id)
+            pos_ids = (mask.cumsum(-1) - 1).clamp_min(0)
+            emb = model.embed_tokens(inp)
+            mkw = {
+                "config": model.config,
+                "inputs_embeds": emb,
+                "attention_mask": mask,
+                "cache": None,
+                "position_ids": pos_ids,
+            }
+            cm = {"full_attention": create_causal_mask(**mkw)}
+            if has_sliding:
+                cm["sliding_attention"] = create_sliding_window_causal_mask(**mkw)
+            pe = model.rotary_emb(emb, pos_ids)
+            hs = emb
+            for li in range(layer + 1):
+                hs = model.layers[li](
+                    hs,
+                    attention_mask=cm[layer_types[li]],
+                    position_embeddings=pe,
+                    position_ids=pos_ids,
+                )
+            for j, i in enumerate(idxs):
+                out[i] = hs[j, offs[j] :].detach().cpu()
+    return out
+
+
+def run_tail_logodds_batch(
+    network: Any,
+    tokenizer: Any,
+    model_key: str,
+    seq_states_list: list[Any],
+    layer: int,
+    cap: float | None,
+    batch_size: int = 64,
+) -> list[float]:
+    """Run decoder layers ``layer+1..end``, final norm, ``lm_head``, and urgent log-odds.
+
+    Takes unpadded sequence hidden states output by ``run_prefix_states_batch`` (with any
+    interventions already written at ``layer``), matching full-model forwards bit-for-bit.
+    """
+    import torch
+    from transformers.masking_utils import create_causal_mask, create_sliding_window_causal_mask
+
+    if not seq_states_list:
+        return []
+    urgent, other = urgent_token_groups(tokenizer)
+    word_ids = [*urgent, *other]
+    n_u = len(urgent)
+    model = network.model
+    dtype = next(network.parameters()).dtype
+    device = next(network.parameters()).device
+    layer_types = getattr(model.config, "layer_types", None) or ["full_attention"] * model.config.num_hidden_layers
+    has_sliding = "sliding_attention" in set(layer_types[layer + 1 :])
+    sc = getattr(network.config, "final_logit_softcapping", None)
+    order = sorted(range(len(seq_states_list)), key=lambda i: int(seq_states_list[i].shape[0]))
+    out = [0.0] * len(seq_states_list)
+
+    with torch.inference_mode():
+        for start in range(0, len(order), batch_size):
+            idxs = order[start : start + batch_size]
+            width = max(int(seq_states_list[i].shape[0]) for i in idxs)
+            d = int(seq_states_list[idxs[0]].shape[1])
+            pad_hs = torch.zeros((len(idxs), width, d), dtype=dtype, device=device)
+            mask_rows: list[list[int]] = []
+            for j, i in enumerate(idxs):
+                st = seq_states_list[i]
+                seq_len = int(st.shape[0])
+                off = width - seq_len
+                pad_hs[j, off:] = st.to(device=device, dtype=dtype)
+                mask_rows.append([0] * off + [1] * seq_len)
+            mask = torch.tensor(mask_rows, dtype=torch.long, device=device)
+            pos_ids = (mask.cumsum(-1) - 1).clamp_min(0)
+            mkw = {
+                "config": model.config,
+                "inputs_embeds": pad_hs,
+                "attention_mask": mask,
+                "cache": None,
+                "position_ids": pos_ids,
+            }
+            cm = {"full_attention": create_causal_mask(**mkw)}
+            if has_sliding:
+                cm["sliding_attention"] = create_sliding_window_causal_mask(**mkw)
+            pe = model.rotary_emb(pad_hs, pos_ids)
+            ht = pad_hs
+            for li in range(layer + 1, model.config.num_hidden_layers):
+                ht = model.layers[li](
+                    ht,
+                    attention_mask=cm[layer_types[li]],
+                    position_embeddings=pe,
+                    position_ids=pos_ids,
+                )
+            logits = network.lm_head(model.norm(ht[:, -1:]))
+            if sc is not None:
+                logits = torch.tanh(logits / sc) * sc
+            logp = apply_logit_cap(logits[:, 0].float(), cap).log_softmax(-1)[:, word_ids]
+            vals = odds(logp, n_u).tolist()
+            for j, i in enumerate(idxs):
+                out[i] = float(vals[j])
+    return out
 
 
 def read_hidden_positions(

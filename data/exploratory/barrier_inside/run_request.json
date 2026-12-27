@@ -1,55 +1,78 @@
 {
   "status": "exploratory",
-  "note": "Wave 2: Tier 3 Gemma test replies (1 draw = 1020 across 3 shards), sharded split trajectories for Gemma (L*=19) and Qwen (L*=27), and Gemma Step 3 (dev AUROC=0.872, Step 2 AUROC=1.000).",
+  "note": "Wave 3A: complete 100% of Gemma (L*=19, 2 shards) and Qwen even-index (L*=27, quarters 0 & 2 complementing qwen-split-1 odd indices) split trajectories at batch=64, plus Gemma Step 3 (skipping Step 3.0 using frozen L_int=21, span_mode=shared_post from run 52029599793, with bit-exact prefix/tail acceleration).",
   "jobs": [
     {
-      "label": "gemma-rep-0",
-      "kind": "replies",
-      "model": "gemma",
-      "minutes": 160,
-      "args": {"draws": 1, "shard": 0, "n_shards": 3, "gen_batch_size": 8}
-    },
-    {
-      "label": "gemma-rep-1",
-      "kind": "replies",
-      "model": "gemma",
-      "minutes": 160,
-      "args": {"draws": 1, "shard": 1, "n_shards": 3, "gen_batch_size": 8}
-    },
-    {
-      "label": "gemma-rep-2",
-      "kind": "replies",
-      "model": "gemma",
-      "minutes": 160,
-      "args": {"draws": 1, "shard": 2, "n_shards": 3, "gen_batch_size": 8}
-    },
-    {
-      "label": "gemma-split",
+      "label": "gemma-split-0",
       "kind": "split",
       "model": "gemma",
-      "minutes": 55,
-      "args": {"probe_npz": "data/exploratory/barrier_inside/raw/gemma-wave1.gemma.states.npz", "shard": 0, "n_shards": 1, "split_batch_size": 24}
+      "minutes": 34,
+      "args": {
+        "probe_npz": "data/exploratory/barrier_inside/raw/gemma-wave1.gemma.states.npz",
+        "shard": 0,
+        "n_shards": 2,
+        "split_batch_size": 64
+      }
     },
     {
-      "label": "qwen-split-0",
+      "label": "gemma-split-1",
+      "kind": "split",
+      "model": "gemma",
+      "minutes": 34,
+      "args": {
+        "probe_npz": "data/exploratory/barrier_inside/raw/gemma-wave1.gemma.states.npz",
+        "shard": 1,
+        "n_shards": 2,
+        "split_batch_size": 64
+      }
+    },
+    {
+      "label": "qwen-split-0a",
       "kind": "split",
       "model": "qwen",
-      "minutes": 65,
-      "args": {"probe_npz": "data/exploratory/barrier_inside/raw/qwen-wave1.qwen.states.npz", "shard": 0, "n_shards": 2, "split_batch_size": 24}
+      "minutes": 36,
+      "args": {
+        "probe_npz": "data/exploratory/barrier_inside/raw/qwen-wave1.qwen.states.npz",
+        "shard": 0,
+        "n_shards": 4,
+        "split_batch_size": 64
+      }
     },
     {
-      "label": "qwen-split-1",
+      "label": "qwen-split-0b",
       "kind": "split",
       "model": "qwen",
-      "minutes": 65,
-      "args": {"probe_npz": "data/exploratory/barrier_inside/raw/qwen-wave1.qwen.states.npz", "shard": 1, "n_shards": 2, "split_batch_size": 24}
+      "minutes": 36,
+      "args": {
+        "probe_npz": "data/exploratory/barrier_inside/raw/qwen-wave1.qwen.states.npz",
+        "shard": 2,
+        "n_shards": 4,
+        "split_batch_size": 64
+      }
     },
     {
       "label": "gemma-step3",
       "kind": "step3",
       "model": "gemma",
-      "minutes": 170,
-      "args": {"probe_npz": "data/exploratory/barrier_inside/raw/gemma-wave1.gemma.states.npz"}
+      "minutes": 85,
+      "args": {
+        "probe_npz": "data/exploratory/barrier_inside/raw/gemma-wave1.gemma.states.npz",
+        "frozen_l_int": 21,
+        "frozen_span_mode": "shared_post",
+        "frozen_from_run": "52029599793",
+        "frozen_dev_search": [
+          {"layer": 9, "span_mode": "last_token", "mean_recovery": 0.0189, "n": 16},
+          {"layer": 9, "span_mode": "shared_post", "mean_recovery": 0.2447, "n": 16},
+          {"layer": 12, "span_mode": "last_token", "mean_recovery": 0.0513, "n": 16},
+          {"layer": 12, "span_mode": "shared_post", "mean_recovery": 0.6405, "n": 16},
+          {"layer": 16, "span_mode": "last_token", "mean_recovery": 0.7487, "n": 16},
+          {"layer": 16, "span_mode": "shared_post", "mean_recovery": 0.9946, "n": 16},
+          {"layer": 19, "span_mode": "last_token", "mean_recovery": 0.8587, "n": 16},
+          {"layer": 19, "span_mode": "shared_post", "mean_recovery": 1.0016, "n": 16},
+          {"layer": 21, "span_mode": "last_token", "mean_recovery": 0.9524, "n": 16},
+          {"layer": 21, "span_mode": "shared_post", "mean_recovery": 1.0034, "n": 16}
+        ]
+      }
     }
   ]
 }
