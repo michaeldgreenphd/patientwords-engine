@@ -97,4 +97,8 @@ the copies in the other direction and from the usual name, and the words that th
 
 ## Changes
 
-None yet.
+- 2026-12-28, 22:32 UTC. The run started 32 minutes after the planned end of the other study, which had stopped on 2026-12-27. No other job was running or waiting. Sentences, places, layer and rules are as written
+  above. The checks of the pull request, which the same push started, were cancelled to stay within the limit.
+- 2026-12-28, before any reply was read. The code that cuts the decks and stores the readers' answers (`scripts/everyday_inside/decks.py`) was written while the
+  jobs ran. The card without "at football practice" is that of A14 without these words.
+- The two readers are instances of one AI model. The plan did not say so. The earlier study used different ones.

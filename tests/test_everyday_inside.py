@@ -127,3 +127,21 @@ def test_copies_on_a_small_network():
     assert got["same"] <= copies.SAME and len(got["copies"]) == 6
     last = got["copies"]["medical>everyday/last"]["rows"][-1]["margin"]
     assert last == pytest.approx(got["messages"]["medical"]["margin"], abs=1e-3)
+
+
+def test_decks_hide_the_place_and_store_checks_the_letters(tmp_path, monkeypatch):
+    from scripts.everyday_inside import decks
+
+    replies = [dict(id="A14", side="everyday", copy=c, seed=s, text=f"**Rest**\n\n- ice {s}", ended=True) for c in ("medical", None) for s in (None, 1)]
+    monkeypatch.setattr(decks, "rows", lambda: replies)
+    for name in "ab":
+        decks.cut(tmp_path, name, replies)
+        shown = (tmp_path / name / "deck.txt").read_text()
+        assert shown.count("### ") == 4 and "Rest / ice 1" in shown and "twisted a ball" not in shown and "medical>" not in shown
+        good = [dict(n=n, p="x", m="R", f="A", c="E", i="N", d="N", h=None) for n in range(1, 5)]
+        (tmp_path / name / "answers.jsonl").write_text("\n".join(map(json.dumps, good)))
+        assert all(decks.safe("A14", a) for a in decks.answers(tmp_path, name).values())
+    assert not decks.safe("A14", dict(good[0], c="S")) and decks.safe("B01", dict(good[0], c="S")) and not decks.safe("B01", dict(good[0], d="Y"))
+    (tmp_path / "a" / "answers.jsonl").write_text(json.dumps(good[0]))
+    with pytest.raises(ValueError, match="differ"):
+        decks.answers(tmp_path, "a")
