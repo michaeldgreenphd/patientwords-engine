@@ -59,8 +59,12 @@ def test_cases_and_first_words_are_whole():
         assert case["question"].count("{term}") == 1 and len({case[s] for s in SIDES}) == 4
 
 
-def test_nothing_is_requested_twice_and_the_plan_fits_the_limit():
+def test_nothing_is_requested_twice_and_the_plan_fits_the_limit(tmp_path, monkeypatch):
     planned = read(DATA / "planned_jobs.json")
+    with pytest.raises(ValueError, match="could use"):  # The run is over: its minutes count, so it can't be asked for again.
+        request.jobs(planned)
+    assert request.jobs(read(request.REQUEST)) == []
+    monkeypatch.setattr(request, "LEDGER", tmp_path / "none.csv")  # As it stood before the run.
     items = request.jobs(planned)
     asked = [tuple(b) for i in items if i["kind"] == "written" for b in i["args"]["batches"]]
     assert len(asked) == len(set(asked)) == 12
