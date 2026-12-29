@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-25T14:05:00Z",
+  "updated_utc": "2026-12-29T14:20:00Z",
   "updated_by": "routine",
   "queue": {
     "circuit-trace": {
@@ -29,9 +29,9 @@
     },
     "archive-renders": {
       "running": {
-        "fired_utc": "2026-12-25T13:17:49Z",
+        "fired_utc": "2026-12-29T13:16:39Z",
         "commit": "",
-        "note": "PNG sweep (maintenance item 3d, $0): archive+prune trace_out/drift_sentinel_20261222 (6 PNGs). Lane 0 active; prior sweep renders-20261222 GitHub-confirmed success (run 51068608947, manifest fca51694 on main). The 8 agscen_ runs stay out pending AGSCEN-PNG-SWEEP-20261110. Harvest and re-park next cycle."
+        "note": "PNG sweep (maintenance item 3d, $0): archive+prune trace_out/drift_sentinel_20261225 (6 PNGs). Lane 0 active; prior sweep renders-20261225 GitHub-confirmed success (run 51791124007, manifest d8bc18c6 on main). The 8 agscen_ runs stay out pending AGSCEN-PNG-SWEEP-20261110. Harvest and re-park next cycle."
       },
       "pending": null
     },
@@ -57,6 +57,41 @@
     }
   },
   "runs_recent": [
+    {
+      "workflow": "circuit_trace_evaluation",
+      "run_id": 52528689315,
+      "fired_utc": "2026-12-29T13:16:09Z",
+      "status": "completed/success",
+      "note": "Item 3a drift sentinel on drift_sentinel_20261229 (alias cc0c045c). GitHub-confirmed completed/success after ~39 min (longer than the usual ~24); 3 pairs with language_penalty on main (6bee785d). Drift verdict: max |dp| 0.0 vs 20261225, 69 days measured; the only DRIFT days remain 20260715 and 20260814. Resolved in-cycle."
+    },
+    {
+      "workflow": "archive_renders",
+      "run_id": 52528771351,
+      "fired_utc": "2026-12-29T13:16:39Z",
+      "status": "completed/success",
+      "note": "Item 3d PNG sweep renders-20261229: trace_out/drift_sentinel_20261225 (6 PNGs). GitHub-confirmed completed/success (manifest fd2cc412 on main). Not resolved this cycle per 3d; harvest next cycle."
+    },
+    {
+      "workflow": "circuit_trace_evaluation",
+      "run_id": 52535483463,
+      "fired_utc": "2026-12-29T13:55:22Z",
+      "status": "completed/success",
+      "note": "Item 3c re-park of circuit-trace, --ignore-settle (sentinel run 52528689315 GitHub-confirmed terminal first). GitHub-confirmed completed/success; resolved in-cycle."
+    },
+    {
+      "workflow": "jlens_readout",
+      "run_id": 52535511758,
+      "fired_utc": "2026-12-29T13:55:33Z",
+      "status": "completed/success",
+      "note": "Item 3f lens sentinel on drift_sentinel_20261229, gemma-2-2b + gemma-2-2b-it. GitHub-confirmed completed/success; both parts on main (c4e1421b, 638a4bcb). lens_sentinel_check.py exit 0: no new step on 20261229 (53 days). Resolved in-cycle."
+    },
+    {
+      "workflow": "jlens_readout",
+      "run_id": 52535873075,
+      "fired_utc": "2026-12-29T13:57:39Z",
+      "status": "completed/success",
+      "note": "Item 3f re-park of jlens-readout, --ignore-settle (run 52535511758 GitHub-confirmed terminal first). GitHub-confirmed completed/success; resolved in-cycle."
+    },
     {
       "workflow": "circuit_trace_evaluation",
       "run_id": 51793981578,
@@ -1149,6 +1184,7 @@
     "generation_status": "COMPLETE 2026-08-06: 1,600/1,600 accepted across the 20 cadence batches. The validator-yield stopping rule never tripped. Generation spend closed at $2.7678 of the $8 pre-registered ceiling (35%). No further scenario-generation fire is warranted - priority-1 of the standing prompt is retired for this campaign."
   },
   "verdicts": [
+    "INSTRUMENT HEALTHY ON OUTPUTS AND LENS. The 2026-12-29 drift sentinel (circuit-trace run 52528689315, GitHub-confirmed completed/success, ~39m) traced 3/3 pairs; language_penalty 0.045, 0.369, -0.046. ops/drift_series.json holds 69 measured days ending 20261229; delta against 20261225: max |dp| 0.0, top words unchanged. The two historic DRIFT days (20260715, 20260814) are unchanged; threshold 0.01. Lens sentinel (run 52535511758, completed/success, both models' parts on main) lens_sentinel_check.py exit 0: no new step on 20261229 (53 days measured). Site copy of the drift series and the catalogue published (site 4a79562).",
     "INSTRUMENT HEALTHY ON OUTPUTS; gemma-2-2b LENS READING BACK TO ITS 20261218 STATE. The 2026-12-25 drift sentinel (circuit-trace run 51791083952, GitHub-confirmed completed/success, ~24m) traced 3/3 pairs; language_penalty 0.045, 0.369, -0.046. ops/drift_series.json now holds 68 measured days ending 20261225 (site copy NOT published this cycle: SHALLOW-CLONE-RELEASE-CHECK-20261225). Delta against 20261222: max |dp| 0.0, top words unchanged. The two historic DRIFT days (20260715, 20260814) are unchanged; threshold 0.01. Lens sentinel (run 51793986129, completed/success, 3/3 pairs per model) lens_sentinel_check.py exit 1: DRIFT on 20261225 for gemma-2-2b (target-rank hits 50 -> 50). The 6 differing fields are the same pair 3 clinical fields (layers 8, 9, 17, 19) that moved on 20261222, and every one returns to its 20261218 value: the 20261225 summary equals 20261218 with 0 differences. gemma-2-2b-it unchanged.",
     "INSTRUMENT HEALTHY ON OUTPUTS; LENS STEP ON gemma-2-2b. The 2026-12-22 drift sentinel (circuit-trace run 51068495976, GitHub-confirmed completed/success, ~31m) traced 3/3 pairs; language_penalty 0.045, 0.369, -0.046. ops/drift_series.json now holds 67 measured days ending 20261222; site copy published (patientwords d48dd53). Delta against 20261218: max |dp| 0.0, top words unchanged. The two historic DRIFT days (20260715, 20260814) are unchanged; threshold 0.01. Lens sentinel (run 51075479077, completed/success, 3/3 pairs per model, all parsed) lens_sentinel_check.py exit 1: DRIFT on 20261222 for gemma-2-2b (20261218 -> 20261222; target-rank hits 50 -> 50). Field diff: 6 fields, all pair 3 clinical side, layers 8, 9, 17, 19 (top1 and target_rank; layers 8-9 target_rank 2->1 and 3->1, layer 19 5->4). The 20261222 reading matches no earlier day. gemma-2-2b-it unchanged (identical since 20260814, 30 days). First lens step since 20260814; 4 steps total.",
     "INSTRUMENT HEALTHY. The 2026-12-18 drift sentinel (circuit-trace run 50303739951, GitHub-confirmed completed/success, ~20m) traced 3/3 pairs; language_penalty 0.045, 0.369, -0.046. ops/drift_series.json now holds 66 measured days ending 20261218; site copy published with this cycle's release (see notes). Delta against 20261215: max |dp| 0.0, top words unchanged. The two historic DRIFT days (20260715, 20260814) are unchanged; threshold 0.01. Lens sentinel (run 50308790305) exit 0, no new step (50 days).",
@@ -1368,6 +1404,10 @@
     {
       "date": "2026-12-25",
       "text": "SITE PUBLISH HELD (shallow clone: check-release cannot find snapshot commit 91c62ade; nothing pushed to the site). gemma-2-2b j-lens reading on 20261225 equals 20261218 (0 field differences): the 20261222 step reverted; check exit 1 counts it as a step. Output drift stable 3/3 (max |dp| 0.0 vs 12-22, 68 days). Contract 0 errors, claims verified, seal CLEAN. 3d sweep fired (success). 3e AT PARITY."
+    },
+    {
+      "date": "2026-12-29",
+      "text": "Output drift stable 3/3 (max |dp| 0.0 vs 12-25, 69 days); lens sentinel exit 0, no new step. Site published: drift series + catalogue (2 new parts, incl. the 12-25 part held last cycle); check-release and --published exit 0 in the shallow clone. Contract 0 errors, claims verified, seal CLEAN. 3d sweep fired (success). 3e AT PARITY."
     }
   ],
   "decisions_pending": [
@@ -1596,7 +1636,8 @@
     {
       "id": "SHALLOW-CLONE-RELEASE-CHECK-20261225",
       "recorded_utc": "2026-12-25T14:05:00Z",
-      "what": "This cycle's container arrived with the engine as a SHALLOW clone (git rev-parse --is-shallow-repository: true; one commit, no promisor) on session branch claude/vigilant-lovelace-8ap40i, with HEAD equal to origin/main (d7c407df), so it was current and was switched to main without any fetch. The section 5 chain ran clean (catalogue export, contract gate 0 errors / 0 warnings, claim check all verified, seal check CLEAN 183 phrases / 1502 files), but results_snapshot.py check-release refused: 'the engine commit the snapshot records (91c62ade...) is not in this repository'. The ancestry check needs history the shallow clone does not have, and docs/fresh_session_bootstrap.md forbids deepening it. Per the skill's release order nothing was pushed to the site: the local site commit and the part-ledger record were withdrawn, and the site stays at d48dd53. The engine keeps ops/drift_series.json (68 days) and ops/lens_sentinel_series.json. The next cycle on a full-history checkout regenerates the site drift copy and the catalogue (1 new part: drift_sentinel_20261225) from trace_out. Owner action: make the Routine environment clone the engine with history (blobless, not shallow), or decide whether a blobless unshallow is allowed."
+      "what": "This cycle's container arrived with the engine as a SHALLOW clone (git rev-parse --is-shallow-repository: true; one commit, no promisor) on session branch claude/vigilant-lovelace-8ap40i, with HEAD equal to origin/main (d7c407df), so it was current and was switched to main without any fetch. The section 5 chain ran clean (catalogue export, contract gate 0 errors / 0 warnings, claim check all verified, seal check CLEAN 183 phrases / 1502 files), but results_snapshot.py check-release refused: 'the engine commit the snapshot records (91c62ade...) is not in this repository'. The ancestry check needs history the shallow clone does not have, and docs/fresh_session_bootstrap.md forbids deepening it. Per the skill's release order nothing was pushed to the site: the local site commit and the part-ledger record were withdrawn, and the site stays at d48dd53. The engine keeps ops/drift_series.json (68 days) and ops/lens_sentinel_series.json. The next cycle on a full-history checkout regenerates the site drift copy and the catalogue (1 new part: drift_sentinel_20261225) from trace_out. Owner action: make the Routine environment clone the engine with history (blobless, not shallow), or decide whether a blobless unshallow is allowed. || 2026-12-29: the container again arrived as a shallow clone at origin/main, and check-release passed (exit 0, and --published exit 0); the 2026-12-25 refusal did not recur, so the held drift copy and catalogue (20261225 part) were published this cycle. Cause of the difference not established; the blocker stays open until the owner decides the clone mode.",
+      "updated_utc": "2026-12-29T14:20:00Z"
     },
     {
       "id": "PUBLISH-STACKED-PARK-20261103",
@@ -1648,6 +1689,7 @@
     }
   ],
   "notes": [
+    "2026-12-29 cycle: bootstrap found both repos on session branches; both shallow clones already at origin/main (engine 44e393fc, site d48dd53c), switched to main with no fetch. Prior 3d sweep (archive-renders 2026-12-25T13:17:49Z, run 51791124007) GitHub-confirmed completed/success, manifest d8bc18c6 on main; resolve declined it as past the 8h expiry (JOURNAL-EXPIRED-PARKS-20260902). ledger_update: 0 new sidecars, nothing to commit. 3e: AT PARITY, nothing fired. 3d: renders-20261229 fired for drift_sentinel_20261225 only (agscen_ runs held, AGSCEN-PNG-SWEEP-20261110). Section 5 catalogue-only publish plus drift series: contract 0 errors / 0 warnings, claim check all verified, seal CLEAN (183 phrases, 1504 files), check-release exit 0 in the shallow clone (published statistics files changed: 0; measurements changed: 0), engine and site pushed (site 4a79562: data/drift_series.json, data/results_catalogue/index.json; 2 new part hashes, 20261225 and 20261229 sentinels), check-release --published exit 0. Dashboard stashed for the checks and restored.",
     "2026-12-25 cycle: bootstrap found both repos on session branches; engine a shallow clone at origin/main (no fetch needed). Prior 3d sweep (archive-renders 2026-12-22T13:23:48Z, run 51068608947) GitHub-confirmed completed/success, manifest fca51694 on main; resolve declined it as past the 8h expiry (JOURNAL-EXPIRED-PARKS-20260902). ledger_update: 0 new sidecars. 3e: AT PARITY, nothing fired. 3d: renders-20261225 fired for drift_sentinel_20261222 only (agscen_ runs held, AGSCEN-PNG-SWEEP-20261110). Section 5 site publish HELD: check-release cannot pass in a shallow clone (SHALLOW-CLONE-RELEASE-CHECK-20261225).",
     "2026-12-22 release: check-release exit 0 against the current snapshot (published statistics files changed: 0, no new snapshot required; published measurements or capability labels changed: 0). Engine pushed (ba4bcbf5) and site pushed (d48dd53: data/drift_series.json, data/results_catalogue/index.json; 1 new part hash in the ledger). check-release --published exit 0. The uncommitted dashboard was stashed for the check and the pushes and restored afterwards.",
     "2026-12-22 cycle: section 0 gate did NOT trip (newest brief brief_20261218.md, 4 days old). Bootstrap: engine arrived on session branch claude/vigilant-lovelace-je2anj as a SHALLOW full-blob clone at origin/main 9996877a (Variant C); re-cloned blobless depth 1 with Variant B's sparse patterns, checked out main (~1m46s), old clone deleted. Site arrived shallow on its session branch at origin/main; switched to main, sparse-checkout disabled. Preflight passed (main in both, dashboard identical to origin/main, seal_check exit 0 CLEAN 183 phrases, push --dry-run clean). The catalogue export first refused because Variant B's sparse patterns leave the 566 tracked trace_out PNGs off disk; added '/trace_out/*/*.png' to the sparse set and it ran (doc gap: fresh_session_bootstrap.md's pattern list predates the catalogue's on-disk check). Harvest: 0 journal-active entries at open; the renders-20261218 sweep (run 50303814877) GitHub-confirmed completed/success via gh api, manifest on main, entry expired-unresolved as on prior cycles. GitHub MCP tools unavailable; terminality confirmed by gh api REST for every run. 2a ledger: 0 new sidecars, nothing written. 3a/3b sentinel stable; 3c parked; 3d sweep fired for drift_sentinel_20261218 (8 agscen_ runs still held under AGSCEN-PNG-SWEEP-20261110); 3e AT PARITY (BACKFILL-3E-AT-PARITY-20261124 already pending); 3f lens exit 1 (DRIFT, gemma-2-2b); 5 drift series + catalogue published. Owner notified of the lens step by push notification.",
