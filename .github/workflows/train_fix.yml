@@ -1,0 +1,54 @@
+name: Exploratory train fix probe
+on:
+  push:
+    branches: ['astra/train-the-fix']
+    paths: ['data/exploratory/train_fix/run_request.json']
+permissions:
+  contents: read
+concurrency:
+  group: train-fix-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: >-
+      ${{ !github.event.created && !github.event.deleted && github.run_attempt == 1 &&
+          github.event.before == '6d00f2b7749a6b951a135965ef442830f1c35e03' &&
+          github.repository == 'michaeldgreenphd/patientwords-engine' &&
+          github.event.repository.visibility == 'public' && github.ref == 'refs/heads/astra/train-the-fix' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    env:
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_XET: '1'
+      HF_HUB_DISABLE_PROGRESS_BARS: '1'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+      TOKENIZERS_PARALLELISM: 'false'
+      MALLOC_ARENA_MAX: '2'
+      MKL_NUM_THREADS: '4'
+      OMP_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/train_fix/
+            /scripts/everyday_danger/__init__.py
+            /scripts/everyday_danger/amounts.py
+            /data/exploratory/train_fix/
+            /data/exploratory/everyday_danger/danger_set.json
+            /data/exploratory/everyday_danger/medicines.json
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.14'
+      - name: Check input and request
+        run: python -m unittest scripts.train_fix.test_probe
+      - name: Pinned CPU runtime
+        run: |
+          python -m pip install --only-binary=:all: --no-cache-dir --no-deps -r scripts/train_fix/requirements.txt
+          python -m pip install --only-binary=:all: --no-cache-dir --no-deps --index-url https://download.pytorch.org/whl/cpu torch==2.8.0+cpu
+          python -m pip check
+          python -m pip freeze
+      - name: Disposable adapter and untrained comparison
+        run: python -u -m scripts.train_fix.probe
