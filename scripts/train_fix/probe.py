@@ -28,7 +28,7 @@ def digest(x: bytes) -> str:
 
 
 def check(raw: bytes, request: Row) -> list[Row]:
-    if digest(raw) != SOURCE or request != {"task": "probe", "id": "g01", "source": SOURCE}:
+    if digest(raw) != SOURCE or request != {"task": "probe", "id": "g02", "source": SOURCE}:
         raise ValueError("Unexpected input or request")
     pool = json.loads(raw)
     by_id = {row["id"]: row for row in pool}
