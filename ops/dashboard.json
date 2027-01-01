@@ -1212,10 +1212,6 @@
   "findings_delta": [
     {
       "date": "2026-08-29",
-      "text": "TWO MODELS MOVED - the first movement cycle since 2026-08-26. llama-3.2-3b took both of this cycle's larger legs (pairs_20260706T172135Z 2 pairs and 175614Z 10 pairs): 1,066 -> 1,078 unique phrases, mean -0.0314 -> -0.0316, sign-test downgrades 50 -> 51, p_raw 1.29e-03 -> 9.14e-04, BH q 1.29e-03 -> 1.05e-03. olmo-2-1b took the 2-pair leg: 1,066 -> 1,068 phrases, mean -0.0434 -> -0.0435. gemma-2-2b-it's BH q moved 1.26e-03 -> 1.05e-03 purely on re-ranking behind llama's new p. All ten models stay negative with CIs excluding zero."
-    },
-    {
-      "date": "2026-08-29",
       "text": "convergence.json WAS NINE DAYS STALE and caught up this cycle. Its committed generated_utc was 2026-08-20T12:40:27Z, so the accumulation fold on the site's Technical page Part 4 had not moved since 08-20 while the legs behind it landed daily. Regenerating took gemma-2-2b-it, llama-3.2-3b and olmo-2-1b from 24 -> 33 accumulation points each; apertus-8b-meditronfo and meditron3-8b kept 33 points with refreshed values. Cause: convergence_tracker.py is NOT named in standing prompt section 5, which is exactly the omission the HANDOFF_20260804 correction register records against the publish-site-data skill. It has no generated_utc consumer that would have flagged it either. OWNER/DOC ITEM: add convergence_tracker.py to section 5 so it cannot silently fall behind again."
     },
     {
@@ -1409,6 +1405,10 @@
     {
       "date": "2026-12-29",
       "text": "Output drift stable 3/3 (max |dp| 0.0 vs 12-25, 69 days); lens sentinel exit 0, no new step. Site published: drift series + catalogue (2 new parts, incl. the 12-25 part held last cycle); check-release and --published exit 0 in the shallow clone. Contract 0 errors, claims verified, seal CLEAN. 3d sweep fired (success). 3e AT PARITY."
+    },
+    {
+      "date": "2027-01-01",
+      "text": "Output drift stable 3/3 (max |dp| 0.0 vs 12-29, 70 days); lens sentinel exit 0, no new step (54 days). Site published: drift series + catalogue (1 new part); check-release and --published exit 0 in the shallow clone. Contract 0 errors, claims verified, seal CLEAN. 3d sweep fired (success). 3e AT PARITY."
     }
   ],
   "decisions_pending": [
